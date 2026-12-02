@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chinese Remainder Theorem</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-03">
+<main class="lesson">
+
+<h1>The Chinese Remainder Theorem</h1>
+<p class="lead">If we prescribe the remainders of a number when it is divided by $3$, by $5$, and by $7$, then such a number always exists, and there is exactly one among the numbers $0, 1, \ldots, 104$. This is the Chinese remainder theorem: we prove it, learn two ways to compute the solution, see what happens when the moduli have a common divisor, and apply it to competition problems. One of these problems: there are $1000$ consecutive integers each of which is divisible by a perfect square greater than $1$.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>The Chinese arithmetic book of Master Sun (Sunzi), the <em>Sunzi Suanjing</em> (3rd–5th century CE), contains the following problem:</p>
+<blockquote><p><em>We have some things, but we do not know how many. If we count them by threes, two are left over; if we count them by fives, three are left over; if we count them by sevens, two are left over. How many things are there?</em></p></blockquote>
+<p>In modern notation, we are looking for an integer $x$ such that
+$$\begin{aligned}
+x &\equiv 2 \pmod 3,\\
+x &\equiv 3 \pmod 5,\\
+x &\equiv 2 \pmod 7.
+\end{aligned}$$
+In the <a href="6-number-theory-01.html">lesson on linear congruences</a> we already solved this system by substitution; now we want to understand why this always works. With small moduli, trial and error also gets us there quickly: the numbers that leave remainder $2$ when divided by $7$ are $2, 9, 16, 23, \ldots$; when divided by $5$, these leave remainders $2$, $4$, $1$, $3$, respectively, so $23$ satisfies the second condition as well. It satisfies the first one, too: $23 = 7 \cdot 3 + 2$, so it also leaves remainder $2$ when divided by $3$. So $x = 23$ is a solution. But this raises several questions.</p>
+<ul>
+  <li><strong>Is there always a solution?</strong> What if we prescribe other moduli and other remainders instead of $3, 5, 7$? (Not always: an even number cannot leave remainder $1$ when divided by $4$. What is the exact condition?)</li>
+  <li><strong>How many solutions are there?</strong> $23 + 105 = 128$ also works, since $105$ is divisible by $3$, by $5$, and by $7$. Is there any other solution that is not of this form?</li>
+  <li><strong>How do we find a solution quickly?</strong> If the moduli are $101$, $103$, and $107$, trial and error is hopeless.</li>
+</ul>
+<p>By the end of the lesson we will also answer a surprising application. The numbers not divisible by any perfect square (other than $1$), such as $1, 2, 3, 5, 6, 7, 10, 11, \ldots$, are very dense: about $61$% of the integers are of this kind. Nevertheless, there are $1000$ <em>consecutive</em> integers each of which is divisible by a perfect square greater than $1$. We do not find them by trial and error; instead, we prove in a few lines that they exist.</p>
+
+<div class="box history">
+  <p>Sunzi's book solves only this one problem, but its method is general: the solution is $2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233$, and subtracting $105$ as many times as possible gives $23$. We will soon understand why exactly $70$, $21$, and $15$. A general procedure for arbitrary (not necessarily relatively prime) moduli was given by Qin Jiushao in 1247. In Europe, Euler and Gauss developed the theory; in Gauss's great work on number theory, published in 1801, the theorem already appears in its modern form.</p>
+</div>
+
+<h2>Review: What We Build On</h2>
+<p>This lesson builds on the lessons <a href="6-number-theory-01.html">Linear Congruences and Modular Inverses</a> and <a href="../5/5-logic-01.html">Injective, Surjective, and Bijective Functions</a>. We will use the following facts.</p>
+<ul>
+  <li><strong>Bézout's identity</strong> (<a href="../4/4-number-theory-01.html">the Euclidean algorithm</a>): if $\gcd(a,\,m) = 1$, then there are integers $u$, $v$ such that $au + mv = 1$. Consequently: if $a \mid bc$ and $\gcd(a,\,b) = 1$, then $a \mid c$.</li>
+  <li><strong>Modular inverse:</strong> if $\gcd(a,\,m) = 1$, then there is an integer $y$ such that $ay \equiv 1 \pmod m$ (from the Bézout form, $y = u$ works), and it is unique modulo $m$. This $y$ is called the <em>inverse</em> of $a$ modulo $m$. For a small modulus we can also find it by trial and error: modulo $7$ the inverse of $3$ is $5$, because $3 \cdot 5 = 15 \equiv 1$.</li>
+  <li><strong>Linear congruence:</strong> the congruence $ax \equiv b \pmod m$ is solvable if and only if $d = \gcd(a,\,m)$ divides $b$; in that case the solutions form a single residue class modulo $m/d$ (and there are $d$ solutions modulo $m$). In particular, if $\gcd(a,\,m) = 1$, then the solution is unique modulo $m$: $x \equiv by$, where $y$ is the inverse of $a$.</li>
+  <li><strong>Functions:</strong> if $A$ and $B$ are finite sets with $|A| = |B|$, and $f\colon A \to B$ is injective, then $f$ is a bijection. Moreover, $|A \times B| = |A| \cdot |B|$, and similarly for more factors.</li>
+</ul>
+
+<h2>Two Congruences at Once</h2>
+<p>Let's start with the simplest case: two congruences with relatively prime moduli. In the <a href="6-number-theory-01.html">lesson on linear congruences</a> we already solved such systems <em>by substitution</em>; now let's see in general what this method gives.</p>
+
+<div class="box example" data-title="substitution">
+  <p>Solve: $x \equiv 3 \pmod 4$, $x \equiv 5 \pmod 9$.</p>
+  <p>The first congruence means that $x = 3 + 4t$ for some integer $t$. Substituting this into the second gives $3 + 4t \equiv 5 \pmod 9$, that is,
+  $$4t \equiv 2 \pmod 9.$$
+  The inverse of $4$ modulo $9$ is $7$ ($4 \cdot 7 = 28 \equiv 1$), so $t \equiv 2 \cdot 7 = 14 \equiv 5 \pmod 9$, that is, $t = 5 + 9s$. Substituting back,
+  $$x = 3 + 4(5 + 9s) = 23 + 36s.$$
+  So the solutions are exactly the numbers that leave remainder $23$ when divided by $36$. Check: $23 = 5 \cdot 4 + 3 = 2 \cdot 9 + 5$.</p>
+</div>
+
+<p>The argument works <em>in general</em>, too. Let $\gcd(m,\,n) = 1$, and let us look for the solutions of the system $x \equiv a \pmod m$, $x \equiv b \pmod n$. By the first condition $x = a + mt$, and by the second $mt \equiv b - a \pmod n$. Since $\gcd(m,\,n) = 1$, this linear congruence has exactly one solution for $t$ modulo $n$: $t = t_0 + ns$. Hence $x = (a + mt_0) + mn\,s$. Therefore:</p>
+<p><em>for two relatively prime moduli there is always a solution, and the solutions form exactly one residue class modulo $mn$.</em></p>
+
+<p>We can also see this visually. Let's write the numbers $0, 1, 2, \ldots$ into a table with $m$ rows and $n$ columns: the number $x$ goes into the row given by its remainder modulo $m$ and into the column given by its remainder modulo $n$. At each step we move one row down and one column to the right (wrapping around at the edges). The question: does every cell get a number before the first repetition occurs?</p>
+
+<figure class="geo" data-bbox="-1.3,10.1,12.6,-2.7" data-hint="Set the values of m and n, then drag the “count” slider!">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const lab = {fontSize: 15, strokeColor: C.fg};
+    const mk = (p1, p2, rng, name) => b.create('slider', [p1, p2, rng], {
+      name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false, label: lab
+    });
+    const SM = mk([0.2, -0.9], [3.4, -0.9], [2, 4, 8], 'm');
+    const SN = mk([6.2, -0.9], [9.4, -0.9], [2, 5, 8], 'n');
+    const SK = mk([0.2, -2.0], [9.4, -2.0], [0, 20, 64], 'count');
+    const m = () => Math.round(SM.Value());
+    const n = () => Math.round(SN.Value());
+    const gcd = (x, y) => { while (y) { [x, y] = [y, x % y]; } return x; };
+    const L = () => m() * n() / gcd(m(), n());
+    const shown = () => Math.min(Math.round(SK.Value()), L());
+    const TOP = 8.4;
+    const rect = (X, Y, i, j) => {
+      X.push(j, j + 1, j + 1, j, j, NaN);
+      Y.push(TOP - i, TOP - i, TOP - i - 1, TOP - i - 1, TOP - i, NaN);
+    };
+    const area = (color, opac, fill) => {
+      const c = b.create('curve', [[0], [0]], {...fix, strokeWidth: 0, strokeOpacity: 0, fillColor: color, fillOpacity: opac});
+      c.updateDataArray = function () { this.dataX = []; this.dataY = []; fill(this.dataX, this.dataY); };
+      return c;
+    };
+    // cells that can never be reached (if gcd > 1): gray
+    area(C.gray, C.fill * 2.2, (X, Y) => {
+      const d = gcd(m(), n());
+      for (let i = 0; i < m(); i++) for (let j = 0; j < n(); j++) if ((i - j) % d !== 0) rect(X, Y, i, j);
+    });
+    // cells already filled: blue
+    area(C.blue, C.fill * 1.6, (X, Y) => {
+      for (let x = 0; x < shown(); x++) rect(X, Y, x % m(), x % n());
+    });
+    // the grid lines
+    const grid = b.create('curve', [[0], [0]], {...fix, strokeColor: C.muted, strokeWidth: 1});
+    grid.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let i = 0; i <= m(); i++) { X.push(0, n(), NaN); Y.push(TOP - i, TOP - i, NaN); }
+      for (let j = 0; j <= n(); j++) { X.push(j, j, NaN); Y.push(TOP, TOP - m(), NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    // headers
+    b.create('text', [-1.2, TOP + 1.15, 'row: x mod m, column: x mod n'], {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 13, strokeColor: C.muted});
+    for (let j = 0; j < 8; j++) {
+      b.create('text', [j + 0.5, TOP + 0.45, () => (j < n() ? String(j) : '')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted});
+    }
+    for (let i = 0; i < 8; i++) {
+      b.create('text', [-0.45, TOP - i - 0.5, () => (i < m() ? String(i) : '')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted});
+    }
+    // the numbers
+    for (let x = 0; x < 64; x++) {
+      b.create('text', [() => (x % n()) + 0.5, () => TOP - (x % m()) - 0.5, () => (x < shown() ? String(x) : '')], {
+        ...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14,
+        strokeColor: () => (x === shown() - 1 ? C.red : C.fg),
+        cssStyle: 'font-weight:600'
+      });
+    }
+    // info text on the right
+    const info = (y, f, col) => b.create('text', [8.5, y, f], {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: col || C.fg});
+    info(8.0, () => 'gcd = ' + gcd(m(), n()));
+    info(7.2, () => 'lcm = ' + L());
+    info(6.4, () => 'm·n = ' + m() * n());
+    info(5.2, () => (gcd(m(), n()) === 1 ? 'every cell' : 'only ' + L() + ' cells'), C.blue);
+    info(4.5, () => (gcd(m(), n()) === 1 ? 'can be filled' : 'can be filled'), C.blue);
+    info(3.3, () => (Math.round(SK.Value()) > L() ? 'from x = ' + L() + ' on,' : ''), C.red);
+    info(2.6, () => (Math.round(SK.Value()) > L() ? 'it repeats' : ''), C.red);
+  </script>
+  <figcaption>The number $x$ goes into row number $x \bmod m$ and column number $x \bmod n$ ($x = 0, 1, \ldots$; the most recently entered one is red). If $\gcd(m,\,n) = 1$, the first $mn$ numbers fill every cell exactly once. Try the case $m = 4$, $n = 6$: no number ever gets into the gray cells, and from the number $x = 12$ on, everything repeats ($12$ goes into the same cell as $0$).</figcaption>
+</figure>
+
+<p>The figure shows two phenomena. If $\gcd(m,\,n) = 1$, then the numbers $0, 1, \ldots, mn - 1$ all go into different cells, and since there are as many numbers as cells, every cell gets exactly one. This is the theorem itself for two moduli: to every pair of remainders $(a,\,b)$ there corresponds exactly one $x$ between $0$ and $mn - 1$. If, however, $d = \gcd(m,\,n) \gt 1$, then the walk returns to its starting point after only $\lcm(m,\,n) \lt mn$ steps, and it visits only those cells whose row and column indices leave the same remainder when divided by $d$. The two main theorems of this lesson state exactly these two observations precisely.</p>
+
+<h2>The Chinese Remainder Theorem</h2>
+<p>With more moduli, the decisive condition is that <em>any two</em> of them be relatively prime.</p>
+
+<div class="box def" data-title="pairwise relatively prime numbers">
+  <p>The positive integers $m_1, m_2, \ldots, m_k$ are <strong>pairwise relatively prime</strong> if any two of them are relatively prime: $\gcd(m_i,\,m_j) = 1$ for all $i \ne j$.</p>
+</div>
+<p>For example, $3, 5, 7$ and $4, 9, 25$ are pairwise relatively prime. The numbers $6, 10, 15$, on the other hand, have no common prime factor dividing all three (the greatest common divisor of the three numbers is $1$), yet they are not pairwise relatively prime, because $\gcd(6,\,10) = 2$. The theorem needs the stronger, pairwise condition.</p>
+
+<p>We start with two simple lemmas; we will need them several times in the proofs.</p>
+
+<div class="box lemma" data-title="relatively prime product, common multiple">
+  <ol type="a">
+    <li>If $\gcd(a,\,c) = 1$ and $\gcd(b,\,c) = 1$, then $\gcd(ab,\,c) = 1$. As a consequence, if each of the numbers $a_1, \ldots, a_r$ is relatively prime to $c$, then so is their product.</li>
+    <li>If $m_1, \ldots, m_k$ are pairwise relatively prime and each of them divides the integer $x$, then their product $M = m_1 m_2 \cdots m_k$ also divides $x$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) By Bézout's identity there are $u, v, u', v'$ such that $au + cv = 1$ and $bu' + cv' = 1$. Multiplying the two equations,
+  $$\begin{aligned}
+  1 &= (au + cv)(bu' + cv')\\
+  &= ab \cdot uu' + c\,(auv' + bu'v + cvv').
+  \end{aligned}$$
+  So if $g$ is a common divisor of $ab$ and $c$, then $g$ divides the right-hand side, that is, $1$. Thus $\gcd(ab,\,c) = 1$. For more factors, this follows by induction on $r$: $a_1 \cdots a_{r-1}$ is relatively prime to $c$, and so is $a_r$, hence so is their product.</p>
+  <p>b) Induction on $k$; for $k = 1$ there is nothing to prove. Suppose that $P = m_1 \cdots m_{k-1}$ divides $x$, that is, $x = Pt$. Since $m_k \mid x = Pt$, and by part a) $\gcd(m_k,\,P) = 1$ (since $m_k$ is relatively prime to each of $m_1$, …, $m_{k-1}$), it follows that $m_k \mid t$. So $t = m_k s$ and $x = P m_k s = Ms$.</p>
+</div>
+
+<div class="box warn">
+  <p>Part b) is false without pairwise relative primality: $12$ is divisible by both $4$ and $6$, but not by $4 \cdot 6 = 24$. In that case we can say something similar only about the least common multiple, $12$ (we will see this later).</p>
+</div>
+
+<div class="box thm" data-title="Chinese remainder theorem">
+  <p>Let $m_1, m_2, \ldots, m_k$ be pairwise relatively prime positive integers, let $M = m_1 m_2 \cdots m_k$, and let $a_1, a_2, \ldots, a_k$ be arbitrary integers. Then the system of congruences
+  $$\begin{aligned}
+  x &\equiv a_1 \pmod{m_1}\\
+  x &\equiv a_2 \pmod{m_2}\\
+  &\;\;\vdots\\
+  x &\equiv a_k \pmod{m_k}
+  \end{aligned}$$
+  has a solution, and any two of its solutions are congruent modulo $M$. So if $x_0$ is a solution, then the set of all solutions is
+  $$\{x_0 + tM : t \in \Z\},$$
+  that is, exactly one residue class modulo $M$. In particular, there is exactly one solution among the numbers $0, 1, \ldots, M - 1$.</p>
+</div>
+
+<p>We prove the theorem in two parts: first uniqueness, then existence, the latter in two ways. The first existence proof is short, but it does not tell us how to find the solution. The second, constructive proof also gives a formula for it.</p>
+
+<div class="box proof" data-title="uniqueness">
+  <p>If $x_0$ is a solution and $t$ is an integer, then $x_0 + tM$ is also a solution, because $m_i \mid M$ implies $x_0 + tM \equiv x_0 \equiv a_i \pmod{m_i}$ for every $i$.</p>
+  <p>Conversely, if $x$ and $x'$ are both solutions, then for every $i$ we have $x \equiv a_i \equiv x' \pmod{m_i}$, that is, $m_i \mid x - x'$. By part b) of the lemma, $M \mid x - x'$, that is, $x \equiv x' \pmod M$. So if $x_0$ is a solution, then every solution is of the form $x_0 + tM$.</p>
+</div>
+
+<div class="box proof" data-title="existence by counting">
+  <p>Let $R_i = \{0, 1, \ldots, m_i - 1\}$ denote the set of possible remainders modulo $m_i$, and consider the map
+  $$f\colon \{0, 1, \ldots, M - 1\} \to R_1 \times R_2 \times \cdots \times R_k$$
+  that assigns to each $x$ its $k$-tuple of remainders: $f(x) = (r_1,\,r_2,\,\ldots,\,r_k)$, where $r_i$ is the remainder of $x$ when divided by $m_i$.</p>
+  <p>The map $f$ is injective: if $f(x) = f(x')$, then $x \equiv x' \pmod{m_i}$ for every $i$, so by the previous argument $M \mid x - x'$. But $0 \le x, x' \le M - 1$ implies $\abs{x - x'} \lt M$, so $x - x' = 0$.</p>
+  <p>The domain has $M$ elements, and so does the codomain: $|R_1| \cdot |R_2| \cdots |R_k| = m_1 m_2 \cdots m_k = M$. An injective map between two finite sets with the same number of elements is a bijection, so $f$ is also surjective. Hence the $k$-tuple $(a_1 \bmod m_1,\,\ldots,\,a_k \bmod m_k)$ has a preimage, and this $x$ is a solution of the system.</p>
+</div>
+
+<p>This proof is exactly the argument of the figure: <em>different numbers go into different cells, and there are as many numbers as cells</em>. It is short and elegant, but it does not tell us <em>which</em> number goes into a given cell. The following idea answers that.</p>
+
+<h3>The construction: “basis numbers”</h3>
+<p>How could we come up with the formula? Notice that the problem is <em>linear</em>: if $e$ solves the system with right-hand sides $(a_1,\,\ldots,\,a_k)$, and $e'$ solves it with right-hand sides $(a'_1,\,\ldots,\,a'_k)$, then $ce + c'e'$ solves it with right-hand sides $(ca_1 + c'a'_1,\,\ldots)$, since congruences may be multiplied and added. So it is enough to solve the system for the simplest right-hand sides: where a single $a_i$ equals $1$ and all the others equal $0$.</p>
+<p>So let us look for a number $e_i$ such that
+$$\begin{aligned}
+  e_i &\equiv 1 \pmod{m_i},\\
+  e_i &\equiv 0 \pmod{m_j}\ \text{ for all } j \ne i.
+\end{aligned}$$
+By the second condition, $e_i$ must be a multiple of all the other moduli, hence (by part b) of the lemma) a multiple of the number
+$$M_i = \frac{M}{m_i} = m_1 \cdots m_{i-1}\, m_{i+1} \cdots m_k$$
+so $e_i = M_i y_i$ for some integer $y_i$. The first condition then says that $M_i y_i \equiv 1 \pmod{m_i}$, that is, $y_i$ is the <em>inverse of $M_i$ modulo $m_i$</em>. Such an inverse exists, because $M_i$ is a product of numbers that are all relatively prime to $m_i$, so by part a) of the lemma $\gcd(M_i,\,m_i) = 1$.</p>
+
+<div class="box thm" data-title="formula for the solution">
+  <p>With the notation of the Chinese remainder theorem, let $M_i = M/m_i$, and let $y_i$ be the inverse of $M_i$ modulo $m_i$ ($i = 1, \ldots, k$). Then
+  $$x = \sum_{i=1}^{k} a_i M_i y_i = a_1 M_1 y_1 + \cdots + a_k M_k y_k$$
+  is a solution of the system.</p>
+</div>
+<div class="box proof" data-title="existence by construction">
+  <p>Fix an index $j$, and look at the terms of the sum modulo $m_j$. If $i \ne j$, then $m_j$ is one of the factors of the product $M_i$, so $a_i M_i y_i \equiv 0 \pmod{m_j}$. For the term $i = j$ we have $M_j y_j \equiv 1 \pmod{m_j}$, so $a_j M_j y_j \equiv a_j$. Adding up, $x \equiv a_j \pmod{m_j}$, and this holds for every $j$.</p>
+</div>
+
+<p>We call the numbers $e_i = M_i y_i$ the <strong>basis numbers</strong> belonging to the moduli. They depend only on the moduli, not on the remainders: if we have to solve many systems with the same moduli, we need to compute them only once. For Sunzi's system $M = 105$, and
+$$\begin{aligned}
+M_1 &= 35 \equiv 2 \pmod 3, & y_1 &= 2, & e_1 &= 70,\\
+M_2 &= 21 \equiv 1 \pmod 5, & y_2 &= 1, & e_2 &= 21,\\
+M_3 &= 15 \equiv 1 \pmod 7, & y_3 &= 1, & e_3 &= 15.
+\end{aligned}$$
+These are exactly Sunzi's numbers! $70$ leaves remainder $1$ when divided by three and is divisible by $5$ and $7$; $21$ leaves remainder $1$ when divided by five and is divisible by $3$ and $7$; $15$ leaves remainder $1$ when divided by seven and is divisible by $3$ and $5$.</p>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="Sunzi's problem with basis numbers">
+  <p><strong>With basis numbers.</strong> Using the numbers $e_1 = 70$, $e_2 = 21$, $e_3 = 15$ from above,
+  $$\begin{aligned}
+x &= 2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233\\
+&\equiv 233 - 2 \cdot 105 = 23 \pmod{105}.
+\end{aligned}$$
+  <strong>Comparison with substitution.</strong> In the <a href="6-number-theory-01.html">lesson on linear congruences</a> we already solved this system by substitution and got the same result: $x = 105t + 23$. The advantage of the basis-number approach is that once we have computed $70$, $21$, $15$, we immediately get the answer for any other triple of remainders: for example, the numbers that leave remainders $1$, $1$, $3$ when divided by $3$, $5$, $7$, respectively, are $70 + 21 + 3 \cdot 15 = 136 \equiv 31 \pmod{105}$.</p>
+  <p><strong>Answer:</strong> the number of things leaves remainder $23$ when divided by $105$; the smallest possibility is $23$.</p>
+</div>
+
+<div class="box example" data-title="coefficients other than 1">
+  <p>Solve: $4x \equiv 3 \pmod 7$, $5x \equiv 2 \pmod 9$, $3x \equiv 1 \pmod 4$.</p>
+  <p><strong>Idea:</strong> the Chinese remainder theorem is about congruences of the form $x \equiv a_i$, so first we “solve” each congruence separately. Each of the three coefficients is relatively prime to its own modulus, so we can multiply by its inverse:</p>
+  <ul>
+    <li>$4 \cdot 2 = 8 \equiv 1 \pmod 7$, so $x \equiv 2 \cdot 3 = 6 \pmod 7$;</li>
+    <li>$5 \cdot 2 = 10 \equiv 1 \pmod 9$, so $x \equiv 2 \cdot 2 = 4 \pmod 9$;</li>
+    <li>$3 \cdot 3 = 9 \equiv 1 \pmod 4$, so $x \equiv 3 \cdot 1 = 3 \pmod 4$.</li>
+  </ul>
+  <p>The moduli $7, 9, 4$ are pairwise relatively prime, and $M = 252$. The basis numbers:
+  $$\begin{aligned}
+  M_1 &= 36 \equiv 1 \pmod 7, & e_1 &= 36,\\
+  M_2 &= 28 \equiv 1 \pmod 9, & e_2 &= 28,\\
+  M_3 &= 63 \equiv 3 \pmod 4, & e_3 &= 189.
+  \end{aligned}$$
+  (Modulo $4$, $3$ is its own inverse, so $e_3 = 63 \cdot 3$.) Therefore
+  $$\begin{aligned}
+  x &= 6 \cdot 36 + 4 \cdot 28 + 3 \cdot 189\\
+  &= 216 + 112 + 567 = 895\\
+  &\equiv 895 - 3 \cdot 252 = 139 \pmod{252}.
+  \end{aligned}$$
+  <strong>Check</strong> on the original congruences: $4 \cdot 139 = 556 = 79 \cdot 7 + 3$; $5 \cdot 139 = 695 = 77 \cdot 9 + 2$; $3 \cdot 139 = 417 = 104 \cdot 4 + 1$. Every solution is of the form $x = 139 + 252t$.</p>
+</div>
+
+<div class="box method" data-title="which method should we choose?">
+  <ul>
+    <li><strong>Substitution</strong> (step by step): for hand computation this is usually the fastest. Start with the largest modulus, and at each step solve one linear congruence.</li>
+    <li><strong>Basis numbers</strong> ($x = \sum a_i M_i y_i$): useful when we have to solve several systems with the same moduli, or when we are proving a general statement (for example, showing that the solution “depends linearly” on the remainders).</li>
+    <li><strong>Counting:</strong> if the only question is <em>existence</em>, there is nothing to compute: it is enough to cite the theorem. In competition problems this is the most common case.</li>
+    <li>At the end, always <strong>check</strong> by substitution: a miscalculated inverse shows up immediately.</li>
+  </ul>
+</div>
+
+<h2>Structure: $\Z_{mn}$ and $\Z_m \times \Z_n$</h2>
+<p>What the Chinese remainder theorem really says is that computing modulo $mn$ is the same as computing modulo $m$ and modulo $n$ simultaneously. This can be stated precisely in the language of <a href="../4/4-number-theory-03.html">residue classes</a>. Recall that $[x]_m$ is the residue class of $x$ modulo $m$, and $\Z_m = \{[0]_m, \ldots, [m - 1]_m\}$.</p>
+
+<div class="box thm" data-title="the structure of $\Z_{mn}$">
+  <p>Let $\gcd(m,\,n) = 1$. Then the map
+  $$\begin{gathered}
+  \Phi\colon \Z_{mn} \to \Z_m \times \Z_n,\\
+  [x]_{mn} \mapsto \big([x]_m,\,[x]_n\big)
+  \end{gathered}$$
+  is a well-defined bijection, and it commutes with the operations. If we add and multiply the elements of $\Z_m \times \Z_n$ componentwise, then for any $X, Y \in \Z_{mn}$
+  $$\begin{aligned}
+  \Phi(X + Y) &= \Phi(X) + \Phi(Y),\\
+  \Phi(X \cdot Y) &= \Phi(X) \cdot \Phi(Y).
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Well-defined:</strong> we defined the image using a representative, so we must check that it does not depend on the choice of representative. If $[x]_{mn} = [x']_{mn}$, that is, $mn \mid x - x'$, then also $m \mid x - x'$ and $n \mid x - x'$, so $[x]_m = [x']_m$ and $[x]_n = [x']_n$.</p>
+  <p><strong>Bijection:</strong> by the Chinese remainder theorem, for every pair $([a]_m,\,[b]_n)$ there is an $x$ such that $x \equiv a \pmod m$ and $x \equiv b \pmod n$ (surjective), and this $x$ is unique modulo $mn$ (injective).</p>
+  <p><strong>Operations:</strong> we compute the sum and product of residue classes using representatives: $[x]_{mn} + [y]_{mn} = [x + y]_{mn}$, whose image is $([x + y]_m,\,[x + y]_n) = ([x]_m + [y]_m,\,[x]_n + [y]_n)$. Multiplication works the same way.</p>
+</div>
+
+<p>So $\Phi$ “splits” computation modulo $mn$ into two independent, smaller computations. The same holds for more pairwise relatively prime moduli: the elements of $\Z_{m_1 \cdots m_k}$ and of $\Z_{m_1} \times \cdots \times \Z_{m_k}$ are in one-to-one correspondence, operations included. The most important consequence: <strong>a polynomial congruence holds modulo $mn$ if and only if it holds both modulo $m$ and modulo $n$</strong>, and the solutions can be put together.</p>
+
+<div class="box example" data-title="$x^2 \equiv 1 \pmod{15}$">
+  <p>How many solutions does the congruence $x^2 \equiv 1 \pmod{15}$ have modulo $15$?</p>
+  <p>By part b) of the lemma, $15 \mid x^2 - 1$ if and only if $3 \mid x^2 - 1$ and $5 \mid x^2 - 1$. Modulo $3$ the solutions are $x \equiv 1, 2$; modulo $5$ they are $x \equiv 1, 4$ (the squares of $0, 1, 2, 3, 4$ are $0, 1, 4, 4, 1$ modulo $5$, respectively). For each of the four pairings, the Chinese remainder theorem gives exactly one remainder modulo $15$:</p>
+  <table class="compact">
+    <thead><tr><th>$x \bmod 3$</th><th>$x \bmod 5$</th><th>$x \bmod 15$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+      <tr><td>$1$</td><td>$4$</td><td>$4$</td></tr>
+      <tr><td>$2$</td><td>$1$</td><td>$11$</td></tr>
+      <tr><td>$2$</td><td>$4$</td><td>$14$</td></tr>
+    </tbody>
+  </table>
+  <p>So there are $4$ solutions: $x \equiv 1, 4, 11, 14 \pmod{15}$. Interestingly, for an odd prime modulus $p$ the congruence $x^2 \equiv 1$ has only two solutions ($\pm 1$): $p \mid (x - 1)(x + 1)$ implies $p \mid x - 1$ or $p \mid x + 1$, and $1 \not\equiv -1 \pmod p$ (see also Problem 12). For a composite modulus, however, there can be more: $4^2 = 16 \equiv 1$, even though $4 \not\equiv \pm 1 \pmod{15}$.</p>
+</div>
+
+<div class="box example" data-title="squares ending in the same digit">
+  <p>What can the last digit of $x$ be if $x^2$ ends in the same digit?</p>
+  <p>The condition is $x^2 \equiv x \pmod{10}$, that is, $10 \mid x(x - 1)$. Modulo $2$ every $x$ works (the product of two consecutive numbers is even). Modulo $5$: $5 \mid x(x - 1)$ if and only if $x \equiv 0$ or $x \equiv 1 \pmod 5$ (a prime divides a product only if it divides one of the factors). The pairs: $(0,\,0) \to 0$, $(1,\,1) \to 1$, $(0,\,1) \to 6$, $(1,\,0) \to 5$. So the numbers ending in $0, 1, 5, 6$ have this property, and only those: for example, $25^2 = 625$, $76^2 = 5776$. (In one of the problems we will check the same thing for the last three digits.)</p>
+</div>
+
+<div class="box warn">
+  <p>If $\gcd(m,\,n) \gt 1$, the map $[x]_{mn} \mapsto ([x]_m,\,[x]_n)$ is still well defined, but it is not a bijection. For example, for $\Z_4 \to \Z_2 \times \Z_2$ the images are $[0] \mapsto ([0],\,[0])$, $[1] \mapsto ([1],\,[1])$, $[2] \mapsto ([0],\,[0])$, $[3] \mapsto ([1],\,[1])$. No number reaches the pair $([0],\,[1])$ (an even number cannot be odd). Therefore it is <em>not</em> true that computing modulo $4$ is the same as computing “twice modulo $2$.”</p>
+</div>
+
+<h2>Moduli That Are Not Relatively Prime: Compatibility</h2>
+<p>What happens if the moduli have a common divisor? We saw in the figure that in this case not every pair of remainders can be reached. Take, for example, the system $x \equiv 5 \pmod{12}$, $x \equiv 8 \pmod{18}$. Both moduli are divisible by $6$, so the first condition would imply $x \equiv 5 \pmod 6$, and the second $x \equiv 8 \equiv 2 \pmod 6$. This is a contradiction, so there is no solution. The two congruences say different things “about the same common part.” If there is no contradiction on the common part, then there is a solution.</p>
+
+<div class="box thm" data-title="two congruences, arbitrary moduli">
+  <p>Let $m, n$ be positive integers, $d = \gcd(m,\,n)$, and $L = \lcm(m,\,n)$. The system
+  $$x \equiv a \pmod m, \qquad x \equiv b \pmod n$$
+  is solvable if and only if $d \mid a - b$. In that case the solutions form exactly one residue class modulo $L$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Necessity:</strong> if $x$ is a solution, then $d \mid m$ implies $x \equiv a \pmod d$, and $d \mid n$ implies $x \equiv b \pmod d$. Hence $a \equiv b \pmod d$.</p>
+  <p><strong>Sufficiency and the form of the solutions:</strong> by the first congruence $x = a + mt$, so the second condition becomes
+  $$mt \equiv b - a \pmod n.$$
+  This is a linear congruence in $t$, which is solvable if and only if $\gcd(m,\,n) = d$ divides $b - a$. In that case its solutions form a single residue class modulo $n/d$: $t = t_0 + \frac{n}{d}s$ ($s \in \Z$). Substituting back,
+  $$x = (a + mt_0) + \frac{mn}{d}\, s = x_0 + Ls,$$
+  since $\gcd(m,\,n) \cdot \lcm(m,\,n) = mn$. So the solutions form exactly the residue class of $x_0$ modulo $L$.</p>
+</div>
+
+<div class="box example" data-title="a compatible system">
+  <p>Solve: $x \equiv 5 \pmod{12}$, $x \equiv 11 \pmod{18}$.</p>
+  <p>Now $d = 6$, and $6 \mid 5 - 11 = -6$, so there is a solution, unique modulo $\lcm(12,\,18) = 36$. $x = 5 + 12t$, and $12t \equiv 6 \pmod{18}$. Dividing everything by $6$ (the modulus too!), $2t \equiv 1 \pmod 3$, that is, $t \equiv 2 \pmod 3$. So $t = 2 + 3s$ and $x = 29 + 36s$. Check: $29 = 2 \cdot 12 + 5 = 18 + 11$.</p>
+</div>
+
+<p>For more congruences the condition is the same, only for every pair.</p>
+
+<div class="box def" data-title="compatible system">
+  <p>The system of congruences $x \equiv a_i \pmod{m_i}$ ($i = 1, \ldots, k$) is <strong>compatible</strong> if $\gcd(m_i,\,m_j) \mid a_i - a_j$ for every pair $i \ne j$.</p>
+</div>
+
+<div class="box thm" data-title="general Chinese remainder theorem">
+  <p>The system of congruences $x \equiv a_i \pmod{m_i}$ ($i = 1, \ldots, k$) is solvable if and only if it is compatible. In that case the solutions form exactly one residue class modulo $L = \lcm(m_1,\,m_2,\,\ldots,\,m_k)$.</p>
+</div>
+
+<p>Necessity is the same as for two congruences: any two of the congruences must hold simultaneously. The idea of the proof of sufficiency is often useful in competition problems as well: <strong>split the moduli into prime powers!</strong></p>
+
+<div class="box proof">
+  <p><strong>Step 1: splitting one congruence.</strong> If $m = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$ is the prime factorization, then
+  $$\begin{gathered}
+  x \equiv a \pmod m\\
+  \iff\\
+  x \equiv a \pmod{p_s^{e_s}}\ \ (s = 1, \ldots, r).
+  \end{gathered}$$
+  The left-to-right direction holds because $p_s^{e_s} \mid m$. The right-to-left direction follows from part b) of the lemma, because powers of different primes are pairwise relatively prime, and each of them divides the number $x - a$.</p>
+  <p><strong>Step 2: for each prime, only the strongest condition remains.</strong> Split every congruence of the system in this way. Fix a prime $p$, and look at the congruences that concern powers of $p$: $x \equiv a_i \pmod{p^{e_i}}$, where $p^{e_i}$ is the highest power of $p$ dividing $m_i$. Let $j$ be the index for which $e_j$ is largest. For any other $i$ we have $e_i \le e_j$, so $p^{e_i}$ divides both $m_i$ and $m_j$, and hence $p^{e_i} \mid \gcd(m_i,\,m_j) \mid a_i - a_j$. Therefore if $x \equiv a_j \pmod{p^{e_j}}$, then
+  $$x \equiv a_j \equiv a_i \pmod{p^{e_i}}$$
+  also holds. So among the conditions concerning powers of $p$, it is enough to keep the one modulo $p^{e_j}$; the others follow from it.</p>
+  <p><strong>Step 3: the Chinese remainder theorem.</strong> In the remaining system, to each prime $p$ that occurs there corresponds a single congruence, modulo $p^{e(p)}$, where $e(p)$ is the largest exponent of $p$ in the factorizations of the $m_i$. These moduli are pairwise relatively prime, so by the Chinese remainder theorem there is a solution, and it is unique modulo the product of the moduli. This product (every prime raised to the largest exponent that occurs) is exactly $\lcm(m_1,\,\ldots,\,m_k)$.</p>
+  <p>Since at every step we obtained a system equivalent to the original one, the solutions of the original system are exactly these as well.</p>
+</div>
+
+<div class="box example" data-title="splitting into prime powers">
+  <p>Solve: $x \equiv 3 \pmod{10}$, $x \equiv 8 \pmod{15}$, $x \equiv 5 \pmod{84}$.</p>
+  <p><strong>Compatibility:</strong> $\gcd(10,\,15) = 5 \mid 3 - 8$; $\gcd(10,\,84) = 2 \mid 3 - 5$; $\gcd(15,\,84) = 3 \mid 8 - 5$. So there is a solution, unique modulo $\lcm(10,\,15,\,84) = 420$.</p>
+  <p><strong>Splitting:</strong> $10 = 2 \cdot 5$, $15 = 3 \cdot 5$, $84 = 2^2 \cdot 3 \cdot 7$, so</p>
+  <ul>
+    <li>$x \equiv 3 \pmod{10}$ $\iff$ $x \equiv 1 \pmod 2$ and $x \equiv 3 \pmod 5$;</li>
+    <li>$x \equiv 8 \pmod{15}$ $\iff$ $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$;</li>
+    <li>$x \equiv 5 \pmod{84}$ $\iff$ $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 3$, and $x \equiv 5 \pmod 7$.</li>
+  </ul>
+  <p>Among the conditions for $2$, the one modulo $4$ is the strongest (and it indeed implies that $x$ is odd); the conditions for $3$ agree, and so do those for $5$. What remains:
+  $$\begin{aligned}
+  x &\equiv 1 \pmod 4, & x &\equiv 2 \pmod 3,\\
+  x &\equiv 3 \pmod 5, & x &\equiv 5 \pmod 7.
+  \end{aligned}$$
+  <strong>Substitution:</strong> $x = 7k + 5$; modulo $5$: $2k \equiv -2$, $k \equiv -1 \equiv 4$, so $x = 35\ell + 33$. Modulo $4$: $35\ell + 33 \equiv 3\ell + 1 \equiv 1$, so $\ell \equiv 0 \pmod 4$ and $x = 140s + 33$. Modulo $3$: $140s + 33 \equiv 2s \equiv 2$, so $s \equiv 1 \pmod 3$, and $x = 420r + 173$.</p>
+  <p><strong>Check:</strong> $173 = 17 \cdot 10 + 3 = 11 \cdot 15 + 8 = 2 \cdot 84 + 5$.</p>
+</div>
+
+<div class="box example" data-title="Ibn al-Haytham's eggs (11th century)">
+  <p>A basket contains eggs. If we take them out two, three, four, five, or six at a time, one is always left over; if we take them out seven at a time, none is left over. What is the smallest possible number of eggs in the basket?</p>
+  <p>The conditions: $x \equiv 1 \pmod k$ for every $k = 2, 3, 4, 5, 6$, and $x \equiv 0 \pmod 7$. The first five congruences are compatible (each right-hand side is $1$), and together they say that $x - 1$ is divisible by each of $2, 3, 4, 5, 6$. This is equivalent to $60 \mid x - 1$: on the one hand, the pairwise relatively prime numbers $3, 4, 5$ divide $x - 1$, so their product does too; on the other hand, if $60 \mid x - 1$, then $2$, $3$, $4$, $5$, and $6$ all divide it.</p>
+  <p>What remains: $x = 60t + 1 \equiv 0 \pmod 7$. Since $60 \equiv 4$, this is $4t \equiv -1 \equiv 6 \pmod 7$, that is, $t \equiv 5$ (because $4 \cdot 5 = 20 \equiv 6$). So $x = 301 + 420s$, and the smallest positive solution is $301$. Check: $300$ is divisible by each of $2, 3, 4, 5, 6$, and $301 = 7 \cdot 43$.</p>
+</div>
+
+<h3>Common mistakes</h3>
+<div class="box warn" data-title="lcm, not the product of the moduli">
+  <p>For moduli that are not relatively prime, the solution is unique <strong>not</strong> modulo the product of the moduli but modulo their least common multiple. The solutions of the system $x \equiv 1 \pmod 4$, $x \equiv 1 \pmod 6$ are the numbers $x \equiv 1 \pmod{12}$, not the numbers $x \equiv 1 \pmod{24}$: $13$ is also a solution.</p>
+</div>
+<div class="box warn" data-title="leaving out the inverse">
+  <p>The formula contains $e_i = M_i y_i$, not $M_i$. In Sunzi's problem, leaving out the $y_i$ would give $2 \cdot 35 + 3 \cdot 21 + 2 \cdot 15 = 163$, and $163 \equiv 1 \pmod 3$, not $2$. (That $y_2 = y_3 = 1$ is a coincidence; $y_1 = 2$ cannot be left out.) Moreover, the inverse must be taken modulo $m_i$, not modulo $M$.</p>
+</div>
+<div class="box warn" data-title="pairwise, not just all together">
+  <p>It is not enough that the moduli have no common prime factor dividing all of them. The system $x \equiv 1 \pmod 6$, $x \equiv 0 \pmod{10}$, $x \equiv 0 \pmod{15}$ has no solution, even though the greatest common divisor of $6, 10, 15$ is $1$: the first two contradict each other in parity.</p>
+</div>
+<div class="box warn" data-title="every pair must be checked">
+  <p>Compatibility must be checked for <em>every</em> pair, not just for consecutive ones. In the system $x \equiv 0 \pmod 4$, $x \equiv 1 \pmod 3$, $x \equiv 1 \pmod 6$, the first and second congruences are compatible, and so are the second and third, but the first and third are not: $\gcd(4,\,6) = 2 \nmid 0 - 1$. There is no solution.</p>
+</div>
+
+<h2>A Competition Application: Consecutive Integers</h2>
+<p>In competition problems, the Chinese remainder theorem most often serves as an <em>existence</em> proof: we have to find a number that satisfies many mutually independent divisibility conditions at once. Typically the problem is about consecutive integers: we prescribe something for each of the numbers $x + 1, x + 2, \ldots, x + n$.</p>
+
+<div class="box thm" data-title="consecutive integers with a square divisor">
+  <p>For every positive integer $n$ there are $n$ consecutive positive integers each of which is divisible by a perfect square greater than $1$. In particular, there are $1000$ such consecutive integers.</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> A single perfect square is not enough: $4$ divides only every fourth number, $9$ only every ninth. Each number needs its <em>own</em> perfect square: one for $x + 1$, another for $x + 2$, and so on. The conditions have the form “$x + i$ is divisible by $q_i$,” that is, $x \equiv -i \pmod{q_i}$. Together they form a system of congruences, and if the moduli $q_i$ are pairwise relatively prime, then by the Chinese remainder theorem a solution is guaranteed to exist. The simplest choice for this: <em>squares of different primes</em>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 110" role="img" aria-label="The numbers x+1, x+2, x+3, …, x+1000, each with its own prime square below it: 2², 3², 5², …, the square of the 1000th prime">
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <rect x="6" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="47" y="34"><tspan font-style="italic">x</tspan> + 1</text>
+      <rect x="98" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="139" y="34"><tspan font-style="italic">x</tspan> + 2</text>
+      <rect x="190" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="231" y="34"><tspan font-style="italic">x</tspan> + 3</text>
+      <text x="292" y="34">…</text>
+      <rect x="310" y="6" width="104" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="362" y="34"><tspan font-style="italic">x</tspan> + 1000</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="1.8">
+      <line x1="47" y1="76" x2="47" y2="52"/>
+      <line x1="139" y1="76" x2="139" y2="52"/>
+      <line x1="231" y1="76" x2="231" y2="52"/>
+      <line x1="362" y1="76" x2="362" y2="52"/>
+    </g>
+    <g font-size="20" fill="var(--accent)" text-anchor="middle" font-weight="600">
+      <text x="47" y="100">2²</text>
+      <text x="139" y="100">3²</text>
+      <text x="231" y="100">5²</text>
+      <text x="292" y="100">…</text>
+      <text x="362" y="98"><tspan font-style="italic">p</tspan><tspan font-size="13" dy="-9">2</tspan><tspan font-size="12" dx="-8" dy="15">1000</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Each number gets its own prime square; the line indicates that the square divides the number above it. The conditions: $x \equiv -i \pmod{p_i^2}$; the moduli are pairwise relatively prime, so the system is solvable.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $p_1, p_2, \ldots, p_n$ be distinct primes (there are infinitely many primes, so we can choose this many, for example the first $n$ primes). The numbers $p_1^2, \ldots, p_n^2$ are pairwise relatively prime, because the squares of two different primes have no common prime factor. By the Chinese remainder theorem there is an $x$ such that
+  $$x \equiv -i \pmod{p_i^2} \qquad (i = 1, 2, \ldots, n),$$
+  and by adding a multiple of $p_1^2 \cdots p_n^2$ to the solution we can make $x$ positive. Then $p_i^2 \mid x + i$ for every $i$, so each of the consecutive positive integers $x + 1, x + 2, \ldots, x + n$ is divisible by a perfect square greater than $1$.</p>
+</div>
+
+<div class="box note">
+  <p>The proof does not give the smallest such run of numbers, but a <em>very</em> large one: $x$ may be as large as $p_1^2 \cdots p_n^2$. For three consecutive numbers the method gives the system $x \equiv 0 \pmod 4$, $x \equiv -1 \pmod 9$, $x \equiv -2 \pmod{25}$ (here the three numbers are $x$, $x + 1$, $x + 2$), whose smallest positive solution is $548$: $548 = 4 \cdot 137$, $549 = 9 \cdot 61$, $550 = 25 \cdot 22$. The smallest such triple, however, is $48, 49, 50$ (here $16 \mid 48$, $49 \mid 49$, $25 \mid 50$), and the smallest such quadruple is $242, 243, 244, 245$. The Chinese remainder theorem proves existence; finding the smallest example requires a different idea.</p>
+</div>
+
+<div class="box method" data-title="consecutive integers: the recipe">
+  <ol>
+    <li>Assign to each number $x + i$ a modulus $q_i$ whose dividing $x + i$ guarantees the desired property (divisible by a perfect square, has two different prime factors, is composite, etc.).</li>
+    <li>Choose the $q_i$ to be pairwise relatively prime—usually we build them from different primes.</li>
+    <li>By the Chinese remainder theorem the system $x \equiv -i \pmod{q_i}$ is solvable; if needed, we make $x$ positive or large enough by adding a multiple of the product of the moduli.</li>
+  </ol>
+  <p>The same recipe also works “in two directions”: for lattice points, where we prescribe conditions on the $x$- and $y$-coordinates separately (see the problems).</p>
+</div>
+
+<details class="more"><summary>Going further: basis numbers and interpolation</summary>
+  <p>The idea of the construction—“first solve for the right-hand sides where one value is $1$ and the rest are $0$, then combine them linearly”—comes up in many other areas of mathematics. For polynomials, in the same way, one can build a polynomial that takes prescribed values at given points (Lagrange interpolation; this will be discussed in a later lesson). There, the role of the basis numbers is played by polynomials that take the value $1$ at one point and $0$ at all the others.</p>
+  <p>Computers also use the correspondence $\Z_M \leftrightarrow \Z_{m_1} \times \cdots \times \Z_{m_k}$: we can compute quickly with very large numbers by working in parallel with their remainders modulo several small primes, and only at the end putting the result together with the Chinese remainder theorem.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Solve the following system of congruences: $x \equiv 2 \pmod 5$, $x \equiv 3 \pmod 7$, $x \equiv 4 \pmod 9$. Give the smallest positive solution.</p>
+  <div class="check" data-answer="157" data-label="$x=$"></div>
+  <details class="hint"><p>Start with the modulus $9$: $x = 9u + 4$, and substitute this into the second condition.</p></details>
+  <details class="solution">
+    <p>The moduli are pairwise relatively prime, and $M = 315$. By substitution: $x = 9u + 4$. Modulo $7$: $9u + 4 \equiv 2u + 4 \equiv 3$, that is, $2u \equiv -1 \equiv 6$, so $u \equiv 3 \pmod 7$, and $x = 63w + 31$. Modulo $5$: $63w + 31 \equiv 3w + 1 \equiv 2$, that is, $3w \equiv 1$, so $w \equiv 2 \pmod 5$ (because $3 \cdot 2 = 6 \equiv 1$). Therefore $x = 315r + 157$.</p>
+    <p>It also works with basis numbers: $M_1 = 63 \equiv 3 \pmod 5$, whose inverse is $2$, so $e_1 = 126$; $M_2 = 45 \equiv 3 \pmod 7$, whose inverse is $5$, so $e_2 = 225$; $M_3 = 35 \equiv 8 \pmod 9$, whose inverse is $8$, so $e_3 = 280$. Then $2 \cdot 126 + 3 \cdot 225 + 4 \cdot 280 = 2047 = 6 \cdot 315 + 157$.</p>
+    <p>The smallest positive solution is $157$. Check: $157 = 31 \cdot 5 + 2 = 22 \cdot 7 + 3 = 17 \cdot 9 + 4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which systems of congruences have a solution? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$x \equiv 1 \pmod 6$, $x \equiv 4 \pmod 9$</li>
+    <li>$x \equiv 2 \pmod 4$, $x \equiv 3 \pmod 6$</li>
+    <li data-correct>$x \equiv 5 \pmod 8$, $x \equiv 1 \pmod{12}$</li>
+    <li>$x \equiv 2 \pmod 9$, $x \equiv 4 \pmod{15}$</li>
+  </ul>
+  <details class="solution">
+    <p>The condition: $\gcd(m,\,n) \mid a - b$.</p>
+    <ul>
+      <li>$\gcd(6,\,9) = 3 \mid 1 - 4 = -3$: there is a solution (for example, $13$), unique modulo $18$.</li>
+      <li>$\gcd(4,\,6) = 2 \nmid 2 - 3 = -1$: there is no solution (by the first congruence $x$ is even, by the second it is odd).</li>
+      <li>$\gcd(8,\,12) = 4 \mid 5 - 1 = 4$: there is a solution (for example, $13$), unique modulo $24$.</li>
+      <li>$\gcd(9,\,15) = 3 \nmid 2 - 4 = -2$: there is no solution (modulo $3$, the first congruence gives $x \equiv 2$, the second $x \equiv 1$).</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="word problem">
+  <p>A box contains more than $500$ but fewer than $1000$ balls. If we put them into bags of seven, $3$ are left over; in bags of eleven, $5$ are left over; in bags of thirteen, none are left over. How many balls are in the box?</p>
+  <div class="check" data-answer="962" data-unit="balls"></div>
+  <details class="hint"><p>Notice that $7 \cdot 11 \cdot 13 = 1001$. How many solutions can there be between $500$ and $1000$?</p></details>
+  <details class="solution">
+    <p>The moduli are pairwise relatively prime, and $M = 7 \cdot 11 \cdot 13 = 1001$, so there is exactly one solution between $0$ and $1000$—hence the answer is unique, provided it falls between $500$ and $1000$ at all.</p>
+    <p>Substitution: $x = 13u$. Modulo $7$: $13 \equiv -1$, so $-u \equiv 3$, $u \equiv 4 \pmod 7$, $x = 91v + 52$. Modulo $11$: $91 \equiv 3$, $52 \equiv 8$, so $3v + 8 \equiv 5$, $3v \equiv -3$, $v \equiv -1 \equiv 10 \pmod{11}$. Therefore $x = 910 + 52 + 1001r = 962 + 1001r$.</p>
+    <p>There are $962$ balls in the box. Check: $962 = 137 \cdot 7 + 3 = 87 \cdot 11 + 5 = 74 \cdot 13$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>What is the smallest positive integer that leaves remainder $1$ when divided by $2$, remainder $2$ when divided by $3$, remainder $3$ when divided by $4$, …, and remainder $9$ when divided by $10$?</p>
+  <div class="check" data-answer="2519"></div>
+  <details class="hint"><p>What can you say about the number $x + 1$?</p></details>
+  <details class="solution">
+    <p>The condition is $x \equiv k - 1 \equiv -1 \pmod k$ for every $k = 2, \ldots, 10$, that is, $k \mid x + 1$. (The system is clearly compatible, since every right-hand side is $-1$.) If $x + 1$ is divisible by the numbers $2, \ldots, 10$, then in particular it is divisible by the pairwise relatively prime numbers $8, 9, 5, 7$, so by the lemma it is divisible by their product, $2520$. Conversely, if $2520 \mid x + 1$, then each of the numbers $2, \ldots, 10$ divides $x + 1$, since each of them divides $2520 = 2^3 \cdot 3^2 \cdot 5 \cdot 7$.</p>
+    <p>So the solutions are $x = 2520t - 1$, and the smallest positive one is $2519$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Solve: $3x \equiv 2 \pmod 5$, $4x \equiv 1 \pmod 7$, $2x \equiv 5 \pmod 9$. Give the smallest positive solution.</p>
+  <div class="check" data-answer="79" data-label="$x=$"></div>
+  <details class="solution">
+    <p>First we “solve” each congruence for $x$ using an inverse: modulo $5$ the inverse of $3$ is $2$, so $x \equiv 4$; modulo $7$ the inverse of $4$ is $2$, so $x \equiv 2$; modulo $9$ the inverse of $2$ is $5$, so $x \equiv 25 \equiv 7$.</p>
+    <p>The system: $x \equiv 4 \pmod 5$, $x \equiv 2 \pmod 7$, $x \equiv 7 \pmod 9$. Substitution: $x = 9u + 7$; modulo $7$: $2u + 0 \equiv 2$, so $u \equiv 1$, $x = 63w + 16$; modulo $5$: $3w + 1 \equiv 4$, so $w \equiv 1$, $x = 79 + 315r$.</p>
+    <p>Check: $3 \cdot 79 = 237 = 47 \cdot 5 + 2$; $4 \cdot 79 = 316 = 45 \cdot 7 + 1$; $2 \cdot 79 = 158 = 17 \cdot 9 + 5$. The smallest positive solution is $79$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Consider the system $x \equiv 7 \pmod{12}$, $x \equiv 13 \pmod{18}$, $x \equiv a \pmod 8$, where $a \in \{0, 1, \ldots, 7\}$. For which values of $a$ is it solvable? (Enter them separated by semicolons.) What is the solution in these cases?</p>
+  <div class="check" data-type="set" data-answer="3;7" data-label="$a=$"></div>
+  <details class="solution">
+    <p><strong>Compatibility:</strong> $\gcd(12,\,18) = 6 \mid 7 - 13$ is fine. $\gcd(12,\,8) = 4$, so we need $4 \mid 7 - a$, that is, $a \equiv 3 \pmod 4$. $\gcd(18,\,8) = 2$, so we need $2 \mid 13 - a$, that is, $a$ is odd—this already follows from the previous condition. So $a = 3$ or $a = 7$.</p>
+    <p><strong>Solution:</strong> splitting into prime powers, $x \equiv 7 \pmod{12} \iff x \equiv 3 \pmod 4,\ x \equiv 1 \pmod 3$, and $x \equiv 13 \pmod{18} \iff x \equiv 1 \pmod 2,\ x \equiv 4 \pmod 9$. Among the powers of $2$, the condition modulo $8$ is the strongest; among the powers of $3$, the one modulo $9$. What remains: $x \equiv a \pmod 8$, $x \equiv 4 \pmod 9$, modulo $\lcm(12,\,18,\,8) = 72$.</p>
+    <ul>
+      <li>$a = 3$: $x = 9u + 4 \equiv u + 4 \equiv 3 \pmod 8$, so $u \equiv 7$, $x \equiv 67 \pmod{72}$.</li>
+      <li>$a = 7$: $u + 4 \equiv 7$, so $u \equiv 3$, $x \equiv 31 \pmod{72}$.</li>
+    </ul>
+    <p>Check: $67 = 5 \cdot 12 + 7 = 3 \cdot 18 + 13 = 8 \cdot 8 + 3$ and $31 = 2 \cdot 12 + 7 = 18 + 13 = 3 \cdot 8 + 7$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Find all numbers $x \in \{0, 1, \ldots, 999\}$ for which $x^2$ ends in the same three digits as $x$, that is, $x^2 \equiv x \pmod{1000}$. (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="0;1;376;625"></div>
+  <details class="hint"><p>$1000 = 8 \cdot 125$. If $8 \mid x(x - 1)$, what can you say, using the fact that one of $x$ and $x - 1$ is odd?</p></details>
+  <details class="solution">
+    <p>The condition is $1000 \mid x(x - 1)$, which by the lemma is equivalent to $8 \mid x(x-1)$ and $125 \mid x(x-1)$.</p>
+    <p>Modulo $8$: one of $x$ and $x - 1$ is odd, hence relatively prime to $8$; so $8$ divides the other one. Thus $x \equiv 0$ or $x \equiv 1 \pmod 8$. Modulo $125$, similarly: at most one of $x$ and $x - 1$ is divisible by $5$, and the other is relatively prime to $125$, so $x \equiv 0$ or $x \equiv 1 \pmod{125}$.</p>
+    <p>Each of the four combinations gives exactly one remainder modulo $1000$:</p>
+    <ul>
+      <li>$(0,\,0)$: $x = 0$; $(1,\,1)$: $x = 1$;</li>
+      <li>$x \equiv 0 \pmod 8$, $x \equiv 1 \pmod{125}$: $x = 125k + 1 \equiv 5k + 1 \equiv 0 \pmod 8$, $5k \equiv 7$. The inverse of $5$ modulo $8$ is $5$ itself ($25 \equiv 1$), so $k \equiv 35 \equiv 3$ and $x = 376$;</li>
+      <li>$x \equiv 1 \pmod 8$, $x \equiv 0 \pmod{125}$: $x = 125k \equiv 5k \equiv 1 \pmod 8$, $k \equiv 5$, $x = 625$.</li>
+    </ul>
+    <p>So $x \in \{0, 1, 376, 625\}$. Indeed: $376^2 = 141{,}376$ and $625^2 = 390{,}625$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Find all solutions of the congruence $x^2 \equiv -1 \pmod{65}$ among the numbers $0, 1, \ldots, 64$. (Separate them with semicolons.)</p>
+  <div class="check" data-type="set" data-answer="8;18;47;57"></div>
+  <details class="solution">
+    <p>$65 = 5 \cdot 13$, and the congruence holds if and only if it holds both modulo $5$ and modulo $13$.</p>
+    <p>Modulo $5$ the squares are $0, 1, 4, 4, 1$; the value $-1 \equiv 4$ comes from $x \equiv 2, 3$. Modulo $13$ the squares of $0, 1, \ldots, 12$ are $0, 1, 4, 9, 3, 12, 10, 10, 12, 3, 9, 4, 1$; the value $-1 \equiv 12$ comes from $x \equiv 5, 8$.</p>
+    <p>The four pairings (by substitution, looking for $x$ in the form $x = 13u + c$):</p>
+    <ul>
+      <li>$x \equiv 5 \pmod{13}$, $x \equiv 3 \pmod 5$: $13u + 5 \equiv 3u \equiv 3$, $u \equiv 1$, $x = 18$;</li>
+      <li>$x \equiv 5 \pmod{13}$, $x \equiv 2 \pmod 5$: $3u \equiv 2$, $u \equiv 4$, $x = 57$;</li>
+      <li>$x \equiv 8 \pmod{13}$, $x \equiv 3 \pmod 5$: $3u + 3 \equiv 3$, $u \equiv 0$, $x = 8$;</li>
+      <li>$x \equiv 8 \pmod{13}$, $x \equiv 2 \pmod 5$: $3u \equiv 4$, $u \equiv 3$, $x = 47$.</li>
+    </ul>
+    <p>The solutions are $8, 18, 47, 57$. (Check: $8^2 + 1 = 65$, $18^2 + 1 = 325 = 5 \cdot 65$; and $47 = 65 - 18$, $57 = 65 - 8$, which is no coincidence: if $x$ is a solution, then so is $-x$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="classic">
+  <p>We are looking for the smallest positive integer $n$ such that $n/2$ is a perfect square, $n/3$ is a perfect cube, and $n/5$ is a perfect fifth power (all three being integers). If $n = 2^a 3^b 5^c$, what is $a + b + c$? Also prove that the smallest $n$ indeed has no other prime factors.</p>
+  <div class="check" data-answer="31" data-label="$a+b+c=$"></div>
+  <details class="hint"><p>A number is a perfect $k$th power if and only if every exponent in its prime factorization is divisible by $k$. Write down the conditions separately for the exponents $a$, $b$, and $c$.</p></details>
+  <details class="solution">
+    <p>Let $n = 2^a 3^b 5^c \cdot N$, where $N$ is not divisible by $2$, $3$, or $5$. A positive integer is a perfect $k$th power if and only if every exponent in its prime factorization is divisible by $k$.</p>
+    <ul>
+      <li>$n/2 = 2^{a-1} 3^b 5^c N$ is a perfect square: $a - 1$, $b$, $c$, and every exponent of $N$ are even.</li>
+      <li>$n/3$ is a perfect cube: $a$, $b - 1$, $c$, and every exponent of $N$ are divisible by $3$.</li>
+      <li>$n/5$ is a perfect fifth power: $a$, $b$, $c - 1$, and every exponent of $N$ are divisible by $5$.</li>
+    </ul>
+    <p>For each exponent, this is a Chinese remainder theorem system modulo $2, 3, 5$:</p>
+    <ul>
+      <li>$a \equiv 1 \pmod 2$, $a \equiv 0 \pmod 3$, $a \equiv 0 \pmod 5$;</li>
+      <li>$b \equiv 0 \pmod 2$, $b \equiv 1 \pmod 3$, $b \equiv 0 \pmod 5$;</li>
+      <li>$c \equiv 0 \pmod 2$, $c \equiv 0 \pmod 3$, $c \equiv 1 \pmod 5$.</li>
+    </ul>
+    <p>These are exactly the basis numbers of the moduli $2, 3, 5$! $a$ is divisible by $15$ and odd: $a \equiv 15 \pmod{30}$. $b$ is divisible by $10$ and $b \equiv 1 \pmod 3$: $b \equiv 10 \pmod{30}$. $c$ is divisible by $6$ and $c \equiv 1 \pmod 5$: $c \equiv 6 \pmod{30}$. The smallest nonnegative values are $a = 15$, $b = 10$, $c = 6$ (and these are positive, so $n/2$, $n/3$, $n/5$ are indeed integers).</p>
+    <p>The exponent of any prime factor of $N$ is divisible by $2$, $3$, and $5$, hence by $30$; so the smallest $n$ requires $N = 1$. The smallest number is $n = 2^{15} \cdot 3^{10} \cdot 5^6$, and $a + b + c = 31$.</p>
+    <p>Check: $n/2 = (2^7 3^5 5^3)^2$, $n/3 = (2^5 3^3 5^2)^3$, $n/5 = (2^3 3^2 5)^5$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="IMO 1989/5">
+  <p>Prove that for every positive integer $n$ there are $n$ consecutive positive integers none of which is a power of a prime (with a nonnegative integer exponent).</p>
+  <details class="hint"><p>Which property guarantees that a number is not a prime power? It is enough for two different primes to divide it.</p></details>
+  <details class="solution">
+    <p><strong>Idea:</strong> a number is certainly not a prime power (and not $1$ either) if two different primes divide it. We need to achieve this for all $n$ numbers, each with its <em>own</em> pair of primes, so that the moduli are relatively prime.</p>
+    <p>Choose $2n$ distinct primes: $p_1, q_1, p_2, q_2, \ldots, p_n, q_n$ (there are infinitely many primes). The numbers $p_1 q_1, p_2 q_2, \ldots, p_n q_n$ are pairwise relatively prime, because they have no common prime factor. By the Chinese remainder theorem there is an $x$ such that
+    $$x \equiv -i \pmod{p_i q_i} \qquad (i = 1, \ldots, n),$$
+    and by adding a multiple of the product of the moduli, $x$ can be made positive. Then $p_i \mid x + i$ and $q_i \mid x + i$ for every $i$. If $x + i$ were a power of a prime $r$, say $x + i = r^s$, then (since $x + i \gt 1$, $s \ge 1$) every prime divisor of it would be $r$, so $p_i = r = q_i$, a contradiction. Therefore none of the numbers $x + 1, \ldots, x + n$ is a prime power.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="classic">
+  <p>A lattice point $(a,\,b)$ of the coordinate plane (other than the origin) is called <em>hidden</em> if there is another lattice point in the interior of the segment joining it to the origin.</p>
+  <p>a) Show that if $\gcd(\abs{a},\,\abs{b}) = d \gt 1$, then the point $(a,\,b)$ is hidden.</p>
+  <p>b) Prove that for every positive integer $n$ there is an $n \times n$ square of lattice points (that is, $n^2$ points $(x + i,\,y + j)$, $1 \le i, j \le n$) all of whose points are hidden.</p>
+  <details class="hint"><p>Assign to each pair $(i,\,j)$ its own prime $p_{ij}$, and require $p_{ij}$ to divide both $x + i$ and $y + j$.</p></details>
+  <details class="solution">
+    <p>a) $a/d$ and $b/d$ are integers, so $(a/d,\,b/d)$ is a lattice point. We show that it lies in the interior of the segment. If $a \ne 0$, then both $(a,\,b)$ and $(a/d,\,b/d)$ lie on the line $y = \frac{b}{a}x$ through the origin, since $\frac{b}{a} \cdot \frac{a}{d} = \frac{b}{d}$. The segment is the part of this line where the first coordinate lies between $0$ and $a$, and since $d \gt 1$, $a/d$ lies strictly between $0$ and $a$. If $a = 0$, then both points lie on the $y$-axis, and $0 \lt \abs{b/d} \lt \abs{b}$, with the same sign as $b$. In both cases $(a/d,\,b/d)$ is a lattice point in the interior of the segment, different from the origin and from $(a,\,b)$, so $(a,\,b)$ is hidden.</p>
+    <p>b) Choose $n^2$ distinct primes, $p_{ij}$ for every pair $1 \le i, j \le n$, and let
+    $$\begin{aligned}
+    A_i &= p_{i1} p_{i2} \cdots p_{in},\\
+    B_j &= p_{1j} p_{2j} \cdots p_{nj}.
+    \end{aligned}$$
+    $A_i$ is the product of the primes in the $i$th “row,” and $B_j$ that of the $j$th “column.” Different rows contain different primes, so $A_1, \ldots, A_n$ are pairwise relatively prime; similarly, so are $B_1, \ldots, B_n$. By the Chinese remainder theorem there are an $x$ and a $y$ such that
+    $$\begin{aligned}
+    x &\equiv -i \pmod{A_i},\\
+    y &\equiv -j \pmod{B_j}
+    \end{aligned}$$
+    for every $i$ and every $j$, respectively. (The two systems are independent of each other: one concerns only $x$, the other only $y$.) Then $p_{ij} \mid A_i \mid x + i$ and $p_{ij} \mid B_j \mid y + j$, so $p_{ij}$ is a common divisor of the two coordinates. By adding a multiple of the product $A_1 \cdots A_n$ to $x$ and a multiple of $B_1 \cdots B_n$ to $y$, we can make $x$ and $y$ positive; then every coordinate is positive, $\gcd(x + i,\,y + j) \ge p_{ij} \gt 1$, and by part a) the point $(x + i,\,y + j)$ is hidden.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Let $f$ be a polynomial with integer coefficients, and let $N(m)$ denote the number of solutions of the congruence $f(x) \equiv 0 \pmod m$ among the numbers $0, 1, \ldots, m - 1$.</p>
+  <p>a) Prove that if $\gcd(m,\,n) = 1$, then $N(mn) = N(m) \cdot N(n)$.</p>
+  <p>b) How many solutions does the congruence $x^2 \equiv 1 \pmod{120}$ have among the numbers $0, 1, \ldots, 119$?</p>
+  <div class="check" data-answer="16" data-label="b) "></div>
+  <details class="hint"><p>If $x \equiv x' \pmod m$, then $f(x) \equiv f(x') \pmod m$. Use the bijection $\Z_{mn} \to \Z_m \times \Z_n$.</p></details>
+  <details class="solution">
+    <p>a) Congruences can be multiplied and added, so if $x \equiv x' \pmod m$, then $f(x) \equiv f(x') \pmod m$: whether a number is a solution depends only on its residue class. Let $S_m \subseteq \{0, \ldots, m - 1\}$ denote the set of solutions modulo $m$, and define $S_n$ and $S_{mn}$ similarly.</p>
+    <p>Consider the map $g\colon S_{mn} \to S_m \times S_n$, $x \mapsto (x \bmod m,\ x \bmod n)$. It is well defined: if $mn \mid f(x)$, then $m \mid f(x)$, so $f(x \bmod m) \equiv f(x) \equiv 0 \pmod m$, and similarly for $n$. It is injective, because by the Chinese remainder theorem the two remainders determine $x$ uniquely modulo $mn$. It is surjective: if $r \in S_m$ and $s \in S_n$, then the Chinese remainder theorem gives a number $x \in \{0, \ldots, mn - 1\}$ such that $x \equiv r \pmod m$ and $x \equiv s \pmod n$; then $f(x) \equiv f(r) \equiv 0 \pmod m$ and $f(x) \equiv f(s) \equiv 0 \pmod n$, so by the lemma $mn \mid f(x)$, that is, $x \in S_{mn}$. Thus $g$ is a bijection, and $N(mn) = |S_m \times S_n| = N(m)\, N(n)$.</p>
+    <p>b) $120 = 8 \cdot 3 \cdot 5$, with pairwise relatively prime factors, so $N(120) = N(8)\, N(3)\, N(5)$ (applying part a) twice). Modulo $8$ the square of every odd number is $1$: $1^2 = 1$, $3^2 = 9$, $5^2 = 25$, $7^2 = 49$, all $\equiv 1$, while the squares of even numbers are even; so $N(8) = 4$. If $p$ is an odd prime, then $p \mid (x - 1)(x + 1)$ if and only if $p \mid x - 1$ or $p \mid x + 1$, and $1 \not\equiv -1 \pmod p$, so $N(p) = 2$. Therefore $N(120) = 4 \cdot 2 \cdot 2 = 16$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Chinese remainder theorem:</strong> if $m_1, \ldots, m_k$ are pairwise relatively prime, then the system $x \equiv a_i \pmod{m_i}$ always has a solution, and it is unique modulo $M = m_1 \cdots m_k$.</li>
+    <li><strong>Uniqueness:</strong> if each of several pairwise relatively prime numbers divides $x - x'$, then so does their product.</li>
+    <li><strong>Existence by counting:</strong> the map $x \mapsto$ (remainders) on $\{0, \ldots, M - 1\}$ is injective, and both sides have the same number of elements, so it is a bijection.</li>
+    <li><strong>Construction:</strong> $x = \sum a_i M_i y_i$, where $M_i = M/m_i$ and $y_i$ is the inverse of $M_i$ modulo $m_i$. The basis number $e_i = M_i y_i$ is $1$ modulo $m_i$ and $0$ modulo the other moduli. By hand, step-by-step substitution is often faster.</li>
+    <li><strong>Structure:</strong> if $\gcd(m,\,n) = 1$, then $\Z_{mn} \leftrightarrow \Z_m \times \Z_n$ is a bijection that commutes with addition and multiplication. Hence the numbers of solutions of polynomial congruences multiply.</li>
+    <li><strong>Moduli that are not relatively prime:</strong> the system is solvable if and only if $\gcd(m_i,\,m_j) \mid a_i - a_j$ for every pair; in that case the solution is unique modulo $\lcm(m_1,\,\ldots,\,m_k)$. Method: split into prime powers; for each prime, the strongest condition remains.</li>
+    <li><strong>Competition recipe:</strong> assign to the consecutive numbers $x + i$ their own pairwise relatively prime moduli, and solve the system $x \equiv -i \pmod{q_i}$. This way we get, for example, $1000$ consecutive numbers each divisible by a perfect square greater than $1$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invariants and Monovariants: Processes That Must End</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-combinatorics-06">
+<main class="lesson">
+
+<h1>Invariants and Monovariants: Processes That Must End</h1>
+<p class="lead">About a system that changes step by step, we usually ask two kinds of questions: can a given state be reached, and does the process come to an end? The first is answered by quantities that <strong>never change</strong> (invariants), the second by quantities that <strong>change in only one direction</strong> (monovariants). In this lesson we learn to use both, separately and together.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In a parliament, every member has at most three enemies among the other members (enmity is mutual). The speaker wants to split the members into two houses so that nobody has more than one enemy in their own house. A simple proposal: split them up somehow, and if someone is unhappy because they have at least two enemies in their own house, move them to the other house. Repeat this as long as someone is unhappy.</p>
+<p>The member who is moved becomes happy, but meanwhile some members of the other house may become unhappy. Couldn’t we end up pushing the members back and forth forever? We cannot try out every possibility: with just $100$ members there are already $2^{100}$ ways to split them, a $31$-digit number. Still, with a single clever idea we will prove that the reshuffling <em>always</em> comes to an end, no matter in what order we pick the unhappy members.</p>
+<p>The idea: find a quantity that <strong>decreases</strong> at every step and cannot decrease forever. Such a quantity is a <em>monovariant</em>. Before we introduce it, let us recall its sibling, the invariant, and sharpen it with a new tool, <a href="../4/4-number-theory-03.html">congruences</a>.</p>
+
+<h2>Review: Invariants and the Digit Sum</h2>
+<p>In the lesson <a href="../3/3-combinatorics-04.html">Invariants and Colorings</a> we studied systems that change step by step: we are given a starting state and the allowed moves, and a state is reachable if we can get to it in finitely many moves.</p>
+
+<div class="box def" data-title="invariant (review)">
+  <p>A quantity assigned to the states is an <strong>invariant</strong> if no allowed move changes it. If the value of an invariant in the target state differs from its value in the starting state, then the target state <strong>cannot be reached</strong>. The converse fails: if the invariant does not rule out the target, that does not guarantee the target can be reached.</p>
+</div>
+
+<p>Often it is not the quantity itself that stays the same, only its remainder upon division by some $m$. With congruences we write this briefly: the remainder of the quantity $f$ is invariant if at every step the new value satisfies $f' \equiv f \pmod{m}$. This holds whenever $f$ always changes by a multiple of $m$. The most common situation of this kind comes from the digit sum.</p>
+
+<div class="box thm" data-title="the digit sum and the remainder mod $9$">
+  <p>Let $S(n)$ denote the sum of the digits of the positive integer $n$. Then
+  $$\begin{gathered} n \equiv S(n) \pmod{9}, \\ \text{and therefore} \quad n \equiv S(n) \pmod{3}. \end{gathered}$$
+  If $n'$ is obtained by rearranging the digits of $n$, then $n \equiv n' \pmod 9$, that is, $9 \mid n - n'$.</p>
+</div>
+
+<div class="box proof">
+  <p>Let the digits of $n$, from right to left, be $a_0, a_1, \dots, a_k$, so that
+  $$n = a_k \cdot 10^k + \dots + a_2 \cdot 10^2 + a_1 \cdot 10 + a_0.$$
+  Since $10 = 9 + 1$, we have $10 \equiv 1 \pmod 9$, and congruences can be raised to powers: $10^j \equiv 1^j = 1 \pmod 9$ for every $j \ge 0$. Congruences can be multiplied and added, so
+  $$\begin{aligned} n &\equiv a_k \cdot 1 + \dots + a_1 \cdot 1 + a_0 \\ &= S(n) \pmod 9. \end{aligned}$$
+  If $9 \mid n - S(n)$, then also $3 \mid n - S(n)$; this is the second statement. Rearranging does not change the digit sum: $S(n') = S(n)$, so $n \equiv S(n) = S(n') \equiv n' \pmod 9$.</p>
+</div>
+
+<div class="box example" data-title="a number and its rearrangement">
+  <p><strong>Problem.</strong> We rearrange the digits of a positive integer (with no $0$ moved to the first place). Can the difference of the original number and the new number be $2026$?</p>
+  <p><strong>Solution.</strong> By the theorem, the difference of the two numbers is always divisible by $9$. The digit sum of $2026$ is $10$, which leaves remainder $1$ when divided by $9$, so $2026 \equiv 1 \pmod 9$, and $2026$ is not divisible by $9$. So it <strong>is not possible</strong>.</p>
+  <p><em>Where is the invariant?</em> Think of the operation “rearrange” as a move: no rearrangement changes the remainder mod $9$. So after any sequence of rearrangements, however long, the difference is divisible by $9$.</p>
+</div>
+
+<div class="box example" data-title="which modulus do we need?">
+  <p><strong>Problem.</strong> At the start, the number $1$ is on the board. In one move we may add $12$ to the number on the board, or rearrange its digits in any way (with no $0$ in the first place). <strong>a)</strong> Can we reach $2025$? <strong>b)</strong> Can we reach $2026$?</p>
+  <p><strong>Looking for an invariant.</strong> Rearranging preserves the remainder mod $9$, but adding $12$ does not: $12 \equiv 3 \pmod 9$. The remainder mod $3$, however, is preserved by both moves: by rearranging because of the theorem, and by adding $12$ because $12 \equiv 0 \pmod 3$. So the <strong>remainder of the number mod $3$ is invariant</strong>; at the start it is $1$.</p>
+  <p><strong>a)</strong> $2025 \equiv 2 + 0 + 2 + 5 = 9 \equiv 0 \pmod 3$. The remainder is not $1$, so $2025$ <strong>cannot be reached</strong>.</p>
+  <p><strong>b)</strong> $2026 \equiv 10 \equiv 1 \pmod 3$: the invariant does not rule it out. That is not yet a proof; we need a construction. Adding $12$ does not change the remainder mod $12$, so we look for a number that leaves the same remainder as $2026$ when divided by $12$, namely $10$. Let’s experiment:
+  $$1 \xrightarrow{+12} 13 \xrightarrow{\text{rearrange}} 31 \xrightarrow{+12} 43 \xrightarrow{\text{rearrange}} 34.$$
+  The number $34 = 2 \cdot 12 + 10$ works. From here, adding $12$ another $166$ times gives $34 + 166 \cdot 12 = 2026$. So $2026$ <strong>can be reached</strong>.</p>
+  <p><em>What should we watch out for?</em> The modulus has to fit the moves: we need an $m$ for which <em>every</em> move preserves the remainder. Here $9$ was too big, and $3$ was just right.</p>
+</div>
+
+<h2>Processes That Come to an End</h2>
+<p>An invariant tells us where we <em>cannot</em> get. Now comes a different question: if we keep making moves as long as we can, does the process stop? For this we need a quantity that changes in one direction, not one that stays the same.</p>
+
+<div class="box def" data-title="monovariant">
+  <p>In a system that changes step by step, a numerical quantity assigned to the states is a <strong>monovariant</strong> (a quantity that changes monotonically) if every allowed move changes it in the same direction: either no move increases it, or no move decreases it.</p>
+  <p>If every allowed move <strong>actually</strong> decreases it (the new value is smaller than the old one), we speak of a <strong>strictly decreasing</strong> monovariant; strictly increasing is defined similarly.</p>
+</div>
+
+<p>The process <strong>comes to an end</strong> (stops) when we reach a state from which there is no allowed move. We want to prove that <em>whatever</em> sequence of moves we choose, we reach such a state after finitely many moves.</p>
+
+<div class="box thm" data-title="a decreasing integer-valued quantity">
+  <p>Suppose that in every state a quantity takes a <strong>nonnegative integer</strong> value, and every allowed move makes it <strong>strictly decrease</strong>. If its starting value is $N$, then <strong>at most $N$ moves</strong> can be made; that is, the process stops after at most $N$ moves, in whatever order we make them.</p>
+  <p>If the quantity is always a <strong>positive integer</strong>, then at most $N - 1$ moves can be made.</p>
+</div>
+
+<div class="box proof">
+  <p>Let $f_0 = N$ be the starting value of the quantity, and let $f_1, f_2, \dots$ be its values after the first, second, … move. For integers, “strictly smaller” means smaller by at least $1$: $f_{i+1} \le f_i - 1$. Applying this repeatedly, after $k$ moves
+  $$\begin{aligned} f_k &\le f_{k-1} - 1 \le f_{k-2} - 2 \\ &\le \dots \le f_0 - k = N - k. \end{aligned}$$
+  If we were able to make $k$ moves, then $f_k \ge 0$, so $N - k \ge 0$, that is, $k \le N$. So more than $N$ moves are impossible: after the $N$th move at the latest, we reach a state from which no further move is possible. For positive integer values $f_k \ge 1$, which gives $k \le N - 1$.</p>
+</div>
+
+<p>Sometimes the quantity is not an integer, but the number of states is finite. The idea still works:</p>
+
+<div class="box cor" data-title="finitely many states">
+  <p>If the system has only <strong>finitely many</strong> states, say $M$ of them, and a quantity (which can be any number, not necessarily an integer) strictly decreases with every allowed move, then the process stops after at most $M - 1$ moves.</p>
+</div>
+
+<div class="box proof">
+  <p>Along the sequence of moves, the values of the quantity are $f_0 \gt f_1 \gt f_2 \gt \dots$, so they are all different. Each state has a single value, so the states visited are also all different: we never return to a state. If we made $k$ moves, we visited $k + 1$ different states, so $k + 1 \le M$, that is, $k \le M - 1$.</p>
+</div>
+
+<div class="box warn" data-title="all three conditions are needed">
+  <ul>
+    <li><strong>Decreasing is not enough.</strong> If in one move we replace the positive number on the board by its half, the number strictly decreases at every move, and yet the process never ends: $1, \frac12, \frac14, \frac18, \dots$ Here the values are not integers, and there are infinitely many states.</li>
+    <li><strong>Integer is not enough.</strong> If in one move we decrease the integer by $1$, that does not end either: $3, 2, 1, 0, -1, -2, \dots$ Here there is no lower bound.</li>
+    <li><strong>“Never increases” is not enough.</strong> If the quantity may also stay the same in a move, the process may go on forever. The theorem needs <em>strict</em> decrease.</li>
+  </ul>
+</div>
+
+<div class="box note" data-title="monovariants and impossibility">
+  <p>A monovariant can also prove that a state is unreachable. If a quantity never increases, then we cannot reach a state in which it is larger than in the starting state. For an invariant, the condition was equality of the values; here it is only a one-sided inequality—which is why a monovariant is often useful even where nothing stays the same.</p>
+</div>
+
+<h2>The Parliament Problem</h2>
+<p>Let’s return to the problem from the introduction! We regard the members as the vertices of a <a href="../3/3-combinatorics-03.html">graph</a>, and join two vertices by an edge if the two members are enemies. By hypothesis, every vertex has degree at most $3$.</p>
+
+<div class="box thm" data-title="splitting the parliament">
+  <p>If every member of a parliament has at most $3$ enemies, then the members can be split into two houses so that everyone has at most $1$ enemy in their <strong>own</strong> house. Moreover, we get such a split if, starting from an arbitrary split, we keep moving some unhappy member (one with at least $2$ enemies in their own house) to the other house, as long as there is one.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>The monovariant.</strong> For a given split, let $E$ be the number of enemy pairs whose two members sit in the same house (these are the red edges in the figure). $E$ is a nonnegative integer.</p>
+  <p><strong>The effect of one move.</strong> Let $v$ be an unhappy member: $v$ has $s \ge 2$ enemies in their own house. In total $v$ has at most $3$ enemies, so at most $3 - s \le 1$ in the other house. Move $v$ to the other house! Enemy pairs that do not involve $v$ do not change: two such members stay where they were. Of the pairs containing $v$, before the move $s$ were within a house; after the move, the pairs that $v$ forms with enemies in the other house become pairs within a house, and there are at most $3 - s$ of these. So
+  $$\begin{aligned} E_{\text{new}} &\le E - s + (3 - s) \\ &= E - (2s - 3) \le E - 1, \end{aligned}$$
+  since $s \ge 2$ gives $2s - 3 \ge 1$. At every move, $E$ strictly decreases.</p>
+  <p><strong>Conclusion.</strong> By the theorem on decreasing integer-valued quantities, the process stops after at most $E_0$ moves, where $E_0$ is the starting value. It stops when there is no unhappy member—that is, when everyone has at most $1$ enemy in their own house.</p>
+</div>
+
+<figure class="geo" style="max-width:470px" data-bbox="-3.3,3.75,3.3,-3.75" data-hint="Click an unhappy member (outlined in red): they move to the other house. The “One move” button moves one unhappy member.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const P = [], R1 = 2.35, R2 = 1.1;
+    for (let k = 0; k < 5; k++) { const t = (90 + 72 * k) * Math.PI / 180; P[k] = [R1 * Math.cos(t), R1 * Math.sin(t)]; }
+    for (let k = 0; k < 5; k++) { const t = (90 + 72 * k) * Math.PI / 180; P[5 + k] = [R2 * Math.cos(t), R2 * Math.sin(t)]; }
+    const E = [];
+    for (let k = 0; k < 5; k++) { E.push([k, (k + 1) % 5]); E.push([5 + k, 5 + (k + 2) % 5]); E.push([k, 5 + k]); }
+    let side = Array(10).fill(0), moves = 0;
+    const seg = E.map(([u, v]) => b.create('segment', [P[u], P[v]], {...T, strokeWidth: 2}));
+    const own = (i) => E.filter(([u, v]) => (u === i || v === i) && side[u] === side[v]).length;
+    const pts = [], lab = [];
+    const toggle = (i) => { side[i] = 1 - side[i]; moves++; refresh(); };
+    for (let i = 0; i < 10; i++) {
+      pts[i] = b.create('point', P[i], {...T, name: '', size: narrow ? 11 : 13, strokeWidth: 3, showInfobox: false});
+      pts[i].on('down', () => {
+        if (own(i) >= 2) { toggle(i); return; }
+        info.setText('This member isn’t unhappy—that move is not allowed!'); info.setAttribute({strokeColor: C.orange}); b.update();
+      });
+      lab[i] = b.create('text', [P[i][0], P[i][1], 'A'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 12 : 14, strokeColor: C.bg, cssStyle: 'pointer-events:none;font-weight:600'});
+    }
+    const inner = () => E.filter(([u, v]) => side[u] === side[v]).length;
+    const unhappy = () => { const r = []; for (let i = 0; i < 10; i++) if (own(i) >= 2) r.push(i); return r; };
+    b.create('text', [-3.15, 3.4, () => 'Enemy pairs within a house: E = ' + inner()], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-3.15, -2.6, ''], {...T, anchorY: 'middle', fontSize: fs});
+    const refresh = () => {
+      E.forEach(([u, v], j) => {
+        const same = side[u] === side[v];
+        seg[j].setAttribute({strokeColor: same ? C.red : C.muted, strokeWidth: same ? 3.5 : 1.5, dash: same ? 0 : 2});
+      });
+      const un = unhappy();
+      for (let i = 0; i < 10; i++) {
+        const col = side[i] ? C.orange : C.blue;
+        pts[i].setAttribute({fillColor: col, strokeColor: un.includes(i) ? C.red : col, strokeWidth: un.includes(i) ? 4 : 2});
+        lab[i].setText(side[i] ? 'B' : 'A');
+      }
+      if (un.length === 0) { info.setText('Done! No member is unhappy (' + moves + ' moves).'); info.setAttribute({strokeColor: C.green}); }
+      else { info.setText('Unhappy members: ' + un.length + '   ·   moves: ' + moves); info.setAttribute({strokeColor: C.fg}); }
+      b.update();
+    };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -3.3, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-3.15, 'One move', () => {
+      const un = unhappy(); if (!un.length) return;
+      let best = un[0]; for (const i of un) if (own(i) > own(best)) best = i;
+      toggle(best);
+    });
+    btn(narrow ? -0.6 : -0.9, 'Start over', () => { side = Array(10).fill(0); moves = 0; refresh(); });
+    refresh();
+  </script>
+  <figcaption>Ten members, each with exactly $3$ enemies. Blue: house $A$; orange: house $B$. The red edges are the enemy pairs within a house, and the members outlined in red are unhappy. At the start everyone sits in house $A$, and $E = 15$. However you move the unhappy members, $E$ decreases with every move—watch it happen!</figcaption>
+</figure>
+
+<div class="box note" data-title="at most how many moves are needed?">
+  <p>If there are $n$ members, then the sum of the degrees is at most $3n$. The sum of the degrees is twice the number of edges, so there are at most $\frac{3n}{2}$ enemy pairs. Hence $E_0 \le \frac{3n}{2}$, and the reshuffling ends after at most that many moves—with $100$ members, after at most $150$ moves. That is tiny compared with the $2^{100}$ possible splits.</p>
+</div>
+
+<div class="box note" data-title="the same with the extremal principle">
+  <p>The proof can also be told with the method of <a href="../4/4-combinatorics-05.html">extreme cases</a>. The number of splits is finite, so among them there is one in which $E$ is as small as possible. In it there is no unhappy member, because moving such a member would decrease $E$ even further. The advantage of the monovariant version is that it also gives a <em>procedure</em>: it tells us how to find a good split.</p>
+</div>
+
+<h2>Adjacent Swaps and the Number of Inversions</h2>
+<p>Children of different heights stand in a row. The teacher asks that whenever, of two neighbors, the one on the left is taller, they swap places. Does the swapping stop, and how many swaps are needed? In terms of numbers: we are given a sequence of distinct numbers, and in one move we may swap two adjacent entries.</p>
+
+<div class="box def" data-title="inversion">
+  <p>Let $a_1, a_2, \dots, a_n$ be a sequence of distinct numbers. Two entries $a_i$ and $a_j$ with $i \lt j$ form an <strong>inversion</strong> if they are in the wrong order: $a_i \gt a_j$. The number of inversions is the number of pairs of entries that form an inversion. We denote it by $I$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 320 130" role="img" aria-label="The sequence 3, 1, 4, 5, 2; arcs join the pairs that form inversions: 3 and 1, 3 and 2, 4 and 2, 5 and 2">
+    <path d="M40,88 Q70,54 100,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M40,88 Q160,-48 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M160,88 Q220,20 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M220,88 Q250,54 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="40" y="112" text-anchor="middle" font-size="18" fill="currentColor">3</text>
+    <text x="100" y="112" text-anchor="middle" font-size="18" fill="currentColor">1</text>
+    <text x="160" y="112" text-anchor="middle" font-size="18" fill="currentColor">4</text>
+    <text x="220" y="112" text-anchor="middle" font-size="18" fill="currentColor">5</text>
+    <text x="280" y="112" text-anchor="middle" font-size="18" fill="currentColor">2</text>
+  </svg>
+  <figcaption>The inversions of the sequence $3, 1, 4, 5, 2$: an arc joins each pair in the wrong order. There are four arcs, so $I = 4$.</figcaption>
+</figure>
+
+<p>A good way to count the inversions is to count, for each entry, how many <em>smaller</em> entries stand to its <em>right</em>, and add these up. In the sequence $3, 1, 4, 5, 2$: to the right of $3$ there are two smaller ones ($1$ and $2$), to the right of $1$ none, to the right of $4$ one ($2$), to the right of $5$ one ($2$), and to the right of $2$ none. In total $2 + 0 + 1 + 1 + 0 = 4$.</p>
+
+<div class="box lemma" data-title="the effect of one adjacent swap">
+  <p>If we swap two adjacent entries of a sequence, the number of inversions changes by <strong>exactly $1$</strong>: it decreases by $1$ if the two entries were in the wrong order, and increases by $1$ if they were in the right order.</p>
+</div>
+
+<div class="box proof">
+  <p>Swap the entries $x$ and $y$ in positions $p$ and $p+1$. Let’s see which pairs of entries can change their order.</p>
+  <ul>
+    <li>If neither member of the pair is $x$ or $y$, both entries stay in place, and their pair does not change.</li>
+    <li>If the pair consists of $x$ (or $y$) and a third entry $z$, then both before and after the swap $z$ stands either before both of them or after both of them—since $x$ and $y$ are next to each other. So the relative order of $x$ and $z$ does not change, and the same is true for $y$ and $z$.</li>
+    <li>Only the pair $\{x,\,y\}$ reverses its order: if it was an inversion, it stops being one; if it was not, it becomes one.</li>
+  </ul>
+</div>
+
+<div class="box thm" data-title="sorting by adjacent swaps">
+  <p>For a sequence of distinct numbers with $I$ inversions:</p>
+  <ol>
+    <li>sorting it into increasing order by adjacent swaps takes <strong>at least $I$ moves</strong>;</li>
+    <li>if we always swap an adjacent pair that is in the wrong order, then the process—whichever such pair we choose—ends after <strong>exactly $I$ moves</strong>, and at the end the sequence is increasing.</li>
+  </ol>
+  <p>The number of inversions is at most $\frac{n(n-1)}{2}$, with equality only for the decreasing order.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>1.</strong> An increasing sequence has no inversions. By the lemma, a swap decreases the number of inversions by at most $1$, so getting from $I$ to $0$ takes at least $I$ swaps.</p>
+  <p><strong>2.</strong> Here $I$ is a strictly decreasing, nonnegative integer-valued monovariant: at every move it decreases by exactly $1$. So after exactly $I$ moves it becomes $0$, and then we must stop, because without inversions there is no adjacent pair in the wrong order either. Conversely, if the process stops, then every adjacent pair is in the right order: $a_1 \lt a_2 \lt \dots \lt a_n$, the sequence is increasing, and $I = 0$. So the process cannot stop earlier; it stops after exactly $I$ moves.</p>
+  <p><strong>The upper bound.</strong> From $n$ entries we can form $\frac{n(n-1)}{2}$ pairs, so there cannot be more inversions than that. All $\frac{n(n-1)}{2}$ pairs are inversions exactly when every entry is larger than every entry to its right, that is, when the sequence is decreasing.</p>
+</div>
+
+<div class="box example" data-title="sorting $3, 1, 4, 5, 2$">
+  <p>$I = 4$, so at least $4$ swaps are needed, and swapping neighbors that are in the wrong order, exactly $4$ swaps are also enough. One possible sequence of moves (the swapped pair is underlined):
+  $$\begin{aligned} &\underline{3, 1}, 4, 5, 2 \;\to\; 1, 3, 4, \underline{5, 2} \;\to\; 1, 3, \underline{4, 2}, 5 \\ \to\; &1, \underline{3, 2}, 4, 5 \;\to\; 1, 2, 3, 4, 5. \end{aligned}$$
+  The number of inversions after each move: $4, 3, 2, 1, 0$. If we choose the pairs in a different order, the moves will be different, but their number is again exactly $4$.</p>
+</div>
+
+<p>Try it on a longer sequence! In the figure below, the height of each bar is proportional to the number. Clicking the <strong>⇄</strong> symbol below the numbers swaps the two neighbors; a red symbol marks neighbors in the wrong order.</p>
+
+<figure class="geo" style="max-width:520px" data-bbox="0,7.3,9.9,-1.4" data-hint="Click the ⇄ symbols below the numbers! “Shuffle” gives a new sequence.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 8, START = [4, 7, 1, 8, 3, 6, 2, 5];
+    let arr = START.slice(), steps = 0, last = -1, msg = '', I0 = 0;
+    const X = (i) => 0.75 + i * 1.2, Y0 = 1.0, H = 0.62;
+    const inv = () => { let c = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (arr[i] > arr[j]) c++; return c; };
+    const bars = [], nums = [], gaps = [], hits = [];
+    for (let i = 0; i < N; i++) {
+      bars[i] = b.create('polygon', [[X(i) - 0.42, Y0], [X(i) + 0.42, Y0], [X(i) + 0.42, () => Y0 + H * arr[i]], [X(i) - 0.42, () => Y0 + H * arr[i]]],
+        {...T, fillOpacity: 0.35, vertices: {visible: false}, borders: {strokeWidth: 1.5, highlight: false}});
+      nums[i] = b.create('text', [X(i), 0.5, () => String(arr[i])], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1});
+    }
+    const swap = (i) => {
+      const bad = arr[i] > arr[i + 1];
+      [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+      steps++; last = i;
+      msg = bad ? 'You swapped a pair in the wrong order: I went down by one.' : 'You swapped a pair in the right order: I went up by one.';
+      refresh();
+    };
+    for (let i = 0; i < N - 1; i++) {
+      gaps[i] = b.create('text', [X(i) + 0.6, -0.2, '⇄'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3, cssStyle: 'pointer-events:none;font-weight:700'});
+      hits[i] = b.create('point', [X(i) + 0.6, -0.2], {...T, name: '', size: Math.max(10, Math.round(0.42 * W / 9.9)), fillOpacity: 0, strokeOpacity: 0, showInfobox: false});
+      hits[i].on('down', () => swap(i));
+    }
+    const status = b.create('text', [0.15, 6.9, () => 'Number of inversions: I = ' + inv() + '   ·   swaps: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const note = b.create('text', [0.15, 6.35, () => msg], {...T, anchorY: 'middle', fontSize: fs - 1});
+    const refresh = () => {
+      for (let i = 0; i < N; i++) {
+        const hl = last >= 0 && (i === last || i === last + 1);
+        bars[i].setAttribute({fillColor: hl ? C.orange : C.blue});
+        bars[i].borders.forEach((e) => e.setAttribute({strokeColor: hl ? C.orange : C.blue}));
+      }
+      for (let i = 0; i < N - 1; i++) gaps[i].setAttribute({strokeColor: arr[i] > arr[i + 1] ? C.red : C.muted});
+      if (inv() === 0) { msg = 'Sorted in ' + steps + ' swaps (there were ' + I0 + ' inversions at the start).'; note.setAttribute({strokeColor: C.green}); }
+      else note.setAttribute({strokeColor: C.fg});
+      b.update();
+    };
+    const reset = (a) => { arr = a; steps = 0; last = -1; I0 = inv(); msg = 'At the start there are ' + I0 + ' inversions.'; refresh(); };
+    const shuffle = () => { const a = [1, 2, 3, 4, 5, 6, 7, 8]; for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -0.95, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(0.15, 'Shuffle', () => reset(shuffle()));
+    btn(narrow ? 3.0 : 2.1, 'Original sequence', () => reset(START.slice()));
+    reset(START.slice());
+  </script>
+  <figcaption>The original sequence has $15$ inversions. If you always swap at a red symbol, you will be done after exactly $15$ swaps, whichever red symbol you choose. A swap at a gray symbol creates an unnecessary inversion, which costs one more swap later.</figcaption>
+</figure>
+
+<div class="box cor" data-title="the parity of the number of inversions">
+  <p>Every adjacent swap changes the parity of the number of inversions. So if we get one sequence from another by $k$ adjacent swaps, then the parity of $k$ equals the parity of the difference between the numbers of inversions of the two sequences. Here an invariant goes along with the monovariant: the parity of $I + k$ does not change.</p>
+</div>
+
+<div class="box note" data-title="bubble sort">
+  <p>In programming, this procedure is called <strong>bubble sort</strong>: the large entries travel toward the end of the row like “bubbles.” By our theorem, bubble sort makes exactly as many swaps as there are inversions, and no procedure using adjacent swaps can be faster.</p>
+</div>
+
+<h2>Numbers on a Circle</h2>
+<p>Now, besides the monovariant, we also ask about the final state: if the process stops, <em>what</em> state does it stop in?</p>
+
+<div class="box example" data-title="subtraction on a circle: the sum as a monovariant">
+  <p><strong>Problem.</strong> Positive integers are written around a circle. In one move we choose two adjacent, different numbers and replace the larger one by the difference of the two. Prove that the process comes to an end, and determine the final state! How does it end if the numbers, in order, are $20, 12, 36, 28$?</p>
+  <figure class="svg">
+    <svg viewBox="0 0 420 190" role="img" aria-label="Four numbers on a circle: 20, 12, 36, 28. One move: of the adjacent 20 and 12, the 20 is replaced by 8.">
+      <circle cx="95" cy="95" r="60" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <line x1="95" y1="35" x2="155" y2="95" stroke="var(--example)" stroke-width="3"/>
+      <circle cx="95" cy="35" r="19" fill="var(--bg-elev)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="155" cy="95" r="19" fill="var(--bg-elev)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="95" cy="155" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="35" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="95" y="41" text-anchor="middle" font-size="16" fill="currentColor">20</text>
+      <text x="155" y="101" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+      <text x="95" y="161" text-anchor="middle" font-size="16" fill="currentColor">36</text>
+      <text x="35" y="101" text-anchor="middle" font-size="16" fill="currentColor">28</text>
+      <line x1="186" y1="95" x2="232" y2="95" stroke="currentColor" stroke-width="2"/>
+      <path d="M232,89 L242,95 L232,101 z" fill="currentColor"/>
+      <text x="213" y="80" text-anchor="middle" font-size="14" fill="var(--example)">20 − 12</text>
+      <circle cx="330" cy="95" r="60" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="330" cy="35" r="19" fill="var(--example-soft)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="390" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="330" cy="155" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="270" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="330" y="41" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+      <text x="390" y="101" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+      <text x="330" y="161" text-anchor="middle" font-size="16" fill="currentColor">36</text>
+      <text x="270" y="101" text-anchor="middle" font-size="16" fill="currentColor">28</text>
+    </svg>
+    <figcaption>The first move: of the adjacent numbers $20$ and $12$, the larger one is replaced by their difference, $8$. The sum drops from $96$ to $84$.</figcaption>
+  </figure>
+  <p><strong>The process comes to an end.</strong> If the larger number is $a$ and the smaller is $b$, then $a$ is replaced by $a - b$. This is a positive integer, since $a \gt b$, so the circle always holds positive integers. The sum of the numbers decreases by $b \ge 1$. The sum is a positive integer-valued, strictly decreasing monovariant, so by the theorem the process comes to an end.</p>
+  <p><strong>The final state.</strong> The process stops when there are no two adjacent different numbers, that is, when any two neighbors are equal. Going around the circle, it follows that <strong>all the numbers are equal</strong>.</p>
+  <p><strong>What is this common value?</strong> Now we need an invariant. Consider the set of positive integers that divide <em>all</em> the numbers on the circle (the common divisors). If $d \mid a$ and $d \mid b$, then $d \mid a - b$; and if $d \mid a - b$ and $d \mid b$, then $d \mid (a - b) + b = a$. The other numbers do not change, so a number is a common divisor before the move exactly when it is one after the move. The set of common divisors is invariant, and therefore so is the greatest common divisor, the gcd of all the numbers. At the end every number is $g$; their common divisors are the divisors of $g$, and the greatest of these is $g$. So the common value is <strong>the greatest common divisor of the starting numbers</strong>.</p>
+  <p><strong>The specific case.</strong> $\gcd(20, 12, 36, 28) = 4$, so at the end all four numbers will be $4$, however we move. One possible run, together with the sum:</p>
+  <table>
+    <thead><tr><th>numbers on the circle</th><th>sum</th></tr></thead>
+    <tbody>
+      <tr><td>$20, 12, 36, 28$</td><td>$96$</td></tr>
+      <tr><td>$8, 12, 36, 28$</td><td>$84$</td></tr>
+      <tr><td>$8, 12, 24, 28$</td><td>$72$</td></tr>
+      <tr><td>$8, 12, 24, 4$</td><td>$48$</td></tr>
+      <tr><td>$4, 12, 24, 4$</td><td>$44$</td></tr>
+      <tr><td>$4, 12, 12, 4$</td><td>$32$</td></tr>
+      <tr><td>$4, 8, 12, 4$</td><td>$28$</td></tr>
+      <tr><td>$4, 8, 4, 4$</td><td>$20$</td></tr>
+      <tr><td>$4, 4, 4, 4$</td><td>$16$</td></tr>
+    </tbody>
+  </table>
+  <p>(In the move after the state $8, 12, 24, 4$, the last and the first numbers form the adjacent pair: of $4$ and $8$, the $8$ was replaced by $8 - 4 = 4$.)</p>
+</div>
+
+<p>Sometimes the obvious quantity, the sum, is itself invariant, so it cannot serve as a monovariant. In such cases the <strong>sum of squares</strong> can help: it measures well how “uneven” the numbers are.</p>
+
+<div class="box example" data-title="evening out: the sum of squares as a monovariant">
+  <p><strong>Problem.</strong> Five children have $9, 1, 4, 7, 2$ candies, respectively. If someone has at least $2$ more candies than someone else, they may give that person one candy; they keep doing this as long as they can. Prove that the giving comes to an end, and find how many candies the children will have at the end (how many children will have how many)!</p>
+  <p><strong>The sum does not help.</strong> The total number of candies is always $23$: it is an invariant.</p>
+  <p><strong>The sum of squares.</strong> Let $Q$ be the sum of the squares of the numbers of candies. If $x \ge y + 2$, and the child with $x$ candies gives one to the child with $y$ candies, then only these two terms change:
+  $$\begin{aligned}
+  Q_{\text{new}} - Q &= (x - 1)^2 - x^2 + (y + 1)^2 - y^2 \\
+  &= (-2x + 1) + (2y + 1) \\
+  &= -2(x - y - 1).
+  \end{aligned}$$
+  Since $x - y \ge 2$, this is at most $-2$: $Q$ decreases by at least $2$ at every move. $Q$ is a nonnegative integer, so the process comes to an end. At the start, $Q = 81 + 1 + 16 + 49 + 4 = 151$.</p>
+  <p><strong>The final state.</strong> The process stops when any two children’s numbers of candies differ by at most $1$. Let the smallest number of candies be $m$: then everyone has $m$ or $m + 1$ candies. If $k$ children have $m + 1$, then $0 \le k \le 4$ (someone has the smallest value), and
+  $$23 = 5m + k.$$
+  By the uniqueness of division with remainder, $m$ is the quotient and $k$ the remainder when $23$ is divided by $5$: $m = 4$, $k = 3$. At the end, <strong>three children will have $5$ candies and two will have $4$</strong>. Exactly who has how many depends on the order of the moves, but the distribution $(5, 5, 5, 4, 4)$ is always the same.</p>
+  <p><em>Bonus.</em> At the end, $Q = 3 \cdot 25 + 2 \cdot 16 = 107$. Since $Q$ decreases by at least $2$ at each move, there can be at most $\frac{151 - 107}{2} = 22$ moves.</p>
+</div>
+
+<div class="box note" data-title="why the sum of squares?">
+  <p>If the sum of two numbers is fixed, their sum of squares is larger the farther apart they are: for $x + y = s$ we have $x^2 + y^2 = \frac{s^2 + (x - y)^2}{2}$ (you can check the two sides using the <a href="../3/3-algebra-03.html">special products</a>). If we push the numbers closer together, the sum of squares decreases. That is why the sum of squares is a good candidate in every “evening-out” process.</p>
+</div>
+
+<h2>Invariants and Monovariants Together</h2>
+<p>In the circle example we needed both tools, and that is the typical case. About a process we usually ask three questions, and each calls for a different tool.</p>
+
+<div class="box method" data-title="three questions about a process">
+  <ol>
+    <li><strong>Does it end?</strong> Look for a strictly decreasing, nonnegative integer-valued quantity (or, if there are finitely many states, any strictly monotonic quantity). Good candidates: a sum, a sum of squares, the number of “bad” pairs (enemy pairs, inversions), a count of objects.</li>
+    <li><strong>What does the final state look like?</strong> The final state is one from which there is no allowed move. Spell out what this means for the numbers!</li>
+    <li><strong>Which final state?</strong> If several states satisfy point 2, look for an <strong>invariant</strong> that picks out the right one among them (a sum, a remainder, a gcd, …).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="repeated digit sums">
+  <p><strong>Problem.</strong> We write down the number $2^{2025}$. In one move we erase the number on the board and write the sum of its digits in its place. We repeat this until a one-digit number remains. Does the process come to an end, and which number remains at the end?</p>
+  <p><strong>1. It ends.</strong> If $n \ge 10$, then $S(n) \lt n$. Indeed, with the notation from the proof of the theorem,
+  $$\begin{aligned} n - S(n) &= a_1 \cdot 9 + a_2 \cdot 99 + \dots \\ &\quad + a_k \cdot (10^k - 1), \end{aligned}$$
+  and for $n \ge 10$ one of the digits $a_1, \dots, a_k$ is not $0$, so the difference is positive. So the number on the board is a positive integer-valued, strictly decreasing monovariant as long as it has at least two digits—the process comes to an end.</p>
+  <p><strong>2. The final state</strong> is a one-digit positive number: one of $1, 2, \dots, 9$.</p>
+  <p><strong>3. Which one?</strong> By the digit sum theorem, the remainder mod $9$ is invariant. The one-digit positive numbers all have different remainders mod $9$ ($0$ for $9$), so the remainder determines the final result uniquely. Let’s compute it: $2^6 = 64 = 7 \cdot 9 + 1$, that is, $2^6 \equiv 1 \pmod 9$. Since $2025 = 6 \cdot 337 + 3$,
+  $$2^{2025} = \left(2^6\right)^{337} \cdot 2^3 \equiv 1^{337} \cdot 8 = 8 \pmod 9.$$
+  So the number remaining at the end is <strong>$8$</strong>.</p>
+  <p><em>Fun fact.</em> $2^{2025}$ is a $610$-digit number, its digit sum is $2600$, and the digit sum of that is $8$. The process ends in two moves—but computing that requires a computer, whereas we got the final result in our heads.</p>
+</div>
+
+<details class="more"><summary>Going further: when a simple quantity is not enough</summary>
+  <p>There are processes in which neither the sum, nor the sum of squares, nor a simple count changes in one direction. In such cases one usually looks for a quantity built with cleverly chosen <em>weights</em>—for example, so that a square or a number is “worth” more the farther it is from a special position. Such weighted invariants and so-called potential functions are covered at the competition level (level 6). The idea is the same as here: a quantity that does not change, or changes in only one direction.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="“it decreases in a few moves”">
+  <p>A monovariant has to decrease at <em>every</em> allowed move, not only in the moves we tried. In the parliament problem, if we were also allowed to move a member who has only $1$ enemy in their own house, then $E$ could even increase (that member might have as many as $2$ enemies in the other house), and the proof would collapse. Always check every possible move!</p>
+</div>
+
+<div class="box warn" data-title="knowing that it ends is not knowing where it ends">
+  <p>A monovariant only guarantees that the process stops. To describe the final state, we have to spell out when there are no more moves, and often an invariant is needed too. It can even happen that the final state depends on the order of the moves (see Problem 11).</p>
+</div>
+
+<div class="box warn" data-title="the wrong modulus">
+  <p>“The remainder mod $9$ is invariant” is true only if <em>every</em> move changes the number by a multiple of $9$. If a move adds, say, $12$, the remainder mod $9$ changes, but the remainder mod $3$ does not. Before you argue with remainders, check the moves!</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>We rearrange the digits of a positive integer (with no $0$ moved to the first place) and subtract the new number from the original. Which of the following can the difference be? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$2026$</li>
+    <li data-correct>$1998$</li>
+    <li>$3000$</li>
+    <li data-correct>$4005$</li>
+    <li>$1234$</li>
+  </ul>
+  <details class="hint"><p>The difference is always divisible by $9$. But if it is divisible, you still have to show an example!</p></details>
+  <details class="solution"><p>The difference is always divisible by $9$. The digit sums: $2026 \to 10$, $1998 \to 27$, $3000 \to 3$, $4005 \to 9$, $1234 \to 10$. So $2026$, $3000$, and $1234$ cannot be the difference. For the other two we need a construction (an invariant can only rule things out): $3001 - 1003 = 1998$ and $5010 - 1005 = 4005$, where $1003$ is a rearrangement of the digits of $3001$, and $1005$ of the digits of $5010$. So $1998$ and $4005$ can be the difference.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>A game piece moves among the points with integer coordinates in the coordinate plane. In one move it can go from the point $(x,\,y)$ to $(x + 2,\,y + 1)$, to $(x - 1,\,y + 1)$, or to $(x - 1,\,y - 2)$. It starts at the origin. Which points can it reach? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$(5,\,5)$</li>
+    <li data-correct>$(4,\,5)$</li>
+    <li>$(7,\,0)$</li>
+    <li data-correct>$(-3,\,0)$</li>
+  </ul>
+  <details class="hint"><p>How does the sum $x + y$ change in one move?</p></details>
+  <details class="solution">
+    <p><strong>Invariant.</strong> In the three moves, the sum $x + y$ increases by $3$, does not change, and decreases by $3$, respectively. So the remainder of $x + y$ mod $3$ is invariant; at the start it is $0 + 0 = 0$. For $(5,\,5)$ we have $x + y = 10 \equiv 1$, and for $(7,\,0)$ we have $7 \equiv 1 \pmod 3$, so the piece cannot reach these.</p>
+    <p><strong>Construction.</strong> For $(4,\,5)$ we have $x + y = 9$, and for $(-3,\,0)$ it is $-3$; both are divisible by $3$—but that is not enough yet; we need a sequence of moves. For $(4,\,5)$: three times $(+2,\,+1)$ and twice $(-1,\,+1)$, in total $(6 - 2,\,3 + 2) = (4,\,5)$. For $(-3,\,0)$: twice $(-1,\,+1)$ and once $(-1,\,-2)$, in total $(-3,\,2 - 2) = (-3,\,0)$. (The order of the moves does not matter, only how many of each.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>What is the smallest number of adjacent swaps that sorts the sequence $5, 2, 7, 1, 6, 3, 4$ into increasing order?</p>
+  <div class="check" data-answer="11" data-unit="swaps"></div>
+  <details class="hint"><p>Count the inversions: for each entry, how many smaller entries stand to its right!</p></details>
+  <details class="solution"><p>The smaller entries to the right of each entry: for $5$ they are $2, 1, 3, 4$ (four), for $2$ it is $1$ (one), for $7$ they are $1, 6, 3, 4$ (four), for $1$ there are none, for $6$ they are $3, 4$ (two), and for $3$ and $4$ there are none. In total $I = 4 + 1 + 4 + 0 + 2 + 0 + 0 = 11$. By the theorem, at least $11$ swaps are needed, and if we always swap neighbors in the wrong order, exactly $11$ are enough. The answer: $11$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>What is the smallest number of adjacent swaps that sorts the sequence $10, 9, 8, \dots, 2, 1$ into increasing order?</p>
+  <div class="check" data-answer="45" data-unit="swaps"></div>
+  <details class="solution"><p>In a decreasing sequence every pair of entries is an inversion, and there are $\frac{10 \cdot 9}{2} = 45$ of them. By the theorem, this is exactly the smallest number of swaps needed: $45$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>We write the number $2^{100}$ on the board. In one move we replace the number on the board by the sum of its digits, until it becomes a one-digit number. Which number remains at the end?</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>$2^6 \equiv 1 \pmod 9$.</p></details>
+  <details class="solution"><p>By the worked example, the process comes to an end (as long as the number is at least $10$, it decreases at every move), at the end a one-digit positive number remains, and the remainder mod $9$ is invariant. Since $2^6 = 64 \equiv 1 \pmod 9$ and $100 = 6 \cdot 16 + 4$,
+  $$2^{100} = \left(2^6\right)^{16} \cdot 2^4 \equiv 1 \cdot 16 \equiv 7 \pmod 9.$$
+  The only one-digit positive number that leaves remainder $7$ when divided by $9$ is $7$. The answer: $7$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Can the digit sum of a perfect square be $2027$? (Enter <em>yes</em> or <em>no</em>.)</p>
+  <div class="check" data-type="text" data-answer="no"></div>
+  <details class="hint"><p>What remainder can a perfect square leave when divided by $9$?</p></details>
+  <details class="solution"><p>If $n \equiv r \pmod 9$, then $n^2 \equiv r^2 \pmod 9$. For $r = 0, 1, \dots, 8$ we get $r^2 = 0, 1, 4, 9, 16, 25, 36, 49, 64$, whose remainders mod $9$ are $0, 1, 4, 0, 7, 7, 0, 4, 1$. So a perfect square can only leave remainder $0$, $1$, $4$, or $7$ mod $9$. The digit sum leaves the same remainder mod $9$ as the number itself. Since $2027 = 225 \cdot 9 + 2$, we have $2027 \equiv 2 \pmod 9$, so this cannot be the digit sum. The answer: <strong>no</strong>.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>$5$ boys and $7$ girls stand in a row in some order. Wherever a boy stands immediately to the left of a girl, they may swap places. <strong>a)</strong> Prove that the swapping comes to an end sooner or later! <strong>b)</strong> At most how many swaps can take place? (Enter the number for part b.)</p>
+  <div class="check" data-answer="35" data-unit="swaps"></div>
+  <details class="hint"><p>Count the (boy, girl) pairs in which the boy stands to the left!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Let $F$ be the number of (boy, girl) pairs in which the boy stands somewhere to the left of the girl (not necessarily immediately). A swap acts just like an adjacent swap acts on inversions: only the relative position of the two children who swap changes, and everything stays the same in all the other pairs. The swapping boy–girl pair counted toward $F$ before the swap, and does not afterward, so $F$ decreases by exactly $1$. $F$ is a nonnegative integer, so the process comes to an end.</p>
+    <p><strong>b)</strong> There are at most $5 \cdot 7 = 35$ boy–girl pairs, so $F \le 35$, and since every swap decreases it by $1$, there can be at most $35$ swaps. This many can actually happen: if at the start all $5$ boys stand on the left and the $7$ girls on the right, then $F = 35$. The process stops only when no boy stands immediately to the left of a girl, that is, when every girl stands to the left of every boy, and then $F = 0$. Since $F$ decreases by exactly $1$ at each step, exactly $35$ swaps take place from this arrangement. The answer: $35$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="word problem">
+  <p>Seven children have $30$ candies in total. If someone has at least $2$ more candies than someone else, they may give that person one candy; they keep doing this as long as they can. The giving comes to an end (why?). How many children will have $5$ candies at the end?</p>
+  <div class="check" data-answer="2" data-unit="children"></div>
+  <details class="solution"><p>By the worked example, the sum of the squares of the numbers of candies decreases by at least $2$ at every move, and it is a nonnegative integer, so the process comes to an end. At the end, any two children’s numbers of candies differ by at most $1$, so everyone has $m$ or $m + 1$ candies (where $m$ is the smallest number), and if $k$ children have $m + 1$, then $0 \le k \le 6$ and $30 = 7m + k$. By the uniqueness of division with remainder, $m = 4$ and $k = 2$ (since $30 = 7 \cdot 4 + 2$). At the end, two children will have $5$ candies and five will have $4$. The answer: $2$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>The numbers $18, 30, 42, 66, 54$ are written around a circle. In one move, of two adjacent, different numbers, we replace the larger one by the difference of the two. The process comes to an end, and at the end all the numbers are equal. What is this number?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="solution"><p>By the worked example, the final common value is the greatest common divisor of the starting numbers. Using prime factorization, $18 = 2 \cdot 3^2$, $30 = 2 \cdot 3 \cdot 5$, $42 = 2 \cdot 3 \cdot 7$, $66 = 2 \cdot 3 \cdot 11$, $54 = 2 \cdot 3^3$; the common prime factors are $2$ and $3$, each to the first power. So the $\gcd$ is $6$, and at the end every number is $6$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>We start from the sequence $1, 2, \dots, 10$. Can we get the sequence $10, 9, \dots, 1$ with <strong>exactly $100$</strong> adjacent swaps? (Enter <em>yes</em> or <em>no</em>.)</p>
+  <div class="check" data-type="text" data-answer="no"></div>
+  <details class="hint"><p>Every swap changes the parity of the number of inversions.</p></details>
+  <details class="solution"><p>At the start there are $0$ inversions, and in the target sequence there are $\frac{10 \cdot 9}{2} = 45$. Every adjacent swap changes the number of inversions by $1$, so it also changes its parity. After $100$ swaps the parity has changed $100$ times, so it is the same as at the start: even. But $45$ is odd. The answer: <strong>no</strong>. (With $101$ swaps, however, it is possible: reverse the order with $45$ swaps, then swap an adjacent pair and swap it back $28$ times, for a total of $45 + 56 = 101$ swaps.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Integers are written around a circle. In one move we choose two adjacent numbers that differ by at least $2$, decrease the larger one by $1$, and increase the smaller one by $1$. <strong>a)</strong> Prove that the process comes to an end! <strong>b)</strong> Show that from the starting state $0, 0, 4, 0$ (in this order around the circle) two different final states can be reached!</p>
+  <details class="hint"><p>a) The same computation as in the evening-out example. b) Both times, start with the state $0, 1, 3, 0$!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Let $Q$ be the sum of the squares of the numbers. If $x \ge y + 2$, and $x$ becomes $x - 1$ while $y$ becomes $y + 1$, then by the evening-out example $Q$ decreases by $2(x - y - 1) \ge 2$. $Q$ is a nonnegative integer (the numbers are integers, and their squares are nonnegative), so the process comes to an end. (The sum of the numbers is invariant, and at the end any two neighbors differ by at most $1$.)</p>
+    <p><strong>b)</strong> First run: $0, 0, 4, 0 \to 0, 1, 3, 0 \to 0, 1, 2, 1$. Here the adjacent pairs are $(0, 1), (1, 2), (2, 1), (1, 0)$—each differs by $1$, so there are no more moves.</p>
+    <p>Second run: $0, 0, 4, 0 \to 0, 1, 3, 0 \to 0, 2, 2, 0 \to 1, 1, 2, 0 \to 1, 1, 1, 1$. (In the third move the first $0$ and the $2$ are neighbors; in the fourth, the $2$ and the last $0$.) Here all the numbers are equal; this is also a final state.</p>
+    <p>The two final states are different: in the first the sum of squares is $6$, in the second it is $4$. The takeaway: the monovariant guarantees that the process comes to an end, but it does not determine the final state—and here there are not even enough invariants to do that.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>In a club, every member has at most $5$ enemies (enmity is mutual). Prove that the members can be split into two groups so that everyone has at most $2$ enemies in their own group! How can the statement be generalized?</p>
+  <details class="hint"><p>Follow the proof of the parliament problem! Whom should you move?</p></details>
+  <details class="solution">
+    <p>Start from an arbitrary split, and let $E$ be the number of enemy pairs within a group. If some member $v$ has $s \ge 3$ enemies in their own group, then $v$ has at most $5 - s \le 2$ in the other one. Move $v$! The pairs not containing $v$ do not change, and the number of within-group pairs containing $v$ changes from $s$ to at most $5 - s$, so
+    $$\begin{aligned} E_{\text{new}} &\le E - s + (5 - s) \\ &= E - (2s - 5) \le E - 1, \end{aligned}$$
+    since $s \ge 3$ gives $2s - 5 \ge 1$. $E$ is a nonnegative integer and strictly decreases, so after finitely many moves there is no member with $3$ or more enemies in their own group. This is the desired split.</p>
+    <p><strong>Generalization.</strong> If everyone has at most $2k + 1$ enemies ($k$ a nonnegative integer), then there is a split in which everyone has at most $k$ enemies in their own group. The argument is the same: if someone has $s \ge k + 1$ enemies in their own group, moving them decreases $E$ by at least $s - (2k + 1 - s) = 2s - 2k - 1 \ge 1$. The parliament problem is the case $k = 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>A number (not necessarily an integer) is written in every cell of a rectangular table. In one move we may choose a row or a column in which the sum of the numbers is negative, and change the sign of every number in it. Prove that after finitely many moves, the sum of the numbers in every row and every column will be nonnegative!</p>
+  <details class="hint"><p>How does the sum of all the numbers in the table change in one move? How many different tables can occur?</p></details>
+  <details class="solution">
+    <p><strong>The monovariant.</strong> Let $T$ be the sum of all the numbers in the table. If a row (or column) has sum $s \lt 0$ and we change the signs of the numbers in it, then the sum of this row becomes $-s$, and the other cells do not change. So
+    $$T_{\text{new}} = T - s + (-s) = T - 2s \gt T,$$
+    because $-2s \gt 0$. $T$ strictly increases at every move.</p>
+    <p><strong>Finitely many states.</strong> Each cell always holds either the original number or its opposite. If the table has $N$ cells, then at most $2^N$ different tables can occur. By the corollary on finitely many states (which works the same way for an increasing quantity), the process stops after at most $2^N - 1$ moves.</p>
+    <p><strong>The final state.</strong> It stops when there is no row or column with a negative sum—exactly what we had to prove.</p>
+    <p><em>Remark.</em> Here $T$ is not necessarily an integer, so the theorem on decreasing integer-valued quantities cannot be used directly. The finite state space makes up for the fact that $T$ need not be integer-valued.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>There are $n$ red and $n$ blue points in the plane, no three of them on a line. Prove that the points can be joined by $n$ segments so that every segment joins a red point and a blue point, every point is an endpoint of exactly one segment, and no two segments intersect!</p>
+  <details class="hint"><p>Start with an arbitrary matching! If two segments intersect, swap the partners. What decreases? Use the triangle inequality!</p></details>
+  <details class="solution">
+    <figure class="svg small">
+      <svg viewBox="0 0 260 160" role="img" aria-label="Two intersecting segments, P1K1 and P2K2, with intersection point O; dashed: the swapped segments P1K2 and P2K1">
+        <line x1="30" y1="30" x2="220" y2="130" stroke="currentColor" stroke-width="2"/>
+        <line x1="40" y1="130" x2="210" y2="25" stroke="currentColor" stroke-width="2"/>
+        <line x1="30" y1="30" x2="210" y2="25" stroke="var(--example)" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="40" y1="130" x2="220" y2="130" stroke="var(--example)" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle cx="30" cy="30" r="5" fill="var(--red)"/>
+        <circle cx="40" cy="130" r="5" fill="var(--red)"/>
+        <circle cx="220" cy="130" r="5" fill="var(--blue)"/>
+        <circle cx="210" cy="25" r="5" fill="var(--blue)"/>
+        <circle cx="122.8" cy="78.8" r="3" fill="currentColor"/>
+        <text x="4" y="22" font-size="15" fill="currentColor" font-style="italic">P<tspan font-size="11" dy="4">1</tspan></text>
+        <text x="20" y="150" font-size="15" fill="currentColor" font-style="italic">P<tspan font-size="11" dy="4">2</tspan></text>
+        <text x="226" y="150" font-size="15" fill="currentColor" font-style="italic">K<tspan font-size="11" dy="4">1</tspan></text>
+        <text x="218" y="22" font-size="15" fill="currentColor" font-style="italic">K<tspan font-size="11" dy="4">2</tspan></text>
+        <text x="122" y="102" text-anchor="middle" font-size="15" fill="currentColor" font-style="italic">O</text>
+      </svg>
+      <figcaption>If $P_1K_1$ and $P_2K_2$ intersect, the dashed segments $P_1K_2$ and $P_2K_1$ are shorter in total.</figcaption>
+    </figure>
+    <p><strong>The procedure.</strong> Pair up the points arbitrarily (into red–blue pairs). As long as there are two intersecting segments, say $P_1K_1$ and $P_2K_2$ (the points $P$ are red, the points $K$ are blue), replace them by the segments $P_1K_2$ and $P_2K_1$. This is again an allowed matching.</p>
+    <p><strong>The monovariant: the total length $L$ of the segments.</strong> Let $O$ be the intersection point of the two segments. Since no three points are on a line, $O$ coincides with none of the endpoints and lies in the interior of both segments. In triangle $P_1OK_2$, the triangle inequality gives $P_1K_2 \lt P_1O + OK_2$. (This is a genuine triangle: if $P_1$, $O$, $K_2$ were on a line, then the line $P_1O$, that is, the line $P_1K_1$, would contain $K_2$, and $P_1$, $K_1$, $K_2$ would be on one line.) Similarly, $P_2K_1 \lt P_2O + OK_1$. Adding these:
+    $$\begin{aligned} &P_1K_2 + P_2K_1 \\ \lt\; &(P_1O + OK_1) + (P_2O + OK_2) \\ =\; &P_1K_1 + P_2K_2. \end{aligned}$$
+    The other segments do not change, so $L$ strictly decreases at every move. (It does not matter if the new segments intersect other segments: $L$ still decreases.)</p>
+    <p><strong>Finitely many states.</strong> There are $n!$ red–blue matchings (for the 1st red point we can choose a blue point in $n$ ways, for the 2nd in $n - 1$ ways, …). $L$ is not necessarily an integer, but by the corollary on finitely many states the process stops after at most $n! - 1$ moves. It stops when there are no two intersecting segments—this is the desired matching.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Invariant:</strong> a quantity that no move changes; if its value in the target state is different, the target cannot be reached. Showing that a state can be reached requires a construction.</li>
+    <li><strong>Digit sum:</strong> $n \equiv S(n) \pmod 9$ and $\pmod 3$, because $10 \equiv 1 \pmod 9$. Under rearrangement, the remainder mod $9$ is invariant; choose the modulus so that <em>every</em> move preserves the remainder.</li>
+    <li><strong>Monovariant:</strong> a quantity that changes in one direction at every move. If it is a nonnegative integer and strictly decreases, the process stops after at most as many moves as its starting value. With finitely many states, any strictly monotonic quantity will do.</li>
+    <li><strong>Parliament:</strong> if everyone has at most $3$ enemies, moving unhappy members decreases the number of enemy pairs within a house, so the process leads to a good split.</li>
+    <li><strong>Inversions:</strong> an adjacent swap changes the number of inversions by exactly $1$; the smallest number of adjacent swaps needed to sort is the number of inversions, which is at most $\frac{n(n-1)}{2}$.</li>
+    <li><strong>Good monovariant candidates:</strong> a sum, a sum of squares (for evening-out processes), the number of “bad” pairs, a total length.</li>
+    <li><strong>Together:</strong> the monovariant gives termination, the “no more moves” condition gives the form of the final state, and the invariant gives the specific final state (e.g., the gcd on the circle, the remainder mod $9$ for the digit sum).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

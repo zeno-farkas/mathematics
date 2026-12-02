@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighings, Questions, and Algorithmic Puzzles</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-logic-02">
+<main class="lesson">
+
+<h1>Weighings, Questions, and Algorithmic Puzzles</h1>
+<p class="lead">We hunt for a counterfeit coin with a balance scale, identify a secret number with yes-or-no questions, and draw conclusions from the statements of knights and knaves. Every problem has two halves: finding a <em>good strategy</em>, and <em>proving</em> that fewer steps can never be enough.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We have $12$ coins that look identical. All but one of them have the same weight; the exception is counterfeit, and all we know about it is that it is <em>either lighter or heavier</em> than the others. We have a two-pan balance scale, with no weights. We must find the counterfeit coin and also say whether it is lighter or heavier. How many weighings are needed?</p>
+<p>The problem is instructive because the answer—$3$—consists of two entirely different statements:</p>
+<ul>
+  <li><strong>$3$ weighings are enough.</strong> For this we must give a strategy and check that it gives the right answer in <em>every</em> possible case. This is the <em>correctness</em> of the strategy.</li>
+  <li><strong>$2$ weighings are not enough.</strong> This is much more delicate: we must show not that some clumsy attempt fails, but that <em>no</em> two-step procedure, however clever, can work. This is the <em>optimality</em> of the strategy.</li>
+</ul>
+<p>The lower bound is often proved by a surprisingly simple count: we count how many different things the scale can “tell&rdquo; us in $k$ weighings and compare this with the number of cases we must distinguish. This is the <strong>information-theoretic lower bound</strong>, the central idea of the lesson.</p>
+
+<h2>Strategies, Outcome Sequences, and Decision Trees</h2>
+<p>A single weighing on a balance scale has exactly three possible outcomes: the left pan is heavier (we write <strong>L</strong> for short), the pans balance (<strong>=</strong>), or the right pan is heavier (<strong>R</strong>). A yes-or-no question has two outcomes. The “situations&rdquo; we have to choose among depend on the problem: in the $12$-coin problem, one situation is, for example, “coin $7$ is counterfeit and lighter&rdquo;—we write this briefly as <strong>7−</strong>, and the heavier case with <strong>+</strong> (e.g., 3+).</p>
+
+<div class="box def" data-title="strategy (algorithm)">
+  <p>A <strong>strategy</strong> is a set of rules fixed in advance that tells us at each step what the next weighing (question) should be <em>based on the outcomes so far</em>, and at the end—again using only the outcomes—announces the answer. The strategy is <strong>correct</strong> if it gives the right answer in every possible situation; it is a <strong>$k$-step</strong> strategy if it never performs more than $k$ weighings in any situation.</p>
+</div>
+
+<div class="box def" data-title="adaptive and non-adaptive strategies">
+  <p>A strategy is <strong>adaptive</strong> if the choice of a weighing may depend on the outcomes of earlier weighings. It is <strong>non-adaptive</strong> if all the weighings are fixed in advance, all at once (as if we handed a list to someone who performs them and reports the sequence of outcomes), and only the final answer depends on the outcomes.</p>
+</div>
+
+<p>Every non-adaptive strategy is also adaptive (one that “does not use&rdquo; its freedom), so the non-adaptive problem is never easier. Surprisingly, in many classic problems it is not harder either—we will see this in the second half of the lesson.</p>
+
+<p>An adaptive strategy is best pictured as a <strong>decision tree</strong>: the root holds the first weighing; for a balance scale, three branches leave it (L, =, R); at the end of each branch is the next weighing, and so on; the leaves hold the final answers. It is a tree in the sense we learned for graphs: there is a unique path from the root to each leaf, and that path is determined precisely by the sequence of outcomes.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 480 236" role="img" aria-label="Decision tree: finding the lighter coin among nine coins with two weighings; the root holds the weighing 123 – 456, the three branches hold the weighings 1 – 2, 7 – 8, and 4 – 5, with nine leaves below them">
+    <g stroke="var(--fg-muted)" stroke-width="1.5" fill="none">
+      <line x1="240" y1="48" x2="85" y2="104"/><line x1="240" y1="48" x2="240" y2="104"/><line x1="240" y1="48" x2="395" y2="104"/>
+      <line x1="85" y1="142" x2="33" y2="194"/><line x1="85" y1="142" x2="85" y2="194"/><line x1="85" y1="142" x2="137" y2="194"/>
+      <line x1="240" y1="142" x2="188" y2="194"/><line x1="240" y1="142" x2="240" y2="194"/><line x1="240" y1="142" x2="292" y2="194"/>
+      <line x1="395" y1="142" x2="343" y2="194"/><line x1="395" y1="142" x2="395" y2="194"/><line x1="395" y1="142" x2="447" y2="194"/>
+    </g>
+    <rect x="145" y="8" width="190" height="40" rx="6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <text x="240" y="35" text-anchor="middle" font-size="19" fill="currentColor">1 2 3 – 4 5 6</text>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="35" y="104" width="100" height="38" rx="6"/><rect x="190" y="104" width="100" height="38" rx="6"/><rect x="345" y="104" width="100" height="38" rx="6"/>
+    </g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="85" y="129">1 – 2</text><text x="240" y="129">7 – 8</text><text x="395" y="129">4 – 5</text>
+    </g>
+    <g font-size="20" fill="var(--accent)" text-anchor="middle" font-weight="bold">
+      <text x="150" y="70">R</text><text x="254" y="86">=</text><text x="330" y="70">L</text>
+      <text x="46" y="166">R</text><text x="99" y="178">=</text><text x="124" y="166">L</text>
+      <text x="201" y="166">R</text><text x="254" y="178">=</text><text x="279" y="166">L</text>
+      <text x="356" y="166">R</text><text x="409" y="178">=</text><text x="434" y="166">L</text>
+    </g>
+    <g fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.5">
+      <circle cx="33" cy="214" r="18"/><circle cx="85" cy="214" r="18"/><circle cx="137" cy="214" r="18"/><circle cx="188" cy="214" r="18"/><circle cx="240" cy="214" r="18"/><circle cx="292" cy="214" r="18"/><circle cx="343" cy="214" r="18"/><circle cx="395" cy="214" r="18"/><circle cx="447" cy="214" r="18"/>
+    </g>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="33" y="220">1</text><text x="85" y="220">3</text><text x="137" y="220">2</text><text x="188" y="220">7</text><text x="240" y="220">9</text><text x="292" y="220">8</text><text x="343" y="220">4</text><text x="395" y="220">6</text><text x="447" y="220">5</text>
+    </g>
+  </svg>
+  <figcaption>Nine coins, one of them lighter: the decision tree of two weighings; each leaf shows the number of the lighter (counterfeit) coin. The letters on the branches show the outcome of the weighing (R: the right pan is heavier, so the lighter coin is on the left; L: the other way around). The second weighing <em>depends</em> on the first—this is an adaptive strategy.</figcaption>
+</figure>
+
+<p>Lower-bound proofs rest on an observation that seems self-evident but deserves a careful formulation.</p>
+
+<div class="box lemma" data-title="same outcomes, same run">
+  <p>If in two different situations the run of the strategy receives the same sequence of outcomes (that is, as long as the two runs perform the same weighing, they get the same outcome), then the strategy performs exactly the same weighings in the two situations and gives the same answer.</p>
+</div>
+<div class="box proof">
+  <p>Induction on the number of steps. The first weighing depends on nothing, so it is the same in both situations. Suppose the first $j$ weighings were the same in the two situations; by hypothesis, their outcomes also agree. The strategy determines the $(j+1)$st weighing (or the decision to stop) from these outcomes alone, so that is the same as well. Hence the entire run, and with it the final answer, is identical.</p>
+</div>
+
+<p>The consequence: if the two situations call for <em>different</em> correct answers (e.g., 3+ and 7−), then a correct strategy cannot receive the same sequence of outcomes in these situations—otherwise it would be wrong in one of them.</p>
+
+<h2>The Information-Theoretic Lower Bound</h2>
+
+<div class="box thm" data-title="information-theoretic lower bound">
+  <p>A strategy that uses a balance scale and consists of at most $k$ weighings can produce at most $3^k$ different sequences of outcomes. Therefore, if there are $N$ situations that all call for different answers, a correct $k$-step strategy requires
+  $$3^k \ge N, \quad\text{that is,}\quad k \ge \log_3 N.$$
+  Likewise, for yes-or-no questions we need $2^k \ge N$, that is, $k \ge \log_2 N$.</p>
+</div>
+<div class="box proof">
+  <p>If in some situation the strategy stops after fewer than $k$ weighings, pad its sequence of outcomes with “=&rdquo; signs in the missing places; then every situation gets a sequence of length exactly $k$ made of the letters L, =, R. (This padding does not spoil the distinction: two situations can get the same padded sequence only if the strategy stopped at the same point and weighed the same things up to then, that is, also gave the same answer.) There are $3^k$ sequences of length $k$ from three letters (as ordered selections with repetition).</p>
+  <p>By the preceding lemma, situations that call for different answers get different sequences, so $N \le 3^k$. Since the function $3^x$ is strictly increasing, this is equivalent to $k \ge \log_3 N$. For questions with two outcomes, $3$ is replaced by $2$.</p>
+</div>
+
+<p>Rounding up turns the bound into an integer. For this we introduce a notation.</p>
+<div class="box def" data-title="ceiling">
+  <p>The <strong>ceiling</strong> of a real number $x$, written $\ceil{x}$, is the smallest integer that is not less than $x$. For example, $\ceil{4.19} = 5$, $\ceil{3} = 3$, $\ceil{0.01} = 1$.</p>
+</div>
+<p>Since the number of weighings is an integer, the condition $k \ge \log_3 N$ can also be written as $k \ge \ceil{\log_3 N}$. We compute the logarithm with the change-of-base formula we learned: $\log_3 N = \dfrac{\log N}{\log 3}$. For example, to distinguish $1000$ situations,
+$$\log_3 1000 = \frac{3}{\log 3} \approx \frac{3}{0.4771} \approx 6.29,$$
+so at least $7$ weighings are needed. Check with powers: $3^6 = 729 \lt 1000 \le 2187 = 3^7$.</p>
+
+<div class="box note">
+  <p>The information-theoretic bound is a <strong>necessary</strong> condition, not a sufficient one: it tells us that fewer steps are certainly too few, but it does not guarantee that the problem can actually be solved in that many steps. The scale cannot always be “used&rdquo; to its full capacity: we will meet a problem where $3^k \ge N$ and yet no $k$-step strategy exists.</p>
+</div>
+
+<h2>One Lighter Coin: Splitting into Three</h2>
+<p>Let us start with the simplest case: among $n$ coins exactly one is counterfeit, and we know that it is <em>lighter</em>. Here there are $N = n$ situations (which coin is counterfeit), so at least $\ceil{\log_3 n}$ weighings are needed. The idea of a good strategy: <em>each weighing should split the possibilities three ways, as evenly as possible.</em> If we put the same number of coins in the left and right pans, then</p>
+<ul>
+  <li>if the scale tips, the lighter coin is in the pan that rises;</li>
+  <li>if it balances, the counterfeit coin is among those left off the scale.</li>
+</ul>
+
+<div class="box example" data-title="nine coins, two weighings">
+  <p><strong>Strategy.</strong> Put coins $1, 2, 3$ in the left pan and coins $4, 5, 6$ in the right pan (see the decision tree above). If the left side is lighter, the counterfeit is among $1, 2, 3$; then, as the second weighing, we weigh $1$ against $2$: the lighter one is counterfeit, and if they balance, it is coin $3$. We proceed the same way if the right side is lighter (weighing $4$ against $5$) or if the pans balance (weighing $7$ against $8$).</p>
+  <p><strong>Correctness.</strong> Each of the $9$ situations leads to a different leaf, and the answer in that leaf is correct—this can be read directly off the tree.</p>
+  <p><strong>Optimality.</strong> $1$ weighing has at most $3$ outcomes, which is too few to distinguish $9$ situations: $3^1 \lt 9$. So $2$ weighings are both necessary and sufficient.</p>
+  <p><strong>What should we watch out for?</strong> If we put $4\text{–}4$ coins on the scale in the first weighing, a balance would leave $1$ suspect coin—but a tip would leave $4$, which a single weighing can no longer separate ($4 \gt 3$). The balanced $3\text{–}3\text{–}3$ split works because no branch gets “too much&rdquo;.</p>
+</div>
+
+<div class="box thm" data-title="one lighter coin">
+  <p>If exactly one of $n$ coins is counterfeit and we know that it is lighter, then $k$ weighings on a balance scale suffice to find it if and only if $n \le 3^k$. Hence the minimum number of weighings needed is $\ceil{\log_3 n}$.</p>
+</div>
+<div class="box proof">
+  <p><em>Necessity:</em> the information-theoretic bound with $N = n$ situations.</p>
+  <p><em>Sufficiency:</em> we show by induction on $k$ that if $n \le 3^k$, then $k$ weighings suffice. If $k = 0$, then $n = 1$, and the only coin is the counterfeit. Now let $k \ge 1$, and suppose the statement holds for $k - 1$. If $n = 1$, there is nothing to weigh. If $n \ge 2$, let $a = \ceil{n/3}$, put $a\text{–}a$ coins in the two pans, and leave the other $n - 2a$ off the scale. This is possible because $2a \le n$ (if $n \ge 4$, then $a \le \frac{n+2}{3} \le \frac n2$; for $n = 2, 3$ we have $a = 1$). Each of the three groups has at most $3^{k-1}$ elements: $a \le 3^{k-1}$, since $\frac n3 \le 3^{k-1}$ and the right-hand side is an integer; moreover, $n - 2a \le n - \frac{2n}{3} = \frac n3 \le 3^{k-1}$. After the weighing, the counterfeit coin is in a group of at most $3^{k-1}$ elements (in the pan that rises if the scale tips, among those left off if it balances), and by the inductive hypothesis $k - 1$ further weighings suffice for that group.</p>
+</div>
+
+<h2>The 12-Coin Problem</h2>
+<p>Let us return to the problem from the introduction. Now we do not know whether the counterfeit coin is lighter or heavier, and we must say which. The situations are 1+, 1−, 2+, 2−, …, 12+, 12−: $N = 24$ in all. Since $3^2 = 9 \lt 24 \le 27 = 3^3$, at least $3$ weighings are needed. The question is whether there is a $3$-step strategy.</p>
+
+<h3>How could we come up with this? Count branch by branch!</h3>
+<p>Instead of guessing, let the counting guide us. After the first weighing, $2$ weighings remain, and $2$ weighings can separate at most $3^2 = 9$ situations. So <em>at most $9$ situations may remain in each of the three branches of the first weighing.</em> Put $a\text{–}a$ coins in the two pans (if the two sides held different numbers of coins, then—since the counterfeit coin may differ by an arbitrarily small amount—the side with more coins could go down in every situation, so such a weighing would separate nothing).</p>
+<ul>
+  <li>If the <strong>left side is heavier</strong>, then either one of the $a$ coins on the left is heavier, or one of the $a$ coins on the right is lighter: $2a$ situations. We need $2a \le 9$, that is, $a \le 4$.</li>
+  <li>If the pans <strong>balance</strong>, the counterfeit is one of the $12 - 2a$ coins left off the scale, and it may be lighter or heavier: $2(12 - 2a)$ situations. We need $24 - 4a \le 9$, that is, $a \ge 3.75$, so $a \ge 4$.</li>
+</ul>
+<p>Together the two conditions <strong>force</strong> $a = 4$. The first weighing can only be $\{1, 2, 3, 4\}$ – $\{5, 6, 7, 8\}$ (up to renaming the coins). In each of the three branches, $8$ situations remain.</p>
+<p>The same idea guides the second weighing: after it, $1$ weighing remains, which separates at most $3$ situations, so at most $3$ situations may remain in each branch of the second weighing. Hence the $8$ situations must be split as $3 + 3 + 2$.</p>
+
+<div class="box method" data-title="how does a suspect coin affect a weighing?">
+  <p>A “heavy suspect&rdquo; coin (one about which we know: if it is the counterfeit, then it is heavier) produces the outcome L in the left pan, R in the right pan, and “=&rdquo; off the scale—assuming it is the counterfeit. A “light suspect&rdquo; coin does the opposite: R on the left, L on the right, “=&rdquo; off the scale. So designing the second weighing is a simple distribution problem: the suspect coins must be distributed among the left pan, the right pan, and off the scale so that each of the three outcomes corresponds to at most $3$ situations, and the pans hold the same number of coins (for this we may also use coins known to be genuine).</p>
+</div>
+
+<div class="box example" data-title="strategy for 12 coins">
+  <p><strong>Weighing 1:</strong> $\{1, 2, 3, 4\}$ – $\{5, 6, 7, 8\}$.</p>
+  <p><strong>(a) Balance.</strong> Then $1\text{–}8$ are genuine, and the suspect situations are 9+, 10+, 11+, 12+, 9−, 10−, 11−, 12−.<br>
+  <em>Weighing 2:</em> $\{9, 10, 11\}$ – $\{1, 2, 3\}$.</p>
+  <ul>
+    <li>L (left heavier): 9+, 10+, or 11+. <em>Weighing 3:</em> $9$ – $10$; the heavier one is counterfeit, and if they balance, 11+.</li>
+    <li>R: 9−, 10−, or 11−. <em>Weighing 3:</em> $9$ – $10$; the lighter one is counterfeit, and if they balance, 11−.</li>
+    <li>=: 12+ or 12−. <em>Weighing 3:</em> $12$ – $1$; if L, then 12+, if R, then 12−. (A balance cannot occur here.)</li>
+  </ul>
+  <p><strong>(b) The left side is heavier.</strong> The suspect situations are 1+, 2+, 3+, 4+, 5−, 6−, 7−, 8−; coins $9\text{–}12$ are genuine.<br>
+  <em>Weighing 2:</em> $\{1, 2, 5\}$ – $\{3, 6, 9\}$. Following the Method box:</p>
+  <table class="compact">
+    <thead><tr><th>Weighing 2</th><th>Remaining</th><th>Weighing 3</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>L</td><td>1+, 2+, 6−</td><td>$1$ – $2$</td><td>L: 1+; R: 2+; =: 6−</td></tr>
+      <tr><td>R</td><td>3+, 5−</td><td>$3$ – $9$</td><td>L: 3+; =: 5−</td></tr>
+      <tr><td>=</td><td>4+, 7−, 8−</td><td>$7$ – $8$</td><td>R: 7−; L: 8−; =: 4+</td></tr>
+    </tbody>
+  </table>
+  <p><strong>(c) The right side is heavier.</strong> Same as (b), except that every + and −, and every L and R, are swapped (the suspect situations are 1−, …, 4−, 5+, …, 8+).</p>
+  <p><strong>Correctness.</strong> Following each of the $24$ situations, we always arrive at the correct answer; branches (a) and (b) are shown by the list and the table, and branch (c) is the mirror image of (b). (It is worth trying a few cases in the figure below too.) <strong>Optimality:</strong> $24 \gt 9 = 3^2$, so $2$ weighings are not enough.</p>
+</div>
+
+<figure class="geo" data-bbox="0,14.2,14,0.6" data-hint="Use the sliders to choose the counterfeit coin and its type, and follow the three weighings!">
+  <script type="text/geo">
+    const sc = b.create('slider', [[0.6, 13.4], [6.0, 13.4], [1, 7, 12]], {name: 'coin', snapWidth: 1, precision: 0});
+    const st = b.create('slider', [[0.6, 12.5], [1.8, 12.5], [0, 0, 1]], {name: '', withLabel: false, snapWidth: 1, withTicks: false});
+    b.create('text', [2.2, 12.5, () => st.Value() > 0.5 ? 'the counterfeit coin is heavier' : 'the counterfeit coin is lighter'], {fontSize: 14, anchorY: 'middle'});
+    const weigh = (L, R, f, t) => Math.sign((L.includes(f) ? t : 0) - (R.includes(f) ? t : 0));
+    const strat = (f, t) => {
+      const log = [];
+      const W = (L, R) => { const r = weigh(L, R, f, t); log.push([L, R, r]); return r; };
+      let ans;
+      const r1 = W([1, 2, 3, 4], [5, 6, 7, 8]);
+      if (r1 === 0) {
+        const r2 = W([9, 10, 11], [1, 2, 3]);
+        if (r2 === 0) { const r3 = W([12], [1]); ans = [12, r3]; }
+        else { const r3 = W([9], [10]); ans = r3 === 0 ? [11, r2] : [r3 === r2 ? 9 : 10, r2]; }
+      } else {
+        const s = r1;
+        const r2 = W([1, 2, 5], [3, 6, 9]);
+        if (r2 === s) { const r3 = W([1], [2]); ans = r3 === s ? [1, s] : (r3 === -s ? [2, s] : [6, -s]); }
+        else if (r2 === -s) { const r3 = W([3], [9]); ans = r3 === 0 ? [5, -s] : [3, s]; }
+        else { const r3 = W([7], [8]); ans = r3 === 0 ? [4, s] : (r3 === s ? [8, -s] : [7, -s]); }
+      }
+      return {log, ans};
+    };
+    const all = [];
+    for (let i = 1; i <= 12; i++) { all.push([i, 1]); all.push([i, -1]); }
+    const nm = (c) => c[0] + (c[1] > 0 ? '+' : '−');
+    let key = null, cur = null;
+    const get = () => {
+      const f = Math.round(sc.Value()), t = st.Value() > 0.5 ? 1 : -1, k = f + ':' + t;
+      if (k !== key) {
+        key = k; cur = strat(f, t);
+        cur.left = [];
+        for (let j = 0; j < 3; j++) {
+          cur.left.push(all.filter(c => cur.log.slice(0, j + 1).every(([L, R, r]) => weigh(L, R, c[0], c[1]) === r)));
+        }
+        cur.f = f;
+      }
+      return cur;
+    };
+    const pan = (arr) => arr.map(x => x === get().f ? '<b style="color:' + C.red + '">' + x + '</b>' : String(x)).join(' ');
+    const res = (r) => r > 0 ? 'left heavier' : (r < 0 ? 'right heavier' : 'balance');
+    for (let j = 0; j < 3; j++) {
+      const yc = 10.6 - 3.2 * j;
+      const r = () => get().log[j][2];
+      b.create('text', [0.2, yc, (j + 1) + '.'], {fontSize: 16, anchorY: 'middle', strokeColor: C.muted});
+      b.create('polygon', [[4.6, yc - 0.85], [5.4, yc - 0.85], [5.0, yc - 0.05]], {
+        fillColor: C.gray, fillOpacity: 0.6, fixed: true, highlight: false,
+        vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+      const P1 = b.create('point', [2.6, () => yc - 0.45 * r()], {visible: false, withLabel: false});
+      const P2 = b.create('point', [7.4, () => yc + 0.45 * r()], {visible: false, withLabel: false});
+      b.create('segment', [P1, P2], {strokeColor: C.fg, strokeWidth: 3, fixed: true, highlight: false});
+      b.create('text', [2.6, () => yc - 0.45 * r() + 0.2, () => pan(get().log[j][0])], {fontSize: 15, anchorX: 'middle', anchorY: 'bottom'});
+      b.create('text', [7.4, () => yc + 0.45 * r() + 0.2, () => pan(get().log[j][1])], {fontSize: 15, anchorX: 'middle', anchorY: 'bottom'});
+      b.create('text', [8.7, yc, () => res(r())], {fontSize: 14, anchorY: 'middle', strokeColor: C.blue});
+      b.create('text', [1.0, yc - 1.3, () => 'remaining: ' + get().left[j].map(nm).join(' ')], {fontSize: 13, anchorY: 'middle', strokeColor: C.muted});
+    }
+    b.create('text', [0.2, 1.4, () => {
+      const a = get().ans;
+      return 'Decision: coin ' + a[0] + ' is ' + (a[1] > 0 ? 'heavier' : 'lighter') + '.';
+    }], {fontSize: 15, anchorY: 'middle', strokeColor: C.green});
+  </script>
+  <figcaption>The 12-coin strategy in action. The counterfeit coin is shown in red; below each weighing are the situations still possible (+: heavier, −: lighter). Notice that weighings 2 and 3 depend on the earlier outcomes, and that the number of remaining situations goes $24 \to 8 \to {\le}\,3 \to 1$.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>With <em>13</em> coins we have $N = 26 \le 27$, so the information-theoretic bound would allow $3$ weighings—yet no $3$-step strategy exists (see Problem 9). Counting branch by branch is finer than the overall count: not only must all the situations fit on the $27$ leaves, but <em>every subtree</em> must have enough leaves of its own.</p>
+</div>
+
+<details class="more"><summary>Going further: Dyson's theorem</summary>
+  <p>In 1946 Freeman Dyson completely solved the general version of the problem: if one of $n \ge 3$ coins is counterfeit (lighter or heavier, we do not know which), and we must find it and also state its type, then $k$ weighings suffice if and only if
+  $$n \le \frac{3^k - 3}{2}.$$
+  For $k = 3$ this is exactly $12$. If we are also given an extra coin known to be genuine, the bound improves to $\frac{3^k-1}{2}$, which is $13$ for $k = 3$. Dyson's proof is essentially a generalization of the non-adaptive construction later in this lesson.</p>
+</details>
+
+<h2>Twenty Questions: Halving</h2>
+<p>In the game of <strong>Twenty Questions</strong>, one player thinks of something, and the other tries to guess it with yes-or-no questions. In the mathematical version, the secret is an integer between $1$ and $n$. A yes-or-no question—however cleverly phrased—is nothing but a cut of the set of numbers still possible into two parts: those for which the answer would be “yes&rdquo; and those for which it would be “no&rdquo;.</p>
+
+<div class="box thm" data-title="Twenty Questions">
+  <p>A secret number chosen from $1, 2, \dots, n$ can be identified with certainty using $k$ yes-or-no questions if and only if $n \le 2^k$. Hence the minimum number of questions needed is $\ceil{\log_2 n}$.</p>
+</div>
+<div class="box proof">
+  <p><em>Fewer are not enough:</em> $k$ questions can receive at most $2^k$ different sequences of answers, and each of the $n$ numbers needs a different one; this is the information-theoretic bound with $N = n$.</p>
+  <p><em>This many are enough (halving):</em> induction on $k$. For $k = 0$ we have $n = 1$, and there is nothing to ask. If $n \le 2^k$ and $k \ge 1$, ask: “Is the secret number one of the $\ceil{n/2}$ smallest possible numbers?&rdquo; Whatever the answer, at most $\ceil{n/2}$ candidates remain, and $\ceil{n/2} \le 2^{k-1}$, since $\frac n2 \le 2^{k-1}$ and the right-hand side is an integer. By the inductive hypothesis, $k-1$ questions suffice for these.</p>
+</div>
+
+<p>Halving is adaptive: the second question depends on the answer to the first. For example, between $1$ and $100$, $7$ questions are both necessary and sufficient ($2^6 = 64 \lt 100 \le 128 = 2^7$); and the traditional game of Twenty Questions can pick out one possibility with certainty from among $2^{20} = 1{,}048{,}576$.</p>
+
+<h3>The adversary argument</h3>
+<p>The lower bound can also be proved by another line of reasoning, which is often more flexible. Imagine a <strong>devilish answerer</strong> who does not think of anything in advance and only makes sure that the answers do not contradict one another. For each question, the answerer replies so that the <em>larger</em> part of the numbers still possible survives. If there were $m$ candidates, at least $\frac m2$ remain, so after $k$ questions there are at least $\frac{n}{2^k}$ candidates. If $n \gt 2^k$, this is more than $1$: the questioner cannot be sure, since the answerer could afterwards claim to have “thought of&rdquo; any of the remaining candidates.</p>
+
+<div class="box method" data-title="tools for proving optimality">
+  <ul>
+    <li><strong>Information-theoretic bound:</strong> count the situations to be distinguished ($N$) and the possible sequences of outcomes ($3^k$ or $2^k$).</li>
+    <li><strong>Counting branch by branch (subtree by subtree):</strong> check in every branch whether the remaining situations fit into the remaining steps (12 and 13 coins).</li>
+    <li><strong>Adversary argument:</strong> a devilish answerer gives, at every step, the answer that is worst for us but still consistent; if two compatible possibilities still remain after the last step, the strategy cannot have been correct.</li>
+    <li><strong>“Every element must lose&rdquo; arguments:</strong> we show that to reach the goal certain events (e.g., “$X$ has already lost&rdquo;) must all occur, and that a single step brings about at most one of them (more generally, at most a given number of them); so the number of steps is at least the number of events (divided by that number). See Problems 10 and 13.</li>
+  </ul>
+</div>
+
+<h2>Non-Adaptive Strategies: Using Number Bases</h2>
+<p>What if all the questions must be written down in advance? In Twenty Questions this costs nothing—base 2 solves the problem.</p>
+
+<div class="box example" data-title="Twenty Questions with questions written in advance">
+  <p>The secret number is $x$, where $1 \le x \le 1000$. Write the number $x - 1$ (which lies between $0$ and $999$) in base 2 with ten digits—this is possible because $999 \lt 1024 = 2^{10}$. The ten questions written in advance are:</p>
+  <p class="center">“In the base-2 representation of $x - 1$, is the digit in the $2^j$ place a $1$?&rdquo; $\quad(j = 0, 1, \dots, 9)$</p>
+  <p>The ten answers give exactly the ten digits, from which $x - 1$, and with it $x$, can be read off. For example, if the answers, from the $2^9$ place down to the $2^0$ place, are yes, no, no, yes, yes, no, yes, no, no, yes, then $x - 1 = 1001101001_2 = 512 + 64 + 32 + 8 + 1 = 617$, so $x = 618$.</p>
+  <p>The number of questions is $10 = \ceil{\log_2 1000}$, which is the minimum even in the adaptive case. So the non-adaptive strategy loses nothing here.</p>
+</div>
+
+<p>For a balance scale, the natural choice is base <strong>3</strong> instead of base 2, since a weighing has three outcomes.</p>
+
+<div class="box example" data-title="27 coins, one lighter, with weighings fixed in advance">
+  <p>Number the coins from $0$ to $26$, and write the numbers as three-digit base-3 numerals (from $000_3$ to $222_3$). In the $j$th weighing ($j = 1, 2, 3$), the left pan gets the coins whose $j$th digit from the left is $1$ (weighing 1 looks at the $9$s place, weighing 2 at the $3$s place, weighing 3 at the ones place), the right pan gets those whose digit is $2$, and those with digit $0$ stay off the scale. In each digit position each of the three digits occurs exactly $9$ times, so there are always $9\text{–}9$ coins in the pans.</p>
+  <p>The outcome of the $j$th weighing gives the $j$th digit of the counterfeit coin: if the left side is lighter (R), the digit is $1$; if the right side is lighter (L), the digit is $2$; if the pans balance, it is $0$. For example, the outcome sequence R, =, L points to coin $102_3 = 9 + 0 + 2 = 11$.</p>
+  <p>The information-theoretic bound also requires $3$ weighings ($3^2 \lt 27$), so this non-adaptive strategy is optimal as well.</p>
+</div>
+
+<h3>The non-adaptive solution of the 12-coin problem</h3>
+<p>Surprisingly, the 12-coin problem can also be solved with all three weighings fixed in advance. Assign each coin a three-character <strong>code</strong> made of the symbols L, R, –: the $j$th symbol says whether in the $j$th weighing the coin goes in the left pan (L), in the right pan (R), or stays off the scale (–).</p>
+<ul>
+  <li>If the $i$th coin is <em>heavier</em>, then in every weighing its side goes down: the outcome sequence is exactly <em>its code</em>.</li>
+  <li>If it is <em>lighter</em>, the outcome sequence is the <em>mirror image</em> of the code (L and R swapped).</li>
+</ul>
+<p>So the strategy is correct if the $12$ codes and the $12$ mirror images are together $24$ different sequences, and in every weighing the two pans hold the same number of coins (otherwise even genuine coins would not balance). <strong>How could we come up with this?</strong> Of the $27$ possible sequences, “– – –&rdquo; cannot be used (if that coin were the counterfeit, the outcome would be “= = =&rdquo; whether it is heavier or lighter, so we could not tell its type); the remaining $26$ sequences form $13$ pairs (a sequence and its mirror image). Each coin “uses up&rdquo; an entire pair, so we must choose $12$ pairs, and from each pair choose as the code the member that makes the numbers of L's and R's agree in each position.</p>
+<p>Leave out the pair LLL–RRR, and choose a set of codes that is closed under the cyclic shift of the positions (position 1 → position 2 → position 3 → position 1): along with every code, the code with its symbols rotated by one place is also in the set. This is convenient because the rotation maps the set onto itself while carrying position 1 to position 2 and position 2 to position 3; so every position holds the same number of L's and the same number of R's. It is therefore enough that the $12$ codes contain the same number of L's as R's <em>in total</em>. The four rotated triples (L––, –RR, RLL, RL–, and their shifts) give $3 + 0 + 6 + 3 = 12$ L's and $0 + 6 + 3 + 3 = 12$ R's in total, so $4$ and $4$ in each position:</p>
+
+<table class="compact">
+  <thead><tr><th>Coin</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+  <tbody>
+    <tr><td>Weighing 1</td><td>L</td><td>–</td><td>–</td><td>–</td><td>R</td><td>R</td><td>R</td><td>L</td><td>L</td><td>R</td><td>–</td><td>L</td></tr>
+    <tr><td>Weighing 2</td><td>–</td><td>L</td><td>–</td><td>R</td><td>–</td><td>R</td><td>L</td><td>R</td><td>L</td><td>L</td><td>R</td><td>–</td></tr>
+    <tr><td>Weighing 3</td><td>–</td><td>–</td><td>L</td><td>R</td><td>R</td><td>–</td><td>L</td><td>L</td><td>R</td><td>–</td><td>L</td><td>R</td></tr>
+  </tbody>
+</table>
+
+<p>That is, the three weighings are:</p>
+$$\begin{aligned}
+&\{1, 8, 9, 12\} \;\text{–}\; \{5, 6, 7, 10\},\\
+&\{2, 7, 9, 10\} \;\text{–}\; \{4, 6, 8, 11\},\\
+&\{3, 7, 8, 11\} \;\text{–}\; \{4, 5, 9, 12\}.
+\end{aligned}$$
+<p>Each of them has $4\text{–}4$ coins on the scale. The codes (columns) are pairwise different, and no code is the mirror image of another, so the $24$ outcome sequences are all different. For example, the outcome L, =, R is the code of coin $12$: coin $12$ is heavier; R, =, L is its mirror image: coin $12$ is lighter.</p>
+
+<div class="box note">
+  <p>The same idea shows that there is no non-adaptive solution for $13$ coins: all $13$ pairs would have to be used, and in every position exactly $9$ of the $13$ codes would have an L or an R (in a given position, the symbol – occurs in exactly $4$ of the $13$ pairs: the symbols in the other two positions can be chosen in $3 \cdot 3 - 1 = 8$ ways, and these make $4$ pairs). But an odd number of coins cannot be split evenly between the two pans.</p>
+</div>
+
+<div class="box history">
+  <p>The 12-coin problem spread during World War II and reportedly kept so many scientists from their work that it was jokingly proposed to drop it over enemy territory. In Hungarian, Twenty Questions is called <em>barkochba</em>, after Simon bar Kokhba, leader of the Jewish revolt of 132–135: according to one tradition, the Romans captured and mutilated one of Bar Kokhba’s spies (they cut out his tongue), so on his return he could not speak; Bar Kokhba could question him only with yes-or-no questions, waiting for a nod. The island of knights and knaves was made famous by the American mathematician and logician Raymond Smullyan in his puzzle books.</p>
+</div>
+
+<h2>Knights and Knaves at the Competition Level</h2>
+<p>Two kinds of inhabitants live on the island: <strong>knights</strong> always tell the truth, and <strong>knaves</strong> always lie. In competition problems this has a single formal consequence, but one that can always be used.</p>
+
+<div class="box thm" data-title="the basic principle">
+  <p>If inhabitant $P$ makes statement $S$, then
+  $$P \text{ is a knight} \iff S \text{ is true}.$$</p>
+</div>
+<p>Indeed: if $P$ is a knight, $S$ is true; if $P$ is a knave, $S$ is false, that is, if $S$ is true, $P$ cannot be a knave. So every utterance gives a <strong>biconditional</strong>, and the problem reduces to solving a system of statements: let $a, b, c, \dots$ denote the statements “$A$ is a knight&rdquo;, “$B$ is a knight&rdquo;, and so on.</p>
+
+<div class="box method" data-title="solving a system of statements">
+  <ol>
+    <li>Write down the biconditional for every utterance.</li>
+    <li>Pick a variable that appears in many statements, and split into cases according to whether it is true or false.</li>
+    <li>In each case, keep drawing conclusions until you reach a contradiction or a complete solution.</li>
+    <li><em>Check</em> the solution you obtain against every utterance—the deductions often give only necessary conditions.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="three inhabitants">
+  <p>$A$ says: “$B$ is a knave.&rdquo; $B$ says: “At least two of the three of us are knaves.&rdquo; $C$ says: “If $A$ is a knight, then I am a knight too.&rdquo; Who are the knights?</p>
+  <p><strong>The biconditionals:</strong></p>
+  $$\begin{aligned} a &\iff \neg b,\\ b &\iff \text{there are at least two knaves},\\ c &\iff (a \Rightarrow c). \end{aligned}$$
+  <p><strong>Case 1: $A$ is a knight.</strong> Then $B$ is a knave, and $B$’s statement is false: there is at most one knave. Since $B$ is one, $C$ is a knight. Check: $C$’s statement “if $A$ is a knight, then $C$ is a knight&rdquo; is true, and $C$ is a knight—consistent.</p>
+  <p><strong>Case 2: $A$ is a knave.</strong> Then $A$’s statement is false, so $B$ is a knight, and $B$’s statement is true: there are at least two knaves, so $C$ is a knave too. But the hypothesis of $C$’s statement (“$A$ is a knight&rdquo;) is false, so the conditional is true—and a knave cannot tell the truth. Contradiction.</p>
+  <p><strong>Answer:</strong> $A$ and $C$ are knights, and $B$ is a knave. The case analysis is confirmed by the table of all possible type assignments as well (T: true, F: false; $S_A$, $S_B$, $S_C$ are the three inhabitants’ sentences; a row is “valid&rdquo; if each of the three inhabitants’ types matches the truth value of that inhabitant’s sentence):</p>
+  <table class="truth">
+    <thead><tr><th>$a$</th><th>$b$</th><th>$c$</th><th>$S_A$</th><th>$S_B$</th><th>$S_C$</th><th>valid?</th></tr></thead>
+    <tbody>
+      <tr><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td><td>no</td></tr>
+      <tr><td>T</td><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td><td>no</td></tr>
+      <tr><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>yes</td></tr>
+      <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td><td>no</td></tr>
+      <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td><td>no</td></tr>
+      <tr><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td><td>no</td></tr>
+      <tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>no</td></tr>
+      <tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>no</td></tr>
+    </tbody>
+  </table>
+  <p>The table is reliable, but in a competition—with many inhabitants—it is hopelessly long; splitting into cases on a single well-chosen variable reduced the problem to two short cases.</p>
+  <p><strong>Takeaway:</strong> “If $A$ is a knight, then so am I&rdquo;—a knave can say this only if the conditional is false, that is, if $A$ is a knight and the speaker is a knave. A false conditional is the one case you can really get a grip on!</p>
+</div>
+
+<div class="box example" data-title="ten inhabitants, ten numbers">
+  <p>Ten inhabitants stand in a row. The $k$th one ($k = 1, 2, \dots, 10$) says: “Among us there are exactly $k$ knaves.&rdquo; How many knights are among them?</p>
+  <p><strong>Idea: the statements exclude one another.</strong> At most one of them can be true, since the number of knaves is a single number. So there is at most one knight, that is, at least $9$ knaves.</p>
+  <p><strong>Case analysis.</strong> If all $10$ were knaves, the statement of the $10$th inhabitant would be true—but a knave does not tell the truth. So there are exactly $9$ knaves and $1$ knight, and the knight can only be the one whose statement is true: the $9$th inhabitant.</p>
+  <p><strong>Check.</strong> The $9$th inhabitant tells the truth, and the statements of the others ($k \ne 9$) are false—so they are indeed the knaves. <strong>Answer:</strong> there is $1$ knight.</p>
+</div>
+
+<div class="box example" data-title="round table">
+  <p>$n$ inhabitants sit around a round table, and each of them says: “My right-hand neighbor is a knave.&rdquo; For which $n$ is this possible?</p>
+  <p>If an inhabitant is a knight, the right-hand neighbor is a knave. If an inhabitant is a knave, the statement is false, so the right-hand neighbor is a knight. So going around the table, the types <em>alternate</em>. On a cycle, the alternation closes up only if the number of inhabitants is even (parity argument: after $n$ steps we must return to the starting type, and every step switches). For even $n$, the alternating seating does indeed work. <strong>Answer:</strong> exactly for even $n$, and then half of the inhabitants are knights.</p>
+</div>
+
+<div class="box example" data-title="a single question">
+  <p>We reach a fork in the road; one road leads to the town, the other does not. An inhabitant stands there, and we do not know whether it is a knight. We may ask one yes-or-no question. What should we ask?</p>
+  <p><strong>Idea:</strong> we look for a question $Q$ to which the inhabitant’s answer is the same for both types and agrees with whether $X$ is true, where $X$ is “the left road leads to the town&rdquo;. Let us ask this:</p>
+  <p class="center">“Is it true that you are a knight if and only if the left road leads to the town?&rdquo;</p>
+  <p>The statement asked about is $Q = (\ell \iff X)$, where $\ell$ is “the inhabitant is a knight&rdquo;. If the inhabitant is a knight ($\ell$ is true), then the truth value of $Q$ is that of $X$, and the knight tells the truth: the answer is “yes&rdquo; exactly when $X$ is true. If the inhabitant is a knave ($\ell$ is false), then the truth value of $Q$ is that of the negation of $X$, and the knave denies this too: the answer is “yes&rdquo; exactly when $X$ is true. In both cases: <strong>if the answer is “yes&rdquo;, take the left road; if “no&rdquo;, take the right one.</strong></p>
+  <p>The question “If I asked you whether the left road leads to the town, would you say yes?&rdquo; achieves the same: the knave lies twice, and the two negations cancel out.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Mixing up the two directions.</strong> A working $3$-step strategy does not prove that $2$ steps are not enough, and the information-theoretic bound does not prove that $3$ steps are enough. Each must be proved separately.</li>
+    <li><strong>Thinking through only the “lucky&rdquo; branches.</strong> Every branch of an adaptive strategy (for a balance scale, all three outcomes) must be followed to the end. In the 12-coin problem, a strategy that works when the pans balance but fails when the scale tips is wrong.</li>
+    <li><strong>Miscounting the situations.</strong> If the type (lighter/heavier) must also be stated, one coin means two situations. If not, it means only one—but even then it matters what the outcomes of the weighings can indicate.</li>
+    <li><strong>Rounding down.</strong> $\log_3 24 \approx 2.89$, so the number of weighings needed is $3$, not $2$: you always need the ceiling.</li>
+    <li><strong>Different numbers of coins in the pans.</strong> If the two sides do not hold the same number of coins, a tip tells you nothing about the counterfeit coin.</li>
+    <li><strong>“One-way&rdquo; solutions of knight problems.</strong> If you only draw conclusions from a case but do not check the resulting assignment against every utterance, you can easily accept a contradictory “solution&rdquo;. And a conditional can be false in only one way: with a true hypothesis and a false conclusion.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1" data-tag="classic bag problem">
+  <p>There are coins in ten bags. In one bag every coin is counterfeit and weighs $9$ grams; in all the others every coin is genuine and weighs $10$ grams. We have a digital scale that displays the weight placed on it to the nearest gram, and we may weigh only <em>once</em>. We take $i$ coins out of the $i$th bag ($i = 1, 2, \dots, 10$) and weigh them all together. The scale shows $543$ grams. Which bag holds the counterfeit coins?</p>
+  <div class="check" data-answer="7" data-label="number of the bag:"></div>
+  <details class="hint"><p>What would the scale show if every coin were genuine? By how much does one counterfeit coin reduce this?</p></details>
+  <details class="solution"><p>We weigh $1 + 2 + \dots + 10 = 55$ coins in all; if they were all genuine, the scale would show $550$ grams. Each counterfeit coin is $1$ gram lighter, and the number of coins on the scale from the counterfeit bag is exactly that bag’s number. So the shortfall is the number of the bag: $550 - 543 = 7$, and the counterfeit coins are in <strong>bag $7$</strong>.</p>
+  <p>Remark: this does not contradict the information-theoretic bound, because a digital scale has not $3$ but many outcomes—here the possible shortfalls are $1, 2, \dots, 10$, which is exactly $10$ different outcomes.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>I am thinking of an integer between $1$ and $2026$. What is the smallest number of yes-or-no questions that will guarantee you can guess it?</p>
+  <div class="check" data-answer="11"></div>
+  <details class="solution"><p>By the Twenty Questions theorem, the minimum number of questions is $\ceil{\log_2 2026}$. Since $2^{10} = 1024 \lt 2026 \le 2048 = 2^{11}$, this is $11$. So $11$ questions are enough (by halving, or by asking for the eleven base-2 digits of the number $x - 1$), while $10$ are not, because $10$ questions can receive at most $1024$ different sequences of answers.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>One of $100$ coins is counterfeit, and we know that it is lighter than the others. What is the smallest number of weighings on a balance scale that will guarantee finding it? Also describe the first weighing of the strategy.</p>
+  <div class="check" data-answer="5"></div>
+  <details class="solution"><p>By the theorem, the minimum is $\ceil{\log_3 100}$. Since $3^4 = 81 \lt 100 \le 243 = 3^5$, this is $5$. ($\log_3 100 = \frac{2}{\log 3} \approx 4.19$.)</p>
+  <p>The strategy from the proof: $a = \ceil{100/3} = 34$, so we put $34\text{–}34$ coins in the pans and leave $32$ off the scale. Whatever the outcome, at most $34 \le 81 = 3^4$ suspect coins remain, for which $4$ weighings suffice. Fewer are not enough, because $4$ weighings have at most $81$ outcome sequences, while the $100$ situations need $100$ different ones.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="KöMaL K. 664 (October 2020)">
+  <p>We have six coins that look identical: four weigh $100$ grams and two weigh $99$ grams. We have a two-pan balance scale with no weights. What is the smallest number of weighings that will guarantee finding <em>one</em> of the lighter coins?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Here we do not need to distinguish every situation (naming one lighter coin is enough), so the information-theoretic bound does not help. For a single weighing, you need to show that it has an outcome after which we cannot be sure about any coin.</p></details>
+  <details class="solution"><p>Number the coins from $1$ to $6$. A “situation&rdquo; is now which two coins are lighter.</p>
+  <p><strong>Two weighings are enough.</strong> Weighing 1: $\{1, 2\}$ – $\{3, 4\}$.</p>
+  <ul>
+    <li><em>The scale tips</em>, say the left side is lighter. Then the left pan holds more light coins than the right one, so at least one. Weighing 2: $1$ – $2$. If one of them is lighter, it is a light coin. If they balance, the two coins have the same weight, and since there is a light coin among them, both are light: we name coin $1$. (If the right side is lighter, we weigh $3$ – $4$ in the same way.)</li>
+    <li><em>Balance.</em> Then either both light coins stayed off the scale (these are $5$ and $6$), or each pan holds one light coin. Weighing 2: $5$ – $1$. If coin $5$ is lighter, it is light; if coin $1$ is lighter, it is light. If they balance, the two coins have the same weight; they cannot both be light (coins $1$ and $5$ together fit neither of the cases above), so both weigh $100$ grams. But then the light coins are not $5$ and $6$, so each pan holds one light coin, and on the left side this can only be coin $2$.</li>
+  </ul>
+  <p><strong>One weighing is not enough.</strong> After a single weighing, a strategy decides from the outcome alone, so for each outcome it names one coin, which must be light in <em>every</em> situation consistent with that outcome. We show that every weighing has an outcome consistent with two situations in which the pairs of light coins are <em>disjoint</em>—then no coin can be light for sure.</p>
+  <ul>
+    <li>If the two pans hold different numbers of coins, say $p \gt q$, then the left side weighs at least $99p \ge 99(q+1) \gt 100q$ grams, so it always goes down: the outcome reveals nothing, so it is consistent, for example, with both the light pair $\{1, 2\}$ and the light pair $\{3, 4\}$.</li>
+    <li>$1\text{–}1$ coins, e.g., $1$ – $2$: a balance is consistent with the light pairs $\{3, 4\}$ and $\{5, 6\}$.</li>
+    <li>$2\text{–}2$ coins, e.g., $\{1, 2\}$ – $\{3, 4\}$: a balance is consistent with the pairs $\{5, 6\}$ and $\{1, 3\}$.</li>
+    <li>$3\text{–}3$ coins, e.g., $\{1, 2, 3\}$ – $\{4, 5, 6\}$: a balance is consistent with the pairs $\{1, 4\}$ and $\{2, 5\}$.</li>
+  </ul>
+  <p>So the minimum is <strong>$2$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="knights and knaves">
+  <p>Ten inhabitants stand in a row. The $k$th one ($k = 1, 2, \dots, 10$) says: “Among us there are <em>at least</em> $k$ knaves.&rdquo; How many knights are among them? What happens if $11$ inhabitants stand in a row and $k = 1, \dots, 11$?</p>
+  <div class="check" data-answer="5" data-label="number of knights for 10 inhabitants:"></div>
+  <details class="hint"><p>Let the number of knaves be $m$. Whose statements are true?</p></details>
+  <details class="solution"><p>Let the number of knaves be $m$. The $k$th statement is true exactly when $k \le m$. By the basic principle, the knights are exactly those whose statements are true: the inhabitants numbered $1, 2, \dots, m$. So there are $m$ knights, and the knaves are the rest: $10 - m$ of them. This equals $m$, so $10 - m = m$, $m = 5$.</p>
+  <p>Check: if the first five are knights and the last five are knaves, then there are indeed $5$ knaves; the first five statements ($k \le 5$) are true, and the rest ($k \ge 6$) are false. Consistent. There are <strong>$5$ knights</strong>.</p>
+  <p>With $11$ inhabitants we would similarly get $11 - m = m$, which has no integer solution—so this situation cannot occur.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Arany Dániel 2023/24, beginners, Category I, final">
+  <p>Three kinds of inhabitants live on an island. <em>Alphas</em> always tell the truth, <em>betas</em> always lie, and <em>gammas</em> alternate between truth and lies (a lie is always followed by a truth, and a truth by a lie; which one they start with may differ from gamma to gamma). We meet a group of inhabitants who all know one another, and we ask each of them these four questions in order:</p>
+  <ol>
+    <li>“Is there an alpha among you?&rdquo;</li>
+    <li>“Are you an alpha?&rdquo;</li>
+    <li>“Is there a beta among you?&rdquo;</li>
+    <li>“Have you ever lied?&rdquo;</li>
+  </ol>
+  <p>$31$ of them answered yes to the first question, $20$ to the second, and $13$ to the third. How many answered yes to the fourth question?</p>
+  <div class="check" data-answer="24"></div>
+  <details class="hint"><p>Split the gammas into two groups according to whether they tell the truth or lie on the first question. First decide whether there can be an alpha in the group.</p></details>
+  <details class="solution"><p>Let the group contain $a$ alphas, $b$ betas, $c$ gammas who tell the truth on question 1 (so they lie on question 2, tell the truth on question 3, and lie on question 4), and $d$ gammas who lie on question 1 (so they tell the truth on question 2, lie on question 3, and tell the truth on question 4). For every question we use the basic principle: someone telling the truth says yes to a true statement; someone lying says yes to a false one.</p>
+  <p><strong>There is no alpha.</strong> If $a \ge 1$, the statement of question 1 would be true, so the alphas and group $c$ say yes: $a + c = 31$. On question 2, the alphas tell the truth (yes), the betas lie (yes), group $c$ lies, and since they are not alphas, they also say yes; group $d$ tells the truth (no). So $a + b + c = 20$—but this is at least $a + c = 31$, a contradiction. Hence $a = 0$.</p>
+  <p><strong>There is a beta.</strong> Now the statement of question 1 is false, so the betas and group $d$ say yes: $b + d = 31$. If $b = 0$, the statement of question 3 would also be false, and again only group $d$ would say yes to it: $d = 13$, whereas $b + d = 31$ would then give $d = 31$. Hence $b \ge 1$.</p>
+  <p><strong>The equations.</strong> Question 2 (“are you an alpha?&rdquo;, false for everyone): the betas and group $c$ say yes, $b + c = 20$. Question 3 (a true statement): the betas say no, and only group $c$ says yes, so $c = 13$. Hence $b = 7$ and $d = 24$.</p>
+  <p><strong>Question 4.</strong> During the four questions, everyone has already lied: the betas always, group $c$ on question 2, group $d$ on question 1. So the statement is true for everyone. The betas and group $c$ (which lies on question 4) say no, and group $d$ says yes. The answer: <strong>$24$</strong> said yes.</p>
+  <p>Check: with $7$ betas and $13 + 24$ gammas, the first three questions do indeed receive $7 + 24 = 31$, $7 + 13 = 20$, and $13$ yes answers.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="non-adaptive">
+  <p>Again we have ten bags of coins; genuine coins weigh $10$ grams, counterfeit ones $9$ grams, and all the coins in a bag are alike. This time, however, <em>any number</em> of bags may be counterfeit (possibly none, possibly all). We want to find out which bags are counterfeit with a single weighing on a digital scale. We take $2^{i-1}$ coins out of the $i$th bag. Why does this work, and which bags are counterfeit if the scale shows $10{,}193$ grams? (Enter the bag numbers separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;3;6"></div>
+  <details class="hint"><p>Think of base 2: which numbers can be written in exactly one way as a sum of distinct powers of two?</p></details>
+  <details class="solution"><p>We weigh $1 + 2 + 4 + \dots + 512 = 1023$ coins in all; if they were all genuine, we would get $10{,}230$ grams. The shortfall is the number of coins taken from the counterfeit bags, that is, the sum of the numbers $2^{i-1}$ belonging to the counterfeit bags. Since every nonnegative integer can be written in base 2 in exactly one way, this sum uniquely determines which powers of two—that is, which bags—appear in it. (The $2^{10} = 1024$ possible ways of labeling the bags counterfeit or genuine correspond to distinct shortfalls ranging exactly from $0$ to $1023$.)</p>
+  <p>Here the shortfall is $10{,}230 - 10{,}193 = 37 = 32 + 4 + 1 = 100101_2$. There are $1$s in the $2^0, 2^2, 2^5$ places, so <strong>bags $1$, $3$, and $6$</strong> are counterfeit.</p>
+  <p>This is a non-adaptive strategy in its purest form: the single “question&rdquo; (the weighing) encodes all the answers at once.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="knights and knaves">
+  <p>$12$ inhabitants sit around a round table, and each of them says: “Both of my neighbors are knaves.&rdquo; How many knights can be sitting at the table? Give all the possibilities (separated by semicolons).</p>
+  <div class="check" data-type="set" data-answer="4;5;6"></div>
+  <details class="hint"><p>Spell out separately what the utterance means for a knight and for a knave. At most how many knaves can a knight be a neighbor of?</p></details>
+  <details class="solution"><p>A knight tells the truth: both neighbors are knaves, so <em>no two knights sit next to each other</em>. A knave lies: it is not true that both neighbors are knaves, so <em>every knave has a knight as a neighbor</em>. Let the number of knights be $m$.</p>
+  <p><em>Upper bound.</em> Assign to each knight its right-hand neighbor; this is a knave, and different knights get different neighbors. So there are at least $m$ knaves: $12 - m \ge m$, that is, $m \le 6$.</p>
+  <p><em>Lower bound.</em> Every knave has a knight neighbor, and a knight has at most $2$ neighbors. If we assign every knave to one of its knight neighbors, each knight gets at most $2$ knaves, so $12 - m \le 2m$, that is, $m \ge 4$.</p>
+  <p><em>Constructions</em> (read around the table; ●: knight, ○: knave):<br>
+  $m = 4$: ●○○●○○●○○●○○<br>
+  $m = 5$: ●○●○●○●○○●○○<br>
+  $m = 6$: ●○●○●○●○●○●○<br>
+  In all three cases no two knights are adjacent, and every knave sits next to a knight—this can be checked directly. So the possible numbers of knights are <strong>$4$, $5$, $6$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="optimality">
+  <p>Prove that for $13$ coins (one counterfeit, which is lighter or heavier, and we must say which; no other help) there is no $3$-step strategy—even though $2 \cdot 13 = 26 \le 27 = 3^3$.</p>
+  <details class="hint"><p>Count branch by branch, as with 12 coins: put $a\text{–}a$ coins in the pans in the first weighing, and examine the cases of a tip and of a balance.</p></details>
+  <details class="solution"><p>After the first weighing, two weighings remain, which separate at most $3^2 = 9$ situations; at most $9$ situations may remain in each branch. In the first weighing, let there be $a\text{–}a$ coins in the pans (with different numbers of coins we would learn nothing: since the counterfeit coin may differ by an arbitrarily small amount, the side with more coins could go down in every situation).</p>
+  <ul>
+    <li>If the left side goes down: any of the $a$ coins on the left may be heavier, and any of the $a$ coins on the right may be lighter—$2a$ situations. We need $2a \le 9$, that is, $a \le 4$.</li>
+    <li>If the pans balance: any of the $13 - 2a$ coins left off the scale, with either type—$2(13 - 2a) = 26 - 4a$ situations. We need $26 - 4a \le 9$, that is, $a \ge 4.25$, so $a \ge 5$.</li>
+  </ul>
+  <p>The two conditions contradict each other, so there is no first weighing after which the problem can be finished with two weighings. Hence $3$ weighings are not enough.</p>
+  <p>(Going further, without proof: if the type need not be stated, there is a $3$-step strategy for $13$ coins. The reason for the difference is that a coin never placed on the scale can also turn out to be the counterfeit—if every weighing balances—only its type remains unknown.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="optimality">
+  <p>We have $64$ coins of different weights. In each weighing we put one coin in each pan and learn which is heavier. What is the smallest number of weighings that will guarantee finding the heaviest coin? Compare the result with the information-theoretic bound.</p>
+  <div class="check" data-answer="63"></div>
+  <details class="hint"><p>What must we know at the end about every coin that is not the heaviest?</p></details>
+  <details class="solution"><p><em>$63$ weighings are enough:</em> a “knockout tournament&rdquo;—or simply go in order: keep the heaviest coin so far and weigh it against the next coin. Every weighing eliminates one coin; after $63$ weighings one remains, and it is heavier than every eliminated coin (the coin currently kept is always heavier than all the coins eliminated so far, since if $X$ is heavier than $Y$ and $Y$ is heavier than $Z$, then $X$ is heavier than $Z$).</p>
+  <p><em>Fewer are not enough.</em> Claim: at the end, every coin except the coin $M$ declared heaviest <em>must have lost at least once</em>. Indeed, if some coin $X \ne M$ never lost a weighing, then increasing the weight of $X$ above all the others leaves the outcome of every weighing so far unchanged ($X$ only won or was never weighed). By the lemma, the strategy then runs in exactly the same way and declares $M$ the heaviest—but now $X$ is. This is a contradiction.</p>
+  <p>Each weighing has exactly one loser, so a weighing brings at most one new coin into the “has already lost&rdquo; state. $63$ coins must get there, so at least $63$ weighings are needed.</p>
+  <p><em>Comparison:</em> here a weighing has only $2$ outcomes, and there are $64$ possible answers, so the information-theoretic bound requires only $\log_2 64 = 6$ weighings. This is <em>far</em> from the truth: the information-theoretic bound is not always sharp, and in such cases a different kind of lower bound is needed.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Bachet (1624)">
+  <p>We want to make four weights (each a positive whole number of grams) so that on a two-pan balance scale—where the weights may be placed in <em>either</em> pan—every object of weight $1, 2, \dots, n$ grams can be weighed. What is the largest possible $n$? Give the weights as well, and prove optimality.</p>
+  <div class="check" data-answer="40" data-label="$n_{\max}=$"></div>
+  <details class="hint"><p>Each weight has three possible places: the pan with the object, the other pan, or off the scale. Count the arrangements, and think of base 3!</p></details>
+  <details class="solution"><p><em>Upper bound.</em> The object is in the left pan. In an arrangement, each weight is in the right pan ($+1$), in the left pan ($-1$), or off the scale ($0$); if the weights are $w_1, \dots, w_4$, the weight that can be measured is $e_1w_1 + e_2w_2 + e_3w_3 + e_4w_4$, where $e_i \in \{-1, 0, 1\}$. There are $3^4 = 81$ such arrangements. The arrangement that leaves all the weights off the scale gives $0$; the other $80$ can be paired up ($e_i$ and $-e_i$), and the two members of a pair give opposite values, so at most one of them is positive. Hence there are at most $40$ different positive values: $n \le 40$.</p>
+  <p><em>Construction:</em> the weights are $1, 3, 9, 27$ grams. Let $1 \le m \le 40$. Then $0 \le m + 40 \le 80$, so $m + 40$ can be written as a four-digit base-3 numeral: $m + 40 = d_0 + 3d_1 + 9d_2 + 27d_3$, where $d_i \in \{0, 1, 2\}$. Since $40 = 1 + 3 + 9 + 27$,
+  $$\begin{aligned} m = {}&(d_0 - 1) + 3(d_1 - 1)\\ &+ 9(d_2 - 1) + 27(d_3 - 1),\end{aligned}$$
+  and $e_i = d_i - 1 \in \{-1, 0, 1\}$—this is exactly an arrangement. For example, for $m = 20$ we get $m + 40 = 60 = 2\cdot 27 + 0\cdot 9 + 2\cdot 3 + 0 = 2020_3$, so $20 = 27 - 9 + 3 - 1$: the $27$- and $3$-gram weights go in the right pan, and the $9$- and $1$-gram weights go next to the object (indeed: $20 + 9 + 1 = 27 + 3$).</p>
+  <p>So <strong>$n_{\max} = 40$</strong>. (This is “balanced ternary&rdquo;: every integer can be written uniquely with the digits $-1, 0, 1$.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic, yes-or-no questions">
+  <p>$n$ inhabitants live on an island, knights and knaves; we know that there are <em>more</em> knights than knaves. We may ask any inhabitant about any other: “Is $X$ a knight?&rdquo; Show that with at most $n - 1$ questions we can always find a knight.</p>
+  <details class="hint"><p>What does a “yes&rdquo; answer reveal about the types of the one asked and the one asked about? Examine all four cases.</p></details>
+  <details class="hint"><p>Build a “chain&rdquo; of inhabitants of the same type, and when you find two of different types, set both aside.</p></details>
+  <details class="solution"><p><strong>1. What the answer means.</strong> If we ask $A$ about $X$: a knight $A$ tells the truth, so “yes&rdquo; $\iff$ $X$ is a knight; a knave $A$ lies, so “yes&rdquo; $\iff$ $X$ is a knave. Going through all four cases: <em>the answer is “yes&rdquo; exactly when $A$ and $X$ are of the same type.</em> So the question decides whether two inhabitants are alike.</p>
+  <p><strong>2. The algorithm.</strong> We maintain a group $S$ whose members are all of the same type (initially empty). We go through the inhabitants one by one. If $S$ is empty, we put the new inhabitant into $S$ without asking. If not, we ask a member of $S$ about the new inhabitant: if “yes&rdquo;, the new inhabitant is of the same type, and we put them into $S$; if “no&rdquo;, they are of a different type, and we <em>set aside</em> both them and the member of $S$ we asked (who leaves $S$).</p>
+  <p><strong>3. Correctness.</strong> Invariants: (i) the members of $S$ are of the same type—a new member enters only after a “yes&rdquo;; (ii) every pair set aside consists of one knight and one knave. At the end, the inhabitants are divided into $S$ and the pairs set aside. The pairs contain as many knights as knaves, so the entire surplus of knights is in $S$: $S$ contains more knights than knaves. Therefore $S$ is not empty, and since its members are of the same type, <em>all of them are knights</em>.</p>
+  <p><strong>4. Number of steps.</strong> Each inhabitant accounts for at most one question, and the first one for none ($S$ is still empty then). So at most $n - 1$ questions are needed.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Pohl (1972) — min and max at once">
+  <p>Among $100$ coins of different weights we must find both the heaviest and the lightest; each weighing compares one coin with one other. Show that $148$ weighings are enough and that fewer are not. What is the minimum for $2m$ coins?</p>
+  <div class="check" data-answer="148" data-label="minimum for 100 coins:"></div>
+  <details class="hint"><p>Enough: pair up the coins! Necessary: every coin except the heaviest must lose once, and every coin except the lightest must win once. Count how many such “units&rdquo; a single weighing can produce if the answerer is devilish.</p></details>
+  <details class="solution"><p>Let there be $n = 2m$ coins; we show that the minimum is $3m - 2$, which is $148$ for $m = 50$.</p>
+  <p><strong>Enough.</strong> Pair up the coins and weigh each pair against each other: $m$ weighings. The heaviest coin is among the $m$ pair winners (a coin that lost is not the heaviest), and the lightest among the $m$ pair losers. With $m - 1$ weighings among the winners and $m - 1$ among the losers, we pick out the heaviest and the lightest, respectively (Problem 10). In total, $m + 2(m - 1) = 3m - 2$ weighings.</p>
+  <p><strong>Fewer are not enough.</strong> By the argument of Problem 10, at the end every coin—except the one declared heaviest—must have lost at least once, and every coin—except the one declared lightest—must have won at least once. Give each coin $1$ <em>unit</em> once it has lost, and $1$ more once it has won. At the end, at least $(n - 1) + (n - 1) = 2n - 2$ units are needed.</p>
+  <p>A devilish answerer reports the outcomes of the weighings while “secretly&rdquo; keeping a weight for every coin, and changes these only in ways that keep all earlier outcomes valid: the weight of a coin that has never lost can be increased arbitrarily, and the weight of a coin that has never won can be decreased arbitrarily. The possible states of a coin: <em>new</em> (not yet weighed), <em>won only</em>, <em>lost only</em>, <em>both</em>. In the weighing $X\text{–}Y$:</p>
+  <ul>
+    <li>if both are new: whatever the answer, $+2$ units;</li>
+    <li>if $X$ is new and $Y$ has never lost: increase $Y$, $Y$ wins—$X$ gets $1$ unit, and $Y$ gets nothing new (it has already won);</li>
+    <li>if $X$ is new and $Y$ has already lost: increase $X$, $X$ wins—$X$ gets $1$, $Y$ nothing;</li>
+    <li>if neither is new, and one of them (say $X$) has never lost: increase $X$, $X$ wins—$X$ has already won before and gets nothing new, $Y$ gets at most $1$;</li>
+    <li>if neither is new, both have already lost, but one of them (say $Y$) has never won: decrease $Y$, $Y$ loses—$Y$ gets nothing new, $X$ gets at most $1$;</li>
+    <li>if both have both won and lost: answer according to the secret weights, $0$ units.</li>
+  </ul>
+  <p>So only a weighing between two new coins produces $2$ units; every other weighing produces at most $1$. There can be at most $m$ weighings between two new coins, since each one “uses up&rdquo; two new coins. If there were $c$ weighings in total, $u \le m$ of them of this kind, then
+  $$2n - 2 \le 2u + (c - u) = c + u \le c + m,$$
+  that is, $c \ge 2n - 2 - m = 4m - 2 - m = 3m - 2$. The devilish answerer remains consistent throughout, since at every moment the secret weights justify all the outcomes so far. So for $100$ coins the minimum is <strong>$148$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Rényi–Ulam game">
+  <p>I am thinking of an integer between $1$ and $16$. You may ask yes-or-no questions, but at most one of my answers may be a lie (possibly none). Prove that $6$ questions are not enough. Is it true that $7$ questions—even written in advance—are enough?</p>
+  <div class="check" data-answer="7" data-label="minimum number of questions needed:"></div>
+  <details class="hint"><p>With $k$ questions, how many different sequences of answers can belong to one secret number (the truthful behavior and the behaviors that lie once)?</p></details>
+  <details class="hint"><p>For the $7$ questions: ask for the four base-2 digits of the number $x - 1$, and then for the parity of the sums of three triples of digits.</p></details>
+  <details class="solution"><p><strong>Lower bound.</strong> Fix a $k$-question strategy (possibly adaptive). A secret number $x$ has $k + 1$ “behaviors&rdquo;: always telling the truth, or lying in exactly the $i$th answer ($i = 1, \dots, k$). These give different sequences of answers: two behaviors ask and answer the same up to the first point where they differ, and there they give opposite answers. The behaviors of different secret numbers must also give different sequences (otherwise, by the lemma, the strategy would give the same answer). Hence
+  $$16\,(k + 1) \le 2^k.$$
+  For $k = 6$ we get $16 \cdot 7 = 112 \gt 64$, so $6$ questions are not enough. (For $k = 7$, $16 \cdot 8 = 128 = 2^7$—exact equality!)</p>
+  <p><strong>7 questions are enough, written in advance.</strong> Let the base-2 representation of $x - 1$ be $b_1b_2b_3b_4$. The first four questions: “Is $b_i = 1$?&rdquo; ($i = 1, 2, 3, 4$). The other three: “Is $b_1 + b_2 + b_4$ odd?&rdquo;, “Is $b_1 + b_3 + b_4$ odd?&rdquo;, “Is $b_2 + b_3 + b_4$ odd?&rdquo;. We show that the correct answer sequences of two different numbers differ in at least $3$ places.</p>
+  <ul>
+    <li>If the digits of the two numbers differ in <em>one</em> place: $b_1$ and $b_2$ each appear in two parities, $b_3$ also in two, and $b_4$ in all three, so there are at least $1 + 2 = 3$ differences.</li>
+    <li>If they differ in <em>two</em> places: for each of the six pairs of digits there is a parity question that contains exactly one member of the pair (e.g., $\{b_1, b_2\}$: the second; $\{b_3, b_4\}$: the first), and there the parity differs: at least $2 + 1 = 3$.</li>
+    <li>If they differ in at least <em>three</em> places: the digit questions alone give $3$ differences.</li>
+  </ul>
+  <p>The sequence of answers received differs from the correct sequence of the secret number in at most $1$ place. But it differs from the correct sequence of any other number in at least $2$ places, since if it differed from that one in at most $1$ place as well, the two correct sequences would differ in at most $2$ places. Therefore the secret number is the only one whose correct sequence differs from the answers received in at most $1$ place: it can be decoded uniquely. So the minimum is <strong>$7$</strong>.</p>
+  <p>(This construction is the Hamming error-correcting code; codes like this protect digitally stored and transmitted data.)</p>
+  <p>Twenty Questions with lies allowed was proposed by Alfréd Rényi in 1961, in a paper on information theory; independently, Stanisław Ulam also described it in his autobiography, published in 1976. That is why it is called the <em>Rényi–Ulam game</em>: in this way <em>barkochba</em>, the Hungarian Twenty Questions, became the starting point of an entire research area (searching with errors).</p></details>
+</div>
+
+<details class="more"><summary>Going further: sorting by comparisons</summary>
+  <p>If $n$ coins of different weights must be sorted by weight using pairwise comparisons, then the situations to be distinguished are the $n!$ possible orders, and a comparison has $2$ outcomes, so at least $\ceil{\log_2 n!}$ comparisons are needed. For $5$ coins this is $\ceil{\log_2 120} = 7$—and, surprisingly, $7$ comparisons are indeed enough, although the strategy is tricky. For large $n$, the best known sorting methods use roughly $\log_2 n!$ comparisons, so here the information-theoretic bound is essentially sharp.</p>
+</details>
+
+<div class="box summary">
+  <ul>
+    <li>An optimal algorithm requires two proofs: <strong>correctness</strong> (the strategy works in every case) and <strong>optimality</strong> (no strategy whatsoever can succeed with fewer steps).</li>
+    <li><strong>Information-theoretic lower bound:</strong> $k$ weighings produce at most $3^k$, and $k$ yes-or-no questions at most $2^k$, sequences of outcomes; to distinguish $N$ situations we need $k \ge \ceil{\log_3 N}$ and $k \ge \ceil{\log_2 N}$, respectively.</li>
+    <li>One lighter coin among $n$: $\ceil{\log_3 n}$ weighings are necessary and sufficient (splitting into three). Twenty Questions between $1$ and $n$: $\ceil{\log_2 n}$ questions are necessary and sufficient (halving).</li>
+    <li>12 coins, counterfeit of unknown type: $24$ situations, $3$ weighings; counting branch by branch forces the $4\text{–}4$ first weighing. For 13 coins there is no 3-step solution, even though $26 \le 27$.</li>
+    <li><strong>Adaptive</strong> strategy: the steps may depend on earlier outcomes; <strong>non-adaptive</strong>: everything is fixed in advance. Non-adaptive solutions often come from base 2 or base 3 (asking digit by digit, codes).</li>
+    <li>Proving optimality: counting, counting branch by branch, the adversary argument (devilish answerer), “every element must lose&rdquo; arguments.</li>
+    <li><strong>Knights and knaves:</strong> if $P$ says $S$, then ($P$ is a knight $\iff S$ is true). Systems of statements, case analysis, checking; the question $(\ell \iff X)$ elicits a true answer from both types.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The p-adic Valuation</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-03">
+<main class="lesson">
+
+<h1>The p-adic Valuation</h1>
+<p class="lead">If we write $v_p(n)$ for the exponent of a prime $p$ in the prime factorization of a number $n$, this exponent becomes a computational tool. In this lesson we prove the product rule for $v_p$ and the “ultrametric” inequality, extend the notation to rational numbers, and show that $1 + \frac12 + \cdots + \frac1n$ is never an integer. Then we write Legendre's formula in terms of the digit sum and derive Kummer's theorem from it: the exponent of a prime in a binomial coefficient is the number of carries in an addition in base $p$.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Write the sums $H_n = 1 + \frac12 + \cdots + \frac1n$ as fractions in lowest terms:
+$$\begin{gathered} H_2 = \frac32,\quad H_3 = \frac{11}{6},\quad H_4 = \frac{25}{12},\quad H_5 = \frac{137}{60}, \\ H_6 = \frac{49}{20},\quad H_7 = \frac{363}{140},\quad H_8 = \frac{761}{280}. \end{gathered}$$
+The numerator is always odd, and the denominator is always even. What is more, the exponent of $2$ in the denominator is $1, 1, 2, 2, 2, 2, 3$: it goes up by one exactly at the powers of $2$ ($n = 4$ and $n = 8$). Why? To answer this, we need to know nothing about the sum except how many times $2$ occurs in the denominators of its terms. Once we organize this “bookkeeping of exponents,” the proof takes three lines.</p>
+<p>Another example. Problem 4 of IMO 2019 asks for all pairs $(k,\,n)$ of positive integers such that
+$$\begin{aligned} k! = {} &(2^n - 1)(2^n - 2)(2^n - 4) \\ &\cdots (2^n - 2^{n-1}). \end{aligned}$$
+On the right-hand side the exponent of $2$ can be read off at once, and on the left-hand side Legendre's formula gives it. If we write the formula in terms of the binary representation of $k$, the problem reduces to a few cases.</p>
+<p>Finally: the binomial coefficient $\binom{100}{40}$ is divisible by $9$ but not by $27$. We can find this out without computing it: in base $3$, $40 = 1111_3$ and $60 = 2020_3$, and adding them produces exactly two carries. This is Kummer's theorem, the high point of the lesson.</p>
+
+<h2>The p-adic Valuation and Its Basic Properties</h2>
+<p>In the lesson <a href="../6/6-number-theory-06.html">The Floor Function and Legendre's Formula</a>, we wrote $e_p(m)$ for the power to which the prime $p$ occurs in the prime factorization of the positive integer $m$. Now we systematize this notation and extend it.</p>
+
+<div class="box def" data-title="p-adic valuation">
+  <p>Let $p$ be a prime and $n \ne 0$ an integer. The <strong>$p$-adic valuation</strong> of $n$, written $v_p(n)$, is the largest integer $k \ge 0$ such that $p^k \mid n$.</p>
+  <p>By convention, $v_p(0) = +\infty$, since $p^k \mid 0$ for every $k$. We regard $+\infty$ as greater than every integer, and $+\infty + k = +\infty$.</p>
+</div>
+
+<p>The largest such $k$ exists: if $p^k \mid n$ and $n \ne 0$, then $p^k \le |n|$, so there are only finitely many candidates for $k$, and $k = 0$ always works. For positive $n$ we have $v_p(n) = e_p(n)$, and since $n$ and $-n$ have the same divisors, $v_p(-n) = v_p(n)$.</p>
+
+<div class="box example" data-title="computing valuations">
+  <p>$2024 = 2^3 \cdot 11 \cdot 23$, so $v_2(2024) = 3$, $v_{11}(2024) = v_{23}(2024) = 1$, and $v_3(2024) = 0$. Also, $v_2(-96) = 5$, because $96 = 2^5 \cdot 3$. For every prime $p$, $v_p(1) = 0$ and $v_p(p^k) = k$. If $p \nmid n$, then $v_p(n) = 0$.</p>
+</div>
+
+<div class="box lemma" data-title="basic properties of $v_p$">
+  <p>Let $p$ be a prime, and let $a$, $b$, $n$ be nonzero integers.</p>
+  <ol>
+    <li>$p^k \mid n$ if and only if $k \le v_p(n)$ (where $k \ge 0$ is an integer).</li>
+    <li>$n = p^{v_p(n)} \cdot n'$, where $p \nmid n'$. Conversely, if $n = p^k \cdot n''$ and $p \nmid n''$, then $k = v_p(n)$.</li>
+    <li><strong>Product rule:</strong> $v_p(ab) = v_p(a) + v_p(b)$. In particular, $v_p(a^k) = k\,v_p(a)$ and $v_p(n!) = v_p(1) + v_p(2) + \cdots + v_p(n)$.</li>
+    <li>$a \mid b$ if and only if $v_p(a) \le v_p(b)$ for every prime $p$.</li>
+    <li>$v_p\big(\gcd(a,\,b)\big) = \min\big(v_p(a), v_p(b)\big)$ and $v_p\big(\lcm(a,\,b)\big) = \max\big(v_p(a), v_p(b)\big)$, and likewise for more than two numbers.</li>
+    <li>If $n \gt 0$, then $n$ is the product of the prime powers $p^{v_p(n)}$, and $n$ is a perfect $k$th power if and only if $k \mid v_p(n)$ for every prime $p$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> Let $v = v_p(n)$. If $k \le v$, then $p^k \mid p^v \mid n$. Conversely, if $p^k \mid n$, then $k \le v$ by the definition (as a maximum).</p>
+  <p><em>2.</em> Since $p^v \mid n$, we can write $n = p^v n'$. If $p \mid n'$, then $p^{v+1} \mid n$, contradicting the maximality of $v$. For the converse: $p^k \mid n$, so $k \le v$. If $k \lt v$, then $p^{k+1} \mid p^k n''$, and dividing by $p^k$ gives $p \mid n''$, a contradiction. Hence $k = v$.</p>
+  <p><em>3.</em> By part 2, $a = p^\alpha a'$ and $b = p^\beta b'$, where $\alpha = v_p(a)$, $\beta = v_p(b)$, $p \nmid a'$, and $p \nmid b'$. Then $ab = p^{\alpha + \beta} a'b'$. If $p \mid a'b'$, then by Euclid's lemma $p \mid a'$ or $p \mid b'$; hence $p \nmid a'b'$. By the converse in part 2, $v_p(ab) = \alpha + \beta$. The statement for powers and for products of several factors (in particular for $n!$) follows by induction.</p>
+  <p><em>4–6.</em> For positive $n$, $v_p(n)$ is exactly the exponent of $p$ in the prime factorization of $n$, and the sign does not affect any of the statements. So parts 4–6 are familiar consequences of the <a href="../4/4-number-theory-02.html">fundamental theorem of arithmetic</a>: the form of the divisors, computing the gcd and the lcm from the factorizations, and the version for $k$th powers of the characterization of perfect squares. (If $n = m^k$, then $v_p(n) = k\,v_p(m)$ by part 3. Conversely, if every exponent is divisible by $k$, then $m = \prod p^{v_p(n)/k}$ works; here $\prod$ denotes a product, just as $\sum$ denotes a sum, and the product runs over the prime divisors of $n$.)</p>
+</div>
+
+<div class="box warn" data-title="primes only">
+  <p>The product rule depends on Euclid's lemma, so it fails for composite numbers. If “$v_4(n)$” denoted the largest exponent $k$ with $4^k \mid n$, then $v_4(2) + v_4(2) = 0$, but $v_4(2 \cdot 2) = 1$. Similarly, $v_6(2) + v_6(3) = 0 \ne 1 = v_6(6)$. This is why the largest power of $10$ dividing $N$ (the number of trailing zeros) is given by $\min\big(v_2(N), v_5(N)\big)$ and not by some “$v_{10}$.”</p>
+</div>
+
+<h2>The “Ultrametric” Inequality</h2>
+<p>We know everything about products. We know less about sums, but still surprisingly much: if one of two numbers is “much more” divisible by $p$ than the other, then the sum is divisible by $p$ exactly as much as the weaker one.</p>
+
+<div class="box thm" data-title="ultrametric inequality">
+  <p>Let $p$ be a prime and let $a$ and $b$ be integers. Then
+  $$v_p(a + b) \ge \min\big(v_p(a), v_p(b)\big),$$
+  and if $v_p(a) \ne v_p(b)$, equality holds. The same is true for $a - b$.</p>
+</div>
+<div class="box proof">
+  <p>If $a = 0$ or $b = 0$, the statement is obvious (for example, if $a = 0$, both sides equal $v_p(b)$), and if $a + b = 0$, the left-hand side is $+\infty$. So we may assume that none of $a$, $b$, $a + b$ is $0$, and by symmetry that $\alpha = v_p(a) \le \beta = v_p(b)$. By part 2 of the basic properties, $a = p^\alpha a'$ and $b = p^\beta b'$, where $p \nmid a'$ and $p \nmid b'$. Then
+  $$a + b = p^\alpha\big(a' + p^{\beta - \alpha} b'\big),$$
+  so $p^\alpha \mid a + b$, that is, $v_p(a + b) \ge \alpha$.</p>
+  <p>If $\alpha \lt \beta$, then $p \mid p^{\beta - \alpha} b'$. If the number in parentheses, $c = a' + p^{\beta-\alpha}b'$, were also divisible by $p$, then so would be their difference $a'$, a contradiction. Hence $a + b = p^\alpha c$ with $p \nmid c$, and by the converse in part 2, $v_p(a + b) = \alpha$. Finally, $a - b = a + (-b)$ and $v_p(-b) = v_p(b)$.</p>
+</div>
+
+<div class="box cor" data-title="several terms, unique minimum">
+  <p>Let $p$ be a prime and let $a_1, \ldots, a_k$ be integers. Then $v_p(a_1 + \cdots + a_k) \ge \min_i v_p(a_i)$. If the minimum is attained by <strong>exactly one</strong> term, then equality holds.</p>
+</div>
+<div class="box proof">
+  <p>The first statement follows from the theorem by induction on $k$. For the second, relabel the terms so that $a_1$ is the only term with $v_p(a_1) = \mu$, the minimum. For the remaining sum $R = a_2 + \cdots + a_k$, the first statement gives $v_p(R) \ge \min_{i \ge 2} v_p(a_i) \gt \mu$ (this also holds if $R = 0$). By the equality case of the theorem, $v_p(a_1 + R) = \mu$.</p>
+</div>
+
+<div class="box note" data-title="if the two values are equal">
+  <p>If $v_p(a) = v_p(b)$, we can say nothing about the sum beyond the bound: $v_3(1 + 1) = 0$, $v_3(1 + 2) = 1$, $v_3(1 + 8) = 2$. A useful exception is $p = 2$: if $v_2(a) = v_2(b) = \alpha$, then $a = 2^\alpha a'$ and $b = 2^\alpha b'$ with $a'$ and $b'$ odd, so $a' + b'$ is even and $v_2(a + b) \gt \alpha$.</p>
+</div>
+
+<div class="box note" data-title="where does the name come from?">
+  <p>The number $|x|_p = p^{-v_p(x)}$ (with $|0|_p = 0$) gets smaller the more divisible $x$ is by $p$. In this language the theorem says $|a + b|_p \le \max\big(|a|_p, |b|_p\big)$. This is stronger than the usual triangle inequality $|a + b| \le |a| + |b|$, which is why such a “distance” is called an ultrametric. A strange consequence is that in this distance every triangle is isosceles. For any integers $x$, $y$, $z$, the two smallest of the numbers $v_p(x - y)$, $v_p(y - z)$, $v_p(x - z)$ are equal. Indeed, if the two terms of the sum $(x - y) + (y - z) = x - z$ have different valuations, then by the theorem the third valuation equals the smaller one. And if they are equal, then the third is at least as large.</p>
+</div>
+
+<h2>The p-adic Valuation of Rational Numbers</h2>
+<p>The harmonic sum is a fraction, so we need to define $v_p$ for fractions too. The natural idea: subtract the exponent in the denominator from the exponent in the numerator.</p>
+
+<div class="box def" data-title="p-adic valuation of a rational number">
+  <p>Let $x \ne 0$ be a rational number, $x = \frac ab$, where $a$ and $b$ are nonzero integers. Then
+  $$v_p(x) = v_p(a) - v_p(b).$$
+  Also, $v_p(0) = +\infty$.</p>
+</div>
+
+<p>This is <strong>well defined</strong>, that is, it does not depend on which fraction we use to write $x$. If $\frac ab = \frac cd$, then $ad = bc$, and by the product rule $v_p(a) + v_p(d) = v_p(b) + v_p(c)$, that is, $v_p(a) - v_p(b) = v_p(c) - v_p(d)$. So the valuation can also be negative. The decompositions $a = p^\alpha a'$, $b = p^\beta b'$ also show that every nonzero rational number can be written in the form
+$$x = p^{k} \cdot \frac{u}{w}, \qquad p \nmid u,\ \ p \nmid w,$$
+and here necessarily $k = v_p(x)$.</p>
+
+<div class="box example" data-title="valuations of fractions">
+  <p>$v_5\big(\frac{3}{250}\big) = 0 - 3 = -3$, because $250 = 2 \cdot 5^3$. For the number $x = \frac{7}{12}$ we have $v_2(x) = -2$, $v_3(x) = -1$, $v_7(x) = 1$, and $0$ for every other prime. For the fraction $\frac{18}{35}$ we have $v_2 = 1$, $v_3 = 2$, $v_5 = v_7 = -1$, and $0$ for every other prime.</p>
+</div>
+
+<div class="box thm" data-title="$v_p$ on the rational numbers">
+  <p>Let $p$ be a prime and let $x$, $y$ be nonzero rational numbers.</p>
+  <ol>
+    <li>$v_p(xy) = v_p(x) + v_p(y)$, $v_p\big(\frac xy\big) = v_p(x) - v_p(y)$, and $v_p(x^k) = k\,v_p(x)$ for every integer $k$.</li>
+    <li>$v_p(x + y) \ge \min\big(v_p(x), v_p(y)\big)$, with equality if $v_p(x) \ne v_p(y)$. The corollary for several terms (equality in the case of a unique minimum) also holds.</li>
+    <li>Let $x = \frac ab$ be a fraction in lowest terms with $b \gt 0$. If $p \mid b$, then $v_p(x) = -v_p(b) \lt 0$. If $p \nmid b$, then $v_p(x) = v_p(a) \ge 0$. Consequently, <strong>$x$ is an integer if and only if $v_p(x) \ge 0$ for every prime $p$.</strong></li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> If $x = \frac ab$ and $y = \frac cd$, then $xy = \frac{ac}{bd}$, and by the definition and the product rule for integers, $v_p(xy) = v_p(a) + v_p(c) - v_p(b) - v_p(d) = v_p(x) + v_p(y)$. The quotient is handled the same way. For positive $k$ the power rule follows by induction, for $k = 0$ we have $v_p(1) = 0$, and for negative $k$ we use $x^k = \frac{1}{x^{-k}}$.</p>
+  <p><em>2.</em> Rewrite with a common denominator: $x = \frac ae$, $y = \frac ce$, where $a$, $c$, $e$ are integers ($e$ can be the product of the two denominators). Then $x + y = \frac{a + c}{e}$, and by the theorem for integers,
+  $$\begin{aligned} v_p(x + y) &= v_p(a + c) - v_p(e) \\ &\ge \min\big(v_p(a), v_p(c)\big) - v_p(e) \\ &= \min\big(v_p(x), v_p(y)\big). \end{aligned}$$
+  If $v_p(x) \ne v_p(y)$, then $v_p(a) \ne v_p(c)$, and the inequality is an equality. The proof of the statement for several terms is word for word the same as for integers.</p>
+  <p><em>3.</em> Since $\gcd(a,\,b) = 1$, $p$ does not divide both $a$ and $b$. If $p \mid b$, then $v_p(a) = 0$ and $v_p(x) = -v_p(b) \lt 0$. If $p \nmid b$, then $v_p(b) = 0$ and $v_p(x) = v_p(a) \ge 0$. The number $x$ is an integer if and only if $b = 1$, that is, if $b$ has no prime divisor, and by the above this means that $v_p(x) \ge 0$ for every $p$.</p>
+</div>
+
+<div class="box method" data-title="how do we show that a fraction is not an integer?">
+  <p>Look for a prime $p$ with $v_p(x) \lt 0$. For a sum, the recipe is: choose $p$ and the terms so that the valuation of a <strong>single</strong> term is the smallest, and this smallest valuation is negative. By the corollary for several terms, the valuation of the sum is then the same, hence negative. The harder part of the work is always proving uniqueness.</p>
+</div>
+
+<h2>Application: The Harmonic Sum Is Not an Integer</h2>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 200" role="img" aria-label="Bar graph of the values v2(k) for k = 1 to 12: 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2. The tallest bar stands alone, at k = 8.">
+    <g stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="44" y1="122" x2="430" y2="122"/>
+      <line x1="44" y1="90" x2="430" y2="90"/>
+      <line x1="44" y1="58" x2="430" y2="58"/>
+    </g>
+    <line x1="44" y1="154" x2="430" y2="154" stroke="currentColor" stroke-width="1.5"/>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="end">
+      <text x="38" y="159">0</text><text x="38" y="127">1</text><text x="38" y="95">2</text><text x="38" y="63">3</text>
+    </g>
+    <text x="22" y="30" font-size="15" fill="currentColor"><tspan font-style="italic">v</tspan><tspan font-size="11" dy="4">2</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">k</tspan>)</text>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="83" y="122" width="20" height="32"/>
+      <rect x="143" y="90" width="20" height="64"/>
+      <rect x="203" y="122" width="20" height="32"/>
+      <rect x="323" y="122" width="20" height="32"/>
+      <rect x="383" y="90" width="20" height="64"/>
+    </g>
+    <rect x="263" y="58" width="20" height="96" fill="var(--red)" fill-opacity="0.35" stroke="var(--red)" stroke-width="2"/>
+    <text x="273" y="46" font-size="14" fill="var(--red)" text-anchor="middle">2³</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="63" y="174">1</text><text x="93" y="174">2</text><text x="123" y="174">3</text><text x="153" y="174">4</text>
+      <text x="183" y="174">5</text><text x="213" y="174">6</text><text x="243" y="174">7</text><text x="273" y="174">8</text>
+      <text x="303" y="174">9</text><text x="333" y="174">10</text><text x="363" y="174">11</text><text x="393" y="174">12</text>
+    </g>
+    <text x="236" y="196" font-size="14" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">k</text>
+  </svg>
+  <figcaption>The values $v_2(k)$ for $k = 1, \ldots, 12$. The largest value, $K = 3$, occurs at only one place, $k = 8$: the next multiple of $8$, namely $16$, is already greater than $12$. So $\frac18$ is the only term whose $2$-adic valuation is $-3$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the harmonic sum">
+  <p>Let $n \ge 2$, and let $K$ be the integer with $2^K \le n \lt 2^{K+1}$. Then
+  $$v_2\Big(1 + \frac12 + \frac13 + \cdots + \frac1n\Big) = -K.$$
+  In particular, $H_n$ is not an integer: in lowest terms its numerator is odd, and its denominator is divisible by $2^K$ but not by $2^{K+1}$.</p>
+</div>
+<div class="box proof">
+  <p>The valuation of the term $\frac1k$ is $v_2\big(\frac1k\big) = -v_2(k)$. If $1 \le k \le n$, then $2^{v_2(k)} \le k \le n \lt 2^{K+1}$, so $v_2(k) \le K$ and $v_2\big(\frac1k\big) \ge -K$.</p>
+  <p>For which $k$ does equality hold? If $v_2(k) = K$, then $k = 2^K u$, where $u$ is an odd positive integer. Here $u \ge 3$ is impossible, since then $k \ge 3 \cdot 2^K \gt 2^{K+1} \gt n$. So $u = 1$, and $k = 2^K$ is the only term with the smallest valuation, $-K$. By the corollary on a unique minimum (for rational numbers), $v_2(H_n) = -K$.</p>
+  <p>Since $n \ge 2$, we have $K \ge 1$, so $v_2(H_n) \lt 0$ and $H_n$ is not an integer. If $H_n = \frac ab$ in lowest terms, then by part 3 of the theorem on rational valuations, $2 \mid b$, $v_2(b) = K$, and $2 \nmid a$.</p>
+</div>
+
+<div class="box note" data-title="the same thing without $v_2$">
+  <p>The classic proof, without the notation, does the same thing. Multiply $H_n$ by $2^{K-1} M$, where $M$ is the product of the odd parts of the numbers $1, 2, \ldots, n$. The products $\frac{2^{K-1}M}{k}$ are all integers except for $k = 2^K$, where the product is half of an odd number. A sum of integers plus a “half” is not an integer. The language of $v_2$ does this bookkeeping for us, and it stays clear even in much more complicated situations.</p>
+</div>
+
+<div class="box example" data-title="reciprocals of consecutive integers (József Kürschák, 1918)">
+  <p><strong>Problem.</strong> Prove that if $m \lt n$ are positive integers, then
+  $$S = \frac1m + \frac1{m+1} + \cdots + \frac1n$$
+  is not an integer.</p>
+  <p><strong>How could we come up with this?</strong> The same recipe: we need a term whose denominator contains <em>strictly</em> more factors of $2$ than all the others. Before, this was $2^K$. Now there need not be a power of $2$ between $m$ and $n$ (for example, between $5$ and $7$), but the idea generalizes: the largest exponent of $2$ can still occur only once.</p>
+  <p><strong>Solution.</strong> Let $K$ be the maximum of the values $v_2(k)$ for $m \le k \le n$. The range contains at least two consecutive integers, hence an even one, so $K \ge 1$. We show that $v_2(k) = K$ holds for only one $k$. Suppose there are two such numbers: $k_1 = 2^K a \lt k_2 = 2^K b$, where $a \lt b$ are odd. Since $a + 1 \le b$, the number $2^K(a + 1)$ also lies in the range, because $k_1 \lt 2^K(a+1) \le k_2$. Since $a + 1$ is even, $v_2\big(2^K(a+1)\big) \ge K + 1$, contradicting the maximality of $K$.</p>
+  <p>Hence exactly one term has valuation $-K$, and all the others have larger valuations. By the corollary on a unique minimum, $v_2(S) = -K \lt 0$, so $S$ is not an integer.</p>
+  <p><strong>What should we watch out for?</strong> The case $m = n$ must be excluded ($\frac11 = 1$ is an integer), and the proof did use this: we needed the two consecutive numbers to get $K \ge 1$. Proving uniqueness is the heart of the solution. If you only write that “the term with the largest power of $2$ dominates,” you lose most of the points.</p>
+</div>
+
+<h2>Factorials: Two Forms of Legendre's Formula</h2>
+<p>By the product rule, $v_p(n!) = v_p(1) + v_p(2) + \cdots + v_p(n)$. We computed this sum at <a href="../6/6-number-theory-06.html">level 6</a> by counting in two ways. Now we write it with $v_p$ and bring it into a new form.</p>
+
+<div class="box thm" data-title="Legendre's formula">
+  <p>If $p$ is a prime and $n$ is a positive integer, then
+  $$v_p(n!) = \sum_{k \ge 1} \floor{\frac{n}{p^k}} = \floor{\frac np} + \floor{\frac n{p^2}} + \cdots,$$
+  where the terms with $p^k \gt n$ are already $0$.</p>
+</div>
+<div class="box proof">
+  <p>By part 1 of the basic properties, $v_p(m)$ is the number of integers $k \ge 1$ with $p^k \mid m$. So $v_p(n!) = \sum_{m=1}^{n} v_p(m)$ is the number of pairs $(m, k)$ with $1 \le m \le n$, $k \ge 1$, and $p^k \mid m$. For fixed $k$, these $m$ are the multiples of $p^k$ between $1$ and $n$, and there are $\floor{\frac{n}{p^k}}$ of them. Summing over $k$ gives the formula.</p>
+</div>
+
+<p>The terms of the formula are nicely related to the base-$p$ representation. If $n$ is $a_r a_{r-1} \ldots a_1 a_0$ in base $p$, then the quotient on dividing by $p$ with remainder is $a_r \ldots a_1$ (we chop off the last digit), on dividing by $p^2$ it is $a_r \ldots a_2$, and so on. So the sum of the floors can be expressed in terms of the digits.</p>
+
+<div class="box def" data-title="base-$p$ digit sum">
+  <p>If the base-$p$ representation of an integer $n \ge 0$ is
+  $$n = a_r p^r + a_{r-1}p^{r-1} + \cdots + a_1 p + a_0,$$
+  where $0 \le a_i \le p - 1$, then the base-$p$ <strong>digit sum</strong> of $n$ is $s_p(n) = a_r + \cdots + a_1 + a_0$.</p>
+</div>
+
+<p>For example, $100 = 1100100_2$, so $s_2(100) = 3$, and $2025 = 31100_5$, so $s_5(2025) = 5$.</p>
+
+<div class="box thm" data-title="Legendre's formula via the digit sum">
+  <p>If $p$ is a prime and $n$ is a positive integer, then
+  $$v_p(n!) = \frac{n - s_p(n)}{p - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $n = a_r p^r + \cdots + a_1 p + a_0$ be the base-$p$ representation, and let $1 \le k \le r$. Then
+  $$\begin{aligned} n = {} &p^k\big(a_r p^{r-k} + \cdots + a_{k+1}p + a_k\big) \\ &+ \big(a_{k-1}p^{k-1} + \cdots + a_0\big), \end{aligned}$$
+  and the number in the second pair of parentheses lies between $0$ and $(p-1)(p^{k-1} + \cdots + p + 1) = p^k - 1$. So this is a division with remainder, and hence
+  $$\floor{\frac{n}{p^k}} = a_r p^{r-k} + \cdots + a_{k+1}p + a_k.$$
+  If $k \gt r$, then $p^k \gt n$ and the term is $0$. Add these up for $k = 1, \ldots, r$ and collect the coefficients of the $a_i$. The digit $a_i$ ($i \ge 1$) occurs in the terms $k = 1, 2, \ldots, i$, with multipliers $p^{i-1}, p^{i-2}, \ldots, 1$, respectively. Hence
+  $$\begin{aligned} v_p(n!) &= \sum_{i=1}^{r} a_i \big(p^{i-1} + \cdots + p + 1\big) \\ &= \sum_{i=0}^{r} a_i\cdot\frac{p^i - 1}{p - 1} \\ &= \frac{n - s_p(n)}{p - 1}. \end{aligned}$$
+  In the second step we used the factorization of $a^i - b^i$ and the fact that the $i = 0$ term is $0$. In the third, $\sum a_i p^i = n$ and $\sum a_i = s_p(n)$.</p>
+</div>
+
+<details class="more"><summary>Second proof: what happens when we add $1$?</summary>
+  <p>Let $m \ge 1$ and $v = v_p(m)$. The base-$p$ representation of $m - 1$ ends in $v$ digits equal to $p - 1$, preceded by a digit $d - 1$, where $d \ge 1$ is the digit of $m$ in place $v$. In the representation of $m$, the same place holds $d$, followed by $v$ zeros, and all the other digits are the same. Therefore
+  $$s_p(m) = s_p(m - 1) + 1 - (p - 1)\,v_p(m).$$
+  Adding this up for $m = 1, \ldots, n$, the consecutive terms on the left cancel (a telescoping sum), and $s_p(0) = 0$:
+  $$\begin{aligned} s_p(n) &= n - (p-1)\sum_{m=1}^{n} v_p(m) \\ &= n - (p-1)\,v_p(n!). \end{aligned}$$
+  This proof does not even use Legendre's formula, only the product rule.</p>
+</details>
+
+<div class="box cor" data-title="consequences">
+  <ol>
+    <li>$v_2(n!) = n - s_2(n)$, where $s_2(n)$ is the number of ones in the binary representation of $n$.</li>
+    <li>$v_p(n!) \le \frac{n - 1}{p - 1}$, with equality if and only if $n$ is a power of $p$. In particular, $2^n \nmid n!$, and $2^{n-1} \mid n!$ if and only if $n$ is a power of $2$.</li>
+    <li>$v_p\big((pn)!\big) = n + v_p(n!)$, because $s_p(pn) = s_p(n)$ (multiplying by $p$ appends a $0$ to the end of the number).</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Part 1 is the case $p = 2$. For part 2: $s_p(n) \ge 1$, because the leading digit of $n$ is not $0$. Equality holds if and only if there is a single nonzero digit and it is $1$, that is, $n = p^r$. Part 3: $\frac{pn - s_p(n)}{p-1} - \frac{n - s_p(n)}{p-1} = n$.</p>
+</div>
+
+<p>At level 6 we needed a longer estimate to characterize the condition $2^{n-1} \mid n!$; now it takes a single line. The digit form is also good for quick computations: $v_2(100!) = 100 - 3 = 97$, $v_5(2025!) = \frac{2025 - 5}{4} = 505$. Its real power, however, shows when we must <em>recover</em> the number from the exponent in a factorial.</p>
+
+<div class="box example" data-title="IMO 2019/4">
+  <p><strong>Problem.</strong> Find all pairs $(k,\,n)$ of positive integers such that
+  $$\begin{aligned} k! = {} &(2^n - 1)(2^n - 2)(2^n - 4) \\ &\cdots (2^n - 2^{n-1}). \end{aligned}$$</p>
+  <p><strong>How could we come up with this?</strong> The product $R_n$ on the right is easy to decompose: $2^n - 2^i = 2^i(2^{n-i} - 1)$, and the second factor is odd. So the exponent of $2$ is known, and Legendre's formula gives it for $k!$ as well. This roughly determines $k$. On the other hand, the two sides grow at very different rates ($k!$ much faster), so only small $n$ are possible.</p>
+  <p><strong>Solution.</strong> Let $T = 0 + 1 + \cdots + (n - 1) = \frac{n(n-1)}{2}$. Since
+  $$R_n = \prod_{i=0}^{n-1} 2^i\big(2^{n-i} - 1\big) = 2^T \prod_{j=1}^{n}\big(2^j - 1\big),$$
+  and the numbers $2^j - 1$ are odd, the product rule gives $v_2(R_n) = T$. If $k! = R_n$, then by the digit form of Legendre's formula,
+  $$k - s_2(k) = T, \quad\text{so}\quad k \ge T + 1.$$</p>
+  <p><em>Ruling out large $n$.</em> Every factor is less than $2^n$, so $R_n \lt 2^{n^2}$. We show that $(T + 1)! \gt 2^{n^2}$ for $n \ge 6$, where $T = T_n$ is the value belonging to $n$. Then $k! \ge (T + 1)! \gt R_n$, so there is no solution. By induction: for $n = 6$, $T + 1 = 16$, and $16! \approx 2.09 \cdot 10^{13}$, $2^{36} \approx 6.87 \cdot 10^{10}$. If the claim holds for some $n \ge 6$, then $T_{n+1} = T_n + n$, and
+  $$\begin{aligned} &(T_{n+1} + 1)! \\ &\quad= (T_n + 1)! \cdot (T_n + 2) \cdots (T_n + n + 1) \\ &\quad\gt 2^{n^2} \cdot 16^n = 2^{n^2 + 4n} \\ &\quad\ge 2^{n^2 + 2n + 1} = 2^{(n+1)^2}, \end{aligned}$$
+  since each of the $n$ new factors is at least $T_n + 2 \ge 17$.</p>
+  <p><em>The small cases.</em> The function $k \mapsto v_2(k!) = k - s_2(k)$ is nondecreasing (since $k! \mid (k+1)!$), and its values for $k = 1, 2, \ldots, 14$ are
+  $$0, 1, 1, 3, 3, 4, 4, 7, 7, 8, 8, 10, 10, 11.$$</p>
+  <ul>
+    <li>$n = 1$: $T = 0$, so $k = 1$, and indeed $1! = 1 = R_1$. A solution.</li>
+    <li>$n = 2$: $T = 1$, so $k \in \{2,\,3\}$. Since $R_2 = 3 \cdot 2 = 6 = 3!$, $k = 3$ is a solution.</li>
+    <li>$n = 3$: $T = 3$, so $k \in \{4,\,5\}$, but $R_3 = 7 \cdot 6 \cdot 4 = 168$, while $4! = 24$ and $5! = 120$. No solution.</li>
+    <li>$n = 4$: $T = 6$, but $v_2(k!)$ jumps from $4$ to $7$. No solution.</li>
+    <li>$n = 5$: $T = 10$, so $k \in \{12,\,13\}$. But the prime $31 = 2^5 - 1$ divides $R_5$ and divides neither $12!$ nor $13!$. No solution.</li>
+  </ul>
+  <p>So the solutions are $(k,\,n) = (1,\,1)$ and $(3,\,2)$.</p>
+  <p><strong>What should we watch out for?</strong> The equation $k - s_2(k) = T$ is only a <em>necessary</em> condition: the candidates must be substituted back. For full credit, the base case of the induction must be verified numerically, and every small case must be settled. Even a single skipped case such as $n = 4$ costs points.</p>
+</div>
+
+<h2>Kummer's Theorem: Carries in Base-p Addition</h2>
+<p>A binomial coefficient is a quotient of factorials: $\binom{m+n}{m} = \frac{(m+n)!}{m!\,n!}$. By the product rule and the digit form of Legendre's formula,
+$$\begin{aligned} v_p\binom{m+n}{m} &= v_p\big((m+n)!\big) - v_p(m!) - v_p(n!) \\ &= \frac{s_p(m) + s_p(n) - s_p(m+n)}{p - 1}. \end{aligned}$$
+When is the digit sum of the sum smaller than the sum of the digit sums? Exactly when the addition produces a carry. In that case we “lose” $p$ in one place and “gain” $1$ in the next, so the digit sum decreases by $p - 1$. The following lemma makes this precise.</p>
+
+<div class="box def" data-title="carry">
+  <p>Let $m = \sum a_i p^i$ and $n = \sum b_i p^i$ be the base-$p$ representations ($0 \le a_i, b_i \le p - 1$). In column addition, let $c_{-1} = 0$, and in every place $i \ge 0$, let
+  $$\begin{gathered} a_i + b_i + c_{i-1} = d_i + p\,c_i, \\ 0 \le d_i \le p - 1. \end{gathered}$$
+  Then $c_i$ is the <strong>carry</strong> out of place $i$. Since $a_i + b_i + c_{i-1} \le 2(p - 1) + 1 \lt 2p$, every $c_i$ is $0$ or $1$. The <strong>number of carries</strong> is $\sum_i c_i$.</p>
+</div>
+
+<div class="box lemma" data-title="digit sums and carries">
+  <p>If adding $m$ and $n$ in base $p$ produces $C$ carries, then
+  $$s_p(m) + s_p(n) - s_p(m + n) = (p - 1)\,C.$$</p>
+</div>
+<div class="box proof">
+  <p>Choose $r$ such that $m + n \lt p^r$. Then $a_i = b_i = 0$ for $i \ge r$. We sum the carries from $0$ to $r$, and $c_r = 0$, because in place $r$ we have $0 + 0 + c_{r-1} \le 1 \lt p$. Multiply the equation for place $i$ by $p^i$ and add them up for $i = 0, \ldots, r$:
+  $$m + n + \sum_{i=0}^{r} c_{i-1}p^i = \sum_{i=0}^{r} d_i p^i + \sum_{i=0}^{r} c_i p^{i+1}.$$
+  The two sums involving carries are equal: both are $c_0 p + c_1 p^2 + \cdots + c_{r-1}p^r$, because $c_{-1} = c_r = 0$. So $m + n = \sum d_i p^i$, and since $0 \le d_i \le p - 1$, the uniqueness of the base-$p$ representation shows that the $d_i$ are exactly the digits of $m + n$. Now add up the equations without multiplying:
+  $$\begin{aligned} &s_p(m) + s_p(n) + \sum_{i=0}^{r} c_{i-1} \\ &\quad= s_p(m + n) + p\sum_{i=0}^{r} c_i. \end{aligned}$$
+  Here both sums of carries equal $C$; rearranging gives $s_p(m) + s_p(n) - s_p(m+n) = (p - 1)C$.</p>
+</div>
+
+<div class="box thm" data-title="Kummer's theorem">
+  <p>Let $p$ be a prime and let $m$ and $n$ be nonnegative integers. Then $v_p\binom{m+n}{m}$ equals the number of carries that occur when $m$ and $n$ are added in base $p$.</p>
+  <p>Equivalently: if $0 \le k \le N$, then $v_p\binom{N}{k}$ equals the number of carries that occur when $k$ and $N-k$ are added in base $p$.</p>
+</div>
+<div class="box proof">
+  <p>By the computation above, $$v_p\binom{m+n}{m} = \frac{s_p(m) + s_p(n) - s_p(m+n)}{p-1},$$ and by the lemma this is exactly $C$. (If $m = 0$ or $n = 0$, both sides are $0$.)</p>
+</div>
+
+<figure class="geo wide" data-bbox="-3,5.5,10.6,-2.7" data-keepaspect="false" data-ratio="1.6" data-hint="Drag the m and n sliders (or step them with the +/− buttons), and switch the base.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const fig = b.containerObj.closest('figure');
+    let ctrl = fig.querySelector('.km-ctrl');
+    if (!ctrl) { ctrl = document.createElement('div'); ctrl.className = 'km-ctrl'; (fig.querySelector('.geo-hint') || b.containerObj).after(ctrl); }
+    ctrl.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center;margin:.5rem auto .2rem;';
+    let panel = fig.querySelector('.km-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'km-panel'; panel.setAttribute('aria-live', 'polite'); ctrl.after(panel); }
+    panel.style.cssText = 'margin:.4rem auto .2rem;max-width:36rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    if (!fig._kmP) fig._kmP = 3;
+    const ms = b.create('slider', [[0, -1.1], [6, -1.1], [0, 40, 120]], {name: 'm', snapWidth: 1, precision: 0});
+    const ns = b.create('slider', [[0, -2.1], [6, -2.1], [0, 60, 120]], {name: 'n', snapWidth: 1, precision: 0});
+    const M = () => Math.round(ms.Value()), N = () => Math.round(ns.Value());
+    const NC = 8;
+    const dig = (x, p) => { const d = []; for (let i = 0; i < NC; i++) { d.push(x % p); x = Math.floor(x / p); } return d; };
+    let key = '', S = null;
+    const G = () => {
+      const k = fig._kmP + ',' + M() + ',' + N();
+      if (k !== key) {
+        key = k;
+        const p = fig._kmP, m = M(), n = N();
+        const a = dig(m, p), c = dig(n, p), s = dig(m + n, p);
+        const cin = [0], cout = [];
+        for (let i = 0; i < NC; i++) { const t = a[i] + c[i] + cin[i]; cout.push(t >= p ? 1 : 0); cin.push(cout[i]); }
+        let L = 1;
+        for (let i = 0; i < NC; i++) if (s[i] || a[i] || c[i]) L = i + 1;
+        S = {p, m, n, a, c, s, cin, cout, L};
+      }
+      return S;
+    };
+    const X = (i) => 7 - i;
+    const sup = (e) => String(e).split('').map((ch) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(ch)]).join('');
+    for (let i = 0; i < NC; i++) {
+      b.create('polygon', [[X(i) - 0.42, 0.05], [X(i) + 0.42, 0.05], [X(i) + 0.42, 3.05], [X(i) - 0.42, 3.05]],
+        {...fx, fillColor: C.red, fillOpacity: 0.18, borders: {visible: false}, vertices: {visible: false}, visible: () => i < G().L && G().cout[i] === 1});
+      b.create('text', [X(i), 4.75, () => G().p + sup(i)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 3.65, '1'], {...fx, fontSize: 14, strokeColor: C.red, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L && G().cin[i] === 1});
+      b.create('text', [X(i), 2.55, () => String(G().a[i])], {...fx, fontSize: 18, strokeColor: C.fg, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 1.55, () => String(G().c[i])], {...fx, fontSize: 18, strokeColor: C.fg, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 0.5, () => String(G().s[i])], {...fx, fontSize: 18, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+    }
+    b.create('segment', [[() => X(G().L - 1) - 0.55, 1.0], [7.55, 1.0]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    b.create('text', [-0.7, 3.65, 'carry'], {...fx, fontSize: 12, strokeColor: C.red, anchorX: 'right', anchorY: 'middle'});
+    b.create('text', [-0.7, 2.55, 'm'], {...fx, fontSize: 15, strokeColor: C.fg, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [-0.7, 1.55, '+ n'], {...fx, fontSize: 15, strokeColor: C.fg, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [-0.7, 0.5, 'm + n'], {...fx, fontSize: 15, strokeColor: C.blue, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [8.1, 2.55, () => '= ' + G().m], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [8.1, 1.55, () => '= ' + G().n], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [8.1, 0.5, () => '= ' + (G().m + G().n)], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    const spf = (x, p) => { let t = 0; while (x > 0) { t += x % p; x = Math.floor(x / p); } return t; };
+    const leg = (x, p) => { let t = 0; for (let q = p; q <= x; q *= p) t += Math.floor(x / q); return t; };
+    const render = () => {
+      const {p, m, n, cout, L} = G();
+      const cc = cout.slice(0, L).reduce((u, w) => u + w, 0);
+      const sm = spf(m, p), sn = spf(n, p), ss = spf(m + n, p);
+      const lm = leg(m, p), ln = leg(n, p), ls = leg(m + n, p);
+      let h = 'Base: p = ' + p + '. &nbsp;' + m + ' = ' + m.toString(p) + '<sub>' + p + '</sub>, &nbsp;' + n + ' = ' + n.toString(p) + '<sub>' + p + '</sub>, &nbsp;' + (m + n) + ' = ' + (m + n).toString(p) + '<sub>' + p + '</sub>.<br>';
+      h += 'Number of carries: <b>' + cc + '</b>.<br>';
+      h += 'Via digit sums: (' + sm + ' + ' + sn + ' − ' + ss + ') / ' + (p - 1) + ' = ' + ((sm + sn - ss) / (p - 1)) + '.<br>';
+      h += 'Via Legendre’s formula: v<sub>' + p + '</sub>(' + (m + n) + '!) − v<sub>' + p + '</sub>(' + m + '!) − v<sub>' + p + '</sub>(' + n + '!) = ' + ls + ' − ' + lm + ' − ' + ln + ' = ' + (ls - lm - ln) + '.<br>';
+      h += 'So the binomial coefficient (' + (m + n) + ' choose ' + m + ') is divisible by ' + p + '<sup>' + cc + '</sup> but not by ' + p + '<sup>' + (cc + 1) + '</sup>.';
+      panel.innerHTML = h;
+    };
+    const stepBtn = (w, d) => '<button type="button" class="btn" data-w="' + w + '" data-d="' + d + '" aria-label="' + (d > 0 ? 'Increase ' : 'Decrease ') + w + '">' + (d > 0 ? '+' : '−') + '</button>';
+    ctrl.innerHTML = '<span>Base:</span>' + [2, 3, 5, 7].map((p) => '<button type="button" class="btn" data-p="' + p + '">p = ' + p + '</button>').join('')
+      + '<span style="flex-basis:100%;height:0"></span>'
+      + '<span><i>m</i>:</span>' + stepBtn('m', -1) + stepBtn('m', 1) + '<span style="width:.8rem"></span><span><i>n</i>:</span>' + stepBtn('n', -1) + stepBtn('n', 1);
+    for (const bt of ctrl.querySelectorAll('button[data-w]')) bt.addEventListener('click', () => {
+      const sl = bt.dataset.w === 'm' ? ms : ns;
+      sl.setValue(Math.min(120, Math.max(0, Math.round(sl.Value()) + Number(bt.dataset.d))));
+      b.update();
+    });
+    const setBtns = () => { for (const bt of ctrl.querySelectorAll('button[data-p]')) { const on = Number(bt.dataset.p) === fig._kmP; bt.style.opacity = on ? '1' : '0.55'; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+    for (const bt of ctrl.querySelectorAll('button[data-p]')) bt.addEventListener('click', () => { fig._kmP = Number(bt.dataset.p); setBtns(); b.fullUpdate(); render(); });
+    setBtns();
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Column addition in base $p$. Each place marked with a red band produces a carry, whose $1$ appears above the next column. The number of carries always equals the exponent of $p$ in the coefficient $\binom{m+n}{m}$; below the table we compute it in two other ways as well. Try this: for $p = 2$ and $m = n$, the number of carries is the number of ones in the binary representation of $m$.</figcaption>
+</figure>
+
+<div class="box note" data-title="Kummer and the terms of Legendre's formula">
+  <p>At <a href="../6/6-number-theory-06.html">level 6</a> we proved that
+  $$c_k' = \floor{\frac{m+n}{p^k}} - \floor{\frac{m}{p^k}} - \floor{\frac{n}{p^k}}$$
+  is $0$ or $1$, and that $v_p\binom{m+n}{m} = \sum_k c_k'$. Kummer's theorem interprets this sum: $c_k' = 1$ if and only if there is a carry out of place $k-1$. Indeed, if $\bar m$ and $\bar n$ are the numbers formed by the last $k$ digits of $m$ and $n$, respectively (their remainders mod $p^k$), then $c_k' = \floor{\frac{\bar m + \bar n}{p^k}}$. And this is $1$ if adding the last $k$ digits “overflows,” that is, $\bar m + \bar n \ge p^k$, and $0$ otherwise.</p>
+</div>
+
+<div class="box cor" data-title="two frequently used cases">
+  <ol>
+    <li>$v_2\binom{2n}{n} = s_2(n)$. In particular, $\binom{2n}{n}$ is always even ($n \ge 1$), and it is not divisible by $4$ if and only if $n$ is a power of $2$.</li>
+    <li>If $p$ is a prime, $a \ge 1$, and $1 \le k \le p^a$, then $v_p\binom{p^a}{k} = a - v_p(k)$. In particular, $p \mid \binom{p^a}{k}$ for $0 \lt k \lt p^a$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> By the lemma, the number of carries in the addition $n + n$ is $2s_2(n) - s_2(2n)$. The binary representation of $2n$ is that of $n$ with a $0$ appended, so $s_2(2n) = s_2(n)$, and the number of carries is $s_2(n)$. For $n \ge 1$ this is at least $1$, and it equals $1$ if and only if the binary representation of $n$ contains a single one.</p>
+  <p><em>2.</em> If $k = p^a$, both sides are $0$. Let $k \lt p^a$ and $v = v_p(k) \lt a$. By the equality case of the ultrametric inequality, $v_p(p^a - k) = \min(a, v) = v$. Add $k$ and $p^a - k$ in base $p$; the sum is $p^a = 10\ldots0_p$, all of whose digits from place $0$ to place $a - 1$ are $0$. In the places below $v$, both numbers have digit $0$, so there are no carries there. In place $v$, both digits are at least $1$, so their sum is between $2$ and $2p - 2$, yet the resulting digit is $0$. This is possible only if the sum is $p$, so a carry occurs. In places $v + 1, \ldots, a - 1$, the incoming carry makes the column sum at least $1$, while the resulting digit is $0$, so the column sum is $p$ and again a carry occurs. From place $a$ on, both numbers have digit $0$, so there are no more carries. Hence the number of carries is $a - v$.</p>
+</div>
+
+<div class="box example" data-title="when is an entire row of Pascal's triangle odd?">
+  <p><strong>Problem.</strong> For which nonnegative integers $n$ are all of the numbers $\binom n0, \binom n1, \ldots, \binom nn$ odd?</p>
+  <p><strong>How could we come up with this?</strong> In small cases, the rows $1$; $1, 1$; $1, 3, 3, 1$; $1, 7, 21, 35, 35, 21, 7, 1$ ($n = 0, 1, 3, 7$) consist entirely of odd numbers. In these, the binary representation of $n$ consists entirely of ones. By Kummer's theorem, $\binom nk$ is odd if and only if there is no carry in the binary addition $k + (n - k)$.</p>
+  <p><strong>Solution.</strong> If there is no carry, then in every place the digit of $n$ is the sum of the digits of the two addends (this is the equation from the proof of the lemma with $c_i = c_{i-1} = 0$). We show that the answer is $n = 2^r - 1$ ($r \ge 0$).</p>
+  <p>If $n = 2^r - 1 = 11\ldots1_2$ ($r$ ones) and $0 \le k \le n$, let $j$ be the number obtained from the $r$-digit binary representation of $k$ (padded with leading zeros) by swapping its digits ($0 \leftrightarrow 1$). Then in the addition $k + j$, every column contains exactly one $1$, there is no carry, and the sum is $11\ldots1_2 = n$. Hence $j = n - k$, and $\binom nk$ is odd.</p>
+  <p>If the binary representation of $n$ has a $0$ below the leading digit, say in place $i$, let $k = 2^i \lt n$. If there were no carry in the addition $k + (n-k)$, then the digit of $n$ in place $i$ would be at least the $1$ that $k$ has there, a contradiction. So there is a carry, and $\binom{n}{2^i}$ is even.</p>
+</div>
+
+<div class="box example" data-title="the greatest common divisor of the inner entries of a row (classic)">
+  <p><strong>Problem.</strong> Let $n \ge 2$, and let $g$ denote the greatest common divisor of the numbers $\binom n1, \binom n2, \ldots, \binom n{n-1}$. Prove that if $n = p^a$ is a power of a prime $p$ ($a \ge 1$), then $g = p$, and otherwise $g = 1$.</p>
+  <p><strong>How could we come up with this?</strong> $g$ divides $\binom n1 = n$, so only the prime divisors of $n$ are candidates. For such a prime $p$, we need a $k$ for which $\binom nk$ contains few factors of $p$, that is, the addition $k + (n - k)$ has few carries. The best candidate is $k = p^{v_p(n)}$, whose only nonzero digit is in the place of the lowest nonzero digit of $n$.</p>
+  <p><strong>Solution.</strong> Since $g \mid n$, every prime divisor of $g$ also divides $n$. Let $p \mid n$ be a prime and $a = v_p(n)$.</p>
+  <p><em>If $n$ is not a prime power</em>, then $n = p^a u$, where $u \ge 2$ and $p \nmid u$, so $1 \le p^a \lt n$. In the base-$p$ representation of $n$, the places below $a$ hold $0$, and place $a$ holds a digit $d \ge 1$ ($d$ is the remainder of $u$ on division by $p$, and $p \nmid u$). The representation of $n - p^a$ is the same, except that place $a$ holds $d - 1$. Add $p^a$ to it: the only nonzero digit of $p^a$ is in place $a$, where we get $(d - 1) + 1 = d \le p - 1$, so there is no carry at all. By Kummer's theorem, $p \nmid \binom{n}{p^a}$, so $p \nmid g$. This holds for every prime divisor of $n$, so $g = 1$.</p>
+  <p><em>If $n = p^a$</em>, then for $0 \lt k \lt p^a$ we have $v_p(k) \le a - 1$, and by the previous corollary $v_p\binom nk = a - v_p(k) \ge 1$. So $p \mid g$. On the other hand, $v_p\binom{n}{p^{a-1}} = a - (a - 1) = 1$, so $p^2 \nmid g$. No other prime divides $n$, so none divides $g$ either. Hence $g = p$.</p>
+  <p><strong>What should we watch out for?</strong> In the case $n = p^a$, the part “$p \mid g$” is not enough: $p^2 \nmid g$ must also be proved, with a specific $k$. For example, $g = 3$ for $n = 27$, and $g = 1$ for $n = 12$.</p>
+</div>
+
+<div class="box history">
+  <p>Adrien-Marie Legendre published the formula for the exponent of a prime in a factorial in $1808$. Ernst Eduard Kummer proved the theorem on carries in $1852$, in his work on reciprocity laws. That $H_n$ is not an integer was proved by L. Theisinger in $1915$, and the generalization to sums of reciprocals of consecutive integers by József Kürschák in $1918$. Kurt Hensel introduced the $p$-adic numbers in $1897$, using expansions in powers of $p$. The general concept of absolute values (valuations) like $|x|_p$ was created by József Kürschák in $1912$. Today the $p$-adic numbers are one of the main tools of number theory.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>“The valuation of a sum is the minimum.”</strong> Only if the two values are different or, for more terms, if the minimum is unique. $v_2(2 + 6) = 3$, not $1$.</li>
+    <li><strong>A composite “$p$.”</strong> The rules for $v_p$ hold only for primes. Always compute the “exponent” of $10$ or of $6$ prime by prime.</li>
+    <li><strong>Zero.</strong> In the case $a + b = 0$, $v_p(a + b) = +\infty$. In an ultrametric argument this case must be mentioned separately or excluded.</li>
+    <li><strong>Digit sum in the wrong base.</strong> In the formula $\frac{n - s_p(n)}{p - 1}$, $s_p(n)$ is the sum of the base-$p$ digits, not of the decimal digits. A useful check: the fraction is always an integer.</li>
+    <li><strong>What do we add?</strong> For $\binom Nk$, add $k$ and $N - k$ in base $p$ (not $N$ and $k$), and count the carries in base $p$, not in base $10$.</li>
+    <li><strong>One prime is not enough.</strong> A fraction is an integer if and only if $v_p \ge 0$ for <em>every</em> prime. If we have only shown $v_2 \ge 0$, the fraction may still fail to be an integer.</li>
+    <li><strong>Unproved uniqueness.</strong> The claim that “the largest power of $p$ occurs only once” must be proved every single time. It is not always true: in the sum $\frac1{15} + \frac1{17} + \frac1{19} + \frac1{21}$, the minimum $3$-adic valuation ($-1$) occurs in two terms. Nor is it true for $2$ if the denominators are not consecutive integers: both terms of the sum $\frac12 + \frac16 = \frac23$ have $2$-adic valuation $-1$, while the sum has valuation $+1$.</li>
+  </ul>
+</div>
+
+<h2>How to Write It Up for Full Credit</h2>
+<div class="box method" data-title="writing up a $v_p$ argument">
+  <ol>
+    <li><strong>Fix the notation.</strong> In the first line: “Let $p$ be a prime, and let $v_p(x)$ denote the exponent of $p$ in $x$.” If you also use it for rational numbers or for $0$, say so as well.</li>
+    <li><strong>Choosing the prime.</strong> Explain why you chose this particular prime: the largest power of $2$ in the range, the largest power of $3$ in the range (for odd denominators), the odd and even parts of a product, and so on.</li>
+    <li><strong>Precise references.</strong> “By the product rule …”, “by the equality case of the ultrametric inequality, since the minimum is attained only by the term …”, “by Legendre's formula …”, “by Kummer's theorem (carries in base-$p$ addition) …”.</li>
+    <li><strong>Write out the digits.</strong> In a Kummer argument or a digit-sum Legendre argument, write the base-$p$ representation explicitly ($n = \sum a_i p^i$, $0 \le a_i \le p - 1$), and argue place by place.</li>
+    <li><strong>After necessary conditions, check.</strong> A $v_p$ equality is only a necessary condition. Substitute the candidates back, and settle the small cases in a table.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Compute $v_3(1000!)$ using the digit form of Legendre's formula. (Work with the base-$3$ representation of $1000$.)</p>
+  <div class="check" data-answer="498" data-label="$v_3(1000!) =$"></div>
+  <details class="solution"><p>By repeated division with remainder, $1000 = 1101001_3$ (indeed, $729 + 243 + 27 + 1 = 1000$), so $s_3(1000) = 4$ and
+  $$v_3(1000!) = \frac{1000 - 4}{2} = 498.$$
+  Check with the original formula: $333 + 111 + 37 + 12 + 4 + 1 = 498$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Let $p$ be a prime, let $a$ and $b$ be nonzero integers, and let $a + b \ne 0$. Which statements are true for all such $p$, $a$, $b$? (More than one answer may be correct.)</p>
+  <ul class="mc">
+    <li data-correct>$v_p(a + b) \ge \min\big(v_p(a), v_p(b)\big)$</li>
+    <li>$v_p(a + b) = \min\big(v_p(a), v_p(b)\big)$</li>
+    <li data-correct>$v_p(a^5) = 5\,v_p(a)$</li>
+    <li>If $6^{\alpha}$ is the largest power of $6$ dividing $a$ and $6^{\beta}$ is the largest dividing $b$, then $6^{\alpha + \beta}$ is the largest power of $6$ dividing $ab$.</li>
+    <li data-correct>$v_p\big(\gcd(a,\,b)\big) = \min\big(v_p(a), v_p(b)\big)$</li>
+    <li data-correct>If $v_2(a) = v_2(b)$, then $v_2(a + b) \gt v_2(a)$.</li>
+  </ul>
+  <details class="solution"><p>Statement 1 is the ultrametric inequality, statement 3 is the product rule, and statement 5 is part 5 of the basic properties. Statement 6 is true: $a = 2^\alpha a'$ and $b = 2^\alpha b'$ with $a'$, $b'$ odd, so $a + b = 2^\alpha(a' + b')$, where $a' + b'$ is even. Statement 2 is false: $v_3(1 + 2) = 1 \ne 0$. Statement 4 is false: for $a = 2$, $b = 3$ we have $\alpha = \beta = 0$, but $6 \mid ab$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Write the sum $1 + \frac12 + \cdots + \frac1{100}$ as a fraction in lowest terms. What is the largest $t$ such that $2^t$ divides the denominator?</p>
+  <div class="check" data-answer="6" data-label="$t =$"></div>
+  <details class="solution"><p>By the theorem on the harmonic sum, $v_2(H_{100}) = -K$, where $2^K \le 100 \lt 2^{K+1}$. Since $64 \le 100 \lt 128$, $K = 6$. By part 3 of the theorem on rational valuations, the exponent of $2$ in the denominator is $6$ (and the numerator is odd).</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Use Kummer's theorem to find $v_3\binom{100}{40}$.</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Write $40$ and $60$ in base $3$, and add them in a column.</p></details>
+  <details class="solution"><p>$40 = 1111_3$ and $60 = 2020_3$. Adding from the right: $1 + 0 = 1$; $1 + 2 = 3 = 10_3$, digit $0$, carry; $1 + 0 + 1 = 2$; $1 + 2 = 3$, digit $0$, carry; finally, the incoming $1$ in the top place. The sum is $10201_3 = 100$, and there were two carries, so $v_3\binom{100}{40} = 2$: it is divisible by $9$ but not by $27$. Check with digit sums: $\frac{4 + 4 - 4}{2} = 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>For which positive integers $n$ does $v_2(n!) = 2025$ hold? Enter all of them, separated by semicolons. Is there an $n$ with $v_2(n!) = 2024$?</p>
+  <div class="check" data-type="set" data-answer="2032;2033" data-label="$n \in$"></div>
+  <details class="hint"><p>$v_2(n!) = n - s_2(n)$, and $s_2(n)$ is small. Where should you look? What happens at the powers of $2$?</p></details>
+  <details class="solution"><p>The function $v_2(n!) = n - s_2(n)$ is nondecreasing (since $n! \mid (n+1)!$), and since $s_2(n) \ge 1$, the equation $n - s_2(n) = 2025$ gives $n \ge 2026$. For $2032 = 11111110000_2$ we have $s_2 = 7$, so $2032 - 7 = 2025$. For $2033$, $s_2 = 8$ and $2033 - 8 = 2025$. For $2034$, $s_2 = 8$ and $2034 - 8 = 2026$, and beyond that the value is even larger. Going down: $2031 = 11111101111_2$, $s_2 = 10$, so $v_2(2031!) = 2021$. Since the function is monotonic, its value is at most $2021$ for $n \le 2031$. So the solutions are $n = 2032$ and $n = 2033$.</p>
+  <p>The same computation shows that the function never takes the value $2024$: at $2031$ it is $2021$, and at $2032$ it is already $2025$. The reason for the jump is $v_2(2032) = 4$: indeed, $2032 = 2^4 \cdot 127$ brings in four factors of $2$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every positive integer $n$, the product $(n+1)(n+2)\cdots(2n)$ is divisible by $2^n$ but not by $2^{n+1}$.</p>
+  <details class="solution"><p>The product is $\frac{(2n)!}{n!}$. By the product rule and the digit form of Legendre's formula,
+  $$\begin{aligned} v_2\Big(\frac{(2n)!}{n!}\Big) &= \big(2n - s_2(2n)\big) \\ &\quad - \big(n - s_2(n)\big) = n, \end{aligned}$$
+  because the binary representation of $2n$ is that of $n$ with a $0$ appended, so $s_2(2n) = s_2(n)$. So the exponent of $2$ is exactly $n$. (Alternatively: the product is $2^n \cdot 1 \cdot 3 \cdot 5 \cdots (2n-1)$.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>a) Prove that if $x$ is a rational number such that $x^3 + x$ is an integer, then $x$ is also an integer.</p>
+  <p>b) More generally: if $c_0, \ldots, c_{d-1}$ are integers and the rational number $x$ is a root of the polynomial $x^d + c_{d-1}x^{d-1} + \cdots + c_1 x + c_0$, then $x$ is an integer. Why does it follow that $\sqrt[3]{5}$ is irrational?</p>
+  <details class="hint"><p>If $x$ is not an integer, then there is a prime $p$ with $v_p(x) = -t \lt 0$. Which term has the smallest valuation?</p></details>
+  <details class="solution"><p>a) $x = 0$ is an integer. Suppose, for contradiction, that $x \ne 0$ is not an integer. By part 3 of the theorem on rational valuations, there is a prime $p$ with $v_p(x) = -t$, $t \ge 1$. Then $v_p(x^3) = -3t \lt -t = v_p(x)$; the two values are different, so
+  $$v_p(x^3 + x) = \min(-3t, -t) = -3t \lt 0.$$
+  Hence $x^3 + x$ is not an integer, a contradiction.</p>
+  <p>b) If $x = 0$, we are done. Otherwise, suppose, for contradiction, that $v_p(x) = -t \lt 0$. Then $v_p(x^d) = -dt$, and for every $i \lt d$, $v_p(c_i x^i) = v_p(c_i) - it \ge -it \gt -dt$ (if $c_i = 0$, the valuation of the term is $+\infty$). The minimum is attained only by the term $x^d$, so the valuation of the value of the polynomial is $-dt$, a finite number. This is impossible, since the value of the polynomial is $0$, and $v_p(0) = +\infty$. The number $\sqrt[3]{5}$ is a root of $x^3 - 5$. If it were rational, it would be an integer, but $1^3 \lt 5 \lt 2^3$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every integer $n \ge 1$,
+  $$1 + \frac13 + \frac15 + \cdots + \frac1{2n+1}$$
+  is not an integer.</p>
+  <details class="hint"><p>The denominators are odd, so $2$ does not help. Which prime does?</p></details>
+  <details class="solution"><p>Use the $3$-adic valuation. Let $K$ be the integer with $3^K \le 2n + 1 \lt 3^{K+1}$. Since $2n + 1 \ge 3$, we have $K \ge 1$, and $3^K$ is odd, so it occurs among the denominators. For every denominator $1 \le j \le 2n + 1$, $3^{v_3(j)} \le j \lt 3^{K+1}$, so $v_3(j) \le K$. If $v_3(j) = K$, then $j = 3^K u$ with $u$ odd, and $u \cdot 3^K \lt 3^{K+1}$ gives $u \lt 3$, so $u = 1$. Hence $\frac{1}{3^K}$ is the only term with the smallest $3$-adic valuation, $-K$. By the corollary on a unique minimum, the $3$-adic valuation of the sum is $-K \lt 0$, so the sum is not an integer.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Let $p$ be a prime and $0 \le k \le n$.</p>
+  <p>a) Prove that $p^{v_p\binom nk} \le n$ (if $n \ge 1$).</p>
+  <p>b) Conclude that $\binom nk$ divides $\lcm(1,\,2,\,\ldots,\,n)$.</p>
+  <details class="hint"><p>a) If $n$ has $r + 1$ digits in base $p$, at most how many carries can the addition $k + (n-k)$ have?</p></details>
+  <details class="solution"><p>a) Let $p^r \le n \lt p^{r+1}$, that is, $n$ has $r + 1$ digits in base $p$. Both $k$ and $n - k$ are at most $n$, so neither has a nonzero digit in any place above $r$. If there were a carry out of place $r$, then the digit of the sum in place $r + 1$ would be $1$, that is, $n \ge p^{r+1}$, a contradiction. So carries can only come out of places $0, 1, \ldots, r - 1$, and there are at most $r$ of them. By Kummer's theorem, $v_p\binom nk \le r$, so $p^{v_p\binom nk} \le p^r \le n$.</p>
+  <p>b) Let $L = \lcm(1,\,\ldots,\,n)$. By part 5 of the basic properties, $v_p(L) = \max_{j \le n} v_p(j)$. This is $r$, where $p^r \le n \lt p^{r+1}$: the number $j = p^r$ attains it, and for every $j \le n$, $p^{v_p(j)} \le j \le n \lt p^{r+1}$. By part a), $v_p\binom nk \le r = v_p(L)$ for every prime $p$, so $\binom nk \mid L$ by part 4.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>How many integers $n$ in the range $1 \le n \le 1000$ are there for which $\binom{2n}{n}$ is not divisible by $4$?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution"><p>By the corollary of Kummer's theorem, $v_2\binom{2n}{n} = s_2(n)$. This is less than $2$ if and only if $s_2(n) = 1$ (since $n \ge 1$, $s_2(n) \ge 1$), that is, $n$ is a power of $2$. There are $10$ such numbers: $1, 2, 4, \ldots, 512$. For example, $\binom{8}{4} = 70 = 2 \cdot 35$, but $\binom{6}{3} = 20 = 4 \cdot 5$, and indeed $s_2(3) = 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Fine's theorem (1947), classic">
+  <p>Let $p$ be a prime, and let the base-$p$ representation of $n$ be $n = a_r p^r + \cdots + a_1 p + a_0$.</p>
+  <p>a) Prove that exactly $(a_0 + 1)(a_1 + 1)\cdots(a_r + 1)$ of the numbers $\binom n0, \binom n1, \ldots, \binom nn$ are not divisible by $p$.</p>
+  <p>b) How many numbers in row $2025$ of Pascal's triangle ($\binom{2025}{k}$, $0 \le k \le 2025$) are not divisible by $3$?</p>
+  <div class="check" data-answer="18"></div>
+  <details class="hint"><p>When is there no carry in the addition $k + (n - k)$? Show that this happens if and only if every digit of $k$ is at most the corresponding digit of $n$.</p></details>
+  <details class="solution"><p>a) By Kummer's theorem, $p \nmid \binom nk$ if and only if there is no carry in the addition $k + (n - k)$. We show that this holds if and only if every digit $k_i$ of $k$ satisfies $k_i \le a_i$.</p>
+  <p>If there is no carry, then (with $c_i = c_{i-1} = 0$ in the equation of the lemma) $a_i = k_i + j_i$ in every place, where $j_i$ is the digit of $n - k$, so $k_i \le a_i$. Conversely, if $k_i \le a_i$ for every $i$, then the numbers $j_i = a_i - k_i$ lie between $0$ and $p - 1$. For the number $j = \sum j_i p^i$ we have $k + j = \sum (k_i + j_i)p^i = n$, so $j = n - k$. In the addition $k + j$, every column sum is $a_i \le p - 1$, so there is no carry.</p>
+  <p>The number of such $k$: each digit $k_i$ can be chosen independently from the values $0, 1, \ldots, a_i$ ($a_i + 1$ possibilities). A number with digits $0 \le k_i \le a_i$ is automatically at most $n$. By the multiplication principle, the count is $\prod (a_i + 1)$.</p>
+  <p>b) $2025 = 2 \cdot 729 + 2 \cdot 243 + 81 = 2210000_3$, so the count is $(2 + 1)(2 + 1)(1 + 1) \cdot 1^4 = 18$.</p>
+  <p>Remark. By the case $p = 2$, the number of odd entries in row $n$ is $2^{s_2(n)}$; in row $2025$, for example, it is $2^8 = 256$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Let $n \ge 2$, and let each of $\varepsilon_1, \ldots, \varepsilon_n$ be $1$ or $-1$. Prove that
+  $$\frac{\varepsilon_1}{1} + \frac{\varepsilon_2}{2} + \cdots + \frac{\varepsilon_n}{n}$$
+  is not an integer (in particular, it is not $0$, so no choice of signs makes the terms cancel).</p>
+  <details class="solution"><p>The sign does not change the valuation: $v_2\big(\frac{\varepsilon_k}{k}\big) = v_2\big(\frac1k\big) = -v_2(k)$. The proof of the theorem on the harmonic sum carries over word for word. If $2^K \le n \lt 2^{K+1}$, then only the term with index $k = 2^K$ has valuation $-K$, and all the others have larger valuations. By the corollary on a unique minimum, the $2$-adic valuation of the sum is $-K$, where $K \ge 1$. This is finite and negative. Therefore the sum is not $0$ (otherwise its valuation would be $+\infty$), and it is not an integer either.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="USAMO 1972/1">
+  <p>Let $a$, $b$, $c$ be positive integers. Prove that
+  $$\begin{aligned} &\frac{\lcm(a,\,b,\,c)^2}{\lcm(a,\,b)\,\lcm(b,\,c)\,\lcm(c,\,a)} \\ &\quad= \frac{\gcd(a,\,b,\,c)^2}{\gcd(a,\,b)\,\gcd(b,\,c)\,\gcd(c,\,a)}. \end{aligned}$$</p>
+  <details class="hint"><p>Two positive rational numbers are equal if and only if they have the same valuation for every prime $p$. For a fixed $p$, let $x$, $y$, $z$ be the valuations of $a$, $b$, $c$, and compute the valuations of both sides in the case $x \le y \le z$.</p></details>
+  <details class="solution"><p>Let $Q$ denote the left-hand side and $R$ the right-hand side. Both are positive rational numbers. Let $p$ be a prime, and let $x = v_p(a)$, $y = v_p(b)$, $z = v_p(c)$. By part 5 of the basic properties (for three numbers too) and the product rule for rational numbers,
+  $$\begin{aligned} v_p(Q) &= 2\max(x, y, z) - \max(x, y) \\ &\quad - \max(y, z) - \max(z, x), \\ v_p(R) &= 2\min(x, y, z) - \min(x, y) \\ &\quad - \min(y, z) - \min(z, x). \end{aligned}$$
+  Both expressions are symmetric: if we permute $x$, $y$, $z$, the three subtracted terms only change order. So we may compute them after sorting the values by size. (The order may be different for different primes, but we treat each prime separately.) If $x \le y \le z$, then
+  $$\begin{aligned} v_p(Q) &= 2z - y - z - z = -y, \\ v_p(R) &= 2x - x - y - x = -y. \end{aligned}$$
+  So the valuation of each side is the opposite of the middle one of the three exponents. Hence $v_p\big(\frac QR\big) = v_p(Q) - v_p(R) = 0$ for every prime $p$.</p>
+  <p>By part 3 of the theorem on rational valuations, $\frac QR$ is then an integer, and likewise $\frac RQ$ is an integer. Two positive integers whose product is $1$ must both be $1$, so $Q = R$.</p>
+  <p>Remark. The computation also gives the common value: $Q = R = \frac{1}{D}$, where $D$ contains each prime $p$ to the power equal to the middle one of the three exponents. For example, for $a = 2$, $b = 4$, $c = 8$, both sides equal $\frac{64}{4 \cdot 8 \cdot 8} = \frac{4}{2 \cdot 4 \cdot 2} = \frac14$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Putnam 2000, B2">
+  <p>Prove that if $1 \le m \le n$ are integers, then
+  $$\frac{\gcd(m,\,n)}{n}\binom nm$$
+  is an integer.</p>
+  <details class="hint"><p>Prime by prime: you need to show that $v_p\binom nm \ge v_p(n) - \min\big(v_p(m), v_p(n)\big)$. If $v_p(m) \lt v_p(n)$, count the carries in the addition $m + (n - m)$, as in the proof of the corollary about $\binom{p^a}{k}$.</p></details>
+  <details class="solution"><p>Let $p$ be a prime, $v = v_p(m)$, and $w = v_p(n)$. By the product rule and part 5 of the basic properties, the $p$-adic valuation of the fraction is
+  $$\min(v, w) - w + v_p\binom nm.$$
+  We need to show that this is nonnegative, because then the number is an integer by part 3 of the theorem on rational valuations. If $v \ge w$, then $\min(v, w) - w = 0$, and we are done. Let $v \lt w$. Then $m \lt n$, and by the equality case of the ultrametric inequality, $v_p(n - m) = \min(w, v) = v$.</p>
+  <p>Add $m$ and $n - m$ in base $p$. In the places below $v$, both digits are $0$, and there is no carry. In place $v$, both digits are at least $1$, so the column sum is between $2$ and $2p - 2$. The digit of the result $n$ in this place is $0$, because $v \lt w$. This is possible only if the column sum is $p$, so a carry occurs. In places $v + 1, \ldots, w - 1$, the digit of $n$ is also $0$, and the incoming carry makes the column sum at least $1$, so it is again exactly $p$, and again a carry occurs. There are at least $w - v$ carries, so by Kummer's theorem $v_p\binom nm \ge w - v$, and the valuation is $v - w + v_p\binom nm \ge 0$.</p>
+  <p>Remark. There is also a short solution without $v_p$: from the representation $\gcd(m,\,n) = am + bn$ (with $a$, $b$ integers),
+  $$\begin{aligned} &\frac{\gcd(m,\,n)}{n}\binom nm \\ &\quad= a\binom{n-1}{m-1} + b\binom nm, \end{aligned}$$
+  because $\frac mn\binom nm = \binom{n-1}{m-1}$. The $v_p$ solution, however, also shows where the factor of $p$ “comes from.”</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="classic">
+  <p>The numbers $C_n = \frac{1}{n+1}\binom{2n}{n}$ (the Catalan numbers) are integers, because $C_n = \binom{2n}{n} - \binom{2n}{n+1}$. Prove that $C_n$ is odd if and only if $n = 2^t - 1$ for some integer $t \ge 0$. How many $n$ in the range $1 \le n \le 1000$ are there for which $C_n$ is odd?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>$v_2(C_n) = s_2(n) - v_2(n + 1)$. What does the end of the binary representation of $n$ look like if $v_2(n+1) = t$?</p></details>
+  <details class="solution"><p>By the product rule for rational valuations and the corollary of Kummer's theorem,
+  $$\begin{aligned} v_2(C_n) &= v_2\binom{2n}{n} - v_2(n + 1) \\ &= s_2(n) - v_2(n+1). \end{aligned}$$
+  Let $t = v_2(n + 1)$. The binary representation of $n + 1$ ends in $t$ zeros, preceded by a $1$. Subtracting $1$ (“borrowing” back from the $(t+1)$st digit), the representation of $n$ ends in $t$ ones, preceded by a $0$, and the other digits are unchanged. Hence $s_2(n) \ge t$, with equality if and only if there are no ones apart from the final $t$ ones, that is, $n = 2^t - 1$. So $v_2(C_n) = 0$ if and only if $n = 2^t - 1$.</p>
+  <p>In the range $1 \le n \le 1000$ these are the numbers $1, 3, 7, 15, 31, 63, 127, 255, 511$ ($t = 1, \ldots, 9$), $9$ in all. Check: $C_3 = 5$ and $C_7 = 429$ are odd, $C_2 = 2$ and $C_4 = 14$ are even.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Definition:</strong> $v_p(n)$ is the largest $k$ with $p^k \mid n$; $v_p(0) = +\infty$. For a rational number, $v_p\big(\frac ab\big) = v_p(a) - v_p(b)$, and this is well defined.</li>
+    <li><strong>Product rule:</strong> $v_p(xy) = v_p(x) + v_p(y)$, $v_p(x^k) = k\,v_p(x)$. Primes only!</li>
+    <li><strong>Ultrametric inequality:</strong> $v_p(x + y) \ge \min\big(v_p(x), v_p(y)\big)$, with equality when the values differ. For several terms, a unique minimum gives the valuation of the sum.</li>
+    <li><strong>When is a fraction an integer?</strong> A rational number is an integer if and only if $v_p \ge 0$ for every $p$. To show that a fraction is not an integer, one $p$ with $v_p \lt 0$ suffices.</li>
+    <li><strong>Harmonic sum:</strong> $v_2(H_n) = -K$, where $2^K \le n \lt 2^{K+1}$, because the term $\frac{1}{2^K}$ alone dominates. Similarly, no sum $\frac1m + \cdots + \frac1n$ ($m \lt n$) is an integer.</li>
+    <li><strong>Legendre:</strong> $v_p(n!) = \sum_k \floor{\frac{n}{p^k}} = \frac{n - s_p(n)}{p - 1}$; in particular, $v_2(n!) = n - s_2(n)$.</li>
+    <li><strong>Kummer:</strong> $v_p\binom{m+n}{m}$ is the number of carries when $m$ and $n$ are added in base $p$. For example, $v_2\binom{2n}{n} = s_2(n)$ and $v_p\binom{p^a}{k} = a - v_p(k)$.</li>
+    <li><strong>Method:</strong> choose the right prime, compute the valuations of both sides, prove uniqueness, and check the candidates.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

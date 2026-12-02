@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Floor Function and Legendre's Formula</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-06">
+<main class="lesson">
+
+<h1>The Floor Function and Legendre's Formula</h1>
+<p class="lead">In competition problems, the floor function most often shows up as a counter: $\floor{\frac nk}$ tells you how many multiples of $k$ there are between $1$ and $n$. From this idea we get the exponent of a prime $p$ in $n!$ (Legendre's formula), the number of zeros at the end of $100!$, and the primes that divide binomial coefficients. Along the way we prove the most important identities and inequalities for the floor function, including Hermite's identity, and we solve competition-level equations involving the floor function.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>The number $100! = 1 \cdot 2 \cdot 3 \cdots 100$ has $158$ digits. How many zeros does it end with? Computing it is hopeless, but there is no need to. A number ends in as many zeros as the number of times $10 = 2 \cdot 5$ can be “pulled out” of it. The product has plenty of factors of $2$; the fives are the bottleneck. Our first guess might be that the factors divisible by $10$ are what count ($10$ of them), and then that the factors divisible by $5$ count ($20$ of them). But $25$, $50$, $75$, and $100$ each contribute <em>two</em> fives. So the correct answer is $20 + 4 = 24$.</p>
+<p>With a little more care, this argument works for every prime and every $n$. It leads to two questions: how many multiples of $5$ (in general, of $k$) are there between $1$ and $n$, and how do we add up the contributions of the numbers that are “divisible several times”? The floor function answers the first question, and double counting answers the second.</p>
+<p>The method also solves problems that at first glance have nothing to do with zeros. Problem 3 of the $1972$ International Mathematical Olympiad asked: prove that for all nonnegative integers $m, n$,
+$$\frac{(2m)!\,(2n)!}{m!\,n!\,(m+n)!}$$
+is an integer. This fraction has no obvious combinatorial interpretation. In this lesson we will see that the problem reduces to a simple inequality for the floor function.</p>
+
+<h2>Basic Properties of the Floor Function</h2>
+<p>As a reminder (see <a href="../4/4-functions-06.html">Floor, Fractional Part, and Sign Functions</a>): the <strong>floor</strong> (or greatest integer) of a real number $x$, written $\floor{x}$, is the greatest integer that is not greater than $x$, and its <strong>fractional part</strong> is $\{x\} = x - \floor{x}$. Our most important tool is the characterization: if $n$ is an integer, then
+$$\floor{x} = n \iff n \le x \lt n + 1.$$
+It follows that every real $x$ can be written uniquely in the form $x = \floor{x} + \{x\}$, where $\floor{x}$ is an integer and $0 \le \{x\} \lt 1$. If $n$ is an integer, then $\floor{x} \ge n \iff x \ge n$.</p>
+
+<div class="box thm" data-title="adding an integer">
+  <p>If $x$ is real and $n$ is an integer, then $\floor{x + n} = \floor{x} + n$ and $\{x + n\} = \{x\}$.</p>
+</div>
+<div class="box proof">
+  <p>Adding $n$ to each part of the inequality $\floor{x} \le x \lt \floor{x} + 1$ gives $\floor{x} + n \le x + n \lt (\floor{x} + n) + 1$. Here $\floor{x} + n$ is an integer, so by the characterization $\floor{x + n} = \floor{x} + n$. The second statement follows from this by the definition of the fractional part: $\{x + n\} = x + n - \floor{x} - n = \{x\}$.</p>
+</div>
+
+<p>So the floor function “lets integers pass through.” This is not true for numbers that are not integers: $\floor{0.6 + 0.6} = 1$, but $\floor{0.6} + \floor{0.6} = 0$. However, the floor of a sum and the sum of the floors differ by at most $1$, and we know exactly when each case occurs.</p>
+
+<div class="box thm" data-title="floor of a sum">
+  <p>For all real numbers $x$, $y$,
+  $$\floor{x + y} = \floor{x} + \floor{y} + \big\lfloor \{x\} + \{y\}\big\rfloor ,$$
+  and the last term is $0$ or $1$. Consequently,
+  $$\floor{x} + \floor{y} \le \floor{x + y} \le \floor{x} + \floor{y} + 1,$$
+  and equality holds on the right if and only if $\{x\} + \{y\} \ge 1$.</p>
+</div>
+<div class="box proof">
+  <p>Write $x + y = \big(\floor{x} + \floor{y}\big) + \big(\{x\} + \{y\}\big)$. The first parenthesis is an integer, so by the previous theorem
+  $$\floor{x + y} = \floor{x} + \floor{y} + \big\lfloor \{x\} + \{y\}\big\rfloor .$$
+  Since $0 \le \{x\} \lt 1$ and $0 \le \{y\} \lt 1$, their sum satisfies $0 \le \{x\} + \{y\} \lt 2$. By the characterization, its floor is $0$ if $\{x\} + \{y\} \lt 1$, and $1$ if $1 \le \{x\} + \{y\} \lt 2$.</p>
+</div>
+
+<div class="box cor" data-title="useful consequences">
+  <ol>
+    <li>For several terms: $\floor{x_1} + \floor{x_2} + \cdots + \floor{x_r} \le \floor{x_1 + x_2 + \cdots + x_r}$.</li>
+    <li>If $n$ is a positive integer, then $n\floor{x} \le \floor{nx}$.</li>
+    <li>$\floor{2x} - 2\floor{x}$ is $0$ or $1$. It is $1$ if and only if $\{x\} \ge \frac12$.</li>
+    <li>$\floor{x} + \floor{-x} = 0$ if $x$ is an integer, and $\floor{x} + \floor{-x} = -1$ if $x$ is not an integer.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. By induction on $r$: for $r = 1$ it is obvious. If it holds for $r$ terms, then by the theorem
+  $$\begin{aligned} &\big\lfloor x_1 + \cdots + x_{r+1}\big\rfloor  \\ &\quad\ge \big\lfloor x_1 + \cdots + x_r\big\rfloor  + \floor{x_{r+1}} \\ &\quad\ge \floor{x_1} + \cdots + \floor{x_r} + \floor{x_{r+1}}. \end{aligned}$$</p>
+  <p>2. Take $x_1 = \cdots = x_n = x$ in part 1.</p>
+  <p>3. The theorem with $y = x$: $\floor{2x} - 2\floor{x} = \big\lfloor 2\{x\}\big\rfloor $, which is $0$ if $\{x\} \lt \frac12$, and $1$ if $\frac12 \le \{x\} \lt 1$.</p>
+  <p>4. If $x$ is an integer, then $\floor{x} = x$ and $\floor{-x} = -x$. If it is not, then $0 \lt \{x\} \lt 1$, and $-x = -\floor{x} - 1 + \big(1 - \{x\}\big)$, where $-\floor{x} - 1$ is an integer and $0 \lt 1 - \{x\} \lt 1$. By the uniqueness of the decomposition, $\floor{-x} = -\floor{x} - 1$.</p>
+</div>
+
+<p>When we compute with Legendre's formula, the following identity, surprising at first, will be useful. It says that if we divide a number by $n$ and take the floor, it does not matter whether we “chopped off” its fractional part beforehand.</p>
+
+<div class="box thm" data-title="nested floors">
+  <p>If $x$ is real and $n$ is a positive integer, then
+  $$\floor{\frac{\floor{x}}{n}} = \floor{\frac{x}{n}}.$$</p>
+</div>
+<div class="box proof">
+  <p>Divide the integer $\floor{x}$ by $n$ with remainder: $\floor{x} = qn + r$, where $q$ is an integer and $0 \le r \le n - 1$. Then $q = \floor{\frac{\floor{x}}{n}}$. On the other hand,
+  $$\frac{x}{n} = \frac{\floor{x} + \{x\}}{n} = q + \frac{r + \{x\}}{n}.$$
+  Here $0 \le r + \{x\} \lt (n - 1) + 1 = n$, so $0 \le \frac{r + \{x\}}{n} \lt 1$. By the uniqueness of the decomposition, $\floor{\frac xn} = q$.</p>
+</div>
+
+<p>For example, $\floor{\frac{\floor{7.9}}{2}} = \floor{\frac72} = 3 = \floor{\frac{7.9}{2}}$. In particular, for positive integers $a$, $b$, $c$ we have $\floor{\frac{\floor{a/b}}{c}} = \floor{\frac{a}{bc}}$: dividing with remainder twice in a row is the same as dividing once by the product.</p>
+
+<div class="box method" data-title="how do we prove a statement about the floor function?">
+  <ol>
+    <li><strong>Split into integer and fractional parts.</strong> Write $x = \floor{x} + \{x\}$ (or $x = m + t$ with $m$ an integer and $0 \le t \lt 1$). By the theorem on adding an integer, the integer part “comes out,” and the statement reduces to a statement about some $t$ in $\intco{0}{1}$.</li>
+    <li><strong>Slice up the interval $\intco{0}{1}$.</strong> Expressions such as $\floor{2t}$, $\floor{3t}$, $\floor{t + \frac12}$ are constant on a few pieces of the interval $\intco{0}{1}$. Using case analysis, check the statement separately on each piece.</li>
+    <li><strong>Turn it into an inequality.</strong> A statement $\floor{u} = n$ means that $n \le u \lt n + 1$. This form is often easier to work with.</li>
+  </ol>
+</div>
+
+<h2>The Floor Function as a Counter</h2>
+<p>In competition problems, the floor function most often turns up as the result of a count. This is the key to the lesson.</p>
+
+<div class="box thm" data-title="number of multiples">
+  <p>Let $k$ be a positive integer.</p>
+  <ol>
+    <li>If $n$ is a positive integer, then exactly $\floor{\frac nk}$ of the numbers $1, 2, \ldots, n$ are divisible by $k$. More generally, if $x \ge 0$ is real, then $\floor{\frac xk}$ of the positive integers that are at most $x$ are divisible by $k$.</li>
+    <li>If $a \le b$ are integers, then $\floor{\frac bk} - \floor{\frac ak}$ of the numbers $a + 1, a + 2, \ldots, b$ are divisible by $k$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. The multiples in question have the form $k, 2k, 3k, \ldots$. The number $jk$ (with $j$ a positive integer) is at most $x$ if and only if $j \le \frac xk$. For an integer $j$, this is equivalent to $j \le \floor{\frac xk}$. So the suitable values of $j$ are $1, 2, \ldots, \floor{\frac xk}$, and there are $\floor{\frac xk}$ of them.</p>
+  <p>2. The multiple $jk$ (with $j$ any integer) lies in the range $a \lt jk \le b$ if and only if $\frac ak \lt j \le \frac bk$. For an integer $j$, the condition on the right is equivalent to $j \le \floor{\frac bk}$. The one on the left is equivalent to $j \gt \floor{\frac ak}$: if $j \gt \frac ak$, then also $j \gt \floor{\frac ak}$; conversely, $j \ge \floor{\frac ak} + 1 \gt \frac ak$. So the suitable values of $j$ are $\floor{\frac ak} + 1, \ldots, \floor{\frac bk}$, and there are $\floor{\frac bk} - \floor{\frac ak}$ of them.</p>
+</div>
+
+<div class="box example" data-title="inclusion–exclusion with floors">
+  <p><strong>Problem.</strong> How many of the numbers $1, 2, \ldots, 1000$ are divisible by none of $2$, $3$, and $5$?</p>
+  <p><strong>Solution.</strong> Let $A$, $B$, $C$ be the sets of numbers divisible by $2$, $3$, and $5$, respectively. Since the three numbers are pairwise relatively prime, a number is divisible by both $2$ and $3$ if and only if it is divisible by $6$, and so on. By the theorem,
+  $$\begin{gathered} |A| = 500,\quad |B| = 333,\quad |C| = 200, \\ |A \cap B| = \floor{\tfrac{1000}{6}} = 166, \\ |A \cap C| = \floor{\tfrac{1000}{10}} = 100, \\ |B \cap C| = \floor{\tfrac{1000}{15}} = 66, \\ |A \cap B \cap C| = \floor{\tfrac{1000}{30}} = 33. \end{gathered}$$
+  By the inclusion–exclusion principle, the union of the three sets has $500 + 333 + 200 - 166 - 100 - 66 + 33 = 734$ elements, so the answer is $1000 - 734 = 266$.</p>
+  <p><strong>What should we watch out for?</strong> $\floor{\frac{1000}{6}}$ is not equal to $\floor{\frac{1000}{2}} / 3$ or any similar “shortcut.” However, by the theorem on nested floors, $\floor{\frac{\floor{1000/2}}{3}} = \floor{\frac{500}{3}} = 166$ is correct, because there we take the floor as well.</p>
+</div>
+
+<div class="box example" data-title="double counting">
+  <p><strong>Problem.</strong> Let $d(m)$ denote the number of positive divisors of $m$. Prove that
+  $$\begin{aligned} &d(1) + d(2) + \cdots + d(n) \\ &\quad= \floor{\frac n1} + \floor{\frac n2} + \cdots + \floor{\frac nn}. \end{aligned}$$</p>
+  <p><strong>How could we come up with this?</strong> The left side is the number of pairs $(k, m)$ with $1 \le m \le n$ and $k \mid m$. If we write the pairs in a table ($m$ gives the column, $k$ the row), then the left side counts column by column. Let's count row by row too!</p>
+  <p><strong>Solution.</strong> For a fixed $k$ ($1 \le k \le n$), the numbers $m \le n$ that have $k$ as a divisor are exactly the multiples of $k$ between $1$ and $n$, and there are $\floor{\frac nk}$ of them. If $k \gt n$, there is no such $m$. We have counted the same set of pairs in two ways, so the two sums are equal. For example, for $n = 10$ both sides equal $27$.</p>
+  <p><strong>Why does this idea work?</strong> The terms on the left jump around irregularly ($d(7) = 2$, $d(8) = 4$), while the terms on the right are given by a simple formula. We will prove Legendre's formula with the same swap of rows and columns.</p>
+</div>
+
+<h3>Lattice points below a diagonal</h3>
+<p>The geometric role of the floor function is also counting: if $x \gt 0$ and $k$ is a fixed integer, then the number of lattice points $(k,\,y)$ with $x$-coordinate $k$ and $1 \le y \le x$ is exactly $\floor{x}$. The following classic identity takes advantage of this. (It is related to the lattice point count that Eisenstein used in his proof of the law of quadratic reciprocity; we do not discuss that theorem here.)</p>
+
+<div class="box example" data-title="lattice points and floors">
+  <p><strong>Problem.</strong> Let $p$ and $q$ be relatively prime positive integers. Prove that
+  $$\sum_{k=1}^{q-1} \floor{\frac{kp}{q}} = \frac{(p-1)(q-1)}{2}.$$</p>
+  <p><strong>Solution.</strong> In the coordinate plane, consider the rectangle with vertices $(0,\,0)$, $(q,\,0)$, $(q,\,p)$, $(0,\,p)$ and its diagonal from the origin, which is a piece of the line $y = \frac pq x$. The lattice points in the <em>interior</em> of the rectangle are the points $(k,\,y)$ with $1 \le k \le q - 1$ and $1 \le y \le p - 1$, and there are $(p-1)(q-1)$ of them.</p>
+  <p><em>The diagonal passes through no interior lattice point.</em> If $\frac{kp}{q}$ were an integer for some $1 \le k \le q - 1$, then $q \mid kp$, and since $\gcd(p,\,q) = 1$, we would get $q \mid k$. This is impossible, because $0 \lt k \lt q$.</p>
+  <p><em>There are as many points below the diagonal as above it.</em> Map the point $(k,\,y)$ to the point $(q - k,\,p - y)$. This is also an interior lattice point, and applying the map twice gives back the original point. Moreover,
+  $$y \lt \frac{kp}{q} \iff p - y \gt p - \frac{kp}{q} = \frac{(q-k)p}{q},$$
+  so the images of the points below the diagonal are exactly the points above the diagonal, and vice versa. Hence each part contains $\frac{(p-1)(q-1)}{2}$ points.</p>
+  <p><em>The points below the diagonal, column by column.</em> In the $k$th column, the points $(k,\,y)$ below the diagonal are those with $1 \le y \lt \frac{kp}{q}$. Since $\frac{kp}{q}$ is not an integer, this is the same as $1 \le y \le \frac{kp}{q}$, and the number of such integers is $\floor{\frac{kp}{q}}$. Summing over the columns gives the claim.</p>
+</div>
+
+<figure class="geo" data-bbox="-1,10.2,13.4,-3.6" data-hint="Drag the two sliders: q is the width of the rectangle, p is its height.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const q = b.create('slider', [[0.6, -1.7], [6.6, -1.7], [2, 7, 12]], {name: 'q', snapWidth: 1, precision: 0});
+    const p = b.create('slider', [[0.6, -2.9], [6.6, -2.9], [1, 5, 9]], {name: 'p', snapWidth: 1, precision: 0});
+    const Q = () => Math.round(q.Value()), P = () => Math.round(p.Value());
+    b.create('segment', [[0, 0], [12.6, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[0, 0], [0, 9.6]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let i = 0; i <= 12; i++) b.create('text', [i, -0.5, String(i)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    for (let j = 1; j <= 9; j++) b.create('text', [-0.45, j, String(j)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    const c1 = b.create('point', [() => Q(), 0], {visible: false});
+    const c2 = b.create('point', [() => Q(), () => P()], {visible: false});
+    const c3 = b.create('point', [0, () => P()], {visible: false});
+    const c0 = b.create('point', [0, 0], {visible: false, fixed: true});
+    b.create('polygon', [c0, c1, c2, c3], {...fx, fillColor: C.blue, fillOpacity: C.fill * 0.5, borders: {strokeColor: C.fg, strokeWidth: 1.5, fixed: true, highlight: false}, vertices: {visible: false}});
+    b.create('segment', [c0, c2], {...fx, strokeColor: C.orange, strokeWidth: 2.5});
+    for (let i = 1; i <= 11; i++) for (let j = 1; j <= 8; j++) {
+      const inR = () => i < Q() && j < P();
+      b.create('point', [i, j], {...fx, name: '', size: 3.5, strokeColor: C.blue, fillColor: C.blue, visible: () => inR() && j * Q() < i * P()});
+      b.create('point', [i, j], {...fx, name: '', size: 4, strokeColor: C.red, fillColor: C.red, visible: () => inR() && j * Q() === i * P()});
+      b.create('point', [i, j], {...fx, name: '', size: 2.5, strokeColor: C.gray, fillColor: C.bg, strokeWidth: 1.5, visible: () => inR() && j * Q() > i * P()});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.lp-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'lp-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const gcd = (a, c) => (c ? gcd(c, a % c) : a);
+    const render = () => {
+      const qq = Q(), pp = P();
+      const terms = [];
+      let below = 0, on = 0;
+      for (let k = 1; k < qq; k++) {
+        terms.push(Math.floor(k * pp / qq));
+        for (let y = 1; y < pp; y++) { if (y * qq < k * pp) below++; else if (y * qq === k * pp) on++; }
+      }
+      const sum = terms.reduce((s, t) => s + t, 0);
+      const g = gcd(pp, qq);
+      let h = 'p = ' + pp + ', q = ' + qq + ', gcd(p, q) = ' + g + '.<br>';
+      h += 'Interior lattice points: (p − 1)(q − 1) = ' + (pp - 1) * (qq - 1) + '; below the diagonal (blue): ' + below + ', on the diagonal (red): ' + on + '.<br>';
+      h += 'Column by column: ' + terms.join(' + ') + ' = ' + sum + '.<br>';
+      h += g === 1 ? 'Relatively prime: the sum is (p − 1)(q − 1)/2 = ' + sum + '.' : 'Not relatively prime: there are lattice points on the diagonal too, the sum includes them, and the formula does not hold.';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Column by column, the lattice points below the diagonal (blue) number exactly $\floor{\frac{kp}{q}}$. If $\gcd(p,\,q) = 1$, there is no interior lattice point on the diagonal, and the numbers of blue and gray points are equal. Try the setting $p = 6$, $q = 9$ as well!</figcaption>
+</figure>
+
+<h2>Legendre's Formula</h2>
+<p>We are going to talk about the exponent of a prime in a prime factorization, so we introduce a short notation for it.</p>
+
+<div class="box def" data-title="exponent of a prime">
+  <p>If $p$ is a prime and $m$ is a positive integer, then $e_p(m)$ denotes the exponent of $p$ in the prime factorization of $m$. If $p \nmid m$, then $e_p(m) = 0$. In other words, $e_p(m)$ is the greatest integer $j \ge 0$ such that $p^j \mid m$.</p>
+</div>
+<p>For example, $e_2(40) = 3$, $e_5(40) = 1$, $e_3(40) = 0$, because $40 = 2^3 \cdot 5$. (This notation is just a shorthand used in this lesson; at level 7 we study it systematically under the name $v_p(m)$.)</p>
+
+<div class="box lemma" data-title="properties of the exponent">
+  <ol>
+    <li>If $j \ge 0$ is an integer, then $p^j \mid m \iff j \le e_p(m)$.</li>
+    <li>$e_p(ab) = e_p(a) + e_p(b)$, so $e_p(n!) = e_p(1) + e_p(2) + \cdots + e_p(n)$.</li>
+    <li>$B \mid A$ if and only if $e_p(B) \le e_p(A)$ for every prime $p$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>All three are consequences of the fundamental theorem of arithmetic (<a href="../4/4-number-theory-02.html">The Fundamental Theorem of Arithmetic</a>). By the theorem on the form of divisors, $B \mid A$ if and only if every prime appears in the factorization of $B$ with an exponent at most as large as in that of $A$: this is part 3, and choosing $B = p^j$ gives part 1. For part 2: if we write the factorizations of $a$ and $b$ side by side, we get a factorization of $ab$ in which the exponent of $p$ is $e_p(a) + e_p(b)$. By uniqueness, this is the factorization of $ab$.</p>
+</div>
+
+<div class="box thm" data-title="Legendre's formula">
+  <p>If $p$ is a prime and $n$ is a positive integer, then
+  $$\begin{aligned} e_p(n!) &= \floor{\frac{n}{p}} + \floor{\frac{n}{p^2}} + \floor{\frac{n}{p^3}} + \cdots \\ &= \sum_{k \ge 1} \floor{\frac{n}{p^k}}. \end{aligned}$$
+  The sum is actually finite: if $p^k \gt n$, then $\floor{\frac{n}{p^k}} = 0$.</p>
+</div>
+<div class="box proof">
+  <p>By part 2 of the lemma, $e_p(n!) = \sum_{m=1}^{n} e_p(m)$. By part 1, $e_p(m)$ is exactly the number of integers $k \ge 1$ with $p^k \mid m$. (These are the values $k = 1, 2, \ldots, e_p(m)$.) So $e_p(n!)$ is the number of pairs $(m, k)$ with $1 \le m \le n$, $k \ge 1$, and $p^k \mid m$. Let's count these pairs another way: fix $k$! The numbers $1 \le m \le n$ with $p^k \mid m$ are the multiples of $p^k$, and by the theorem on the number of multiples there are $\floor{\frac{n}{p^k}}$ of them. Summing over $k$ gives the formula.</p>
+</div>
+
+<p>The figure below illustrates the proof. Above the number $m$ we draw $e_p(m)$ dots in a column: the $k$th dot indicates that $p^k \mid m$. The total number of dots is $e_p(n!)$. Counting by columns gives the sum $\sum e_p(m)$; counting by rows, the $k$th row contains exactly the multiples of $p^k$, that is, $\floor{\frac{n}{p^k}}$ dots.</p>
+
+<figure class="geo wide" data-bbox="-2,7.8,35.5,-1.9" data-keepaspect="false" data-ratio="2.3" data-hint="Drag the n slider, and switch primes with the buttons.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const NMAX = 32;
+    const fig = b.containerObj.closest('figure');
+    let ctrl = fig.querySelector('.lg-ctrl');
+    if (!ctrl) { ctrl = document.createElement('div'); ctrl.className = 'lg-ctrl'; (fig.querySelector('.geo-hint') || b.containerObj).after(ctrl); }
+    ctrl.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center;margin:.5rem auto .2rem;';
+    let panel = fig.querySelector('.lg-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'lg-panel'; panel.setAttribute('aria-live', 'polite'); ctrl.after(panel); }
+    panel.style.cssText = 'margin:.4rem auto .2rem;max-width:36rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    if (!fig._lgP) fig._lgP = 2;
+    const n = b.create('slider', [[1, 7], [16, 7], [1, 30, NMAX]], {name: 'n', snapWidth: 1, precision: 0});
+    const N = () => Math.round(n.Value());
+    const ep = (m, p) => { let e = 0; while (m % p === 0) { m /= p; e++; } return e; };
+    const cols = [C.blue, C.red, C.green, C.orange, C.purple];
+    b.create('segment', [[0.4, 0.3], [() => N() + 0.6, 0.3]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let m = 1; m <= NMAX; m++) {
+      if (m % 5 === 0 || m === 1) b.create('text', [m, -0.5, String(m)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => m <= N()});
+      for (let k = 1; k <= 5; k++) {
+        b.create('point', [m, k], {...fx, name: '', size: 3, strokeColor: cols[k - 1], fillColor: cols[k - 1], visible: () => m <= N() && ep(m, fig._lgP) >= k});
+      }
+    }
+    for (let k = 1; k <= 5; k++) {
+      b.create('text', [-0.7, k, String(k)], {...fx, fontSize: 12, strokeColor: cols[k - 1], anchorX: 'middle', anchorY: 'middle', visible: () => Math.pow(fig._lgP, k) <= NMAX});
+      b.create('text', [33.6, k, () => String(Math.floor(N() / Math.pow(fig._lgP, k)))], {...fx, fontSize: 13, strokeColor: cols[k - 1], anchorX: 'middle', anchorY: 'middle', visible: () => Math.pow(fig._lgP, k) <= NMAX});
+    }
+    b.create('text', [-0.7, 6.1, 'k'], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [33.6, 6.1, 'count'], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    const render = () => {
+      const p = fig._lgP, nn = N();
+      const parts = [];
+      let s = 0;
+      for (let k = 1, q = p; q <= nn; k++, q *= p) { const t = Math.floor(nn / q); parts.push('⌊' + nn + '/' + q + '⌋ = ' + t); s += t; }
+      let h = 'p = ' + p + ', n = ' + nn + ': &nbsp;' + (parts.length ? parts.join(', &nbsp;') : 'no multiples of p') + '.<br>';
+      h += 'Total: ' + s + ' dots, so e<sub>' + p + '</sub>(' + nn + '!) = ' + s + ': ' + p + '<sup>' + s + '</sup> divides ' + nn + '!, but ' + p + '<sup>' + (s + 1) + '</sup> does not.';
+      panel.innerHTML = h;
+    };
+    ctrl.innerHTML = '<span>Prime:</span>' + [2, 3, 5, 7].map((p) => '<button type="button" class="btn" data-p="' + p + '">p = ' + p + '</button>').join('');
+    const setBtns = () => { for (const bt of ctrl.querySelectorAll('button')) { const on = Number(bt.dataset.p) === fig._lgP; bt.style.opacity = on ? '1' : '0.55'; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+    for (const bt of ctrl.querySelectorAll('button')) bt.addEventListener('click', () => { fig._lgP = Number(bt.dataset.p); setBtns(); b.fullUpdate(); render(); });
+    setBtns();
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Legendre's formula by double counting. Column $m$ contains $e_p(m)$ dots, and the $k$th row (one color per row) contains the multiples of $p^k$, $\floor{\frac{n}{p^k}}$ of them in all. The count for each row is shown at the right edge. Look at the case $p = 2$, $n = 32$: there are five dots above $32$.</figcaption>
+</figure>
+
+<p><strong>Quick computation.</strong> By the theorem on nested floors, $\floor{\frac{n}{p^{k+1}}} = \floor{\frac{\floor{n/p^k}}{p}}$. So we get the terms by repeatedly dividing $n$ by $p$ with remainder and adding up the quotients. For example, for $p = 5$, $n = 2025$ the quotients are $405$, $81$, $16$, $3$, $0$, so $e_5(2025!) = 405 + 81 + 16 + 3 = 505$.</p>
+
+<div class="box cor" data-title="bounds">
+  <p>If $p$ is a prime and $n$ is a positive integer, then
+  $$\floor{\frac np} \le e_p(n!) \lt \frac{n}{p - 1}.$$
+  Moreover, $e_p\big((pn)!\big) = n + e_p(n!)$.</p>
+</div>
+<div class="box proof">
+  <p>The lower bound is the first term of the formula; the other terms are nonnegative. For the upper bound, let $K$ be the exponent with $p^K \le n \lt p^{K+1}$ (if $n \lt p$, then $e_p(n!) = 0$ and there is nothing to prove). Since $\floor{x} \le x$,
+  $$\begin{aligned} e_p(n!) &\le \frac np + \frac{n}{p^2} + \cdots + \frac{n}{p^K} \\ &= \frac{n}{p^K}\big(p^{K-1} + \cdots + p + 1\big). \end{aligned}$$
+  By the factorization of $a^K - b^K$, $p^{K-1} + \cdots + p + 1 = \frac{p^K - 1}{p - 1}$, so
+  $$\begin{aligned} e_p(n!) &\le \frac{n}{p^K} \cdot \frac{p^K - 1}{p - 1} \\ &= \frac{n}{p-1}\left(1 - \frac{1}{p^K}\right) \lt \frac{n}{p - 1}. \end{aligned}$$
+  The last statement: $\floor{\frac{pn}{p^k}} = \floor{\frac{n}{p^{k-1}}}$, so the first term of the formula for $(pn)!$ is $n$, and the remaining terms are exactly the formula for $n!$.</p>
+</div>
+<p>For example, the upper bound gives $e_2(n!) \lt n$; that is, $2^n$ never divides $n!$. What's more, the upper bound is fairly sharp: $e_p(n!)$ is roughly $\frac{n}{p-1}$, just a little less (for example, $e_2(100!) = 97$). The reason is that for $n \ge p$, each of the $K$ nonzero terms of the formula falls short of $\frac{n}{p^k}$ by less than $1$, so by the computation in the proof
+$$\begin{aligned} e_p(n!) &\gt \frac{n}{p-1}\left(1 - \frac{1}{p^K}\right) - K \\ &\gt \frac{n}{p-1} - K - 2, \end{aligned}$$
+since $n \lt p^{K+1}$ implies $\frac{n}{(p-1)p^K} \lt \frac{p}{p-1} \le 2$. And $K$ is small compared with $n$, because $p^K \le n$. This is very useful when a problem asks you to “work backward” to find $n$.</p>
+
+<h2>How Many Zeros Does $n!$ End With?</h2>
+
+<div class="box thm" data-title="the number of trailing zeros">
+  <p>The base-10 representation of $n!$ ends in exactly
+  $$e_5(n!) = \floor{\frac n5} + \floor{\frac n{25}} + \floor{\frac n{125}} + \cdots$$
+  zeros.</p>
+</div>
+<div class="box proof">
+  <p>A positive integer $N$ ends in exactly $t$ zeros if $t$ is the greatest integer with $10^t \mid N$. Since $10^t = 2^t \cdot 5^t$, by part 3 of the lemma, $10^t \mid N$ holds if and only if $t \le e_2(N)$ and $t \le e_5(N)$. So the number of zeros is the smaller of $e_2(N)$ and $e_5(N)$.</p>
+  <p>For $N = n!$ we have $e_2(n!) \ge e_5(n!)$, because comparing the terms of Legendre's formula pairwise, $2^k \le 5^k$ gives $\floor{\frac{n}{2^k}} \ge \floor{\frac{n}{5^k}}$ for every $k$. So the smaller one is $e_5(n!)$.</p>
+</div>
+
+<div class="box example" data-title="the end of 100!">
+  <p>$e_5(100!) = 20 + 4 = 24$, so $100!$ ends in exactly $24$ zeros. Similarly, $e_2(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97$. So in the decomposition $100! = 10^{24} \cdot M$, the number $M$ is still divisible by $2^{73}$ but not by $5$. This also shows that the last nonzero digit of $100!$ is even.</p>
+  <p>More values: $1000!$ ends in $200 + 40 + 8 + 1 = 249$ zeros, and $2025!$ in $405 + 81 + 16 + 3 = 505$.</p>
+</div>
+
+<div class="box example" data-title="working backward: which n! ends in exactly 100 zeros?">
+  <p><strong>Problem.</strong> For which positive integers $n$ does $n!$ end in exactly $100$ zeros? Is there an $n$ for which $n!$ ends in exactly $5$ zeros?</p>
+  <p><strong>How could we come up with this?</strong> Let $Z(n) = e_5(n!)$. By the bounds, $\frac n5 - 1 \lt Z(n) \lt \frac n4$. So the condition $Z(n) = 100$ gives $n \gt 400$ and $n \lt 505$, and since $Z(n)$ is roughly $\frac n4$, we should search near $400$.</p>
+  <p><strong>Solution.</strong> The function $Z$ is nondecreasing, because $Z(m) = Z(m-1) + e_5(m)$. Its value changes only at multiples of $5$: if $5j \le n \le 5j + 4$, then $Z(n) = Z(5j)$. Computing, $Z(400) = 80 + 16 + 3 = 99$, $Z(405) = 81 + 16 + 3 = 100$, and $Z(410) = 82 + 16 + 3 = 101$. So $Z(n) = 100$ if and only if $405 \le n \le 409$.</p>
+  <p>For the second question: $Z(24) = 4$, but $Z(25) = 5 + 1 = 6$. At $25$ the function jumps by two, because $e_5(25) = 2$. So there is no $n$ for which $n!$ ends in exactly $5$ zeros.</p>
+  <p><strong>What should we watch out for?</strong> The guess “$Z(n) \approx \frac n4$, so $n = 400$” is a good starting point, but it is not a solution. After estimating, always compute exactly, and also check the neighboring multiples of five.</p>
+</div>
+
+<h2>Prime Factors of Binomial Coefficients</h2>
+<p>In the binomial coefficient $\binom{m+n}{m} = \frac{(m+n)!}{m!\,n!}$, we can compute the exponent of any prime $p$ with Legendre's formula, since $(m+n)! = \binom{m+n}{m} \cdot m! \cdot n!$, and by part 2 of the lemma the exponents add.</p>
+
+<div class="box thm" data-title="exponent of a prime in a binomial coefficient">
+  <p>If $p$ is a prime and $m$, $n$ are nonnegative integers, then
+  $$\begin{gathered} e_p\binom{m+n}{m} = \sum_{k \ge 1} c_k, \quad\text{where} \\ c_k = \floor{\frac{m+n}{p^k}} - \floor{\frac{m}{p^k}} - \floor{\frac{n}{p^k}}, \end{gathered}$$
+  and each $c_k$ is $0$ or $1$. If $p^k \gt m + n$, then $c_k = 0$.</p>
+</div>
+<div class="box proof">
+  <p>The formula is Legendre's formula applied to the numbers $(m+n)!$, $m!$, and $n!$ (for $0! = 1$ every exponent is $0$, and so are the terms of the formula). By the theorem on the floor of a sum with $x = \frac{m}{p^k}$, $y = \frac{n}{p^k}$, we have $\floor{x + y} - \floor{x} - \floor{y} \in \{0,\,1\}$. If $p^k \gt m + n$, then all three floors are $0$.</p>
+</div>
+<p>Incidentally, we have proved once again that $\binom{m+n}{m}$ is an integer: the exponent of every prime is nonnegative. The real power of this idea shows when we need to prove that a fraction is an integer and there is no combinatorial meaning at hand.</p>
+
+<div class="box cor" data-title="the central binomial coefficient">
+  <p>Let $n$ be a positive integer and $p$ a prime.</p>
+  <ol>
+    <li>$p^{e_p\binom{2n}{n}} \le 2n$. In particular, if $p \gt \sqrt{2n}$, then $e_p\binom{2n}{n} \le 1$.</li>
+    <li>If $n \lt p \le 2n$, then $e_p\binom{2n}{n} = 1$.</li>
+    <li>If $n \ge 3$ and $\frac{2n}{3} \lt p \le n$, then $p \nmid \binom{2n}{n}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>By the theorem, $e_p\binom{2n}{n} = \sum_k \left(\floor{\frac{2n}{p^k}} - 2\floor{\frac{n}{p^k}}\right)$, and each term is $0$ or $1$ (this is also item 3 of the useful consequences).</p>
+  <p>1. Let $K$ be the exponent with $p^K \le 2n \lt p^{K+1}$. The terms with $k \gt K$ are $0$ and the others are at most $1$, so $e_p\binom{2n}{n} \le K$ and $p^{e_p\binom{2n}{n}} \le p^K \le 2n$. If $p \gt \sqrt{2n}$, then $p^2 \gt 2n$, so $K \le 1$.</p>
+  <p>2. Here $1 \le \frac{2n}{p} \lt 2$ and $0 \lt \frac np \lt 1$, so the first term is $1 - 0 = 1$. Since $p \ge n + 1$, we have $p^2 \ge (n+1)^2 \gt 2n$, so the other terms are $0$.</p>
+  <p>3. Now $p \gt \frac{2n}{3} \ge 2$, so $p \ge 3$. In the first term, $1 \le \frac np \lt \frac32$ and $2 \le \frac{2n}{p} \lt 3$, so the term is $2 - 2 \cdot 1 = 0$. Moreover, $p^2 \ge 3p \gt 2n$, so the other terms are $0$ as well.</p>
+</div>
+
+<div class="box example" data-title="the prime factors of 100 choose 50">
+  <p>Using the previous theorem, we can find the prime factorization of the $30$-digit number $\binom{100}{50}$ on paper, without any multiplication.</p>
+  <ul>
+    <li>$p = 2$: the terms are $\floor{50} - 2\floor{25} = 0$, $\floor{25} - 2\floor{12.5} = 1$, $\floor{12.5} - 2\floor{6.25} = 0$, $\floor{6.25} - 2\floor{3.125} = 0$, $\floor{3.125} - 2\floor{1.5625} = 1$, $\floor{1.5625} - 2\floor{0.78\ldots} = 1$. So $e_2 = 3$.</li>
+    <li>$p = 3$: $33 - 2 \cdot 16 = 1$, $11 - 2 \cdot 5 = 1$, $3 - 2 \cdot 1 = 1$, $1 - 2 \cdot 0 = 1$, so $e_3 = 4$. Indeed $3^4 = 81 \le 100$, and no higher power of $3$ would even be possible.</li>
+    <li>$p = 5$: $20 - 2 \cdot 10 = 0$, $4 - 2 \cdot 2 = 0$, so $5 \nmid \binom{100}{50}$. Likewise for $p = 7$: $14 - 2 \cdot 7 = 0$, $2 - 2 \cdot 1 = 0$.</li>
+    <li>$11 \le p \le 47$: here $p \gt 10 = \sqrt{100}$, so only the first term matters, and $e_p = \floor{\frac{100}{p}} - 2\floor{\frac{50}{p}}$. This is $1$ for $11$, $13$, $17$, $19$, $29$, $31$, and $0$ for $23$ ($4 - 2 \cdot 2$) as well as for the primes $37$, $41$, $43$, $47$ (these lie in the range $\intoc{\frac{100}{3}}{50}$).</li>
+    <li>$50 \lt p \le 100$: each of these appears exactly to the first power.</li>
+  </ul>
+  <p>Result:
+  $$\begin{aligned} \binom{100}{50} = {} &2^3 \cdot 3^4 \cdot 11 \cdot 13 \cdot 17 \cdot 19 \\ &\cdot 29 \cdot 31 \cdot 53 \cdot 59 \cdot 61 \cdot 67 \\ &\cdot 71 \cdot 73 \cdot 79 \cdot 83 \cdot 89 \cdot 97. \end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="IMO 1972/3">
+  <p><strong>Problem.</strong> Prove that for all nonnegative integers $m, n$, the number $\dfrac{(2m)!\,(2n)!}{m!\,n!\,(m+n)!}$ is an integer.</p>
+  <p><strong>How could we come up with this?</strong> A fraction is an integer if every prime $p$ appears in the numerator with an exponent at least as large as in the denominator (lemma, part 3). Legendre's formula gives the exponents as sums of floors. So it is enough to compare term by term: if for every $k$ the numerator's term is at least as large as the denominator's, we are done.</p>
+  <p><strong>Solution.</strong> Let $p$ be a prime. By Legendre's formula, the exponent of $p$ in the numerator minus its exponent in the denominator is
+  $$\sum_{k\ge1} \Big(\floor{2x_k} + \floor{2y_k} - \floor{x_k} - \floor{y_k} - \floor{x_k + y_k}\Big),$$
+  where $x_k = \frac{m}{p^k}$, $y_k = \frac{n}{p^k}$. So it suffices to prove the following lemma: for all real numbers $x$, $y$,
+  $$\floor{2x} + \floor{2y} \ge \floor{x} + \floor{y} + \floor{x + y}.$$
+  Write $x = a + u$, $y = b + v$, where $a$, $b$ are integers and $u, v \in \intco{0}{1}$. By the theorem on adding an integer, the left side is $2a + 2b + \floor{2u} + \floor{2v}$ and the right side is $a + b + (a + b + \floor{u + v})$, since $\floor{u} = \floor{v} = 0$. So we need to show that $\floor{2u} + \floor{2v} \ge \floor{u + v}$.</p>
+  <ul>
+    <li>If $u + v \lt 1$, then the right side is $0$, and the left side is nonnegative.</li>
+    <li>If $u + v \ge 1$, then the right side is $1$ (since $u + v \lt 2$). In this case at least one of $u$ and $v$ is at least $\frac12$, say $u \ge \frac12$. Then $\floor{2u} \ge 1$, and the left side is at least $1$.</li>
+  </ul>
+  <p>So for every prime $p$ the difference is nonnegative, and hence the denominator divides the numerator.</p>
+  <p><strong>Why does this idea work?</strong> The prime $p$, the numbers $m$ and $n$, and the index $k$ have completely “disappeared” from the problem: all that is left is a single floor inequality about real numbers. The method is general. Let $a_i$ and $b_j$ be linear expressions with integer coefficients in the parameters ($m$, $n$, …). If the corresponding inequality $\sum \floor{a_i(x, y, \ldots)} \ge \sum \floor{b_j(x, y, \ldots)}$ holds for all real $x$, $y$, …, then the fraction $\frac{\prod (a_i)!}{\prod (b_j)!}$ is an integer for all admissible values of the parameters. (By a theorem of Landau, the converse also holds; we do not prove it.)</p>
+</div>
+
+<div class="box history">
+  <p>The French mathematician Adrien-Marie Legendre published the formula named after him in the $1808$ edition of his book <em>Essai sur la théorie des nombres</em>. The corollaries above about the prime factors of the central binomial coefficient were used by Paul Erdős in $1932$, at the age of $19$. With them he gave an elementary proof of Bertrand's postulate, which Chebyshev had proved in $1852$: for every integer $n \ge 1$ there is a prime $p$ with $n \lt p \le 2n$. Erdős's idea was that if there were no prime in the interval $\intoc{n}{2n}$, then every prime factor of $\binom{2n}{n}$ would be at most $\frac{2n}{3}$, and those greater than $\sqrt{2n}$ would appear at most to the first power. Estimating from this yields an upper bound that is smaller than $\binom{2n}{n}$.</p>
+</div>
+
+<h2>Hermite's Identity</h2>
+<p>We have seen that $\floor{2x}$ and $2\floor{x}$ are not always equal. Exactly how much do they differ? By item 3 of the useful consequences, $\floor{2x} - 2\floor{x}$ is $1$ if $\{x\} \ge \frac12$, and $0$ otherwise. The same condition decides the value of $\floor{x + \frac12} - \floor{x}$. This leads to an elegant identity.</p>
+
+<div class="box thm" data-title="Hermite's identity, n = 2">
+  <p>For every real $x$,
+  $$\floor{x} + \floor{x + \frac12} = \floor{2x}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $x = m + t$, where $m = \floor{x}$ and $t = \{x\} \in \intco{0}{1}$. By the theorem on adding an integer, the left side is $2m + \floor{t + \frac12}$ and the right side is $2m + \floor{2t}$. So it suffices to show that $\floor{t + \frac12} = \floor{2t}$.</p>
+  <ul>
+    <li>If $0 \le t \lt \frac12$, then $\frac12 \le t + \frac12 \lt 1$ and $0 \le 2t \lt 1$: both sides are $0$.</li>
+    <li>If $\frac12 \le t \lt 1$, then $1 \le t + \frac12 \lt \frac32$ and $1 \le 2t \lt 2$: both sides are $1$.</li>
+  </ul>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 196" role="img" aria-label="The two halves of the interval [0, 1) for the variable x; on the first half, ⌊x⌋, ⌊x + 1/2⌋, and ⌊2x⌋ are all 0; on the second half, ⌊x⌋ = 0, ⌊x + 1/2⌋ = 1, ⌊2x⌋ = 1.">
+    <g font-size="17" fill="currentColor">
+      <text x="80" y="35" text-anchor="end">⌊<tspan font-style="italic">x</tspan>⌋</text>
+      <text x="80" y="77" text-anchor="end">⌊<tspan font-style="italic">x</tspan> + ½⌋</text>
+      <text x="80" y="119" text-anchor="end">⌊2<tspan font-style="italic">x</tspan>⌋</text>
+      <text x="80" y="164" text-anchor="end" fill="var(--fg-muted)" font-style="italic">x</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1">
+      <rect x="94" y="14" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="14" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="94" y="56" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="56" width="146" height="30" rx="4" fill="var(--warn-soft)"/>
+      <rect x="94" y="98" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="98" width="146" height="30" rx="4" fill="var(--warn-soft)"/>
+    </g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="167" y="35">0</text><text x="317" y="35">0</text>
+      <text x="167" y="77">0</text><text x="317" y="77" fill="var(--warn)" font-weight="bold">1</text>
+      <text x="167" y="119">0</text><text x="317" y="119" fill="var(--warn)" font-weight="bold">1</text>
+    </g>
+    <line x1="94" y1="158" x2="385" y2="158" stroke="currentColor" stroke-width="2"/>
+    <line x1="94" y1="151" x2="94" y2="165" stroke="currentColor" stroke-width="2"/>
+    <line x1="242" y1="151" x2="242" y2="165" stroke="currentColor" stroke-width="2"/>
+    <circle cx="390" cy="158" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="94" y="188">0</text>
+      <text x="242" y="188">½</text>
+      <text x="390" y="188">1</text>
+    </g>
+  </svg>
+  <figcaption>The identity $\floor{x} + \floor{x + \frac12} = \floor{2x}$ for $x \in \intco{0}{1}$. At the point $\frac12$, the second and third rows both jump by one at the same time, so the sum of the top two rows is always the third row. If we add an integer $m$ to $x$, both the left side and the right side increase by $2m$, so it is enough to examine the interval $\intco{0}{1}$.</figcaption>
+</figure>
+
+<p>Rearranging: $\floor{x + \frac12} = \floor{2x} - \floor{x}$. In words: $x$ rounded to the nearest integer (with halves rounded up) is exactly $\floor{x + \frac12}$, and this can be expressed as the difference of two floors. This form is what makes the identity useful: if we write every term of a sum this way, neighboring terms can cancel each other (such a sum is called a telescoping sum). The following problem is an example.</p>
+
+<div class="box thm" data-title="Hermite's identity">
+  <p>For every real $x$ and every positive integer $n$,
+  $$\sum_{j=0}^{n-1} \floor{x + \frac jn} = \floor{nx},$$
+  that is,
+  $$\begin{aligned} &\floor{x} + \floor{x + \frac1n} + \floor{x + \frac2n} + \cdots \\ &\quad + \floor{x + \frac{n-1}{n}} = \floor{nx}. \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $f(x)$ be the left side minus the right side. We show that $f$ is periodic with period $\frac1n$. Indeed, replacing $x$ by $x + \frac1n$ in the sum on the left gives the terms $\floor{x + \frac jn}$ ($j = 1, \ldots, n$). This is the original sum, except that the term $\floor{x}$ is replaced by the term $\floor{x + \frac nn} = \floor{x} + 1$, so it is larger by $1$. The right side also increases by $1$: $\floor{n\left(x + \frac1n\right)} = \floor{nx + 1} = \floor{nx} + 1$. Hence $f\left(x + \frac1n\right) = f(x)$ for every $x$.</p>
+  <p>If $0 \le x \lt \frac1n$, then for every $j \le n - 1$ we have $0 \le x + \frac jn \lt \frac1n + \frac{n-1}{n} = 1$, so every term on the left is $0$. On the right, $0 \le nx \lt 1$, so the right side is $0$ as well, and $f(x) = 0$.</p>
+  <p>Finally, any $x$ can be written in the form $x = x_0 + \frac{r}{n}$, where $r = \floor{nx}$ is an integer and $x_0 = x - \frac{\floor{nx}}{n}$. Here $0 \le nx - \floor{nx} \lt 1$ gives $0 \le x_0 \lt \frac1n$. Applying periodicity $|r|$ times (for negative $r$, backward, in the form $f(y) = f\left(y - \frac1n\right)$), we get $f(x) = f(x_0) = 0$.</p>
+</div>
+<p>The case $n = 2$ is the previous theorem. The case $n = 3$, for example, reads $\floor{x} + \floor{x + \frac13} + \floor{x + \frac23} = \floor{3x}$. Check for $x = 0.7$: $0 + 1 + 1 = 2 = \floor{2.1}$.</p>
+
+<div class="box example" data-title="IMO 1968/6">
+  <p><strong>Problem.</strong> For every positive integer $n$, compute the sum
+  $$\begin{aligned} &\sum_{k=0}^{\infty} \floor{\frac{n + 2^k}{2^{k+1}}} \\ &\quad= \floor{\frac{n+1}{2}} + \floor{\frac{n+2}{4}} + \floor{\frac{n+4}{8}} + \cdots \end{aligned}$$</p>
+  <p><strong>How could we come up with this?</strong> Let's compute small cases! $n = 1$: $1 + 0 + 0 + \cdots = 1$. $n = 5$: $3 + 1 + 1 + 0 + \cdots = 5$. $n = 7$: $4 + 2 + 1 + 0 + \cdots = 7$. Conjecture: the sum is $n$. The form of the terms, $\frac{n + 2^k}{2^{k+1}} = \frac{n}{2^{k+1}} + \frac12$, brings Hermite's identity to mind.</p>
+  <p><strong>Solution.</strong> Choosing $x = \frac{n}{2^{k+1}}$, Hermite's identity (the case $n = 2$) gives
+  $$\floor{\frac{n}{2^{k+1}} + \frac12} = \floor{\frac{n}{2^k}} - \floor{\frac{n}{2^{k+1}}}.$$
+  If $2^k \gt n$, then $\frac{n + 2^k}{2^{k+1}} \lt \frac{2^k + 2^k}{2^{k+1}} = 1$, so the term is $0$. Choose $K$ such that $2^K \gt n$. Then the sum is
+  $$\begin{aligned} \sum_{k=0}^{K} \left(\floor{\frac{n}{2^k}} - \floor{\frac{n}{2^{k+1}}}\right) &= \floor{n} - \floor{\frac{n}{2^{K+1}}} \\ &= n - 0 = n, \end{aligned}$$
+  because neighboring terms cancel (a telescoping sum).</p>
+  <p><strong>Why does this idea work?</strong> Hermite's identity replaced a “strange” floor by the difference of two “nice” floors, and the differences canceled each other in the sum.</p>
+</div>
+
+<details class="more"><summary>Going further: a direct proof of Hermite's identity</summary>
+  <p>Let $x = m + t$, where $m$ is an integer and $0 \le t \lt 1$, and let $j_0$ be the integer with $\frac{j_0}{n} \le t \lt \frac{j_0 + 1}{n}$ (that is, $j_0 = \floor{nt}$, $0 \le j_0 \le n - 1$). Then $\floor{x + \frac jn}$ equals $m$ if $t + \frac jn \lt 1$, that is, if $j \le n - 1 - j_0$, and it equals $m + 1$ if $j \ge n - j_0$. So the left side is $nm + j_0$, and the right side is $\floor{nm + nt} = nm + j_0$. The advantage of the proof by periodicity is that you don't have to wrestle with indices, and it works for other identities too: all you need is a “period” and a small interval.</p>
+</details>
+
+<h2>Equations with the Floor Function</h2>
+<p>At <a href="../4/4-functions-06.html">level 4</a> we solved equations of the types $\floor{u} = n$ and $\floor{u} = $ (expression). Competition problems involve more complicated equations, but the toolkit is the same, supplemented by the theorems we have just learned.</p>
+
+<div class="box method" data-title="solving equations with the floor function">
+  <ol>
+    <li><strong>Make the floor a new unknown.</strong> Let $n = \floor{x}$. This is an integer, and $n \le x \lt n + 1$. Express $x$ in terms of $n$, substitute it into the double inequality, and find the possible integers $n$.</li>
+    <li><strong>Separate the integer and fractional parts.</strong> If $\floor{x}$, $\floor{2x}$, $\floor{3x}$, and the like appear, write $x = n + t$ ($0 \le t \lt 1$). Then $\floor{jx} = jn + \floor{jt}$, and the terms $\floor{jt}$ take only finitely many values. Compute them by cutting the interval $\intco{0}{1}$ into pieces.</li>
+    <li><strong>Bound.</strong> The inequality $x - 1 \lt \floor{x} \le x$ turns the equation into an inequality that confines the solutions. After that, check finitely many cases.</li>
+    <li><strong>Check.</strong> It is easy to make mistakes at the endpoints (open circle!), so substitute every solution you find back into the equation.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a square term and a floor">
+  <p><strong>Problem.</strong> Solve over the real numbers: $x^2 - 8\floor{x} + 7 = 0$.</p>
+  <p><strong>Solution.</strong> Let $n = \floor{x}$; then $x^2 = 8n - 7$. Since $x^2 \ge 0$, we get $8n \ge 7$, and since $n$ is an integer, $n \ge 1$. So $x \ge \floor{x} = n \ge 1 \gt 0$, and therefore $x = \sqrt{8n - 7}$. By the characterization, $n \le x \lt n + 1$. Both sides are nonnegative, so after squaring this is equivalent to
+  $$n^2 \le 8n - 7 \lt (n + 1)^2.$$</p>
+  <ul>
+    <li>Left part: $n^2 - 8n + 7 \le 0$, that is, $(n - 1)(n - 7) \le 0$. A product is not positive if the factors have opposite signs or one of them is $0$: $1 \le n \le 7$.</li>
+    <li>Right part: $8n - 7 \lt n^2 + 2n + 1$, that is, $n^2 - 6n + 8 \gt 0$, or $(n - 2)(n - 4) \gt 0$. This holds if both factors are positive or both are negative: $n \gt 4$ or $n \lt 2$.</li>
+  </ul>
+  <p>The two conditions together give $n \in \{1,\,5,\,6,\,7\}$, so $x \in \left\{1,\,\sqrt{33},\,\sqrt{41},\,7\right\}$.</p>
+  <p><strong>Check.</strong> $\floor{\sqrt{33}\,} = 5$, because $25 \lt 33 \lt 36$, and $33 - 40 + 7 = 0$ ✓. $\floor{\sqrt{41}\,} = 6$, because $36 \lt 41 \lt 49$, and $41 - 48 + 7 = 0$ ✓. For $x = 1$ and $x = 7$ we also get $0$ ✓.</p>
+</div>
+
+<div class="box example" data-title="a sum of many floors">
+  <p><strong>Problem.</strong> Is there a real number $x$ such that
+  $$\begin{aligned} &\floor{x} + \floor{2x} + \floor{4x} + \floor{8x} \\ &\quad + \floor{16x} + \floor{32x} = 12{,}345? \end{aligned}$$</p>
+  <p><strong>Solution.</strong> Let $x = n + t$, where $n = \floor{x}$ and $0 \le t \lt 1$. Then $\floor{2^j x} = 2^j n + \floor{2^j t}$, so the left side is
+  $$63n + \big(\floor{2t} + \floor{4t} + \floor{8t} + \floor{16t} + \floor{32t}\big).$$
+  Since $0 \le 2^j t \lt 2^j$, the term $\floor{2^j t}$ is at most $2^j - 1$, so the parenthesis lies between $0$ and $1 + 3 + 7 + 15 + 31 = 57$. By the equation, $12{,}345 - 63n$ must lie in this range. Since $63 \cdot 195 = 12{,}285$, we have $12{,}345 = 63 \cdot 195 + 60$. If $n \le 195$, then $12{,}345 - 63n \ge 60 \gt 57$. If $n \ge 196$, then $12{,}345 - 63n \le 12{,}345 - 12{,}348 \lt 0$. Neither is possible, so <strong>there is no solution</strong>.</p>
+  <p><strong>What should we watch out for?</strong> We did not need to know exactly which values the parenthesis takes. A good bound was enough. If, for example, the right side were $12{,}342 = 63 \cdot 195 + 57$, then the parenthesis would have to equal $57$, which happens for $t \ge \frac{31}{32}$. In that case we would get $x \in \intco{195 + \frac{31}{32}}{196}$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>The floor function is neither additive nor multiplicative.</strong> In general $\floor{x + y} \ne \floor{x} + \floor{y}$, $\floor{2x} \ne 2\floor{x}$, $\floor{xy} \ne \floor{x}\floor{y}$, and $\floor{-x} \ne -\floor{x}$. Only an added integer “comes out” of the floor.</li>
+    <li><strong>The direction of the inequality.</strong> $\floor{x} + \floor{y} \le \floor{x + y}$, not the other way around. If you are unsure, try $x = y = 0.6$.</li>
+    <li><strong>Legendre's formula is not just $\floor{\frac{n}{p}}$.</strong> Multiples of $p^2$, $p^3, \ldots$ count more than once: $e_5(100!) = 24$, not $20$.</li>
+    <li><strong>Apply the formula only to primes.</strong> The highest power of a composite number, say $6$, that divides $n!$ is not given by the sum $\sum \floor{\frac{n}{6^k}}$. You have to split into prime factors: $6^t \mid n!$ if and only if $t \le e_2(n!)$ and $t \le e_3(n!)$. Similarly, $12^t \mid n!$ if and only if $2t \le e_2(n!)$ and $t \le e_3(n!)$.</li>
+    <li><strong>The number of zeros is not the sum of $e_2$ and $e_5$</strong>, but the smaller of the two, and for $n!$ this is always $e_5(n!)$. For other products, you have to take the smaller of the two, and it is not necessarily $e_5$. For example, for $5^{10} \cdot 10!$ we have $e_5 = 10 + 2 = 12$, but $e_2 = 5 + 2 + 1 = 8$, so there are only $8$ zeros at the end.</li>
+    <li><strong>Skipping the check.</strong> In equations with the floor function, squaring or case analysis can easily produce an extraneous solution, or put an endpoint on the wrong side. Substitute every solution back in.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: Lucas's theorem</summary>
+  <p>If $p$ is a prime, then every nonnegative integer can be written uniquely <em>in base $p$</em>: $m = m_r p^r + \cdots + m_1 p + m_0$, where the integers $0 \le m_i \le p - 1$ are the digits of $m$. (Base 10 is the $p = 10$ analogue of this; the digits are obtained by repeated division with remainder.) Édouard Lucas proved the following in $1878$.</p>
+  <p><strong>Lucas's theorem.</strong> If $m = m_r p^r + \cdots + m_0$ and $n = n_r p^r + \cdots + n_0$ are the base-$p$ representations (padding the shorter one with $0$s), then $\binom{m}{n}$ and the product
+  $$\binom{m_r}{n_r}\binom{m_{r-1}}{n_{r-1}} \cdots \binom{m_0}{n_0}$$
+  leave the same remainder when divided by $p$. (Here $\binom{a}{b} = 0$ if $b \gt a$.)</p>
+  <p>Consequence: $p \nmid \binom mn$ if and only if every base-$p$ digit of $n$ is at most the corresponding digit of $m$. For example, for $p = 2$, $\binom{m}{n}$ is odd if and only if the binary representation of $n$ has a $1$ only in positions where $m$ also has a $1$. This is why coloring the odd entries of Pascal's triangle produces a Sierpiński triangle. The proof of the theorem and the related Kummer's theorem are level 7 material.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>How many zeros does $2025!$ end with?</p>
+  <div class="check" data-answer="505"></div>
+  <details class="solution"><p>The number of trailing zeros is $e_5(2025!)$. By repeated division: $\floor{\frac{2025}{5}} = 405$, $\floor{\frac{405}{5}} = 81$, $\floor{\frac{81}{5}} = 16$, $\floor{\frac{16}{5}} = 3$, $\floor{\frac35} = 0$. By the theorem on nested floors, these are exactly the terms $\floor{\frac{2025}{5^k}}$, so the number of zeros is $405 + 81 + 16 + 3 = 505$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the greatest integer $k$ such that $7^k$ divides $1000!$?</p>
+  <div class="check" data-answer="164" data-label="$k =$"></div>
+  <details class="solution"><p>$e_7(1000!) = \floor{\frac{1000}{7}} + \floor{\frac{1000}{49}} + \floor{\frac{1000}{343}} = 142 + 20 + 2 = 164$. Since $7^4 = 2401 \gt 1000$, there are no more terms.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which of the following statements are true for all real numbers $x$, $y$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$\floor{x + y} \ge \floor{x} + \floor{y}$</li>
+    <li>$\floor{-x} = -\floor{x}$</li>
+    <li>$\floor{xy} \ge \floor{x} \cdot \floor{y}$</li>
+    <li data-correct>$\floor{\frac{\floor{x}}{3}} = \floor{\frac x3}$</li>
+    <li data-correct>$\floor{2x} \le 2\floor{x} + 1$</li>
+    <li>$\floor{\frac x2} + \floor{\frac x2} = \floor{x}$</li>
+  </ul>
+  <details class="solution"><p>Statement 1 is the theorem on the floor of a sum, statement 4 is the theorem on nested floors with $n = 3$, and statement 5 is item 3 of the useful consequences ($\floor{2x} - 2\floor{x} \in \{0,\,1\}$). The false ones: $\floor{-0.5} = -1 \ne 0 = -\floor{0.5}$. For $x = y = -\frac12$, $\floor{xy} = \floor{\frac14} = 0$, but $\floor{x}\floor{y} = (-1)(-1) = 1$. (For nonnegative $x$, $y$, statement 3 would be true.) Finally, for $x = 1$, $\floor{\frac12} + \floor{\frac12} = 0 \ne 1$. The correct form is Hermite's identity: $\floor{\frac x2} + \floor{\frac x2 + \frac12} = \floor{x}$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>How many of the numbers $1, 2, \ldots, 2025$ are divisible by none of $2$, $3$, and $5$?</p>
+  <div class="check" data-answer="540"></div>
+  <details class="solution"><p>The numbers of multiples are: of $2$: $1012$, of $3$: $675$, of $5$: $405$; of $6$: $337$, of $10$: $202$, of $15$: $135$; of $30$: $67$. By the inclusion–exclusion principle, the number of those divisible by at least one of them is $1012 + 675 + 405 - 337 - 202 - 135 + 67 = 1485$, so the answer is $2025 - 1485 = 540$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Compute $\displaystyle\sum_{k=0}^{99} \floor{\frac{2025 + k}{100}} = \floor{\frac{2025}{100}} + \floor{\frac{2026}{100}} + \cdots + \floor{\frac{2124}{100}}$.</p>
+  <div class="check" data-answer="2025"></div>
+  <details class="hint"><p>Write the terms in the form $\floor{x + \frac{k}{100}}$.</p></details>
+  <details class="solution"><p>Let $x = \frac{2025}{100} = 20.25$. The terms are $\floor{x + \frac{k}{100}}$, $k = 0, 1, \ldots, 99$. Hermite's identity with $n = 100$ shows that the sum is $\floor{100x} = 2025$.</p>
+  <p>Direct check: a term equals $20$ if $2025 + k \lt 2100$, that is, if $k \le 74$ ($75$ terms), and $21$ if $75 \le k \le 99$ ($25$ terms). The sum is $75 \cdot 20 + 25 \cdot 21 = 1500 + 525 = 2025$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Solve over the real numbers: $\floor{x} + \floor{2x} + \floor{3x} = 2025$. What is the smallest solution?</p>
+  <div class="check" data-answer="1013/3" data-label="$x_{\min} =$"></div>
+  <details class="hint"><p>Write $x = n + t$, where $n$ is an integer and $0 \le t \lt 1$. What values can $\floor{2t} + \floor{3t}$ take?</p></details>
+  <details class="solution"><p>Let $x = n + t$, $n = \floor{x}$, $0 \le t \lt 1$. Then the left side is $6n + g(t)$, where $g(t) = \floor{2t} + \floor{3t}$. The points $\frac13$, $\frac12$, $\frac23$ cut the interval $\intco{0}{1}$ into pieces:</p>
+  <ul>
+    <li>$0 \le t \lt \frac13$: $g = 0 + 0 = 0$;</li>
+    <li>$\frac13 \le t \lt \frac12$: $g = 0 + 1 = 1$;</li>
+    <li>$\frac12 \le t \lt \frac23$: $g = 1 + 1 = 2$;</li>
+    <li>$\frac23 \le t \lt 1$: $g = 1 + 2 = 3$.</li>
+  </ul>
+  <p>So $6n = 2025 - g$, where $g \in \{0,\,1,\,2,\,3\}$. Of the numbers $2025, 2024, 2023, 2022$, only $2022 = 6 \cdot 337$ is divisible by $6$, so $g = 3$ and $n = 337$. The solution set is $\intco{337 + \frac23}{338}$, and the smallest solution is $x = \frac{1013}{3}$. Check: $\floor{\frac{1013}{3}} + \floor{\frac{2026}{3}} + \floor{1013} = 337 + 675 + 1013 = 2025$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="classic">
+  <p>Solve over the real numbers: $4x^2 - 40\floor{x} + 51 = 0$. (Enter the solutions separated by semicolons, in a form such as <code>sqrt(29)/2</code>.)</p>
+  <div class="check" data-type="set" data-answer="sqrt(29)/2;sqrt(189)/2;sqrt(229)/2;sqrt(269)/2"></div>
+  <details class="hint"><p>Let $n = \floor{x}$. Square the condition $n \le x \lt n + 1$ (why is this allowed?), and factor the resulting expressions.</p></details>
+  <details class="solution"><p>Let $n = \floor{x}$. Then $4x^2 = 40n - 51 \ge 0$, so the integer $n$ satisfies $n \ge 2$. Hence $x \ge \floor{x} = n \ge 2 \gt 0$, and therefore $x = \frac{\sqrt{40n - 51}}{2}$. Since all quantities are nonnegative, the inequality $n \le x \lt n + 1$ is equivalent to $4n^2 \le 4x^2 \lt 4(n+1)^2$:</p>
+  <p>The first inequality:
+  $$\begin{aligned} &4n^2 \le 40n - 51 \\ \iff\ &4n^2 - 40n + 51 \le 0 \\ \iff\ &(2n - 3)(2n - 17) \le 0 \\ \iff\ &\tfrac32 \le n \le \tfrac{17}{2}, \end{aligned}$$
+  that is, $2 \le n \le 8$. The second:
+  $$\begin{aligned} &40n - 51 \lt 4n^2 + 8n + 4 \\ \iff\ &4n^2 - 32n + 55 \gt 0 \\ \iff\ &(2n - 5)(2n - 11) \gt 0, \end{aligned}$$
+  that is, $n \lt \frac52$ or $n \gt \frac{11}{2}$.</p>
+  <p>Together: $n \in \{2,\,6,\,7,\,8\}$, and $40n - 51 \in \{29,\,189,\,229,\,269\}$. The solutions are
+  $$x \in \left\{\frac{\sqrt{29}}{2},\ \frac{\sqrt{189}}{2},\ \frac{\sqrt{229}}{2},\ \frac{\sqrt{269}}{2}\right\}.$$
+  Check: $\sqrt{29} \approx 5.39$, so $\frac{\sqrt{29}}{2} \approx 2.69$ and $\floor{x} = 2$ ✓. Similarly, $\frac{\sqrt{189}}{2} \approx 6.87$, $\frac{\sqrt{229}}{2} \approx 7.57$, $\frac{\sqrt{269}}{2} \approx 8.20$, and their floors are $6$, $7$, $8$, respectively ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>How many zeros does the product $1! \cdot 2! \cdot 3! \cdots 100!$ end with?</p>
+  <div class="check" data-answer="1124"></div>
+  <details class="hint"><p>In the product, $e_5$ is the sum of the numbers $e_5(m!)$. Which is smaller, $e_2$ or $e_5$?</p></details>
+  <details class="solution"><p>In the product, $e_2(m!) \ge e_5(m!)$ for every $m$, and therefore the same holds for the sums, so the number of zeros is
+  $$\sum_{m=1}^{100} e_5(m!) = \sum_{m=1}^{100} \floor{\frac m5} + \sum_{m=1}^{100} \floor{\frac m{25}}.$$
+  (The term with $125$ is always $0$.) In the first sum, $\floor{\frac m5} = j$ exactly for $m = 5j, \ldots, 5j + 4$; for $j = 1, \ldots, 19$ that is $5$ terms each, and for $m = 100$ the term is $20$. So the first sum is $5 \cdot (1 + 2 + \cdots + 19) + 20 = 5 \cdot 190 + 20 = 970$. In the second sum, $25$ terms equal $1$ ($m = 25, \ldots, 49$), $25$ terms equal $2$, $25$ terms equal $3$, and for $m = 100$ the term is $4$. This gives $25 + 50 + 75 + 4 = 154$. The number of zeros is $970 + 154 = 1124$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Compute $\displaystyle\sum_{k=1}^{30} \floor{\frac{17k}{31}}$.</p>
+  <div class="check" data-answer="240"></div>
+  <details class="solution"><p>$17$ and $31$ are relatively prime, so by the worked example on lattice points ($p = 17$, $q = 31$) the sum is $\frac{(17 - 1)(31 - 1)}{2} = \frac{16 \cdot 30}{2} = 240$.</p>
+  <p>Pairing also shows this directly: for the terms with indices $k$ and $31 - k$, $\frac{17k}{31} + \frac{17(31-k)}{31} = 17$. Neither number is an integer, so their fractional parts add up to $1$, and their floors add up to $17 - 1 = 16$. The $30$ terms form $15$ pairs, so the sum is $15 \cdot 16 = 240$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>By the bounds, $e_2(n!) \lt n$ for every positive integer $n$; that is, $2^n \nmid n!$. Prove that $2^{n-1} \mid n!$ if and only if $n$ is a power of $2$.</p>
+  <details class="hint"><p>Follow the proof of the bounds for $p = 2$, and watch where equality can hold!</p></details>
+  <details class="solution"><p>Let $K \ge 0$ be the integer with $2^K \le n \lt 2^{K+1}$. We repeat the proof of the bounds for $p = 2$. By Legendre's formula and $\floor{x} \le x$,
+  $$\begin{aligned} e_2(n!) &= \sum_{k=1}^{K} \floor{\frac{n}{2^k}} \le \sum_{k=1}^{K} \frac{n}{2^k} \\ &= n\left(1 - \frac{1}{2^K}\right) = n - \frac{n}{2^K}. \end{aligned}$$
+  Here, by the factorization of $a^K - b^K$ (as in the proof of the bounds),
+  $$\begin{aligned} \frac12 + \cdots + \frac{1}{2^K} &= \frac{2^{K-1} + \cdots + 1}{2^K} \\ &= \frac{2^K - 1}{2^K}. \end{aligned}$$
+  Since $\frac{n}{2^K} \ge 1$, we get $e_2(n!) \le n - 1$ (this is the bound for $p = 2$).</p>
+  <p>The condition $2^{n-1} \mid n!$ means that $e_2(n!) \ge n - 1$; that is, equality holds everywhere in the chain above. In particular $\frac{n}{2^K} = 1$, that is, $n = 2^K$. Conversely, if $n = 2^K$, then
+  $$\begin{aligned} e_2(n!) &= 2^{K-1} + 2^{K-2} + \cdots + 1 \\ &= 2^K - 1 = n - 1 \end{aligned}$$
+  (by the same factorization). (For $K = 0$, that is, $n = 1$, the sum is empty, and $e_2(1!) = 0 = n - 1$.) Therefore $2^{n-1} \mid n!$ if and only if $n$ is a power of $2$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="classic">
+  <p>Prove that for every positive integer $n$, $\floor{\sqrt n + \sqrt{n+1}\,} = \floor{\sqrt{4n + 2}\,}$.</p>
+  <details class="hint"><p>Squeeze the value of $\left(\sqrt n + \sqrt{n + 1}\right)^2$ between two consecutive integers. What remainder can a perfect square leave when divided by $4$?</p></details>
+  <details class="solution"><p>Let $S = \sqrt n + \sqrt{n+1}$. Then $S^2 = 2n + 1 + 2\sqrt{n^2 + n}$. Since $n^2 \lt n^2 + n \lt n^2 + n + \frac14 = \left(n + \frac12\right)^2$, we have $n \lt \sqrt{n^2 + n} \lt n + \frac12$, so
+  $$4n + 1 \lt S^2 \lt 4n + 2.$$
+  Let $m = \floor{\sqrt{4n + 2}\,}$; that is, $m^2 \le 4n + 2 \lt (m + 1)^2$ (here $m \ge 2$). A perfect square leaves remainder $0$ or $1$ when divided by $4$, but $4n + 2$ leaves remainder $2$. So $m^2 \ne 4n + 2$, that is, $m^2 \le 4n + 1$. Putting it all together:
+  $$m^2 \le 4n + 1 \lt S^2 \lt 4n + 2 \lt (m + 1)^2.$$
+  For positive numbers, the squares are in the same order as the numbers themselves, so $m \lt S \lt m + 1$, and hence $\floor{S} = m$.</p>
+  <p><strong>Remark.</strong> The same argument shows that $\floor{S} = \floor{\sqrt{4n+1}\,} = \floor{\sqrt{4n+3}\,}$ as well, because $4n + 3$ is not a perfect square either.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="AIME 1992/15">
+  <p>Call a positive integer $t$ a <em>factorial tail</em> if there is a positive integer $m$ such that the base-10 representation of $m!$ ends in exactly $t$ zeros. How many positive integers less than $1992$ are <strong>not</strong> factorial tails?</p>
+  <div class="check" data-answer="396"></div>
+  <details class="hint"><p>Let $Z(m) = e_5(m!)$. For which $m$ does the value of $Z$ change? Show that $Z(5j) = j + Z(j)$.</p></details>
+  <details class="solution"><p>Let $Z(m) = e_5(m!)$; this is the number of zeros. Since $Z(m) = Z(m - 1) + e_5(m)$, the value of $Z$ changes only at multiples of $5$, and there it increases by at least $1$. So the values taken are exactly the numbers $Z(0) = 0, Z(5), Z(10), \ldots$, and they form a strictly increasing sequence. Hence the positive values taken have the form $Z(5j)$ ($j \ge 1$), and different values of $j$ give different values.</p>
+  <p>Legendre's formula gives $Z(5j) = \sum_{k \ge 1}\floor{\frac{5j}{5^k}} = j + \sum_{k \ge 1} \floor{\frac{j}{5^k}} = j + Z(j)$ (this is the last statement of the bounds with $p = 5$). We need to count the $j \ge 1$ with $j + Z(j) \le 1991$. Since $Z(j) \approx \frac j4$, the cutoff is around $j \approx \frac45 \cdot 1991 \approx 1593$. Computing exactly,
+  $$\begin{gathered} Z(1595) = 319 + 63 + 12 + 2 = 396, \\ 1595 + 396 = 1991. \end{gathered}$$
+  Since $Z(1596) = 396$, we get $1596 + 396 = 1992 \gt 1991$. The expression $j + Z(j)$ is strictly increasing in $j$, so the condition holds exactly for $j = 1, 2, \ldots, 1595$. So of the numbers $1, \ldots, 1991$, exactly $1595$ are factorial tails, and $1991 - 1595 = 396$ are not.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Let $n$ be a positive integer and $L_{2n} = \lcm(1,\,2,\,\ldots,\,2n)$.</p>
+  <p>(a) Prove that $\binom{2n}{n} \mid L_{2n}$.<br>
+  (b) Prove that $\binom{2n}{n} \ge \frac{4^n}{2n + 1}$, and deduce that $L_{2n} \ge \frac{4^n}{2n + 1}$.<br>
+  (c) Prove that the product of the primes between $n$ and $2n$ (in the interval $\intoc{n}{2n}$) is less than $4^n$.</p>
+  <details class="hint"><p>(a) Compare the exponents prime by prime. How large can a prime power dividing $\binom{2n}{n}$ be? (b) Which of the $2n + 1$ binomial coefficients in row $2n$ is the largest, and what is their sum?</p></details>
+  <details class="solution"><p>(a) By part 3 of the lemma, it is enough to show that $e_p\binom{2n}{n} \le e_p(L_{2n})$ for every prime $p$. Let $e = e_p\binom{2n}{n}$. If $e = 0$, there is nothing to prove. If $e \ge 1$, then by the corollary on the central binomial coefficient, $p^e \le 2n$. So $p^e$ is one of the numbers $1, 2, \ldots, 2n$, and it divides their least common multiple. Hence $e \le e_p(L_{2n})$.</p>
+  <p>(b) By the binomial theorem, $\sum_{k=0}^{2n} \binom{2n}{k} = 2^{2n} = 4^n$. The ratio of consecutive terms is
+  $$\frac{\binom{2n}{k+1}}{\binom{2n}{k}} = \frac{2n - k}{k + 1},$$
+  which is at least $1$ for $k \le n - 1$, because $2n - k \ge k + 1 \iff k \le n - \frac12$. So the terms increase up to $k = n$, and by the symmetry $\binom{2n}{k} = \binom{2n}{2n - k}$ they decrease after that. So $\binom{2n}{n}$ is the largest of the $2n + 1$ terms, and therefore $(2n + 1)\binom{2n}{n} \ge 4^n$. By part (a), $L_{2n}$ is a positive multiple of $\binom{2n}{n}$, so $L_{2n} \ge \binom{2n}{n} \ge \frac{4^n}{2n+1}$.</p>
+  <p>(c) By part 2 of the corollary on the central binomial coefficient, every prime $n \lt p \le 2n$ divides $\binom{2n}{n}$. These are distinct primes, so their product also divides it (by part 3 of the lemma), and hence it is at most $\binom{2n}{n}$. Finally, $\binom{2n}{n} \lt 4^n$, because it is only one of the terms of the sum $\sum_k \binom{2n}{k} = 4^n$, and the other terms (for example, $\binom{2n}{0} = 1$) are positive.</p>
+  <p><strong>Remark.</strong> Part (c) is one of the steps of Erdős's proof of Bertrand's postulate. By part (b), $\lcm(1,\,\ldots,\,2n)$ grows at least as fast as $\frac{4^n}{2n+1}$. This is the starting point of Chebyshev-type estimates on the distribution of the primes.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Basic properties:</strong> $\floor{x + n} = \floor{x} + n$ for an integer $n$. $\floor{x} + \floor{y} \le \floor{x + y} \le \floor{x} + \floor{y} + 1$, with equality on the right if and only if $\{x\} + \{y\} \ge 1$. $\floor{2x} - 2\floor{x} \in \{0,\,1\}$, and $\floor{\frac{\floor{x}}{n}} = \floor{\frac xn}$.</li>
+    <li><strong>Method:</strong> $x = \floor{x} + \{x\}$, pulling out the integer part, cutting the interval $\intco{0}{1}$ into pieces, and the double inequality.</li>
+    <li><strong>Counting:</strong> between $1$ and $n$ there are $\floor{\frac nk}$ multiples of $k$, and in the interval $\intoc{a}{b}$ there are $\floor{\frac bk} - \floor{\frac ak}$. Double counting (rows and columns) lets us transform sums.</li>
+    <li><strong>Legendre's formula:</strong> $e_p(n!) = \sum_{k \ge 1} \floor{\frac{n}{p^k}}$, and $e_p(n!) \lt \frac{n}{p-1}$.</li>
+    <li><strong>Zeros:</strong> $n!$ ends in $e_5(n!) = \floor{\frac n5} + \floor{\frac n{25}} + \cdots$ zeros. For example, $100!$ ends in $24$.</li>
+    <li><strong>Binomial coefficients:</strong> $e_p\binom{m+n}{m}$ is the difference of the Legendre formulas for $(m+n)!$, $m!$, and $n!$, and each term of the difference is $0$ or $1$. In $\binom{2n}{n}$, every prime power is at most $2n$, and the primes in $\intoc{n}{2n}$ appear exactly once. The primes between $\frac{2n}{3}$ and $n$ (for $n \ge 3$) do not appear.</li>
+    <li><strong>Showing a fraction is an integer:</strong> the fact that a fraction built from factorials is an integer follows from a floor inequality (IMO 1972/3).</li>
+    <li><strong>Hermite's identity:</strong> $\floor{x} + \floor{x + \frac12} = \floor{2x}$, and in general $\sum_{j=0}^{n-1} \floor{x + \frac jn} = \floor{nx}$. Proof by periodicity.</li>
+    <li><strong>Equations:</strong> $n = \floor{x}$ as a new unknown, the decomposition $x = n + t$, and bounding. Finally, always check!</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turán's Theorem and Extremal Graph Theory</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-03">
+<main class="lesson">
+
+<h1>Turán's Theorem and Extremal Graph Theory</h1>
+<p class="lead">At most how many edges can a graph on $n$ vertices have if it contains no triangle, no complete subgraph on $r+1$ vertices, or no 4-cycle? In this lesson we prove the theorems of Mantel and Turán (by induction and by Zykov's symmetrization method), bound the number of edges of $C_4$-free graphs by double counting, and learn to recognize these theorems behind geometry and number theory competition problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are three questions that, at first glance, are not even about graphs:</p>
+<ol>
+  <li><strong>A party.</strong> In a group of $n$ people, there are no three people who all know one another. At most how many acquaintances (pairs of people who know each other) can there be in the group?</li>
+  <li><strong>Points in a disk.</strong> There are $n$ points in a disk of radius $1$. At most how many pairs of points can be at distance greater than $1$?</li>
+  <li><strong>Common acquaintances.</strong> In a group of $n$ people, any two people have at most one common acquaintance. At most how many acquaintances can there be?</li>
+</ol>
+<p>All three questions follow the same pattern: a small subgraph (a triangle, a complete graph on six vertices, a 4-cycle) is forbidden in a graph, and we ask for the maximum possible number of edges. Questions of this kind are the subject of <strong>extremal graph theory</strong>, a field created largely by Paul Turán and Paul Erdős. The answer always has two parts: an <em>upper bound</em> (there cannot be more edges) and a <em>construction</em> (this many edges, however, are possible). In a competition, both halves are indispensable.</p>
+
+<h2>Notation and Basic Concepts</h2>
+<p>As before, a graph in this lesson means a simple graph (no loops, no multiple edges). From the lessons <a href="../6/6-combinatorics-08.html">Graph Theory at the Competition Level</a> and <a href="../6/6-combinatorics-07.html">Double Counting</a>, we use the following:</p>
+<ul>
+  <li>$V(G)$ is the vertex set and $E(G)$ the edge set; $n = |V(G)|$, and $e(G) = |E(G)|$ is the number of edges.</li>
+  <li>$d(v)$ is the degree, $N(v)$ the set of neighbors, and $\Delta(G)$ the maximum degree; $\sum_v d(v) = 2e(G)$.</li>
+  <li>$K_n$ is the complete graph and $K_{a,b}$ the complete bipartite graph (with $ab$ edges); a bipartite graph has no odd cycle, hence no triangle. An independent set consists of pairwise nonadjacent vertices; $G[S]$ is the subgraph induced by $S$, and $G - v$ is the graph obtained by deleting $v$.</li>
+  <li>The sum of squared degrees: $\sum_{uv \in E} \bigl(d(u) + d(v)\bigr) = \sum_{v} d(v)^2$.</li>
+  <li>The Cauchy–Schwarz inequality in the form $(x_1 + \dots + x_n)^2 \le n\,(x_1^2 + \dots + x_n^2)$, and its consequence: if $r_1 + \dots + r_n = R$, then $\sum_i \binom{r_i}{2} \ge \frac{R(R-n)}{2n}$ (here $\binom{r}{2} = \frac{r(r-1)}{2}$ for real $r$ as well).</li>
+</ul>
+
+<div class="box def" data-title="$H$-free graph, extremal number">
+  <p>A graph $G$ is <strong>$H$-free</strong> if it has no subgraph isomorphic to $H$ (that is, $H$ cannot be “drawn into&rdquo; $G$: there is no way to choose vertices and edges that form a copy of $H$). Two graphs are <strong>isomorphic</strong> (written $\cong$) if there is a bijection between their vertex sets that maps adjacent pairs of vertices to adjacent pairs and nonadjacent pairs to nonadjacent pairs—in other words, the two graphs differ only in the names of their vertices.</p>
+  <p>The <strong>extremal number</strong> $\operatorname{ex}(n, H)$ is the maximum number of edges of an $H$-free graph on $n$ vertices. An $H$-free graph on $n$ vertices with exactly $\operatorname{ex}(n, H)$ edges is called an <strong>extremal graph</strong>.</p>
+</div>
+
+<div class="box def" data-title="clique, clique number">
+  <p>A <strong>clique</strong> of a graph $G$ is a set of pairwise adjacent vertices, i.e., the vertex set of a complete subgraph. The size of the largest clique is the <strong>clique number</strong> of the graph, $\omega(G)$. Thus $G$ is $K_{r+1}$-free if and only if $\omega(G) \le r$. A $K_3$-free graph is called <strong>triangle-free</strong>.</p>
+</div>
+
+<div class="box def" data-title="complete $r$-partite graph, Turán graph">
+  <p>Partition the vertex set into $r$ disjoint (possibly empty) parts, $V = V_1 \cup \dots \cup V_r$, and join two vertices if and only if they lie in different parts. This is the <strong>complete $r$-partite graph</strong>; if $|V_i| = n_i$, its number of edges is
+  $$\sum_{i \lt j} n_i n_j = \frac{n^2 - (n_1^2 + \dots + n_r^2)}{2}.$$</p>
+  <p>If the part sizes are as equal as possible (any two differ by at most $1$), the graph is the <strong>Turán graph</strong>, denoted $T_r(n)$; its number of edges is $t_r(n)$. If $n = qr + s$ with $0 \le s \lt r$, then $s$ parts have $q+1$ elements, $r - s$ parts have $q$ elements, and
+  $$t_r(n) = \binom{n}{2} - s\binom{q+1}{2} - (r-s)\binom{q}{2}.$$</p>
+</div>
+
+<p>For example, $T_2(n) = K_{\floor{n/2},\,\ceil{n/2}}$ and $t_2(n) = \floor{n/2}\cdot\ceil{n/2} = \floor{n^2/4}$; the parts of $T_3(8)$ have $3, 3, 2$ elements, so $t_3(8) = 9 + 6 + 6 = 21$.</p>
+
+<p>The Turán graph is $K_{r+1}$-free: by the pigeonhole principle, among any $r+1$ vertices two lie in the same part, and these two are not adjacent. The following lemma tells us why the <em>balanced</em> partition is the best one.</p>
+
+<div class="box lemma" data-title="balancing">
+  <p>Among the complete $r$-partite graphs on $n$ vertices, exactly $T_r(n)$ has the most edges. Moreover,
+  $$t_r(n) \le \Bigl(1 - \frac1r\Bigr)\frac{n^2}{2},$$
+  with equality if and only if $r \mid n$.</p>
+</div>
+<div class="box proof">
+  <p>If two parts have sizes $n_i \ge n_j + 2$, move a vertex from the $i$th part to the $j$th. The vertex loses its $n_j$ edges into the $j$th part and gains new edges to the $n_i - 1$ vertices remaining in the $i$th part; all other edges are unchanged. So the number of edges increases by $(n_i - 1) - n_j \ge 1$. Hence if the partition is not balanced, the number of edges can be increased; and up to the order of the parts, there is only one balanced partition (determined by $n = qr + s$). Therefore the maximum is attained exactly by $T_r(n)$.</p>
+  <p>For the bound, use the Cauchy–Schwarz inequality: $n_1^2 + \dots + n_r^2 \ge \frac{(n_1 + \dots + n_r)^2}{r} = \frac{n^2}{r}$, so the number of edges is at most $\frac12\bigl(n^2 - \frac{n^2}{r}\bigr)$. Equality holds when every $n_i = n/r$, which is possible with integer part sizes if and only if $r \mid n$.</p>
+</div>
+
+<h2>Mantel's Theorem: Triangle-Free Graphs</h2>
+<p>Let's start with the simplest forbidden subgraph, the triangle. A bipartite graph contains no triangle, and among the complete bipartite graphs, $K_{\floor{n/2},\,\ceil{n/2}}$ has the most edges: $\floor{n^2/4}$. It turns out that a triangle-free graph can never have more edges than this.</p>
+
+<div class="box thm" data-title="Mantel's theorem (1907)">
+  <p>If a graph on $n$ vertices contains no triangle, then it has at most $\floor{n^2/4}$ edges. Equality holds only for the complete bipartite graph $K_{\floor{n/2},\,\ceil{n/2}}$. Thus $\operatorname{ex}(n, K_3) = \floor{n^2/4}$.</p>
+</div>
+
+<p>We give two proofs. Both start from the same observation: in a triangle-free graph, <strong>the neighbors of a vertex form an independent set</strong> (two adjacent neighbors would form a triangle together with the vertex), and likewise, <strong>the two endpoints of an edge have no common neighbor</strong>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 250" role="img" aria-label="The set A of the neighbors of vertex v at the top, the set B of the remaining vertices at the bottom. There are no edges inside A; every edge has at least one endpoint in B.">
+    <ellipse cx="250" cy="72" rx="150" ry="30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <ellipse cx="250" cy="185" rx="172" ry="32" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <g stroke="var(--accent)" stroke-width="2.2">
+      <line x1="110" y1="185" x2="160" y2="72"/><line x1="110" y1="185" x2="220" y2="72"/>
+      <line x1="110" y1="185" x2="280" y2="72"/><line x1="110" y1="185" x2="340" y2="72"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.4" fill="none">
+      <line x1="220" y1="72" x2="210" y2="185"/><line x1="280" y1="72" x2="290" y2="185"/>
+      <line x1="340" y1="72" x2="370" y2="185"/><line x1="160" y1="72" x2="290" y2="185"/>
+      <path d="M 290 185 Q 330 218 370 185"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="160" cy="72" r="5"/><circle cx="220" cy="72" r="5"/><circle cx="280" cy="72" r="5"/><circle cx="340" cy="72" r="5"/>
+      <circle cx="210" cy="185" r="5"/><circle cx="290" cy="185" r="5"/><circle cx="370" cy="185" r="5"/>
+    </g>
+    <circle cx="110" cy="185" r="6" fill="var(--accent)"/>
+    <text x="110" y="211" font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">v</text>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="250" y="26"><tspan font-style="italic">A</tspan> = <tspan font-style="italic">N</tspan>(<tspan font-style="italic">v</tspan>): Δ vertices, no edges among them</text>
+      <text x="250" y="242"><tspan font-style="italic">B</tspan> = <tspan font-style="italic">V</tspan> ∖ <tspan font-style="italic">A</tspan>: <tspan font-style="italic">n</tspan> − Δ vertices</text>
+    </g>
+  </svg>
+  <figcaption>The picture behind the first proof. There are no edges among the neighbors of the maximum-degree vertex $v$, so every edge has an endpoint in $B$; we count the edges by their endpoints in $B$.</figcaption>
+</figure>
+
+<div class="box proof" data-title="first proof: the AM–GM inequality">
+  <p>Let $v$ be a vertex of maximum degree, $d(v) = \Delta$, and let $A = N(v)$, $B = V \setminus A$; so $|A| = \Delta$ and $|B| = n - \Delta$. Since $A$ is an independent set, every edge has at least one endpoint in $B$. Hence if we add up the degrees of all vertices in $B$, every edge is counted at least once:
+  $$\begin{aligned}e(G) &\le \sum_{w \in B} d(w) \le |B| \cdot \Delta = (n - \Delta)\,\Delta\\ &\le \Bigl(\frac{(n-\Delta) + \Delta}{2}\Bigr)^2 = \frac{n^2}{4}.\end{aligned}$$
+  The last step is the AM–GM inequality. Since $e(G)$ is an integer, $e(G) \le \floor{n^2/4}$.</p>
+</div>
+
+<div class="box proof" data-title="second proof: degree sum and Cauchy–Schwarz">
+  <p>If $uv$ is an edge, then $N(u)$ and $N(v)$ are disjoint (a common neighbor would give a triangle), so $d(u) + d(v) \le n$. Summing over all edges and using the sum of squared degrees,
+  $$\sum_{v \in V} d(v)^2 = \sum_{uv \in E} \bigl(d(u) + d(v)\bigr) \le n\,e(G).$$
+  On the other hand, by the Cauchy–Schwarz inequality, $\sum d(v)^2 \ge \frac{1}{n}\bigl(\sum d(v)\bigr)^2 = \frac{4e(G)^2}{n}$. Comparing the two gives $\frac{4e(G)^2}{n} \le n\,e(G)$, i.e., $e(G) \le \frac{n^2}{4}$.</p>
+</div>
+
+<p>The equality case (only $K_{\floor{n/2},\,\ceil{n/2}}$ attains the bound) can be read off from the first proof: there, every estimate must hold with equality. You will work this out in detail in <a href="#f-mantel-egyenloseg">Problem 11</a>; Zykov's proof also yields it, in the general case of Turán's theorem.</p>
+
+<div class="box note" data-title="which proof is good for what?">
+  <p>The first proof gives <em>structure</em>: it shows where the edges are (if equality holds, there can be none inside $B$), so it is the source of the equality case and of stability questions. The second proof is <em>computational</em>: the “intersection of neighborhoods&rdquo; can be replaced by any bound that comes from double counting. The same argument gives the bound for $C_4$-free graphs, and you have already seen it in the “many edges—many triangles&rdquo; bound in the lesson on double counting.</p>
+</div>
+
+<div class="box example" data-title="unit vectors—Mantel in geometry">
+  <p><strong>Problem.</strong> We are given $n$ unit vectors in the plane, $\mathbf{v}_1, \ldots, \mathbf{v}_n$ (not necessarily distinct). Prove that there are at most $\floor{n^2/4}$ index pairs $\{i,\,j\}$ with $|\mathbf{v}_i + \mathbf{v}_j| \lt 1$, and that this bound is sharp.</p>
+  <p><strong>How could we come up with this?</strong> The number $\floor{n^2/4}$ practically shouts “Mantel.&rdquo; Build a graph on the indices: $i$ and $j$ are adjacent if $|\mathbf{v}_i + \mathbf{v}_j| \lt 1$. It suffices to show that this graph contains no triangle.</p>
+  <p><strong>Solution.</strong> Using the dot product, $|\mathbf{v}_i + \mathbf{v}_j|^2 = 2 + 2\,\mathbf{v}_i\cdot\mathbf{v}_j$, so the condition for an edge is $\mathbf{v}_i \cdot \mathbf{v}_j \lt -\frac12$. If $i, j, k$ formed a triangle, then
+  $$\begin{aligned}0 &\le |\mathbf{v}_i + \mathbf{v}_j + \mathbf{v}_k|^2\\ &= 3 + 2\,(\mathbf{v}_i\cdot\mathbf{v}_j + \mathbf{v}_j\cdot\mathbf{v}_k + \mathbf{v}_k\cdot\mathbf{v}_i)\\ &\lt 3 - 3 = 0,\end{aligned}$$
+  a contradiction. So the graph is triangle-free, and by Mantel's theorem it has at most $\floor{n^2/4}$ edges.</p>
+  <p><strong>Construction.</strong> Let $\floor{n/2}$ of the vectors be $\mathbf{v}$ and the remaining $\ceil{n/2}$ be $-\mathbf{v}$. Opposite vectors sum to $\mathbf{0}$, and they give $\floor{n/2}\ceil{n/2} = \floor{n^2/4}$ pairs; the sum of two equal vectors has length $2$.</p>
+  <p><strong>Remark.</strong> Not a single line of the proof used the fact that the vectors lie in the plane: the dot product works the same way in space, and the statement holds there too.</p>
+</div>
+
+<h2>Turán's Theorem</h2>
+<p>If we forbid $K_{r+1}$ instead of a triangle, the natural candidate is the complete $r$-partite graph whose vertices are split evenly into $r$ parts. In 1941, Paul Turán proved that this is the best possible.</p>
+
+<div class="box thm" data-title="Turán's theorem (1941)">
+  <p>Let $r \ge 1$. If a graph on $n$ vertices is $K_{r+1}$-free, then it has at most $t_r(n)$ edges, and equality holds only for the Turán graph $T_r(n)$. Consequently,
+  $$\operatorname{ex}(n, K_{r+1}) = t_r(n) \le \Bigl(1 - \frac1r\Bigr)\frac{n^2}{2}.$$</p>
+</div>
+<p>The case $r = 2$ is Mantel's theorem. The case $r = 1$ is also true, though vacuous: the only $K_2$-free graphs are the graphs with no edges. Remember the indices: the extremal graph for <strong>$K_{r+1}$-free</strong> graphs consists of <strong>$r$ parts</strong>.</p>
+
+<figure class="geo" data-bbox="-1.9,1.75,1.9,-2.2" data-hint="Click (tap) a vertex to move it to the next part. Use the sliders to set n and r; the button restores the balanced partition.">
+  <script type="text/geo">
+    const fs = b.canvasWidth < 450 ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const NMAX = 12, R = 1.08, cy = 0.12;
+    const cols = [C.blue, C.red, C.green, C.orange, C.purple];
+    const sub = k => String(k).split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+    const sN = b.create('slider', [[-1.6, -1.72], [-0.15, -1.72], [1, 8, NMAX]], {name: 'n', snapWidth: 1, precision: 0});
+    const sR = b.create('slider', [[-1.6, -2.02], [-0.15, -2.02], [2, 3, 5]], {name: 'r', snapWidth: 1, precision: 0});
+    let curN = -1, curR = -1, part = [];
+    const pos = [];
+    for (let i = 0; i < NMAX; i++) pos.push([0, 0]);
+    const layout = () => {
+      const order = [...Array(curN).keys()].sort((a, c) => part[a] - part[c] || a - c);
+      const nonempty = new Set(part).size;
+      const slots = curN + nonempty;
+      let idx = 0, prev = -1;
+      for (const v of order) {
+        if (prev !== -1 && part[v] !== prev) idx++;
+        prev = part[v];
+        const a = Math.PI / 2 - 2 * Math.PI * idx / slots;
+        pos[v] = [R * Math.cos(a), cy + R * Math.sin(a)];
+        idx++;
+      }
+    };
+    const balance = () => { part = []; for (let i = 0; i < curN; i++) part.push(i % curR); layout(); };
+    const sync = () => {
+      const n = Math.round(sN.Value()), r = Math.round(sR.Value());
+      if (n !== curN || r !== curR) { curN = n; curR = r; balance(); }
+    };
+    const sizes = () => { sync(); const s = Array(curR).fill(0); for (let i = 0; i < curN; i++) s[part[i]]++; return s; };
+    const edges = () => { const s = sizes(); let e = 0; for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) e += s[i] * s[j]; return e; };
+    const turan = () => { sync(); const q = Math.floor(curN / curR), s = curN % curR, c2 = x => x * (x - 1) / 2; return c2(curN) - s * c2(q + 1) - (curR - s) * c2(q); };
+    const P = [];
+    for (let i = 0; i < NMAX; i++) {
+      P.push(b.create('point', [() => { sync(); return pos[i][0]; }, () => pos[i][1]], Object.assign({
+        name: '', withLabel: false, size: 6, layer: 9,
+        visible: () => { sync(); return i < curN; },
+        fillColor: () => { sync(); return cols[part[i] ?? 0]; },
+        strokeColor: () => cols[part[i] ?? 0]
+      }, T)));
+    }
+    for (let i = 0; i < NMAX; i++) for (let j = i + 1; j < NMAX; j++) {
+      b.create('segment', [P[i], P[j]], Object.assign({
+        strokeColor: C.muted, strokeWidth: 1.4, strokeOpacity: 0.75,
+        visible: () => { sync(); return i < curN && j < curN && part[i] !== part[j]; }
+      }, T));
+    }
+    b.create('text', [-1.8, 1.55, () => 'edges: ' + edges() + ',   t' + sub(curR) + '(' + curN + ') = ' + turan()], Object.assign({fontSize: fs + 1, strokeColor: C.fg}, T));
+    b.create('text', [-1.8, -1.3, () => 'parts: ' + sizes().filter(x => x > 0).join(' + ')], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-1.8, -1.5, () => { sync(); const v = (1 - 1 / curR) * curN * curN / 2; return '(1 − 1/r)·n²/2 = ' + (Math.round(v * 100) / 100).toString(); }], Object.assign({fontSize: fs, strokeColor: C.muted}, T));
+    const btn = b.create('button', [1.15, -1.87, 'Balance', () => { balance(); b.update(); }], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+    btn.rendNodeButton.className = 'btn';
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (c[1] < -1.2) return;
+      sync();
+      let best = -1, bd = 0.2;
+      for (let i = 0; i < curN; i++) { const d = Math.hypot(c[0] - pos[i][0], c[1] - pos[i][1]); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) { part[best] = (part[best] + 1) % curR; layout(); b.update(); }
+    });
+    b.update();
+  </script>
+  <figcaption>The number of edges of complete $r$-partite graphs. Click the vertices to move them from one part to another: as long as the partition is not balanced, the number of edges is less than $t_r(n)$. There are no edges inside the parts, so among any $r+1$ vertices, two are nonadjacent.</figcaption>
+</figure>
+
+<h3>First proof: induction by deleting a clique</h3>
+<p>The obvious idea—delete one vertex and apply the inductive hypothesis—is hard to make work here, because we cannot bound the degree of the deleted vertex well. Instead, we delete $r$ vertices at once: a clique $K_r$. The advantage is that this is exactly how the smaller Turán graph arises from the Turán graph: by deleting <em>one vertex from each part</em>.</p>
+
+<div class="box lemma" data-title="the recursion for the Turán numbers">
+  <p>If $n \ge r$, then
+  $$t_r(n) = t_r(n - r) + (n - r)(r - 1) + \binom{r}{2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Since $n \ge r$, every part of $T_r(n)$ is nonempty. Delete one vertex from each part. The parts of the remaining $n - r$ vertices are still balanced, so what remains is $T_r(n-r)$. The deleted edges: the $r$ deleted vertices are pairwise adjacent ($\binom r2$ edges), and each remaining vertex is adjacent to exactly $r - 1$ of the deleted ones (all of them except the one from its own part).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 225" role="img" aria-label="On the left, a clique K_r drawn as a triangle, A. On the right, the remaining vertices, B. A vertex w of B is adjacent to two vertices of A but not to the third.">
+    <polygon points="70,40 160,110 70,180" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2.4"/>
+    <ellipse cx="330" cy="110" rx="100" ry="72" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <g stroke="var(--accent)" stroke-width="2">
+      <line x1="270" y1="110" x2="70" y2="40"/><line x1="270" y1="110" x2="70" y2="180"/>
+    </g>
+    <line x1="270" y1="110" x2="160" y2="110" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 5"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.4">
+      <line x1="270" y1="110" x2="340" y2="60"/><line x1="340" y1="60" x2="390" y2="110"/>
+      <line x1="390" y1="110" x2="355" y2="160"/>
+      <line x1="355" y1="160" x2="70" y2="180"/>
+    </g>
+    <g fill="var(--def)"><circle cx="70" cy="40" r="6"/><circle cx="160" cy="110" r="6"/><circle cx="70" cy="180" r="6"/></g>
+    <g fill="currentColor"><circle cx="340" cy="60" r="5"/><circle cx="390" cy="110" r="5"/><circle cx="355" cy="160" r="5"/></g>
+    <circle cx="270" cy="110" r="6" fill="var(--accent)"/>
+    <text x="276" y="136" font-size="16" fill="currentColor" font-style="italic">w</text>
+    <text x="212" y="105" font-size="12" fill="var(--red)" text-anchor="middle">no edge</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="100" y="212"><tspan font-style="italic">A</tspan>: clique, <tspan font-style="italic">r</tspan> vertices (here <tspan font-style="italic">r</tspan> = 3)</text>
+      <text x="330" y="212"><tspan font-style="italic">B</tspan>: <tspan font-style="italic">n</tspan> − <tspan font-style="italic">r</tspan> vertices</text>
+    </g>
+  </svg>
+  <figcaption>The inductive step. Every vertex of $B$ is adjacent to at most $r - 1$ vertices of the clique $A$; otherwise a $K_{r+1}$ would arise.</figcaption>
+</figure>
+
+<div class="box proof" data-title="the bound in Turán's theorem by induction">
+  <p>Fix $r$ and use (strong) induction on $n$. If $n \le r$, then every part of $T_r(n)$ has at most one element, so $T_r(n) = K_n$ and $t_r(n) = \binom n2$—no graph on $n$ vertices has more edges than that.</p>
+  <p>Let $n \ge r + 1$, and assume the statement holds for every number of vertices less than $n$. It suffices to prove the statement for the graph $G$ that has the most edges among all $K_{r+1}$-free graphs on $n$ vertices.</p>
+  <p><em>1. $G$ contains a $K_r$.</em> Since $n \ge r+1$, $G$ is not complete (otherwise it would contain a $K_{r+1}$), so it has two nonadjacent vertices $x$ and $y$. By maximality, adding the edge $xy$ creates a $K_{r+1}$, and this $K_{r+1}$ must contain the new edge. The $r$ vertices of this $K_{r+1}$ other than $x$ already form a clique in $G$.</p>
+  <p><em>2. Counting the edges.</em> Let $A$ be a clique with $r$ elements, and $B = V \setminus A$. There are $\binom r2$ edges inside $A$. A vertex $w \in B$ is adjacent to at most $r - 1$ vertices of $A$, because if it were adjacent to all $r$ of them, $A \cup \{w\}$ would be a $K_{r+1}$. Finally, $G[B]$ is a $K_{r+1}$-free graph on $n - r$ vertices, so by the inductive hypothesis it has at most $t_r(n-r)$ edges. In total,
+  $$\begin{aligned}e(G) &\le \binom r2 + (n - r)(r - 1) + t_r(n - r)\\ &= t_r(n)\end{aligned}$$
+  by the recursion.</p>
+</div>
+
+<div class="box note" data-title="induction by deleting a single vertex—with two cases">
+  <p>One can also induct by deleting a single vertex, but this requires a second case. Deleting a vertex from a largest part (with $\ceil{n/r}$ elements) of $T_r(n)$ leaves $T_r(n-1)$, so $t_r(n) - t_r(n-1) = n - \ceil{n/r}$. Suppose that $e(G) \gt t_r(n)$; we show that $G$ contains a $K_{r+1}$.</p>
+  <ul>
+    <li>If there is a vertex $v$ with $d(v) \le n - \ceil{n/r}$, then $G - v$ has more than $t_r(n-1)$ edges, and by the inductive hypothesis it contains a $K_{r+1}$.</li>
+    <li>Otherwise every vertex has degree at least $n - \ceil{n/r} + 1$, i.e., every vertex is nonadjacent to at most $\ceil{n/r} - 1$ vertices (counting itself). If we already have $k \le r$ pairwise adjacent vertices, the number of their common neighbors is at least $n - k\bigl(\ceil{n/r} - 1\bigr) \ge n - r\ceil{n/r} + r \ge 1$, because $r\ceil{n/r} \le n + r - 1$. So the clique can be extended greedily to one with $r+1$ elements.</li>
+  </ul>
+  <p>The takeaway: the inductive step must also carry <em>the extremal construction</em> into the smaller extremal construction. Deleting a clique does this automatically; with a single vertex, the existence of a “good&rdquo; vertex (one from the largest part) has to be ensured separately.</p>
+</div>
+
+<h2>Zykov Symmetrization</h2>
+<p>The second proof does not bound the number of edges; instead, it identifies the <em>structure</em> of an extremal graph. The basic idea is a simple operation.</p>
+
+<div class="box def" data-title="cloning a vertex">
+  <p>Let $u$ be a vertex of $G$. A <strong>clone</strong> of $u$ is a new vertex $u'$ joined to exactly the neighbors of $u$ (but not to $u$ itself). If $v \ne u$ is a vertex not adjacent to $u$, then the operation “<strong>replace $v$ by a clone of $u$</strong>&rdquo; means: delete $v$ and add a clone of $u$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 200" role="img" aria-label="On the left, vertex u with three neighbors (a, b, c) and vertex v with two neighbors (c, d). On the right, a clone of u stands in place of v, with the same three neighbors as u.">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="70" y1="145" x2="35" y2="45"/><line x1="70" y1="145" x2="90" y2="45"/><line x1="70" y1="145" x2="145" y2="45"/>
+      <line x1="175" y1="145" x2="145" y2="45"/><line x1="175" y1="145" x2="200" y2="45"/>
+      <line x1="305" y1="145" x2="270" y2="45"/><line x1="305" y1="145" x2="325" y2="45"/><line x1="305" y1="145" x2="380" y2="45"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2.2">
+      <line x1="415" y1="145" x2="270" y2="45"/><line x1="415" y1="145" x2="325" y2="45"/><line x1="415" y1="145" x2="380" y2="45"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="35" cy="45" r="5"/><circle cx="90" cy="45" r="5"/><circle cx="145" cy="45" r="5"/><circle cx="200" cy="45" r="5"/>
+      <circle cx="270" cy="45" r="5"/><circle cx="325" cy="45" r="5"/><circle cx="380" cy="45" r="5"/><circle cx="435" cy="45" r="5"/>
+      <circle cx="70" cy="145" r="6"/><circle cx="305" cy="145" r="6"/>
+    </g>
+    <circle cx="175" cy="145" r="6" fill="var(--red)"/>
+    <circle cx="415" cy="145" r="6" fill="var(--accent)"/>
+    <g font-size="15" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="35" y="30">a</text><text x="90" y="30">b</text><text x="145" y="30">c</text><text x="200" y="30">d</text>
+      <text x="270" y="30">a</text><text x="325" y="30">b</text><text x="380" y="30">c</text><text x="435" y="30">d</text>
+      <text x="70" y="170">u</text><text x="175" y="170">v</text><text x="305" y="170">u</text><text x="415" y="170">u′</text>
+    </g>
+    <path d="M 213 110 L 247 110" stroke="currentColor" stroke-width="2" fill="none"/>
+    <path d="M 241 104 L 249 110 L 241 116" stroke="currentColor" stroke-width="2" fill="none"/>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="120" y="192">d(u) = 3, d(v) = 2</text><text x="355" y="192">edges: −2 + 3 = +1</text>
+    </g>
+  </svg>
+  <figcaption>A clone of $u$ takes the place of $v$ ($u$ and $v$ are not adjacent). The two edges of $v$ disappear, and $u'$ gets three edges. The number of edges changes by $d(u) - d(v)$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="cloning creates no clique">
+  <p>(a) If a graph $G$ is $K_{r+1}$-free, then it remains $K_{r+1}$-free after adding a clone or deleting a vertex.</p>
+  <p>(b) If $u$ and $v$ are not adjacent, then after the operation “replace $v$ by a clone of $u$,&rdquo; the number of edges changes by exactly $d(u) - d(v)$.</p>
+</div>
+<div class="box proof">
+  <p>(a) Deleting a vertex obviously creates no clique. If a clique $K$ of the graph $G + u'$ contains $u'$, then it does not contain $u$ (since $u$ and $u'$ are not adjacent), and every neighbor of $u'$ in $K$ is also a neighbor of $u$. So replacing $u'$ by $u$ gives a clique of the same size in $G$. Hence the clique number of $G + u'$ is not greater than that of $G$.</p>
+  <p>(b) Deleting $v$ removes $d(v)$ edges. Since $v \notin N(u)$, the neighborhood of $u$ does not change, so $u'$ gets exactly $d(u)$ edges.</p>
+</div>
+
+<div class="box thm" data-title="Turán's theorem—Zykov's proof (1949)">
+  <p>Every $K_{r+1}$-free graph on $n$ vertices with the maximum number of edges is isomorphic to $T_r(n)$. Both the bound in Turán's theorem and its equality case follow from this.</p>
+</div>
+<div class="box proof">
+  <p>Let $G$ be a $K_{r+1}$-free graph on $n$ vertices with the largest possible number of edges.</p>
+  <p><em>Step 1: non-adjacency is transitive.</em> We show that if $u \not\sim v$ and $v \not\sim w$ (where $u, v, w$ are distinct vertices and $\not\sim$ denotes non-adjacency), then $u \not\sim w$. Suppose, for contradiction, that $uw$ is an edge.</p>
+  <ul>
+    <li>If $d(v) \lt d(u)$, replace $v$ by a clone of $u$. By the lemma, the resulting graph is $K_{r+1}$-free, and its number of edges is larger by $d(u) - d(v) \gt 0$—a contradiction. In the same way, $d(v) \lt d(w)$ is impossible.</li>
+    <li>If $d(v) \ge d(u)$ and $d(v) \ge d(w)$, delete $u$ and $w$ and add two clones of $v$. The deletion removes $d(u) + d(w) - 1$ edges (the edge $uw$ must be counted only once). Since $v$ is adjacent to neither $u$ nor $w$, the neighborhood of $v$ does not change, and each clone gets $d(v)$ edges. By the lemma, the new graph is also $K_{r+1}$-free, and its number of edges is larger by
+    $$2d(v) - d(u) - d(w) + 1 \ge 1$$
+    —again a contradiction.</li>
+  </ul>
+  <p><em>Step 2: $G$ is a complete multipartite graph.</em> Fix a vertex $x$, and let $X$ be the set of vertices not adjacent to $x$, including $x$ itself.</p>
+  <ul>
+    <li><em>There are no edges inside $X$.</em> By definition, $x$ is not adjacent to any vertex of $X$. And if $y, z \in X$ are two distinct vertices, both different from $x$, then $y \not\sim x$ and $x \not\sim z$, so by Step 1, $y \not\sim z$.</li>
+    <li><em>Every vertex outside $X$ is adjacent to every element of $X$.</em> Let $y \notin X$, i.e., $y \sim x$. If $y \not\sim z$ for some vertex $z \in X$, $z \ne x$, then from $y \not\sim z$ and $z \not\sim x$, Step 1 would give $y \not\sim x$—a contradiction.</li>
+  </ul>
+  <p>So $X$ is a “part&rdquo;: there are no edges inside it, and it is completely joined to every other vertex. Delete $X$. The statement of Step 1 is about triples of vertices, so it remains valid in the remaining graph, and another such part can be split off from it in the same way, and so on. In the end, the vertex set falls into parts $X_1, \ldots, X_k$ such that there are no edges inside a part, and vertices in different parts are adjacent: $G$ is a complete $k$-partite graph. Choosing one vertex from each part gives a clique, so $k \le r$; adding empty parts, we may regard $G$ as a complete $r$-partite graph.</p>
+  <p><em>Step 3: balancing.</em> $T_r(n)$ itself is $K_{r+1}$-free, so $e(G) \ge t_r(n)$. But by the balancing lemma, among the complete $r$-partite graphs only $T_r(n)$ has $t_r(n)$ edges; all the others have fewer. Hence $G \cong T_r(n)$.</p>
+  <p>Finally, every $K_{r+1}$-free graph has at most the maximum number of edges, namely $t_r(n)$; and if a graph has exactly $t_r(n)$ edges, then it is maximal, so by the above it is $T_r(n)$.</p>
+</div>
+
+<div class="box method" data-title="the recipe for symmetrization">
+  <ol>
+    <li>Take an extremal object (a graph with the maximum number of edges, a weighting with the maximum sum, …).</li>
+    <li>Look for a <strong>local swap</strong> that preserves the condition (here: cloning creates no clique) and whose effect is easy to compute (here: $d(u) - d(v)$).</li>
+    <li>From maximality, deduce that the swap cannot improve things—this yields a <strong>structural</strong> conclusion (here: non-adjacency is transitive).</li>
+    <li>The structure can now be described by just a few parameters; what remains is a simple optimization (here: balancing the part sizes).</li>
+  </ol>
+  <p>The same idea works when we maximize a weighted sum instead of the number of edges—see the next example.</p>
+</div>
+
+<div class="box example" data-title="weights on the vertices (Motzkin–Straus, 1965)">
+  <p><strong>Problem.</strong> Let $G$ be a graph with clique number $\omega = \omega(G)$, and assign to each vertex $v$ a real number $x_v \ge 0$ so that $\sum_v x_v = 1$. Prove that
+  $$f(x) = \sum_{uv \in E} x_u x_v \le \frac12\Bigl(1 - \frac1\omega\Bigr),$$
+  and that equality can be attained.</p>
+  <p><strong>Idea.</strong> “Weight&rdquo; is the continuous version of cloning vertices: between two nonadjacent vertices, we shift the weight from one to the other.</p>
+  <p><strong>Solution.</strong> Call the set of vertices with $x_v \gt 0$ the <em>support</em> of a weighting. Suppose the support contains two nonadjacent vertices $u$ and $v$. Let $S_u = \sum_{w \in N(u)} x_w$ and $S_v = \sum_{w \in N(v)} x_w$; neither $x_u$ nor $x_v$ appears in these sums, because $u \not\sim v$. Then
+  $$f(x) = x_u S_u + x_v S_v + M,$$
+  where $M$ is the sum of the terms that contain neither $x_u$ nor $x_v$.
+  If $x_u + x_v = s$ is fixed, then $f$ is a linear function of $x_u$, so if (say) $S_u \ge S_v$, putting the entire weight $s$ on $u$ does not decrease $f$: the change is $x_v(S_u - S_v) \ge 0$. Meanwhile the support has lost one element. Repeating this, in finitely many steps we arrive at a weighting whose $f$-value is at least that of the original and whose support is a clique with $k$ elements, where $k \le \omega$.</p>
+  <p>In a clique every pair is adjacent, so if the weights on the support are $y_1, \ldots, y_k$ ($\sum y_i = 1$), then by the Cauchy–Schwarz inequality ($\sum y_i^2 \ge \frac1k$),
+  $$\begin{aligned}f(y) &= \sum_{i \lt j} y_i y_j = \frac{1 - \sum y_i^2}{2}\\ &\le \frac12\Bigl(1 - \frac1k\Bigr) \le \frac12\Bigl(1 - \frac1\omega\Bigr).\end{aligned}$$
+  Equality: put weight $\frac1\omega$ on every vertex of a largest clique and $0$ on all other vertices.</p>
+  <p><strong>Turán's theorem as a corollary.</strong> If the graph $G$ is $K_{r+1}$-free, i.e., $\omega \le r$, choose the uniform weighting $x_v = \frac1n$. Then $f = \frac{e(G)}{n^2} \le \frac12\bigl(1 - \frac1r\bigr)$, i.e., $e(G) \le \bigl(1 - \frac1r\bigr)\frac{n^2}{2}$.</p>
+</div>
+
+<h2>Graphs without 4-Cycles</h2>
+<p>What happens if the forbidden graph is not complete? The most important example is $C_4$, the cycle of length four (a 4-cycle, or quadrilateral). It is bipartite, so even the Turán graphs do not avoid it: $K_{2,2}$ itself is a $C_4$. Indeed, $C_4$-free graphs can have far fewer edges than $n^2/4$, and the key to the bound is a reformulation.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 170" role="img" aria-label="On the left, a cherry: x, v, y, where v is a common neighbor. On the right, x and y with two common neighbors, v and w: this is a cycle of length four.">
+    <g stroke="currentColor" stroke-width="2.2">
+      <line x1="40" y1="120" x2="100" y2="40"/><line x1="100" y1="40" x2="160" y2="120"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2.2">
+      <line x1="240" y1="85" x2="300" y2="30"/><line x1="300" y1="30" x2="360" y2="85"/>
+      <line x1="360" y1="85" x2="300" y2="140"/><line x1="300" y1="140" x2="240" y2="85"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="120" r="5"/><circle cx="100" cy="40" r="5"/><circle cx="160" cy="120" r="5"/>
+      <circle cx="240" cy="85" r="5"/><circle cx="300" cy="30" r="5"/><circle cx="360" cy="85" r="5"/><circle cx="300" cy="140" r="5"/>
+    </g>
+    <g font-size="15" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="28" y="140">x</text><text x="100" y="26">v</text><text x="172" y="140">y</text>
+      <text x="224" y="90">x</text><text x="300" y="18">v</text><text x="376" y="90">y</text><text x="300" y="162">w</text>
+    </g>
+  </svg>
+  <figcaption>On the left, a cherry: the vertices $x$ and $y$ have $v$ as a common neighbor. If $x$ and $y$ have two common neighbors, they form a 4-cycle (on the right).</figcaption>
+</figure>
+
+<p>A graph $G$ is $C_4$-free if and only if <strong>any two of its vertices have at most one common neighbor</strong>: a 4-cycle $x v y w$ means precisely that $v$ and $w$ are two common neighbors of $x$ and $y$. And this condition invites double counting: the cherries (paths with two edges) can be counted both by their middle vertex and by their two endpoints.</p>
+
+<div class="box thm" data-title="the number of edges of $C_4$-free graphs">
+  <p>If a graph on $n$ vertices has no cycle of length four, then its number of edges satisfies
+  $$e \le \frac{n}{4}\bigl(1 + \sqrt{4n - 3}\bigr).$$</p>
+</div>
+<div class="box proof">
+  <p>Let's count the cherries. By the middle vertex: there are $\binom{d(v)}{2}$ cherries at the vertex $v$. By the two endpoints: every pair of vertices $\{x,\,y\}$ is the pair of endpoints of at most one cherry, because they have at most one common neighbor. Therefore
+  $$\sum_{v \in V} \binom{d(v)}{2} \le \binom{n}{2}.$$
+  We bound the left side from below using the consequence of the Cauchy–Schwarz inequality (with $R = \sum d(v) = 2e$):
+  $$\sum_{v} \binom{d(v)}{2} \ge \frac{2e\,(2e - n)}{2n} = \frac{e\,(2e - n)}{n}.$$
+  Comparing: $\frac{e(2e-n)}{n} \le \frac{n(n-1)}{2}$, i.e.,
+  $$4e^2 - 2ne - n^2(n-1) \le 0.$$
+  This is a quadratic inequality in $e$ with positive leading coefficient, so $e$ is at most the larger root:
+  $$\begin{aligned}e &\le \frac{2n + \sqrt{4n^2 + 16n^2(n-1)}}{8}\\ &= \frac{n\bigl(1 + \sqrt{4n-3}\bigr)}{4}.\end{aligned}$$</p>
+</div>
+
+<p>The bound is of order $\frac12 n^{3/2}$: much smaller than the $\frac{n^2}{4}$ edges of triangle-free graphs. For equality, every estimate must be sharp: all degrees must be equal, and every pair of vertices must have <em>exactly</em> one common neighbor. This is a very strong condition: by the <em>friendship theorem</em> (Erdős, Rényi, and Vera T. Sós, 1966), such a graph is a “windmill&rdquo; (triangles sharing a common vertex), and among these only the triangle itself ($n = 3$, $e = 3$) is regular. So the bound is attained exactly only by the triangle—we do not prove the friendship theorem here. For large $n$, however, the bound is essentially sharp: there are $C_4$-free graphs with about $\frac12 n^{3/2}$ edges (see the “Going further&rdquo; section).</p>
+
+<div class="box example" data-title="the bound on a small graph: the Petersen graph">
+  <p>Let the vertices be the $10$ two-element subsets of the set $\{1,\,2,\,3,\,4,\,5\}$, with two vertices adjacent if the two sets are disjoint. This is the <strong>Petersen graph</strong>. Each two-element set is disjoint from the $\binom32 = 3$ sets that can be formed from the remaining $3$ elements, so the graph is $3$-regular (every vertex has degree $3$), and it has $\frac{10 \cdot 3}{2} = 15$ edges.</p>
+  <p><em>It has no triangle:</em> three pairwise disjoint two-element sets would need $6$ elements.</p>
+  <p><em>It has no 4-cycle:</em> if $X, Y, Z, W$ formed a 4-cycle ($X \sim Y \sim Z \sim W \sim X$), then $X$ and $Z$ would be two distinct two-element sets disjoint from $Y$, so both would be subsets of the three-element set $\{1,\,\ldots,\,5\} \setminus Y$, and hence $X \cup Z$ would be exactly this three-element set. Now $W$ is disjoint from both $X$ and $Z$, so $W \subseteq Y$, i.e., $W = Y$—but the four vertices of a 4-cycle are distinct. Contradiction.</p>
+  <p>For $n = 10$, the theorem gives $e \le \frac{10}{4}(1 + \sqrt{37}) \approx 17.7$, i.e., it allows at most $17$ edges. So the $15$ edges of the Petersen graph are not far from this, but here the bound is not sharp.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 260 220" role="img" aria-label="The Petersen graph: an outer pentagon, an inner five-pointed star, and five spokes. Next to the vertices, the two-element subsets of {1,2,3,4,5}.">
+    <g stroke="currentColor" stroke-width="2"><line x1="130.0" y1="30.0" x2="213.7" y2="90.8"/><line x1="130.0" y1="30.0" x2="130.0" y2="76.0"/><line x1="130.0" y1="76.0" x2="154.7" y2="152.0"/><line x1="213.7" y1="90.8" x2="181.7" y2="189.2"/><line x1="213.7" y1="90.8" x2="169.9" y2="105.0"/><line x1="169.9" y1="105.0" x2="105.3" y2="152.0"/><line x1="181.7" y1="189.2" x2="78.3" y2="189.2"/><line x1="181.7" y1="189.2" x2="154.7" y2="152.0"/><line x1="154.7" y1="152.0" x2="90.1" y2="105.0"/><line x1="78.3" y1="189.2" x2="46.3" y2="90.8"/><line x1="78.3" y1="189.2" x2="105.3" y2="152.0"/><line x1="105.3" y1="152.0" x2="130.0" y2="76.0"/><line x1="46.3" y1="90.8" x2="130.0" y2="30.0"/><line x1="46.3" y1="90.8" x2="90.1" y2="105.0"/><line x1="90.1" y1="105.0" x2="169.9" y2="105.0"/></g>
+    <g fill="var(--def)"><circle cx="130.0" cy="30.0" r="5"/><circle cx="213.7" cy="90.8" r="5"/><circle cx="181.7" cy="189.2" r="5"/><circle cx="78.3" cy="189.2" r="5"/><circle cx="46.3" cy="90.8" r="5"/><circle cx="130.0" cy="76.0" r="5"/><circle cx="169.9" cy="105.0" r="5"/><circle cx="154.7" cy="152.0" r="5"/><circle cx="105.3" cy="152.0" r="5"/><circle cx="90.1" cy="105.0" r="5"/></g>
+    <g font-size="13" fill="currentColor" text-anchor="middle"><text x="130.0" y="17.0">12</text><text x="232.8" y="90.2">34</text><text x="192.3" y="208.8">15</text><text x="67.7" y="208.8">23</text><text x="27.2" y="90.2">45</text><text x="147.0" y="81.0">35</text><text x="175.2" y="126.2">25</text><text x="140.9" y="167.0">24</text><text x="91.6" y="147.0">14</text><text x="95.3" y="93.9">13</text></g>
+  </svg>
+  <figcaption>The Petersen graph; the label “$12$&rdquo; stands for the set $\{1,\,2\}$. Two vertices are adjacent if and only if their sets are disjoint. It contains neither a triangle nor a 4-cycle.</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: how sharp is the $C_4$ bound, and what happens in general?</summary>
+  <p><strong>Polarity graphs.</strong> If $p$ is a prime, there is a $C_4$-free graph on $p^2 + p + 1$ vertices in which almost every degree is $p + 1$ (Erdős, Rényi, and Vera T. Sós, and independently Brown, 1966). The construction is built from the points and lines of the projective plane over the field with $p$ elements (the Fano plane is the case $p = 2$); the vertices are the points, and $x \sim y$ if $y$ lies on the “polar&rdquo; line of $x$. These graphs have $\frac12 n^{3/2}(1 + o(1))$ edges—so the leading term of the bound above cannot be improved.</p>
+  <p><strong>Complete bipartite graphs.</strong> The same cherry count for $K_{s,t}$ (any $s$ vertices have at most $t - 1$ common neighbors) gives $\operatorname{ex}(n, K_{s,t}) \le c\,n^{2 - 1/s}$ (Tamás Kővári, Vera T. Sós, and Paul Turán, 1954).</p>
+  <p><strong>The Erdős–Stone–Simonovits theorem.</strong> If the chromatic number of the graph $H$ is $\chi(H) = r + 1 \ge 3$, then $\operatorname{ex}(n, H) = \bigl(1 - \frac1r + o(1)\bigr)\frac{n^2}{2}$. So the Turán graph is a good construction for “almost&rdquo; every non-bipartite forbidden graph; for bipartite graphs, however, the number of edges is $o(n^2)$, and here the exact order of magnitude is often still an open question.</p>
+</details>
+
+<h2>Applications</h2>
+<p>In competition problems the graph is not given: we have to notice that the pairs in question (distant points, divisor pairs, vectors at large angles) are the edges of a graph, and that some clique is forbidden in this graph.</p>
+
+<div class="box method" data-title="recognizing a Turán-type problem">
+  <ol>
+    <li><strong>What is a vertex, and what is an edge?</strong> The vertices are usually the given objects (indices!), and the edges are the “bad&rdquo; or “good&rdquo; pairs whose number has to be bounded.</li>
+    <li><strong>What is the forbidden configuration?</strong> Find the smallest $k$ for which it is true that “there are no $k$ objects that are pairwise good.&rdquo; This says that the graph is $K_k$-free; proving it is the real content of the problem (often geometry or number theory).</li>
+    <li><strong>Turán:</strong> the number of edges is at most $t_{k-1}(n)$. If the question is about the <em>complementary</em> pairs, the answer is the lower bound $\binom n2 - t_{k-1}(n)$.</li>
+    <li><strong>Construction:</strong> $k - 1$ “groups,&rdquo; with only bad pairs inside the groups and only good pairs between them. Check that this can actually be realized!</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="distant pairs of points in a disk">
+  <p><strong>Problem.</strong> There are $n$ distinct points in a (closed) disk of radius $1$. At most how many pairs of points can be at distance greater than $1$?</p>
+  <p><strong>Answer:</strong> $t_5(n)$; in particular, at most $\frac{2n^2}{5}$.</p>
+  <p><strong>The graph.</strong> The vertices are the points; two points are adjacent if their distance is greater than $1$. Five points can be pairwise more than $1$ apart: the vertices of a regular pentagon inscribed in the circle, whose smallest mutual distance is $2\sin 36^\circ \approx 1.18$. Six points, however, cannot.</p>
+  <p><strong>Lemma.</strong> Among any six points of the disk of radius $1$ centered at $O$, there are two at distance at most $1$.</p>
+  <p><em>Proof.</em> If one of the points is $O$, then its distance from any other point is at most $1$. Otherwise, draw the six rays from $O$ through the six points. They divide the full angle into six angles (some possibly of $0^\circ$), so there are two neighboring rays forming an angle $\varphi \le 60^\circ$. Let the corresponding points be $P$ and $Q$, with $a = OP$ and $b = OQ$, where $0 \lt a \le b \le 1$. Using the dot product,
+  $$\begin{aligned}PQ^2 &= |\vect{OQ} - \vect{OP}|^2\\ &= a^2 + b^2 - 2ab\cos\varphi\\ &\le a^2 + b^2 - ab,\end{aligned}$$
+  since $\cos\varphi \ge \frac12$. Finally, $a^2 + b^2 - ab = b^2 - a(b - a) \le b^2 \le 1$.</p>
+  <p><strong>The bound.</strong> So the graph is $K_6$-free, and by Turán's theorem, its number of edges is at most
+  $$t_5(n) \le \frac45 \cdot \frac{n^2}{2} = \frac{2n^2}{5}.$$</p>
+  <p><strong>Construction.</strong> Divide the points into five groups that are as equal as possible, and place the points of each group on the circle, within $4^\circ$ of one vertex of the regular pentagon (a different vertex for each group). Within a group, the distance is at most $2\sin 4^\circ \lt 1$. For two points in different groups, the central angle $\theta$ is at least $72^\circ - 8^\circ = 64^\circ$ (and at most $180^\circ$), so $\cos\theta \lt \frac12$, and the square of their distance is $2 - 2\cos\theta \gt 1$. So the graph of distant pairs is exactly $T_5(n)$.</p>
+</div>
+
+<figure class="geo" data-bbox="-1.45,1.15,1.45,-1.75" data-hint="Drag the blue points (they stay inside the disk). The red segments join the pairs of points at distance greater than 1.">
+  <script type="text/geo">
+    const fs = b.canvasWidth < 450 ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    b.create('circle', [[0, 0], 1], Object.assign({strokeColor: C.fg, strokeWidth: 1.5, fillColor: C.blue, fillOpacity: 0.06, hasInnerPoints: false}, T));
+    b.create('point', [0, 0], Object.assign({name: 'O', size: 2, color: C.gray, label: {offset: [8, -13], strokeColor: C.fg, fontSize: fs, cssStyle: 'font-style: italic'}}, T));
+    const deg = Math.PI / 180;
+    const ext = () => {
+      const a = [90 - 4, 90 + 4, 18 - 4, 18 + 4, -54, -126, 162];
+      return a.map(t => [0.97 * Math.cos(t * deg), 0.97 * Math.sin(t * deg)]);
+    };
+    const init = [[0.2, 0.6], [-0.7, 0.3], [0.75, 0.1], [-0.3, -0.7], [0.45, -0.6], [-0.35, -0.15], [0.9, -0.3]];
+    const P = init.map(([x, y]) => {
+      const p = b.create('point', [x, y], {name: '', withLabel: false, size: 5});
+      p.on('drag', () => {
+        const r = Math.hypot(p.X(), p.Y());
+        if (r > 1) p.setPositionDirectly(JXG.COORDS_BY_USER, [p.X() / r, p.Y() / r]);
+      });
+      return p;
+    });
+    const n = P.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      b.create('segment', [P[i], P[j]], Object.assign({strokeColor: C.red, strokeWidth: 2, strokeOpacity: 0.8,
+        visible: () => P[i].Dist(P[j]) > 1}, T));
+    }
+    const far = () => { let k = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (P[i].Dist(P[j]) > 1) k++; return k; };
+    b.create('text', [-1.38, -1.17, () => 'distance > 1: ' + far() + ' pairs (Turán: at most 19)'], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    const setAll = (Q) => { Q.forEach((q, i) => P[i].setPositionDirectly(JXG.COORDS_BY_USER, q)); b.update(); };
+    const mk = (x, label, fn) => {
+      const e = b.create('button', [x, -1.5, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+    };
+    mk(-0.6, 'Pentagon', () => setAll(ext()));
+    mk(0.6, 'Reset', () => setAll(init));
+  </script>
+  <figcaption>Seven points in the unit disk. The “Pentagon&rdquo; button shows the extremal arrangement: two points at each of two vertices of the pentagon and one point at each of the others; then there are $t_5(7) = 21 - 2 = 19$ distant pairs. Try to get more!</figcaption>
+</figure>
+
+<div class="box example" data-title="divisor pairs">
+  <p><strong>Problem.</strong> Each of the positive integers $a_1, a_2, \ldots, a_{30}$ (not necessarily distinct) is a divisor of $72$. Prove that there are at least $135$ index pairs $\{i,\,j\}$ with $a_i \mid a_j$ or $a_j \mid a_i$, and that $135$ cannot be improved.</p>
+  <p><strong>The graph.</strong> The vertices are the indices $1, \ldots, 30$; $i$ and $j$ are adjacent if <em>neither</em> of $a_i$ and $a_j$ divides the other (they are incomparable). The divisor pairs are the nonadjacent pairs, so we need an upper bound on the number of edges.</p>
+  <p><strong>The forbidden clique.</strong> The divisors of $72 = 2^3 \cdot 3^2$ have the form $2^\alpha 3^\beta$, where $0 \le \alpha \le 3$ and $0 \le \beta \le 2$. If two divisors have the same exponent of $3$, then the one with the smaller exponent of $2$ divides the other. So pairwise incomparable divisors have distinct exponents of $3$, and hence there are at most $3$ of them. (Equal numbers are comparable too: $a \mid a$.) So the graph is $K_4$-free.</p>
+  <p><strong>The bound.</strong> By Turán's theorem, the number of edges is at most $t_3(30) = 10 \cdot 10 \cdot 3 = 300$, so the number of divisor pairs is at least $\binom{30}{2} - 300 = 435 - 300 = 135$.</p>
+  <p><strong>Construction.</strong> Let ten of the numbers be $8 = 2^3$, ten be $12 = 2^2 \cdot 3$, and ten be $18 = 2 \cdot 3^2$. Any two different numbers among these are incomparable, so only equal numbers form divisor pairs: $3\binom{10}{2} = 135$ of them.</p>
+  <p><strong>Takeaway.</strong> The clause “not necessarily distinct&rdquo; is the heart of the construction: the groups of equal numbers form the parts of the Turán graph. That is why the vertices of the graph must be the <em>indices</em>, not the numerical values.</p>
+</div>
+
+<div class="box example" data-title="birds on a circle (IMO Shortlist 1989)">
+  <p><strong>Problem.</strong> There are $155$ birds sitting on a circle with center $O$; several birds may sit at the same point. Two birds sitting at points $A$ and $B$ <em>can see each other</em> if $\angle AOB \le 10^\circ$. What is the minimum number of pairs of birds that can see each other?</p>
+  <p><strong>Answer:</strong> $270$.</p>
+  <p><strong>How could we come up with this?</strong> The question asks for a minimum number of pairs, so we bound the <em>complementary</em> pairs, those that cannot see each other, from above. The vertices are the <em>birds</em> (not the points—several birds may sit at one point, like the equal numbers in the divisor-pair problem), and two birds are adjacent if they cannot see each other, i.e., their central angle is greater than $10^\circ$. The question becomes: at most how many birds can be pairwise “far apart&rdquo;?</p>
+  <p><strong>The forbidden clique.</strong> There are no $36$ birds that pairwise cannot see each other. Suppose there were. They sit at distinct points (birds at the same point form an angle of $0^\circ$), and in order around the circle they divide it into $36$ arcs whose angles sum to $360^\circ$. The central angle of two consecutive birds is at most the angle of the arc between them (the central angle is the angle of the smaller of the two arcs), so each arc has an angle greater than $10^\circ$, and their sum is greater than $36 \cdot 10^\circ = 360^\circ$—a contradiction. So the graph is $K_{36}$-free. (On the other hand, $35$ such birds are possible: at the vertices of a regular $35$-gon, any two birds form an angle of at least $\frac{360^\circ}{35} \approx 10.3^\circ$.)</p>
+  <p><strong>The bound.</strong> By Turán's theorem, the number of pairs that cannot see each other is at most $t_{35}(155)$. Since $155 = 4 \cdot 35 + 15$, the parts of $T_{35}(155)$ are $15$ parts with five elements and $20$ parts with four, so
+  $$\begin{aligned}t_{35}(155) &= \binom{155}{2} - 15\binom52 - 20\binom42\\ &= 11{,}935 - 150 - 120 = 11{,}665.\end{aligned}$$
+  Therefore the number of pairs that can see each other is at least $11{,}935 - 11{,}665 = 270$.</p>
+  <p><strong>Construction.</strong> Place $5$ birds at each of $15$ vertices of a regular $35$-gon and $4$ birds at each of the other $20$ vertices ($75 + 80 = 155$). Birds at the same point see each other; birds at different points have a central angle of at least $\frac{360^\circ}{35} \gt 10^\circ$, so they do not. The number of pairs that see each other is $15\binom52 + 20\binom42 = 150 + 120 = 270$.</p>
+  <p><strong>Takeaway.</strong> The solution follows exactly the four steps of the recognition method above: the right graph (birds, the “bad&rdquo; pairs), the forbidden clique via a geometric lemma (the sum of the arcs), the Turán bound for the complementary pairs, and finally the group construction. Here the parts of the Turán graph are literally the flocks of birds. The usual competition solution reaches the same point by relocating birds, with swaps similar to Zykov symmetrization; Turán's theorem does this work with a single citation.</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<p>The solution of an extremal problem of the “at most how many?&rdquo; type consists of two independent claims, and the grading is usually split in two as well.</p>
+<ul>
+  <li><strong>State the answer</strong> at the beginning of the solution, in exact form ($\floor{n^2/4}$, $t_5(n)$, $135$), not just as a bound.</li>
+  <li><strong>Make the model unambiguous:</strong> “Consider the graph whose vertices are the indices $1, \ldots, n$, with $i \sim j$ if and only if ….&rdquo; If you apply a theorem, name it (Mantel, Turán), and state exactly which of its hypotheses you are checking.</li>
+  <li><strong>Proving clique-freeness is the core of the problem.</strong> Write out the geometric or number-theoretic lemma in full detail, including the boundary cases (coinciding points, the center, an angle of $0^\circ$, equal numbers).</li>
+  <li><strong>The construction must be verified:</strong> it is not enough to describe it; you must show that it satisfies the conditions and that the number of relevant pairs is exactly what you claim. This often requires some computation (cosines, exponents).</li>
+  <li><strong>The floor matters:</strong> if the answer is $\floor{n^2/4}$, the bound $\frac{n^2}{4}$ is not exact for odd $n$. With Turán's theorem, give $t_r(n)$, not just the upper bound $\bigl(1 - \frac1r\bigr)\frac{n^2}{2}$.</li>
+  <li><strong>If you write your own proof</strong> (e.g., in place of a theorem that may not be quoted as known in the competition), then in the inductive step justify separately that the maximal graph contains a $K_r$, and in the Zykov argument, handle both cases of the change in the number of edges.</li>
+</ul>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="an index off by one">
+  <p>The extremal graph for $K_{r+1}$-free graphs consists of $r$ parts. In the triangle-free ($K_3$-free) case there are two parts; in the $K_6$-free case, five. If the forbidden clique has $k$ vertices, the Turán graph is $(k - 1)$-partite.</p>
+</div>
+<div class="box warn" data-title="the vertices of the graph are the objects, not the values">
+  <p>If some of the numbers, vectors, or points may be equal, the vertices are the <em>indices</em>. In the divisor-pair problem, a graph on the numerical values would have at most $12$ vertices, and it would not count the pairs the problem asks about.</p>
+</div>
+<div class="box warn" data-title="clique-freeness does not follow from a property of the “adjacent&rdquo; pairs">
+  <p>Nothing follows from the mere fact that two points are more than $1$ apart; the forbidden configuration requires a <em>global</em> argument (the angles of the six rays). Don't claim that “obviously there are no six such points&rdquo;—this is the most important step of the problem.</p>
+</div>
+<div class="box warn" data-title="the $C_4$ bound is not Turán's theorem">
+  <p>$C_4$ is not a complete graph, so Turán's theorem says nothing here ($K_{\floor{n/2},\,\ceil{n/2}}$ also contains a $C_4$ if $n \ge 4$). And be careful when double counting cherries: $\binom{d(v)}{2}$ counts <em>unordered</em> pairs of endpoints, so the right side is $\binom n2$, not $n(n-1)$.</p>
+</div>
+<div class="box warn" data-title="missing construction">
+  <p>An upper bound alone does not answer an “at most how many?&rdquo; question. If you give no example, you lose roughly half of the full score—and it may easily turn out that the bound is not even sharp (as for $C_4$-free graphs with small $n$).</p>
+</div>
+
+<div class="box history">
+  <p>The Dutch mathematician Willem Mantel posed the question about triangle-free graphs as a puzzle in 1907. Paul Turán (1910–1976) proved the theorem that bears his name in 1941, while serving in a forced labor battalion; this is regarded as the beginning of extremal graph theory. The cloning proof comes from Alexander Zykov's 1949 paper, and the weighted version from the 1965 article of Theodore Motzkin and Ernst Straus. The bound for $C_4$-free graphs first appeared in a 1938 number theory paper of Paul Erdős, in connection with the question of how many numbers can be chosen so that no two different pairs of them have the same product.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>At most how many edges can a triangle-free graph on $9$ vertices have?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="solution"><p>By Mantel's theorem, at most $\floor{81/4} = 20$, and $K_{4,5}$ attains this: it has $4 \cdot 5 = 20$ edges, and since it is bipartite, it contains no triangle.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1" data-tag="Japan MO 1998">
+  <p>A country has $1998$ airports, and some pairs of airports are connected by direct flights. Among any three airports, there are two with no direct flight between them. At most how many direct flights can there be?</p>
+  <div class="check" data-answer="998001"></div>
+  <details class="solution"><p>The vertices of the graph are the airports, and its edges are the direct flights. The condition says precisely that there are no three pairwise connected airports, i.e., the graph is triangle-free. By Mantel's theorem, it has at most $\floor{1998^2/4} = 999^2 = 998{,}001$ edges. This many can actually be achieved: split the airports into two groups of $999$, and operate a flight between every pair of airports in different groups. This is the complete bipartite graph $K_{999,\,999}$, which contains no triangle (among any three airports, two fall into the same group). The answer is $998{,}001$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>What is the minimum number of edges that must be deleted from the complete graph $K_{10}$ so that the remaining graph contains no $K_4$?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="hint"><p>The remaining graph is $K_4$-free, so it can have at most $t_3(10)$ edges.</p></details>
+  <details class="solution"><p>What remains is a $K_4$-free graph on $10$ vertices, so by Turán's theorem it has at most $t_3(10)$ edges. The parts of $T_3(10)$ have $4, 3, 3$ elements, so $t_3(10) = 4\cdot 3 + 4 \cdot 3 + 3 \cdot 3 = 33$. $K_{10}$ has $45$ edges, so at least $45 - 33 = 12$ edges must be deleted. This many also suffice: delete the edges inside the three parts ($6 + 3 + 3 = 12$); then exactly $T_3(10)$ remains.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>A graph has $7$ vertices and $13$ edges. Which of the following statements are <em>necessarily</em> true?</p>
+  <ul class="mc">
+    <li data-correct>It contains a triangle.</li>
+    <li data-correct>It contains a cycle of length four.</li>
+    <li>It contains a $K_4$.</li>
+    <li>It can be bipartite.</li>
+  </ul>
+  <details class="solution">
+    <p>A triangle-free graph on $7$ vertices has at most $\floor{49/4} = 12$ edges, so there is a triangle; hence the graph cannot be bipartite either (a bipartite graph has no odd cycle).</p>
+    <p>A $C_4$-free graph on $7$ vertices has at most $\frac74(1 + \sqrt{25}) = 10.5$, i.e., at most $10$ edges, so there is a 4-cycle.</p>
+    <p>A $K_4$, however, need not exist: $T_3(7)$ (with parts of $3, 2, 2$ elements) has $6 + 6 + 4 = 16$ edges and is $K_4$-free; deleting $3$ of its edges gives a $K_4$-free graph with $13$ edges.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="classic">
+  <p>The nonnegative real numbers $x_1, x_2, x_3, x_4, x_5$ have sum $1$. What is the largest value that the expression
+  $$x_1x_2 + x_2x_3 + x_3x_4 + x_4x_5 + x_5x_1$$
+  can take?</p>
+  <div class="check" data-answer="1/4|0.25"></div>
+  <details class="hint"><p>The expression is the sum $\sum x_u x_v$ taken over the edges of a cycle of length five. What is the clique number of this cycle?</p></details>
+  <details class="solution">
+    <p>The expression is the sum $\sum_{uv \in E} x_u x_v$ on the cycle $C_5$ (with vertices $1, \ldots, 5$ and edges $\{i,\,i+1\}$). $C_5$ contains no triangle, so its clique number is $\omega = 2$. By the Motzkin–Straus theorem, the sum is at most $\frac12\bigl(1 - \frac12\bigr) = \frac14$, and the choice $x_1 = x_2 = \frac12$, $x_3 = x_4 = x_5 = 0$ attains this.</p>
+    <p>The weight shifting can also be carried out directly: vertices $1$ and $3$ are not adjacent, so shifting their total weight onto one of $x_1$ and $x_3$ does not decrease the expression. Repeating this, we reach a weighting that is positive on at most two adjacent vertices, and there $x_ix_{i+1} \le \bigl(\frac{x_i + x_{i+1}}{2}\bigr)^2 = \frac14$. So the maximum value is $\frac14$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Tournament of Towns, 1987">
+  <p>There are $21$ points on a circle. Prove that there are at least $100$ pairs of points whose central angle (the angle between the radii drawn to the two points, between $0^\circ$ and $180^\circ$) is at most $120^\circ$.</p>
+  <details class="hint"><p>Consider the “bad&rdquo; pairs: those whose central angle is greater than $120^\circ$. Can three points be pairwise bad?</p></details>
+  <details class="solution">
+    <p>Let the vertex set of the graph be the $21$ points, with two points adjacent if their central angle is greater than $120^\circ$.</p>
+    <p>The graph contains no triangle. If the points $A, B, C$ are distinct, they divide the circle into three arcs whose central angles sum to $\alpha + \beta + \gamma = 360^\circ$. The central angle of the pair $A, B$ is at most the angle of the arc $AB$ (the arc not containing $C$), since the central angle is the angle of the smaller of the two arcs. If all three pairs had angles greater than $120^\circ$, then $\alpha, \beta, \gamma \gt 120^\circ$, and their sum would be greater than $360^\circ$. If two points coincide, their angle is $0^\circ$, and they are not adjacent.</p>
+    <p>By Mantel's theorem, the number of edges is at most $\floor{21^2/4} = 110$, so the number of pairs with angle at most $120^\circ$ is at least $\binom{21}{2} - 110 = 210 - 110 = 100$.</p>
+    <p>The bound is sharp: placing $10$ points along a small arc at one spot and $11$ points at the diametrically opposite spot, exactly the $10 \cdot 11 = 110$ opposite pairs are bad.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Each of the positive integers $a_1, \ldots, a_{100}$ (not necessarily distinct) is a divisor of $1296 = 6^4$. At most how many index pairs $\{i,\,j\}$ can there be with $a_i \nmid a_j$ and $a_j \nmid a_i$?</p>
+  <div class="check" data-answer="4000"></div>
+  <details class="hint"><p>At most how many pairwise incomparable divisors does $2^4 \cdot 3^4$ have?</p></details>
+  <details class="solution">
+    <p>The divisors have the form $2^\alpha 3^\beta$, $0 \le \alpha, \beta \le 4$. Two divisors with the same $\beta$ are comparable, so pairwise incomparable divisors have distinct values of $\beta$: there are at most $5$ of them. So the graph of “incomparable&rdquo; pairs on the indices is $K_6$-free, and by Turán's theorem it has at most
+    $$\begin{aligned}t_5(100) &= \binom{100}{2} - 5\binom{20}{2}\\ &= 4950 - 950 = 4000\end{aligned}$$
+    edges. This can actually be achieved: let twenty of the numbers be $3^4$, twenty be $2\cdot3^3$, twenty $2^2\cdot 3^2$, twenty $2^3\cdot 3$, and twenty $2^4$. These are pairwise incomparable (as $\alpha$ increases, $\beta$ decreases), so all pairs of different values—the edges of $T_5(100)$—qualify. The answer is $4000$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>A club with $7$ members has $7$ committees (a committee may have any number of members). For any two club members, there is at most one committee of which both are members. What is the maximum possible sum of the sizes of the $7$ committees?</p>
+  <div class="check" data-answer="21"></div>
+  <details class="hint"><p>Count in two ways the pairs (pair of members $\{x, y\}$, committee) such that both $x$ and $y$ are members of the committee.</p></details>
+  <details class="solution">
+    <p>Let the committee sizes be $b_1, \ldots, b_7$, with sum $m$. A pair of members sits together on at most one committee, so the number of pairs of members sharing a committee is
+    $$\sum_{j=1}^{7} \binom{b_j}{2} \le \binom{7}{2} = 21.$$
+    By the consequence of the Cauchy–Schwarz inequality (the sum has $n = 7$ terms, the sizes of the $7$ committees, and $R = b_1 + \dots + b_7 = m$), the left side is at least $\frac{m(m - 7)}{14}$, so $m^2 - 7m - 294 \le 0$, whence
+    $$m \le \frac{7 + \sqrt{49 + 1176}}{2} = \frac{7 + 35}{2} = 21.$$
+    The value $21$ is attained by the Fano plane: the members are $1, \ldots, 7$, and the committees are
+    $$\begin{gathered}\{1,\,2,\,4\},\ \{2,\,3,\,5\},\ \{3,\,4,\,6\},\ \{4,\,5,\,7\},\\ \{5,\,6,\,1\},\ \{6,\,7,\,2\},\ \{7,\,1,\,3\}.\end{gathered}$$
+    Every committee has three members ($7 \cdot 3 = 21$), and the $7 \cdot 3 = 21$ pairs of members they cover are all distinct, i.e., every pair of members sits together on exactly one committee.</p>
+    <p><em>In graph language:</em> in the bipartite graph of members and committees (a member–committee edge if the member belongs to the committee), the condition says that there is no cycle of length four. So this is the bipartite version of the $C_4$ bound, and here it is sharp.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>In a graph on $n$ vertices, every vertex has degree greater than $\bigl(1 - \frac1r\bigr)n$. Prove that the graph contains a $K_{r+1}$. Also show that if “greater than&rdquo; is replaced by “at least,&rdquo; the statement is no longer true for every $n$.</p>
+  <details class="solution">
+    <p>The sum of the degrees is greater than $\bigl(1 - \frac1r\bigr)n^2$, so the number of edges is greater than $\bigl(1 - \frac1r\bigr)\frac{n^2}{2}$, which is at least $t_r(n)$. So by Turán's theorem, the graph cannot be $K_{r+1}$-free.</p>
+    <p>If $r \mid n$, every vertex of $T_r(n)$ has degree exactly $n - \frac nr = \bigl(1 - \frac1r\bigr)n$, and $T_r(n)$ contains no $K_{r+1}$. So with “at least,&rdquo; the statement is false.</p>
+    <p><em>Remark:</em> there is also a direct proof, by building a clique greedily: by inclusion–exclusion, the number of common neighbors of $k \le r$ pairwise adjacent vertices is more than $n - k\cdot\frac nr \ge 0$, so the clique can always be extended.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="Chinese MO 1992">
+  <p>A graph on $10$ vertices contains neither a triangle nor a cycle of length four. At most how many edges can it have?</p>
+  <div class="check" data-answer="15"></div>
+  <details class="hint"><p>Two adjacent vertices have no common neighbor, and two nonadjacent vertices have at most one. Count the cherries!</p></details>
+  <details class="hint"><p>For the upper bound, it suffices to show that $16$ edges are impossible. Example: the Petersen graph.</p></details>
+  <details class="solution">
+    <p><em>Bound.</em> If $xy$ is an edge, a common neighbor would give a triangle; if $x$ and $y$ are not adjacent, two common neighbors would give a 4-cycle. So when we count the cherries by their pairs of endpoints, only nonadjacent pairs can occur, each at most once:
+    $$\sum_{v} \binom{d(v)}{2} \le \binom{10}{2} - e = 45 - e.$$
+    If a graph had at least $16$ edges, deleting some edges would give a graph with exactly $16$ edges that still contains no triangle and no 4-cycle. For it, $\sum d(v) = 32$, and by the consequence of the Cauchy–Schwarz inequality,
+    $$\begin{aligned}\sum_{v} \binom{d(v)}{2} &\ge \frac{32 \cdot (32 - 10)}{2 \cdot 10} = 35.2\\ &\gt 29 = 45 - 16,\end{aligned}$$
+    a contradiction. Hence $e \le 15$.</p>
+    <p><em>Construction.</em> The Petersen graph has $10$ vertices and $15$ edges, and—as we showed in the lesson—it contains neither a triangle nor a 4-cycle. The answer is $15$.</p>
+    <p><em>Remark:</em> the theorem about $C_4$-free graphs alone would give a weaker bound of $17$ here; triangle-freeness subtracted the adjacent pairs from the right side “for free.&rdquo;</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof" id="f-mantel-egyenloseg">
+  <p>Prove that if a triangle-free graph on $n$ vertices has exactly $\floor{n^2/4}$ edges, then it is the complete bipartite graph $K_{\floor{n/2},\,\ceil{n/2}}$.</p>
+  <details class="hint"><p>Follow Mantel's first proof, and see where equality must hold.</p></details>
+  <details class="solution">
+    <p>Let $v$ be a vertex of maximum degree, $A = N(v)$, $B = V \setminus A$. Every edge has an endpoint in $B$; the sum $\sum_{w \in B} d(w)$ counts the edges inside $B$ twice and all other edges once. So if $e(B)$ is the number of edges inside $B$, then
+    $$\begin{aligned}e(G) &= \sum_{w \in B} d(w) - e(B)\\ &\le (n - \Delta)\Delta - e(B)\\ &\le (n-\Delta)\Delta \le \floor{n^2/4},\end{aligned}$$
+    where in the last step we used that $(n - \Delta)\Delta$ is an integer and at most $\frac{n^2}{4}$. If $e(G) = \floor{n^2/4}$, equality holds everywhere:</p>
+    <ul>
+      <li>$e(B) = 0$, so $B$ is an independent set; $A$ is independent because the graph is triangle-free. So $G$ is bipartite with classes $A$ and $B$.</li>
+      <li>The number of edges of this bipartite graph is at most $|A|\cdot|B| = \Delta(n - \Delta)$, and this equals $e(G)$, so every vertex of $A$ is adjacent to every vertex of $B$: $G = K_{\Delta,\,n-\Delta}$.</li>
+      <li>$\Delta(n - \Delta) = \floor{n^2/4}$. Since $\Delta(n-\Delta) = \frac{n^2 - (n - 2\Delta)^2}{4}$, this holds if and only if $|n - 2\Delta| \le 1$, i.e., $\{\Delta,\,n - \Delta\} = \{\floor{n/2},\,\ceil{n/2}\}$.</li>
+    </ul>
+    <p>Therefore $G = K_{\floor{n/2},\,\ceil{n/2}}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>We are given $n$ points in the plane, any two of them at distance at most $1$. Prove that at most $\frac{n^2}{3}$ pairs of points are at distance greater than $\frac{1}{\sqrt2}$, and show that if $3 \mid n$, this number can be attained.</p>
+  <details class="hint"><p>Show that among any four points, one can always choose three, $P, Q, R$, such that the angle $PQR$ is at least $90^\circ$.</p></details>
+  <details class="hint"><p>If the angle at $Q$ is at least $90^\circ$, then $\vect{QP} \cdot \vect{QR} \le 0$. What does this tell you about $PR^2$?</p></details>
+  <details class="solution">
+    <p><em>The graph.</em> The vertices are the points, and edges join the pairs that are more than $\frac1{\sqrt2}$ apart. It suffices to show that the graph is $K_4$-free; then by Turán's theorem it has at most $t_3(n) \le \frac23\cdot\frac{n^2}{2} = \frac{n^2}{3}$ edges.</p>
+    <p><em>Among four points there is always an angle of at least $90^\circ$.</em> Let $A, B, C, D$ be four distinct points. If three of them are collinear, there is an angle of $180^\circ$ at the middle one. Otherwise, there are two cases. If one of the points, say $D$, lies inside the triangle formed by the other three, then the angles $ADB$, $BDC$, $CDA$ sum to $360^\circ$, so one of them is at least $120^\circ$. If none of the points lies inside the triangle of the other three, then the four points are the vertices of a convex quadrilateral; its angles sum to $360^\circ$, so it has an angle of at least $90^\circ$.</p>
+    <p><em>Contradiction.</em> Suppose the four points are pairwise more than $\frac1{\sqrt2}$ apart, and the angle $PQR$ is at least $90^\circ$. Then $\vect{QP}\cdot\vect{QR} \le 0$, so
+    $$\begin{aligned}PR^2 &= |\vect{QR} - \vect{QP}|^2 \\ &= QP^2 + QR^2 - 2\,\vect{QP}\cdot\vect{QR}\\ &\ge QP^2 + QR^2 \gt \tfrac12 + \tfrac12 = 1,\end{aligned}$$
+    which contradicts the fact that every distance is at most $1$. So the graph is $K_4$-free.</p>
+    <p><em>Construction.</em> Take an equilateral triangle with side $0.9$, and place $\frac n3$ points in a disk of radius $0.01$ around each of its vertices. Within a group the distance is at most $0.02$; between different groups it lies between $0.88$ and $0.92$, which is greater than $\frac{1}{\sqrt2} \approx 0.707$ and less than $1$. So exactly the $3\cdot\bigl(\frac n3\bigr)^2 = \frac{n^2}{3}$ pairs between groups are distant.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Erdős, 1946">
+  <p>We are given $n$ distinct points in the plane. Prove that at most
+  $$\frac{n}{4}\bigl(1 + \sqrt{8n - 7}\bigr)$$
+  pairs of points are at distance exactly $1$.</p>
+  <details class="hint"><p>In the graph of unit-distance pairs, how many common neighbors can two vertices have?</p></details>
+  <details class="solution">
+    <p>Let $G$ be the graph whose vertices are the points and whose edges are the pairs at unit distance; let $e$ be the number of edges. If $v$ is a common neighbor of $x$ and $y$, then $v$ lies on both the unit circle centered at $x$ and the unit circle centered at $y$. Two circles with different centers meet in at most two points, so any two vertices have at most $2$ common neighbors.</p>
+    <p>Counting the cherries in two ways,
+    $$\sum_{v} \binom{d(v)}{2} \le 2\binom{n}{2} = n(n-1).$$
+    By the consequence of the Cauchy–Schwarz inequality, the left side is at least $\frac{2e(2e - n)}{2n} = \frac{e(2e - n)}{n}$. So $e(2e - n) \le n^2(n - 1)$, i.e.,
+    $$2e^2 - ne - n^2(n-1) \le 0,$$
+    and $e$ is at most the larger root:
+    $$\begin{aligned}e &\le \frac{n + \sqrt{n^2 + 8n^2(n-1)}}{4}\\ &= \frac{n}{4}\bigl(1 + \sqrt{8n - 7}\bigr).\end{aligned}$$</p>
+    <p><em>Remark:</em> the graph-theoretic content is that $G$ contains no $K_{2,3}$. Determining the order of magnitude of the maximum number of unit distances (Erdős's question) is still open; the best known upper bound is $c\,n^{4/3}$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Extremal question:</strong> $\operatorname{ex}(n, H)$ = the maximum number of edges of an $H$-free graph on $n$ vertices. The answer is always <em>bound + construction</em>.</li>
+    <li><strong>Mantel:</strong> a triangle-free graph has at most $\floor{n^2/4}$ edges, with equality only for $K_{\floor{n/2},\,\ceil{n/2}}$. Two proofs: the neighborhood of a maximum-degree vertex is independent (AM–GM), or the degrees of the endpoints of an edge sum to $\le n$ (degree sum + Cauchy–Schwarz).</li>
+    <li><strong>Turán:</strong> a $K_{r+1}$-free graph has at most $t_r(n) \le \bigl(1 - \frac1r\bigr)\frac{n^2}{2}$ edges; the extremal graph is the balanced complete $r$-partite graph $T_r(n)$.</li>
+    <li><strong>Induction:</strong> by deleting a $K_r$; the vertices outside it are adjacent to at most $r-1$ vertices of the clique, and $t_r(n) = t_r(n-r) + (n-r)(r-1) + \binom r2$.</li>
+    <li><strong>Zykov symmetrization:</strong> cloning creates no clique, and the number of edges changes by $d(u) - d(v)$; hence in a maximal graph non-adjacency is transitive, the graph is complete multipartite, and finally balancing yields $T_r(n)$. Weighted version: Motzkin–Straus, $\sum_{uv\in E} x_ux_v \le \frac12\bigl(1 - \frac1\omega\bigr)$.</li>
+    <li><strong>$C_4$-free graphs:</strong> any two vertices have at most one common neighbor, so $\sum \binom{d(v)}{2} \le \binom n2$, and by Cauchy–Schwarz, $e \le \frac n4\bigl(1 + \sqrt{4n-3}\bigr)$.</li>
+    <li><strong>Applications:</strong> vertices = objects (indices), edges = the pairs to be bounded; the forbidden clique comes from a geometric or number-theoretic lemma (six points in a disk, incomparable divisors); the construction consists of “groups.&rdquo;</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

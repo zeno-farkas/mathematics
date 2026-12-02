@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler's Totient Function and Euler's Theorem</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-04">
+<main class="lesson">
+
+<h1>Euler's Totient Function and Euler's Theorem</h1>
+<p class="lead">Fermat's little theorem only says something about a prime modulus. In this lesson we count how many numbers are relatively prime to a given $n$ (this count is Euler's totient function $\varphi(n)$), find a formula for it from the prime factorization, and prove Euler's theorem (also called the Euler–Fermat theorem): $a^{\varphi(m)} \equiv 1 \pmod m$ for every $a$ relatively prime to $m$. Then we immediately try out the new tool on competition problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>By <a href="../6/6-number-theory-02.html">Fermat's little theorem</a>, if $p$ is a prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$. This is a great tool—but in competition problems the modulus is often not prime. For the last two digits we have to work modulo $100$, for the last three modulo $1000$. At <a href="../5/5-number-theory-01.html">level 5</a> we found the last two digits of $7^{7^7}$ by <em>noticing</em> that $7^4 = 2401 \equiv 1 \pmod{100}$. But what if we don't spot such a lucky power? Is there, for every modulus, an exponent that is <em>guaranteed to work</em>?</p>
+<p>Let's experiment! Modulo $10$, let's look at the powers of the numbers that are relatively prime to $10$ (the table shows the remainders):</p>
+<table class="compact">
+  <thead><tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$3$</td><td>$3$</td><td>$9$</td><td>$7$</td><td>$1$</td></tr>
+    <tr><td>$7$</td><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td></tr>
+    <tr><td>$9$</td><td>$9$</td><td>$1$</td><td>$9$</td><td>$1$</td></tr>
+  </tbody>
+</table>
+<p>The fourth power is $1$ for every one of them. The first idea, that by analogy with Fermat's theorem the right exponent should be “$a^{m-1}$,” fails: $3^9 \equiv 3 \pmod{10}$. But $4$ is exactly the number of remainders relatively prime to $10$ ($1, 3, 7, 9$). Let's look at two more moduli:</p>
+<ul>
+  <li>modulo $9$, six remainders are relatively prime to the modulus ($1, 2, 4, 5, 7, 8$), and for each of them $a^6 \equiv 1 \pmod 9$ (for example, $2^6 = 64 = 7 \cdot 9 + 1$);</li>
+  <li>modulo $12$, there are four such remainders ($1, 5, 7, 11$), and for each of them already $a^2 \equiv 1 \pmod{12}$, so of course $a^4 \equiv 1$ as well.</li>
+</ul>
+<p>The conjecture: if $a$ is relatively prime to $m$, then $a$ raised to the power “the number of remainders relatively prime to $m$” is congruent to $1$ modulo $m$. For a prime modulus this is exactly Fermat's little theorem, since modulo $p$ all $p-1$ nonzero remainders are relatively prime to $p$. So the lesson has two tasks: (1) <strong>count</strong> these remainders, and (2) <strong>prove</strong> the conjecture.</p>
+
+<h2>Euler's Totient Function</h2>
+<div class="box def" data-title="Euler's totient function $\varphi$">
+  <p>For a positive integer $n$, $\varphi(n)$ denotes the number of integers $k$ such that
+  $$1 \le k \le n \quad\text{and}\quad \gcd(k,\,n) = 1.$$
+  The letter $\varphi$ is called “phi”; the function is called Euler's totient function (sometimes Euler's phi function).</p>
+</div>
+<p>This is exactly the number that we temporarily denoted by $k_m$ in the <a href="../6/6-number-theory-01.html">lesson on linear congruences</a> (the number of elements of a reduced residue system)—now it gets its own name: $k_m = \varphi(m)$.</p>
+<p>For example, $\varphi(12) = 4$, because between $1$ and $12$ the numbers relatively prime to $12$ are $1, 5, 7, 11$. Also $\varphi(1) = 1$, because $\gcd(1,\,1) = 1$. If $n \ge 2$, then $n$ itself never counts ($\gcd(n,\,n) = n \gt 1$), so in that case it is enough to check the numbers $1, 2, \ldots, n-1$; the convention $1 \le k \le n$ is needed only to make $\varphi(1) = 1$.</p>
+
+<div class="box note">
+  <p><strong>The connection with reduced residue systems.</strong> If $k \equiv k' \pmod n$, then $\gcd(k,\,n) = \gcd(k',\,n)$ (this is the step $\gcd(a,\,b) = \gcd(b,\,r)$ of the Euclidean algorithm). So whether a number is relatively prime to $n$ depends only on its residue class. Hence <em>every</em> reduced residue system modulo $n$ has exactly $\varphi(n)$ elements: the numbers $1 \le k \le n$ with $\gcd(k,\,n) = 1$ form one such system, and any other one picks one element from each of the same residue classes. Modulo $12$, for example, both $\{1, 5, 7, 11\}$ and $\{-5, -1, 1, 5\}$ are reduced residue systems.</p>
+</div>
+
+<p>The first few values:</p>
+<table class="compact">
+  <tbody>
+    <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+    <tr><th>$\varphi(n)$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$4$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$6$</td><td>$4$</td><td>$10$</td><td>$4$</td></tr>
+    <tr><th>$n$</th><td>$13$</td><td>$14$</td><td>$15$</td><td>$16$</td><td>$17$</td><td>$18$</td><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td></tr>
+    <tr><th>$\varphi(n)$</th><td>$12$</td><td>$6$</td><td>$8$</td><td>$8$</td><td>$16$</td><td>$6$</td><td>$18$</td><td>$8$</td><td>$12$</td><td>$10$</td><td>$22$</td><td>$8$</td></tr>
+  </tbody>
+</table>
+<p>What do we notice in the table?</p>
+<ul>
+  <li>For a prime, $\varphi(p) = p - 1$, since $1, \ldots, p-1$ are all relatively prime to $p$. Conversely, if $n \ge 2$ and $\varphi(n) = n - 1$, then $n$ is prime, because a divisor $1 \lt d \lt n$ of a composite $n$ is not relatively prime to $n$.</li>
+  <li>For $n \ge 3$, $\varphi(n)$ is always even (you will prove this in one of the problems).</li>
+  <li>Sometimes $\varphi$ “multiplies”: $\varphi(12) = 4 = \varphi(3) \cdot \varphi(4)$, $\varphi(15) = 8 = \varphi(3) \cdot \varphi(5)$, $\varphi(20) = 8 = \varphi(4)\cdot\varphi(5)$. Sometimes it does not: $\varphi(4) = 2$, but $\varphi(2) \cdot \varphi(2) = 1$. What is the difference? The pairs $3$ and $4$, $3$ and $5$, and $4$ and $5$ are relatively prime; $2$ and $2$ are not.</li>
+</ul>
+<p>The last observation will be the key: we reduce the computation of $\varphi(n)$ to prime powers.</p>
+
+<h2>Prime Powers</h2>
+<div class="box thm" data-title="$\varphi$ of a prime power">
+  <p>If $p$ is a prime and $k \ge 1$ is an integer, then
+  $$\varphi(p^k) = p^k - p^{k-1} = p^{k-1}(p-1).$$</p>
+</div>
+<div class="box proof">
+  <p>By the fundamental theorem of arithmetic, the divisors of $p^k$ are $1, p, p^2, \ldots, p^k$. The greatest common divisor of a number $j$ and $p^k$ is also one of these, and it is greater than $1$ exactly when it is divisible by $p$. So $\gcd(j,\,p^k) \gt 1 \iff p \mid j$.</p>
+  <p>Among the numbers $1, 2, \ldots, p^k$, the ones divisible by $p$ are $1\cdot p,\allowbreak\ 2\cdot p,\allowbreak\ \ldots,\allowbreak\ p^{k-1}\cdot p$; there are $p^{k-1}$ of them. The remaining $p^k - p^{k-1}$ numbers are relatively prime to $p^k$.</p>
+</div>
+<p>For example, $\varphi(8) = 8 - 4 = 4$ (the odd numbers $1, 3, 5, 7$), $\varphi(27) = 27 - 9 = 18$, $\varphi(125) = 125 - 25 = 100$, and $\varphi(2^{10}) = 2^{10} - 2^9 = 512$.</p>
+<div class="box warn">
+  <p>$\varphi(p^k)$ is <strong>not</strong> $(p-1)^k$, and it is not $\varphi(p)^k$ either: for example, $\varphi(9) = 6$, not $2^2 = 4$. In the correct form the factor $(p-1)$ appears only once: $\varphi(p^k) = p^{k-1}(p-1)$.</p>
+</div>
+
+<h2>φ Is Multiplicative</h2>
+<p>For the proof we need a simple lemma about how relative primality behaves with respect to products.</p>
+<div class="box lemma" data-title="relative primality and products">
+  <p>Let $a$, $b$, $x$ be integers and $m$, $n$ positive integers. Then</p>
+  <ol>
+    <li>$\gcd(ab,\,m) = 1 \iff \gcd(a,\,m) = 1$ and $\gcd(b,\,m) = 1$;</li>
+    <li>$\gcd(x,\,mn) = 1 \iff \gcd(x,\,m) = 1$ and $\gcd(x,\,n) = 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Both statements rest on Euclid's lemma: if a prime $q$ divides a product, then it divides one of the factors.</p>
+  <p>1. If $\gcd(ab,\,m) \gt 1$, then there is a prime $q$ that divides both $ab$ and $m$. Then $q \mid a$ or $q \mid b$, so $\gcd(a,\,m)$ or $\gcd(b,\,m)$ is greater than $1$. Conversely, every common divisor of $a$ and $m$ is also a common divisor of $ab$ and $m$, so if $\gcd(a,\,m) \gt 1$, then $\gcd(ab,\,m) \gt 1$; the same goes for $b$.</p>
+  <p>2. The same argument, applied to the second argument of the gcd: if a prime $q$ divides $x$ and $mn$, then $q \mid m$ or $q \mid n$; and every common divisor of $x$ and $m$ (or of $x$ and $n$) is also a common divisor of $x$ and $mn$.</p>
+</div>
+<p>Note that the lemma did not require $m$ and $n$ to be relatively prime. We will need that only in the next theorem—because of the Chinese remainder theorem.</p>
+
+<div class="box thm" data-title="multiplicativity of $\varphi$">
+  <p>If $m$ and $n$ are relatively prime positive integers, then
+  $$\varphi(mn) = \varphi(m) \cdot \varphi(n).$$</p>
+</div>
+<div class="box proof">
+  <p><strong>The structure.</strong> By the <a href="../6/6-number-theory-03.html">Chinese remainder theorem</a>, since $\gcd(m,\,n) = 1$, for every pair of remainders $(r,\,s)$ ($0 \le r \lt m$, $0 \le s \lt n$) there is exactly one $x$ among the numbers $1, 2, \ldots, mn$ such that
+  $$x \equiv r \pmod m \quad\text{and}\quad x \equiv s \pmod n.$$
+  In other words, the map $x \mapsto (x \bmod m,\ x \bmod n)$ is a bijection between the set $\{1, 2, \ldots, mn\}$ and the set of remainder pairs (both have $mn$ elements).</p>
+  <p><strong>What happens to the numbers relatively prime to $mn$?</strong> By part 2 of the lemma, $\gcd(x,\,mn) = 1$ exactly when $\gcd(x,\,m) = 1$ and $\gcd(x,\,n) = 1$. Since relative primality depends only on the remainder, this means $\gcd(r,\,m) = 1$ and $\gcd(s,\,n) = 1$. So the bijection maps the $x$'s relatively prime to $mn$ exactly onto those pairs whose first entry is relatively prime to $m$ and whose second entry is relatively prime to $n$.</p>
+  <p><strong>Counting.</strong> Among the remainders $0 \le r \lt m$, exactly $\varphi(m)$ are relatively prime to $m$ (they form a reduced residue system), and similarly $\varphi(n)$ values of $s$ are good. By the multiplication principle, the number of good pairs is $\varphi(m)\cdot\varphi(n)$. Since the bijection puts the $x$'s relatively prime to $mn$ in one-to-one correspondence with the good pairs, $\varphi(mn) = \varphi(m)\cdot\varphi(n)$.</p>
+</div>
+
+<p>The figure lets you “see” the proof. We write the numbers $1, \ldots, mn$ into a table with $m$ rows and $n$ columns: the number $x$ goes into row number $x \bmod m$ and column number $x \bmod n$ (numbering starts at $0$). By the Chinese remainder theorem, each cell gets exactly one number. The numbers relatively prime to $mn$ (green cells) sit exactly at the intersections of the blue rows and the orange columns.</p>
+
+<figure class="geo" data-bbox="-1.2,9.6,9.4,-0.7" data-hint="Drag the sliders! Also try values of m and n that are not relatively prime (e.g., 4 and 6).">
+  <script type="text/geo">
+    const g = (x, y) => { while (y) { const t = x % y; x = y; y = t; } return x; };
+    const sm = b.create('slider', [[0, 0.2], [2.6, 0.2], [2, 4, 6]], {name: 'm', snapWidth: 1, precision: 0, withLabel: false});
+    const sn = b.create('slider', [[5, 0.2], [7.6, 0.2], [2, 9, 9]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [2.95, 0.2, () => 'm = ' + Math.round(sm.Value())], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [7.95, 0.2, () => 'n = ' + Math.round(sn.Value())], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    let key = '', T = [], M = 0, N = 0;
+    const tab = () => {
+      const m = Math.round(sm.Value()), n = Math.round(sn.Value());
+      if (m + ',' + n !== key) {
+        key = m + ',' + n; M = m; N = n; T = [];
+        for (let r = 0; r < m; r++) T.push(new Array(n).fill(0));
+        for (let x = m * n; x >= 1; x--) T[x % m][x % n] = x; // the smallest number is the one that stays in the cell
+      }
+      return T;
+    };
+    const cell = (r, s) => { const t = tab(); return (r < M && s < N) ? t[r][s] : -1; };
+    const phi = (n) => { let c = 0; for (let k = 1; k <= n; k++) if (g(k, n) === 1) c++; return c; };
+    for (let r = 0; r < 6; r++) {
+      for (let s = 0; s < 9; s++) {
+        const inside = () => { tab(); return r < M && s < N; };
+        const good = () => { const x = cell(r, s); return x > 0 && g(x, M * N) === 1; };
+        b.create('polygon', [[s, 7 - r], [s + 1, 7 - r], [s + 1, 6 - r], [s, 6 - r]], {
+          fixed: true, hasInnerPoints: false, highlight: false, withLines: true,
+          vertices: {visible: false},
+          borders: {strokeColor: C.grid, strokeWidth: 1, highlight: false, visible: inside},
+          fillColor: C.green, fillOpacity: () => (good() ? 0.4 : 0), visible: inside
+        });
+        b.create('text', [s + 0.5, 6.5 - r, () => { const x = cell(r, s); return x > 0 ? String(x) : ''; }], {
+          anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+          strokeColor: () => (good() ? C.fg : C.muted)
+        });
+      }
+    }
+    for (let r = 0; r < 6; r++) {
+      b.create('text', [-0.5, 6.5 - r, () => { tab(); return r < M ? String(r) : ''; }], {
+        anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+        strokeColor: () => { tab(); return g(r, M) === 1 ? C.blue : C.muted; }, cssStyle: 'font-weight:bold'
+      });
+    }
+    for (let s = 0; s < 9; s++) {
+      b.create('text', [s + 0.5, 7.45, () => { tab(); return s < N ? String(s) : ''; }], {
+        anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+        strokeColor: () => { tab(); return g(s, N) === 1 ? C.orange : C.muted; }, cssStyle: 'font-weight:bold'
+      });
+    }
+    b.create('text', [-1.0, 9.0, () => {
+      tab(); const d = g(M, N);
+      return d === 1 ? 'gcd(' + M + ', ' + N + ') = 1: exactly one number in each cell'
+                     : 'gcd(' + M + ', ' + N + ') = ' + d + ': some cells are empty!';
+    }], {fontSize: 14, fixed: true, highlight: false, strokeColor: () => { tab(); return g(M, N) === 1 ? C.fg : C.red; }});
+    b.create('text', [-1.0, 8.3, () => {
+      tab();
+      return 'φ(' + (M * N) + ') = ' + phi(M * N) + ',   φ(' + M + ') · φ(' + N + ') = ' + phi(M) + ' · ' + phi(N) + ' = ' + (phi(M) * phi(N));
+    }], {fontSize: 14, fixed: true, highlight: false});
+  </script>
+  <figcaption>The position of the number $x$: row $= x \bmod m$, column $= x \bmod n$. A blue row number is a remainder relatively prime to $m$; an orange column number is a remainder relatively prime to $n$. The numbers in the green cells are relatively prime to $mn$. When $m$ and $n$ are not relatively prime, some cells stay empty (and each cell then shows the smallest number that lands in it), and in that case the two numbers always differ ($\varphi(mn)$ is the larger one).</figcaption>
+</figure>
+
+<p>The default setting of the figure is $m = 4$, $n = 9$. The blue rows are $1$ and $3$ (that is $\varphi(4) = 2$ rows), the orange columns are $1, 2, 4, 5, 7, 8$ (that is $\varphi(9) = 6$ columns), and the $2 \cdot 6 = 12$ intersections contain exactly the numbers relatively prime to $36$: $\varphi(36) = 12$.</p>
+
+<div class="box cor" data-title="several factors">
+  <p>If $n_1, n_2, \ldots, n_r$ are pairwise relatively prime positive integers, then
+  $$\varphi(n_1 n_2 \cdots n_r) = \varphi(n_1)\,\varphi(n_2) \cdots \varphi(n_r).$$</p>
+</div>
+<div class="box proof">
+  <p>Induction on $r$; for $r = 1$ there is nothing to prove. The number $n_1$ is relatively prime to the product $n_2 \cdots n_r$: by part 1 of the lemma (splitting off the factors of the product one at a time), a product is relatively prime to $n_1$ exactly when each of its factors is. So by the theorem, $\varphi(n_1 \cdot n_2\cdots n_r) = \varphi(n_1)\,\varphi(n_2 \cdots n_r)$, and the inductive hypothesis applies to the second factor.</p>
+</div>
+
+<div class="box warn">
+  <p>The condition of relative primality cannot be dropped: $\varphi(2 \cdot 4) = \varphi(8) = 4$, but $\varphi(2) \cdot \varphi(4) = 1 \cdot 2 = 2$. In the proof, the Chinese remainder theorem does not apply in this case: the remainders modulo $2$ and modulo $4$ are not independent (a number that leaves remainder $1$ when divided by $4$ also leaves remainder $1$ when divided by $2$), so not every pair occurs. Try it in the figure with $m = 2$, $n = 4$ or with $m = 4$, $n = 6$!</p>
+</div>
+
+<h2>Product Notation</h2>
+<p>For the formula for $\varphi$, a new notation will come in handy. For sums we already know the $\sum$ sign: $\sum_{i=1}^{k} a_i = a_1 + a_2 + \cdots + a_k$. We now introduce the same thing for multiplication.</p>
+<div class="box def" data-title="product notation ($\prod$)">
+  <p>The product of the numbers $a_1, a_2, \ldots, a_k$ is written as
+  $$\prod_{i=1}^{k} a_i = a_1 \cdot a_2 \cdots a_k.$$
+  The symbol $\prod$ is the Greek capital letter pi (for “product”). Below it stand the index and its starting value, above it the final value; instead of an index, a condition may also stand below it. For example, $\prod_{p \mid n} a_p$ means: take $a_p$ for <em>all distinct prime divisors</em> $p$ of $n$, and multiply them together. If the product has no factors at all (an <strong>empty product</strong>), its value is $1$ by convention (just as an empty sum is taken to be $0$).</p>
+</div>
+<p>A few examples:</p>
+<ul>
+  <li>$\prod_{i=1}^{n} i = 1 \cdot 2 \cdots n = n!$ and $\prod_{i=1}^{n} 2 = 2^n$;</li>
+  <li>$\prod_{p \mid 360} p = 2 \cdot 3 \cdot 5 = 30$ (the prime divisors of $360 = 2^3 \cdot 3^2 \cdot 5$, each taken only once!);</li>
+  <li>$\prod_{p \mid 1} p = 1$, because $1$ has no prime divisors: this is an empty product.</li>
+</ul>
+<p>Because multiplication is commutative and associative, the rules for $\sum$ have “product” counterparts:
+$$\prod_{i=1}^{k} a_i b_i = \prod_{i=1}^{k} a_i \cdot \prod_{i=1}^{k} b_i, \qquad \prod_{i=1}^{k} c\,a_i = c^k \prod_{i=1}^{k} a_i.$$</p>
+<div class="box example" data-title="telescoping product">
+  <p><strong>Problem.</strong> Compute the product $\prod_{k=2}^{n} \left(1 - \frac{1}{k}\right)$.</p>
+  <p><strong>Solution.</strong> Each factor is $\frac{k-1}{k}$, so
+  $$\prod_{k=2}^{n} \frac{k-1}{k} = \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{3}{4} \cdots \frac{n-1}{n} = \frac{1}{n},$$
+  because each numerator cancels with the denominator of the previous factor. A product like this, in which neighboring factors cancel each other, is called a <em>telescoping product</em> (similarly, for sums we speak of a telescoping sum when neighboring terms cancel each other).</p>
+</div>
+<div class="box warn">
+  <p>Product notation does not “split” over addition: in general $\prod (a_i + b_i) \ne \prod a_i + \prod b_i$ (for example, $(1+1)(1+1) = 4 \ne 1\cdot 1 + 1 \cdot 1$). And be careful: $\prod_{p \mid n}$ runs over the <em>distinct</em> prime divisors, not over the factors of the prime factorization counted with multiplicity.</p>
+</div>
+
+<h2>A Formula for φ(n)</h2>
+<div class="box thm" data-title="$\varphi(n)$ from the prime factorization">
+  <p>If $n = p_1^{a_1} p_2^{a_2} \cdots p_r^{a_r}$ is the prime factorization of the number $n \ge 1$ (with distinct primes $p_i$ and $a_i \ge 1$), then
+  $$\varphi(n) = \prod_{i=1}^{r} p_i^{a_i - 1}(p_i - 1) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right).$$</p>
+</div>
+<div class="box proof">
+  <p>The prime powers $p_1^{a_1}, \ldots, p_r^{a_r}$ are pairwise relatively prime (they have no common prime divisor), so by the corollary
+  $$\varphi(n) = \prod_{i=1}^{r} \varphi(p_i^{a_i}) = \prod_{i=1}^{r} p_i^{a_i-1}(p_i - 1).$$
+  For the second form, we rewrite each factor as $p_i^{a_i-1}(p_i-1) = p_i^{a_i}\left(1 - \frac{1}{p_i}\right)$ and pull out the product $\prod p_i^{a_i} = n$. In the case $n = 1$ ($r = 0$), both sides contain an empty product, and indeed $\varphi(1) = 1 = 1 \cdot 1$.</p>
+</div>
+<p>Examples:</p>
+$$\begin{aligned}
+\varphi(100) &= 100 \cdot \tfrac{1}{2} \cdot \tfrac{4}{5} = 40,\\
+\varphi(360) &= 360 \cdot \tfrac{1}{2} \cdot \tfrac{2}{3} \cdot \tfrac{4}{5} = 96,\\
+\varphi(1001) &= \varphi(7 \cdot 11 \cdot 13) = 6 \cdot 10 \cdot 12 = 720,\\
+\varphi(2026) &= \varphi(2 \cdot 1013) = 1 \cdot 1012 = 1012.
+\end{aligned}$$
+<p>(For the last one, you need to know that $1013$ is prime: it is not divisible by any of the primes below $\sqrt{1013} \lt 32$.)</p>
+
+<div class="box note">
+  <p><strong>How should you think about the formula?</strong> Intuitively, the form $n \prod_{p \mid n}(1 - \frac1p)$ says this: a fraction $\frac1p$ of the numbers $1, \ldots, n$ is divisible by $p$; if we cross these out, a fraction $1 - \frac1p$ remains, and for different primes these crossings-out are “independent,” so the fractions multiply. The precise content of this independence is exactly the Chinese remainder theorem. (In the lesson <a href="../6/6-combinatorics-02.html">The Inclusion–Exclusion Principle</a>, we also derive the same formula another way, by inclusion–exclusion.)</p>
+</div>
+
+<p>Some frequently used consequences of the formula:</p>
+<ul>
+  <li>$\varphi(n)/n$ depends only on the distinct prime divisors of $n$, not on the exponents: $\varphi(6)/6 = \varphi(12)/12 = \varphi(72)/72 = \frac13$.</li>
+  <li>If $p^a$ is a prime power in the factorization of $n$, then $\varphi(p^a) = p^{a-1}(p-1)$ divides $\varphi(n)$. In particular, $p \mid n \Rightarrow (p-1) \mid \varphi(n)$. This is the main tool for equations of the form $\varphi(n) = k$.</li>
+  <li>$\varphi(n) \lt n$ if $n \ge 2$, and $\varphi(n) = n - 1$ exactly for the primes.</li>
+</ul>
+
+<h2>Euler's Theorem</h2>
+<p>Now we can state precisely, and prove, the conjecture from the introduction.</p>
+<div class="box thm" data-title="Euler's theorem">
+  <p>If $m$ is a positive integer and $a$ is an integer with $\gcd(a,\,m) = 1$, then
+  $$a^{\varphi(m)} \equiv 1 \pmod m.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $r_1, r_2, \ldots, r_k$ be a reduced residue system modulo $m$; we know that $k = \varphi(m)$.</p>
+  <p><strong>Step 1: multiplying by $a$.</strong> Since $\gcd(a,\,m) = 1$, we know from <a href="../6/6-number-theory-01.html">earlier lessons</a> that $a r_1, a r_2, \ldots, a r_k$ is also a reduced residue system (there we proved it for a system with $k_m$ elements, and $k_m = \varphi(m)$). This means that every $a r_i$ is congruent to exactly one $r_j$, and different values of $i$ give different values of $j$. So the two lists contain the same remainders, only in a different order.</p>
+  <p><strong>Step 2: comparing the products.</strong> Multiplying the congruences together (the order of the factors doesn't matter),
+  $$\prod_{i=1}^{k} (a r_i) \equiv \prod_{j=1}^{k} r_j \pmod m,$$
+  that is, writing $R = r_1 r_2 \cdots r_k$,
+  $$a^k R \equiv R \pmod m.$$</p>
+  <p><strong>Step 3: canceling.</strong> Every $r_j$ is relatively prime to $m$, so by part 1 of the lemma (applied repeatedly) so is $R$. Hence we may cancel $R$ in the congruence: $a^k \equiv 1 \pmod m$, that is, $a^{\varphi(m)} \equiv 1 \pmod m$.</p>
+</div>
+
+<div class="box method" data-title="why does the proof work?">
+  <p>It is the same trick as in the residue-system proof of Fermat's little theorem: <em>the product of the elements of a set does not change if we shuffle the elements</em>. Multiplying by $a$ shuffles the reduced residues, but at the same time it attaches an $a$ to every factor—so the product gets multiplied by $a^{\varphi(m)}$, while modulo $m$ it stays the same. For a prime modulus the reduced residue system is $1, \ldots, p-1$; now—and this is the only new idea—we simply leave out the remainders that are not relatively prime to the modulus, because we could not cancel them.</p>
+</div>
+
+<p>For a prime modulus $\varphi(p) = p - 1$, so Fermat's little theorem is a special case of Euler's theorem. Direct consequences of the theorem:</p>
+<div class="box cor" data-title="reducing the exponent">
+  <p>If $\gcd(a,\,m) = 1$ and $N \equiv N' \pmod{\varphi(m)}$ ($N, N' \ge 0$), then $a^{N} \equiv a^{N'} \pmod m$. So the exponent may be reduced modulo $\varphi(m)$.</p>
+</div>
+<div class="box cor" data-title="the inverse as a power">
+  <p>If $\gcd(a,\,m) = 1$ and $m \ge 2$, then $a^{\varphi(m)-1}$ is the inverse of $a$ modulo $m$, since $a \cdot a^{\varphi(m)-1} = a^{\varphi(m)} \equiv 1$.</p>
+</div>
+<p>The first corollary is the exponent-reduction theorem from level 5 with period $p = \varphi(m)$: from now on there is no need to hunt for a period, because Euler's theorem provides one for every relatively prime base. The second gives yet another way to compute an inverse besides the Euclidean algorithm (convenient for small moduli; for large ones the Euclidean algorithm is faster).</p>
+
+<div class="box warn">
+  <ul>
+    <li><strong>Without the condition, it is false.</strong> $2^{\varphi(10)} = 2^4 = 16 \equiv 6 \pmod{10}$. If $\gcd(a,\,m) \gt 1$, then no power with a positive exponent can be congruent to $1$ (the common divisor would divide $a^k - (a^k - 1) = 1$). In that case, split the modulus into relatively prime parts (see the example with $2^{1000}$).</li>
+    <li><strong>Not $a^{m-1}$.</strong> For composite $m$, $a^{m-1} \equiv 1$ is false in general ($3^9 \equiv 3 \pmod{10}$).</li>
+    <li><strong>$\varphi(m)$ is not always the smallest exponent that works.</strong> Modulo $12$ already $a^2 \equiv 1$, and modulo $100$ already $7^4 \equiv 1$ for $a = 7$. This is no contradiction: the theorem only claims that $\varphi(m)$ is <em>an</em> exponent that works (and hence so is every multiple of it).</li>
+  </ul>
+</div>
+
+<div class="box history">
+  <p>Fermat stated the little theorem named after him in a letter in 1640, without proof. The first published proof is Euler's (he presented it in 1736, and it appeared in print in 1741; an earlier proof by Leibniz remained in manuscript). In 1763 Euler extended the theorem to an arbitrary modulus, and this is what he introduced the $\varphi$ function for (though he did not yet denote it this way). The notation $\varphi(n)$ is due to Gauss (<em>Disquisitiones Arithmeticae</em>, 1801), and the identity $\sum_{d \mid n}\varphi(d) = n$, discussed at the end of this lesson, also appears there. The English name <em>totient</em> was coined by Sylvester in 1879.</p>
+</div>
+
+<details class="more"><summary>Going further: RSA encryption</summary>
+  <p>One of the foundations of encryption on the internet is built on Euler's theorem. We choose two large primes $p$ and $q$ and let $n = pq$; then $\varphi(n) = (p-1)(q-1)$. We choose a number $e$ relatively prime to $\varphi(n)$ and compute its inverse modulo $\varphi(n)$: $ed \equiv 1 \pmod{\varphi(n)}$. The pair $(n,\,e)$ is made public. A message $x$ is encrypted as $y \equiv x^e \pmod n$ and decrypted as $y^d \equiv x^{ed} \equiv x \pmod n$, because $ed = 1 + t\varphi(n)$ and (if $\gcd(x,\,n) = 1$) $x^{t\varphi(n)} \equiv 1$. Computing $d$ would require $\varphi(n)$, which in turn would require the prime factorization of $n$—and today nobody knows how to factor large numbers quickly.</p>
+</details>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the last two digits of $7^{7^7}$">
+  <p><strong>Problem.</strong> What are the last two digits of $7^{7^7}$?</p>
+  <p><strong>How could we come up with this?</strong> We need the remainder modulo $100$. The exponent is huge ($7^7 = 823{,}543$), so we have to replace it with a smaller one—by Euler's theorem, we may work modulo $\varphi(100)$. This time we don't have to “notice” anything: the method is guaranteed to work.</p>
+  <p><strong>Step 1: the modulus.</strong> $\gcd(7,\,100) = 1$ and $\varphi(100) = 40$, so $7^{40} \equiv 1 \pmod{100}$, and the exponent can be reduced modulo $40$.</p>
+  <p><strong>Step 2: the exponent modulo $40$.</strong> This is itself the remainder of a power: $7^7 \bmod 40$. Here $7^2 = 49 \equiv 9$ and $7^4 \equiv 81 \equiv 1 \pmod{40}$, so
+  $$\begin{aligned}7^7 &= 7^4 \cdot 7^2 \cdot 7 \equiv 1 \cdot 9 \cdot 7\\ &= 63 \equiv 23 \pmod{40}.\end{aligned}$$
+  (Even if we don't notice that $7^4 \equiv 1$, there is no problem: the exponent $7$ is already smaller than $\varphi(40) = 16$, so there is nothing to reduce here, and $7^7$ can be computed modulo $40$ with a few multiplications. With a larger exponent, Euler's theorem would step in again at this point, with the modulus $\varphi(40) = 16$.)</p>
+  <p><strong>Step 3: putting it together.</strong> The exponent is $\equiv 23 \pmod{40}$, so
+  $$7^{7^7} \equiv 7^{23} \pmod{100}.$$
+  By repeated squaring: $7^2 = 49$, $7^4 = 49^2 = 2401 \equiv 1 \pmod{100}$, so $7^{23} = (7^4)^5 \cdot 7^3 \equiv 343 \equiv 43 \pmod{100}$.</p>
+  <p>The last two digits are $43$—the same as what we got at level 5 through a “lucky observation.”</p>
+</div>
+
+<div class="box method" data-title="the remainder of a power tower">
+  <p>We compute the remainder of $a^{b^c}$ modulo $m$ (when $\gcd(a,\,m) = 1$) <strong>from the top down</strong>:</p>
+  <ol>
+    <li>compute $\varphi(m)$;</li>
+    <li>find the remainder of the exponent $b^c$ modulo $\varphi(m)$—this is the same kind of problem with the smaller modulus $\varphi(m)$ (if $\gcd(b,\,\varphi(m)) = 1$, again by Euler's theorem, and otherwise by splitting the modulus);</li>
+    <li>replace the exponent with this remainder.</li>
+  </ol>
+  <p>Since $\varphi(m) \lt m$, the chain of moduli ($100 \to 40 \to 16 \to \ldots$) quickly runs out.</p>
+</div>
+
+<div class="box example" data-title="the last three digits of $2^{1000}$">
+  <p><strong>Problem.</strong> What are the last three digits of $2^{1000}$?</p>
+  <p><strong>How could we come up with this?</strong> Now $\gcd(2,\,1000) = 2$, so Euler's theorem <em>cannot</em> be applied modulo $1000$. We split the modulus into two relatively prime parts: $1000 = 8 \cdot 125$. Modulo $8$ the powers of $2$ soon become $0$, and modulo $125$ the base $2$ is already relatively prime to the modulus. The Chinese remainder theorem puts the two results together.</p>
+  <p><strong>Modulo $8$:</strong> $2^{1000} = 2^3 \cdot 2^{997} \equiv 0 \pmod 8$.</p>
+  <p><strong>Modulo $125$:</strong> $\varphi(125) = 100$ and $\gcd(2,\,125) = 1$, so $2^{1000} = (2^{100})^{10} \equiv 1 \pmod{125}$.</p>
+  <p><strong>Putting it together.</strong> We are looking for an $x$ between $0$ and $999$ with $x \equiv 0 \pmod 8$ and $x \equiv 1 \pmod{125}$. By the second condition, $x \in \{1, 126, 251, 376, 501, 626, 751, 876\}$; of these, only $376 = 8 \cdot 47$ is divisible by $8$. (Systematically: $x = 125t + 1 \equiv 5t + 1 \equiv 0 \pmod 8$, that is, $5t \equiv 7$, and $5$ is its own inverse modulo $8$, so $t \equiv 35 \equiv 3 \pmod 8$ and $x = 376$.)</p>
+  <p>The last three digits are $376$.</p>
+  <p><strong>What should we watch out for?</strong> It would be wrong to reduce the exponent modulo $\varphi(1000) = 400$: we have $1000 \equiv 200 \pmod{400}$, but this tells us nothing about how $2^{1000}$ and $2^{200}$ are related, because the hypothesis of the theorem is not satisfied. (Here the two remainders are in fact equal, but it is not Euler's theorem that shows this: the decomposition above shows that $2^N \equiv 0 \pmod 8$ for $N \ge 3$, while modulo $125$ the remainder of $2^N$ depends only on the remainder of $N$ modulo $100$, so the remainder of $2^N$ modulo $1000$ depends only on that as well. Mechanical reduction, however, can lead to mistakes: for example, instead of $2^{400}$ we would get $2^0 = 1$, which is clearly wrong, since $2^{400}$ is even.)</p>
+</div>
+
+<div class="box example" data-title="a better exponent via the Chinese remainder theorem">
+  <p><strong>Problem.</strong> Prove that if $\gcd(a,\,10) = 1$, then the last three digits of $a^{100}$ are $001$.</p>
+  <p><strong>How could we come up with this?</strong> Euler's theorem modulo $1000$ only gives $a^{400} \equiv 1$. To get the exponent $100$, we split the modulus as $1000 = 8 \cdot 125$ and apply the theorem to the two parts <em>separately</em>.</p>
+  <p><strong>Solution.</strong> Since $a$ is odd and not divisible by $5$, $\gcd(a,\,8) = \gcd(a,\,125) = 1$.</p>
+  <ul>
+    <li>Modulo $125$: $\varphi(125) = 100$, so $a^{100} \equiv 1 \pmod{125}$.</li>
+    <li>Modulo $8$: $\varphi(8) = 4$, so $a^4 \equiv 1$, and $a^{100} = (a^4)^{25} \equiv 1 \pmod 8$.</li>
+  </ul>
+  <p>Thus $125 \mid a^{100} - 1$ and $8 \mid a^{100} - 1$, and since $\gcd(8,\,125) = 1$, their product divides it too: $1000 \mid a^{100} - 1$.</p>
+  <p><strong>Takeaway.</strong> If $m = m_1 m_2$ with relatively prime factors, then every exponent that is a multiple of both $\varphi(m_1)$ and $\varphi(m_2)$ works—so $\lcm(\varphi(m_1),\,\varphi(m_2))$ is enough, and this is often much smaller than $\varphi(m) = \varphi(m_1)\varphi(m_2)$ (here $\lcm(4,\,100) = 100$, compared with $400$).</p>
+</div>
+
+<div class="box example" data-title="a multiple made up entirely of ones">
+  <p><strong>Problem</strong> (classic). Prove that every positive integer $n$ relatively prime to $2$ and $5$ has a multiple all of whose digits are $1$.</p>
+  <p><strong>How could we come up with this?</strong> The number consisting of $k$ ones is $\underbrace{11\ldots1}_{k} = \frac{10^k - 1}{9}$. So we need $10^k - 1$ to be divisible by $9n$. This has the form “$10^k \equiv 1$”—it smells like Euler's theorem!</p>
+  <p><strong>Solution.</strong> Since $n$ is divisible by neither $2$ nor $5$, $\gcd(10,\,n) = 1$; also $\gcd(10,\,9) = 1$, so by the lemma $\gcd(10,\,9n) = 1$. By Euler's theorem, the choice $k = \varphi(9n)$ gives
+  $$10^k \equiv 1 \pmod{9n},$$
+  that is, $10^k - 1 = 9n \cdot t$ for some positive integer $t$. Then $\underbrace{11\ldots1}_{k} = \frac{10^k-1}{9} = n \cdot t$, so the $k$-digit number consisting only of ones is divisible by $n$.</p>
+  <p><strong>What should we watch out for?</strong> The factor $9$ cannot be dropped: from $n \mid 10^k - 1$ we would only get $n \mid 9 \cdot \underbrace{11\ldots1}_{k}$, which is not enough when $3 \mid n$. (For example, for $n = 3$ we have $3 \mid 10^2 - 1 = 99$, but $3 \nmid 11$.) For $n = 7$ the proof gives a number with $\varphi(63) = 36$ digits; the smallest such number is $111{,}111 = 7 \cdot 15{,}873$—the theorem guarantees existence, not the smallest solution.</p>
+</div>
+
+<div class="box example" data-title="the equation $\varphi(n) = 12$">
+  <p><strong>Problem.</strong> Find all positive integers $n$ with $\varphi(n) = 12$.</p>
+  <p><strong>How could we come up with this?</strong> $\varphi(n)$ is the product of the values of $\varphi$ at the prime-power factors of $n$, and each of these values divides $\varphi(n)$. This strongly restricts which primes and exponents can occur.</p>
+  <p><strong>Step 1: the possible prime powers.</strong> If $p^a$ occurs in the factorization of $n$, then $p^{a-1}(p-1) \mid 12$. Hence $p - 1 \mid 12$, that is, $p - 1 \in \{1, 2, 3, 4, 6, 12\}$, and the primes among the resulting values are $p \in \{2, 3, 5, 7, 13\}$. The condition $p^{a-1} \mid 12$ restricts the exponent: $2^{a-1} \mid 12$ gives $a \le 3$; $3^{a-1} \mid 12$ gives $a \le 2$; and $5$, $7$, $13$ can occur only to the first power. The possible factors:</p>
+  <table class="compact">
+    <thead><tr><th>$p^a$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$3$</td><td>$9$</td><td>$5$</td><td>$7$</td><td>$13$</td></tr></thead>
+    <tbody><tr><th>$\varphi(p^a)$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$6$</td><td>$12$</td></tr></tbody>
+  </table>
+  <p><strong>Step 2: case analysis by the largest prime.</strong> We may choose at most one factor for each prime, and the product of the $\varphi$-values must be $12$.</p>
+  <ul>
+    <li>$13 \mid n$: the product of the other factors is $1$, so at most the factor $2$ can also occur: $n = 13$ or $n = 26$.</li>
+    <li>$13 \nmid n$, $7 \mid n$: the remaining product is $2$; this comes from the factor $3$ (possibly together with $2$) or from the factor $4$: $n = 21,\ 42,\ 28$.</li>
+    <li>$13, 7 \nmid n$, $5 \mid n$: the remaining product would have to be $3$, but $3$ is not a product of $\varphi$-values of the factors for the primes $2$ and $3$ (these are $1, 2, 4$ and $2, 6$). No solution.</li>
+    <li>$n = 2^a 3^b$: the product $12$ can only be $\varphi(4)\cdot\varphi(9) = 2 \cdot 6$: $n = 36$.</li>
+  </ul>
+  <p><strong>Answer:</strong> $n \in \{13, 21, 26, 28, 36, 42\}$. (Check: $\varphi(21) = 2 \cdot 6$, $\varphi(28) = 2 \cdot 6$, $\varphi(42) = 1 \cdot 2 \cdot 6$, $\varphi(36) = 2 \cdot 6$.)</p>
+</div>
+
+<h2>Gauss's Identity</h2>
+<p>Let's write down the divisors of $12$ and their $\varphi$-values: $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$. A coincidence? Let's try $n = 10$: $1 + 1 + 4 + 4 = 10$; and $n = 9$: $1 + 2 + 6 = 9$. It seems that the sum of the $\varphi$-values of the divisors is always the number itself. A nice idea shows why: write down the fractions $\frac{1}{12}, \frac{2}{12}, \ldots, \frac{12}{12}$, and reduce them!</p>
+
+<figure class="svg">
+  <svg viewBox="4 0 394 160" role="img" aria-label="The fractions k/12 reduced to lowest terms on the number line from 0 to 1, colored by denominator: 1/12, 1/6, 1/4, 1/3, 5/12, 1/2, 7/12, 2/3, 3/4, 5/6, 11/12, 1/1">
+    <line x1="20" y1="34" x2="380" y2="34" stroke="currentColor" stroke-width="1.5"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="20" y1="28" x2="20" y2="40"/><line x1="50" y1="28" x2="50" y2="40"/><line x1="80" y1="28" x2="80" y2="40"/><line x1="110" y1="28" x2="110" y2="40"/><line x1="140" y1="28" x2="140" y2="40"/><line x1="170" y1="28" x2="170" y2="40"/><line x1="200" y1="28" x2="200" y2="40"/><line x1="230" y1="28" x2="230" y2="40"/><line x1="260" y1="28" x2="260" y2="40"/><line x1="290" y1="28" x2="290" y2="40"/><line x1="320" y1="28" x2="320" y2="40"/><line x1="350" y1="28" x2="350" y2="40"/><line x1="380" y1="28" x2="380" y2="40"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="20" y="20">0</text><text x="50" y="20">1</text><text x="80" y="20">2</text><text x="110" y="20">3</text><text x="140" y="20">4</text><text x="170" y="20">5</text><text x="200" y="20">6</text><text x="230" y="20">7</text><text x="260" y="20">8</text><text x="290" y="20">9</text><text x="320" y="20">10</text><text x="350" y="20">11</text><text x="380" y="20">12</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <g fill="var(--purple)"><text x="50" y="60">1</text><text x="50" y="84">12</text></g>
+      <g fill="var(--orange)"><text x="80" y="60">1</text><text x="80" y="84">6</text></g>
+      <g fill="var(--green)"><text x="110" y="60">1</text><text x="110" y="84">4</text></g>
+      <g fill="var(--blue)"><text x="140" y="60">1</text><text x="140" y="84">3</text></g>
+      <g fill="var(--purple)"><text x="170" y="60">5</text><text x="170" y="84">12</text></g>
+      <g fill="var(--red)"><text x="200" y="60">1</text><text x="200" y="84">2</text></g>
+      <g fill="var(--purple)"><text x="230" y="60">7</text><text x="230" y="84">12</text></g>
+      <g fill="var(--blue)"><text x="260" y="60">2</text><text x="260" y="84">3</text></g>
+      <g fill="var(--green)"><text x="290" y="60">3</text><text x="290" y="84">4</text></g>
+      <g fill="var(--orange)"><text x="320" y="60">5</text><text x="320" y="84">6</text></g>
+      <g fill="var(--purple)"><text x="350" y="60">11</text><text x="350" y="84">12</text></g>
+      <g fill="currentColor"><text x="380" y="60">1</text><text x="380" y="84">1</text></g>
+    </g>
+    <g stroke-width="1.5">
+      <line x1="39" y1="66" x2="61" y2="66" stroke="var(--purple)"/><line x1="71" y1="66" x2="89" y2="66" stroke="var(--orange)"/><line x1="101" y1="66" x2="119" y2="66" stroke="var(--green)"/><line x1="131" y1="66" x2="149" y2="66" stroke="var(--blue)"/><line x1="159" y1="66" x2="181" y2="66" stroke="var(--purple)"/><line x1="191" y1="66" x2="209" y2="66" stroke="var(--red)"/><line x1="219" y1="66" x2="241" y2="66" stroke="var(--purple)"/><line x1="251" y1="66" x2="269" y2="66" stroke="var(--blue)"/><line x1="281" y1="66" x2="299" y2="66" stroke="var(--green)"/><line x1="311" y1="66" x2="329" y2="66" stroke="var(--orange)"/><line x1="339" y1="66" x2="361" y2="66" stroke="var(--purple)"/><line x1="371" y1="66" x2="389" y2="66" stroke="currentColor"/>
+    </g>
+    <g font-size="15">
+      <text x="8" y="120" fill="currentColor">denominator 1: 1</text>
+      <text x="138" y="120" fill="var(--red)">denominator 2: 1</text>
+      <text x="268" y="120" fill="var(--blue)">denominator 3: 2</text>
+      <text x="8" y="148" fill="var(--green)">denominator 4: 2</text>
+      <text x="138" y="148" fill="var(--orange)">denominator 6: 2</text>
+      <text x="268" y="148" fill="var(--purple)">denominator 12: 4</text>
+    </g>
+  </svg>
+  <figcaption>On top, the numerator $k$; below it, the fraction $\frac{k}{12}$ reduced to lowest terms. Each denominator $d \mid 12$ occurs exactly $\varphi(d)$ times: the numerators of the fractions in lowest terms with denominator $d$ are exactly the numbers $1 \le a \le d$ relatively prime to $d$. In total there are $1 + 1 + 2 + 2 + 2 + 4 = 12$ fractions.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Gauss's identity">
+  <p>For every positive integer $n$,
+  $$\sum_{d \mid n} \varphi(d) = n,$$
+  where the sum runs over all positive divisors of $n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Proof 1 (with fractions).</strong> Consider the $n$ fractions $\frac{k}{n}$, $k = 1, 2, \ldots, n$, and reduce each of them to lowest terms: $\frac{k}{n} = \frac{a}{d}$, where $\gcd(a,\,d) = 1$. Then:</p>
+  <ul>
+    <li>$d \mid n$, since reducing divides the denominator by a divisor of $n$, namely by $\gcd(k,\,n)$: $d = n / \gcd(k,\,n)$;</li>
+    <li>$1 \le a \le d$, because $0 \lt \frac{k}{n} \le 1$.</li>
+  </ul>
+  <p>Conversely, if $d \mid n$, $1 \le a \le d$, and $\gcd(a,\,d) = 1$, then $\frac{a}{d} = \frac{a \cdot (n/d)}{n}$ appears in the list, with $k = a \cdot \frac{n}{d}$. Since every fraction has a unique form in lowest terms, there is a one-to-one correspondence between the fractions $\frac{k}{n}$ and such pairs $(a,\,d)$. For a given $d$ there are $\varphi(d)$ suitable values of $a$, so the number of pairs is $\sum_{d \mid n}\varphi(d)$, while the number of fractions is $n$.</p>
+  <p><strong>Proof 2 (grouping by the greatest common divisor).</strong> Let's divide the numbers $1, 2, \ldots, n$ into groups according to their greatest common divisor with $n$. This value is some divisor $g$ of $n$. For which $k$ do we get $\gcd(k,\,n) = g$? Then $k = g j$, where $1 \le j \le \frac{n}{g}$, and
+  $$\gcd(gj,\,n) = g \cdot \gcd\!\left(j,\,\tfrac{n}{g}\right),$$
+  so $\gcd(gj,\,n) = g$ exactly when $\gcd\!\left(j,\,\frac{n}{g}\right) = 1$.
+  (The first equality: let $e = \gcd\!\left(j,\,\frac ng\right)$. Then $ge$ is a common divisor of $gj$ and $n = g \cdot \frac ng$. On the other hand, writing the gcd as a linear combination, $e = jx + \frac ng\, y$ for suitable integers $x$, $y$, so $ge = (gj)x + ny$; therefore every common divisor of $gj$ and $n$ divides $ge$. Hence $ge$ is the greatest common divisor.) So the group belonging to $g$ has $\varphi(n/g)$ elements, and
+  $$n = \sum_{g \mid n} \varphi\!\left(\frac{n}{g}\right) = \sum_{d \mid n} \varphi(d),$$
+  because as $g$ runs over the divisors of $n$, $d = n/g$ also runs over each of them exactly once.</p>
+</div>
+<div class="box note">
+  <p>The second proof illustrates a general principle that is often useful: <em>if we group the numbers $1, \ldots, n$ by the value of $\gcd(k,\,n)$, the group belonging to $g$ has $\varphi(n/g)$ elements.</em> This lets us compute many “gcd sums” (see the problems). Gauss's identity will also play a key role in the proof that primitive roots exist (level 7).</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>$\varphi(mn) = \varphi(m)\varphi(n)$ without the condition.</strong> It holds only for relatively prime $m$, $n$: $\varphi(4) = 2 \ne \varphi(2)^2$.</li>
+    <li><strong>Getting $\varphi(p^k)$ wrong.</strong> $\varphi(p^k) = p^{k-1}(p-1)$, not $(p-1)^k$ and not $p^k - 1$.</li>
+    <li><strong>Reducing the exponent with the wrong modulus.</strong> Modulo $m$, the exponent may be reduced modulo $\varphi(m)$ (or modulo another exponent that has been proven to work), not modulo $m$.</li>
+    <li><strong>Euler's theorem for a base that is not relatively prime to the modulus.</strong> If $\gcd(a,\,m) \gt 1$, the theorem does not apply—split the modulus into relatively prime factors, and put the results together with the Chinese remainder theorem.</li>
+    <li><strong>Misreading $\prod_{p \mid n}$.</strong> The product runs over the distinct prime divisors of $n$: $\varphi(8) = 8 \cdot \frac12 = 4$, not $8 \cdot (\frac12)^3$.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one.)</p>
+  <ul class="mc">
+    <li>For all positive integers $m$, $n$, $\varphi(mn) = \varphi(m)\varphi(n)$.</li>
+    <li data-correct>For every prime $p$, $\varphi(p^2) = p^2 - p$.</li>
+    <li data-correct>If $\gcd(a,\,15) = 1$, then $a^8 \equiv 1 \pmod{15}$.</li>
+    <li>$2^{\varphi(12)} \equiv 1 \pmod{12}$.</li>
+    <li data-correct>If $n \ge 2$ and $\varphi(n) = n - 1$, then $n$ is prime.</li>
+  </ul>
+  <details class="solution">
+    <p>1. False: $\varphi(2 \cdot 2) = 2 \ne 1 = \varphi(2)\varphi(2)$; the product rule requires relatively prime factors.</p>
+    <p>2. True: $\varphi(p^2) = p^{2-1}(p-1) = p^2 - p$.</p>
+    <p>3. True: $\varphi(15) = \varphi(3)\varphi(5) = 2 \cdot 4 = 8$, and Euler's theorem applies.</p>
+    <p>4. False: $\varphi(12) = 4$, and $2^4 = 16 \equiv 4 \pmod{12}$. The hypothesis of the theorem ($\gcd(2,\,12) = 1$) is not satisfied.</p>
+    <p>5. True: if $n$ is composite, $n = de$ ($1 \lt d \lt n$), then the number $d$ is not relatively prime to $n$, so $\varphi(n) \le n - 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Compute $\varphi(10!)$.</p>
+  <div class="check" data-answer="829440" data-label="$\varphi(10!) =$"></div>
+  <details class="hint"><p>The prime divisors of $10!$ are exactly the primes not exceeding $10$. Here the form $n\prod(1 - \frac1p)$ of the formula is more convenient than writing out the prime factorization.</p></details>
+  <details class="solution">
+    <p>$10! = 3{,}628{,}800$, and its prime divisors are $2, 3, 5, 7$. By the formula,
+    $$\begin{aligned}\varphi(10!) &= 10! \cdot \frac12 \cdot \frac23 \cdot \frac45 \cdot \frac67\\ &= 3{,}628{,}800 \cdot \frac{48}{210}\\ &= 17{,}280 \cdot 48 = 829{,}440.\end{aligned}$$
+    (As a check, from the factorization: $10! = 2^8 \cdot 3^4 \cdot 5^2 \cdot 7$, so $\varphi(10!) = 2^7 \cdot (3^3 \cdot 2) \cdot (5 \cdot 4) \cdot 6 = 128 \cdot 54 \cdot 20 \cdot 6 = 829{,}440$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute the product $\displaystyle\prod_{k=2}^{100}\left(1 - \frac{1}{k^2}\right)$.</p>
+  <div class="check" data-answer="101/200"></div>
+  <details class="hint"><p>$1 - \frac{1}{k^2} = \frac{(k-1)(k+1)}{k \cdot k}$. Split the product into two telescoping products!</p></details>
+  <details class="solution">
+    <p>By the difference of squares, $1 - \frac{1}{k^2} = \frac{k^2 - 1}{k^2} = \frac{k-1}{k} \cdot \frac{k+1}{k}$. By the rule for product notation,
+    $$\prod_{k=2}^{n}\left(1 - \frac{1}{k^2}\right) = \prod_{k=2}^{n} \frac{k-1}{k} \cdot \prod_{k=2}^{n} \frac{k+1}{k}.$$
+    The first factor is $\frac1n$ (by the worked example), and the second is $\frac32 \cdot \frac43 \cdots \frac{n+1}{n} = \frac{n+1}{2}$. So the product is $\frac{n+1}{2n}$, which for $n = 100$ equals $\frac{101}{200}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>What are the last two digits of $3^{2026}$? (Enter them as a two-digit number.)</p>
+  <div class="check" data-answer="29"></div>
+  <details class="solution">
+    <p>$\gcd(3,\,100) = 1$ and $\varphi(100) = 40$, so the exponent can be reduced modulo $40$: $2026 = 50 \cdot 40 + 26$, hence $3^{2026} \equiv 3^{26} \pmod{100}$. By repeated multiplication: $3^5 = 243 \equiv 43$, $3^{10} \equiv 43^2 = 1849 \equiv 49$, $3^{20} \equiv 49^2 = 2401 \equiv 1 \pmod{100}$. So $3^{26} = 3^{20} \cdot 3^6 \equiv 729 \equiv 29 \pmod{100}$. The last two digits are $29$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Solve the congruence $7x \equiv 3 \pmod{40}$ using Euler's theorem (find the inverse of $7$ as a power). Give the smallest nonnegative representative of the solution.</p>
+  <div class="check" data-answer="29" data-label="$x \equiv$" data-unit="(mod 40)"></div>
+  <details class="solution">
+    <p>$\varphi(40) = \varphi(8)\varphi(5) = 4 \cdot 4 = 16$ and $\gcd(7,\,40) = 1$, so the inverse of $7$ is $7^{15}$. Modulo $40$: $7^2 = 49 \equiv 9$, $7^4 \equiv 81 \equiv 1$, so $7^{15} = (7^4)^3 \cdot 7^3 \equiv 343 \equiv 23 \pmod{40}$. (Check: $7 \cdot 23 = 161 = 4 \cdot 40 + 1$.) Multiplying the congruence by $23$,
+    $$x \equiv 3 \cdot 23 = 69 \equiv 29 \pmod{40}.$$
+    Check: $7 \cdot 29 = 203 = 5 \cdot 40 + 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>a) What is the sum of the numbers between $1$ and $100$ that are relatively prime to $100$?<br>
+  b) Prove that for $n \ge 2$, the sum of those numbers among $1, \ldots, n$ that are relatively prime to $n$ is $\frac{n\,\varphi(n)}{2}$, and that $\varphi(n)$ is even for $n \ge 3$.</p>
+  <div class="check" data-answer="2000" data-label="a)"></div>
+  <details class="hint"><p>If $k$ is relatively prime to $n$, then so is $n - k$. Pair them up!</p></details>
+  <details class="solution">
+    <p>b) If $1 \le k \le n - 1$, then $\gcd(n - k,\,n) = \gcd(k,\,n)$ (a number divides both $k$ and $n$ exactly when it divides both $n-k$ and $n$). Therefore the pairing $k \mapsto n - k$ maps the numbers relatively prime to $n$ to one another, and the two numbers in each pair add up to $n$.</p>
+    <p>Can we have $k = n - k$, that is, $k = \frac n2$? Then $\gcd(\frac n2,\,n) = \frac n2$, which equals $1$ only for $n = 2$. So for $n \ge 3$ the relatively prime numbers split into genuine pairs: $\varphi(n)$ is even, and the sum consists of $\frac{\varphi(n)}{2}$ pairs, each with sum $n$, which gives $\frac{n\,\varphi(n)}{2}$. In the case $n = 2$, the only such number is $1$, and $\frac{2 \cdot 1}{2} = 1$, so the formula holds then as well.</p>
+    <p>a) $n = 100$, $\varphi(100) = 40$: the sum is $\frac{100 \cdot 40}{2} = 2000$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>For which positive integers $n$ does $\varphi(2n) = \varphi(n)$ hold?</p>
+  <ul class="mc">
+    <li data-correct>exactly for the odd $n$</li>
+    <li>exactly for the even $n$</li>
+    <li>exactly for the primes</li>
+    <li>for no $n$</li>
+  </ul>
+  <details class="solution">
+    <p>Write $n$ in the form $n = 2^a u$, where $u$ is odd and $a \ge 0$.</p>
+    <p>If $a = 0$ ($n$ is odd), then $\gcd(2,\,n) = 1$, so $\varphi(2n) = \varphi(2)\varphi(n) = \varphi(n)$.</p>
+    <p>If $a \ge 1$, then by multiplicativity $\varphi(2n) = \varphi(2^{a+1})\varphi(u) = 2^a \varphi(u)$, while $\varphi(n) = \varphi(2^a)\varphi(u) = 2^{a-1}\varphi(u)$. So $\varphi(2n) = 2\varphi(n) \ne \varphi(n)$, because $\varphi(n) \ge 1$.</p>
+    <p>Hence equality holds exactly for the odd $n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that if $n$ is a positive integer and $\gcd(a,\,n) = 1$, then $n \mid a^{n!} - 1$. In particular, every odd $n$ divides $2^{n!} - 1$.</p>
+  <details class="hint"><p>How are $\varphi(n)$ and $n!$ related?</p></details>
+  <details class="solution">
+    <p>Since $1 \le \varphi(n) \le n$, the number $\varphi(n)$ is one of $1, 2, \ldots, n$, so it divides $n! = 1 \cdot 2 \cdots n$: $n! = \varphi(n) \cdot t$ for some positive integer $t$. By Euler's theorem,
+    $$a^{n!} = \left(a^{\varphi(n)}\right)^{t} \equiv 1^t = 1 \pmod n.$$
+    For odd $n$ we have $\gcd(2,\,n) = 1$, which gives the second statement.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What are the last <em>three</em> digits of $7^{7^7}$? (Enter them as a three-digit number.)</p>
+  <div class="check" data-answer="343"></div>
+  <details class="hint"><p>There are two ways: $\varphi(1000) = 400$, and then you need the remainder of $7^7$ modulo $400$; or, by the worked example, $7^{100} \equiv 1 \pmod{1000}$, and then the remainder of the exponent modulo $100$ is enough.</p></details>
+  <details class="solution">
+    <p><strong>The exponent.</strong> By the worked example, $7^{100} \equiv 1 \pmod{1000}$ (because $\gcd(7,\,10) = 1$), so we may reduce the exponent modulo $100$. For $7^7 \bmod 100$: $7^4 = 2401 \equiv 1 \pmod{100}$, so $7^7 \equiv 7^3 = 343 \equiv 43 \pmod{100}$. Hence $7^{7^7} \equiv 7^{43} \pmod{1000}$.</p>
+    <p><strong>The small power.</strong> $7^4 = 2401 \equiv 401 \pmod{1000}$. By the binomial theorem, $401^k = (1 + 400)^k = 1 + 400k + \binom{k}{2}400^2 + \ldots$, and $400^2 = 160{,}000$ is divisible by $1000$, so $401^k \equiv 1 + 400k \pmod{1000}$. Thus $7^{20} = (7^4)^5 \equiv 1 + 2000 \equiv 1 \pmod{1000}$, and
+    $$7^{43} = (7^{20})^2 \cdot 7^3 \equiv 343 \pmod{1000}.$$</p>
+    <p>The last three digits are $343$. (Via $\varphi(1000) = 400$: $7^7 = 823{,}543 \equiv 343 \pmod{400}$, and $7^{343} = (7^{20})^{17}\cdot 7^3 \equiv 343$—the same result.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="classic">
+  <p>Prove that the equation $\varphi(n) = 14$ has no solution in positive integers. ($14$ is the smallest even number that is not a value of the $\varphi$ function.)</p>
+  <details class="hint"><p>The prime $7$ divides $\varphi(n)$. The $\varphi$ of which prime-power factor can “bring in” the $7$?</p></details>
+  <details class="solution">
+    <p>Suppose that $\varphi(n) = 14$, and let $n = \prod p_i^{a_i}$. Then $14 = \prod \varphi(p_i^{a_i}) = \prod p_i^{a_i-1}(p_i - 1)$. Since $7$ is prime and divides this product, it divides one of its factors: there is a factor $p^a$ with $7 \mid p^{a-1}(p-1)$. There are two cases.</p>
+    <ul>
+      <li>$7 \mid p^{a-1}$: then $p = 7$ and $a \ge 2$. But then $\varphi(7^a) = 7^{a-1} \cdot 6$ would divide $14$, which is impossible, because $6 \nmid 14$.</li>
+      <li>$7 \mid p - 1$: since $\varphi(p^a)$ divides $14$, we also have $p - 1 \mid 14$. So $p - 1$ is a divisor of $14$ that is divisible by $7$: $p - 1 \in \{7, 14\}$, that is, $p \in \{8, 15\}$—neither of which is prime.</li>
+    </ul>
+    <p>Both cases lead to a contradiction, so there is no solution. (The smaller even values of $\varphi$: $2 = \varphi(3)$, $4 = \varphi(5)$, $6 = \varphi(7)$, $8 = \varphi(15)$, $10 = \varphi(11)$, $12 = \varphi(13)$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="classic">
+  <p>Find all positive integers $n$ such that $\varphi(n) \mid n$.</p>
+  <details class="hint"><p>Compare how many times $2$ occurs as a prime factor in $n$ and in $\varphi(n)$! Every odd prime divisor $p$ contributes an even factor $p-1$ to $\varphi(n)$.</p></details>
+  <details class="solution">
+    <p><strong>A conjecture from small cases:</strong> $1, 2, 4, 6, 8, 12, 16, 18, 24, \ldots$—it looks like the powers of $2$ and the numbers of the form $2^a3^b$.</p>
+    <p><strong>Odd $n$.</strong> $n = 1$ works ($\varphi(1) = 1$). If $n \ge 3$ is odd, then $\varphi(n)$ is even (see the earlier problem), and an even number cannot divide an odd one. There are no other odd solutions.</p>
+    <p><strong>Even $n$.</strong> Let $n = 2^a u$ with $a \ge 1$ and $u$ odd, and let $u$ have $r$ distinct prime divisors. Then
+    $$\varphi(n) = 2^{a-1} \cdot \prod_{p \mid u} p^{b_p - 1}(p - 1),$$
+    where $b_p$ is the exponent of $p$. Every $p - 1$ is even, so the exponent of $2$ in $\varphi(n)$ is at least $a - 1 + r$, while in $n$ it is exactly $a$. The condition $\varphi(n) \mid n$ gives $a - 1 + r \le a$, that is, $r \le 1$.</p>
+    <ul>
+      <li>$r = 0$: $n = 2^a$, $\varphi(n) = 2^{a-1} \mid 2^a$. Every such $n$ works.</li>
+      <li>$r = 1$: $n = 2^a p^b$, $\varphi(n) = 2^{a-1}p^{b-1}(p-1)$, so $\frac{n}{\varphi(n)} = \frac{2p}{p-1}$. This is an integer exactly when $p - 1 \mid 2p$. Since $\gcd(p - 1,\,p) = 1$, this gives $p - 1 \mid 2$, and $p$ is an odd prime, so $p = 3$. Then $\frac{n}{\varphi(n)} = 3$, which is indeed an integer.</li>
+    </ul>
+    <p><strong>Answer:</strong> $n = 1$, $n = 2^a$ ($a \ge 1$), and $n = 2^a 3^b$ ($a, b \ge 1$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that $\varphi(n) \ge \sqrt{n/2}$ for every positive integer $n$. Using this, explain why it would be enough to search for the solutions of the equation $\varphi(n) = 14$ among $n \le 392$.</p>
+  <details class="hint"><p>It is enough to show that $\varphi(p^a) \ge \sqrt{p^a}$ for prime powers, with a single exception. Which one?</p></details>
+  <details class="solution">
+    <p><strong>For prime powers.</strong> We show that $\varphi(p^a) = p^{a-1}(p-1) \ge \sqrt{p^a}$, except when $p^a = 2$. Both sides are positive, so after squaring, the claim becomes $p^{2a-2}(p-1)^2 \ge p^a$, that is, $p^{a-2}(p-1)^2 \ge 1$.</p>
+    <ul>
+      <li>If $a \ge 2$, then $p^{a-2} \ge 1$ and $(p-1)^2 \ge 1$, and we are done.</li>
+      <li>If $a = 1$, the condition is $(p - 1)^2 \ge p$, that is, $p^2 - 3p + 1 \ge 0$, or $p(p - 3) + 1 \ge 0$. This holds for $p \ge 3$ and fails for $p = 2$: $\varphi(2) = 1 \lt \sqrt 2$. In that case, however, $\varphi(2) = 1 = \sqrt{2/2}$.</li>
+    </ul>
+    <p><strong>Multiplying together.</strong> By multiplicativity, $\varphi(n) = \prod \varphi(p_i^{a_i})$. If $2$ does not occur in $n$ to exactly the first power, then every factor is at least $\sqrt{p_i^{a_i}}$, so $\varphi(n) \ge \sqrt n \ge \sqrt{n/2}$. If $n = 2u$ with $u$ odd, then $\varphi(n) = \varphi(2)\varphi(u) \ge 1 \cdot \sqrt{u} = \sqrt{n/2}$.</p>
+    <p><strong>Application.</strong> If $\varphi(n) = 14$, then $14 \ge \sqrt{n/2}$, that is, $n \le 2 \cdot 14^2 = 392$. So the equation $\varphi(n) = k$ always has only finitely many solutions, and they can all be found by checking each candidate with a computer (or with patience).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>Compute the sum $\displaystyle\sum_{k=1}^{100} \gcd(k,\,100)$.</p>
+  <div class="check" data-answer="520"></div>
+  <details class="hint"><p>Group the numbers $k$ by the value of $\gcd(k,\,100)$, as in the second proof of Gauss's identity! For how many $k$ is $\gcd(k,\,100) = g$?</p></details>
+  <details class="solution">
+    <p>By the second proof of Gauss's identity, there are exactly $\varphi(n/g)$ numbers $k$ ($1 \le k \le n$) with $\gcd(k,\,n) = g$. Therefore, in general,
+    $$\sum_{k=1}^{n} \gcd(k,\,n) = \sum_{g \mid n} g \cdot \varphi\!\left(\frac{n}{g}\right).$$
+    The divisors of $100$ and the corresponding values:</p>
+    <table class="compact">
+      <thead><tr><th>$g$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$5$</td><td>$10$</td><td>$20$</td><td>$25$</td><td>$50$</td><td>$100$</td></tr></thead>
+      <tbody>
+        <tr><th>$\varphi(100/g)$</th><td>$40$</td><td>$20$</td><td>$20$</td><td>$8$</td><td>$4$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+        <tr><th>product</th><td>$40$</td><td>$40$</td><td>$80$</td><td>$40$</td><td>$40$</td><td>$80$</td><td>$50$</td><td>$50$</td><td>$100$</td></tr>
+      </tbody>
+    </table>
+    <p>The sum is $40 + 40 + 80 + 40 + 40 + 80 + 50 + 50 + 100 = 520$. (The entries of the second row add up to $40 + 20 + 20 + 8 + 4 + 4 + 2 + 1 + 1 = 100$—exactly Gauss's identity.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 1971/3">
+  <p>Prove that the set of numbers of the form $2^k - 3$ ($k = 2, 3, 4, \ldots$) contains an infinite subset in which any two elements are relatively prime.</p>
+  <details class="hint"><p>Build the set step by step! Once you have a few pairwise relatively prime elements, let $N$ be their product. For which $k$ do we get $2^k \equiv 1 \pmod N$, and what does this mean for $2^k - 3$?</p></details>
+  <details class="solution">
+    <p>We construct an infinite sequence step by step. Start with the number $a_1 = 2^3 - 3 = 5$ ($k_1 = 3$).</p>
+    <p><strong>The inductive step.</strong> Suppose we already have numbers $a_1 = 2^{k_1} - 3, \ldots, a_r = 2^{k_r} - 3$ that are pairwise relatively prime, with $3 \le k_1 \lt \ldots \lt k_r$. Each of them is odd (an even number minus $3$), so their product $N = a_1 a_2 \cdots a_r$ is also odd, and hence $\gcd(2,\,N) = 1$. By Euler's theorem $2^{\varphi(N)} \equiv 1 \pmod N$, so $2^k \equiv 1 \pmod N$ also holds for every exponent $k = t\,\varphi(N)$ ($t \ge 1$). Choose such a $k$ greater than $k_r$, and let $a_{r+1} = 2^k - 3$.</p>
+    <p>Then $a_{r+1} \equiv 1 - 3 = -2 \pmod N$, so $a_{r+1} = -2 + qN$ for some integer $q$. If $d$ is a common divisor of $a_{r+1}$ and $N$, then $d \mid qN - a_{r+1} = 2$; but $N$ is odd, so $d = 1$. That is, $\gcd(a_{r+1},\,N) = 1$, and by the lemma $a_{r+1}$ is relatively prime to every $a_i$ ($i \le r$), since $a_i \mid N$. Since $k \gt k_r$, the new number is larger than all the previous ones, so it really is a new element.</p>
+    <p>The procedure never gets stuck, so we obtain infinitely many pairwise relatively prime numbers of the form $2^k - 3$.</p>
+    <p><strong>How could we come up with this?</strong> We want the new number to be relatively prime to all the previous ones—for this it is enough if it leaves a “small, harmless” remainder modulo $N$. Euler's theorem lets us make the remainder of $2^k$ equal to $1$; then $2^k - 3 \equiv -2$, which is relatively prime to the odd number $N$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="USAMO 1991/3">
+  <p>Prove that for any fixed positive integer $n$, the remainders modulo $n$ of the terms of the power tower sequence
+  $$2,\quad 2^2,\quad 2^{2^2},\quad 2^{2^{2^2}},\quad \ldots$$
+  are eventually constant.</p>
+  <details class="hint"><p>Work with a minimal counterexample: assume that the statement already holds for every modulus smaller than $n$. Write $n$ in the form $2^a u$, where $u$ is odd. Modulo $2^a$, the terms eventually leave remainder $0$; modulo $u$, the remainder of a power of $2$ depends only on the remainder of the exponent modulo $\varphi(u)$—and $\varphi(u) \lt n$.</p></details>
+  <details class="hint"><p>The two parts are put together by the Chinese remainder theorem (more precisely: if two relatively prime numbers each divide a difference, then so does their product).</p></details>
+  <details class="solution">
+    <p>Denote the sequence by $t_1 = 2$, $t_{k+1} = 2^{t_k}$. Since $2^x \gt x$ for every positive integer $x$, the sequence is strictly increasing, and by induction $t_k \ge k + 1$ (since $t_{k+1} \gt t_k \ge k + 1$).</p>
+    <p>Suppose, for contradiction, that there is an $n$ for which the statement is false, and let $n$ be the smallest such number. $n = 1$ is not one of them (every remainder is $0$), so $n \ge 2$, and the statement holds for every modulus smaller than $n$. Write $n$ in the form $n = 2^a u$, where $a \ge 0$ and $u$ is odd.</p>
+    <p><strong>Modulo $2^a$.</strong> If $k \ge 2$ and $k \ge a + 1$, then $t_{k-1} \ge k \gt a$, so $t_k = 2^{t_{k-1}}$ is divisible by $2^a$. So from some point on, every term leaves remainder $0$ modulo $2^a$.</p>
+    <p><strong>Modulo $u$.</strong> If $u = 1$, there is nothing to check. If $u \ge 3$, then $\varphi(u) \lt u \le n$, so by the minimality of $n$, the remainder of $t_k$ modulo $\varphi(u)$ is constant from some index $K$ on: $t_k \equiv t_K \pmod{\varphi(u)}$ for $k \ge K$. Since $u$ is odd, $\gcd(2,\,u) = 1$, and by the corollary on reducing the exponent,
+    $$t_{k+1} = 2^{t_k} \equiv 2^{t_K} \pmod u \qquad (k \ge K).$$
+    So from the $(K+1)$st term on, the remainder modulo $u$ is constant as well.</p>
+    <p><strong>Putting it together.</strong> There is an $L$ such that for $k, l \ge L$ the difference $t_k - t_l$ is divisible by both $2^a$ and $u$. Since $\gcd(2^a,\,u) = 1$, their product $n$ also divides $t_k - t_l$; that is, the remainder modulo $n$ is constant from the $L$th term on. This contradicts the choice of $n$, so there is no counterexample.</p>
+    <p><strong>How could we come up with this?</strong> This is the general version of the “power tower from the top down” method: modulo $u$, to get the remainder of the tower we need the remainder of the exponent—a tower one level shorter—modulo $\varphi(u)$, which is a smaller modulus. The even part has to be handled separately because $2$ is not relatively prime to $2^a$; but there the powers quickly become $0$, as in the $2^{1000}$ example.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>$\varphi(n)$: the number of integers among $1, \ldots, n$ that are relatively prime to $n$; every reduced residue system modulo $n$ has this many elements.</li>
+    <li>For a prime power, $\varphi(p^k) = p^k - p^{k-1} = p^{k-1}(p-1)$.</li>
+    <li>For relatively prime $m$, $n$, $\varphi(mn) = \varphi(m)\varphi(n)$—the bijection of the Chinese remainder theorem maps the numbers relatively prime to $mn$ onto the pairs of relatively prime remainders.</li>
+    <li>Product notation: $\prod_{i=1}^{k} a_i = a_1 \cdots a_k$; the empty product is $1$. The formula: $\varphi(n) = n\prod_{p \mid n}\left(1 - \frac1p\right)$.</li>
+    <li>Euler's theorem: if $\gcd(a,\,m) = 1$, then $a^{\varphi(m)} \equiv 1 \pmod m$. Proof: multiplying a reduced residue system by $a$ gives the same system; compare the products and cancel.</li>
+    <li>Applications: the exponent can be reduced modulo $\varphi(m)$ (power towers from the top down); for a base that is not relatively prime to the modulus, split the modulus and put the results together with the Chinese remainder theorem; the Chinese remainder theorem often also yields an exponent smaller than $\varphi(m)$ that works.</li>
+    <li>Gauss's identity: $\sum_{d \mid n}\varphi(d) = n$; among the numbers $1, \ldots, n$, exactly $\varphi(n/g)$ have greatest common divisor $g$ with $n$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

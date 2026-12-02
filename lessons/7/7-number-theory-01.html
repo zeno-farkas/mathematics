@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders and Primitive Roots</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-01">
+<main class="lesson">
+
+<h1>Orders and Primitive Roots</h1>
+<p class="lead">By Euler's theorem, $a^{\varphi(m)} \equiv 1 \pmod m$—but what is the <em>smallest</em> exponent for which this already holds? This exponent, the order of the element, is the most important tool in olympiad problems about remainders of powers. We show that for a prime modulus there is always an element whose powers run through all the nonzero residues (a primitive root), and that with its help computations with powers reduce to linear congruences.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In the lesson <a href="../6/6-number-theory-02.html">Fermat's Little Theorem and Wilson's Theorem</a>, we listed the remainders of powers modulo $7$. Now we only look at which power is the first to give $1$:</p>
+<table class="compact">
+  <tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th><th>$a^5$</th><th>$a^6$</th><th>first $1$</th></tr>
+  <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+  <tr><td>$2$</td><td>$2$</td><td>$4$</td><td>$1$</td><td>$2$</td><td>$4$</td><td>$1$</td><td>$3$</td></tr>
+  <tr><td>$3$</td><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td>$1$</td><td>$6$</td></tr>
+  <tr><td>$4$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$3$</td></tr>
+  <tr><td>$5$</td><td>$5$</td><td>$4$</td><td>$6$</td><td>$2$</td><td>$3$</td><td>$1$</td><td>$6$</td></tr>
+  <tr><td>$6$</td><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$2$</td></tr>
+</table>
+<p>Three things stand out.</p>
+<ol>
+  <li>The last column contains only divisors of $6$: $1$, $2$, $3$, $6$. Is this a coincidence?</li>
+  <li>The powers of $3$ and of $5$ take on <em>every</em> nonzero residue. Is there such a number for every prime?</li>
+  <li>The exponent $6$ occurs twice, $3$ twice, and $2$ and $1$ once each—exactly $\varphi(6) = 2$, $\varphi(3) = 2$, $\varphi(2) = 1$, $\varphi(1) = 1$ times. This is no coincidence either.</li>
+</ol>
+<p>By the end of the lesson we will have proved all three observations, and we will use them to solve classic problems for which Euler's theorem alone is not enough:</p>
+<ul>
+  <li><strong>Euler, 1732.</strong> Fermat conjectured that the numbers $2^{2^n} + 1$ are all prime. For $n = 5$, $2^{32} + 1 = 4{,}294{,}967{,}297$. Which primes are even worth trying when we look for a divisor?</li>
+  <li><strong>IMO 1990/3.</strong> Find all integers $n \gt 1$ such that $n^2 \mid 2^n + 1$.</li>
+</ul>
+
+<h2>The Order of an Element</h2>
+<p>If $\gcd(a,\,m) = 1$, then by <a href="../6/6-number-theory-04.html">Euler's theorem</a>, $a^{\varphi(m)} \equiv 1 \pmod m$. So there is a positive exponent $k$ with $a^k \equiv 1$, and every nonempty set of positive integers has a smallest element (the well-ordering principle). This smallest exponent is the protagonist of the lesson.</p>
+
+<div class="box def" data-title="order">
+  <p>Let $m \ge 1$ be an integer, and let $a$ be an integer with $\gcd(a,\,m) = 1$. The <strong>order of $a$ modulo $m$</strong> is the smallest positive integer $d$ such that
+  $$a^d \equiv 1 \pmod m.$$
+  Notation: $\operatorname{ord}_m(a)$. When the modulus is clear from the context, we simply speak of “the order of $a$.”</p>
+</div>
+
+<p>The condition is necessary. If $\gcd(a,\,m) = t \gt 1$, then no power with a positive exponent can be congruent to $1$: if $a^k \equiv 1$, then $t$ would divide both $a^k$ and $a^k - 1$, hence also $1$. So such an $a$ has no order. For a prime modulus this means that $\operatorname{ord}_p(a)$ makes sense exactly when $p \nmid a$.</p>
+
+<p>The order depends only on the residue class of $a$: if $a \equiv a' \pmod m$, then $a^k \equiv a'^k$ for every $k$, so $\operatorname{ord}_m(a) = \operatorname{ord}_m(a')$. A few examples:</p>
+<ul>
+  <li>$\operatorname{ord}_7(2) = 3$, since $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$. Similarly, $\operatorname{ord}_7(3) = 6$ and $\operatorname{ord}_7(6) = 2$.</li>
+  <li>$\operatorname{ord}_m(1) = 1$ for every $m$, and $\operatorname{ord}_m(-1) = 2$ for $m \ge 3$.</li>
+  <li>$\operatorname{ord}_{41}(10) = 5$, since $10^5 = 100{,}000 = 41 \cdot 2439 + 1$, while for the smaller exponents the remainders are $10, 18, 16, 37$. (This is why the decimal expansion $\frac{1}{41} = 0.\overline{02439}$ repeats in blocks of five digits; in Problem 1 you will work out this connection for another number.)</li>
+  <li>$\operatorname{ord}_{17}(2) = 8$, since $2^4 = 16 \equiv -1$, so $2^8 \equiv 1$, but none of $2^1, 2^2, 2^4$ is $1$ (and we will soon see that the values $2^3$, $2^5$, $2^6$, $2^7$ need not even be checked).</li>
+</ul>
+
+<p>All the orders modulo $13$:</p>
+<table class="compact">
+  <tr><th>$a$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+  <tr><th>$\operatorname{ord}_{13}(a)$</th><td>$1$</td><td>$12$</td><td>$3$</td><td>$6$</td><td>$4$</td><td>$12$</td><td>$12$</td><td>$4$</td><td>$3$</td><td>$6$</td><td>$12$</td><td>$2$</td></tr>
+</table>
+<p>Again only divisors of $p - 1 = 12$ occur; the order $12$ occurs $4 = \varphi(12)$ times, and the orders $6$, $4$, and $3$ occur twice each.</p>
+
+<figure class="geo" data-bbox="-1.5,1.95,1.5,-1.65" data-axis="false" data-grid="false" data-hint="Drag the sliders: the top one sets the prime p, the bottom one sets the base a. When does the chain of arrows visit every point?">
+  <script type="text/geo">
+    const PR = [5, 7, 11, 13, 17, 19, 23];
+    const sp = b.create('slider', [[-1.3, 1.75], [0.1, 1.75], [0, 3, 6]], {name: '', snapWidth: 1, withLabel: false});
+    const sa = b.create('slider', [[-1.3, 1.45], [0.1, 1.45], [1, 2, 22]], {name: '', snapWidth: 1, withLabel: false});
+    let key = '', st = null;
+    const S = () => {
+      const p = PR[Math.round(sp.Value())], a = Math.round(sa.Value());
+      if (key !== p + ',' + a) {
+        key = p + ',' + a;
+        const r = a % p, pw = [1], vis = new Array(p).fill(false);
+        vis[1] = true;
+        if (r !== 0) { let x = r; while (x !== 1) { pw.push(x); vis[x] = true; x = x * r % p; } }
+        st = {p, a, r, pw, vis, d: r === 0 ? 0 : pw.length};
+      }
+      return st;
+    };
+    const cx = 0, cy = -0.15, R = 1;
+    const ang = (v) => Math.PI / 2 - 2 * Math.PI * (v - 1) / (S().p - 1);
+    const X = (v, rr) => cx + rr * Math.cos(ang(v)), Y = (v, rr) => cy + rr * Math.sin(ang(v));
+    b.create('circle', [[cx, cy], R], {strokeColor: C.muted, strokeWidth: 1, dash: 2, fixed: true, highlight: false});
+    // arrows a^k -> a^(k+1)
+    for (let k = 0; k < 22; k++) {
+      const on = () => { const s = S(); return s.d > 1 && k < s.d; };
+      const from = () => S().pw[k], to = () => { const s = S(); return s.pw[(k + 1) % s.d]; };
+      const sh = (t) => () => { const s = S(); if (!on()) return [0, 0];
+        const x1 = X(from(), R), y1 = Y(from(), R), x2 = X(to(), R), y2 = Y(to(), R);
+        const L = Math.hypot(x2 - x1, y2 - y1) || 1, e = 0.07 / L;
+        return t === 0 ? [x1 + (x2 - x1) * e, y1 + (y2 - y1) * e] : [x2 - (x2 - x1) * e, y2 - (y2 - y1) * e]; };
+      const A1 = b.create('point', [() => sh(0)()[0], () => sh(0)()[1]], {visible: false, name: '', withLabel: false});
+      const A2 = b.create('point', [() => sh(1)()[0], () => sh(1)()[1]], {visible: false, name: '', withLabel: false});
+      b.create('arrow', [A1, A2], {strokeColor: () => (S().d === S().p - 1 ? C.green : C.blue), strokeWidth: 2, visible: on, highlight: false, fixed: true});
+    }
+    // the residues
+    for (let v = 1; v <= 22; v++) {
+      const here = () => v <= S().p - 1;
+      b.create('point', [() => X(v, R), () => Y(v, R)], {name: '', withLabel: false, fixed: true, highlight: false,
+        size: () => (S().vis[v] ? 4 : 2), visible: here,
+        strokeColor: () => (v === 1 ? C.red : (S().vis[v] ? C.blue : C.gray)),
+        fillColor: () => (v === 1 ? C.red : (S().vis[v] ? C.blue : C.gray))});
+      b.create('text', [() => X(v, 1.16), () => Y(v, 1.16), () => String(v)], {anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+        fixed: true, highlight: false, visible: here, strokeColor: () => (S().vis[v] ? C.fg : C.muted)});
+    }
+    b.create('text', [0.3, 1.75, () => 'p = ' + S().p], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [0.3, 1.45, () => { const s = S(); return 'a = ' + s.a + (s.a >= s.p ? ' ≡ ' + s.r : ''); }], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-1.42, -1.5, () => { const s = S();
+      if (s.d === 0) return 'p | a: no order';
+      if (s.d === s.p - 1) return 'order = ' + s.d + ' = p − 1: primitive root!';
+      return 'order = ' + s.d + ',  (p − 1)/' + s.d + ' = ' + ((s.p - 1) / s.d); }],
+      {anchorY: 'middle', fontSize: 14, fixed: true, highlight: false, strokeColor: () => (S().d === S().p - 1 ? C.green : C.fg)});
+  </script>
+  <figcaption>The nonzero residues ($1, 2, \ldots, p-1$) sit on the circle; the red point is $1$. The arrows follow the sequence $1 \to a \to a^2 \to \cdots$ until they return to $1$: the length of the cycle is the order. Notice that the order always divides $p - 1$, and that for every $p$ you try there is an $a$ whose chain of arrows visits every point (green). Try $p = 13$ with $a = 2$, $3$, $5$, $12$, and $p = 23$ with $a = 2$ and $a = 5$.</figcaption>
+</figure>
+
+<h2>The Fundamental Property of the Order</h2>
+<p>The most important fact rests on a single division with remainder, and in olympiad problems it is almost always this fact that we use.</p>
+
+<div class="box thm" data-title="the order divides the good exponents">
+  <p>Let $\gcd(a,\,m) = 1$ and $d = \operatorname{ord}_m(a)$. Then for every integer $k \ge 0$,
+  $$a^k \equiv 1 \pmod m \iff d \mid k.$$</p>
+</div>
+<div class="box proof">
+  <p>If $k = dq$, then $a^k = (a^d)^q \equiv 1^q = 1$. Conversely, suppose that $a^k \equiv 1$, and divide $k$ by $d$ with remainder: $k = qd + r$, $0 \le r \lt d$. Then
+  $$1 \equiv a^k = (a^d)^q \cdot a^r \equiv a^r \pmod m.$$
+  If $r \ge 1$, then $r$ would be a positive exponent smaller than $d$ with $a^r \equiv 1$—contradicting the minimality of $d$. Hence $r = 0$, that is, $d \mid k$.</p>
+</div>
+
+<div class="box cor" data-title="consequences for the order">
+  <p>Let $\gcd(a,\,m) = 1$ and $d = \operatorname{ord}_m(a)$.</p>
+  <ol>
+    <li>$d \mid \varphi(m)$; for a prime modulus, $\operatorname{ord}_p(a) \mid p - 1$.</li>
+    <li>If $i, j \ge 0$, then $a^i \equiv a^j \pmod m \iff i \equiv j \pmod d$.</li>
+    <li>The numbers $a^1, a^2, \ldots, a^d$ are pairwise incongruent modulo $m$, and the sequence of remainders of the powers repeats in blocks of length exactly $d$.</li>
+    <li>If $a^k \equiv 1$ and $a^\ell \equiv 1$, then $a^{\gcd(k,\,\ell)} \equiv 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. By Euler's theorem, $a^{\varphi(m)} \equiv 1$; apply the theorem with $k = \varphi(m)$. For a prime, $\varphi(p) = p - 1$.</p>
+  <p>2. Let $i \ge j$. Then $a^i - a^j = a^j(a^{i-j} - 1)$. Since $\gcd(a^j,\,m) = 1$, the divisibility $m \mid a^j(a^{i-j} - 1)$ is equivalent to $m \mid a^{i-j} - 1$, which by the theorem is equivalent to $d \mid i - j$.</p>
+  <p>3. No two of the exponents $1, 2, \ldots, d$ are congruent modulo $d$, so by part 2 the powers are distinct; by part 2, $a^{k+d} \equiv a^k$, and there is no shorter period than $d$, because $a^{0+t} \equiv a^0 = 1$ holds only if $d \mid t$.</p>
+  <p>4. By the theorem, $d \mid k$ and $d \mid \ell$, so $d \mid \gcd(k,\,\ell)$, and by the theorem again, $a^{\gcd(k,\,\ell)} \equiv 1$.</p>
+</div>
+
+<p>The first consequence explains the first observation about the introductory tables. In practice, it also means that <strong>to find the order, you only need to try the divisors of $\varphi(m)$</strong>. Modulo $17$, the order of $2$ divides $16$, so it is $1, 2, 4, 8$, or $16$; since $2^4 = 16 \not\equiv 1$ and $2^8 = 256 = 15 \cdot 17 + 1$, the order is $8$. Indeed, the exponents that are not divisors ($3, 5, 6, 7$) did not need to be checked.</p>
+
+<div class="box method" data-title="computing the order">
+  <p>If $d$ is a divisor of $\varphi(m)$ and $a^d \equiv 1$, then the order divides $d$. The order is <em>exactly</em> $d$ if $a^d \equiv 1$ but $a^{d/q} \not\equiv 1$ for every prime divisor $q$ of $d$. (Indeed, if the order $e$ were a proper divisor of $d$, then for a prime divisor $q$ of $d/e \gt 1$ we would have $e \mid d/q$, so $a^{d/q} \equiv 1$.) For example, to verify $\operatorname{ord}_{41}(10) = 5$, it suffices to check $10^5 \equiv 1$ and $10^1 \not\equiv 1$.</p>
+</div>
+
+<p>The next lemma tells us the order of a power. We will need it in the proof of the existence of primitive roots as well as in the problems.</p>
+
+<div class="box lemma" data-title="order of a power">
+  <p>If $\operatorname{ord}_m(a) = d$ and $k \ge 1$, then
+  $$\operatorname{ord}_m(a^k) = \frac{d}{\gcd(d,\,k)}.$$
+  In particular, $a^k$ has order exactly $d$ if and only if $\gcd(k,\,d) = 1$.</p>
+</div>
+<div class="box proof">
+  <p>Let $g = \gcd(d,\,k)$, $d = g d'$, $k = g k'$, where $\gcd(d',\,k') = 1$. For an exponent $t \ge 1$, by the theorem,
+  $$\begin{aligned}(a^k)^t \equiv 1 &\iff d \mid kt \iff g d' \mid g k' t\\ &\iff d' \mid k' t \iff d' \mid t,\end{aligned}$$
+  where the last step holds because $\gcd(d',\,k') = 1$ (<a href="../4/4-number-theory-01.html">a corollary of Bézout's identity</a>). So the smallest such positive $t$ is $d' = d/g$.</p>
+</div>
+<p>For example, modulo $13$ the order of $2$ is $12$, so $2^3 = 8$ has order $12/\gcd(12,\,3) = 4$, $2^4 = 3$ has order $12/4 = 3$, and $2^5 = 6$ has order $12$—in agreement with the table above.</p>
+
+<div class="box warn" data-title="the most common mistakes with orders">
+  <ul>
+    <li><strong>$a^k \equiv 1$ does not imply that the order is $k$</strong>, only that the order <em>divides</em> $k$. To claim “the order is $k$,” you must also rule out the smaller exponents (more precisely, those of the form $k/q$).</li>
+    <li><strong>The order is not always $\varphi(m)$.</strong> The theorem only states $d \mid \varphi(m)$; $\operatorname{ord}_7(2) = 3 \ne 6$.</li>
+    <li><strong>The order makes sense only for a base relatively prime to the modulus.</strong> In a solution, always write down why $p \nmid a$ before talking about $\operatorname{ord}_p(a)$.</li>
+    <li><strong>The case $d = 1$ is possible, too.</strong> If an argument yields “the order is $1$ or $q$,” the case $d = 1$ (that is, $a \equiv 1$) must be ruled out or handled separately—this is one of the most common reasons for losing points.</li>
+  </ul>
+</div>
+
+<h2>Prime Divisors of $a^n - 1$</h2>
+<p>The real power of the order is that it links two divisibilities. If $p \mid a^n - 1$, then $d = \operatorname{ord}_p(a)$ divides both $n$ <em>and</em> $p - 1$. If we know a lot about $n$, this is a strong restriction on $p$.</p>
+
+<div class="box thm" data-title="the form of the prime divisors of $a^n - 1$">
+  <p>Let $p$ be a prime, $a$ an integer, and $n \ge 1$, and suppose that $p \mid a^n - 1$. Then $p \nmid a$, and $d = \operatorname{ord}_p(a)$ divides both $n$ and $p-1$. If, moreover, $p \mid a^{n/q} - 1$ holds for no prime divisor $q$ of $n$, then $d = n$, and therefore
+  $$p \equiv 1 \pmod n.$$</p>
+</div>
+<div class="box proof">
+  <p>If $p \mid a$, then $p \mid a^n$ and $p \mid a^n - 1$ would give $p \mid 1$. The relation $d \mid n$ comes from the fundamental property, and $d \mid p - 1$ from the corollary. If $d \lt n$, then $n/d \gt 1$ has a prime divisor $q$; then $d \mid n/q$, so $a^{n/q} \equiv 1 \pmod p$, which is impossible by hypothesis. Hence $d = n$, and $n = d \mid p - 1$.</p>
+</div>
+
+<p>In words: every prime divisor of $a^n - 1$ either already divides one of the numbers $a^{n/q} - 1$ (an “old” prime divisor) or leaves remainder $1$ when divided by $n$ (a “new” prime divisor). The most important special cases:</p>
+<ul>
+  <li><strong>$n = q$ is prime.</strong> If $p \mid a^q - 1$, then $p \mid a - 1$ or $p \equiv 1 \pmod q$.</li>
+  <li><strong>Prime divisors of the “quotient.”</strong> If $q$ is prime and $p \mid 1 + a + a^2 + \cdots + a^{q-1} = \frac{a^q - 1}{a - 1}$ (where $a \ne 1$), then $p = q$ or $p \equiv 1 \pmod q$. Indeed, if $p \mid a - 1$, then $a \equiv 1$, and the sum is $\equiv q \pmod p$, so $p \mid q$.</li>
+  <li><strong>Prime divisors of $a^{2^k} + 1$.</strong> If $p$ is an odd prime and $p \mid a^{2^k} + 1$, then $\operatorname{ord}_p(a) = 2^{k+1}$, and therefore $p \equiv 1 \pmod{2^{k+1}}$.</li>
+</ul>
+<p>The last one is worth thinking through separately, because it is the template for the “$+1$” problems.</p>
+
+<div class="box thm" data-title="prime divisors of Fermat numbers">
+  <p>If $p$ is a prime and $p \mid F_n = 2^{2^n} + 1$, then $p \equiv 1 \pmod{2^{n+1}}$.</p>
+</div>
+<div class="box proof">
+  <p>$F_n$ is odd, so $p$ is odd and $p \nmid 2$. By hypothesis, $2^{2^n} \equiv -1 \pmod p$; squaring gives $2^{2^{n+1}} \equiv 1$. Let $d = \operatorname{ord}_p(2)$. By the fundamental property, $d \mid 2^{n+1}$, so $d = 2^j$ for some exponent $0 \le j \le n + 1$. If $j \le n$, then $d \mid 2^n$, and so $2^{2^n} \equiv 1$; but $2^{2^n} \equiv -1$, hence $1 \equiv -1$, that is, $p \mid 2$—a contradiction. Therefore $d = 2^{n+1}$, and since $d \mid p - 1$, we are done.</p>
+</div>
+
+<p>The heart of the argument: <em>$-1$ is not $1$</em>. If $x^{N} \equiv -1$, then $x^{2N} \equiv 1$, so the order divides $2N$ but does not divide $N$. This always works for an odd modulus.</p>
+
+<div class="box example" data-title="Euler's discovery: $641 \mid 2^{32} + 1$">
+  <p><strong>Problem.</strong> Find a prime divisor of the number $2^{32} + 1 = 4{,}294{,}967{,}297$.</p>
+  <p><strong>How could we come up with this?</strong> Trying blindly, we would have to go up to $\sqrt{F_5} \approx 65{,}536$. By the theorem, however ($n = 5$), every prime divisor has the form $64k + 1$. Such primes, in order: $193$, $257$, $449$, $577$, $641$, … ($65$, $129$, $321$, $385$, $513$ are composite). The fifth candidate already works.</p>
+  <p><strong>Checking by hand, with a neat trick.</strong> Notice that $641 = 5 \cdot 2^7 + 1 = 5^4 + 2^4$. So modulo $641$,
+  $$5 \cdot 2^7 \equiv -1 \quad\text{and}\quad 5^4 \equiv -2^4.$$
+  Raising the first to the fourth power gives $5^4 \cdot 2^{28} \equiv 1$; substituting the second into this gives $-2^4 \cdot 2^{28} \equiv 1$, that is, $2^{32} \equiv -1 \pmod{641}$. Hence $641 \mid 2^{32} + 1$; the other factor is $6{,}700{,}417$.</p>
+  <p><strong>Takeaway.</strong> The order does not tell us <em>which</em> prime is a divisor, but it drastically narrows down the candidates. (With the quadratic residues of the next lesson, an even stronger statement can be proved: for $n \ge 2$, $p \equiv 1 \pmod{2^{n+2}}$, and then $641$ is already the second candidate.)</p>
+</div>
+
+<div class="box example" data-title="infinitely many primes $p \equiv 1 \pmod q$">
+  <p><strong>Problem.</strong> Let $q$ be a fixed prime. Prove that there are infinitely many primes $p$ with $p \equiv 1 \pmod q$.</p>
+  <p><strong>How could we come up with this?</strong> The “new” prime divisors are $\equiv 1 \pmod q$, and numbers of the form $\frac{a^q - 1}{a - 1}$ contain such divisors—apart from $q$ itself. Following Euclid's idea, we choose $a$ so that the prime divisor we find can be neither $q$ nor a prime that is already known.</p>
+  <p><strong>Solution.</strong> Suppose, for contradiction, that there are only finitely many such primes: $p_1, \ldots, p_k$ ($k = 0$ is allowed). Let
+  $$\begin{aligned}a &= q\,p_1 p_2 \cdots p_k,\\ N &= 1 + a + a^2 + \cdots + a^{q-1}.\end{aligned}$$
+  Here $a \ge 2$, so $N \gt 1$, and therefore $N$ has a prime divisor $p$. Since $N \equiv 1 \pmod a$, $p$ does not divide $a$: $p \ne q$ and $p \ne p_i$. On the other hand, $p \mid N \mid a^q - 1$. By the special case above, $p = q$ or $p \equiv 1 \pmod q$; the first is excluded, so $p \equiv 1 \pmod q$—and $p$ is not on the list. Contradiction.</p>
+  <p><strong>What should we watch out for?</strong> The condition $p \ne q$ is not automatic here: $q$ can divide $\frac{a^q - 1}{a - 1}$ (for example, $a = 4$, $q = 3$: $1 + 4 + 16 = 21$). We included $q$ among the factors of $a$ precisely to rule out this case.</p>
+</div>
+
+<div class="box method" data-title="the smallest prime divisor trick">
+  <p>If $p$ is the <strong>smallest</strong> prime divisor of $n$, then $\gcd(n,\,p - 1) = 1$, since every prime divisor of $p - 1$ is less than $p$, while every prime divisor of $n$ is at least $p$. Therefore, if $p \mid a^n - 1$, then $\operatorname{ord}_p(a)$ divides $\gcd(n,\,p-1) = 1$, that is, $a \equiv 1 \pmod p$.</p>
+  <p><strong>Model example:</strong> if $n \gt 1$, then $n \nmid 2^n - 1$. Indeed, if $n \mid 2^n - 1$, then $n$ is odd; let $p$ be its smallest prime divisor. Then $p \mid 2^n - 1$, so $2 \equiv 1 \pmod p$—impossible.</p>
+  <p>If the condition is $a^n \equiv -1$, then $a^{2n} \equiv 1$, and the order divides $\gcd(2n,\,p - 1)$. If $n$ is odd and $p$ is its smallest prime divisor, then $\gcd(n,\,p-1) = 1$ and $p - 1$ is even, so this gcd is exactly $2$, that is, the order is $1$ or $2$. This is also how the solution of IMO 1990/3 begins.</p>
+</div>
+
+<h2>Lagrange's Theorem on Polynomial Congruences</h2>
+<p>For the existence of primitive roots we will need a theorem that is important in its own right. For polynomials with real (or complex) coefficients, <a href="../5/5-algebra-06.html">we know</a> that a polynomial of degree $n$ has at most $n$ roots. Is this also true for congruences?</p>
+
+<div class="box def" data-title="root of a congruence">
+  <p>Let $f(x) = c_n x^n + c_{n-1}x^{n-1} + \cdots + c_0$ be a polynomial with integer coefficients. An integer $x_0$ is a <strong>root</strong> of the congruence $f(x) \equiv 0 \pmod m$ if $m \mid f(x_0)$. Since $x_0 \equiv x_1$ implies $f(x_0) \equiv f(x_1)$, the roots form residue classes; by the <em>number of roots</em> we mean the number of roots that are incongruent modulo $m$.</p>
+</div>
+
+<div class="box thm" data-title="Lagrange's theorem">
+  <p>Let $p$ be a prime, and let $f(x) = c_n x^n + \cdots + c_1 x + c_0$ be a polynomial with integer coefficients such that $p \nmid c_n$. Then the congruence
+  $$f(x) \equiv 0 \pmod p$$
+  has at most $n$ roots (incongruent modulo $p$).</p>
+</div>
+<div class="box proof">
+  <p>Induction on $n$. If $n = 0$, then $f = c_0$ and $p \nmid c_0$, so there is no root.</p>
+  <p>Let $n \ge 1$, and suppose the statement holds for polynomials of degree $n-1$. If $f$ has no root, we are done; otherwise let $r$ be a root. Applying the identity $x^k - r^k = (x - r)(x^{k-1} + x^{k-2}r + \cdots + r^{k-1})$ (<a href="../4/4-algebra-01.html">Polynomials and Factoring</a>) to each term gives
+  $$\begin{aligned}f(x) - f(r) &= \sum_{k=1}^{n} c_k\,(x^k - r^k)\\ &= (x - r)\,g(x),\end{aligned}$$
+  where $g$ is a polynomial of degree $n-1$ with integer coefficients and leading coefficient $c_n$ (this comes only from the term $k = n$). Now let $s$ be a root different from $r$ (that is, $s \not\equiv r$). Then
+  $$0 \equiv f(s) - f(r) = (s - r)\,g(s) \pmod p.$$
+  Since $p$ is prime and $p \nmid s - r$, Euclid's lemma gives $p \mid g(s)$. So the roots different from $r$ are all roots of $g$, which by the inductive hypothesis ($p \nmid c_n$) has at most $n - 1$ roots. Together with $r$, this gives at most $n$ roots.</p>
+</div>
+
+<div class="box warn" data-title="the hypotheses of the theorem">
+  <ul>
+    <li><strong>The modulus must be prime.</strong> The congruence $x^2 \equiv 1 \pmod 8$ has four roots: $1, 3, 5, 7$. The proof breaks down because for a composite modulus, $(s - r)g(s) \equiv 0$ does not imply $g(s) \equiv 0$ (for example, $8 \mid 2 \cdot 4$).</li>
+    <li><strong>The leading coefficient must not be divisible by $p$.</strong> Modulo $p$, the polynomial $px^2 + x$ is really of degree one. If every coefficient is divisible by $p$, then every number is a root.</li>
+    <li><strong>The bound can be sharp.</strong> By Fermat's little theorem, all $p$ residues are roots of the polynomial $x^p - x$—this does not contradict the theorem, since the degree is $p$.</li>
+  </ul>
+</div>
+
+<div class="box cor" data-title="two consequences of Lagrange's theorem">
+  <ol>
+    <li><strong>If a polynomial with integer coefficients of degree at most $n$ has more than $n$ roots modulo $p$, then all of its coefficients are divisible by $p$.</strong></li>
+    <li><strong>If $d \mid p - 1$, then the congruence $x^d \equiv 1 \pmod p$ has exactly $d$ roots.</strong></li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. If not every coefficient is divisible by $p$, let $c_k$ be the one with the largest index that is not. The polynomial $c_k x^k + \cdots + c_0$ is congruent to the original one at every point (the other terms are divisible by $p$), so it has the same roots; by Lagrange's theorem, there are at most $k \le n$ of them. Contradiction.</p>
+  <p>2. Let $p - 1 = de$. By the identity for $a^n - b^n$,
+  $$\begin{aligned}x^{p-1} - 1 &= (x^d)^e - 1 = (x^d - 1)\,h(x),\\ h(x) &= x^{d(e-1)} + x^{d(e-2)} + \cdots + x^d + 1.\end{aligned}$$
+  By Fermat's little theorem, the residues $1, 2, \ldots, p-1$ are all roots of the left-hand side. If $p \mid (x^d - 1)h(x)$, then $p$ divides one of the factors, so each of the $p - 1$ numbers is a root of $x^d - 1$ or of $h$. The polynomial $h$ has leading coefficient $1$ and degree $p - 1 - d$, so by Lagrange it has at most $p - 1 - d$ roots; hence $x^d - 1$ has at least $d$ roots. By Lagrange it has at most $d$, so it has exactly $d$.</p>
+</div>
+
+<p>The first consequence gives another proof of Wilson's theorem (Problem 8), and the second—surprisingly—is the key to the existence of primitive roots. Note that the second consequence is false for a composite modulus: modulo $8$, in the case $d = 2 \mid \varphi(8) = 4$, there are four roots, not two.</p>
+
+<h2>Primitive Roots</h2>
+
+<div class="box def" data-title="primitive root">
+  <p>An integer $g$ is a <strong>primitive root modulo $m$</strong> if $\gcd(g,\,m) = 1$ and $\operatorname{ord}_m(g) = \varphi(m)$. For a prime modulus: $g$ is a primitive root modulo $p$ if $\operatorname{ord}_p(g) = p - 1$.</p>
+</div>
+<p>If $g$ is a primitive root modulo $m$, then by part 3 of the corollary, the powers $g^1, g^2, \ldots, g^{\varphi(m)}$ are pairwise incongruent and relatively prime to $m$; there are $\varphi(m)$ of them, so <strong>they form a reduced residue system</strong>. For a prime modulus: the powers of $g$ run through all the nonzero residues. Modulo $7$, the number $3$ is such an element ($3, 2, 6, 4, 5, 1$); modulo $13$, the number $2$ is ($2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1$).</p>
+
+<div class="box thm" data-title="existence of a primitive root">
+  <p>For every prime $p$ there is a primitive root modulo $p$. Moreover, for every divisor $d \mid p - 1$, exactly $\varphi(d)$ of the residues $1, 2, \ldots, p - 1$ have order $d$. In particular, there are exactly $\varphi(p-1)$ primitive roots modulo $p$.</p>
+</div>
+<div class="box proof">
+  <p>For each divisor $d \mid p - 1$, let $\psi(d)$ denote the number of residues $a \in \{1, 2, \ldots, p - 1\}$ whose order is $d$.</p>
+  <p><strong>Step 1: counting.</strong> Each of the $p - 1$ residues has an order, and that order divides $p - 1$. Grouping the residues by their order,
+  $$\sum_{d \mid p-1} \psi(d) = p - 1.$$</p>
+  <p><strong>Step 2: $\psi(d) \le \varphi(d)$.</strong> If $\psi(d) = 0$, this is true. If $\psi(d) \ge 1$, let $a$ be an element of order $d$. Then $a^1, a^2, \ldots, a^d$ are pairwise incongruent, and all of them are roots of the congruence $x^d \equiv 1$, since $(a^k)^d = (a^d)^k \equiv 1$. By Lagrange's theorem, this congruence has at most $d$ roots—so these are all of its roots. Any element $b$ of order $d$ is also a root ($b^d \equiv 1$), so $b \equiv a^k$ for some exponent $1 \le k \le d$. By the lemma on the order of a power, $a^k$ has order $d/\gcd(d,\,k)$, which equals $d$ exactly when $\gcd(k,\,d) = 1$. There are $\varphi(d)$ such $k$ among $1, \ldots, d$. So in this case $\psi(d) = \varphi(d)$.</p>
+  <p><strong>Step 3: comparison with Gauss's identity.</strong> By the identity $\sum_{d \mid n}\varphi(d) = n$ from the <a href="../6/6-number-theory-04.html">previous level</a>,
+  $$p - 1 = \sum_{d \mid p-1} \psi(d) \le \sum_{d \mid p-1} \varphi(d) = p - 1.$$
+  Equality can hold only if $\psi(d) = \varphi(d)$ in every term. In particular, $\psi(p-1) = \varphi(p-1) \ge 1$: there is an element of order $p - 1$.</p>
+</div>
+
+<table class="compact">
+  <tr><th>$d$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$6$</td><td>$12$</td></tr>
+  <tr><th>elements of order $d$ mod $13$</th><td>$1$</td><td>$12$</td><td>$3, 9$</td><td>$5, 8$</td><td>$4, 10$</td><td>$2, 6, 7, 11$</td></tr>
+  <tr><th>$\psi(d) = \varphi(d)$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$4$</td></tr>
+</table>
+
+<div class="box note" data-title="the structure of the proof">
+  <p>The proof does not exhibit a specific primitive root; it shows that “not every element can have small order.” The key is Step 2: if there <em>is</em> an element of order $d$, then the elements of order $d$ are <em>all</em> powers of it. This relies on Lagrange's theorem—which is why the argument does not work for a composite modulus (modulo $8$, for example, there are $3$ elements of order $2$, namely $3, 5, 7$, even though $\varphi(2) = 1$).</p>
+</div>
+
+<div class="box thm" data-title="primitive root test">
+  <p>Let $p$ be a prime and $p \nmid g$. Then $g$ is a primitive root modulo $p$ if and only if for every prime divisor $q$ of $p - 1$,
+  $$g^{(p-1)/q} \not\equiv 1 \pmod p.$$</p>
+</div>
+<div class="box proof">
+  <p>If $g$ is a primitive root, then $g^k \not\equiv 1$ for positive exponents smaller than $p-1$. Conversely, if the order is $d \lt p - 1$, then $(p-1)/d$ has a prime divisor $q$, and $d \mid (p-1)/q$, so $g^{(p-1)/q} \equiv 1$. (This is the method “computing the order” with $d = p - 1$.)</p>
+</div>
+
+<div class="box example" data-title="finding a primitive root modulo $23$">
+  <p><strong>Problem.</strong> Find the smallest positive primitive root modulo $23$, and list all the primitive roots.</p>
+  <p><strong>Solution.</strong> $p - 1 = 22 = 2 \cdot 11$, so we need to examine the remainders of $g^{11}$ and $g^2$.</p>
+  <ul>
+    <li>$g = 2$: $2^{11} = 2048 = 89 \cdot 23 + 1$, so $2^{11} \equiv 1$. Not a primitive root (its order is $11$).</li>
+    <li>$g = 3$: $3^3 = 27 \equiv 4$, $3^9 \equiv 4^3 = 64 \equiv 18$, $3^{11} \equiv 18 \cdot 9 = 162 = 7 \cdot 23 + 1 \equiv 1$. No.</li>
+    <li>$g = 4 = 2^2$: $4^{11} = (2^{11})^2 \equiv 1$. No.</li>
+    <li>$g = 5$: $5^2 = 25 \equiv 2$, so $5^2 \not\equiv 1$, and $5^{11} = 5 \cdot (5^2)^5 \equiv 5 \cdot 2^5 = 160 = 7 \cdot 23 - 1 \equiv -1$. Both conditions hold: $5$ is a primitive root.</li>
+  </ul>
+  <p>By the lemma, the primitive roots are exactly the residues of the form $5^k$, where $1 \le k \le 22$ and $\gcd(k,\,22) = 1$, that is, $k$ is odd and $k \ne 11$. There are $\varphi(22) = 10$ of them: $k = 1, 3, 5, 7, 9, 13, 15, 17, 19, 21$, and the residues are $5, 10, 20, 17, 11, 21, 19, 15, 7, 14$.</p>
+  <p><strong>What should we watch out for?</strong> The test does not require computing all $22$ powers, only two. And notice: if $a^{11} \equiv 1$, then the square, cube, etc. of $a$ cannot be primitive roots either; that is why $4$ was eliminated right away.</p>
+</div>
+
+<div class="box history">
+  <p>Lagrange proved the polynomial theorem named after him in 1768. Euler conjectured the existence of primitive roots and tried to prove it; the first complete proof was published by Gauss in 1801 (<em>Disquisitiones Arithmeticae</em>). The name “primitive root” also comes from Euler, and our proof is essentially Gauss's. On the other hand, <strong>Artin's conjecture</strong> (1927) is still open: $2$ is a primitive root modulo $p$ for infinitely many primes $p$. Today no one can prove this for even a single fixed integer; Heath-Brown's 1986 theorem implies only that it holds for at least one of $2$, $3$, $5$—but we do not know which one.</p>
+</div>
+
+<h2>Which Moduli Have a Primitive Root?</h2>
+<p>For a composite modulus there is not always a primitive root. Modulo $8$, for example, $\varphi(8) = 4$, but the square of every odd number leaves remainder $1$ when divided by $8$, so every order is at most $2$. The same happens modulo $12$ (the squares of $1, 5, 7, 11$ are all $\equiv 1$). The complete answer is given by the following theorem.</p>
+
+<div class="box thm" data-title="moduli with a primitive root">
+  <p>There is a primitive root modulo $m \ge 2$ if and only if
+  $$m \in \{2,\ 4,\ p^k,\ 2p^k\},$$
+  where $p$ is an odd prime and $k \ge 1$.</p>
+</div>
+<p>We prove the “only if” part of the theorem, since this argument often comes up in problems; for the other cases we only sketch the existence.</p>
+<div class="box proof">
+  <p><strong>Two relatively prime factors greater than $2$.</strong> Let $m = m_1 m_2$, $\gcd(m_1,\,m_2) = 1$, $m_1, m_2 \ge 3$. Then $\varphi(m_1)$ and $\varphi(m_2)$ are both even (if $n \ge 3$ has an odd prime divisor $p$, then the even number $p - 1$ divides $\varphi(n)$; and if $n = 2^k$ with $k \ge 2$, then $\varphi(n) = 2^{k-1}$), so
+  $$L = \frac{\varphi(m_1)\,\varphi(m_2)}{2} = \varphi(m_1) \cdot \frac{\varphi(m_2)}{2}$$
+  is a common multiple of $\varphi(m_1)$ and $\varphi(m_2)$. If $\gcd(a,\,m) = 1$, then by Euler's theorem $a^L \equiv 1 \pmod{m_1}$ and $a^L \equiv 1 \pmod{m_2}$, so $a^L \equiv 1 \pmod m$. So every order is at most $L = \varphi(m)/2$ (since $\varphi$ is multiplicative), and there is no primitive root.</p>
+  <p><strong>The modulus $2^j$, $j \ge 3$.</strong> We show by induction that $a^{2^{j-2}} \equiv 1 \pmod{2^j}$ for every odd $a$. If $j = 3$: $a^2 \equiv 1 \pmod 8$ (the square of an odd number). If $a^{2^{j-2}} = 1 + t\,2^j$, then squaring gives
+  $$a^{2^{j-1}} = 1 + t\,2^{j+1} + t^2\,2^{2j} \equiv 1 \pmod{2^{j+1}}.$$
+  So every order is at most $2^{j-2} \lt 2^{j-1} = \varphi(2^j)$.</p>
+  <p><strong>What remains.</strong> If $m$ has two distinct odd prime divisors, or if $4 \mid m$ and $m$ has an odd prime divisor, then $m$ can be split into two relatively prime factors, each at least $3$. The remaining cases are $m = 2^j$ (of which only $j \le 2$ works), $m = p^k$, and $m = 2p^k$. Modulo $2$, $1$ is a primitive root; modulo $4$, $3$ is.</p>
+</div>
+
+<details class="more"><summary>Going further: primitive roots modulo $p^k$ and $2p^k$</summary>
+  <p>Let $g$ be a primitive root modulo $p$. If $g^{p-1} \equiv 1 \pmod{p^2}$, replace $g$ by $g + p$ (which is also a primitive root modulo $p$): by the binomial theorem, modulo $p^2$,
+  $$(g + p)^{p-1} \equiv g^{p-1} + (p-1)\,g^{p-2}\,p,$$
+  and here $p \nmid (p-1)g^{p-2}$, so $(g+p)^{p-1} \not\equiv 1 \pmod{p^2}$. One can show that a primitive root $g$ with $g^{p-1} \not\equiv 1 \pmod{p^2}$ is a primitive root modulo $p^k$ for every $k$; this is convenient to prove in the lesson on the <em>lifting the exponent lemma</em> (LTE). Finally, if $g$ is a primitive root modulo $p^k$, then whichever of $g$ and $g + p^k$ is odd is a primitive root modulo $2p^k$, because $\varphi(2p^k) = \varphi(p^k)$, and all powers of an odd number are congruent to $1$ modulo $2$.</p>
+</details>
+
+<h2>Index (Discrete Logarithm)</h2>
+<p>If $g$ is a primitive root modulo $p$, then every $a$ not divisible by $p$ can be written in the form $a \equiv g^k$, and the exponent $k$ is unique modulo $p - 1$ (corollary, part 2). This exponent behaves like a logarithm: it turns multiplication into addition.</p>
+
+<div class="box def" data-title="index">
+  <p>Let $g$ be a primitive root modulo $p$, and let $p \nmid a$. The <strong>index</strong> of $a$ (to the base $g$) is the unique $k \in \{0, 1, \ldots, p-2\}$ such that $g^k \equiv a \pmod p$. Notation: $\operatorname{ind}_g a$. It is also called the <strong>discrete logarithm</strong>.</p>
+</div>
+
+<div class="box thm" data-title="rules for computing with indices">
+  <p>If $p \nmid a$, $p \nmid b$, and $n \ge 0$, then
+  $$\begin{aligned}
+  \operatorname{ind}_g(ab) &\equiv \operatorname{ind}_g a + \operatorname{ind}_g b \pmod{p-1},\\
+  \operatorname{ind}_g(a^n) &\equiv n \cdot \operatorname{ind}_g a \pmod{p-1},
+  \end{aligned}$$
+  moreover, $\operatorname{ind}_g 1 = 0$, and for odd $p$, $\operatorname{ind}_g(-1) = \frac{p-1}{2}$.</p>
+</div>
+<div class="box proof">
+  <p>$g^{\operatorname{ind} a + \operatorname{ind} b} = g^{\operatorname{ind} a}\,g^{\operatorname{ind} b} \equiv ab \equiv g^{\operatorname{ind}(ab)}$, and by part 2 of the corollary, two powers of $g$ are congruent if and only if the exponents are congruent modulo $\operatorname{ord}_p(g) = p - 1$. The second rule follows from the first by induction. Finally, for $h = g^{(p-1)/2}$ we have $h^2 = g^{p-1} \equiv 1$, so $p \mid (h - 1)(h+1)$, that is, $h \equiv \pm 1$; but $h \not\equiv 1$, because $\frac{p-1}{2} \lt p - 1$ is smaller than the order. Hence $g^{(p-1)/2} \equiv -1$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 300" role="img" aria-label="The powers of 2 modulo 13 on a circle: the exponent inside, the residue outside">
+    <circle cx="170" cy="150" r="100" fill="none" stroke="var(--def)" stroke-width="1.5"/>
+    <g fill="none" stroke="var(--def)" stroke-width="1.8">
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(195.9 53.4) rotate(15)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(240.7 79.3) rotate(45)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(266.6 124.1) rotate(75)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(266.6 175.9) rotate(105)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(240.7 220.7) rotate(135)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(195.9 246.6) rotate(165)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(144.1 246.6) rotate(195)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(99.3 220.7) rotate(225)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(73.4 175.9) rotate(255)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(73.4 124.1) rotate(285)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(99.3 79.3) rotate(315)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(144.1 53.4) rotate(345)"/>
+    </g>
+    <circle cx="170.0" cy="50.0" r="5" fill="var(--warn)"/>
+    <circle cx="220.0" cy="63.4" r="5" fill="var(--def)"/>
+    <circle cx="256.6" cy="100.0" r="5" fill="var(--def)"/>
+    <circle cx="270.0" cy="150.0" r="5" fill="var(--def)"/>
+    <circle cx="256.6" cy="200.0" r="5" fill="var(--def)"/>
+    <circle cx="220.0" cy="236.6" r="5" fill="var(--def)"/>
+    <circle cx="170.0" cy="250.0" r="5" fill="var(--def)"/>
+    <circle cx="120.0" cy="236.6" r="5" fill="var(--def)"/>
+    <circle cx="83.4" cy="200.0" r="5" fill="var(--def)"/>
+    <circle cx="70.0" cy="150.0" r="5" fill="var(--def)"/>
+    <circle cx="83.4" cy="100.0" r="5" fill="var(--def)"/>
+    <circle cx="120.0" cy="63.4" r="5" fill="var(--def)"/>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="170.0" y="79.0">0</text>
+      <text x="208.0" y="89.2">1</text>
+      <text x="235.8" y="117.0">2</text>
+      <text x="246.0" y="155.0">3</text>
+      <text x="235.8" y="193.0">4</text>
+      <text x="208.0" y="220.8">5</text>
+      <text x="170.0" y="231.0">6</text>
+      <text x="132.0" y="220.8">7</text>
+      <text x="104.2" y="193.0">8</text>
+      <text x="94.0" y="155.0">9</text>
+      <text x="104.2" y="117.0">10</text>
+      <text x="132.0" y="89.2">11</text>
+    </g>
+    <g font-size="17" font-weight="bold" fill="currentColor" text-anchor="middle">
+      <text x="170.0" y="34.0">1</text>
+      <text x="231.0" y="50.3">2</text>
+      <text x="275.7" y="95.0">4</text>
+      <text x="292.0" y="156.0">8</text>
+      <text x="275.7" y="217.0">3</text>
+      <text x="231.0" y="261.7">6</text>
+      <text x="170.0" y="278.0">12</text>
+      <text x="109.0" y="261.7">11</text>
+      <text x="64.3" y="217.0">9</text>
+      <text x="48.0" y="156.0">5</text>
+      <text x="64.3" y="95.0">10</text>
+      <text x="109.0" y="50.3">7</text>
+    </g>
+  </svg>
+  <figcaption>The powers of $2$ modulo $13$. Inside (in gray) is the exponent $k$, outside is the remainder of $2^k$: the inner number belonging to an outer number $a$ is exactly $\operatorname{ind}_2 a$. One step around the circle means multiplying by $2$; the point $6$ steps away is $-1 \equiv 12$.</figcaption>
+</figure>
+
+<p>The index table modulo $13$ with base $g = 2$ (read off the figure above):</p>
+<table class="compact">
+  <tr><th>$a$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+  <tr><th>$\operatorname{ind}_2 a$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$2$</td><td>$9$</td><td>$5$</td><td>$11$</td><td>$3$</td><td>$8$</td><td>$10$</td><td>$7$</td><td>$6$</td></tr>
+</table>
+<p>Let's check the multiplication rule: $3 \cdot 5 = 15 \equiv 2$, and indeed $\operatorname{ind} 3 + \operatorname{ind} 5 = 4 + 9 = 13 \equiv 1 = \operatorname{ind} 2 \pmod{12}$.</p>
+
+<h3>The congruence $x^k \equiv a \pmod p$</h3>
+<p>The most important use of the index is that it turns a “power congruence” into a linear congruence, which <a href="../6/6-number-theory-01.html">we already know how to solve</a>.</p>
+
+<div class="box thm" data-title="$k$th power residues">
+  <p>Let $p$ be a prime, $p \nmid a$, $k \ge 1$, let $g$ be a primitive root modulo $p$, and let $d = \gcd(k,\,p - 1)$. The congruence
+  $$x^k \equiv a \pmod p$$
+  is solvable if and only if $d \mid \operatorname{ind}_g a$, and in that case it has exactly $d$ solutions modulo $p$. Stated without indices: the condition is equivalent to $a^{(p-1)/d} \equiv 1 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>Since $p \nmid a$, no solution is divisible by $p$, so every solution has the form $x \equiv g^y$, where $y$ is unique modulo $p - 1$, and different residues $y$ (modulo $p-1$) correspond to different residues $x$. By the rules for indices,
+  $$\begin{aligned}g^{ky} \equiv g^{\operatorname{ind} a} \pmod p &\iff\\ ky \equiv \operatorname{ind}_g a &\pmod{p-1}.\end{aligned}$$
+  This is a linear congruence in $y$: it is solvable if and only if $d = \gcd(k,\,p-1)$ divides $\operatorname{ind}_g a$, and in that case it has $d$ solutions modulo $p - 1$. These give $d$ different values of $x$ modulo $p$.</p>
+  <p>For the form without indices: $a^{(p-1)/d} \equiv g^{\operatorname{ind} a\cdot (p-1)/d}$, which is $1$ if and only if $p - 1 \mid \operatorname{ind} a \cdot \frac{p-1}{d}$, that is, if and only if $d \mid \operatorname{ind} a$.</p>
+</div>
+
+<div class="box cor" data-title="how many $k$th powers are there?">
+  <ul>
+    <li>The congruence $x^k \equiv 1 \pmod p$ has exactly $\gcd(k,\,p-1)$ solutions.</li>
+    <li>Exactly $\frac{p-1}{d}$ of the nonzero residues are $k$th powers ($d = \gcd(k,\,p-1)$): those whose index is divisible by $d$.</li>
+    <li>If $\gcd(k,\,p - 1) = 1$, then the map $x \mapsto x^k$ is a permutation of the residues: every residue is a $k$th power of exactly one residue.</li>
+  </ul>
+</div>
+<p>The case $k = 2$—which numbers are squares modulo $p$—is so important that the next lesson, <em>Quadratic Residues</em>, is entirely about it; there the condition without indices will appear under the name <em>Euler's criterion</em>.</p>
+
+<div class="box example" data-title="power congruences modulo $13$">
+  <p><strong>Problem.</strong> Solve modulo $13$: (a) $x^3 \equiv 5$; (b) $x^4 \equiv 5$; (c) $x^5 \equiv 6$.</p>
+  <p><strong>Solution.</strong> From the table, $\operatorname{ind}_2 5 = 9$ and $\operatorname{ind}_2 6 = 5$. With the substitution $x \equiv 2^y$:</p>
+  <ul>
+    <li>(a) $3y \equiv 9 \pmod{12}$. Here $d = \gcd(3,\,12) = 3 \mid 9$, so there are three solutions: $y \equiv 3 \pmod 4$, that is, $y \in \{3, 7, 11\}$, and $x \equiv 2^3 = 8$, $2^7 \equiv 11$, $2^{11} \equiv 7$. Check: $8^3 = 512 = 39 \cdot 13 + 5$.</li>
+    <li>(b) $4y \equiv 9 \pmod{12}$. Here $d = 4 \nmid 9$, so there is no solution. (Check without indices: $5^{12/4} = 125 = 9 \cdot 13 + 8 \not\equiv 1$.)</li>
+    <li>(c) $5y \equiv 5 \pmod{12}$, and $\gcd(5,\,12) = 1$, so there is a unique solution: $y \equiv 1$, $x \equiv 2$. Indeed, $2^5 = 32 \equiv 6$.</li>
+  </ul>
+  <p><strong>What should we watch out for?</strong> Congruences between indices are to be understood modulo $p - 1$, not modulo $p$! In part (a) we solve the congruence $3y \equiv 9$ modulo $12$, which is why we get three solutions.</p>
+</div>
+
+<div class="box warn" data-title="index: typical mistakes">
+  <ul>
+    <li><strong>Modulo $p - 1$, not modulo $p$.</strong> Indices live in the exponent, so they are reduced modulo the order relevant to exponents, $p - 1$.</li>
+    <li><strong>The residue $0$ has no index.</strong> The only solution of $x^k \equiv 0 \pmod p$ is $x \equiv 0$; this case must be handled separately.</li>
+    <li><strong>The index depends on the primitive root.</strong> A different choice of $g$ gives different numbers, but the condition “$d \mid \operatorname{ind}_g a$” does not depend on $g$ (as the form without indices shows).</li>
+  </ul>
+</div>
+
+<h2>Worked Competition Problems</h2>
+
+<div class="box example" data-title="power sums modulo $p$">
+  <p><strong>Problem.</strong> Let $p$ be a prime and $k \ge 1$ an integer. Find the remainder of the sum $S_k = 1^k + 2^k + \cdots + (p-1)^k$ modulo $p$.</p>
+  <p><strong>How could we come up with this?</strong> Small cases: $1 + 2 + \cdots + 12 = 78 \equiv 0 \pmod{13}$, and $1^{12} + \cdots + 12^{12} \equiv 12 \equiv -1$ (Fermat's little theorem). Conjecture: $S_k \equiv -1$ if $p - 1 \mid k$, and $0$ otherwise. With a primitive root, the residues form a geometric sequence—and that is what we have to sum.</p>
+  <p><strong>Solution.</strong> If $p - 1 \mid k$, then by Fermat's little theorem every term is $\equiv 1$, and $S_k \equiv p - 1 \equiv -1$.</p>
+  <p>If $p - 1 \nmid k$, let $g$ be a primitive root. Up to order, the residues $1, \ldots, p - 1$ are the residues $g^0, g^1, \ldots, g^{p-2}$, so
+  $$S_k \equiv \sum_{j=0}^{p-2} g^{jk} = \sum_{j=0}^{p-2} (g^k)^j \pmod p.$$
+  Multiply by $(g^k - 1)$: since the sum telescopes, $(g^k - 1)\,S_k \equiv g^{k(p-1)} - 1 \equiv 0$. Since $p - 1 \nmid k$, the fundamental property of the order gives $g^k \not\equiv 1$, so $p \nmid g^k - 1$, and therefore $p \mid S_k$.</p>
+  <p><strong>Second approach, without primitive roots.</strong> It suffices to find a residue $c \not\equiv 0$ with $c^k \not\equiv 1$. Such a residue exists: if $k \equiv k' \pmod{p-1}$ with $0 \lt k' \lt p - 1$, then $x^k \equiv x^{k'}$ for every $x$ not divisible by $p$, and by Lagrange's theorem, $x^{k'} \equiv 1$ has at most $k' \lt p - 1$ roots. Since $c\cdot 1, c \cdot 2, \ldots, c(p-1)$ is also a reduced residue system, $c^k S_k \equiv S_k$, that is, $(c^k - 1)S_k \equiv 0$, and so $S_k \equiv 0$.</p>
+  <p><strong>Takeaway.</strong> The trick “multiply the whole residue system by a constant” is the same as in the proof of Fermat's little theorem; the primitive root helps by handing us the $c$ needed for the trick right away ($c = g$).</p>
+</div>
+
+<div class="box example" data-title="IMO 1990/3">
+  <p><strong>Problem.</strong> Find all integers $n \gt 1$ for which
+  $$\frac{2^n + 1}{n^2}$$
+  is an integer.</p>
+  <p><strong>How could we come up with this?</strong> Small cases: $n = 3$ gives $\frac{9}{9} = 1$, which works; $n = 9$ gives $2^9 + 1 = 513 = 6 \cdot 81 + 27$, which does not; $n = 5, 7, 11, 15, 21$ do not work either. Conjecture: only $n = 3$. There are two questions: (1) which primes can divide $n$—the smallest prime divisor trick answers this; (2) to what power can $3$ appear—for this we need to understand how many times $2^n + 1$ is divisible by three.</p>
+  <p><strong>Step 1: $n$ is odd, and its smallest prime divisor is $3$.</strong> $2^n + 1$ is odd, so $n$ is odd as well. Let $p$ be the smallest prime divisor of $n$ ($p \ge 3$). Then $2^n \equiv -1 \pmod p$, so $2^{2n} \equiv 1$, and $d = \operatorname{ord}_p(2)$ divides both $2n$ and $p - 1$. Since every prime divisor of $n$ is at least $p$, while every prime divisor of $p - 1$ is less than $p$, we get $\gcd(n,\,p-1) = 1$, and so $\gcd(2n,\,p-1) = 2$. Hence $d \mid 2$. The case $d = 1$ is impossible ($2 \not\equiv 1$), so $d = 2$: $p \mid 2^2 - 1 = 3$, that is, $p = 3$.</p>
+  <p><strong>Step 2: the exponent of $3$.</strong> Lemma: <em>if $N$ is odd and $3^s$ is the highest power of $3$ dividing $N$, then $3^{s+1}$ is the highest power of $3$ dividing $2^N + 1$.</em></p>
+  <ul>
+    <li>If $3 \nmid N$ (that is, $s = 0$): for odd $N$, $2^N + 1 = 3 \cdot (2^{N-1} - 2^{N-2} + \cdots - 2 + 1)$. The parentheses contain $N$ terms, and since $2 \equiv -1$, each of them is $\equiv 1 \pmod 3$ (the term $(-1)^j\,2^{N-1-j}$ is $\equiv (-1)^j(-1)^{N-1-j} = (-1)^{N-1} = 1$). So the expression in parentheses is $\equiv N \not\equiv 0 \pmod 3$: $2^N + 1$ is divisible by $3$ exactly once.</li>
+    <li>The “single step”: if $x \equiv -1 \pmod 3$ and $3^e$ is the highest power of $3$ dividing $x + 1$, then $3^{e+1}$ divides $x^3 + 1$, but $3^{e+2}$ does not. Indeed, $x^3 + 1 = (x + 1)(x^2 - x + 1)$, and
+    $$x^2 - x + 1 = (x + 1)^2 - 3x.$$
+    Here $9 \mid (x+1)^2$, and since $x \equiv -1 \pmod 3$, we have $3x \equiv -3 \pmod 9$; so $x^2 - x + 1 \equiv 3 \pmod 9$: it is divisible by $3$ exactly once.</li>
+  </ul>
+  <p>If $N = 3^s t$ with $3 \nmid t$, then starting from $x = 2^t$ and applying the step $s$ times ($2^{3t}, 2^{9t}, \ldots, 2^{3^s t}$), we obtain the lemma.</p>
+  <p>Now let $n = 3^s m$ with $3 \nmid m$ and $s \ge 1$. By the lemma, $3^{s+1}$ divides $2^n + 1$ but $3^{s+2}$ does not; on the other hand, $3^{2s}$ divides $n^2$. Hence $2s \le s + 1$, that is, $s = 1$, and $n = 3m$.</p>
+  <p><strong>Step 3: $m = 1$.</strong> Suppose that $m \gt 1$, and let $q$ be the smallest prime divisor of $m$; $q \ge 5$, because $m$ is odd and $3 \nmid m$. By hypothesis, $q \mid 2^{3m} + 1 = 8^m + 1$, so $8^{2m} \equiv 1 \pmod q$. Since every prime divisor of $m$ is at least $q$, $\gcd(m,\,q - 1) = 1$, so $\operatorname{ord}_q(8)$ divides $\gcd(2m,\,q-1) = 2$. Hence $8^2 \equiv 1$, that is, $q \mid 63 = 3^2 \cdot 7$, and since $q \ge 5$, $q = 7$. But $8 \equiv 1 \pmod 7$, so $8^m + 1 \equiv 2 \pmod 7$—a contradiction. Therefore $m = 1$.</p>
+  <p><strong>Answer:</strong> $n = 3$ (and indeed $2^3 + 1 = 9 = 3^2$).</p>
+  <p><strong>What should we watch out for?</strong> In Step 3 you cannot simply argue “just as in Step 1”: there the smallest prime divisor was that of the whole of $n$, here it is that of $m$, and we are dealing with powers of $8$ instead of $2$. The possibility $q = 7$ really does arise ($7 \mid 8^2 - 1$), and it has to be ruled out separately. The lemma in Step 2 is a special case of the <em>lifting the exponent lemma</em> (LTE); we will prove it in general there.</p>
+</div>
+
+<h2>How Do We Write It Down?</h2>
+<div class="box method" data-title="a proper argument for full credit">
+  <ol>
+    <li><strong>State why the order exists.</strong> “Since $p \mid 2^n + 1$, $p$ does not divide $2$, so $d = \operatorname{ord}_p(2)$ makes sense.” This is one sentence, but leaving it out costs points.</li>
+    <li><strong>Collect the divisibilities for the order.</strong> Each piece of information $a^k \equiv 1$ gives “$d \mid k$,” Fermat's little theorem gives $d \mid p - 1$, and each piece of information $a^k \not\equiv 1$ gives “$d \nmid k$.” Write them one below the other, and only then draw conclusions.</li>
+    <li><strong>Justify the choice of the smallest prime divisor</strong> ($\gcd(n,\,p-1) = 1$), and do not forget that this says something only about the prime divisors of $n$, not about those of $p - 1$.</li>
+    <li><strong>Rule out the case $d = 1$ (and, if needed, $d = 2$) in a separate sentence.</strong></li>
+    <li><strong>When using Lagrange's theorem, write out the hypotheses:</strong> a prime modulus, and a leading coefficient not divisible by $p$.</li>
+    <li><strong>When using a primitive root, name the modulus,</strong> and invoke a primitive root only for a modulus for which one exists ($2, 4, p^k, 2p^k$). Writing “let $g$ be a primitive root modulo $n$” for a general $n$ is a mistake.</li>
+    <li><strong>At the end, check the solutions you found,</strong> and write down that they really are solutions. Deriving a “necessary condition” is not, by itself, a complete solution.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Find $\operatorname{ord}_{73}(10)$, and use it to explain how long the repeating block of the decimal expansion of $\frac{1}{73}$ is.</p>
+  <div class="check" data-answer="8" data-label="$\operatorname{ord}_{73}(10)=$"></div>
+  <details class="hint"><p>The order divides $\varphi(73) = 72$. Compute the remainders of $10^2$ and then $10^4$.</p></details>
+  <details class="solution"><p>$10^2 = 100 \equiv 27$, $10^4 \equiv 27^2 = 729 = 9 \cdot 73 + 72 \equiv -1 \pmod{73}$, so $10^8 \equiv 1$. The order divides $8$; the only prime divisor of $8$ is $2$, and $10^{8/2} = 10^4 \equiv -1 \not\equiv 1$, so by the method “computing the order,” $\operatorname{ord}_{73}(10) = 8$.</p>
+  <p>The decimal expansion: in each step of long division we multiply the remainder by $10$ and take the remainder modulo $73$; for $\frac{1}{73}$, the remainder after the $k$th step is $10^k \bmod 73$. The digits start repeating when the remainder $1$ first comes back, so the length of the repeating block is the order: $8$. Indeed, $73 \cdot 1{,}369{,}863 = 99{,}999{,}999 = 10^8 - 1$, so $\frac{1}{73} = \frac{1{,}369{,}863}{10^8 - 1} = 0.\overline{01369863}$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of the following are primitive roots modulo $11$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$2$</li>
+    <li>$3$</li>
+    <li>$4$</li>
+    <li>$5$</li>
+    <li data-correct>$6$</li>
+    <li data-correct>$7$</li>
+  </ul>
+  <details class="hint"><p>$p - 1 = 10 = 2 \cdot 5$. It is enough to compute the remainders of $g^2$ and $g^5$.</p></details>
+  <details class="solution"><p>By the test, $g$ is a primitive root if and only if $g^2 \not\equiv 1$ and $g^5 \not\equiv 1 \pmod{11}$. Since $g^2 \equiv 1$ holds only for $g \equiv \pm 1$, we only need to look at $g^5$.</p>
+  <ul>
+    <li>$2^5 = 32 \equiv -1$: a primitive root.</li>
+    <li>$3^5 = 243 = 22 \cdot 11 + 1 \equiv 1$: no (its order is $5$).</li>
+    <li>$4^5 = (2^5)^2 \equiv 1$: no.</li>
+    <li>$5^5$: $5^2 = 25 \equiv 3$, $5^4 \equiv 9$, $5^5 \equiv 45 \equiv 1$: no.</li>
+    <li>$6^5$: $6^2 = 36 \equiv 3$, $6^4 \equiv 9$, $6^5 \equiv 54 \equiv -1$: a primitive root.</li>
+    <li>$7^5$: $7^2 = 49 \equiv 5$, $7^4 \equiv 25 \equiv 3$, $7^5 \equiv 21 \equiv -1$: a primitive root.</li>
+  </ul>
+  <p>Modulo $11$ there are $\varphi(10) = 4$ primitive roots in all: $2, 6, 7, 8$ (here $8 = 2^3$ and $\gcd(3,\,10) = 1$).</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>How many solutions does the congruence $x^{30} \equiv 1 \pmod{37}$ have (counting solutions that are incongruent modulo $37$)?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>$37$ is prime; use the corollary of the theorem on $k$th power residues.</p></details>
+  <details class="solution"><p>$37$ is prime, and $p - 1 = 36$. $x \equiv 0$ is not a solution. With a primitive root $g$, write $x \equiv g^y$; the congruence becomes $30y \equiv 0 \pmod{36}$. This has $d = \gcd(30,\,36) = 6$ solutions modulo $36$ ($y = 0, 6, 12, 18, 24, 30$), so the original congruence has $6$ solutions modulo $37$. (In other words: $x^{30} \equiv 1 \iff \operatorname{ord}(x) \mid 30$; and since $\operatorname{ord}(x) \mid 36$, this is equivalent to $\operatorname{ord}(x) \mid 6$, that is, to $x^6 \equiv 1$, which by the corollary of Lagrange's theorem has exactly $6$ roots.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="proof">
+  <p>Let $q$ be an odd prime. Prove that every prime divisor of $2^q - 1$ has the form $2kq + 1$. Check the statement for the number $2^{11} - 1 = 2047$.</p>
+  <details class="hint"><p>What can the order of $2$ modulo $p$ be if $p \mid 2^q - 1$? And can $p$ be even?</p></details>
+  <details class="solution"><p>Let $p \mid 2^q - 1$. Since $2^q - 1$ is odd, $p$ is odd, so $p \nmid 2$, and $d = \operatorname{ord}_p(2)$ makes sense. Since $2^q \equiv 1$, we have $d \mid q$, so $d = 1$ or $d = q$. The case $d = 1$ would mean $2 \equiv 1 \pmod p$, which is impossible. Hence $d = q$, and since $d \mid p - 1$, $q \mid p - 1$. Since $p - 1$ is even and $q$ is odd, $2q \mid p - 1$, that is, $p = 2kq + 1$.</p>
+  <p>Check: $2047 = 23 \cdot 89$, and $23 = 2 \cdot 11 + 1$, $89 = 2 \cdot 4 \cdot 11 + 1$. (This example shows that the Mersenne number $2^q - 1$ is not always prime, even for prime $q$.)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Find all positive integers $n$ such that $n \mid 3^n - 2^n$.</p>
+  <details class="hint"><p>Suppose that $n \gt 1$, and let $p$ be its smallest prime divisor. Can $p = 2$ or $p = 3$? If not, then $2$ has an inverse modulo $p$: examine the order of $3 \cdot 2^{-1}$.</p></details>
+  <details class="solution"><p>$n = 1$ is a solution. Suppose that $n \gt 1$, and let $p$ be the smallest prime divisor of $n$; then $p \mid 3^n - 2^n$.</p>
+  <ul>
+    <li>$p = 2$ is impossible, because $3^n - 2^n$ is odd.</li>
+    <li>$p = 3$ is impossible, because $3^n - 2^n \equiv -2^n \not\equiv 0 \pmod 3$.</li>
+  </ul>
+  <p>Hence $p \ge 5$, and $2$ has an inverse $u$ modulo $p$ ($2u \equiv 1$). Let $c = 3u$. Multiplying the congruence $3^n \equiv 2^n$ by $u^n$ gives $c^n \equiv 1 \pmod p$. Since $p \nmid c$, the order $d = \operatorname{ord}_p(c)$ makes sense, and $d \mid n$ and $d \mid p - 1$. By the choice of the smallest prime divisor, $\gcd(n,\,p - 1) = 1$, so $d = 1$, that is, $3u \equiv 1$, and multiplying by $2$ gives $3 \equiv 2 \pmod p$. This would mean $p \mid 1$—a contradiction.</p>
+  <p>Answer: only $n = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Let $a \ge 2$ and $n \ge 1$ be integers. Prove that $n \mid \varphi(a^n - 1)$.</p>
+  <details class="hint"><p>What is the order of $a$ modulo $a^n - 1$?</p></details>
+  <details class="solution"><p>Let $m = a^n - 1 \ge 1$. Since $a^n - m = 1$, we have $\gcd(a,\,m) = 1$, so $\operatorname{ord}_m(a)$ makes sense. Clearly $a^n \equiv 1 \pmod m$. If $1 \le k \lt n$, then $1 \le a^k - 1 \lt a^n - 1 = m$, so $m \nmid a^k - 1$, that is, $a^k \not\equiv 1$. (The case $m = 1$, that is, $a = 2$, $n = 1$, is trivial: $1 \mid \varphi(1)$.) Hence $\operatorname{ord}_m(a) = n$, and the order divides $\varphi(m)$: $n \mid \varphi(a^n - 1)$.</p>
+  <p>For example, for $a = 2$, $n = 10$: $\varphi(1023) = \varphi(3 \cdot 11 \cdot 31) = 2 \cdot 10 \cdot 30 = 600$, which is indeed divisible by $10$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>(a) Prove that if $p$ is a prime and $p \not\equiv 1 \pmod 3$, then every integer is congruent to a perfect cube modulo $p$.<br>
+  (b) If $p \equiv 1 \pmod 3$, how many nonzero residues are cubes modulo $p$? Give the number for $p = 31$.</p>
+  <div class="check" data-answer="10" data-label="$p = 31$:"></div>
+  <details class="hint"><p>Use the theorem on $k$th power residues with $k = 3$: what is $\gcd(3,\,p-1)$?</p></details>
+  <details class="solution"><p>(a) If $p \not\equiv 1 \pmod 3$, then $3 \nmid p - 1$ (for $p = 3$, $p - 1 = 2$), so $\gcd(3,\,p-1) = 1$. By the theorem, for every $a$ not divisible by $p$, the congruence $x^3 \equiv a$ has exactly one solution; and $0$ is $0^3$. This can also be seen without indices: if $3u \equiv 1 \pmod{p-1}$, then $x = a^u$ works, because $x^3 = a^{3u} = a \cdot a^{3u - 1} \equiv a$ (by Fermat's little theorem, since $p - 1 \mid 3u - 1$; the case $p \mid a$ is trivial).</p>
+  <p>(b) If $p \equiv 1 \pmod 3$, then $d = \gcd(3,\,p - 1) = 3$, and the number of nonzero cubes is $\frac{p-1}{3}$: the residues whose index is divisible by $3$. (Alternatively: on the $p - 1$ nonzero residues, the map $x \mapsto x^3$ is exactly “$3$-to-$1$,” since $x^3 \equiv y^3 \iff (x y^{-1})^3 \equiv 1$, which by the corollary of Lagrange's theorem has exactly $3$ solutions.) For $p = 31$: $30/3 = 10$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove Wilson's theorem using Lagrange's theorem: consider the polynomial
+  $$f(x) = x^{p-1} - 1 - \prod_{k=1}^{p-1} (x - k).$$
+  What do the other coefficients of $f$ tell you about the numbers $1, 2, \ldots, p-1$?</p>
+  <details class="hint"><p>What is the degree of $f$? How many roots does it have modulo $p$? Apply the first consequence of Lagrange's theorem, and look at the constant term.</p></details>
+  <details class="solution"><p>For $p = 2$, $(p-1)! = 1 \equiv -1 \pmod 2$, and there is nothing to prove; let $p$ be odd. Both $x^{p-1}$ and the product $\prod (x-k)$ have degree $p-1$ and leading coefficient $1$, so $x^{p-1}$ cancels in their difference, and $f$ has degree at most $p - 2$. Every $k \in \{1, \ldots, p-1\}$ is a root of $f$ modulo $p$: by Fermat's little theorem $k^{p-1} - 1 \equiv 0$, and the product contains the factor $k - k = 0$. That is $p - 1 \gt p - 2$ roots, so by the first consequence of Lagrange's theorem, every coefficient of $f$ is divisible by $p$.</p>
+  <p>The constant term: $-1 - (-1)(-2)\cdots(-(p-1)) = -1 - (-1)^{p-1}(p-1)! = -1 - (p-1)!$, since $p - 1$ is even. So $p \mid (p-1)! + 1$, which is Wilson's theorem.</p>
+  <p>The other coefficients: let $\sigma_j$ denote the $j$th elementary symmetric polynomial of the numbers $1, 2, \ldots, p-1$ (the sum of all products of $j$ of them). By Vieta's formulas, the coefficient of $x^{p-1-j}$ in the product is $(-1)^j\sigma_j$, so for $1 \le j \le p - 2$ the coefficient of $x^{p-1-j}$ in $f$ is $-(-1)^j\sigma_j$. Hence $p \mid \sigma_j$ for every $1 \le j \le p - 2$. For example, for $p = 5$: $\sigma_1 = 10$, $\sigma_2 = 35$, $\sigma_3 = 50$, and $\sigma_4 = 24 \equiv -1$ (this is Wilson's theorem).</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Let $p \ge 5$ be a prime. Prove that the product of the primitive roots modulo $p$ (between $1$ and $p - 1$) is $\equiv 1 \pmod p$. What happens for $p = 3$?</p>
+  <details class="hint"><p>If $g$ is a primitive root, what about its inverse? Alternatively: write the primitive roots in the form $g^k$, and add up the exponents.</p></details>
+  <details class="solution"><p><strong>Solution 1 (pairing).</strong> Let $g$ be a primitive root and $h$ its inverse ($gh \equiv 1$). Then $h \equiv g^{p-2}$, and $\gcd(p-2,\,p-1) = 1$, so by the lemma on the order of a power, $h$ is also a primitive root. Moreover, $h \not\equiv g$, since otherwise $g^2 \equiv 1$, that is, the order would be at most $2$, whereas $p - 1 \ge 4$. So the primitive roots split into pairs $\{g, g^{-1}\}$, and the product of each pair is $1$.</p>
+  <p><strong>Solution 2 (with indices).</strong> The primitive roots are the residues $g^k$ with $1 \le k \le p-1$ and $\gcd(k,\,p-1) = 1$. Their product is $g^{K}$, where $K$ is the sum of all such $k$. If $k$ is such a number, so is $p - 1 - k$, and each pair $k \leftrightarrow p-1-k$ has sum $p - 1$; $k = \frac{p-1}{2}$ does not occur, because for $p \ge 5$ it has a common divisor greater than $1$ with $p - 1$. Hence $K = \frac{\varphi(p-1)}{2}\,(p-1)$ is divisible by $p - 1$, and $g^K \equiv 1$.</p>
+  <p>For $p = 3$, the only primitive root is $2$, and the product is $2 \equiv -1$: the statement fails there (this is exactly where the case $g = g^{-1}$ occurs).</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>(a) Use the order to prove that the Fermat numbers ($F_n = 2^{2^n} + 1$) are pairwise relatively prime.<br>
+  (b) Show that for every integer $k \ge 1$ there are infinitely many primes $p \equiv 1 \pmod{2^k}$.</p>
+  <details class="hint"><p>(a) If a prime $p$ divides both $F_m$ and $F_n$, what is $\operatorname{ord}_p(2)$? (b) Every $F_n$ has a prime divisor.</p></details>
+  <details class="solution"><p>(a) Let $m \lt n$, and suppose that a prime $p$ divides both $F_m$ and $F_n$. By the proof of the theorem on prime divisors of Fermat numbers, $p \mid F_m$ implies $\operatorname{ord}_p(2) = 2^{m+1}$, while $p \mid F_n$ implies $\operatorname{ord}_p(2) = 2^{n+1}$. These two numbers are different—a contradiction. Hence $\gcd(F_m,\,F_n) = 1$.</p>
+  <p>(b) For every $n \ge k - 1$, let $p_n$ be a prime divisor of the number $F_n \ge 3$. By the theorem, $p_n \equiv 1 \pmod{2^{n+1}}$, and since $2^k \mid 2^{n+1}$, $p_n \equiv 1 \pmod{2^k}$. By part (a), the primes $p_n$ are pairwise distinct (a common prime would divide two Fermat numbers). So we have found infinitely many such primes.</p>
+  <p>Remark: Euclid's theorem also follows from part (a) as a “by-product”—infinitely many pairwise relatively prime numbers greater than $1$ yield infinitely many distinct prime divisors (this is Goldbach's argument, which he communicated in a letter to Euler in 1730; it was made widely known by Pólya and Szegő's problem book). Part (a) can also be seen in an elementary way: $F_0 F_1 \cdots F_{n-1} = F_n - 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="competition">
+  <p>Find all pairs of primes $(p,\,q)$ such that $pq \mid 2^p + 2^q$.</p>
+  <details class="hint"><p>Handle separately the case when one of the primes is $2$. If both are odd, use Fermat's little theorem to show that $p \mid 2^{q-1} + 1$. What does this tell you about the exponent of $2$ in $\operatorname{ord}_p(2)$?</p></details>
+  <details class="solution"><p><strong>If one of the primes is $2$</strong>, say $p = 2$. If $q = 2$: $4 \mid 8$, which works. If $q$ is odd: $2q \mid 4 + 2^q$, that is (since $2 \mid 4 + 2^q$ and $\gcd(2,\,q) = 1$), $q \mid 4 + 2^q$. By Fermat's little theorem, $2^q \equiv 2$, so $q \mid 6$, that is, $q = 3$: indeed, $6 \mid 4 + 8 = 12$. By symmetry, $(3,\,2)$ is also a solution.</p>
+  <p><strong>If $p = q$ is odd</strong>, then $p^2 \mid 2^{p+1}$, which is impossible.</p>
+  <p><strong>If $p \ne q$ and both are odd.</strong> Since $p \mid 2^p + 2^q$ and $2^p \equiv 2 \pmod p$, we get $p \mid 2 + 2^q = 2(1 + 2^{q-1})$, and $p$ is odd, so $2^{q-1} \equiv -1 \pmod p$. Let $d = \operatorname{ord}_p(2)$. Then $2^{2(q-1)} \equiv 1$ gives $d \mid 2(q-1)$, but $d \nmid q - 1$ (otherwise $2^{q-1} \equiv 1 \not\equiv -1$).</p>
+  <p>Let $2^s$ be the highest power of $2$ dividing $q - 1$, and write $d = 2^u d'$ with $d'$ odd. Since $d \mid 2(q - 1)$, we have $u \le s + 1$, and $d'$ divides the odd part of $q - 1$. If $u \le s$, then $d \mid q - 1$ would follow. Hence $u = s + 1$, and since $d \mid p - 1$, $2^{s+1} \mid p - 1$.</p>
+  <p>That is, $2$ appears in $p - 1$ to a higher power than in $q - 1$. Swapping the roles ($q \mid 2^{p-1} + 1$), we similarly get that $2$ appears in $q - 1$ to a higher power than in $p - 1$. Contradiction.</p>
+  <p><strong>Answer:</strong> $(2,\,2)$, $(2,\,3)$, $(3,\,2)$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="ISL 2006 N5">
+  <p>Find all pairs of integers $x$, $y$ such that
+  $$\frac{x^7 - 1}{x - 1} = y^5 - 1.$$</p>
+  <details class="hint"><p>Which primes can divide the left-hand side? Show that every positive divisor of the left-hand side leaves remainder $0$ or $1$ when divided by $7$, and apply this to the two factors of $y^5 - 1$.</p></details>
+  <details class="solution"><p>Let $N = \frac{x^7 - 1}{x - 1} = 1 + x + x^2 + \cdots + x^6$ (here $x \ne 1$).</p>
+  <p><strong>Step 1: the prime divisors of $N$.</strong> Let $p \mid N$. Then $p \mid x^7 - 1$, so $p \nmid x$, and $\operatorname{ord}_p(x) \mid 7$, so the order is $1$ or $7$. If it is $1$, then $x \equiv 1$, and $N \equiv 7 \pmod p$, so $p = 7$. If it is $7$, then $7 \mid p - 1$. Hence every prime divisor of $N$ is $7$ or $\equiv 1 \pmod 7$, and therefore (as a product of such primes) every positive divisor of $N$ is $\equiv 0$ or $\equiv 1 \pmod 7$.</p>
+  <p><strong>Step 2: signs.</strong> $N \gt 0$, because for $x \ne 1$, $x^7 - 1$ and $x - 1$ have the same sign. So $y^5 = N + 1 \gt 1$, that is, $y \ge 2$. Then $y^5 - 1 = (y - 1)(y^4 + y^3 + y^2 + y + 1)$, and both factors are positive divisors of $N$.</p>
+  <p><strong>Step 3: contradiction.</strong> $y - 1 \equiv 0$ or $1 \pmod 7$, that is, $y \equiv 1$ or $y \equiv 2 \pmod 7$.</p>
+  <ul>
+    <li>$y \equiv 1$: $y^4 + y^3 + y^2 + y + 1 \equiv 5 \pmod 7$.</li>
+    <li>$y \equiv 2$: $y^4 + y^3 + y^2 + y + 1 \equiv 16 + 8 + 4 + 2 + 1 = 31 \equiv 3 \pmod 7$.</li>
+  </ul>
+  <p>Neither is $0$ or $1$—a contradiction. <strong>Answer:</strong> the equation has no integer solutions.</p>
+  <p><strong>What should we watch out for?</strong> The claim “every divisor is $0$ or $1$ modulo $7$” requires positive divisors (a negative divisor can have remainder $-1$); that is why Step 2 was needed.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1999/4">
+  <p>Find all pairs $(n,\,p)$, where $p$ is a prime, $n$ is a positive integer, $n \le 2p$, and
+  $$n^{p-1} \mid (p - 1)^n + 1.$$</p>
+  <details class="hint"><p>$n = 1$ always works. Otherwise, examine the smallest prime divisor $q$ of $n$ and the order of $p - 1$ modulo $q$. At the end, the binomial theorem helps.</p></details>
+  <details class="solution"><p><strong>$n = 1$</strong> is a solution for every $p$. From now on, let $n \ge 2$.</p>
+  <p><strong>$p = 2$:</strong> $n \le 4$ and $n \mid 1^n + 1 = 2$, so $n = 2$, and indeed $2^1 \mid 2$. This is the solution $(2,\,2)$.</p>
+  <p><strong>$p$ odd.</strong> Then $(p-1)^n + 1$ is odd, so $n$ is odd. Let $q$ be the smallest prime divisor of $n$ ($q \ge 3$). Then $q \mid (p-1)^n + 1$, so $q \nmid p - 1$, and $(p - 1)^{2n} \equiv 1 \pmod q$. The order $d = \operatorname{ord}_q(p - 1)$ divides both $2n$ and $q - 1$. Since $\gcd(n,\,q - 1) = 1$ (smallest prime divisor), $d \mid 2$. If $d = 1$, then $p - 1 \equiv 1$, and $(p-1)^n + 1 \equiv 2 \pmod q$, which cannot be $0$ since $q \ge 3$. Hence $d = 2$, and $(p-1)^2 \equiv 1$, $p - 1 \not\equiv 1$, so $p - 1 \equiv -1 \pmod q$, that is, $q \mid p$, so $q = p$.</p>
+  <p>Hence $p \mid n$, $n$ is odd, and $n \le 2p$: the only possibility is $n = p$. The condition becomes $p^{p-1} \mid (p-1)^p + 1$. By the binomial theorem,
+  $$(p - 1)^p + 1 = \sum_{k=0}^{p} \binom{p}{k} p^k (-1)^{p-k} + 1.$$
+  The term $k = 0$ is $(-1)^p = -1$, which cancels the $+1$. The term $k = 1$ is $p \cdot p = p^2$. The term $k = 2$ is $\binom p2 p^2$, and $\binom p2 = \frac{p(p-1)}{2}$ is divisible by $p$ (for odd $p$), so this term is divisible by $p^3$; so are the terms with $k \ge 3$. Hence $(p-1)^p + 1 = p^2 + (\text{a multiple of } p^3)$: it is divisible by $p^2$ but not by $p^3$. So $p - 1 \le 2$, $p = 3$, $n = 3$, and indeed $3^2 = 9 \mid 2^3 + 1 = 9$.</p>
+  <p><strong>Answer:</strong> $(1,\,p)$ for any prime $p$, as well as $(2,\,2)$ and $(3,\,3)$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Order:</strong> for $\gcd(a,\,m) = 1$, $\operatorname{ord}_m(a)$ is the smallest $d \ge 1$ such that $a^d \equiv 1 \pmod m$.</li>
+    <li><strong>Fundamental property:</strong> $a^k \equiv 1 \iff \operatorname{ord}_m(a) \mid k$. Hence the order divides $\varphi(m)$ (for a prime, $p - 1$), and $a^i \equiv a^j \iff i \equiv j \pmod{\operatorname{ord}_m(a)}$.</li>
+    <li><strong>Order of a power:</strong> $\operatorname{ord}(a^k) = \operatorname{ord}(a)/\gcd(\operatorname{ord}(a),\,k)$.</li>
+    <li><strong>Prime divisors:</strong> if $p \mid a^n - 1$, then $\operatorname{ord}_p(a) \mid \gcd(n,\,p-1)$; if $p$ divides none of the numbers $a^{n/q} - 1$, then $p \equiv 1 \pmod n$. The prime divisors of Fermat numbers are $\equiv 1 \pmod{2^{n+1}}$.</li>
+    <li><strong>Smallest prime divisor trick:</strong> if $p$ is the smallest prime divisor of $n$, then $\gcd(n,\,p-1) = 1$.</li>
+    <li><strong>Lagrange:</strong> modulo $p$, a polynomial of degree $n$ whose leading coefficient is not divisible by $p$ has at most $n$ roots; for a composite modulus this is false.</li>
+    <li><strong>Primitive root:</strong> modulo $p$ one always exists, and there are exactly $\varphi(p-1)$ of them; for every $d \mid p - 1$ there are $\varphi(d)$ elements of order $d$. Test: $g^{(p-1)/q} \not\equiv 1$ for every prime $q \mid p - 1$. A primitive root exists exactly for the moduli $2, 4, p^k, 2p^k$.</li>
+    <li><strong>Index:</strong> $\operatorname{ind}_g$ turns multiplication into addition modulo $p - 1$. The congruence $x^k \equiv a$ is solvable if and only if $\gcd(k,\,p-1) \mid \operatorname{ind}_g a$, and then it has $\gcd(k,\,p-1)$ solutions.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

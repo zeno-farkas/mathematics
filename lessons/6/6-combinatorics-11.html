@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planar Graphs and Euler's Formula</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-11">
+<main class="lesson">
+
+<h1>Planar Graphs and Euler's Formula</h1>
+<p class="lead">Which graphs can be drawn in the plane so that no two edges cross? In this lesson we prove Euler's famous formula $c - e + l = 2$ (for a drawing with $c$ vertices, $e$ edges, and $l$ faces), and we show how much follows from this single equation: a bound on the number of edges, the fact that $K_5$ and $K_{3,3}$ are not planar, the five-color theorem, and the fact that there are exactly five Platonic solids.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here is an old puzzle (popularized by the English puzzle maker H. E. Dudeney in the early 20th century): three houses must be connected to the gas, water, and electricity networks so that each of the three houses gets its own line to each of the three utilities, and the lines—running in a plane, say along the ground—<em>never cross each other</em>. Anyone who has tried it knows that eight lines still fit, but the ninth just won't. But why? How can we <em>prove</em> that it is impossible when there are infinitely many possible drawings?</p>
+<p>Another observation: the cube has $8$ vertices, $12$ edges, and $6$ faces, and $8 - 12 + 6 = 2$. For the tetrahedron, $4 - 6 + 4 = 2$; for a pyramid with a pentagonal base, $6 - 10 + 6 = 2$; for a prism with a hexagonal base, $12 - 18 + 8 = 2$. The answer is always $2$—Euler noticed this around $1750$. It turns out that the two phenomena are the same: the vertices and edges of a polyhedron form a graph that can be drawn without crossings, and for such graphs the &ldquo;rule of two&rdquo; always holds. And a great deal follows from it, from the utilities puzzle to map coloring.</p>
+
+<h2>Planar Graphs</h2>
+<p>In this lesson, <em>graph</em> always means a finite simple graph (no loops and no multiple edges) unless we say otherwise. In the lesson <a href="../3/3-combinatorics-03.html">First Steps with Graphs</a> we already saw that a graph can be drawn in many ways, and that a crossing of two edges is not a vertex. The question now is whether the crossings can be avoided.</p>
+
+<div class="box def" data-title="planar graph, plane drawing">
+  <p>A <strong>plane drawing</strong> of a graph is a drawing in the plane in which the vertices are represented by distinct points and the edges by non-self-intersecting curves (for example, polygonal paths) such that each edge joins its two endpoints, no edge passes through a vertex (other than its endpoints), and two edges meet at most at a common endpoint.</p>
+  <p>A graph is <strong>planar</strong> (for short, a <strong>planar graph</strong>) if it has a plane drawing.</p>
+</div>
+
+<p>Caution: planarity is a property of the <em>graph</em>, not of a particular drawing. The usual drawing of the complete graph $K_4$ (a square with its two diagonals) contains a crossing, yet $K_4$ is planar, because it can also be drawn differently—as a triangle with one vertex inside it.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 185" role="img" aria-label="Two drawings of K4: on the left, a square with its two diagonals, with one crossing; on the right, a triangle with an interior vertex, with no crossings, the four faces numbered">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="40" y1="30" x2="160" y2="30"/><line x1="160" y1="30" x2="160" y2="140"/>
+      <line x1="160" y1="140" x2="40" y2="140"/><line x1="40" y1="140" x2="40" y2="30"/>
+      <line x1="40" y1="30" x2="160" y2="140"/><line x1="160" y1="30" x2="40" y2="140"/>
+    </g>
+    <circle cx="100" cy="85" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="40" cy="30" r="5"/><circle cx="160" cy="30" r="5"/><circle cx="160" cy="140" r="5"/><circle cx="40" cy="140" r="5"/></g>
+    <g fill="var(--def-soft)" stroke="currentColor" stroke-width="2">
+      <polygon points="300,22 232,145 368,145"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="300" y1="22" x2="300" y2="103"/><line x1="232" y1="145" x2="300" y2="103"/><line x1="368" y1="145" x2="300" y2="103"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="300" cy="22" r="5"/><circle cx="232" cy="145" r="5"/><circle cx="368" cy="145" r="5"/><circle cx="300" cy="103" r="5"/></g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle" font-weight="bold">
+      <text x="279" y="95">1</text><text x="321" y="95">2</text><text x="300" y="134">3</text><text x="365" y="52">4</text>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="100" y="174">with one crossing</text><text x="300" y="174">plane drawing: 4 faces</text>
+    </g>
+  </svg>
+  <figcaption>Two drawings of $K_4$. In the left one, the red circle marks a crossing (it is not a vertex!). The right one is a plane drawing: it cuts the plane into four regions, or faces; face $4$ is the outer face, which extends to infinity.</figcaption>
+</figure>
+
+<div class="box def" data-title="face">
+  <p>If we &ldquo;cut out&rdquo; a plane drawing of a graph from the plane, what remains of the plane falls apart into connected pieces: two points belong to the same piece if they can be joined by a curve that does not touch the drawing. These pieces are called the <strong>faces</strong> (regions) of the drawing. Exactly one face is unbounded (it &ldquo;extends to infinity&rdquo;): this is the <strong>outer face</strong>. We denote the number of vertices by $c$, the number of edges by $e$, and the number of faces by $l$.</p>
+</div>
+
+<p>In the proofs we accept a single geometric fact, intuitively well known, without proof.</p>
+
+<div class="box thm" data-title="the Jordan curve theorem — accepted without proof">
+  <p>A non-self-intersecting closed curve cuts the plane into exactly two parts, an interior and an exterior: every curve that joins a point of the interior to a point of the exterior meets the closed curve. Near every point of the closed curve there are points of both parts.</p>
+</div>
+
+<details class="more"><summary>Going further: why is the curve theorem not trivial?</summary>
+  <p>The statement seems obvious, but its proof for arbitrary curves (even very &ldquo;zigzaggy&rdquo; ones) is surprisingly hard; this theorem, stated by Camille Jordan in $1887$, was proved rigorously only later. For a <em>closed polygonal curve</em>, however, there is an elementary proof: a point is &ldquo;inside&rdquo; if a ray starting from it (and passing through no vertex) crosses the polygonal curve an odd number of times. Since every planar graph can also be drawn with polygonal paths as edges, in competition problems we may safely cite the curve theorem.</p>
+</details>
+
+<p>Try it yourself! In the figure below, the graphs appear &ldquo;tangled up.&rdquo; Drag the vertices so that no crossings remain. Once you succeed, the figure also counts the faces (to do this, it uses the boundary walks of the drawing, which we will meet soon).</p>
+
+<figure class="geo" data-bbox="-5,5.4,5,-5" data-hint="Drag the points! Choose a graph at the top; pressing its button again restores the starting drawing.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const xmin = -5, u = 10 / W;
+    const circ = (order) => {
+      const V = [];
+      order.forEach((v, k) => { const a = Math.PI / 2 + 2 * Math.PI * k / order.length; V[v] = [3.2 * Math.cos(a), 0.6 + 3.2 * Math.sin(a)]; });
+      return V;
+    };
+    const pairs = (n, ok) => { const E = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (ok(i, j)) E.push([i, j]); return E; };
+    const graphs = [
+      {label: 'Cube', V: circ([0, 6, 3, 5, 1, 7, 2, 4]), E: pairs(8, (i, j) => [1, 2, 4].includes(i ^ j)), planar: true},
+      {label: 'Octahedron', V: circ([0, 2, 1, 4, 3, 5]), E: pairs(6, (i, j) => !(i % 2 === 0 && j === i + 1)), planar: true},
+      {label: 'K₅', V: circ([0, 1, 2, 3, 4]), E: pairs(5, () => true), planar: false},
+      {label: 'K₃,₃', V: circ([0, 3, 1, 4, 2, 5]), E: pairs(6, (i, j) => i < 3 && j >= 3), planar: false, two: true},
+    ];
+    let g = graphs[0], pts = [], objs = [], key = '', st = {cr: 0, bad: [], l: 0};
+    const orient = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const segDist = (p, a, c) => {
+      const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy;
+      let t = L > 0 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+    };
+    const countFaces = (P, E) => {
+      const adj = P.map(() => []);
+      E.forEach(([p, q]) => { adj[p].push(q); adj[q].push(p); });
+      adj.forEach((l, i) => l.sort((x, y) => Math.atan2(P[x][1] - P[i][1], P[x][0] - P[i][0]) - Math.atan2(P[y][1] - P[i][1], P[y][0] - P[i][0])));
+      const seen = new Set(); let f = 0;
+      for (const [p, q] of E) for (const [s, t] of [[p, q], [q, p]]) {
+        if (seen.has(s + ',' + t)) continue;
+        f++; let x = s, y = t;
+        while (!seen.has(x + ',' + y)) {
+          seen.add(x + ',' + y);
+          const l = adj[y], i = l.indexOf(x), w = l[(i - 1 + l.length) % l.length];
+          x = y; y = w;
+        }
+      }
+      return f;
+    };
+    const state = () => {
+      const P = pts.map((p) => [p.X(), p.Y()]);
+      const k = P.map((q) => q[0].toFixed(3) + ',' + q[1].toFixed(3)).join(';');
+      if (k === key) return st;
+      key = k;
+      const E = g.E, bad = E.map(() => false);
+      let cr = 0;
+      for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
+        const [a, c] = E[i], [d, e] = E[j];
+        if (a === d || a === e || c === d || c === e) continue;
+        if (orient(P[a], P[c], P[d]) * orient(P[a], P[c], P[e]) < 0 && orient(P[d], P[e], P[a]) * orient(P[d], P[e], P[c]) < 0) {
+          cr++; bad[i] = bad[j] = true;
+        }
+      }
+      P.forEach((w, v) => E.forEach(([a, c], i) => {
+        if (v !== a && v !== c && segDist(w, P[a], P[c]) < 0.12) { cr++; bad[i] = true; }
+      }));
+      st = {cr, bad, l: cr === 0 ? countFaces(P, E) : 0};
+      return st;
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; g = s; key = '';
+      pts = s.V.map((v, i) => {
+        const col = s.two && i >= 3 ? C.orange : C.blue;
+        const p = b.create('point', v, {name: '', size: narrow ? 7 : 8, showInfobox: false, fillColor: col, strokeColor: col});
+        p.on('drag', () => {
+          const x = Math.min(4.7, Math.max(-4.7, p.X())), y = Math.min(4.2, Math.max(-3.0, p.Y()));
+          if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+        });
+        return p;
+      });
+      const segs = s.E.map(([p, q], k) => b.create('segment', [pts[p], pts[q]],
+        {...T, strokeWidth: narrow ? 2.5 : 3, strokeColor: () => (state().bad[k] ? C.red : C.fg)}));
+      objs.push(...segs, ...pts);
+      b.update();
+    };
+    let x = xmin + 0.12;
+    graphs.forEach((s) => {
+      const e = b.create('button', [x, 4.95, s.label, () => build(s)], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      x += ((e.rendNodeButton.offsetWidth || s.label.length * 9 + 26) + 8) * u;
+    });
+    b.create('text', [xmin + 0.15, -3.75, () => { const s = state(); return 'c = ' + g.V.length + ', e = ' + g.E.length + ', crossings: ' + s.cr; }],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (state().cr ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => {
+      const s = state(), c = g.V.length, e = g.E.length;
+      if (s.cr === 0) return 'l = ' + s.l + ', c − e + l = ' + c + ' − ' + e + ' + ' + s.l + ' = ' + (c - e + s.l);
+      return g.planar ? 'Drag the vertices until no red is left!' : 'At least one crossing always remains.';
+    }], {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (state().cr === 0 ? C.green : C.muted)});
+    build(graphs[0]);
+  </script>
+  <figcaption>An untangling game. Crossing edges are red. The graphs of the cube and the octahedron can be untangled, and then you always get $c - e + l = 2$—no matter how you arranged the vertices. For $K_5$ and $K_{3,3}$ (blue vertices: &ldquo;houses,&rdquo; orange ones: &ldquo;utilities&rdquo;), however hard you try, at least one crossing remains. We prove why in the middle of the lesson.</figcaption>
+</figure>
+
+<h2>Euler's Formula</h2>
+
+<div class="box thm" data-title="Euler's formula">
+  <p>If a connected graph is drawn in the plane and the drawing has $c$ vertices, $e$ edges, and $l$ faces, then
+  $$c - e + l = 2.$$</p>
+</div>
+
+<p>The key to the proof is what happens to the faces when we delete an edge from the drawing. There are two cases, and they correspond to the difference between trees and cycles.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 205" role="img" aria-label="On the left: an edge f on a cycle, with two different faces, L1 and L2, on its two sides. On the right: the edge of a tree leading to a leaf; both of its sides belong to the same face, and a dashed curve goes around the leaf.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="30" y1="45" x2="140" y2="45"/><line x1="140" y1="155" x2="30" y2="155"/><line x1="30" y1="155" x2="30" y2="45"/>
+      <line x1="140" y1="45" x2="205" y2="100"/><line x1="205" y1="100" x2="140" y2="155"/>
+    </g>
+    <line x1="140" y1="45" x2="140" y2="155" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="var(--blue)"><circle cx="30" cy="45" r="5"/><circle cx="140" cy="45" r="5"/><circle cx="140" cy="155" r="5"/><circle cx="30" cy="155" r="5"/><circle cx="205" cy="100" r="5"/></g>
+    <text x="131" y="106" text-anchor="end" font-size="19" fill="var(--red)" font-style="italic">f</text>
+    <g font-size="19" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">
+      <text x="80" y="106">L₁</text><text x="166" y="106">L₂</text><text x="214" y="45">L₃</text>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="330" y1="110" x2="265" y2="160"/><line x1="330" y1="110" x2="395" y2="160"/><line x1="395" y1="160" x2="425" y2="105"/>
+    </g>
+    <line x1="330" y1="110" x2="330" y2="45" stroke="var(--red)" stroke-width="3.5"/>
+    <path d="M 318,78 C 288,0 372,0 342,78" fill="none" stroke="var(--fg-muted)" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <g fill="var(--blue)"><circle cx="330" cy="110" r="5"/><circle cx="265" cy="160" r="5"/><circle cx="395" cy="160" r="5"/><circle cx="425" cy="105" r="5"/><circle cx="330" cy="45" r="5"/></g>
+    <text x="322" y="100" text-anchor="end" font-size="19" fill="var(--red)" font-style="italic">f</text>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="115" y="194">(a) f lies on a cycle</text><text x="340" y="194">(b) f leads to a leaf</text>
+    </g>
+  </svg>
+  <figcaption>(a) The edge $f$ is part of a cycle: there are two different faces on its two sides ($L_1$ and $L_2$); if $f$ is deleted, the two merge into one face. (b) The edge $f$ leads to a leaf: the dashed curve goes around the leaf without touching the drawing and leads from one side of $f$ to the other, so the same face lies on both sides of $f$; deleting $f$ does not change the number of faces.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="deleting edges">
+  <p>Let $f$ be an edge of a graph drawn in the plane.</p>
+  <ol>
+    <li>If $f$ lies on a cycle of the graph, then there are two <em>different</em> faces on the two sides of $f$, and after $f$ is deleted these two faces merge while the other faces do not change: the number of faces decreases by exactly $1$.</li>
+    <li>If $f$ joins a leaf (a vertex of degree one) to the rest of the graph, and we delete the leaf as well, then the number of faces does not change.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Let $K$ be a cycle containing $f$. The drawing of $K$ is a non-self-intersecting closed curve, so by the curve theorem it cuts the plane into an interior and an exterior part, and near any interior point of $f$ there are points of both parts. A curve that does not touch the drawing cannot cross $K$, so points on the two sides of $f$ cannot lie in the same face: these are two different faces. If we delete $f$ (keeping its endpoints), the points of these two faces can be joined by crossing the place where $f$ used to be, so the two faces merge; deleting $f$ opens no route between points of any other faces, because a new connecting curve can only pass through the former location of $f$, and only these two faces touch there. So the number of faces decreases by $1$.</p>
+  <p><strong>2.</strong> Let $v$ be the leaf and $f = vw$. We can go around the point $v$ along a small arc around $v$ that leads from one side of $f$ to the other and touches no other edge (since no other edge starts at $v$). Hence the same face lies on both sides of $f$. If we delete $v$ and $f$, this face is enlarged by the former locations of $f$ and $v$, but it does not merge with any other face (each of the new points attaches to this one face). So the number of faces is unchanged.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Proof of Euler's formula: induction on the number of edges.</strong> For a fixed $c$, a connected graph has at least $c - 1$ edges, and it has exactly $c - 1$ edges if and only if it is a tree (see <a href="../4/4-combinatorics-04.html">Graphs: Paths, Cycles, and Trees</a>).</p>
+  <p><strong>Base case: the graph is a tree.</strong> Then $e = c - 1$, and we show that $l = 1$, using induction on $c$. If $c = 1$, the drawing is a single point, and the rest of the plane is a single face. If $c \ge 2$, the tree has a leaf; deleting it together with its edge, we get a tree with $c - 1$ vertices, whose drawing has $1$ face by the inductive hypothesis. By part 2 of the lemma, the deletion did not change the number of faces, so originally $l = 1$ as well. Hence for a tree
+  $$c - e + l = c - (c - 1) + 1 = 2.$$</p>
+  <p><strong>Inductive step: the graph is not a tree.</strong> Let $e \ge c$, and suppose that the statement holds for every connected graph with $c$ vertices and fewer edges. Since $G$ is connected but not a tree, it contains a cycle; let $f$ be an edge of this cycle. If we delete $f$, the graph remains connected: in every walk that used $f$, we can go along the other edges of the cycle instead. By part 1 of the lemma, after the deletion the drawing has $c$ vertices, $e - 1$ edges, and $l - 1$ faces. By the inductive hypothesis,
+  $$c - (e - 1) + (l - 1) = 2,$$
+  that is, $c - e + l = 2$.</p>
+</div>
+
+<div class="box cor" data-title="the number of faces does not depend on the drawing">
+  <p>Every plane drawing of a connected planar graph has the same number of faces, namely $l = e - c + 2$.</p>
+</div>
+
+<div class="box note">
+  <p>The structure of the proof reveals the &ldquo;meaning&rdquo; of the formula: a tree does not cut the plane apart, and every edge that closes a cycle creates exactly one new face. So the number $e - (c - 1)$, that is, the number of edges beyond those of a spanning tree, is exactly the number of bounded faces. If the graph is not connected but has $k$ components, the formula takes the form $c - e + l = 1 + k$ (see Problem 5).</p>
+</div>
+
+<h2>Degrees of Faces and the Edge Bound</h2>
+<p>Euler's formula is a single equation in three unknowns. To get bounds, we have to relate the number of faces to the number of edges—we do this by double counting, just as we proved the handshake lemma.</p>
+
+<div class="box def" data-title="degree of a face, boundary walk">
+  <p>Imagine walking around the inside of a face, along its boundary, so that the boundary is always on your right-hand side. When you arrive at a vertex, you continue along the next edge around that vertex (so at a leaf you turn back along the same edge). In a connected graph, the boundary of each face is traversed in this way by a single closed walk; this is the <strong>boundary walk</strong> of the face, and its length is the <strong>degree</strong> of the face, denoted $d(L)$. In other words, $d(L)$ is the number of <em>edge sides</em> that face toward $L$; if $L$ lies on both sides of an edge, that edge is counted twice.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 180" role="img" aria-label="A triangle with a leaf inside it attached to C, and a leaf outside it attached to B. Both the inner and the outer face have degree 5.">
+    <polygon points="40,150 200,150 120,30" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <g stroke="currentColor" stroke-width="2"><line x1="120" y1="30" x2="120" y2="95"/><line x1="200" y1="150" x2="252" y2="100"/></g>
+    <g fill="var(--blue)"><circle cx="40" cy="150" r="5"/><circle cx="200" cy="150" r="5"/><circle cx="120" cy="30" r="5"/><circle cx="120" cy="95" r="5"/><circle cx="252" cy="100" r="5"/></g>
+    <g font-size="15" fill="currentColor" font-style="italic">
+      <text x="24" y="168">A</text><text x="204" y="170">B</text><text x="128" y="26">C</text><text x="128" y="104">D</text><text x="258" y="96">E</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="120" y="135">inner face: 5</text><text x="215" y="45">outer face: 5</text>
+    </g>
+  </svg>
+  <figcaption>The boundary walk of the inner face is $A, B, C, D, C, A$ (the edge $CD$ is traversed twice), and that of the outer face is $A, C, B, E, B, A$ (outside, we go in the opposite direction so that the boundary stays on our right). Both faces have degree $5$, and the sum of their degrees is $10 = 2 \cdot 5 = 2e$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="sum of the face degrees">
+  <p>In a connected graph drawn in the plane,
+  $$\sum_{L} d(L) = 2e,$$
+  where the sum runs over all faces of the drawing.</p>
+</div>
+<div class="box proof">
+  <p>Count the pairs (edge side, face) in which the edge side faces toward the face. Counting by faces, we get $\sum d(L)$. Counting by edges: every edge has two sides, and each side faces toward exactly one face, so the number of pairs is $2e$.</p>
+</div>
+
+<div class="box lemma" data-title="every face is at least a triangle">
+  <p>Let $G$ be a connected simple graph drawn in the plane, with at least $3$ vertices. Then</p>
+  <ol>
+    <li>every face has degree at least $3$;</li>
+    <li>if $G$ contains no triangle (a cycle of length three), then every face has degree at least $4$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Consider the boundary walk of a face $L$. A closed walk of length $1$ would require a loop, and there are none. A closed walk of length $2$ has the form $u, v, u$; since there are no multiple edges, it traverses the same edge $uv$ twice, there and back. By the rule of the boundary walk, we turn back at a vertex only if no other edge starts there; so both $u$ and $v$ are leaves, and the (connected) graph consists of a single edge—a contradiction, since $c \ge 3$. Hence $d(L) \ge 3$.</p>
+  <p>If $d(L) = 3$, the boundary walk has the form $u, v, w, u$. Here any two of the vertices are adjacent in the walk, so, since there are no loops, they are pairwise distinct: this is a triangle. So if $G$ contains no triangle, then $d(L) \ge 4$.</p>
+</div>
+
+<div class="box thm" data-title="edge bound">
+  <p>If $G$ is a simple planar graph with at least $3$ vertices, then
+  $$e \le 3c - 6.$$
+  If, moreover, $G$ contains no triangle (for example, if $G$ is bipartite), then
+  $$e \le 2c - 4.$$</p>
+</div>
+<div class="box proof">
+  <p>First let $G$ be connected, and draw it in the plane. By the two lemmas,
+  $$2e = \sum_L d(L) \ge 3l, \quad\text{that is,}\quad l \le \frac{2e}{3}.$$
+  Substituting this into Euler's formula,
+  $$2 = c - e + l \le c - e + \frac{2e}{3} = c - \frac{e}{3},$$
+  which gives $e \le 3c - 6$. In the triangle-free case $2e \ge 4l$, and in the same way
+  $$2 = c - e + l \le c - e + \frac{e}{2} = c - \frac{e}{2},$$
+  so $e \le 2c - 4$.</p>
+  <p>If $G$ is not connected, draw its components side by side, far apart from each other, and then join each pair of neighboring components by one new edge running through the outer face. The resulting graph $G'$ is connected, simple (previously there were no edges between different components), drawn in the plane, and has $c$ vertices; and if $G$ was triangle-free, so is $G'$ (a new edge cannot lie on any cycle, because no other path joins its two endpoints: deleting it disconnects the graph). It has more edges than $G$, so $e(G) \lt e(G') \le 3c - 6$, or $\le 2c - 4$, respectively.</p>
+</div>
+
+<p>Equality $e = 3c - 6$ holds (for a connected graph) if and only if every face is a triangle: these are the <strong>triangulations</strong>, also called maximal planar graphs, because no edge can be added to them without destroying planarity. Examples are $K_4$ ($6 = 3\cdot 4 - 6$) and the graph of the octahedron ($12 = 3\cdot 6 - 6$).</p>
+
+<div class="box cor" data-title="there is a vertex of degree at most 5">
+  <p>Every simple planar graph has a vertex of degree at most $5$.</p>
+</div>
+<div class="box proof">
+  <p>If $c \le 2$, every degree is at most $1$. If $c \ge 3$, then by the handshake lemma and the edge bound,
+  $$\sum_v d(v) = 2e \le 6c - 12 \lt 6c,$$
+  so the average degree is less than $6$, and hence there is a vertex of degree less than $6$.</p>
+</div>
+
+<div class="box warn" data-title="the bound is only a necessary condition">
+  <p>The inequality $e \le 3c - 6$ is a <em>necessary</em> but not a sufficient condition for planarity. For $K_{3,3}$, the inequality $9 \le 3 \cdot 6 - 6 = 12$ holds, yet the graph is not planar. If a graph satisfies the bound, nothing follows; if it violates the bound, it is certainly not planar.</p>
+</div>
+
+<h2>$K_5$ and $K_{3,3}$</h2>
+
+<div class="box note" data-title="reminder: complete bipartite graph">
+  <p>The vertices of the complete bipartite graph $K_{m,n}$ fall into two classes, one with $m$ vertices and the other with $n$; two vertices are adjacent if and only if they belong to different classes. It has $mn$ edges. The graph of the utilities puzzle is $K_{3,3}$: the houses form one class, and the utilities the other.</p>
+</div>
+
+<div class="box thm" data-title="two nonplanar graphs">
+  <p>$K_5$ and $K_{3,3}$ are not planar.</p>
+</div>
+<div class="box proof">
+  <p><strong>$K_5$:</strong> $c = 5$ and $e = \binom 52 = 10$. For a planar graph, $e \le 3 \cdot 5 - 6 = 9$ would hold, but $10 \gt 9$.</p>
+  <p><strong>$K_{3,3}$:</strong> $c = 6$ and $e = 9$. $K_{3,3}$ is bipartite, so it contains no odd cycle, and in particular no triangle. By the bound for triangle-free planar graphs, we would have $e \le 2 \cdot 6 - 4 = 8$, but $9 \gt 8$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 215" role="img" aria-label="A drawing of K5 and a drawing of K3,3, each with exactly one crossing, marked with a red circle">
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <line x1="120" y1="20" x2="50" y2="135"/><line x1="50" y1="135" x2="190" y2="135"/><line x1="190" y1="135" x2="120" y2="20"/>
+      <line x1="120" y1="100" x2="120" y2="20"/><line x1="120" y1="100" x2="50" y2="135"/><line x1="120" y1="100" x2="190" y2="135"/>
+      <line x1="120" y1="185" x2="50" y2="135"/><line x1="120" y1="185" x2="190" y2="135"/><line x1="120" y1="100" x2="120" y2="185"/>
+      <path d="M120,185 C -10,200 -10,20 120,20"/>
+    </g>
+    <circle cx="120" cy="135" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="120" cy="20" r="5"/><circle cx="50" cy="135" r="5"/><circle cx="190" cy="135" r="5"/><circle cx="120" cy="100" r="5"/><circle cx="120" cy="185" r="5"/></g>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <polygon points="320,40 380.6,75 380.6,145 320,180 259.4,145 259.4,75"/>
+      <line x1="320" y1="40" x2="320" y2="180"/><line x1="259.4" y1="145" x2="380.6" y2="75"/>
+      <path d="M380.6,145 L404.9,159 A98,98 0 0 0 235.1,61 L259.4,75"/>
+    </g>
+    <circle cx="320" cy="110" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="320" cy="40" r="5.5"/><circle cx="380.6" cy="145" r="5.5"/><circle cx="259.4" cy="145" r="5.5"/></g>
+    <g fill="var(--orange)"><circle cx="380.6" cy="75" r="5.5"/><circle cx="320" cy="180" r="5.5"/><circle cx="259.4" cy="75" r="5.5"/></g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="120" y="210">K₅</text><text x="320" y="210">K₃,₃</text>
+    </g>
+  </svg>
+  <figcaption>Both graphs can be drawn with a single crossing—but not with fewer. Deleting any one edge of $K_5$, or any one edge of $K_{3,3}$, already yields a planar graph. The blue vertices of $K_{3,3}$ are the houses, and the orange ones are the utilities.</figcaption>
+</figure>
+
+<p>This solves the utilities puzzle: there are no nine pairwise noncrossing lines. Notice that nowhere in the proof did we have to examine the possible drawings—Euler's formula rules out all of them &ldquo;by computation.&rdquo;</p>
+
+<div class="box method" data-title="Euler's formula as a computational tool">
+  <ol>
+    <li><strong>Find the planar graph.</strong> The vertices and edges of a polyhedron, a dissection of a plane figure, a system of lines or diagonals, a map—the vertices, the edges, and the faces must be precisely defined.</li>
+    <li><strong>Count in two ways.</strong> From the vertices: $\sum d(v) = 2e$; from the faces: $\sum d(L) = 2e$. If you have information about the degrees (e.g., &ldquo;every vertex has degree three,&rdquo; &ldquo;every face is a pentagon or a hexagon&rdquo;), these become linear equations or inequalities.</li>
+    <li><strong>Substitute</strong> into the equation $c - e + l = 2$, and solve for the quantity you are looking for; it often pays to multiply Euler's formula by a cleverly chosen number ($6$ or $4$).</li>
+    <li><strong>Sharpness.</strong> For a bound, give an example where equality holds (the example is often a Platonic solid).</li>
+  </ol>
+</div>
+
+<h2>Coloring: The Five-Color Theorem</h2>
+<p>Map coloring is one of the oldest questions in graph theory: how many colors are needed to color the countries of a map so that countries sharing a stretch of common border get different colors? The question is really about graphs: connect the capital of each country with the capitals of the neighboring countries, each by a route that passes only through the two countries and crosses their common border once. These routes do not cross each other, so we get a planar graph, and a proper vertex coloring of it (adjacent vertices get different colors) is exactly a proper coloring of the map. Therefore, map coloring is the same as vertex coloring of planar graphs.</p>
+
+<p>By the greedy coloring from the lesson <a href="6-combinatorics-08.html">Graph Theory at the Competition Level</a>, $\Delta + 1$ colors always suffice, where $\Delta$ is the maximum degree; in planar graphs, however, $\Delta$ can be arbitrarily large. The existence of a vertex of degree at most $5$ gives much more.</p>
+
+<div class="box thm" data-title="six-color theorem">
+  <p>The vertices of every planar graph can be colored with $6$ colors.</p>
+</div>
+<div class="box proof">
+  <p>Induction on the number of vertices. If $c \le 6$, every vertex can get its own color. Let $c \gt 6$, and let $v$ be a vertex of degree at most $5$. The graph $G - v$ (delete $v$ and the edges at $v$) is also planar, so by the inductive hypothesis it can be properly colored with $6$ colors. The vertex $v$ has at most $5$ neighbors, and they use at most $5$ colors, so $v$ can get the sixth color.</p>
+</div>
+
+<p>Getting by with one color fewer takes a clever idea: swapping the colors along a two-colored chain. The idea is due to Alfred Kempe, who came up with it in $1879$ while trying to prove the four-color theorem; his proof was flawed, but in $1890$ Percy Heawood showed that the method gives a correct proof of the five-color theorem.</p>
+
+<div class="box def" data-title="Kempe chain">
+  <p>Consider a proper coloring of a graph, and let $i \ne j$ be two colors. Take the vertices of colors $i$ and $j$ and the edges between them; a component of this subgraph is an <strong>$(i, j)$-Kempe chain</strong>. If we swap the colors $i$ and $j$ on a Kempe chain, the coloring remains proper: within the chain, adjacent vertices still have different colors, and a vertex of the chain cannot have a neighbor of color $i$ or $j$ that is not in the chain.</p>
+</div>
+
+<div class="box thm" data-title="five-color theorem — Heawood, 1890">
+  <p>The vertices of every planar graph can be colored with $5$ colors.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 220" role="img" aria-label="Proof of the five-color theorem: the five neighbors of the vertex v have five different colors; the chain of vertices of colors 1 and 3, together with v, forms a cycle that separates the neighbor of color 2 from the neighbor of color 4">
+    <polygon points="200,115 200,53 300,38 348,112 236,165" fill="var(--note-soft)" stroke="none"/>
+    <g stroke="currentColor" stroke-width="1.8">
+      <line x1="200" y1="115" x2="259" y2="96"/><line x1="200" y1="115" x2="164" y2="165"/><line x1="200" y1="115" x2="141" y2="96"/>
+      <line x1="259" y1="96" x2="290" y2="116"/><line x1="164" y1="165" x2="105" y2="195"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="3.5" fill="none">
+      <polyline points="200,115 200,53 300,38 348,112 236,165 200,115"/>
+    </g>
+    <circle cx="200" cy="115" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+    <text x="200" y="120" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">v</text>
+    <g stroke="none">
+      <circle cx="200" cy="53" r="11" fill="var(--red)"/><circle cx="259" cy="96" r="11" fill="var(--blue)"/>
+      <circle cx="236" cy="165" r="11" fill="var(--green)"/><circle cx="164" cy="165" r="11" fill="var(--orange)"/>
+      <circle cx="141" cy="96" r="11" fill="var(--purple)"/>
+      <circle cx="300" cy="38" r="11" fill="var(--green)"/><circle cx="348" cy="112" r="11" fill="var(--red)"/>
+      <circle cx="290" cy="116" r="11" fill="var(--orange)"/><circle cx="105" cy="195" r="11" fill="var(--blue)"/>
+    </g>
+    <g font-size="13" font-weight="bold" fill="var(--bg)" text-anchor="middle">
+      <text x="200" y="58">1</text><text x="259" y="101">2</text><text x="236" y="170">3</text><text x="164" y="170">4</text><text x="141" y="101">5</text>
+      <text x="300" y="43">3</text><text x="348" y="117">1</text><text x="290" y="121">4</text><text x="105" y="200">2</text>
+    </g>
+    <g font-size="14" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="182" y="40">v₁</text><text x="262" y="78">v₂</text><text x="258" y="190">v₃</text><text x="150" y="190">v₄</text><text x="118" y="88">v₅</text>
+    </g>
+  </svg>
+  <figcaption>If $v_1$ and $v_3$ are in the same $(1, 3)$-Kempe chain, then the path in the chain, together with $v$, forms a cycle $C$ (thick line). The vertex $v_2$ lies inside the cycle (shaded region) and $v_4$ outside it, so no path with colors $2$ and $4$ can join them.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Induction on the number of vertices; for $c \le 5$ there is nothing to prove. Let $c \gt 5$, draw $G$ in the plane, and let $v$ be a vertex of degree at most $5$. By the inductive hypothesis, $G - v$ can be properly colored with the colors $1, 2, 3, 4, 5$. If the neighbors of $v$ use at most $4$ colors, $v$ gets the fifth one, and we are done.</p>
+  <p>There remains the case $d(v) = 5$ in which the neighbors use all five colors. Let the neighbors, in order around $v$, be $v_1, v_2, v_3, v_4, v_5$, and let the color of $v_i$ be $i$.</p>
+  <p><strong>Case 1: $v_1$ and $v_3$ are in different $(1, 3)$-Kempe chains</strong> (in the coloring of $G - v$). Swap colors $1$ and $3$ on the chain containing $v_1$. The coloring remains proper, $v_1$ gets color $3$, and $v_3$ keeps color $3$, since it is not in this chain. Now no neighbor of $v$ has color $1$, so $v$ can get color $1$.</p>
+  <p><strong>Case 2: $v_1$ and $v_3$ are in the same $(1, 3)$-Kempe chain.</strong> Then there is a path $P$ between them all of whose vertices have color $1$ or $3$. The path $P$, together with the edges $vv_1$ and $vv_3$, forms a cycle $C$ in $G$. In the drawing, $C$ is a non-self-intersecting closed curve. The edges around $v$ come in the order $vv_1, vv_2, vv_3, vv_4, vv_5$, so the edges $vv_1$ and $vv_3$, which belong to $C$, divide the &ldquo;angular region&rdquo; around $v$ into two parts: the edge $vv_2$ starts out into one of them, and the edge $vv_4$ (and $vv_5$) into the other. These edges do not cross $C$, and their endpoints are not on $C$ (because $v_2$ and $v_4$ have colors $2$ and $4$, respectively), so $v_2$ and $v_4$ lie on different sides of the cycle $C$. By the curve theorem, any path joining $v_2$ to $v_4$—since its edges cannot cross the edges of $C$—must pass through a vertex of $C$. The vertices of $C$ are $v$ (which is not in $G - v$) and vertices of colors $1$ and $3$, so there is no path between $v_2$ and $v_4$ all of whose vertices have color $2$ or $4$. Hence $v_2$ and $v_4$ are in different $(2, 4)$-Kempe chains, and the argument of Case 1 applies to colors $2$ and $4$: after a swap on the chain of $v_2$, the vertex $v$ can get color $2$.</p>
+</div>
+
+<div class="box history" data-title="the four-color theorem">
+  <p>In $1852$, Francis Guthrie noticed that the map of the counties of England can be colored with $4$ colors, and he conjectured that this holds for every map. The conjecture, the <strong>four-color theorem</strong>, was proved by Kenneth Appel and Wolfgang Haken in $1976$, with a proof that checks more than a thousand cases by computer—it was the first major theorem whose proof could not have been done without a computer. Four colors cannot be replaced by fewer: $K_4$ is planar and has four pairwise adjacent vertices. To this day, no short proof that can be checked &ldquo;by hand&rdquo; is known.</p>
+</div>
+
+<h2>Convex Polyhedra and Platonic Solids</h2>
+
+<div class="box def" data-title="convex polyhedron">
+  <p>A solid is <strong>convex</strong> if the segment joining any two of its points lies entirely in the solid. A <strong>convex polyhedron</strong> is a convex solid bounded by finitely many polygons; these are its <strong>faces</strong>, the sides of the faces are its <strong>edges</strong>, and the vertices of the faces are its <strong>vertices</strong>. Adjacent faces do not lie in the same plane.</p>
+</div>
+
+<p>Examples are the rectangular prism, prisms in general, and pyramids. A few properties that we accept intuitively as consequences of convexity: every edge is a side of exactly two faces; at every vertex at least $3$ faces and at least $3$ edges meet; the intersection of two different faces is either empty, or a common vertex, or a common edge (the planes of two faces meet in a line, and the intersection of the two convex faces can only be a single segment of this line). In particular, two faces have at most one common edge.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 185" role="img" aria-label="On the left, a cube in oblique projection, with the front face highlighted; on the right, a plane drawing of the cube: the outer square is the front face, and the small inner square is the back face">
+    <polygon points="30,60 130,60 130,160 30,160" fill="var(--def-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="75" y1="20" x2="175" y2="20"/><line x1="175" y1="20" x2="175" y2="120"/>
+      <line x1="30" y1="60" x2="75" y2="20"/><line x1="130" y1="60" x2="175" y2="20"/><line x1="130" y1="160" x2="175" y2="120"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="75" y1="20" x2="75" y2="120"/><line x1="75" y1="120" x2="175" y2="120"/><line x1="30" y1="160" x2="75" y2="120"/>
+    </g>
+    <polygon points="230,15 380,15 380,165 230,165" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <polygon points="280,65 330,65 330,115 280,115" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="230" y1="15" x2="280" y2="65"/><line x1="380" y1="15" x2="330" y2="65"/><line x1="380" y1="165" x2="330" y2="115"/><line x1="230" y1="165" x2="280" y2="115"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="230" cy="15" r="4"/><circle cx="380" cy="15" r="4"/><circle cx="380" cy="165" r="4"/><circle cx="230" cy="165" r="4"/>
+      <circle cx="280" cy="65" r="4"/><circle cx="330" cy="65" r="4"/><circle cx="330" cy="115" r="4"/><circle cx="280" cy="115" r="4"/>
+    </g>
+    <text x="203" y="98" text-anchor="middle" font-size="22" fill="var(--fg-muted)">→</text>
+  </svg>
+  <figcaption>&ldquo;Unfolding&rdquo; the cube into the plane. If we peek into the cube through its front face (blue), the other faces appear inside it: the back face (orange) is the small square, and the four side faces are the four trapezoids forming the frame. The front face corresponds to the outer face.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Euler's polyhedron formula">
+  <p>If a convex polyhedron has $c$ vertices, $e$ edges, and $l$ faces, then $c - e + l = 2$.</p>
+</div>
+<div class="box proof">
+  <p>We show that the vertices and edges of the polyhedron form a connected planar graph that has a plane drawing whose faces correspond exactly to the faces of the polyhedron. Choose a face $L_0$, and place a point $O$ outside the polyhedron, very close to an interior point of $L_0$. Project the surface of the polyhedron from $O$ onto the plane of the face $L_0$: the image of a point $P$ of the surface is the intersection of the line $OP$ with the plane. A ray from $O$ that enters the interior of the polyhedron enters through the face $L_0$ and—by convexity—exits at exactly one point; so all points of the other faces have distinct images; the points shared with $L_0$ (the edges and vertices of $L_0$) stay in place, and all other points fall into the interior of $L_0$ (if $O$ is close enough to $L_0$). The projection takes the vertices to distinct points, the edges to noncrossing segments, and the other faces to nonoverlapping polygons that fill $L_0$ without gaps. We get a graph drawn in the plane with $c$ vertices and $e$ edges, whose bounded faces are the images of the $l - 1$ faces other than $L_0$, and whose outer face corresponds to $L_0$: $l$ faces in total. The graph is connected, since on the surface of the polyhedron we can get from any vertex to any other along edges. By Euler's formula, $c - e + l = 2$.</p>
+</div>
+
+<p>Such a drawing, made by &ldquo;peeking in&rdquo; through a face, is called a <strong>Schlegel diagram</strong> of the polyhedron. The argument also shows that the graph of every convex polyhedron is a simple planar graph in which every vertex has degree at least $3$ and every face has degree (number of sides) at least $3$.</p>
+
+<div class="box warn" data-title="the formula can fail for nonconvex solids">
+  <p>Take a square frame (a &ldquo;picture frame&rdquo;): from a square prism, cut out a smaller square prism with edges parallel to its edges, going through the full height, from the top face all the way to the bottom face, and divide the top and the bottom face into four trapezoids each. This solid has $16$ vertices, $32$ edges, and $16$ faces, and $16 - 32 + 16 = 0 \ne 2$. Euler's formula does not hold for solids &ldquo;with holes&rdquo;; in the proof we used convexity (the fact that the surface can be projected onto the plane) in an essential way.</p>
+</div>
+
+<div class="box def" data-title="Platonic solid">
+  <p>A convex polyhedron is a <strong>Platonic solid</strong> (regular polyhedron) if its faces are congruent regular polygons and the same number of faces meet at each vertex.</p>
+</div>
+
+<div class="box thm" data-title="the five Platonic solids">
+  <p>There are at most five Platonic solids: if every face is a $p$-gon and $q$ edges meet at every vertex, then the pair $(p, q)$ is one of the following: $(3, 3)$, $(4, 3)$, $(3, 4)$, $(5, 3)$, $(3, 5)$.</p>
+</div>
+<div class="box proof">
+  <p>Every vertex has degree $q$, and every face has degree $p$; here $p \ge 3$ and $q \ge 3$. The two forms of double counting are
+  $$qc = 2e, \qquad pl = 2e.$$
+  Hence
+  $$c = \frac{2e}{q}, \qquad l = \frac{2e}{p}.$$
+  Substituting these into Euler's formula and then dividing by $2e$, we get
+  $$\begin{gathered}\frac{2e}{q} - e + \frac{2e}{p} = 2\\ \Longrightarrow\quad \frac1q + \frac1p = \frac12 + \frac1e \gt \frac12.\end{gathered}$$
+  If $p \ge 6$ or $q \ge 6$, then (since the other one is at least $3$) we would have $\frac1p + \frac1q \le \frac13 + \frac16 = \frac12$, a contradiction. If $p = 3$, then $\frac1q \gt \frac16$, that is, $q \in \{3, 4, 5\}$. If $p = 4$, then $\frac1q \gt \frac14$, that is, $q = 3$. If $p = 5$, then $\frac1q \gt \frac3{10}$, that is, $q = 3$. There are no other possibilities.</p>
+  <p>In each case, $e$ is also determined: $\frac1e = \frac1p + \frac1q - \frac12$, and then $c = \frac{2e}{q}$ and $l = \frac{2e}{p}$. The table below summarizes the results.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th>$(p, q)$</th><th>solid</th><th>$c$</th><th>$e$</th><th>$l$</th></tr></thead>
+  <tbody>
+    <tr><td>$(3, 3)$</td><td>tetrahedron</td><td>$4$</td><td>$6$</td><td>$4$</td></tr>
+    <tr><td>$(4, 3)$</td><td>cube (hexahedron)</td><td>$8$</td><td>$12$</td><td>$6$</td></tr>
+    <tr><td>$(3, 4)$</td><td>octahedron</td><td>$6$</td><td>$12$</td><td>$8$</td></tr>
+    <tr><td>$(5, 3)$</td><td>dodecahedron</td><td>$20$</td><td>$30$</td><td>$12$</td></tr>
+    <tr><td>$(3, 5)$</td><td>icosahedron</td><td>$12$</td><td>$30$</td><td>$20$</td></tr>
+  </tbody>
+</table>
+
+<figure class="svg">
+  <svg viewBox="0 0 480 386" role="img" aria-label="Schlegel diagrams of the five Platonic solids: tetrahedron, cube, octahedron, dodecahedron, icosahedron">
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="80" y1="18" x2="28" y2="108"/>
+      <line x1="28" y1="108" x2="132" y2="108"/>
+      <line x1="132" y1="108" x2="80" y2="18"/>
+      <line x1="80" y1="18" x2="80" y2="78"/>
+      <line x1="28" y1="108" x2="80" y2="78"/>
+      <line x1="132" y1="108" x2="80" y2="78"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="80" cy="18" r="3"/><circle cx="28" cy="108" r="3"/><circle cx="132" cy="108" r="3"/><circle cx="80" cy="78" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="184" y1="134" x2="296" y2="134"/>
+      <line x1="218" y1="100" x2="262" y2="100"/>
+      <line x1="184" y1="134" x2="218" y2="100"/>
+      <line x1="296" y1="134" x2="296" y2="22"/>
+      <line x1="262" y1="100" x2="262" y2="56"/>
+      <line x1="296" y1="134" x2="262" y2="100"/>
+      <line x1="296" y1="22" x2="184" y2="22"/>
+      <line x1="262" y1="56" x2="218" y2="56"/>
+      <line x1="296" y1="22" x2="262" y2="56"/>
+      <line x1="184" y1="22" x2="184" y2="134"/>
+      <line x1="218" y1="56" x2="218" y2="100"/>
+      <line x1="184" y1="22" x2="218" y2="56"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="184" cy="134" r="3"/><circle cx="296" cy="134" r="3"/><circle cx="296" cy="22" r="3"/><circle cx="184" cy="22" r="3"/><circle cx="218" cy="100" r="3"/><circle cx="262" cy="100" r="3"/><circle cx="262" cy="56" r="3"/><circle cx="218" cy="56" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="400" y1="14" x2="344.6" y2="110"/>
+      <line x1="344.6" y1="110" x2="455.4" y2="110"/>
+      <line x1="455.4" y1="110" x2="400" y2="14"/>
+      <line x1="400" y1="102" x2="420.8" y2="66"/>
+      <line x1="420.8" y1="66" x2="379.2" y2="66"/>
+      <line x1="379.2" y1="66" x2="400" y2="102"/>
+      <line x1="400" y1="14" x2="420.8" y2="66"/>
+      <line x1="400" y1="14" x2="379.2" y2="66"/>
+      <line x1="344.6" y1="110" x2="379.2" y2="66"/>
+      <line x1="344.6" y1="110" x2="400" y2="102"/>
+      <line x1="455.4" y1="110" x2="400" y2="102"/>
+      <line x1="455.4" y1="110" x2="420.8" y2="66"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="400" cy="14" r="3"/><circle cx="344.6" cy="110" r="3"/><circle cx="455.4" cy="110" r="3"/><circle cx="400" cy="102" r="3"/><circle cx="420.8" cy="66" r="3"/><circle cx="379.2" cy="66" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="160" y1="204" x2="95.3" y2="251"/>
+      <line x1="160" y1="204" x2="160" y2="226"/>
+      <line x1="160" y1="226" x2="141.2" y2="246.1"/>
+      <line x1="141.2" y1="246.1" x2="116.3" y2="257.8"/>
+      <line x1="141.2" y1="246.1" x2="150" y2="258.2"/>
+      <line x1="150" y1="258.2" x2="143.8" y2="277.3"/>
+      <line x1="95.3" y1="251" x2="120" y2="327"/>
+      <line x1="95.3" y1="251" x2="116.3" y2="257.8"/>
+      <line x1="116.3" y1="257.8" x2="129.6" y2="281.9"/>
+      <line x1="129.6" y1="281.9" x2="133" y2="309.2"/>
+      <line x1="129.6" y1="281.9" x2="143.8" y2="277.3"/>
+      <line x1="143.8" y1="277.3" x2="160" y2="289"/>
+      <line x1="120" y1="327" x2="200" y2="327"/>
+      <line x1="120" y1="327" x2="133" y2="309.2"/>
+      <line x1="133" y1="309.2" x2="160" y2="304"/>
+      <line x1="160" y1="304" x2="187" y2="309.2"/>
+      <line x1="160" y1="304" x2="160" y2="289"/>
+      <line x1="160" y1="289" x2="176.2" y2="277.3"/>
+      <line x1="200" y1="327" x2="224.7" y2="251"/>
+      <line x1="200" y1="327" x2="187" y2="309.2"/>
+      <line x1="187" y1="309.2" x2="190.4" y2="281.9"/>
+      <line x1="190.4" y1="281.9" x2="203.7" y2="257.8"/>
+      <line x1="190.4" y1="281.9" x2="176.2" y2="277.3"/>
+      <line x1="176.2" y1="277.3" x2="170" y2="258.2"/>
+      <line x1="224.7" y1="251" x2="160" y2="204"/>
+      <line x1="224.7" y1="251" x2="203.7" y2="257.8"/>
+      <line x1="203.7" y1="257.8" x2="178.8" y2="246.1"/>
+      <line x1="178.8" y1="246.1" x2="160" y2="226"/>
+      <line x1="178.8" y1="246.1" x2="170" y2="258.2"/>
+      <line x1="170" y1="258.2" x2="150" y2="258.2"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="160" cy="204" r="3"/><circle cx="95.3" cy="251" r="3"/><circle cx="120" cy="327" r="3"/><circle cx="200" cy="327" r="3"/><circle cx="224.7" cy="251" r="3"/><circle cx="160" cy="226" r="3"/><circle cx="116.3" cy="257.8" r="3"/><circle cx="133" cy="309.2" r="3"/><circle cx="187" cy="309.2" r="3"/><circle cx="203.7" cy="257.8" r="3"/><circle cx="141.2" cy="246.1" r="3"/><circle cx="129.6" cy="281.9" r="3"/><circle cx="160" cy="304" r="3"/><circle cx="190.4" cy="281.9" r="3"/><circle cx="178.8" cy="246.1" r="3"/><circle cx="150" cy="258.2" r="3"/><circle cx="143.8" cy="277.3" r="3"/><circle cx="160" cy="289" r="3"/><circle cx="176.2" cy="277.3" r="3"/><circle cx="170" cy="258.2" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="320" y1="202" x2="259.4" y2="307"/>
+      <line x1="259.4" y1="307" x2="380.6" y2="307"/>
+      <line x1="380.6" y1="307" x2="320" y2="202"/>
+      <line x1="320" y1="284" x2="330.4" y2="266"/>
+      <line x1="330.4" y1="266" x2="309.6" y2="266"/>
+      <line x1="309.6" y1="266" x2="320" y2="284"/>
+      <line x1="346.8" y1="256.5" x2="320" y2="241"/>
+      <line x1="320" y1="241" x2="293.2" y2="256.5"/>
+      <line x1="293.2" y1="256.5" x2="293.2" y2="287.5"/>
+      <line x1="293.2" y1="287.5" x2="320" y2="303"/>
+      <line x1="320" y1="303" x2="346.8" y2="287.5"/>
+      <line x1="346.8" y1="287.5" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="202" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="202" x2="320" y2="241"/>
+      <line x1="320" y1="202" x2="293.2" y2="256.5"/>
+      <line x1="259.4" y1="307" x2="293.2" y2="256.5"/>
+      <line x1="259.4" y1="307" x2="293.2" y2="287.5"/>
+      <line x1="259.4" y1="307" x2="320" y2="303"/>
+      <line x1="380.6" y1="307" x2="320" y2="303"/>
+      <line x1="380.6" y1="307" x2="346.8" y2="287.5"/>
+      <line x1="380.6" y1="307" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="284" x2="293.2" y2="287.5"/>
+      <line x1="320" y1="284" x2="320" y2="303"/>
+      <line x1="320" y1="284" x2="346.8" y2="287.5"/>
+      <line x1="330.4" y1="266" x2="346.8" y2="287.5"/>
+      <line x1="330.4" y1="266" x2="346.8" y2="256.5"/>
+      <line x1="330.4" y1="266" x2="320" y2="241"/>
+      <line x1="309.6" y1="266" x2="320" y2="241"/>
+      <line x1="309.6" y1="266" x2="293.2" y2="256.5"/>
+      <line x1="309.6" y1="266" x2="293.2" y2="287.5"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="320" cy="202" r="3"/><circle cx="259.4" cy="307" r="3"/><circle cx="380.6" cy="307" r="3"/><circle cx="346.8" cy="256.5" r="3"/><circle cx="320" cy="241" r="3"/><circle cx="293.2" cy="256.5" r="3"/><circle cx="293.2" cy="287.5" r="3"/><circle cx="320" cy="303" r="3"/><circle cx="346.8" cy="287.5" r="3"/><circle cx="320" cy="284" r="3"/><circle cx="330.4" cy="266" r="3"/><circle cx="309.6" cy="266" r="3"/></g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="80" y="160">tetrahedron</text><text x="240" y="160">cube</text><text x="400" y="160">octahedron</text>
+      <text x="160" y="355">dodecahedron</text><text x="320" y="355">icosahedron</text>
+    </g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="80" y="180">4 − 6 + 4 = 2</text><text x="240" y="180">8 − 12 + 6 = 2</text><text x="400" y="180">6 − 12 + 8 = 2</text>
+      <text x="160" y="376">20 − 30 + 12 = 2</text><text x="320" y="376">12 − 30 + 20 = 2</text>
+    </g>
+  </svg>
+  <figcaption>Schlegel diagrams (plane drawings) of the five Platonic solids. In each one, the outer face is also a face of the solid: in the drawing of the dodecahedron it is the outer pentagon, and in the drawing of the icosahedron it is the outer triangle.</figcaption>
+</figure>
+
+<p>Euler's formula shows only that there can be <em>at most</em> five kinds of Platonic solids. That all five really exist has to be shown by construction. The cube is familiar. Four pairwise nonadjacent vertices of the cube form a regular tetrahedron (any two of them are a face diagonal apart). The six face centers of the cube form a regular octahedron (the distances between the centers of adjacent faces are all equal). Constructing the icosahedron and the dodecahedron takes more work; for example, the $12$ vertices of the icosahedron can be placed at the vertices of three congruent rectangles with a common center lying in three pairwise perpendicular planes, provided that the ratio of the sides of the rectangles is the golden ratio, $\frac{1 + \sqrt5}{2}$.</p>
+
+<div class="box note" data-title="a geometric argument and duality">
+  <p>The same list of pairs $(p, q)$ can also be obtained geometrically. Each angle of a regular $p$-gon is $(p - 2)\cdot 180^\circ / p$. At any vertex of a convex polyhedron, the angles of the faces meeting there add up to less than $360^\circ$ (if we &ldquo;flatten&rdquo; the faces around the vertex into the plane, a gap remains). Hence $q \cdot (p - 2)\cdot 180^\circ / p \lt 360^\circ$, which rearranges to exactly $\frac1p + \frac1q \gt \frac12$. In the table, the pairs $(p, q)$ and $(q, p)$ are <strong>duals</strong> of each other: joining the centers of adjacent faces turns the cube into an octahedron and the dodecahedron into an icosahedron (and vice versa), while the tetrahedron gives a tetrahedron again.</p>
+</div>
+
+<h2>Kuratowski's Theorem</h2>
+<p>We have seen that $K_5$ and $K_{3,3}$ are not planar. Clearly, every subgraph of a planar graph (a graph obtained by deleting some vertices and edges) is also planar: we simply erase the unneeded parts from the drawing. So if a graph contains $K_5$ or $K_{3,3}$ as a subgraph, it is not planar. But a little more is true.</p>
+
+<div class="box def" data-title="subdivision">
+  <p>A <strong>subdivision</strong> of a graph is obtained by replacing some of its edges by paths, that is, by &ldquo;threading&rdquo; new vertices of degree two onto the edges.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 150" role="img" aria-label="On the left, K4; on the right, a subdivision of it: new vertices of degree two, marked by hollow circles, on some of its edges">
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <polygon points="80,15 15,135 145,135"/><line x1="80" y1="15" x2="80" y2="95"/><line x1="15" y1="135" x2="80" y2="95"/><line x1="145" y1="135" x2="80" y2="95"/>
+      <polygon points="280,15 215,135 345,135"/><line x1="280" y1="15" x2="280" y2="95"/><line x1="215" y1="135" x2="280" y2="95"/><line x1="345" y1="135" x2="280" y2="95"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="80" cy="15" r="5"/><circle cx="15" cy="135" r="5"/><circle cx="145" cy="135" r="5"/><circle cx="80" cy="95" r="5"/>
+      <circle cx="280" cy="15" r="5"/><circle cx="215" cy="135" r="5"/><circle cx="345" cy="135" r="5"/><circle cx="280" cy="95" r="5"/>
+    </g>
+    <g fill="var(--bg)" stroke="currentColor" stroke-width="2">
+      <circle cx="247.5" cy="75" r="4.5"/><circle cx="258" cy="135" r="4.5"/><circle cx="302" cy="135" r="4.5"/><circle cx="312.5" cy="115" r="4.5"/>
+    </g>
+  </svg>
+  <figcaption>$K_4$ and a subdivision of it; the new vertices are hollow circles.</figcaption>
+</figure>
+
+<p>A graph is planar if and only if a subdivision of it is: in the drawing, the degree-two vertices threaded onto an edge are simply points on the curve, which we may add or remove at will. Therefore, if a graph contains a subdivision of $K_5$ or of $K_{3,3}$ as a subgraph, then it is not planar. The surprise is that the <em>converse</em> is also true.</p>
+
+<div class="box thm" data-title="Kuratowski's theorem, 1930 — without proof">
+  <p>A graph is planar if and only if it contains neither $K_5$ nor $K_{3,3}$, nor a subdivision of either of them, as a subgraph.</p>
+</div>
+
+<p>The harder direction of the theorem (that the absence of the two &ldquo;forbidden&rdquo; graphs is sufficient for planarity) goes far beyond this lesson. In competition problems, the easy direction is the one used: if we find a subdivision of $K_{3,3}$ or $K_5$ in a graph, then the graph is not planar. In practice, though, the edge bound is usually the faster route. An interesting consequence: the Petersen graph of Problem 7 is not planar, and every vertex of it has degree three. A subdivision of $K_5$ would require five vertices of degree at least four, so by Kuratowski's theorem the Petersen graph contains a subdivision of $K_{3,3}$.</p>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="a triangular face or a vertex of degree three">
+  <p><strong>Problem.</strong> Prove that every convex polyhedron has a triangular face or a vertex of degree three (a vertex where exactly $3$ edges meet).</p>
+  <p><strong>How could we come up with this?</strong> The negation of the statement consists of two inequalities: every face is at least a quadrilateral, and every vertex has degree at least four. Double counting translates both into statements about the number of edges, and Euler's formula &ldquo;checks&rdquo; whether they are compatible.</p>
+  <p><strong>Solution.</strong> Suppose, for contradiction, that every face has degree at least $4$ and every vertex has degree at least $4$. Then
+  $$2e = \sum_L d(L) \ge 4l, \qquad 2e = \sum_v d(v) \ge 4c,$$
+  so $l \le \frac e2$ and $c \le \frac e2$. Hence
+  $$c - e + l \le \frac e2 - e + \frac e2 = 0 \lt 2,$$
+  which contradicts Euler's formula. $\blacksquare$</p>
+  <p><strong>What should we watch out for?</strong> The statement is sharp in the sense that neither alternative can be dropped: the cube has no triangular face (but all its vertices have degree three), and the octahedron has no vertex of degree three (but all its faces are triangles).</p>
+</div>
+
+<div class="box example" data-title="the pentagons of a soccer ball">
+  <p><strong>Problem.</strong> Every face of a convex polyhedron is a pentagon or a hexagon, and exactly three edges meet at each vertex. How many pentagonal faces does it have?</p>
+  <p><strong>How could we come up with this?</strong> Instead of three unknowns there are four: $c$, $e$, and the numbers of the two kinds of faces, $f_5$ and $f_6$. We have three equations (Euler's formula and the two double countings), so not everything can be determined—but perhaps the very quantity we are asked about can. Let's look for a combination in which $c$, $e$, and $f_6$ cancel out.</p>
+  <p><strong>Solution.</strong> The conditions are
+  $$\begin{gathered}l = f_5 + f_6, \qquad 3c = 2e,\\ 5f_5 + 6f_6 = 2e.\end{gathered}$$
+  Multiply Euler's formula by $6$: $6c - 6e + 6l = 12$. Here $6c = 4e$, so $6l - 2e = 12$, that is,
+  $$6f_5 + 6f_6 - (5f_5 + 6f_6) = 12,$$
+  so $f_5 = 12$.
+  Thus the number of pentagons is always exactly $12$, while the number of hexagons is not determined. $\blacksquare$</p>
+  <p><strong>Remark.</strong> In the dodecahedron $f_6 = 0$; the classic soccer ball (the truncated icosahedron) consists of $12$ pentagons and $20$ hexagons. The carbon molecule $\mathrm{C}_{60}$ (a fullerene) has the same structure: the $60$ carbon atoms sit at the vertices. The idea of multiplying by $6$ comes from the &ldquo;neutrality&rdquo; of the hexagons: a hexagonal face contributes $6 - 6 = 0$ to $6l - 2e$.</p>
+</div>
+
+<div class="box example" data-title="the diagonals cut up the polygon">
+  <p><strong>Problem.</strong> All the diagonals of a convex $n$-gon ($n \ge 4$) are drawn, and no three diagonals pass through a common point. Into how many parts do the diagonals cut the polygon?</p>
+  <p><strong>How could we come up with this?</strong> The figure is a graph drawn in the plane if we also regard the intersection points as vertices. The numbers of vertices and edges are easy to count, and Euler's formula gives the number of faces.</p>
+  <p><strong>Solution.</strong> Two diagonals intersect in the interior of the polygon if and only if their four endpoints are distinct and alternate around the boundary of the polygon. Any $4$ vertices form a convex quadrilateral, whose two diagonals intersect exactly once; so the intersection points are in one-to-one correspondence with the sets of four vertices, and the number of intersection points is $\binom n4$. The vertices of the graph are the vertices of the polygon and the intersection points:
+  $$c = n + \binom n4.$$
+  The degrees: from each vertex of the polygon, $2$ sides and $n - 3$ diagonals start, $n - 1$ edges in all; every intersection point has degree four (two diagonals pass through it). By the handshake lemma,
+  $$2e = n(n - 1) + 4\binom n4,$$
+  that is,
+  $$e = \binom n2 + 2\binom n4.$$
+  The graph is connected, so by Euler's formula $l = e - c + 2$. One of these faces is the outer face outside the polygon, and the rest are pieces of the polygon:
+  $$\begin{aligned}l - 1 &= e - c + 1\\ &= \binom n2 + 2\binom n4 - n - \binom n4 + 1\\ &= \binom n4 + \binom{n-1}{2}.\end{aligned}$$
+  Here we used that
+  $$\begin{aligned}\binom n2 - n + 1 &= \frac{n^2 - 3n + 2}{2}\\ &= \frac{(n-1)(n-2)}{2}\\ &= \binom{n-1}2.\end{aligned}$$ For example, the diagonals of a hexagon cut it into $\binom 64 + \binom 52 = 15 + 10 = 25$ parts. $\blacksquare$</p>
+  <p><strong>What should we watch out for?</strong> Don't forget to subtract the outer face! A check on small cases: for $n = 4$ we get $1 + 3 = 4$ parts (the two diagonals of a quadrilateral cut it into four triangles), and for $n = 5$ we get $5 + 6 = 11$ parts.</p>
+</div>
+
+<div class="box example" data-title="no planar graph has all its vertices of degree six">
+  <p><strong>Problem.</strong> Can every vertex of a planar graph have degree $6$?</p>
+  <p><strong>Solution.</strong> No. Such a graph has at least $7$ vertices, and $2e = 6c$, that is, $e = 3c \gt 3c - 6$. This contradicts the edge bound. (The same also follows from the fact that every planar graph has a vertex of degree at most five.) For infinite graphs, however, it is not true: in the regular triangular lattice of the plane, every vertex has degree six—so the finiteness of the number of vertices is an essential condition. $\blacksquare$</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Confusing the drawing with the graph.</strong> If a drawing has a crossing, the graph may still be planar (see $K_4$). The claim &ldquo;not planar&rdquo; must always be proved for <em>every</em> drawing—this is what the edge bound does.</li>
+    <li><strong>Euler's formula is about connected graphs.</strong> With $k$ components, $c - e + l = 1 + k$.</li>
+    <li><strong>The hypotheses of $e \le 3c - 6$.</strong> The graph must be simple (with multiple edges, arbitrarily many edges can be drawn between two vertices) and must have at least $3$ vertices (for $c = 2$, $e = 1$ we would get $1 \gt 0$). The bound is not a sufficient condition: $K_{3,3}$ satisfies it, yet it is not planar.</li>
+    <li><strong>Computing the degree of a face.</strong> If the same face lies on both sides of an edge (for example, for an edge leading to a leaf), the edge must be counted twice in the degree of that face; only then does $\sum d(L) = 2e$ hold.</li>
+    <li><strong>A &ldquo;shortcut&rdquo; proof of the five-color theorem.</strong> It is not enough to say &ldquo;we recolor the five neighbors of $v$&rdquo;: if a neighbor is recolored, it may clash with its own neighbors. Swapping along a Kempe chain works because the whole chain is swapped, and planarity guarantees that the two chains cannot intertwine.</li>
+    <li><strong>Nonconvex solids.</strong> The polyhedron formula must not be applied to solids with holes (picture frame: $c - e + l = 0$).</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>A convex polyhedron has $12$ vertices and $30$ edges. How many faces does it have?</p>
+  <div class="check" data-answer="20" data-label="$l=$"></div>
+  <details class="solution"><p>By Euler's polyhedron formula, $l = 2 - c + e = 2 - 12 + 30 = 20$. One example of such a solid is the icosahedron.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of these graphs are planar? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$K_4$</li>
+    <li>$K_5$</li>
+    <li data-correct>the graph obtained from $K_5$ by deleting one edge</li>
+    <li>$K_{3,3}$</li>
+    <li data-correct>$K_{2,4}$</li>
+    <li data-correct>the graph of the cube (its vertices and edges)</li>
+  </ul>
+  <details class="solution">
+    <p>We have seen $K_4$ drawn as a triangle with an interior vertex. $K_5$ and $K_{3,3}$ are not planar (edge bound).</p>
+    <p>Delete the edge $DE$ from $K_5$. Draw the triangle $ABC$, put $D$ inside it, and join $D$ to $A$, $B$, and $C$; put $E$ outside the triangle and also join it to $A$, $B$, and $C$ (all three vertices of the triangle lie on the outer face, so this works without crossings). That gives $9$ edges with no crossings.</p>
+    <p>$K_{2,4}$: put the class of four vertices on a vertical line, and put one vertex of the two-vertex class to the left of the line and the other to the right; the segments from the left vertex and those from the right vertex do not cross. The graph of the cube is drawn in the plane by its Schlegel diagram (two nested squares with corresponding vertices joined).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2">
+  <p>Every vertex of a planar graph has degree at least $5$. At least how many vertices does it have?</p>
+  <div class="check" data-answer="12" data-label="$c\ge$"></div>
+  <details class="hint"><p>Write down the handshake lemma and the edge bound side by side.</p></details>
+  <details class="solution">
+    <p>Since there is a vertex of degree at least five, and it has at least $5$ neighbors, $c \ge 6 \ge 3$, so the edge bound applies: $5c \le \sum d(v) = 2e \le 6c - 12$, whence $c \ge 12$.</p>
+    <p>The value $12$ is attained: the graph of the icosahedron is planar (with $12$ vertices), and every vertex of it has degree five. So the answer is $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>At most how many edges can a planar bipartite graph with $8$ vertices have?</p>
+  <div class="check" data-answer="12" data-label="$e_{\max}=$"></div>
+  <details class="solution">
+    <p><strong>Upper bound.</strong> A bipartite graph has no odd cycle, hence no triangle, so by the bound for triangle-free planar graphs, $e \le 2 \cdot 8 - 4 = 12$.</p>
+    <p><strong>Example.</strong> The graph of the cube is planar, has $8$ vertices and $12$ edges, and is bipartite: color the four vertices of the top face alternately white and black, and give each vertex of the bottom face the color opposite to that of the vertex above it. Then every edge (the edges of the top and bottom faces as well as the vertical edges) joins two vertices of different colors. So the maximum is $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that if a graph with $k$ components is drawn in the plane and the drawing has $c$ vertices, $e$ edges, and $l$ faces, then $c - e + l = 1 + k$.</p>
+  <details class="hint"><p>Delete cycle edges and leaves one step at a time, and watch how $c - e + l$ and the number of components change.</p></details>
+  <details class="solution">
+    <p>Let's follow the proof of Euler's formula, keeping track of the quantity $c - e + l$ and of the number of components $k$.</p>
+    <ul>
+      <li>If we delete an edge that lies on a cycle, both $e$ and $l$ decrease by $1$ (by the lemma on deleting edges), so $c - e + l$ does not change. The number of components does not change either, because the other edges of the cycle still connect the two endpoints.</li>
+      <li>If we delete a leaf and its edge, both $c$ and $e$ decrease by $1$, and $l$ does not change (lemma); so $c - e + l$ does not change. Neither does the number of components, because the neighbor of the leaf remains in the leaf's component.</li>
+    </ul>
+    <p>Delete cycle edges as long as there is a cycle, and then leaves as long as there is an edge. (If there is no cycle, every component is a tree, and a tree with at least two vertices has a leaf.) At the end, $k$ isolated points remain: $c = k$, $e = 0$, and the rest of the plane is a single face, $l = 1$. Then $c - e + l = k + 1$, and since this quantity did not change during the deletions, $c - e + l = 1 + k$ for the original drawing as well.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Exactly three edges meet at each vertex of a convex polyhedron, and every face is a quadrilateral or a hexagon. How many quadrilateral faces does it have?</p>
+  <div class="check" data-answer="6" data-label="$f_4=$"></div>
+  <details class="solution">
+    <p>Let $f_4$ be the number of quadrilaterals and $f_6$ the number of hexagons. Then $3c = 2e$ and $4f_4 + 6f_6 = 2e$. Six times Euler's formula gives $6c - 6e + 6l = 12$; here $6c = 4e$, so $6l - 2e = 12$, that is,
+    $$6f_4 + 6f_6 - 4f_4 - 6f_6 = 2f_4 = 12,$$
+    so $f_4 = 6$.
+    Examples: the cube ($f_6 = 0$) and the truncated octahedron ($6$ squares and $8$ regular hexagons; we get it by &ldquo;cutting off&rdquo; the vertices of the octahedron).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>The vertices of the <strong>Petersen graph</strong> are the two-element subsets of the set $\{1, 2, 3, 4, 5\}$, and two vertices are adjacent if the two subsets are disjoint. Prove that the Petersen graph is not planar.</p>
+  <details class="hint"><p>Show that it has no cycles of length $3$ or $4$, and derive an edge bound from this.</p></details>
+  <details class="solution">
+    <p><strong>The data.</strong> $c = \binom52 = 10$. A two-element subset is disjoint from the $\binom32 = 3$ subsets formed from the remaining $3$ elements, so every degree is $3$, and $e = \frac{10 \cdot 3}{2} = 15$.</p>
+    <p><strong>No short cycles.</strong> A triangle would consist of three pairwise disjoint two-element sets, which would require $6$ elements. A cycle of length four would be $A, B, C, D$ with $A \cap B = B \cap C = C \cap D = D \cap A = \emptyset$. The sets $A$ and $C$ are different two-element subsets of the three-element complement of $B$, so $|A \cup C| = 3$. The sets $B$ and $D$ are both disjoint from $A$ and from $C$, so each is a subset of the two-element complement of $A \cup C$; hence $B = D$—a contradiction.</p>
+    <p><strong>Degrees of the faces.</strong> Suppose the graph can be drawn in the plane (it is connected, because any two vertices are either adjacent or have a common neighbor: two sets with one common element, e.g., $\{1,2\}$ and $\{1,3\}$, are both disjoint from $\{4,5\}$). By the lemma, every face has degree at least $4$, since there is no triangle. If a face has degree $4$, its boundary walk is $u, v, w, x, u$. If the four vertices are distinct, this is a cycle of length $4$, which does not exist. If they are not distinct, then (since consecutive vertices of the walk are distinct) $u = w$ or $v = x$; for example, if $u = w$, the walk goes from $u$ to $v$ and turns back from there along the same edge. But the boundary walk turns back only at a leaf, and here every degree is $3$. So every face has degree at least $5$.</p>
+    <p><strong>Contradiction.</strong> $2e = \sum d(L) \ge 5l$, so $l \le 6$. By Euler's formula, however, $l = e - c + 2 = 15 - 10 + 2 = 7$. This is a contradiction, so the Petersen graph is not planar.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>We draw $10$ lines in the plane so that no two are parallel and no three pass through a common point. Into how many parts do they divide the plane? Solve the problem with Euler's formula, for general $n$.</p>
+  <div class="check" data-answer="56"></div>
+  <details class="hint"><p>The lines are infinite, so they do not form a graph. Draw a large circle whose interior contains all the intersection points, and look at the graph inside the circle.</p></details>
+  <details class="solution">
+    <p>The case $n = 1$ is obvious ($2$ parts), so suppose we have $n \ge 2$ lines. Take a circle $K$ whose interior contains all $\binom n2$ intersection points. Every line meets $K$ in $2$ points. Consider the graph drawn in the plane whose vertices are the intersection points and the $2n$ points on $K$, and whose edges are the pieces of the lines inside $K$ and the arcs of $K$.</p>
+    <ul>
+      <li>$c = \binom n2 + 2n$. (Since $n \ge 2$, the segment of every line inside $K$ contains an intersection point, so no two vertices are joined by two edges: the graph is simple.)</li>
+      <li>The segment of each line inside $K$ contains $n - 1$ intersection points and $2$ endpoints, which cut it into $n$ edges: this gives $n^2$ edges. The $2n$ points cut $K$ into $2n$ arcs. So $e = n^2 + 2n$.</li>
+      <li>The graph is connected (the circle $K$ connects everything), so $l = e - c + 2 = n^2 - \binom n2 + 2$.</li>
+    </ul>
+    <p>One face is the region outside $K$. Each part of the plane forms exactly one face inside the circle $K$ (every part is an intersection of half-planes, hence convex, so its intersection with the disk is also convex and therefore connected; and it is nonempty, because the boundary of every part contains an intersection point—the boundary cannot consist of a single line, since the other lines cut into the half-plane on either side of any line—and all the intersection points lie inside the circle). So the number of parts is
+    $$\begin{aligned}l - 1 &= n^2 - \frac{n(n-1)}{2} + 1\\ &= \frac{n(n+1)}{2} + 1.\end{aligned}$$
+    For $n = 10$, this gives $55 + 1 = 56$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="AIME 2022 II/9">
+  <p>Let $\ell_A$ and $\ell_B$ be two distinct parallel lines. We mark $m$ distinct points $A_1, \ldots, A_m$ on $\ell_A$ and $n$ distinct points $B_1, \ldots, B_n$ on $\ell_B$, and we draw all $mn$ segments $A_iB_j$. No point strictly between the two lines lies on more than two of the segments. Into how many <em>bounded</em> regions do the two lines and the segments divide the plane when $m = 7$ and $n = 5$? (As a check: for $m = 3$, $n = 2$ there are $8$ bounded regions.)</p>
+  <div class="check" data-answer="244"></div>
+  <details class="hint"><p>When do two segments intersect? Count the intersection points, and regard the figure as a planar graph.</p></details>
+  <details class="solution">
+    <p><strong>Intersection points.</strong> Number the points on both lines going in the same direction. Two segments with a common endpoint do not meet anywhere else. The segments $A_iB_j$ and $A_kB_l$ ($i \lt k$, $j \ne l$) intersect if and only if $j \gt l$, that is, if their endpoints are &ldquo;in reverse order&rdquo; on the two lines. So for any pair of indices $\{i, k\}$ and any pair of indices $\{j, l\}$, exactly one of the two possible matchings gives an intersection point; the number of intersection points is
+    $$X = \binom m2 \binom n2,$$
+    and by hypothesis exactly two segments pass through each of them.</p>
+    <p><strong>The graph.</strong> Vertices: the $m + n$ given points and the $X$ intersection points. Edges: the pieces of the segments, and the segments between consecutive given points on the lines. The intersection points on a segment cut it into one more piece than there are such points, and every intersection point lies on two segments, so the segments yield $mn + 2X$ edges; the lines yield $(m - 1) + (n - 1)$ edges. The graph is connected (every $A_i$ is joined to $B_1$, and every $B_j$ to $A_1$), so by Euler's formula
+    $$\begin{aligned}l &= e - c + 2\\ &= (mn + 2X + m + n - 2)\\ &\quad - (m + n + X) + 2\\ &= mn + X.\end{aligned}$$</p>
+    <p><strong>Bounded regions.</strong> The whole figure lies in the trapezoid $A_1A_mB_nB_1$, whose sides are edges of the graph. The faces inside the trapezoid are exactly the bounded regions we want; the region outside the trapezoid is the outer face of the graph (the full lines only cut it into unbounded regions). So the number of bounded regions is
+    $$mn + \binom m2 \binom n2 - 1.$$
+    Check: for $m = 3$, $n = 2$ we get $6 + 3 \cdot 1 - 1 = 8$. In the case asked about, $35 + 21 \cdot 10 - 1 = 244$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="AIME 1993/10">
+  <p>A convex polyhedron has $32$ faces, each of which is a triangle or a pentagon. At each of its $c$ vertices the same numbers of faces meet: $T$ triangular faces and $P$ pentagonal faces. What is $100P + 10T + c$?</p>
+  <div class="check" data-answer="250"></div>
+  <details class="hint"><p>Express $e$ and $c$ in terms of the number $t$ of triangular faces, and then count the (vertex, face) incidences in two ways.</p></details>
+  <details class="solution">
+    <p>Let $t$ be the number of triangular faces, $p$ the number of pentagonal faces, and $d = T + P$ the number of faces meeting at a vertex; here $d \ge 3$. Then $t + p = 32$, and counting from the faces,
+    $$\begin{aligned}2e &= 3t + 5p = 3t + 5(32 - t)\\ &= 160 - 2t,\end{aligned}$$
+    that is, $e = 80 - t$. By Euler's formula, $c = e - l + 2 = 50 - t$.</p>
+    <p>Count the (vertex, face) pairs in which the vertex is a vertex of the face: from the faces this is $3t + 5p = 2e$, and from the vertices it is $dc$. Hence
+    $$\begin{gathered}d(50 - t) = 2(80 - t),\\ \text{that is,}\quad t = 50 - \frac{60}{d - 2}.\end{gathered}$$
+    The condition $0 \le t \le 32$ gives $\frac{60}{d-2} \ge 18$, so $d \le 5$, and $\frac{60}{d-2} \le 50$, so $d \ge 4$. If $d = 5$, then $t = 30$ and $c = 20$; counting the (vertex, triangular face) pairs in two ways gives $Tc = 3t$, but $T = \frac{90}{20}$ is not an integer—impossible. That leaves $d = 4$: then $t = 20$, $p = 12$, $c = 30$, and
+    $$T = \frac{3t}{c} = 2, \qquad P = \frac{5p}{c} = 2.$$
+    The desired value is $100 \cdot 2 + 10 \cdot 2 + 30 = 250$.</p>
+    <p><strong>Remark.</strong> Such a solid exists: the icosidodecahedron, at each vertex of which two triangles and two pentagons alternate. Notice that the solution did not require knowing whether the faces are regular.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3">
+  <p>What is the minimum number of crossings in a drawing of the complete graph $K_6$? (We assume that at every crossing of the drawing exactly two edges intersect.) Also give a drawing with that many crossings.</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Every crossing can be eliminated by deleting one edge.</p></details>
+  <details class="solution">
+    <p><strong>Lower bound.</strong> Suppose a drawing has $k$ crossings. For each crossing, delete one of the two edges involved (the same edge may eliminate several crossings). After deleting at most $k$ edges, we get a drawing without crossings, that is, a planar graph with $6$ vertices and at least $15 - k$ edges. By the edge bound, $15 - k \le 3 \cdot 6 - 6 = 12$, so $k \ge 3$.</p>
+    <p>In general, the same argument shows that every drawing of a simple graph with $c \ge 3$ vertices and $e$ edges has at least $e - 3c + 6$ crossings.</p>
+    <p><strong>Construction.</strong> Draw a large triangle $A_1A_2A_3$ and, inside it, a small triangle $B_1B_2B_3$ with the same orientation (with a common center, $B_i$ lying toward $A_i$). Draw all $15$ edges as straight segments. The sides of the two triangles and the &ldquo;spoke&rdquo; edges $A_iB_i$ do not cross anything; among the edges $A_iB_j$ ($i \ne j$), exactly the pairs $A_1B_2$ and $A_2B_1$, $A_2B_3$ and $A_3B_2$, and $A_3B_1$ and $A_1B_3$ cross each other (each pair inside a trapezoid between the two triangles). That is exactly $3$ crossings, so the answer is $3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that if a planar graph contains no triangle, then its vertices can be colored with $4$ colors (without using the four-color theorem).</p>
+  <details class="solution">
+    <p><strong>There is a vertex of degree at most three.</strong> If $c \le 2$, this is obvious. If $c \ge 3$, then by the triangle-free edge bound $\sum d(v) = 2e \le 4c - 8 \lt 4c$, so the average degree is less than $4$, and hence there is a vertex of degree at most $3$.</p>
+    <p><strong>Induction on the number of vertices.</strong> For $c \le 4$, every vertex can get its own color. Let $c \gt 4$, and let $v$ be a vertex of degree at most three. The graph $G - v$ is also a triangle-free planar graph, so by the inductive hypothesis it can be properly colored with $4$ colors. The at most $3$ neighbors of $v$ use at most $3$ colors, so $v$ can get the fourth one.</p>
+    <p><strong>Remark.</strong> By Grötzsch's theorem (1959), $3$ colors suffice for a triangle-free planar graph, but its proof is much harder.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Every vertex of a planar graph has degree at least $3$. Prove that the graph has at least $4$ vertices of degree at most $5$. Show that $4$ cannot be improved.</p>
+  <details class="hint"><p>Consider the sum $\sum_v \bigl(6 - d(v)\bigr)$.</p></details>
+  <details class="solution">
+    <p>Since there is a vertex of degree at least three, $c \ge 4$, and the edge bound applies:
+    $$\begin{aligned}\sum_v \bigl(6 - d(v)\bigr) &= 6c - 2e\\ &\ge 6c - 2(3c - 6) = 12.\end{aligned}$$
+    Vertices of degree at least six contribute nonpositive terms to this sum, and vertices of degree $3$, $4$, or $5$ contribute at most $6 - 3 = 3$ each. If there were at most $3$ vertices of degree at most $5$, the sum would be at most $3 \cdot 3 = 9 \lt 12$. So there are at least $4$ such vertices.</p>
+    <p>The $4$ cannot be improved: $K_4$ (the graph of the tetrahedron) is planar, every vertex of it has degree three, and it has only $4$ vertices.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic">
+  <p>Prove that every convex polyhedron has two faces with the same number of sides.</p>
+  <details class="hint"><p>Look at a face with the most sides and at its neighbors.</p></details>
+  <details class="solution">
+    <p>Let $L$ be a face with the largest number of sides (such a face certainly exists, since there are finitely many faces), and let $m$ be its number of sides. Each of the $m$ sides of $L$ is an edge, and every edge is a side of exactly two faces; so along each of its sides, another face is attached to $L$. These $m$ faces are pairwise distinct, because two faces can have at most one common edge. Each of them has at least $3$ and—by the choice of $L$—at most $m$ sides. So the numbers of sides of these $m$ faces come from the values $3, 4, \ldots, m$, which are $m - 2$ possibilities. By the pigeonhole principle, two of the neighbors have the same number of sides.</p>
+    <p><strong>Remark.</strong> This problem does not need Euler's formula—only two basic properties of convex polyhedra. These are essential: if two faces could have two common edges, the neighbors would not necessarily be distinct.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Let $f_k$ denote the number of $k$-sided faces of a convex polyhedron. Prove that
+  $$3f_3 + 2f_4 + f_5 \ge 12.$$
+  At least how many pentagonal faces does a convex polyhedron with no triangular and no quadrilateral faces have?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="hint"><p>Multiply Euler's formula by $6$, and use the fact that every vertex has degree at least three.</p></details>
+  <details class="solution">
+    <p>From the faces, $\sum_k k f_k = 2e$ and $\sum_k f_k = l$; from the vertices, $2e = \sum d(v) \ge 3c$, since every vertex has degree at least three. Six times Euler's formula gives
+    $$\begin{aligned}6l - 2e &= 12 - 6c + 4e\\ &\ge 12 - 6c + 6c = 12.\end{aligned}$$
+    The left-hand side is
+    $$\begin{aligned}6l - 2e &= \sum_k (6 - k) f_k\\ &= 3f_3 + 2f_4 + f_5\\ &\quad - \sum_{k \ge 7} (k - 6) f_k.\end{aligned}$$
+    Since the last sum is nonnegative, $3f_3 + 2f_4 + f_5 \ge 12$.</p>
+    <p>If $f_3 = f_4 = 0$, then $f_5 \ge 12$. This is sharp: the dodecahedron has exactly $12$ pentagonal faces and no other faces. So the answer is $12$.</p>
+    <p><strong>Remark.</strong> The worked example ($f_5 = 12$ for the soccer ball) can also be recovered from this bound: if every vertex has degree three, the inequality above is an equality.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Planar graph:</strong> a graph that can be drawn in the plane without edge crossings. Such a drawing cuts the plane into faces; the outer face is also a face.</li>
+    <li><strong>Euler's formula:</strong> for any drawing of a connected planar graph, $c - e + l = 2$ (for a tree $l = 1$; every edge that closes a cycle adds a new face). For $k$ components, $c - e + l = 1 + k$.</li>
+    <li><strong>Double counting:</strong> $\sum d(v) = 2e$, and in a connected graph drawn in the plane, $\sum d(L) = 2e$; if, in addition, the graph is simple and has at least $3$ vertices, then every face has degree at least $3$ (at least $4$ if the graph is triangle-free).</li>
+    <li><strong>Edge bound:</strong> $e \le 3c - 6$, and $e \le 2c - 4$ in the triangle-free case. Consequences: $K_5$ and $K_{3,3}$ are not planar, and every planar graph has a vertex of degree at most five.</li>
+    <li><strong>Coloring:</strong> a vertex of degree at most five gives the six-color theorem by induction, and Kempe chains give the five-color theorem. (The four-color theorem is true but hard.)</li>
+    <li><strong>Polyhedra:</strong> for a convex polyhedron, $c - e + l = 2$ (Schlegel diagram). There are exactly five Platonic solids: the tetrahedron, cube, octahedron, dodecahedron, and icosahedron ($\frac1p + \frac1q \gt \frac12$).</li>
+    <li><strong>Kuratowski's theorem:</strong> a graph is planar if and only if it contains no subdivision of $K_5$ or $K_{3,3}$.</li>
+    <li><strong>Method:</strong> count the vertices, edges, and faces in two ways, and multiply Euler's formula by a cleverly chosen constant (often $6$).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

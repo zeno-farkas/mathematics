@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequences at the Competition Level</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-functions-02">
+<main class="lesson">
+
+<h1>Sequences at the Competition Level</h1>
+<p class="lead">In competition problems, a sequence is rarely given by a formula: usually we are given a recurrence or a sum, and it is up to us to find out whether the sequence is bounded, whether it is monotonic, where it tends, and how large it is. In this lesson we collect the tricks of this trade: the fixed-point method (done correctly!), bounding the distance from the fixed point, telescoping sums, bounding sequences with inequalities, and periodic recurrences.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>How did people compute $\sqrt2$ without a calculator? With a method already known in antiquity: start from a rough approximation, for example $a_1 = 2$, and at each step take the arithmetic mean of $a_n$ and $\frac{2}{a_n}$:
+$$a_{n+1} = \frac12\left(a_n + \frac{2}{a_n}\right).$$
+The idea: if $a_n$ is too large as an approximation, then $\frac{2}{a_n}$ is too small (since their product is $2$), so their average lies somewhere in between, “in a better place.” The result is astonishing:</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$a_n$</th><th>$a_n - \sqrt2$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$2$</td><td>$\approx 0.586$</td></tr>
+    <tr><td>$2$</td><td>$1.5$</td><td>$\approx 0.0858$</td></tr>
+    <tr><td>$3$</td><td>$1.41666\ldots$</td><td>$\approx 0.00245$</td></tr>
+    <tr><td>$4$</td><td>$1.4142156\ldots$</td><td>$\approx 2.1\cdot 10^{-6}$</td></tr>
+    <tr><td>$5$</td><td>$1.41421356237469\ldots$</td><td>$\approx 1.6\cdot 10^{-12}$</td></tr>
+  </tbody>
+</table>
+
+<p>The number of correct digits roughly <em>doubles</em> at each step. Two questions arise: (1) <em>why</em> does this sequence converge, and why is its limit exactly $\sqrt2$? (2) Why is it so fast? The first part of the lesson answers these, and along the way we will see what to do in general with a recurrence of the form $a_{n+1} = f(a_n)$.</p>
+
+<p>Two more phenomena that the lesson leads up to:</p>
+<ul>
+  <li>The sum $1 + \frac14 + \frac19 + \dots + \frac1{n^2}$ never reaches $2$ (not even $\frac53$), whereas $1 + \frac12 + \frac13 + \dots + \frac1n$ grows without bound—even though its terms are “only a little” larger.</li>
+  <li>If $a_1 = 2$, $a_2 = 3$, and $a_{n+1} = \dfrac{1 + a_n}{a_{n-1}}$, then the sequence is $2, 3, 2, 1, 1, 2, 3, 2, 1, 1, \ldots$: it repeats every five steps. What is more, this happens for <em>any</em> positive initial terms!</li>
+</ul>
+
+<h2>Recursive Sequences: How to Analyze Them</h2>
+<p>In the lessons <a href="../5/5-functions-05.html">Sequences and Their Properties</a> and <a href="../5/5-functions-08.html">Limits of Sequences</a>, we already saw the outline of the method for the sequence $a_{n+1} = \sqrt{2 + a_n}$. Now we state it in general and look at where things can go wrong.</p>
+
+<p>In a recurrence of the form $a_{n+1} = f(a_n)$, $f$ is a function that maps a set $I$ (usually an interval) into itself: if $x \in I$, then $f(x) \in I$. In that case, if $a_1 \in I$, every term of the sequence exists and lies in $I$ (by induction). Such an $I$ is called an <strong>invariant interval</strong> of the recurrence: once the sequence enters it, it never leaves.</p>
+
+<div class="box def" data-title="fixed point">
+  <p>A <strong>fixed point</strong> of a function $f$ is any number $L$ with $f(L) = L$. In the recurrence $a_{n+1} = f(a_n)$, a sequence that starts at a fixed point is constant: if $a_1 = L$, then $a_n = L$ for all $n$.</p>
+</div>
+
+<p>Graphically, the fixed points are the $x$-coordinates of the intersection points of the graph $y = f(x)$ with the line $y = x$. The steps of the recurrence are shown by a <strong>cobweb diagram</strong>: from the point $(a_n,\, a_n)$ we go vertically to the graph (this is the point $(a_n,\, a_{n+1})$), then horizontally back to the line $y = x$ (the point $(a_{n+1},\, a_{n+1})$), and so on.</p>
+
+<div class="box thm" data-title="the limit can only be a fixed point">
+  <p>Let $a_{n+1} = f(a_n)$, where the formula for $f(x)$ is built from the four arithmetic operations and square roots. If the sequence converges, $a_n \to L$, and $f(L)$ is defined (e.g., no denominator vanishes), then
+  $$f(L) = L.$$</p>
+</div>
+<div class="box proof">
+  <p>If $a_n \to L$, then the shifted sequence also converges to $L$: $a_{n+1} \to L$. On the other hand, $f(a_n)$ is obtained from $a_n$ by addition, subtraction, multiplication, division, and taking square roots, so by the limit laws (together with the rule for square roots: if $a_n \ge 0$ and $a_n \to A$, then $\sqrt{a_n} \to \sqrt A$) we get $f(a_n) \to f(L)$. Since $a_{n+1} = f(a_n)$, we have found two limits of the same sequence; limits are unique, so $L = f(L)$.</p>
+</div>
+<p>(The property that $a_n \to L$ implies $f(a_n) \to f(L)$ will later be called <em>continuity</em>; here it is enough that for our functions given by formulas, the limit laws guarantee it.)</p>
+
+<div class="box warn" data-title="convergence first, then the equation!">
+  <p>The theorem says: <em>if</em> there is a limit, then it is a fixed point. It says nothing about whether there is one. Two cautionary examples:</p>
+  <ul>
+    <li>$a_1 = 2$, $a_{n+1} = \dfrac{1}{a_n}$. The equation $L = \frac1L$ gives $L = 1$ (since the terms are positive)—but the sequence is $2, \frac12, 2, \frac12, \ldots$, which diverges. The existence of a fixed point does not imply convergence.</li>
+    <li>$a_1 = 2$, $a_{n+1} = a_n^2$. The equation $L = L^2$ even has two roots ($0$ and $1$), yet the sequence is $2, 4, 16, 256, \ldots \to +\infty$.</li>
+  </ul>
+  <p>So the fixed-point equation gives only the <em>candidates</em> for the limit. Convergence must be proved separately—and the bounds must be used to pick the true limit from among the candidates.</p>
+</div>
+
+<p>The most common tool for proving convergence is the <a href="../5/5-functions-08.html">monotone convergence theorem</a>. The following observation often spares us the work of proving monotonicity.</p>
+
+<div class="box lemma" data-title="an increasing function gives a monotonic sequence">
+  <p>Let $f$ be increasing on the invariant interval $I$ (that is, $x \le y$ implies $f(x) \le f(y)$), let $a_1 \in I$, and let $a_{n+1} = f(a_n)$. Then:</p>
+  <ul>
+    <li>if $a_1 \le a_2$, the sequence is increasing;</li>
+    <li>if $a_1 \ge a_2$, the sequence is decreasing.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>We prove the first case by induction: $a_1 \le a_2$ holds by hypothesis. If $a_n \le a_{n+1}$, then since $f$ is increasing, $f(a_n) \le f(a_{n+1})$, that is, $a_{n+1} \le a_{n+2}$. The second case works the same way, with the inequalities reversed.</p>
+</div>
+
+<div class="box note" data-title="and if $f$ is decreasing?">
+  <p>For a decreasing $f$, consecutive terms “jump around”: $a_n \le a_{n+1}$ implies $a_{n+1} \ge a_{n+2}$. Still, the terms with even indices and those with odd indices are each monotonic, since $a_{n+2} = f(f(a_n))$, and applying two decreasing functions one after the other gives an increasing function. In such cases, however, it is often simpler to bound the distance from the fixed point—we show how below.</p>
+</div>
+
+<div class="box lemma" data-title="monotonic but not bounded">
+  <p>If an increasing sequence is not bounded above, then it tends to $+\infty$.</p>
+</div>
+<div class="box proof">
+  <p>Let $K$ be arbitrary. Since $K$ is not an upper bound, there is an $N$ with $a_N \gt K$; by monotonicity, $a_n \ge a_N \gt K$ for all $n \ge N$. This is precisely the definition of tending to $+\infty$.</p>
+</div>
+
+<div class="box method" data-title="analyzing a recurrence $a_{n+1} = f(a_n)$">
+  <ol>
+    <li><strong>Experiment.</strong> Compute the first few terms and draw a cobweb diagram. Does the sequence increase? Decrease? Jump around?</li>
+    <li><strong>Find the candidates.</strong> Solve the equation $f(L) = L$—this is still only a conjecture.</li>
+    <li><strong>Find an invariant interval</strong> that contains only one candidate (or has it on its boundary), and prove by induction that the sequence stays in it.</li>
+    <li><strong>Monotonicity:</strong> the sign of $a_{n+1} - a_n = f(a_n) - a_n$ (it can often be factored using the fixed points), or the lemma above.</li>
+    <li><strong>Convergence</strong> from the monotone convergence theorem—<em>and only then</em> take the limit in the recurrence.</li>
+    <li><strong>Choose the candidate</strong> using the bounds (limits preserve non-strict inequalities).</li>
+  </ol>
+  <p>If the sequence is not monotonic, then instead of steps 4–5, bound the distance $\abs{a_n - L}$ (see below).</p>
+</div>
+
+<h2>Heron's Method: $\sqrt2$ via the AM–GM Inequality</h2>
+
+<div class="box example" data-title="convergence of the introductory sequence">
+  <p><strong>Problem.</strong> Let $a_1 = 2$ and $a_{n+1} = \frac12\left(a_n + \frac{2}{a_n}\right)$. Prove that the sequence converges and $\lim a_n = \sqrt2$.</p>
+  <p><strong>How could we come up with this?</strong> In the table, the terms decrease and all lie above $\sqrt2$. The form of the recurrence practically “shouts” the lower bound: $a_{n+1}$ is the arithmetic mean of two numbers whose geometric mean $\sqrt{a_n \cdot \frac{2}{a_n}} = \sqrt2$ is constant!</p>
+  <p><strong>Positivity.</strong> By induction, every term is positive: $a_1 = 2 \gt 0$, and if $a_n \gt 0$, then $a_{n+1}$ is the average of two positive numbers.</p>
+  <p><strong>Lower bound.</strong> By the <a href="6-algebra-04.html">AM–GM inequality</a> for two terms, for every $n$
+  $$a_{n+1} = \frac{a_n + \frac{2}{a_n}}{2} \ge \sqrt{a_n \cdot \frac{2}{a_n}} = \sqrt2.$$
+  Hence $a_n \ge \sqrt2$ for all $n \ge 2$, and $a_1 = 2 \gt \sqrt2$ holds as well.</p>
+  <p><strong>Monotonicity.</strong>
+  $$a_{n+1} - a_n = \frac{1}{a_n} - \frac{a_n}{2} = \frac{2 - a_n^2}{2a_n} \le 0,$$
+  because $a_n \ge \sqrt2$ implies $a_n^2 \ge 2$. The sequence is decreasing.</p>
+  <p><strong>The limit.</strong> The sequence is decreasing and bounded below, so it converges; let $L$ be its limit. Since every term is at least $\sqrt2$, we have $L \ge \sqrt2 \gt 0$, so $\frac2L$ is defined. By the previous theorem,
+  $$\begin{aligned} L &= \frac12\left(L + \frac2L\right)\\ \iff 2L^2 &= L^2 + 2\\ \iff L^2 &= 2,\end{aligned}$$
+  and since $L \gt 0$, we get $L = \sqrt2$.</p>
+  <p><strong>Why does this idea work?</strong> The constant geometric mean gave the bound in one stroke, and the bound gave monotonicity. The same proof works for the recurrence $a_{n+1} = \frac12\left(a_n + \frac{c}{a_n}\right)$ with any $c \gt 0$ and $a_1 \gt 0$: $a_2 \ge \sqrt c$, from there on the sequence decreases, and it tends to $\sqrt c$. (If $a_1 \lt \sqrt c$, then only the <em>first</em> step goes up.)</p>
+</div>
+
+<p>And the speed? Here, too, it pays to study the distance from the limit, the <em>error</em> $e_n = a_n - \sqrt2 \ge 0$.</p>
+
+<div class="box thm" data-title="the error decreases quadratically">
+  <p>For the sequence above, for every $n$
+  $$a_{n+1} - \sqrt2 = \frac{\left(a_n - \sqrt2\right)^2}{2a_n} \le \frac{\left(a_n - \sqrt2\right)^2}{2\sqrt2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Over a common denominator,
+  $$\begin{aligned}a_{n+1} - \sqrt2 &= \frac{a_n^2 + 2 - 2\sqrt2\, a_n}{2a_n}\\ &= \frac{\left(a_n - \sqrt2\right)^2}{2a_n},\end{aligned}$$
+  and since $a_n \ge \sqrt2$, the denominator is at least $2\sqrt2$.</p>
+</div>
+<p>That is, $e_{n+1} \le \frac{e_n^2}{2\sqrt2} \lt e_n^2$: if $e_n \lt 10^{-m}$, then $e_{n+1} \lt 10^{-2m}$. The number of correct decimal places at least doubles at each step—this is what we saw in the table. (Such convergence is called <em>quadratic</em>; compared with ordinary “repeated halving,” it is astonishingly fast.)</p>
+
+<figure class="geo" id="fig-pokhalo" data-bbox="-0.5,4.8,4.8,-0.5" data-axis="true" data-hint="Choose a recurrence with the buttons, and drag the point a₁ along the x-axis.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const fmt = (v) => { const t = Math.round(v * 10000) / 10000; return t.toFixed(4).replace('-', '−'); };
+    const R = [
+      {btn: 'Heron: (x + 2/x)/2', f: (x) => (x + 2 / x) / 2, name: 'a<sub>n+1</sub> = (a<sub>n</sub> + 2/a<sub>n</sub>)/2',
+       fix: [Math.SQRT2], lab: ['(√2, √2)'], off: [[12, -12]]},
+      {btn: '(x² + 2)/3', f: (x) => (x * x + 2) / 3, name: 'a<sub>n+1</sub> = (a<sub>n</sub><sup>2</sup> + 2)/3',
+       fix: [1, 2], lab: ['(1, 1)', '(2, 2)'], off: [[-58, 14], [-58, 14]]},
+      {btn: '1 + 1/x', f: (x) => 1 + 1 / x, name: 'a<sub>n+1</sub> = 1 + 1/a<sub>n</sub>',
+       fix: [PHI], lab: ['(φ, φ)'], off: [[16, -34]]},
+    ];
+    let sel = 0;
+    const F = (x) => R[sel].f(x);
+    b.create('functiongraph', [(x) => x, -0.4, 4.7], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('functiongraph', [(x) => F(x), 0.2, 4.7], {...fx, strokeColor: C.blue, strokeWidth: 2.8});
+    b.create('text', [3.7, 4.35, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    const fp = [0, 1].map((i) => b.create('point', [() => (R[sel].fix[i] ?? 0), () => (R[sel].fix[i] ?? 0)],
+      {...fx, size: 3, fillColor: C.fg, strokeColor: C.fg, showInfobox: false,
+       name: () => (R[sel].lab[i] ?? ''), visible: () => i < R[sel].fix.length,
+       label: {offset: [12, -12], strokeColor: C.fg, fontSize: 14}}));
+    const setOff = () => fp.forEach((P, i) => { if (P.label && R[sel].off[i]) P.label.setAttribute({offset: R[sel].off[i]}); });
+    setOff();
+    const track = b.create('segment', [[0.25, 0], [4.5, 0]], {visible: false, fixed: true});
+    const A1 = b.create('glider', [3.5, 0, track], {name: 'a₁', size: 5, label: {offset: [8, 14], fontSize: 15}});
+    A1.on('drag', () => { for (const L of R[sel].fix) { if (Math.abs(A1.X() - L) < 0.03 && A1.X() !== L) A1.moveTo([L, 0]); } });
+    const web = b.create('curve', [[0], [0]], {...fx, strokeColor: C.red, strokeWidth: 2});
+    web.updateDataArray = function () {
+      let x = A1.X();
+      const X = [x], Y = [0];
+      for (let i = 0; i < 14; i++) {
+        const y = F(x);
+        if (!isFinite(y) || Math.abs(y) > 30) break;
+        X.push(x, y); Y.push(y, y);
+        x = y;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const verdict = (a) => {
+      if (sel === 0) {
+        if (Math.abs(a - Math.SQRT2) < 1e-9) return col(C.muted, 'a<sub>1</sub> = √2: the sequence is constant.');
+        return col(C.green, 'By AM–GM, a<sub>2</sub> ≥ √2; from there on, the sequence decreases and tends to √2' + (a < Math.SQRT2 ? ' (only the first step goes up).' : '.'));
+      }
+      if (sel === 1) {
+        if (Math.abs(a - 1) < 1e-9 || Math.abs(a - 2) < 1e-9) return col(C.muted, 'We started at a fixed point: the sequence is constant.');
+        if (a < 1) return col(C.green, 'a<sub>1</sub> &lt; 1: the sequence increases, stays below 1, and tends to 1.');
+        if (a < 2) return col(C.green, '1 &lt; a<sub>1</sub> &lt; 2: the sequence decreases, stays above 1, and tends to 1.');
+        return col(C.red, 'a<sub>1</sub> &gt; 2: the sequence increases and tends to +∞—the fixed point 2 “repels.”');
+      }
+      if (Math.abs(a - PHI) < 1e-9) return col(C.muted, 'a<sub>1</sub> = φ: the sequence is constant.');
+      return col(C.orange, 'The terms are alternately below and above φ (not monotonic!). From the 2nd term on, every term is at least 1, and from then on, the distance from φ is at most 1/φ times the previous distance at each step.');
+    };
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      let x = A1.X();
+      const t = [x];
+      for (let i = 0; i < 5; i++) { x = F(x); t.push(x); }
+      let h = '<div><strong>' + R[sel].name + '</strong></div>';
+      h += '<div>' + t.map((v, i) => 'a<sub>' + (i + 1) + '</sub> ' + (!isFinite(v) || Math.abs(v) > 9999 ? '&gt; 9999' : '≈ ' + fmt(v))).join(', &nbsp;') + '</div>';
+      h += '<div>' + verdict(t[0]) + '</div>';
+      info.innerHTML = h;
+    };
+    const buttons = R.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; setOff(); b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Cobweb diagrams for three recurrences. The vertical segments of the red staircase reach up or down to the blue graph, and its horizontal segments reach the line $y = x$; the highlighted points are the fixed points. Notice: for Heron's recurrence, the staircase runs into the fixed point almost immediately; for the second recurrence, $1$ “attracts” and $2$ “repels”; for the third, the staircase spirals inward.</figcaption>
+</figure>
+
+<h2>Two Fixed Points: Which One Does the Sequence Choose?</h2>
+
+<div class="box example" data-title="$a_{n+1} = \frac{a_n^2 + 2}{3}$ for every initial value">
+  <p><strong>Problem.</strong> Let $a_1 = c$ be an arbitrary real number and $a_{n+1} = \dfrac{a_n^2 + 2}{3}$. How does the sequence behave, depending on $c$?</p>
+  <p><strong>Candidates.</strong> $f(x) = \frac{x^2+2}{3}$, and $f(L) = L \iff L^2 - 3L + 2 = 0 \iff L \in \{1,\, 2\}$. The decisive identity:
+  $$f(x) - x = \frac{x^2 - 3x + 2}{3} = \frac{(x - 1)(x - 2)}{3}.$$
+  From this we can read off the sign of $a_{n+1} - a_n$: it is positive if $a_n \lt 1$ or $a_n \gt 2$, and negative if $1 \lt a_n \lt 2$.</p>
+  <p><strong>Negative initial value.</strong> $a_2 = f(c) = f(\abs c)$, so for $c \lt 0$ the sequence from the second term on is the same as when starting from $\abs c$. Hence it suffices to study the case $c \ge 0$. On the interval $\intco{0}{\infty}$, $f$ is increasing and $f(x) \gt 0$, so this is an invariant interval.</p>
+  <p><strong>Invariant intervals.</strong> Since $f$ is increasing and $f(1) = 1$, $f(2) = 2$:
+  if $0 \le x \lt 1$, then $0 \lt f(x) \lt f(1) = 1$; if $1 \lt x \lt 2$, then $1 \lt f(x) \lt 2$; if $x \gt 2$, then $f(x) \gt 2$. Hence the intervals $\intco{0}{1}$, $\intoo{1}{2}$, and $\intoo{2}{\infty}$ are all invariant—the sequence stays where it started.</p>
+  <ul>
+    <li><strong>$0 \le c \lt 1$:</strong> every term lies in $\intco{0}{1}$, and $a_{n+1} - a_n \gt 0$: the sequence is increasing and bounded above, so it converges. The limit satisfies $L \le 1$ and is a fixed point, so $L = 1$.</li>
+    <li><strong>$1 \lt c \lt 2$:</strong> every term lies in $\intoo{1}{2}$, and the sequence is decreasing; it is bounded below, so it converges. Now $1 \le L \le a_1 \lt 2$, so again $L = 1$.</li>
+    <li><strong>$c = 1$ or $c = 2$:</strong> the sequence is constant.</li>
+    <li><strong>$c \gt 2$:</strong> every term is above $2$, and the sequence is increasing. If it were bounded above, it would converge to a limit $L \ge a_1 \gt 2$, which would be a fixed point—but there is no fixed point greater than $2$. Hence it is unbounded, and by the lemma, $a_n \to +\infty$.</li>
+  </ul>
+  <p><strong>Summing up:</strong> if $\abs c \lt 2$, then $a_n \to 1$ (if $c = \pm1$, the sequence is constant $1$ from the second term on); if $\abs c = 2$, then $a_n = 2$ from the second term on; if $\abs c \gt 2$, then $a_n \to +\infty$. You can see all of this in the cobweb diagram (second button): $1$ is an “attracting” fixed point and $2$ is a “repelling” one.</p>
+</div>
+
+<div class="box warn" data-title="the bound picks the candidate, not your taste">
+  <p>A common mistake: “$L = 1$ or $L = 2$, and since the sequence increases, we choose the larger one.” The sequence starting from $a_1 = 0$ increases, yet its limit is $1$. The only valid reason for a choice is a proved bound (here $a_n \lt 1$).</p>
+</div>
+
+<h2>When the Sequence Jumps Around: Distance from the Fixed Point</h2>
+
+<div class="box example" data-title="$a_{n+1} = 1 + \frac{1}{a_n}$, the golden ratio">
+  <p><strong>Problem.</strong> Let $a_1 = 1$ and $a_{n+1} = 1 + \dfrac{1}{a_n}$. Prove that the sequence converges, and find its limit.</p>
+  <p><strong>Experiment.</strong> $1,\ 2,\ 1.5,\ 1.667,\ 1.6,\ 1.625,\ 1.615,\ \ldots$ The sequence is not monotonic: it alternately increases and decreases. (The terms are ratios of consecutive <a href="../4/4-combinatorics-03.html">Fibonacci numbers</a>: $a_n = \frac{F_{n+1}}{F_n}$.) The function $f(x) = 1 + \frac1x$ is decreasing—this is why the sequence jumps around, and why the monotone convergence theorem cannot be applied directly here.</p>
+  <p><strong>Candidate.</strong> $L = 1 + \frac1L \iff L^2 - L - 1 = 0$; the positive root is $\varphi = \frac{1 + \sqrt5}{2} \approx 1.618$, for which $\varphi = 1 + \frac1\varphi$.</p>
+  <p><strong>Bound.</strong> Every term is at least $1$: $a_1 = 1$, and if $a_n \ge 1 \gt 0$, then $a_{n+1} = 1 + \frac1{a_n} \gt 1$.</p>
+  <p><strong>Bounding the distance.</strong> Subtract the fixed-point equation from the recurrence:
+  $$a_{n+1} - \varphi = \frac{1}{a_n} - \frac{1}{\varphi} = \frac{\varphi - a_n}{a_n\varphi}.$$
+  Taking absolute values and using $a_n \ge 1$:
+  $$\abs{a_{n+1} - \varphi} = \frac{\abs{a_n - \varphi}}{a_n\varphi} \le \frac{1}{\varphi}\,\abs{a_n - \varphi}.$$
+  Applying this $n-1$ times,
+  $$\abs{a_n - \varphi} \le \left(\frac{1}{\varphi}\right)^{n-1} \abs{a_1 - \varphi} = \frac{\varphi - 1}{\varphi^{\,n-1}}.$$
+  Since $0 \lt \frac1\varphi \lt 1$, the right-hand side tends to $0$ (a geometric sequence), so by the squeeze theorem $\abs{a_n - \varphi} \to 0$, that is, $a_n \to \varphi$.</p>
+  <p><strong>Why does this idea work?</strong> We needed neither monotonicity nor the theorem “the limit can only be a fixed point”: the estimate proves convergence and gives the limit <em>at the same time</em>, and even the speed (the error shrinks by a factor of at least $1.618$ at each step). The sign also reveals the jumping: $a_{n+1} - \varphi$ and $a_n - \varphi$ have opposite signs.</p>
+</div>
+
+<div class="box method" data-title="contraction bound">
+  <p>If we suspect the limit ($L$), write $a_{n+1} - L = f(a_n) - f(L)$ and bring it to the form $(a_n - L)\cdot(\ldots)$. If we can prove that $\abs{\ldots} \le q$ on an invariant interval for some constant $q \lt 1$, then
+  $$\abs{a_n - L} \le q^{\,n-1}\abs{a_1 - L} \to 0.$$
+  For recurrences with fractions, the difference factors by itself once it is brought to a common denominator; for recurrences with square roots, rationalizing helps: $\sqrt{u} - \sqrt{v} = \frac{u - v}{\sqrt u + \sqrt v}$.</p>
+</div>
+
+<h2>Telescoping Sums</h2>
+<p>In the lesson <a href="../5/5-functions-05.html">Sequences and Their Properties</a>, we used the decomposition $\frac{1}{k(k+1)} = \frac1k - \frac{1}{k+1}$ to add up the sum $\frac{1}{1\cdot 2} + \frac{1}{2\cdot 3} + \dots$. This trick is one of the most frequently used tools in competition problems, so we also state it in general.</p>
+
+<div class="box thm" data-title="telescoping sum and product">
+  <p>For any numbers $b_1, b_2, \ldots, b_{n+1}$,
+  $$\sum_{k=1}^{n} \left(b_k - b_{k+1}\right) = b_1 - b_{n+1},$$
+  and if none of the $b_k$ is $0$, then
+  $$\prod_{k=1}^{n} \frac{b_{k+1}}{b_k} = \frac{b_{n+1}}{b_1}.$$
+  (The symbol $\prod$ denotes a product, just as $\sum$ denotes a sum: $\prod_{k=1}^{n} c_k = c_1 c_2 \cdots c_n$.)</p>
+</div>
+<div class="box proof">
+  <p>Written out, $(b_1 - b_2) + (b_2 - b_3) + \dots + (b_n - b_{n+1})$: each of $b_2, \ldots, b_n$ appears once with a plus sign and once with a minus sign, so it cancels; only $b_1$ and $-b_{n+1}$ remain. Likewise, in the product every inner factor appears once in a numerator and once in a denominator. (Strictly speaking: induction on $n$.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 130" role="img" aria-label="The segment [0, 1] divided at the points 1/2, 2/3, 3/4, ...; the pieces have lengths 1/2, 1/6, 1/12, ..., and the remainder is 1/(n+1).">
+    <line x1="30" y1="60" x2="490" y2="60" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="30" y1="60" x2="260" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="260" y1="60" x2="336.7" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="336.7" y1="60" x2="375" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="375" y1="60" x2="398" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="398" y1="60" x2="413.3" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="413.3" y1="60" x2="424.3" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="424.3" y1="60" x2="432.5" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="30" y1="48" x2="30" y2="72"/><line x1="260" y1="50" x2="260" y2="70"/>
+      <line x1="336.7" y1="50" x2="336.7" y2="70"/><line x1="375" y1="50" x2="375" y2="70"/>
+      <line x1="398" y1="50" x2="398" y2="70"/><line x1="490" y1="48" x2="490" y2="72"/>
+    </g>
+    <g font-size="19" fill="currentColor" text-anchor="middle">
+      <text x="145" y="40">1/2</text><text x="298" y="40">1/6</text><text x="356" y="40">1/12</text>
+      <text x="30" y="96">0</text><text x="260" y="96">1/2</text><text x="334" y="96">2/3</text>
+      <text x="378" y="96">3/4</text><text x="490" y="96">1</text>
+    </g>
+    <text x="466" y="40" font-size="19" fill="var(--fg-muted)" text-anchor="middle">left over</text>
+    <text x="458" y="122" font-size="19" fill="var(--fg-muted)" text-anchor="middle">1/(n + 1)</text>
+  </svg>
+  <figcaption>Laid end to end, the pieces $\frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$ cover the segment $\intcc{0}{1}$: the first $n$ pieces have total length exactly $1 - \frac{1}{n+1}$, and the “gap” at the end is $\frac1{n+1}$. Hence $\sum_{k=1}^{n}\frac{1}{k(k+1)} = 1 - \frac{1}{n+1} \to 1$.</figcaption>
+</figure>
+
+<p>The theorem itself is trivial; the art is finding the $b_k$. Let us look at the most common types.</p>
+
+<div class="box example" data-title="four telescoping sums">
+  <p><strong>(a) A product in the denominator.</strong> $\displaystyle\sum_{k=1}^{n} \frac{1}{k(k+1)(k+2)}$. The denominator is “longer,” but the idea is the same: the difference of the two outer factors is $(k + 2) - k = 2$, so
+  $$\begin{aligned}&\frac{1}{k(k+1)} - \frac{1}{(k+1)(k+2)}\\ &\quad= \frac{(k+2) - k}{k(k+1)(k+2)}\\ &\quad= \frac{2}{k(k+1)(k+2)}.\end{aligned}$$
+  So with the choice $b_k = \frac{1}{2k(k+1)}$,
+  $$\begin{aligned}&\sum_{k=1}^{n} \frac{1}{k(k+1)(k+2)}\\ &\quad= \frac{1}{4} - \frac{1}{2(n+1)(n+2)}.\end{aligned}$$
+  Check for $n = 1$: $\frac16 = \frac14 - \frac1{12}$. ✓</p>
+  <p><strong>(b) Factorials.</strong> $\displaystyle\sum_{k=1}^{n} k\cdot k!$. Since $(k+1)! - k! = (k+1)\cdot k! - k! = k\cdot k!$, the sum is
+  $$\sum_{k=1}^{n} \bigl((k+1)! - k!\bigr) = (n+1)! - 1.$$</p>
+  <p><strong>(c) Rationalizing.</strong> $\displaystyle\sum_{k=1}^{n} \frac{1}{\sqrt{k} + \sqrt{k+1}}$. Multiply the numerator and denominator by $\sqrt{k+1} - \sqrt{k}$: the denominator becomes $(k+1) - k = 1$, so the term is $\sqrt{k+1} - \sqrt k$, and the sum is $\sqrt{n+1} - 1$.</p>
+  <p><strong>(d) A telescoping product.</strong> $\displaystyle\prod_{k=2}^{n}\left(1 - \frac{1}{k^2}\right)$. Factoring, $1 - \frac1{k^2} = \frac{k-1}{k}\cdot\frac{k+1}{k}$, so
+  $$\prod_{k=2}^{n}\frac{k-1}{k} \cdot \prod_{k=2}^{n}\frac{k+1}{k} = \frac{1}{n}\cdot\frac{n+1}{2} = \frac{n+1}{2n}.$$
+  (The first product is $\frac12\cdot\frac23\cdots\frac{n-1}{n}$, the second is $\frac32\cdot\frac43\cdots\frac{n+1}{n}$.) The limit is $\frac12$.</p>
+</div>
+
+<div class="box method" data-title="how do we find $b_k$?">
+  <ul>
+    <li><strong>A product of consecutive factors in the denominator:</strong> drop the last factor once and the first factor once, and subtract the two reciprocals—the numerator is then the difference of the two outer factors (a constant!).</li>
+    <li><strong>A sum of square roots in the denominator:</strong> rationalize; the difference in the denominator becomes constant.</li>
+    <li><strong>Factorials, powers:</strong> try differences of $b_k = k!$, $(k+1)!$, $\frac{1}{k!}$, $2^k$, $k\cdot 2^k$.</li>
+    <li><strong>Working backward:</strong> if you can guess the partial sum $S_n$ (compute $S_1, S_2, S_3$!), then the decomposition $a_k = S_k - S_{k-1}$ itself is the telescoping sum; to check the conjecture, it suffices to verify this identity and the value of $S_1$.</li>
+    <li><strong>For a product:</strong> factor the factors, and look for the part that “moves on” as $k \to k + 1$ (e.g., $k^2 + k + 1$ and $(k+1)^2 - (k+1) + 1$ are the same).</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="count what is left!">
+  <p>$\displaystyle\sum_{k=1}^{n}\frac{1}{k(k+2)} = \frac12\sum_{k=1}^{n}\left(\frac1k - \frac1{k+2}\right)$—here the terms cancel <em>two</em> positions apart, so <em>two</em> terms remain at the beginning ($1$ and $\frac12$), and two at the end as well:
+  $$\frac12\left(1 + \frac12 - \frac{1}{n+1} - \frac{1}{n+2}\right).$$
+  If you are unsure, write out the first three and the last three parentheses and cross out whatever cancels.</p>
+</div>
+
+<h2>Bounding with Telescoping Sums: $\sum \frac1{k^2}$ and $\sum \frac1k$</h2>
+<p>Telescoping helps even when a sum cannot be computed exactly: we bound the terms from above (or from below) by telescoping terms. This is the most important bounding technique in competition problems.</p>
+
+<div class="box thm" data-title="the sum of the reciprocals of the squares is bounded">
+  <p>Let $s_n = \displaystyle\sum_{k=1}^{n}\frac{1}{k^2}$. For every $n \ge 1$,
+  $$\frac32 - \frac{1}{n+1} \le s_n \le \frac53 - \frac{2}{2n+1}.$$
+  In particular, $s_n \lt \frac53 \lt 2$, and $(s_n)$ converges.</p>
+</div>
+<div class="box proof">
+  <p><strong>The first idea (a weaker upper bound).</strong> For $k \ge 2$ we have $k^2 \gt (k-1)k$, so
+  $$\frac{1}{k^2} \lt \frac{1}{(k-1)k} = \frac{1}{k-1} - \frac1k,$$
+  and summing, $s_n \le 1 + \left(1 - \frac1n\right) = 2 - \frac1n$. (In the lesson <a href="6-logic-01.html">Induction at the Competition Level</a>, we proved the same bound by induction—the telescoping sum shows where the $2 - \frac1n$ “came from.”)</p>
+  <p><strong>A sharper upper bound.</strong> The denominator $(k-1)k$ falls short of $k^2$ by $k$; a better approximation of $k^2$ is $k^2 - \frac14 = \left(k - \frac12\right)\left(k + \frac12\right)$, whose two factors differ by $1$:
+  $$\begin{aligned}\frac{1}{k^2} &\lt \frac{1}{k^2 - \frac14} = \frac{1}{k - \frac12} - \frac{1}{k + \frac12}\\ &= \frac{2}{2k-1} - \frac{2}{2k+1}.\end{aligned}$$
+  Summing from $k = 2$ to $n$: $s_n \le 1 + \frac23 - \frac{2}{2n+1} = \frac53 - \frac{2}{2n+1}$ (with equality only for $n = 1$).</p>
+  <p><strong>Lower bound.</strong> For $k \ge 2$, $\frac1{k^2} \gt \frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$, so $s_n \ge 1 + \frac12 - \frac{1}{n+1}$.</p>
+  <p><strong>Convergence.</strong> $(s_n)$ is strictly increasing (we keep adding positive terms) and bounded above, so it converges.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="The points of the partial sums s_n and the three bounds: 2 − 1/n on top, 5/3 − 2/(2n+1) just above the points, 3/2 − 1/(n+1) below; a horizontal dashed line at the value π²/6.">
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="40" y1="236" x2="490" y2="236"/><line x1="40" y1="236" x2="40" y2="20"/>
+      <line x1="36" y1="230" x2="44" y2="230"/><line x1="36" y1="130" x2="44" y2="130"/><line x1="36" y1="30" x2="44" y2="30"/>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="end">
+      <text x="32" y="236">1</text><text x="32" y="136">1.5</text><text x="32" y="36">2</text>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="50" y="257">1</text><text x="162" y="257">5</text><text x="302" y="257">10</text><text x="442" y="257">15</text>
+      <text x="505" y="257" font-style="italic">n</text>
+    </g>
+    <line x1="40" y1="101" x2="490" y2="101" stroke="currentColor" stroke-width="1" stroke-dasharray="5 4"/>
+    <text x="516" y="94" font-size="18" fill="currentColor" text-anchor="end">π²/6</text>
+    <polyline fill="none" stroke="var(--red)" stroke-width="2" points="50,230 78,130 106,96.7 134,80 162,70 190,63.3 218,58.6 246,55 274,52.2 302,50 330,48.2 358,46.7 386,45.4 414,44.3 442,43.3 470,42.5"/>
+    <polyline fill="none" stroke="var(--green)" stroke-width="2" points="50,230 78,176.7 106,153.8 134,141.1 162,133 190,127.4 218,123.3 246,120.2 274,117.7 302,115.7 330,114.1 358,112.7 386,111.5 414,110.5 442,109.6 470,108.8"/>
+    <polyline fill="none" stroke="var(--orange)" stroke-width="2" points="50,230 78,196.7 106,180 134,170 162,163.3 190,158.6 218,155 246,152.2 274,150 302,148.2 330,146.7 358,145.4 386,144.3 414,143.3 442,142.5 470,141.8"/>
+    <g fill="var(--blue)">
+      <circle cx="50" cy="230" r="3.5"/><circle cx="78" cy="180" r="3.5"/><circle cx="106" cy="157.8" r="3.5"/><circle cx="134" cy="145.3" r="3.5"/><circle cx="162" cy="137.3" r="3.5"/><circle cx="190" cy="131.7" r="3.5"/><circle cx="218" cy="127.6" r="3.5"/><circle cx="246" cy="124.5" r="3.5"/><circle cx="274" cy="122" r="3.5"/><circle cx="302" cy="120" r="3.5"/><circle cx="330" cy="118.4" r="3.5"/><circle cx="358" cy="117" r="3.5"/><circle cx="386" cy="115.8" r="3.5"/><circle cx="414" cy="114.8" r="3.5"/><circle cx="442" cy="113.9" r="3.5"/><circle cx="470" cy="113.1" r="3.5"/>
+    </g>
+    <g font-size="18">
+      <line x1="240" y1="174" x2="262" y2="174" stroke="var(--red)" stroke-width="2.5"/><text x="268" y="180" fill="var(--red)">2 − 1/n</text>
+      <line x1="240" y1="197" x2="262" y2="197" stroke="var(--green)" stroke-width="2.5"/><text x="268" y="203" fill="var(--green)">5/3 − 2/(2n + 1)</text>
+      <line x1="240" y1="220" x2="262" y2="220" stroke="var(--orange)" stroke-width="2.5"/><text x="268" y="226" fill="var(--orange)">3/2 − 1/(n + 1)</text>
+      <circle cx="400" cy="174" r="4" fill="var(--blue)"/><text x="410" y="180" fill="var(--blue)" font-style="italic">s<tspan font-size="13" dy="4">n</tspan></text>
+    </g>
+  </svg>
+  <figcaption>The partial sums $s_n$ (blue points) and the three telescoping bounds. The “well-tuned” green upper bound follows the points closely; the exact limit is $\frac{\pi^2}{6} \approx 1.6449$ (dashed line).</figcaption>
+</figure>
+
+<div class="box history">
+  <p>The question of the exact value of $\sum \frac{1}{k^2}$ (the “Basel problem”) was posed by Pietro Mengoli in 1650 and solved by Leonhard Euler in 1734: the sum is $\frac{\pi^2}{6} \approx 1.6449$. By the elementary bounds above, the value lies between $1.5$ and $1.667$—in good agreement with Euler's result.</p>
+</div>
+
+<p>Now for the “sibling” sum. For the <em>harmonic sums</em> $H_n = 1 + \frac12 + \dots + \frac1n$, we saw in the lesson <a href="../5/5-functions-09.html">Infinite Geometric Series</a>, using Oresme's grouping, that $H_{2^k} \ge 1 + \frac{k}{2}$, and hence $H_n \to +\infty$. Here we give another proof, often useful in competitions, as well as an upper bound.</p>
+
+<div class="box thm" data-title="the order of magnitude of the harmonic sums">
+  <p>(a) For every $n$, $H_{2n} - H_n \ge \frac12$; it follows that $(H_n)$ diverges.<br>
+  (b) For every $k \ge 1$, $1 + \frac k2 \le H_{2^k}$ and $H_{2^k - 1} \le k$.</p>
+</div>
+<div class="box proof">
+  <p>(a) $H_{2n} - H_n = \frac{1}{n+1} + \dots + \frac{1}{2n}$: these are $n$ terms, each at least $\frac{1}{2n}$, so the sum is at least $\frac12$. Suppose, for contradiction, that $H_n \to H$ (finite). Then also $H_{2n} \to H$ (if $n \gt N$, then $2n \gt N$), so $H_{2n} - H_n \to 0$—contradicting the fact that the difference is always at least $\frac12$. Since $(H_n)$ is strictly increasing and does not converge, it cannot be bounded above, so $H_n \to +\infty$.</p>
+  <p>(b) The lower bound is Oresme's argument. For the upper bound, split the terms of $H_{2^k - 1}$ into $k$ groups: the $j$th group ($j = 0, 1, \ldots, k-1$) consists of the terms $\frac{1}{2^j}, \ldots, \frac{1}{2^{j+1} - 1}$. These are $2^j$ terms, each at most $\frac{1}{2^j}$, so each group sums to at most $1$, and $H_{2^k - 1} \le k$.</p>
+</div>
+<p>For example, $2^{19} \lt 10^6 \lt 2^{20}$, so $10.5 \le H_{2^{19}} \le H_{10^6} \le H_{2^{20} - 1} \le 20$. (The true value is $\approx 14.39$.) So the harmonic sums diverge, but they grow very slowly: $H_n$ is roughly proportional to the base-2 logarithm of $n$.</p>
+
+<div class="box example" data-title="$\sum \frac{1}{\sqrt k}$ squeezed between two telescoping sums">
+  <p><strong>Problem</strong> (classic). Between which two consecutive integers does the following sum lie?
+  $$S = 1 + \frac{1}{\sqrt2} + \frac1{\sqrt3} + \dots + \frac{1}{\sqrt{1{,}000{,}000}}$$</p>
+  <p><strong>How could we come up with this?</strong> In telescoping sum (c), $\frac{1}{\sqrt k + \sqrt{k+1}} = \sqrt{k+1} - \sqrt k$. The denominator of the term $\frac{1}{\sqrt k}$ is $\sqrt k = \frac{2\sqrt k}{2}$—and this is “almost” $\frac{\sqrt k + \sqrt{k+1}}{2}$. Let's compare them!</p>
+  <p><strong>Bounds.</strong> Since $\sqrt{k-1} \lt \sqrt k \lt \sqrt{k+1}$, we have $\sqrt k + \sqrt{k-1} \lt 2\sqrt k \lt \sqrt{k+1} + \sqrt k$, so taking reciprocals and rationalizing,
+  $$\begin{aligned}\frac{1}{\sqrt k} &\gt 2\left(\sqrt{k+1} - \sqrt k\right),\\ \frac{1}{\sqrt k} &\lt 2\left(\sqrt k - \sqrt{k-1}\right).\end{aligned}$$
+  Summing the first inequality from $k = 1$ to $n$ and the second from $k = 2$ to $n$ (keeping the first term, $1$, separate):
+  $$\begin{aligned}\sum_{k=1}^{n}\frac{1}{\sqrt k} &\gt 2\sqrt{n+1} - 2,\\ \sum_{k=1}^{n}\frac{1}{\sqrt k} &\lt 2\sqrt n - 1 \quad (n \ge 2).\end{aligned}$$</p>
+  <p><strong>Computation.</strong> For $n = 10^6$, the right-hand side is $2\cdot 1000 - 1 = 1999$, and the left-hand side is $2\sqrt{1{,}000{,}001} - 2 \gt 2\cdot 1000 - 2 = 1998$. Hence $1998 \lt S \lt 1999$. (The exact value is $\approx 1998.54$.)</p>
+  <p><strong>Why does this work?</strong> The two telescoping bounds differ by only $1$; the parts that depend on $n$ ($2\sqrt{n+1}$ and $2\sqrt n$) almost cancel. The estimate is exactly as sharp as the question requires.</p>
+</div>
+
+<h2>Bounding Sequences with Inequalities</h2>
+<p>A common type of competition problem: estimate the size of some distant term of a recursive sequence, even though there is no formula for the terms. The idea: look for a function $g$ such that $g(a_{n+1}) - g(a_n)$ is “almost constant”—then $g(a_n)$ can be estimated by telescoping.</p>
+
+<div class="box example" data-title="$a_{n+1} = a_n + \frac{1}{a_n}$">
+  <p><strong>Problem</strong> (classic). Let $a_1 = 1$ and $a_{n+1} = a_n + \dfrac{1}{a_n}$. Prove that $14 \lt a_{100} \lt 14.4$.</p>
+  <p><strong>Experiment.</strong> $1,\ 2,\ 2.5,\ 2.9,\ 3.245,\ 3.553,\ \ldots$ The sequence increases (we keep adding a positive number), but more and more slowly: when $a_n$ is large, the increment $\frac{1}{a_n}$ is small.</p>
+  <p><strong>How could we come up with this?</strong> The increment itself is not constant, but let's square:
+  $$a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2}.$$
+  The squares grow by “about $2$” at each step—so $g(x) = x^2$ is the function we are looking for. Telescoping (adding up the differences $a_{k+1}^2 - a_k^2$ from $k = 1$ to $n-1$):
+  $$\begin{aligned}a_n^2 &= 1 + 2(n-1) + \sum_{k=1}^{n-1}\frac{1}{a_k^2}\\ &= 2n - 1 + \sum_{k=1}^{n-1}\frac{1}{a_k^2}.\end{aligned}$$</p>
+  <p><strong>Lower bound.</strong> The sum is positive, so $a_n^2 \ge 2n - 1$ (strictly for $n \ge 2$). In particular, $a_{100}^2 \gt 199 \gt 196$, that is, $a_{100} \gt 14$.</p>
+  <p><strong>Upper bound.</strong> We substitute the lower bound back: $a_k^2 \ge 2k - 1 \ge k$, so $\frac{1}{a_k^2} \le \frac1k$, and
+  $$\begin{aligned}a_{100}^2 &\le 199 + H_{99} \le 199 + H_{127}\\ &\le 199 + 7 = 206,\end{aligned}$$
+  where we used the bound on harmonic sums from above ($H_{2^7 - 1} \le 7$). Since $14.4^2 = 207.36 \gt 206$, we get $a_{100} \lt 14.4$. (The true value is $\approx 14.214$.)</p>
+  <p><strong>The essence of the method:</strong> a crude lower bound ($a_n^2 \ge 2n - 1$) → substitute it back into the error term → a sharp upper bound. The same “systematic refinement” works for many recurrences.</p>
+</div>
+
+<h2>Periodic Sequences</h2>
+
+<div class="box def" data-title="periodic sequence">
+  <p>A sequence $(a_n)$ is <strong>periodic</strong> if there is an integer $p \ge 1$ such that $a_{n+p} = a_n$ for all $n \ge 1$; such a $p$ is a <strong>period</strong> of the sequence, and the smallest such $p$ is its <strong>least period</strong>. If $a_{n+p} = a_n$ holds only from some index $n_0$ on, the sequence is called <strong>eventually periodic</strong>.</p>
+</div>
+<p>We have already seen examples of this among the <a href="../3/3-number-theory-01.html">remainders of powers</a>. For recursive sequences, periodicity often comes down to the following simple principle.</p>
+
+<div class="box lemma" data-title="a repeated state">
+  <p>If a sequence is determined by the recurrence $a_{n+1} = F(a_{n-1}, a_n)$, and for some indices $m \lt m'$ we have $(a_m,\, a_{m+1}) = (a_{m'},\, a_{m'+1})$, then the sequence is periodic from the $m$th term on, with period $m' - m$. (For a first-order recurrence $a_{n+1} = f(a_n)$, a single repeated term suffices.)</p>
+</div>
+<div class="box proof">
+  <p>Let $p = m' - m$. We show by induction that $a_{n+p} = a_n$ for all $n \ge m$. For $n = m$ and $n = m + 1$ this is the hypothesis. If it holds for $n$ and $n+1$, then $a_{n+2+p} = F(a_{n+p}, a_{n+1+p}) = F(a_n, a_{n+1}) = a_{n+2}$.</p>
+</div>
+
+<div class="box example" data-title="Lyness's recurrence: $a_{n+1} = \frac{1 + a_n}{a_{n-1}}$">
+  <p><strong>Problem.</strong> Let $a_1 = x \gt 0$, $a_2 = y \gt 0$, and $a_{n+1} = \dfrac{1 + a_n}{a_{n-1}}$ ($n \ge 2$). Prove that the sequence is periodic with period $5$.</p>
+  <p><strong>Computation.</strong> Every term is positive (by induction: sums and quotients of positive numbers are positive), so the recurrence always makes sense. The terms are
+  $$a_3 = \frac{1 + y}{x}, \qquad a_4 = \frac{1 + \frac{1+y}{x}}{y} = \frac{x + y + 1}{xy},$$
+  $$\begin{aligned}a_5 &= \frac{1 + a_4}{a_3} = \frac{xy + x + y + 1}{xy}\cdot\frac{x}{1+y}\\ &= \frac{(x+1)(y+1)}{y(1+y)} = \frac{x + 1}{y},\end{aligned}$$
+  $$a_6 = \frac{1 + a_5}{a_4} = \frac{x + y + 1}{y}\cdot\frac{xy}{x + y + 1} = x,$$
+  $$a_7 = \frac{1 + a_6}{a_5} = (1 + x)\cdot\frac{y}{x + 1} = y.$$
+  Hence $(a_6,\, a_7) = (a_1,\, a_2)$, and by the previous lemma, $a_{n+5} = a_n$ for all $n$.</p>
+  <p><strong>How could we come up with this?</strong> A numerical example or two ($x = 2$, $y = 3$: $2, 3, 2, 1, 1, 2, 3$) suggests the periodicity; after that, the computation with letters is just a check. The factorization $xy + x + y + 1 = (x+1)(y+1)$ is the key at the $5$th term.</p>
+  <p><strong>Application.</strong> If $a_1 = 2$ and $a_2 = 3$, then $a_{2026} = a_1 = 2$, because $2026 = 5\cdot 405 + 1$; and the sum of the first $2025$ terms is $405\cdot(2 + 3 + 2 + 1 + 1) = 3645$.</p>
+</div>
+
+<div class="box history">
+  <p>The recurrence was described in 1942 by the English teacher R. C. Lyness in the pages of the <em>Mathematical Gazette</em>. A close relative, $a_{n+1} = a_n - a_{n-1}$, is also periodic (with period $6$: $x,\ y,\ y - x,\ -x,\ -y,\ x - y,\ x, \ldots$). Periodic recurrences are popular competition topics, because the periodicity is often hidden—but once you find it, computing the $2026$th term is child's play.</p>
+</div>
+
+<div class="box thm" data-title="periodic and convergent">
+  <p>If an eventually periodic sequence converges, then it is eventually constant.</p>
+</div>
+<div class="box proof">
+  <p>Let $a_{n+p} = a_n$ for all $n \ge n_0$, and let $a_n \to L$. Fix an index $n \ge n_0$. The terms $a_n, a_{n+p}, a_{n+2p}, \ldots$ are all equal to $a_n$, but their indices grow without bound, so for any $\varepsilon \gt 0$ we have $\abs{a_{n+jp} - L} \lt \varepsilon$ for large enough $j$, that is, $\abs{a_n - L} \lt \varepsilon$. Since this holds for every $\varepsilon \gt 0$, $a_n = L$.</p>
+</div>
+<p>As a consequence, the first cautionary example ($2, \frac12, 2, \frac12, \ldots$) and Lyness's sequence (e.g., $2, 3, 2, 1, 1, \ldots$) do not converge, even though the recurrences have fixed points (for Lyness's recurrence, the fixed point is given by $L = \frac{1 + L}{L}$, that is, $L = \varphi$; starting from $x = y = \varphi$, the sequence is indeed constant).</p>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="typical errors">
+  <ul>
+    <li><strong>Taking the limit before proving convergence.</strong> The equation $f(L) = L$ gives only candidates (see $a_{n+1} = \frac1{a_n}$ and $a_{n+1} = a_n^2$).</li>
+    <li><strong>“$a_2 \gt a_1$, so the sequence is increasing.”</strong> Only if $f$ is increasing on the invariant interval. For the sequence $a_{n+1} = 1 + \frac{1}{a_n}$, $a_1 = 1$, we have $a_2 \gt a_1$ but $a_3 \lt a_2$.</li>
+    <li><strong>“$a_{n+1} - a_n \to 0$, so the sequence converges.”</strong> False: $H_{n+1} - H_n = \frac{1}{n+1} \to 0$, yet $H_n \to +\infty$; likewise $\sqrt{n+1} - \sqrt n \to 0$.</li>
+    <li><strong>Termwise limits in a sum with a varying number of terms.</strong> “Every term of $\frac1{n+1} + \dots + \frac1{2n}$ tends to $0$, so the sum does too.” False: the sum is always at least $\frac12$. The limit laws apply only to a <em>fixed</em> number of terms.</li>
+    <li><strong>A botched telescoping sum.</strong> If the terms cancel between $k$ and $k + 2$ (or $k + m$), then $2$ (respectively, $m$) terms remain at each end.</li>
+    <li><strong>A bound instead of the limit.</strong> $s_n \lt 2$ is true, but it does not mean that $\lim s_n = 2$. The monotone convergence theorem gives the existence of the limit, not its value.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: Cesàro-type arguments</summary>
+  <p>In the example $a_{n+1} = a_n + \frac{1}{a_n}$, we saw that $a_n^2 \approx 2n$. This holds in a more precise sense as well: $\frac{a_n}{\sqrt{2n}} \to 1$. The proof needs a nice general principle: if the terms tend somewhere, then so do their averages.</p>
+  <div class="box thm" data-title="Cesàro mean">
+    <p>If $x_n \to L$, then the sequence of averages also tends to $L$:
+    $$\frac{x_1 + x_2 + \dots + x_n}{n} \to L.$$</p>
+  </div>
+  <div class="box proof">
+    <p>Let $\varepsilon \gt 0$, and let $N$ be such that $\abs{x_n - L} \lt \frac\varepsilon2$ for $n \gt N$. Let $M = \abs{x_1 - L} + \dots + \abs{x_N - L}$ (a fixed number). Then for $n \gt N$, by the triangle inequality,
+    $$\begin{aligned}&\left|\frac{x_1 + \dots + x_n}{n} - L\right|\\ &\quad\le \frac{\abs{x_1 - L} + \dots + \abs{x_n - L}}{n}\\ &\quad\lt \frac{M}{n} + \frac{n - N}{n}\cdot\frac\varepsilon2 \lt \frac Mn + \frac\varepsilon2.\end{aligned}$$
+    If, in addition, $n \gt \frac{2M}{\varepsilon}$, then $\frac Mn \lt \frac\varepsilon2$, so the deviation is less than $\varepsilon$.</p>
+  </div>
+  <p><strong>Corollary.</strong> If $b_{n+1} - b_n \to d$, then $\frac{b_n}{n} \to d$. Indeed, writing $d_k = b_{k+1} - b_k$, we have $b_n = b_1 + d_1 + \dots + d_{n-1}$, so
+  $$\begin{aligned}\frac{b_n}{n} &= \frac{b_1}{n} + \frac{n-1}{n}\cdot\frac{d_1 + \dots + d_{n-1}}{n-1}\\ &\to 0 + 1\cdot d = d.\end{aligned}$$</p>
+  <p><strong>Application.</strong> Let $b_n = a_n^2$. Then $b_{n+1} - b_n = 2 + \frac{1}{a_n^2}$, and since $a_n^2 \ge 2n - 1 \to +\infty$, we have $\frac{1}{a_n^2} \to 0$, so $b_{n+1} - b_n \to 2$. By the corollary, $\frac{a_n^2}{n} \to 2$, that is, $\frac{a_n^2}{2n} \to 1$, and taking square roots, $\frac{a_n}{\sqrt{2n}} \to 1$.</p>
+  <p>The principle is named after the Italian mathematician Ernesto Cesàro, who systematically studied summation by averaging around 1890; the statement proved here already appears in Cauchy's 1821 textbook. The converse is false: the averages of the sequence $x_n = (-1)^n$ tend to $0$, but the sequence itself diverges.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>If $a_{n+1} - a_n \to 0$, then the sequence $(a_n)$ converges.</li>
+    <li data-correct>If the sequence $a_1 = 0$, $a_{n+1} = \sqrt{6 + a_n}$ converges, then its limit is $3$.</li>
+    <li>The limit of the sequence $a_1 = 1$, $a_{n+1} = 3 - a_n$ is $\frac32$, because this is the fixed point of the recurrence.</li>
+    <li data-correct>If a periodic sequence converges, then it is constant.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>1.</strong> False: for $H_n = 1 + \frac12 + \dots + \frac1n$ we have $H_{n+1} - H_n = \frac1{n+1} \to 0$, but $H_n \to +\infty$.</p>
+    <p><strong>2.</strong> True. The terms are nonnegative, so the limit satisfies $L \ge 0$, and by the fixed-point theorem, $L = \sqrt{6 + L}$. Squaring gives $L^2 - L - 6 = 0$, $(L - 3)(L + 2) = 0$, and since $L \ge 0$, $L = 3$. (Convergence does in fact hold: the sequence increases and stays below $3$.)</p>
+    <p><strong>3.</strong> False: the sequence is $1, 2, 1, 2, \ldots$, which is periodic and not constant, hence divergent. The fixed point is only a candidate.</p>
+    <p><strong>4.</strong> True: we proved in the lesson that an (eventually) periodic convergent sequence is (eventually) constant; if the periodicity holds from the first term on, then since $a_n = a_{n+jp} \to L$, every term equals $L$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Compute the sum
+  $$\frac{1}{\sqrt1 + \sqrt2} + \frac{1}{\sqrt2 + \sqrt3} + \dots + \frac{1}{\sqrt{99} + \sqrt{100}}.$$</p>
+  <div class="check" data-answer="9"></div>
+  <details class="solution">
+    <p>Rationalizing, $\frac{1}{\sqrt k + \sqrt{k+1}} = \frac{\sqrt{k+1} - \sqrt k}{(k+1) - k} = \sqrt{k+1} - \sqrt k$. The sum telescopes:
+    $$\begin{aligned}\sum_{k=1}^{99}\left(\sqrt{k+1} - \sqrt k\right) &= \sqrt{100} - \sqrt1\\ &= 10 - 1 = 9.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute $\displaystyle\frac{1}{1\cdot 3} + \frac{1}{3\cdot 5} + \frac{1}{5\cdot 7} + \dots + \frac{1}{99\cdot 101}$. (Enter it as a fraction.)</p>
+  <div class="check" data-answer="50/101"></div>
+  <details class="solution">
+    <p>The two factors differ by $2$, so
+    $$\begin{aligned}&\frac{1}{(2k-1)(2k+1)}\\ &\quad= \frac12\left(\frac{1}{2k-1} - \frac{1}{2k+1}\right).\end{aligned}$$
+    The last term corresponds to $k = 50$ ($2\cdot 50 + 1 = 101$). Summing,
+    $$\frac12\left(1 - \frac{1}{101}\right) = \frac12\cdot\frac{100}{101} = \frac{50}{101}.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>The sum $\displaystyle\frac{1}{2!} + \frac{2}{3!} + \frac{3}{4!} + \dots + \frac{6}{7!}$ can be written in the form $1 - \frac1N$, where $N$ is a positive integer. What is $N$?</p>
+  <div class="check" data-answer="5040"></div>
+  <details class="hint"><p>Write the numerator $k$ as $(k+1) - 1$.</p></details>
+  <details class="solution">
+    <p>$\dfrac{k}{(k+1)!} = \dfrac{(k+1) - 1}{(k+1)!} = \dfrac{1}{k!} - \dfrac{1}{(k+1)!}$. The sum telescopes:
+    $$\begin{aligned}\sum_{k=1}^{6}\left(\frac1{k!} - \frac1{(k+1)!}\right) &= \frac{1}{1!} - \frac{1}{7!}\\ &= 1 - \frac{1}{5040}.\end{aligned}$$
+    Hence $N = 7! = 5040$. (In general, $\sum_{k=1}^{n}\frac{k}{(k+1)!} = 1 - \frac{1}{(n+1)!} \to 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Compute the product, and give it as a fraction in lowest terms:
+  $$\frac{2^3 - 1}{2^3 + 1}\cdot\frac{3^3 - 1}{3^3 + 1}\cdots\frac{100^3 - 1}{100^3 + 1}.$$</p>
+  <div class="check" data-answer="3367/5050"></div>
+  <details class="hint"><p>$k^3 - 1 = (k-1)(k^2 + k + 1)$ and $k^3 + 1 = (k+1)(k^2 - k + 1)$. How are $k^2 - k + 1$ and $(k-1)^2 + (k-1) + 1$ related?</p></details>
+  <details class="solution">
+    <p>Let $g(k) = k^2 + k + 1$. Then $g(k - 1) = (k-1)^2 + (k-1) + 1 = k^2 - k + 1$, so
+    $$\frac{k^3 - 1}{k^3 + 1} = \frac{k - 1}{k + 1}\cdot\frac{g(k)}{g(k-1)}.$$
+    The product splits into two telescoping products ($k = 2, \ldots, n$):</p>
+    <ul>
+      <li>$\displaystyle\prod_{k=2}^{n}\frac{k-1}{k+1} = \frac{1\cdot 2\cdot 3\cdots(n-1)}{3\cdot 4\cdots(n+1)} = \frac{1\cdot 2}{n(n+1)}$, because the factors $3, \ldots, n-1$ cancel;</li>
+      <li>$\displaystyle\prod_{k=2}^{n}\frac{g(k)}{g(k-1)} = \frac{g(n)}{g(1)} = \frac{n^2 + n + 1}{3}$.</li>
+    </ul>
+    <p>Hence the product is $\dfrac{2(n^2 + n + 1)}{3n(n+1)}$. For $n = 100$,
+    $$\frac{2\cdot 10{,}101}{3\cdot 10{,}100} = \frac{20{,}202}{30{,}300} = \frac{3367}{5050}.$$
+    (Here $3367 = 7\cdot 13\cdot 37$ and $5050 = 2\cdot 5^2\cdot 101$ are relatively prime.) Fun fact: as $n \to \infty$, the product tends to $\frac23$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Let $x_1 = 2$ and $x_{n+1} = \dfrac{x_n - 1}{x_n + 1}$. What is the sum $x_1 + x_2 + \dots + x_{2026}$?</p>
+  <div class="check" data-answer="-588"></div>
+  <details class="hint"><p>Compute $f(f(x))$ in general, where $f(x) = \frac{x-1}{x+1}$.</p></details>
+  <details class="solution">
+    <p>Let $f(x) = \frac{x - 1}{x + 1}$. If $x \ne 0$ and $x \ne -1$, then
+    $$\begin{aligned}f(f(x)) &= \frac{\frac{x-1}{x+1} - 1}{\frac{x-1}{x+1} + 1} = \frac{(x - 1) - (x + 1)}{(x - 1) + (x + 1)}\\ &= \frac{-2}{2x} = -\frac1x,\end{aligned}$$
+    and therefore $f(f(f(f(x)))) = -\frac{1}{-\frac1x} = x$. So the sequence is periodic with period $4$—provided that no term is $-1$ (and, for the second step, that no term is $0$). Here this is confirmed by computing the terms:
+    $$\begin{gathered}x_1 = 2,\quad x_2 = \frac13,\quad x_3 = -\frac12,\\ x_4 = -3,\quad x_5 = 2 = x_1.\end{gathered}$$
+    By the repeated-state lemma, everything repeats from here on. The sum over one period is $2 + \frac13 - \frac12 - 3 = -\frac76$. Since $2026 = 4\cdot 506 + 2$, the sum is
+    $$\begin{aligned}506\cdot\left(-\frac76\right) + 2 + \frac13 &= -\frac{1771}{3} + \frac{7}{3}\\ &= -\frac{1764}{3} = -588.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Let $a_1 = 1$ and $a_{n+1} = \dfrac{a_n^2 + 6}{5}$. Prove that the sequence converges, and find its limit. What happens if $a_1 = 4$?</p>
+  <div class="check" data-answer="2" data-label="$\lim a_n =$"></div>
+  <details class="hint"><p>Write $a_{n+1} - a_n$ as a product using the fixed points.</p></details>
+  <details class="solution">
+    <p><strong>Candidates.</strong> $L = \frac{L^2 + 6}{5} \iff L^2 - 5L + 6 = 0 \iff L \in \{2,\, 3\}$, and
+    $$\begin{aligned}a_{n+1} - a_n &= \frac{a_n^2 - 5a_n + 6}{5}\\ &= \frac{(a_n - 2)(a_n - 3)}{5}.\end{aligned}$$</p>
+    <p><strong>Bound.</strong> By induction, $0 \lt a_n \lt 2$: $a_1 = 1$; if $0 \lt a_n \lt 2$, then $0 \lt a_n^2 \lt 4$, so $\frac65 \lt a_{n+1} \lt 2$.</p>
+    <p><strong>Monotonicity.</strong> Since $a_n \lt 2 \lt 3$, we have $(a_n - 2)(a_n - 3) \gt 0$, so the sequence is strictly increasing.</p>
+    <p><strong>The limit.</strong> The sequence is increasing and bounded above, so it converges; its limit $L \le 2$ is a fixed point, so $L = 2$.</p>
+    <p><strong>$a_1 = 4$.</strong> By induction, $a_n \gt 3$: if $a_n \gt 3$, then $a_{n+1} \gt \frac{9 + 6}{5} = 3$. Then $(a_n - 2)(a_n - 3) \gt 0$, so the sequence increases. If it were bounded, it would tend to a limit $L \ge a_1 = 4$, which would be a fixed point—but the fixed points are $2$ and $3$. Hence it is unbounded, and, being increasing, it tends to $+\infty$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Let $a_1 = 0$ and $a_{n+1} = \dfrac{1}{2 + a_n}$. Prove that the sequence converges, and find its limit.</p>
+  <div class="check" data-answer="sqrt(2)-1" data-label="$\lim a_n =$" data-tol="1e-3"></div>
+  <details class="hint"><p>The sequence is not monotonic. Bound the distance $\abs{a_{n+1} - L}$ in terms of $\abs{a_n - L}$.</p></details>
+  <details class="solution">
+    <p><strong>Candidate.</strong> $L = \frac{1}{2 + L} \iff L^2 + 2L - 1 = 0$; the nonnegative root is $L = \sqrt2 - 1$. (The terms of the sequence are nonnegative: $a_1 = 0$, and if $a_n \ge 0$, then $a_{n+1} \gt 0$.)</p>
+    <p><strong>Bound.</strong>
+    $$\begin{aligned}a_{n+1} - L &= \frac{1}{2 + a_n} - \frac{1}{2 + L}\\ &= \frac{L - a_n}{(2 + a_n)(2 + L)}.\end{aligned}$$
+    Since $a_n \ge 0$ and $L \gt 0$, the denominator is greater than $4$, so
+    $$\begin{aligned}\abs{a_{n+1} - L} &\le \frac14\abs{a_n - L},\\ \abs{a_n - L} &\le \frac{\abs{a_1 - L}}{4^{\,n-1}} = \frac{\sqrt2 - 1}{4^{\,n-1}} \to 0.\end{aligned}$$
+    By the squeeze theorem, $a_n \to \sqrt2 - 1 \approx 0.4142$. (The sequence is not monotonic: the terms $0,\ \frac12,\ \frac25,\ \frac5{12},\ \ldots$ are alternately below and above $L$—the function $f(x) = \frac{1}{2 + x}$ is decreasing.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What is the floor of the sum
+  $$S = \frac{1}{\sqrt{25}} + \frac{1}{\sqrt{26}} + \dots + \frac{1}{\sqrt{10{,}000}},$$
+  that is, the greatest integer that does not exceed $S$?</p>
+  <div class="check" data-answer="190"></div>
+  <details class="hint"><p>Use the bound $2(\sqrt{k+1} - \sqrt k) \lt \frac{1}{\sqrt k} \lt 2(\sqrt k - \sqrt{k-1})$ derived in the lesson—but this time starting from $k = 25$!</p></details>
+  <details class="solution">
+    <p>Summing the inequalities $2\left(\sqrt{k+1} - \sqrt k\right) \lt \frac1{\sqrt k} \lt 2\left(\sqrt k - \sqrt{k-1}\right)$ from $k = 25$ to $10{,}000$, the telescoping sums give
+    $$\begin{aligned}S &\gt 2\left(\sqrt{10{,}001} - \sqrt{25}\right),\\ S &\lt 2\left(\sqrt{10{,}000} - \sqrt{24}\right).\end{aligned}$$
+    The left-hand side is greater than $2(100 - 5) = 190$. The right-hand side is $200 - 2\sqrt{24}$, and $\sqrt{24} \gt 4.8$ (since $4.8^2 = 23.04$), so the right-hand side is less than $200 - 9.6 = 190.4$. Thus $190 \lt S \lt 190.4$, and $\floor{S} = 190$. (The exact value is $\approx 190.105$.)</p>
+    <p>Notice: here the summation does not start at $k = 1$, so the “lower ends” of the telescoping sums matter too—this is where the terms $\sqrt{25} = 5$ and $\sqrt{24}$ come from.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every positive integer $n$,
+  $$1 + \frac{1}{2^3} + \frac{1}{3^3} + \dots + \frac{1}{n^3} \lt \frac54.$$</p>
+  <details class="hint"><p>$k^3 \gt k^3 - k = (k-1)k(k+1)$. The term $\frac{1}{(k-1)k(k+1)}$ telescopes.</p></details>
+  <details class="solution">
+    <p>For $n = 1$: $1 \lt \frac54$. Let $k \ge 2$. Then $k^3 \gt k^3 - k = (k-1)k(k+1) \gt 0$, so
+    $$\begin{aligned}\frac{1}{k^3} &\lt \frac{1}{(k-1)k(k+1)}\\ &= \frac12\left(\frac{1}{(k-1)k} - \frac{1}{k(k+1)}\right).\end{aligned}$$
+    (Check: over a common denominator, the expression in parentheses is $\frac{(k+1) - (k-1)}{(k-1)k(k+1)} = \frac{2}{(k-1)k(k+1)}$.) Summing from $k = 2$ to $n$:
+    $$\sum_{k=2}^{n}\frac1{k^3} \lt \frac12\left(\frac{1}{1\cdot 2} - \frac{1}{n(n+1)}\right) \lt \frac14.$$
+    Adding $1$, the sum is less than $\frac54$. (The exact limit is $\approx 1.2021$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="OKTV 2024/25, Category III">
+  <p>The sequence $(a_n)$ is defined as follows: $a_1 = 1$, and for $n \ge 1$, $a_{n+1} = a_n^2 + 3a_n + 1$. Show that
+  $$\frac{1}{2 + a_1} + \frac{1}{2 + a_2} + \dots + \frac{1}{2 + a_{2024}} \lt \frac12.$$</p>
+  <details class="hint"><p>Write $a_{n+1} + 1$ as a product. Notice that $\frac12 = \frac{1}{1 + a_1}$.</p></details>
+  <details class="hint"><p>Split the fraction $\frac{1}{(a_n + 1)(a_n + 2)}$ into a difference, the way we usually do with $\frac{1}{k(k+1)}$.</p></details>
+  <details class="solution">
+    <p><strong>Positivity.</strong> By induction, every term is positive: $a_1 = 1 \gt 0$, and if $a_n \gt 0$, then $a_{n+1} = a_n^2 + 3a_n + 1 \gt 0$. So all the denominators involved are positive.</p>
+    <p><strong>How could we come up with this?</strong> The $\frac12$ on the right-hand side is exactly $\frac{1}{1 + a_1}$, which suggests that the sum telescopes, leaving $\frac{1}{1 + a_1}$ minus a positive quantity. For this we need to examine $a_{n+1} + 1$:
+    $$\begin{aligned}a_{n+1} + 1 &= a_n^2 + 3a_n + 2\\ &= (a_n + 1)(a_n + 2).\end{aligned}$$</p>
+    <p><strong>The telescoping sum.</strong> Since $(a_n + 2) - (a_n + 1) = 1$,
+    $$\begin{aligned}\frac{1}{a_n + 1} - \frac{1}{a_n + 2} &= \frac{1}{(a_n + 1)(a_n + 2)}\\ &= \frac{1}{a_{n+1} + 1},\end{aligned}$$
+    that is,
+    $$\frac{1}{2 + a_n} = \frac{1}{a_n + 1} - \frac{1}{a_{n+1} + 1}.$$
+    Summing this from $n = 1$ to $2024$ (by the theorem on telescoping sums, with $b_n = \frac{1}{a_n + 1}$):
+    $$\begin{aligned}\sum_{n=1}^{2024}\frac{1}{2 + a_n} &= \frac{1}{a_1 + 1} - \frac{1}{a_{2025} + 1}\\ &= \frac12 - \frac{1}{a_{2025} + 1}.\end{aligned}$$
+    Since $a_{2025} \gt 0$, the term being subtracted is positive, so the sum is less than $\frac12$.</p>
+    <p><strong>Remark.</strong> This problem appeared in Round 1 of Category III of the 2024/25 OKTV (the Hungarian National Secondary School Academic Competition). The proof gives more: for any $N$, the sum of the first $N$ terms is $\frac12 - \frac{1}{a_{N+1} + 1}$. Since $a_{n+1} \gt 3a_n$, induction gives $a_n \ge 3^{n-1}$, so $a_n \to +\infty$, and the sums tend to $\frac12$: the bound $\frac12$ cannot be improved.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="IMO 1982/3">
+  <p>Let $x_0, x_1, x_2, \ldots$ be an infinite sequence of positive numbers such that $x_0 = 1$ and $x_0 \ge x_1 \ge x_2 \ge \dots$.</p>
+  <p>(a) Prove that for every such sequence there is an $n \ge 1$ such that
+  $$\frac{x_0^2}{x_1} + \frac{x_1^2}{x_2} + \dots + \frac{x_{n-1}^2}{x_n} \ge 3.999.$$
+  (b) Find such a sequence for which this sum is less than $4$ for every $n$.</p>
+  <details class="hint"><p>Look for a lower bound on $\frac{x_{k-1}^2}{x_k}$ that is a multiple of the difference of $x_{k-1}$ and $x_k$. The nonnegativity of a perfect square helps.</p></details>
+  <details class="hint"><p>Two cases: either some $x_n$ is very small, or all of them exceed some positive number.</p></details>
+  <details class="solution">
+    <p><strong>The key bound.</strong> For every $k \ge 1$,
+    $$\frac{x_{k-1}^2}{x_k} \ge 4x_{k-1} - 4x_k,$$
+    because after multiplying by $x_k \gt 0$ this reads $x_{k-1}^2 - 4x_{k-1}x_k + 4x_k^2 \ge 0$, that is, $\left(x_{k-1} - 2x_k\right)^2 \ge 0$. (How could we come up with this? We are looking for a telescoping sum; the form $\frac{u^2}{v} \ge 4u - 4v$ is suggested by requiring equality for the example one can guess in part (b), $x_{k-1} = 2x_k$.) Summing:
+    $$S_n = \sum_{k=1}^{n}\frac{x_{k-1}^2}{x_k} \ge 4(x_0 - x_n) = 4 - 4x_n.$$</p>
+    <p><strong>(a)</strong> There are two cases.</p>
+    <ul>
+      <li>If $x_n \le \frac{1}{4000}$ for some $n \ge 1$, then $S_n \ge 4 - \frac{4}{4000} = 3.999$.</li>
+      <li>If $x_n \gt \frac{1}{4000}$ for all $n$, then by monotonicity $\frac{x_{k-1}^2}{x_k} \ge \frac{x_{k-1}^2}{x_{k-1}} = x_{k-1} \gt \frac{1}{4000}$, so $S_n \gt \frac{n}{4000}$, and already for $n = 16{,}000$ we have $S_n \gt 4$.</li>
+    </ul>
+    <p><strong>(b)</strong> Let $x_k = \frac{1}{2^k}$. Then $\frac{x_{k-1}^2}{x_k} = \frac{2^k}{2^{2k-2}} = \frac{4}{2^{k}}$, and
+    $$S_n = \sum_{k=1}^{n}\frac{4}{2^k} = 4\left(1 - \frac{1}{2^n}\right) \lt 4.$$</p>
+    <p>Remark: part (b) shows that the $3.999$ in (a) cannot be replaced by $4$. The proof reveals even more: for every such sequence, the sums $S_n$ exceed every number less than $4$ (and if $x_n \to 0$ failed, they would even exceed $4$ itself).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Let $a_1 = 1$ and $a_{n+1} = a_n + \dfrac{1}{a_n^2}$. Prove that $14.4 \lt a_{1000} \lt 14.5$.</p>
+  <details class="hint"><p>To which power should you raise the terms to make the increment “almost constant”?</p></details>
+  <details class="hint"><p>For the upper bound, use the bounds we learned for the harmonic sums and for $\sum\frac{1}{k^2}$.</p></details>
+  <details class="solution">
+    <p><strong>The right power.</strong> Cubing,
+    $$\begin{aligned}a_{n+1}^3 &= a_n^3 + 3a_n^2\cdot\frac{1}{a_n^2} + 3a_n\cdot\frac{1}{a_n^4} + \frac{1}{a_n^6}\\ &= a_n^3 + 3 + \frac{3}{a_n^3} + \frac{1}{a_n^6}.\end{aligned}$$
+    (The sequence is positive, so everything is defined.) Telescoping, with the notation $b_k = a_k^3$:
+    $$a_n^3 = 1 + 3(n - 1) + \sum_{k=1}^{n-1}\left(\frac{3}{b_k} + \frac{1}{b_k^2}\right).$$</p>
+    <p><strong>Lower bound.</strong> The sum is positive, so $b_n = a_n^3 \ge 3n - 2$, strictly for $n \ge 2$. Hence $a_{1000}^3 \gt 2998 \gt 2985.984 = 14.4^3$, that is, $a_{1000} \gt 14.4$.</p>
+    <p><strong>Upper bound.</strong> $b_k \ge 3k - 2 \ge k$, so $\frac{3}{b_k} \le \frac3k$ and $\frac1{b_k^2} \le \frac1{k^2}$. Therefore
+    $$\begin{aligned}a_{1000}^3 &\le 2998 + 3H_{999} + \sum_{k=1}^{999}\frac{1}{k^2}\\ &\lt 2998 + 3\cdot 10 + 2 = 3030,\end{aligned}$$
+    where $H_{999} \le H_{1023} = H_{2^{10} - 1} \le 10$ and $\sum \frac1{k^2} \lt 2$. Since $14.5^3 = 3048.625 \gt 3030$, we get $a_{1000} \lt 14.5$. (The true value is $\approx 14.435$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 2014/1">
+  <p>Let $a_0 \lt a_1 \lt a_2 \lt \dots$ be an infinite, strictly increasing sequence of positive integers. Prove that there is exactly one integer $n \ge 1$ such that
+  $$a_n \lt \frac{a_0 + a_1 + \dots + a_n}{n} \le a_{n+1}.$$</p>
+  <details class="hint"><p>Introduce the sequence $d_n = (a_0 + a_1 + \dots + a_n) - n\,a_n$. What do the two inequalities say about $d_n$ and $d_{n+1}$?</p></details>
+  <details class="solution">
+    <p>Let $S_n = a_0 + a_1 + \dots + a_n$ and $d_n = S_n - n a_n$ ($n \ge 1$).</p>
+    <p><strong>Rewriting the conditions.</strong> The left inequality is $n a_n \lt S_n$, that is, $d_n \gt 0$. The right one is $S_n \le n a_{n+1}$; since $S_{n+1} = S_n + a_{n+1}$,
+    $$\begin{aligned}d_{n+1} &= S_{n+1} - (n+1)a_{n+1}\\ &= S_n - n a_{n+1},\end{aligned}$$
+    so the right-hand condition is exactly $d_{n+1} \le 0$. Thus we must show that there is exactly one $n \ge 1$ with $d_n \gt 0 \ge d_{n+1}$.</p>
+    <p><strong>The sequence $(d_n)$.</strong> $d_1 = a_0 + a_1 - a_1 = a_0 \gt 0$, and
+    $$\begin{aligned}&d_{n+1} - d_n\\ &\quad= (S_n - n a_{n+1}) - (S_n - n a_n)\\ &\quad= -n\left(a_{n+1} - a_n\right) \le -n \le -1,\end{aligned}$$
+    since the sequence of integers is strictly increasing. Hence $(d_n)$ is a strictly decreasing sequence of integers that drops by at least $1$ at each step; so within finitely many steps it becomes nonpositive.</p>
+    <p><strong>Existence and uniqueness.</strong> Let $n$ be the largest index with $d_n \gt 0$ (it exists, because $d_1 \gt 0$ and there are only finitely many positive terms). Then $d_{n+1} \le 0$, so $n$ works. If $m \lt n$, then $d_{m+1} \ge d_n \gt 0$, so $m$ does not work; if $m \gt n$, then $d_m \le 0$, so $m$ does not work either. Hence $n$ is the unique solution.</p>
+    <p><strong>The method:</strong> we translated the complicated condition into the sign of a well-chosen auxiliary sequence, and the strict monotonicity of the auxiliary sequence gave uniqueness.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>The recurrence $a_{n+1} = f(a_n)$:</strong> the limit (if it exists) is a fixed point, $f(L) = L$—but this gives only candidates. First convergence (invariant interval + monotonicity + monotone convergence theorem), then taking the limit, and finally choosing the candidate using the bounds.</li>
+    <li><strong>Monotonicity:</strong> the sign of $a_{n+1} - a_n = f(a_n) - a_n$ (factored using the fixed points), or, for increasing $f$, the order of $a_1$ and $a_2$ decides. AM–GM often gives the bound in one stroke (Heron: $a_{n+1} \ge \sqrt2$).</li>
+    <li><strong>Non-monotonic sequences:</strong> a contraction bound, $\abs{a_{n+1} - L} \le q\,\abs{a_n - L}$ with $q \lt 1$—this gives convergence, the limit, and the speed all at once.</li>
+    <li><strong>Telescoping:</strong> $\sum (b_k - b_{k+1}) = b_1 - b_{n+1}$, $\prod \frac{b_{k+1}}{b_k} = \frac{b_{n+1}}{b_1}$. Splitting fractions into differences (e.g., $\frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$), rationalizing, factorials; count what is left at the two ends.</li>
+    <li><strong>Bounding with telescoping sums:</strong> $\frac{1}{k^2} \lt \frac{1}{k^2 - 1/4}$ gives $\sum\frac1{k^2} \lt \frac53$; $H_{2n} - H_n \ge \frac12$ gives the divergence of the harmonic sums; $\frac1{\sqrt k}$ can be squeezed between two telescoping sums.</li>
+    <li><strong>Bounding a distant term:</strong> find $g$ such that $g(a_{n+1}) - g(a_n)$ is almost constant (for $a_{n+1} = a_n + \frac1{a_n}$: squaring), then crude lower bound → substitute back → sharp upper bound.</li>
+    <li><strong>Periodic sequences:</strong> if the “state” that determines the recurrence (one term or two consecutive terms) repeats, then the sequence is periodic (Lyness: period $5$). A periodic convergent sequence is constant.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

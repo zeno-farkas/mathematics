@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchings and Hall's Theorem</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-04">
+<main class="lesson">
+
+<h1>Matchings and Hall's Theorem</h1>
+<p class="lead">When can every vertex on one side of a bipartite graph be assigned to a different vertex on the other side? By Hall's theorem, exactly when there is no “obvious” obstruction. In this lesson we prove the theorem, derive from it the classical theorems on regular bipartite graphs (all vertices of the same degree), on Latin squares, and on vertex covers, and use them to solve real competition problems (from the Putnam competition, the North American undergraduate contest; from Baltic Way, a team contest for the countries around the Baltic Sea; and from the Canadian and Kazakhstani olympiads).</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are three questions that look unrelated at first glance:</p>
+<ol>
+  <li><strong>Cards.</strong> A standard $52$-card deck (thirteen ranks, each in four suits) is dealt arbitrarily into $13$ piles of $4$ cards each. Is it always possible to pick one card from each pile so that all $13$ ranks occur among the $13$ chosen cards?</li>
+  <li><strong>Latin square.</strong> The first three rows of a $7 \times 7$ table have been filled with the numbers $1, 2, \ldots, 7$ so that no number repeats in any row or any column. Can the table always be completed following the same rule?</li>
+  <li><strong>Rooks.</strong> Some squares of an $8 \times 8$ board are marked. At most how many non-attacking rooks can be placed on marked squares, and how can we <em>prove</em>, for a specific board, that no more are possible?</li>
+</ol>
+<p>Behind all three questions lies the same problem: finding a matching in a bipartite graph. The answer to the first two is “yes, always,” and the proof takes only a few lines once we have <strong>Hall's theorem</strong> in hand. The third is answered by Dénes Kőnig's theorem: the largest arrangement of non-attacking rooks has the same size as the smallest number of rows and columns that together contain every marked square. The common message of these theorems: <em>if the obvious obstruction is absent, then there is no obstruction at all.</em></p>
+
+<h2>Matchings</h2>
+<p>From earlier lessons (<a href="../6/6-combinatorics-08.html">Graph Theory at the Competition Level</a>) we know bipartite graphs: the vertex set splits into two disjoint classes $A$ and $B$, and every edge joins a vertex in $A$ to a vertex in $B$. The set of neighbors of a vertex $v$ is $N(v)$, and its degree is $d(v)$. In this lesson bipartite graphs <strong>may have parallel edges</strong> (as with <a href="../5/5-combinatorics-02.html">multigraphs</a>), because they arise naturally in several applications (cards, timetables); the degree then counts parallel edges separately.</p>
+
+<div class="box def" data-title="matching, perfect matching">
+  <p>A set $M$ of edges of a graph $G$ is a <strong>matching</strong> if no two edges of $M$ share an endpoint. The matching $M$ <strong>covers</strong> a vertex $v$ if $v$ is an endpoint of some edge of $M$; the other endpoint of that edge is then the <strong>partner</strong> of $v$. The <strong>size</strong> of a matching is its number of edges, $|M|$. The size of a maximum matching of $G$ is denoted by $\nu(G)$ (read “nu”).</p>
+  <p>A matching is <strong>perfect</strong> if it covers every vertex of the graph. In a bipartite graph with classes $A$ and $B$, a matching <strong>covers $A$</strong> if it covers every vertex of $A$.</p>
+</div>
+<p>In a bipartite graph, a matching is exactly a <em>one-to-one correspondence</em> between a subset of $A$ and a subset of $B$ that runs only along edges. So a matching covering $A$ is an injective map $f\colon A \to B$ such that $a$ and $f(a)$ are adjacent for every $a$. A perfect matching can exist only if $|A| = |B|$; in that case a perfect matching and a matching covering $A$ are the same thing.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 180" role="img" aria-label="A bipartite graph with five top vertices (in A) and five bottom vertices (in B). Five thick orange edges form a perfect matching: a1–b2, a2–b1, a3–b3, a4–b4, a5–b5. The other edges are thin.">
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="50" y1="40" x2="50" y2="140"/><line x1="125" y1="40" x2="200" y2="140"/>
+      <line x1="200" y1="40" x2="125" y2="140"/><line x1="200" y1="40" x2="275" y2="140"/>
+      <line x1="275" y1="40" x2="350" y2="140"/><line x1="350" y1="40" x2="200" y2="140"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="4.5">
+      <line x1="50" y1="40" x2="125" y2="140"/><line x1="125" y1="40" x2="50" y2="140"/>
+      <line x1="200" y1="40" x2="200" y2="140"/><line x1="275" y1="40" x2="275" y2="140"/>
+      <line x1="350" y1="40" x2="350" y2="140"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="50" cy="40" r="8"/><circle cx="125" cy="40" r="8"/><circle cx="200" cy="40" r="8"/><circle cx="275" cy="40" r="8"/><circle cx="350" cy="40" r="8"/></g>
+    <g fill="var(--green)"><circle cx="50" cy="140" r="8"/><circle cx="125" cy="140" r="8"/><circle cx="200" cy="140" r="8"/><circle cx="275" cy="140" r="8"/><circle cx="350" cy="140" r="8"/></g>
+    <g font-size="18" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="50" y="22">a<tspan font-size="13" dy="4">1</tspan></text><text x="125" y="22">a<tspan font-size="13" dy="4">2</tspan></text><text x="200" y="22">a<tspan font-size="13" dy="4">3</tspan></text><text x="275" y="22">a<tspan font-size="13" dy="4">4</tspan></text><text x="350" y="22">a<tspan font-size="13" dy="4">5</tspan></text>
+      <text x="50" y="168">b<tspan font-size="13" dy="4">1</tspan></text><text x="125" y="168">b<tspan font-size="13" dy="4">2</tspan></text><text x="200" y="168">b<tspan font-size="13" dy="4">3</tspan></text><text x="275" y="168">b<tspan font-size="13" dy="4">4</tspan></text><text x="350" y="168">b<tspan font-size="13" dy="4">5</tspan></text>
+    </g>
+  </svg>
+  <figcaption>A bipartite graph with the blue class $A$ and the green class $B$. The orange edges form a perfect matching: exactly one of them is incident to each vertex.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>Maximal is not the same as maximum.</strong> A matching is <em>maximal</em> (with respect to inclusion) if no edge can be added to it. This is much weaker than having size $\nu(G)$. On the path $u_1u_2u_3u_4$ with $4$ vertices, the middle edge $u_2u_3$ alone is a maximal matching, but the maximum matching is $\{u_1u_2,\ u_3u_4\}$, with two edges. So the procedure “greedily add edges as long as you can” does <em>not</em> give a maximum matching in general.</p>
+</div>
+
+<h2>Hall's Condition</h2>
+<p>What can prevent every vertex of $A$ from getting a partner? For example, if three boys know only two girls altogether, the three boys cannot each get a different girl they know. This obstruction can be stated in general. The <strong>neighborhood</strong> of a set $S \subseteq A$ is
+$$N(S) = \bigcup_{a \in S} N(a),$$
+that is, the set of vertices in $B$ adjacent to at least one vertex in $S$.</p>
+
+<div class="box def" data-title="Hall's condition">
+  <p>A bipartite graph with classes $A$ and $B$ satisfies <strong>Hall's condition</strong> (for the side $A$) if
+  $$|N(S)| \ge |S| \quad \text{for every } S \subseteq A.$$</p>
+</div>
+
+<div class="box lemma" data-title="Hall's condition is necessary">
+  <p>If a bipartite graph has a matching covering $A$, then it satisfies Hall's condition.</p>
+</div>
+<div class="box proof">
+  <p>Let $M$ be a matching covering $A$, and let $S \subseteq A$. The partners in $M$ of the elements of $S$ are pairwise distinct (at most one edge of $M$ is incident to a vertex of $B$), and each of them lies in $N(S)$ (since it is a neighbor of a vertex in $S$). Hence $N(S)$ has at least $|S|$ elements.</p>
+</div>
+
+<p>So necessity is trivial. Hall's condition, however, consists of $2^{|A|}$ inequalities—at first glance it is not clear why it should be easier to check than simply finding the matching. The power of Hall's theorem does not lie in fast checking; it lies in the fact that in competition problems the condition can be verified for an <em>arbitrary</em> $S$ by a general argument (most often by double counting), without exhibiting a specific matching. You can experiment with the figure below.</p>
+<figure class="geo" data-bbox="-0.8,3.95,6.8,-2.0" data-axis="false" data-grid="false" data-hint="Click the top vertices and watch the bottom row.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const GR = [
+      [[0, 1, 2], [2, 4], [1, 3, 5], [2], [2, 4], [3, 4, 5]],
+      [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0, 2]],
+      [[1, 3], [0, 1, 2], [3, 5], [1, 5], [0, 2, 4], [1, 3, 5]],
+    ];
+    const sub = ['₁', '₂', '₃', '₄', '₅', '₆'];
+    const X = (i) => 1.2 * i, YA = 2.0, YB = 0;
+    let g = 0, mode = false;
+    const S = new Set();
+    const segs = GR.map((E, gi) => E.flatMap((nb, i) => nb.map((j) => ({i, j,
+      s: b.create('segment', [[X(i), YA], [X(j), YB]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, visible: gi === 0})}))));
+    const ring = (x, y) => b.create('point', [x, y], {...fx, name: '', withLabel: false, face: 'o', size: narrow ? 14 : 17,
+      fillOpacity: 0, strokeColor: C.purple, strokeWidth: 3, visible: false});
+    const RA = [], RB = [];
+    for (let i = 0; i < 6; i++) { RA.push(ring(X(i), YA)); RB.push(ring(X(i), YB)); }
+    const PA = [], PB = [];
+    for (let i = 0; i < 6; i++) {
+      PA.push(b.create('point', [X(i), YA], {...fx, name: 'a' + sub[i], size: narrow ? 9 : 11, fillColor: C.blue, strokeColor: C.blue,
+        label: {offset: [-9, narrow ? 26 : 29], fontSize: fs, highlight: false}}));
+      PB.push(b.create('point', [X(i), YB], {...fx, name: 'b' + sub[i], size: narrow ? 9 : 11, fillColor: C.teal, strokeColor: C.teal,
+        label: {offset: [-9, narrow ? -24 : -27], fontSize: fs, highlight: false}}));
+      PA[i].on('down', () => { if (S.has(i)) S.delete(i); else S.add(i); refresh(); });
+    }
+    const nbr = () => new Set([...S].flatMap((i) => GR[g][i]));
+    function matching(E) {
+      const mA = Array(6).fill(-1), mB = Array(6).fill(-1);
+      const aug = (a, seen) => {
+        for (const j of E[a]) if (!seen[j]) {
+          seen[j] = true;
+          if (mB[j] < 0 || aug(mB[j], seen)) { mB[j] = a; mA[a] = j; return true; }
+        }
+        return false;
+      };
+      for (let a = 0; a < 6; a++) aug(a, []);
+      const ZA = new Set(), ZB = new Set(), st = [];
+      for (let a = 0; a < 6; a++) if (mA[a] < 0) { ZA.add(a); st.push(a); }
+      while (st.length) {
+        const a = st.pop();
+        for (const j of E[a]) if (!ZB.has(j)) {
+          ZB.add(j);
+          const a2 = mB[j];
+          if (a2 >= 0 && !ZA.has(a2)) { ZA.add(a2); st.push(a2); }
+        }
+      }
+      const cA = [0, 1, 2, 3, 4, 5].filter((a) => !ZA.has(a));
+      return {mA, size: mA.filter((x) => x >= 0).length, cA, cB: [...ZB]};
+    }
+    function refresh() {
+      const N = nbr(), M = mode ? matching(GR[g]) : null;
+      segs.forEach((arr, gi) => arr.forEach((e) => {
+        const vis = gi === g;
+        e.s.setAttribute({visible: vis});
+        if (!vis) return;
+        const inM = M && M.mA[e.i] === e.j, inS = S.has(e.i);
+        e.s.setAttribute({strokeColor: inM ? C.green : (inS ? C.orange : C.muted), strokeWidth: inM ? 5 : (inS ? 3 : 1.5)});
+      }));
+      PA.forEach((p, i) => p.setAttribute({fillColor: S.has(i) ? C.orange : C.blue, strokeColor: S.has(i) ? C.orange : C.blue}));
+      PB.forEach((p, j) => p.setAttribute({fillColor: N.has(j) ? C.red : C.teal, strokeColor: N.has(j) ? C.red : C.teal}));
+      RA.forEach((r, i) => r.setAttribute({visible: !!M && M.cA.includes(i)}));
+      RB.forEach((r, j) => r.setAttribute({visible: !!M && M.cB.includes(j)}));
+      b.update();
+    }
+    b.create('text', [-0.6, 3.55, () => {
+      if (!S.size) return 'Graph ' + (g + 1) + ': click the top vertices!';
+      return 'S = {' + [...S].sort().map((i) => 'a' + sub[i]).join(', ') + '}';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, 3.05, () => {
+      if (!S.size) return 'The neighbors of S will turn red.';
+      const n = nbr().size, s = S.size;
+      const t = '|S| = ' + s + ', |N(S)| = ' + n;
+      return n < s ? t + ' — <b style="color:' + C.red + '">Hall’s condition fails!</b>' : t;
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, -0.98, () => {
+      if (!mode) return '';
+      const M = matching(GR[g]);
+      return 'ν = ' + M.size + ' (green edges), τ = ' + (M.cA.length + M.cB.length) + ' (purple rings)';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    const bo = {fixed: true, fontSize: fs, anchorY: 'middle'};
+    b.create('button', [-0.6, -1.6, 'Next graph', () => { g = (g + 1) % GR.length; S.clear(); refresh(); }], bo);
+    b.create('button', [narrow ? 1.45 : 1.25, -1.6, 'Clear S', () => { S.clear(); refresh(); }], bo);
+    b.create('button', [narrow ? 3.05 : 2.75, -1.6, 'Matching and cover', () => { mode = !mode; refresh(); }], bo);
+    refresh();
+  </script>
+  <figcaption>Click the top vertices (those in $A$): they form the set $S$, and their neighbors ($N(S)$) turn red. Graphs 1 and 3 each have a set $S$ with $|N(S)| \lt |S|$—find it! The “Matching and cover” button shows a maximum matching (green) and a minimum vertex cover (purple rings; see Kőnig's theorem below); the two always have the same size.</figcaption>
+</figure>
+
+<h2>Hall's Theorem</h2>
+<div class="box thm" data-title="Hall's marriage theorem (P. Hall, 1935)">
+  <p>A bipartite graph with classes $A$ and $B$ has a matching covering $A$ if and only if it satisfies Hall's condition: $|N(S)| \ge |S|$ for every $S \subseteq A$.</p>
+</div>
+<p>The name “marriage theorem” comes from the intuitive formulation: if, in a group of boys and girls, any $k$ boys together know at least $k$ girls, then every boy can marry a girl he knows without anyone becoming a bigamist.</p>
+
+<p><strong>How could we come up with the proof?</strong> We would like to induct on $|A|$: put some edge $ab$ into the matching, delete $a$ and $b$, and match the rest. The danger: deleting $b$ shrinks the neighborhood of some set $S$ by one, and if $S$ was “tight” ($|N(S)| = |S|$), Hall's condition breaks. So there are two cases. If there is no tight set, we have one unit of “slack,” and any edge will do. If there is a tight set, it must be matched <em>separately</em>—and it turns out that the tight set cuts the graph into exactly two smaller, independent problems.</p>
+
+<div class="box def" data-title="critical set">
+  <p>A set $\emptyset \ne S_0 \subsetneq A$ is <strong>critical</strong> (tight) if $|N(S_0)| = |S_0|$.</p>
+</div>
+
+<div class="box proof">
+  <p>Necessity was shown in the lemma. We prove sufficiency by induction on $|A|$; the graph may have parallel edges.</p>
+  <p><strong>Base case: $|A| = 1$.</strong> If $A = \{a\}$, then Hall's condition for $S = A$ says that $a$ has a neighbor; any edge from $a$ is, by itself, a matching covering $A$.</p>
+  <p><strong>Inductive step.</strong> Let $|A| = n \ge 2$, suppose Hall's condition holds, and assume the theorem is true for every bipartite graph whose first class has fewer than $n$ elements.</p>
+  <p><strong>Case 1: there is no critical set,</strong> that is, $|N(S)| \ge |S| + 1$ for every $\emptyset \ne S \subsetneq A$. Choose an arbitrary vertex $a \in A$ and a neighbor $b$ of it (one exists, since $|N(\{a\})| \ge 1$). Delete $a$ and $b$ from the graph; the resulting graph $G'$ has classes $A \setminus \{a\}$ and $B \setminus \{b\}$. If $\emptyset \ne S \subseteq A \setminus \{a\}$, then $S$ is a nonempty proper subset of $A$, so
+  $$\begin{aligned} |N_{G'}(S)| &\ge |N(S)| - 1 \\ &\ge (|S| + 1) - 1 = |S|, \end{aligned}$$
+  because at most $b$ dropped out of the neighborhood. Thus $G'$ satisfies Hall's condition, and by the inductive hypothesis it has a matching $M'$ covering $A \setminus \{a\}$. Then $M' \cup \{ab\}$ is a matching covering $A$.</p>
+  <p><strong>Case 2: there is a critical set $S_0$.</strong> Cut the graph into two parts:</p>
+  <ul>
+    <li>$G_1$: the subgraph induced by $S_0 \cup N(S_0)$, with classes $S_0$ and $N(S_0)$;</li>
+    <li>$G_2$: the subgraph induced by $(A \setminus S_0) \cup (B \setminus N(S_0))$, with classes $A \setminus S_0$ and $B \setminus N(S_0)$.</li>
+  </ul>
+  <p><em>$G_1$ satisfies Hall's condition:</em> if $S \subseteq S_0$, then every neighbor of $S$ lies in $N(S_0)$, so $N_{G_1}(S) = N(S)$, and $|N(S)| \ge |S|$.</p>
+  <p><em>So does $G_2$:</em> let $T \subseteq A \setminus S_0$. Then $N_{G_2}(T) = N(T) \setminus N(S_0)$, and since $N(T \cup S_0) = N(T) \cup N(S_0)$,
+  $$\begin{aligned} |N_{G_2}(T)| &= |N(T \cup S_0)| - |N(S_0)| \\ &\ge |T \cup S_0| - |S_0| = |T|. \end{aligned}$$
+  Here we applied Hall's condition to the set $S = T \cup S_0$ and used that $T$ and $S_0$ are disjoint and that $|N(S_0)| = |S_0|$.</p>
+  <p>Since $1 \le |S_0| \lt n$ and $1 \le |A \setminus S_0| \lt n$, the inductive hypothesis applies to both subgraphs: there is a matching $M_1$ covering $S_0$ in $G_1$ and a matching $M_2$ covering $A \setminus S_0$ in $G_2$. The vertex sets of the two subgraphs are disjoint, so $M_1 \cup M_2$ is a matching, and it covers every vertex of $A$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 240" role="img" aria-label="Sketch of the second case of the proof. At the top, A is split into two parts: S0 and A minus S0; at the bottom, B is split into N(S0) and B minus N(S0). Edges from S0 go only to N(S0) (blue). Green edges run between A minus S0 and B minus N(S0). The edges from A minus S0 to N(S0) (dashed) are not used by the proof.">
+    <rect x="20" y="28" width="420" height="46" rx="10" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <rect x="20" y="160" width="420" height="46" rx="10" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="195" y1="22" x2="195" y2="80" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="195" y1="154" x2="195" y2="212" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 5">
+      <line x1="235" y1="51" x2="155" y2="183"/><line x1="295" y1="51" x2="105" y2="183"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="2.5">
+      <line x1="55" y1="51" x2="55" y2="183"/><line x1="55" y1="51" x2="105" y2="183"/><line x1="105" y1="51" x2="105" y2="183"/>
+      <line x1="105" y1="51" x2="155" y2="183"/><line x1="155" y1="51" x2="55" y2="183"/><line x1="155" y1="51" x2="155" y2="183"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="2.5">
+      <line x1="235" y1="51" x2="235" y2="183"/><line x1="235" y1="51" x2="295" y2="183"/><line x1="295" y1="51" x2="295" y2="183"/>
+      <line x1="295" y1="51" x2="355" y2="183"/><line x1="355" y1="51" x2="355" y2="183"/><line x1="355" y1="51" x2="415" y2="183"/>
+      <line x1="415" y1="51" x2="415" y2="183"/><line x1="415" y1="51" x2="355" y2="183"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="55" cy="51" r="6"/><circle cx="105" cy="51" r="6"/><circle cx="155" cy="51" r="6"/>
+      <circle cx="235" cy="51" r="6"/><circle cx="295" cy="51" r="6"/><circle cx="355" cy="51" r="6"/><circle cx="415" cy="51" r="6"/>
+      <circle cx="55" cy="183" r="6"/><circle cx="105" cy="183" r="6"/><circle cx="155" cy="183" r="6"/>
+      <circle cx="235" cy="183" r="6"/><circle cx="295" cy="183" r="6"/><circle cx="355" cy="183" r="6"/><circle cx="415" cy="183" r="6"/>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="105" y="17"><tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4"> (critical)</tspan></text>
+      <text x="318" y="17"><tspan font-style="italic">A</tspan> ∖ <tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan></text>
+      <text x="105" y="230"><tspan font-style="italic">N</tspan>(<tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4">)</tspan></text>
+      <text x="318" y="230"><tspan font-style="italic">B</tspan> ∖ <tspan font-style="italic">N</tspan>(<tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4">)</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Case 2. Every neighbor of a vertex of $S_0$ lies in $N(S_0)$, so the (blue) edges between $S_0$ and $N(S_0)$ form $G_1$, and the (green) edges on the right form $G_2$. The dashed edges from $A \setminus S_0$ to $N(S_0)$ are not needed: the vertices of $N(S_0)$ are completely “used up” by $S_0$.</figcaption>
+</figure>
+
+<div class="box note">
+  <p><strong>Why does it work?</strong> The key to the proof is the estimate for $G_2$. In $G_2$ only partners outside $N(S_0)$ may be used, and $T$ is adjacent to $|N(T \cup S_0)| - |N(S_0)|$ of them. Hall's condition for the set <em>enlarged</em> by $S_0$ guarantees that this is at least $|T|$. This step of “extending by the critical set” is worth remembering: it is the decisive move in generalizations of Hall-type theorems as well.</p>
+</div>
+
+<div class="box cor" data-title="set version: distinct representatives">
+  <p>Let $X_1, X_2, \ldots, X_n$ be finite sets. One can choose $x_1 \in X_1$, $x_2 \in X_2$, …, $x_n \in X_n$ with the elements $x_i$ pairwise distinct (a <strong>system of distinct representatives</strong>) if and only if the union of any $k$ of the sets has at least $k$ elements, that is,
+  $$\Bigl|\bigcup_{i \in I} X_i\Bigr| \ge |I|$$
+  for every $I \subseteq \{1, \ldots, n\}$.</p>
+</div>
+<div class="box proof">
+  <p>Let $A = \{1, \ldots, n\}$, $B = X_1 \cup \cdots \cup X_n$, and let $i \in A$ be adjacent to $x \in B$ if $x \in X_i$. Then $N(I) = \bigcup_{i \in I} X_i$, and a matching covering $A$ is exactly a system of distinct representatives.</p>
+</div>
+
+<h3>When there is no perfect matching: the deficiency</h3>
+<p>Hall's theorem also tells us how large a maximum matching is when $A$ cannot be covered. For every $S \subseteq A$, at least $|S| - |N(S)|$ vertices of $S$ remain without a partner. This bound is sharp:</p>
+<div class="box cor" data-title="deficiency version of Hall's theorem (Kőnig, Ore)">
+  <p>In every bipartite graph with classes $A$ and $B$,
+  $$\nu(G) = |A| - \max_{S \subseteq A}\bigl(|S| - |N(S)|\bigr).$$
+  (The maximum includes $S = \emptyset$, so the number subtracted is nonnegative.)</p>
+</div>
+<div class="box proof">
+  <p>Let $d$ denote the maximum on the right. <strong>$\nu \le |A| - d$:</strong> if $|S| - |N(S)| = d$ for $S$, then in any matching at most $|N(S)|$ vertices of $S$ can get a partner, so at least $d$ of its vertices remain unmatched.</p>
+  <p><strong>$\nu \ge |A| - d$:</strong> add $d$ new vertices to $B$, and join each of them to all vertices of $A$. In the new graph the neighborhood of every $S \ne \emptyset$ has grown by $d$, so $|N'(S)| = |N(S)| + d \ge |S|$ (the case $S = \emptyset$ holds automatically). By Hall's theorem there is a matching covering $A$; deleting from it the at most $d$ edges incident to new vertices leaves a matching with at least $|A| - d$ edges in the original graph.</p>
+</div>
+
+<h2>Regular Bipartite Graphs and Edge Coloring</h2>
+<p>In competition problems, Hall's condition is almost always verified by <strong>double counting</strong>: we count the edges leaving $S$, all of which must arrive in $N(S)$. The cleanest example is the following.</p>
+
+<div class="box lemma" data-title="degree condition">
+  <p>Let $k \ge 1$. If in a bipartite (multi)graph with classes $A$ and $B$ every vertex in $A$ has degree at least $k$ and every vertex in $B$ has degree at most $k$, then there is a matching covering $A$.</p>
+</div>
+<div class="box proof">
+  <p>Let $S \subseteq A$, and let $e(S)$ denote the number of edges incident to $S$. Since every edge has exactly one endpoint in $A$, each edge is counted exactly once: $e(S) = \sum_{a \in S} d(a) \ge k|S|$. The other endpoint of each such edge lies in $N(S)$, and at most $k$ edges are incident to any vertex of $N(S)$, so $e(S) \le k|N(S)|$. Together these give $k|N(S)| \ge k|S|$, that is, $|N(S)| \ge |S|$. Hall's theorem completes the proof.</p>
+</div>
+
+<div class="box def" data-title="regular graph">
+  <p>A graph is <strong>$k$-regular</strong> if every vertex has degree exactly $k$ (in a multigraph, counting parallel edges separately); a graph is <strong>regular</strong> if it is $k$-regular for some $k$. For example, a cycle is $2$-regular, and the graph of a cube (its vertices and edges) is $3$-regular.</p>
+</div>
+
+<div class="box thm" data-title="regular bipartite graphs">
+  <p>If $k \ge 1$, then every $k$-regular bipartite (multi)graph has a perfect matching.</p>
+</div>
+<div class="box proof">
+  <p>Counting the edges from each class gives $k|A| = |E| = k|B|$, so $|A| = |B|$. By the degree condition there is a matching covering $A$, and since $|A| = |B|$, it is perfect.</p>
+</div>
+
+<div class="box def" data-title="edge coloring">
+  <p>A <strong>proper coloring</strong> of the edges of a graph is a coloring in which edges sharing an endpoint get different colors. This is the same as decomposing the edge set into matchings (the color classes). The $d(v)$ edges incident to a vertex $v$ all have different colors, so every proper edge coloring needs at least $\Delta(G)$ colors.</p>
+</div>
+
+<div class="box cor" data-title="decomposing a regular bipartite graph (Kőnig, 1916)">
+  <p>The edge set of a $k$-regular bipartite (multi)graph can be decomposed into $k$ perfect matchings. In other words, the edges can be colored with $k$ colors so that at every vertex each of the $k$ colors occurs exactly once.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $k$; for $k = 1$ the edge set itself is a perfect matching. If $k \ge 2$, by the theorem there is a perfect matching $M$. Removing it lowers the degree of every vertex by exactly $1$, so $G - M$ is a $(k-1)$-regular bipartite multigraph; by the inductive hypothesis it decomposes into $k - 1$ perfect matchings, and $M$ is added to these.</p>
+</div>
+
+<div class="box thm" data-title="Kőnig's edge-coloring theorem">
+  <p>The edges of every bipartite (multi)graph can be properly colored with $\Delta$ colors, where $\Delta$ is the maximum degree.</p>
+</div>
+<div class="box proof">
+  <p>It suffices to show that the graph $G$ (if $\Delta \ge 1$) is a subgraph of a $\Delta$-regular bipartite multigraph $H$: restricting the decomposition of $H$ into $\Delta$ perfect matchings to the edges of $G$ gives a proper edge coloring of $G$ with $\Delta$ colors.</p>
+  <p>If the classes have different sizes, add isolated vertices to the smaller class so that $|A| = |B|$. As long as the graph is not $\Delta$-regular, there is some $a \in A$ with $d(a) \lt \Delta$. (If every degree in $A$ were $\Delta$, then $\sum_{b \in B} d(b) = |E| = \Delta |A| = \Delta |B|$, and since every degree in $B$ is at most $\Delta$, all of them would be exactly $\Delta$.) Then
+  $$\sum_{b \in B} d(b) = \sum_{a \in A} d(a) \lt \Delta |A| = \Delta |B|,$$
+  so there is also some $b \in B$ with $d(b) \lt \Delta$. Add a new edge $ab$ (possibly as a parallel edge). The maximum degree stays $\Delta$, and the number of edges grows by one but can be at most $\Delta |A|$, so the procedure terminates: we obtain a $\Delta$-regular bipartite multigraph containing $G$.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Bipartiteness is essential.</strong> The triangle is $2$-regular, but having $3$ vertices it has no perfect matching, and its edges cannot be colored with $2$ colors (any two of its edges are adjacent). There are also $3$-regular (non-bipartite) graphs with no perfect matching. Hall's theorem is about bipartite graphs only.</p>
+</div>
+
+<div class="box example" data-title="timetable">
+  <p>At a school, each teacher teaches a few classes, possibly several lessons a week with the same class. Every teacher has at most $25$ lessons a week, and every class has at most $25$ lessons a week. Is it always possible to schedule the lessons in $25$ time slots (for example, $5$ days $\times$ $5$ periods) so that nobody has two lessons at the same time?</p>
+  <p><strong>Solution.</strong> Build a bipartite multigraph: one vertex class consists of the teachers, the other of the school classes, and between teacher $t$ and class $c$ there are as many parallel edges as the number of lessons $t$ teaches $c$ each week. The maximum degree is at most $25$, so by Kőnig's edge-coloring theorem the edges can be properly colored with $25$ colors. The colors are the time slots: each time slot receives lessons that all belong to different teachers and different classes. So <strong>yes</strong>, the lessons can always be scheduled.</p>
+  <p><strong>Takeaway.</strong> When the situation has “two kinds of participants” and “conflicts arise only through a shared participant,” the model is a bipartite multigraph, and the answer is the maximum load—a result that is false for non-bipartite structures (for example, if students could also conflict with one another).</p>
+</div>
+
+<p>The same theorem often comes up in the language of tables. Call an $n \times n$ table filled with $0$s and $1$s a <strong>rook table</strong> (usually called a permutation matrix) if every row and every column contains exactly one $1$ (this corresponds to $n$ non-attacking rooks on a chessboard).</p>
+<div class="box cor" data-title="decomposing integer tables">
+  <p>If the entries of an $n \times n$ table are nonnegative integers and every row sum and column sum equals $k$, then the table can be written as the (entrywise) sum of $k$ rook tables.</p>
+</div>
+<div class="box proof">
+  <p>Let the rows and the columns be the two classes of a bipartite multigraph, with as many parallel edges between the $i$th row and the $j$th column as the $(i, j)$ entry of the table. The graph is $k$-regular, so it decomposes into $k$ perfect matchings; a perfect matching is exactly a rook table.</p>
+</div>
+
+<h2>The Card Problem</h2>
+<div class="box example" data-title="one card from each pile (classic)">
+  <p><strong>Problem.</strong> A $52$-card deck ($13$ ranks, $4$ cards of each) is dealt arbitrarily into $13$ piles of $4$ cards. Prove that one card can be chosen from each pile so that the ranks of the $13$ chosen cards are all different.</p>
+  <p><strong>Model.</strong> One class is the $13$ piles, the other the $13$ ranks; each card is an edge between its pile and its rank. (If a pile contains two cards of the same rank, that gives two parallel edges.) Every pile has degree $4$ (it contains four cards), and every rank has degree $4$ (there are four cards of it). The graph is a $4$-regular bipartite multigraph, so it has a perfect matching: this assigns one card to each pile, with different ranks.</p>
+  <p><strong>Directly from Hall's condition.</strong> Any $k$ piles contain $4k$ cards altogether. There are only $4$ cards of each rank, so these $4k$ cards include at least $k$ different ranks: $|N(S)| \ge |S|$. This double counting is exactly the proof of the degree condition.</p>
+</div>
+
+<div class="box example" data-title="rearranging within columns">
+  <p><strong>Problem.</strong> The $52$ cards are laid out arbitrarily in a table with $4$ rows and $13$ columns. Prove that the cards can be rearranged so that every card stays in its own column and, at the end, all $13$ ranks appear in each of the four rows.</p>
+  <p><strong>Solution.</strong> In the previous model, let the columns be the piles. The graph is a $4$-regular bipartite multigraph, so by the decomposition theorem its edges split into four perfect matchings: $M_1, M_2, M_3, M_4$. Each $M_i$ selects one card from every column, and their ranks are all different. Put the cards of $M_i$ into the $i$th row (each in its own column). Every card is in exactly one $M_i$, so every cell receives exactly one card, and all $13$ ranks appear in every row.</p>
+  <p><strong>On a small scale.</strong> Four ranks ($1$–$4$), three cards of each, a $3 \times 4$ table (columns $o_1, \ldots, o_4$, rows $1$, $2$, $3$). The contents of the columns: $\{1, 1, 2\}$, $\{1, 3, 3\}$, $\{2, 4, 4\}$, $\{2, 3, 4\}$. One perfect matching: $1, 3, 4, 2$; from what remains, another: $1, 3, 2, 4$; what is left over is one too: $2, 1, 4, 3$.</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$o_1$</th><th>$o_2$</th><th>$o_3$</th><th>$o_4$</th><th></th><th>$o_1$</th><th>$o_2$</th><th>$o_3$</th><th>$o_4$</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>$1$</td><td>$3$</td><td>$4$</td><td>$4$</td><td rowspan="3">$\Rightarrow$</td><td>$1$</td><td>$3$</td><td>$4$</td><td>$2$</td></tr>
+      <tr><th>2</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$1$</td><td>$3$</td><td>$2$</td><td>$4$</td></tr>
+      <tr><th>3</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$3$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>What should we watch out for?</strong> The first problem needs one perfect matching; here we need a <em>decomposition</em> of the edge set. The decomposition cannot be obtained by “cleverly” choosing the first row and then hoping for the best: the point to notice is that after removing a perfect matching, the graph is regular again, just of degree one less.</p>
+</div>
+
+<h2>Completing Latin Squares</h2>
+<div class="box def" data-title="Latin square, Latin rectangle">
+  <p>An $n \times n$ table is a <strong>Latin square</strong> if its cells contain the numbers $1, 2, \ldots, n$ in such a way that each of them occurs exactly once in every row and in every column. An $r \times n$ table ($r \le n$) is a <strong>Latin rectangle</strong> if each of the numbers $1, \ldots, n$ occurs exactly once in every row and at most once in every column.</p>
+</div>
+<p>Latin squares exist for every $n$: in the $j$th place of the $i$th row, write the remainder $(i + j) \bmod n$, or $n$ if that remainder is $0$. The interesting question is completion.</p>
+
+<div class="box thm" data-title="completing Latin rectangles (M. Hall, 1945)">
+  <p>Every $r \times n$ Latin rectangle with $r \lt n$ can be extended by one more row to an $(r+1) \times n$ Latin rectangle. Consequently, every Latin rectangle can be completed to a Latin square.</p>
+</div>
+<div class="box proof">
+  <p>Let one class be the $n$ columns and the other the $n$ numbers, and let column $o$ be adjacent to number $s$ if $s$ <em>does not yet appear</em> in column $o$. The new row is exactly a perfect matching in this graph: into each column we write a number not yet in it, and each number goes into the row once.</p>
+  <p>Let us count degrees. A column contains $r$ different numbers, so $n - r$ are missing: the degree of the column is $n - r$. A number $s$ occurs exactly once in each of the $r$ rows and at most once in each column, so it occurs in exactly $r$ different columns and is missing from $n - r$ columns: its degree is also $n - r$. Thus the graph is an $(n - r)$-regular bipartite graph with $n - r \ge 1$, so it has a perfect matching. The second part of the claim follows by repeating this $n - r$ times.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 220" role="img" aria-label="On the left, a 3-by-4 table: the first row is 1 2 3 4, the second 2 3 4 1, the third (orange) 3 4 1 2. On the right, the corresponding bipartite graph: the columns o1–o4 at the top, the numbers 1–4 at the bottom; an edge joins a column to the numbers not yet in it. The orange edges form a perfect matching, which gives the third row.">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <rect x="20" y="40" width="160" height="120"/>
+      <line x1="60" y1="40" x2="60" y2="160"/><line x1="100" y1="40" x2="100" y2="160"/><line x1="140" y1="40" x2="140" y2="160"/>
+      <line x1="20" y1="80" x2="180" y2="80"/><line x1="20" y1="120" x2="180" y2="120"/>
+    </g>
+    <rect x="21" y="121" width="158" height="38" fill="var(--orange)" fill-opacity="0.18"/>
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <text x="40" y="67">1</text><text x="80" y="66">2</text><text x="120" y="66">3</text><text x="160" y="66">4</text>
+      <text x="40" y="106">2</text><text x="80" y="106">3</text><text x="120" y="106">4</text><text x="160" y="106">1</text>
+    </g>
+    <g font-size="21" fill="var(--orange)" font-weight="bold" text-anchor="middle">
+      <text x="40" y="146">3</text><text x="80" y="146">4</text><text x="120" y="146">1</text><text x="160" y="146">2</text>
+    </g>
+    <g font-size="20" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">
+      <text x="40" y="28">o<tspan font-size="14" dy="4">1</tspan></text><text x="80" y="28">o<tspan font-size="14" dy="4">2</tspan></text><text x="120" y="28">o<tspan font-size="14" dy="4">3</tspan></text><text x="160" y="28">o<tspan font-size="14" dy="4">4</tspan></text>
+    </g>
+    <text x="100" y="190" font-size="18" fill="var(--fg-muted)" text-anchor="middle">new row =</text><text x="100" y="212" font-size="18" fill="var(--fg-muted)" text-anchor="middle">perfect matching</text>
+    <text x="222" y="108" font-size="30" fill="var(--fg-muted)" text-anchor="middle">⇔</text>
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="270" y1="50" x2="420" y2="170"/><line x1="320" y1="50" x2="270" y2="170"/>
+      <line x1="370" y1="50" x2="320" y2="170"/><line x1="420" y1="50" x2="370" y2="170"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="4.5">
+      <line x1="270" y1="50" x2="370" y2="170"/><line x1="320" y1="50" x2="420" y2="170"/>
+      <line x1="370" y1="50" x2="270" y2="170"/><line x1="420" y1="50" x2="320" y2="170"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="270" cy="50" r="8"/><circle cx="320" cy="50" r="8"/><circle cx="370" cy="50" r="8"/><circle cx="420" cy="50" r="8"/></g>
+    <g fill="var(--green)"><circle cx="270" cy="170" r="8"/><circle cx="320" cy="170" r="8"/><circle cx="370" cy="170" r="8"/><circle cx="420" cy="170" r="8"/></g>
+    <g font-size="21" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="270" y="32">o<tspan font-size="14" dy="4">1</tspan></text><text x="320" y="32">o<tspan font-size="14" dy="4">2</tspan></text><text x="370" y="32">o<tspan font-size="14" dy="4">3</tspan></text><text x="420" y="32">o<tspan font-size="14" dy="4">4</tspan></text>
+    </g>
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <text x="270" y="202">1</text><text x="320" y="202">2</text><text x="370" y="202">3</text><text x="420" y="202">4</text>
+    </g>
+  </svg>
+  <figcaption>The graph of the $2 \times 4$ Latin rectangle: column $o_1$ is missing $3$ and $4$, column $o_2$ is missing $1$ and $4$, and so on. The graph is $2$-regular (a single cycle of length $8$) and has two perfect matchings; the orange one gives $3, 4, 1, 2$ as the third row.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>A partially filled square cannot always be completed.</strong> The theorem relies essentially on the fact that <em>complete rows</em> are filled in—that is what makes the graph regular. For example, if we write $1$ in the top left cell of a $2 \times 2$ table and $2$ in the bottom right cell, then the top right cell can hold neither $1$ (because of the row) nor $2$ (because of the column). In general: if $1, 2, \ldots, n - 1$ are placed in $n - 1$ cells of the first row and $n$ in the last cell of the second row, then the last cell of the first row cannot be filled.</p>
+</div>
+
+<div class="box history">
+  <p><strong>Evans's conjecture.</strong> In 1960 Trevor Evans conjectured that if at most $n - 1$ cells of an $n \times n$ table are filled (without conflicts), then the filling can always be completed to a Latin square; the examples above show that with $n$ filled cells this is no longer always true, so the bound $n - 1$ cannot be improved. The conjecture was proved by Bohdan Smetaniuk in 1981 (and independently by Andersen and Hilton). In 1951 Herbert Ryser also showed that an $r \times s$ “Latin rectangle” written in the top left corner can be completed to an $n \times n$ Latin square if and only if every number occurs in it at least $r + s - n$ times.</p>
+</div>
+
+<h2>Kőnig's Theorem: Matchings and Vertex Covers</h2>
+<p>The rook question needs a new notion. If we cannot find a larger matching, how can we prove that none exists? A set $S$ violating Hall's condition is one possible witness; Kőnig's theorem provides a more symmetric one.</p>
+<div class="box def" data-title="vertex cover">
+  <p>A set $C$ of vertices of a graph $G$ is a <strong>vertex cover</strong> if every edge has at least one endpoint in $C$. The size of a minimum vertex cover is $\tau(G)$ (read “tau”).</p>
+</div>
+<p><strong>A simple bound:</strong> $\nu(G) \le \tau(G)$ in every graph. Every edge of a matching $M$ must be covered by a vertex of $C$, and since the edges of $M$ are pairwise disjoint, these vertices are distinct: $|C| \ge |M|$. In the triangle $\nu = 1$ but $\tau = 2$, so in general the inequality can be strict. In bipartite graphs, however, it cannot:</p>
+
+<div class="box thm" data-title="Kőnig's theorem (Dénes Kőnig, Jenő Egerváry, 1931)">
+  <p>In a bipartite graph, the size of a maximum matching equals the size of a minimum vertex cover: $\nu(G) = \tau(G)$.</p>
+</div>
+<div class="box proof">
+  <p>We have seen the direction $\nu \le \tau$. Let $C$ be a minimum vertex cover, $C_A = C \cap A$, and $C_B = C \cap B$. We show that $C_A$ can be matched into $B \setminus C_B$ and $C_B$ into $A \setminus C_A$.</p>
+  <p>Consider the graph $H$ of edges between $C_A$ and $B \setminus C_B$. If Hall's condition failed, that is, if for some $S \subseteq C_A$ the set $T = N(S) \cap (B \setminus C_B)$ had fewer elements than $S$, then the set
+  $$C' = (C \setminus S) \cup T$$
+  would be smaller than $C$. But $C'$ is also a vertex cover: an edge $ab$ with $a \in S$ is covered either because $b \in C_B \subseteq C'$ or because $b \in T \subseteq C'$; and an edge not incident to $S$ is covered by the same vertex as in $C$, which is not in $S$. This contradicts the minimality of $C$. Hence $H$ has a matching $M_A$ covering $C_A$. Likewise, the edges between $C_B$ and $A \setminus C_A$ contain a matching $M_B$ covering $C_B$.</p>
+  <p>The vertices of $M_A$ lie in $C_A$ and $B \setminus C_B$, those of $M_B$ in $C_B$ and $A \setminus C_A$—these are disjoint, so $M_A \cup M_B$ is a matching of size $|C_A| + |C_B| = \tau$. Hence $\nu \ge \tau$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>The Hall witness and the vertex cover are the same thing.</strong> If $S \subseteq A$, then $(A \setminus S) \cup N(S)$ is a vertex cover (an edge starts either in $A \setminus S$ or in $S$, and in the latter case its other endpoint is in $N(S)$), of size $|A| - (|S| - |N(S)|)$. Conversely, from a vertex cover $C$, the set $S = A \setminus C$ satisfies $N(S) \subseteq C \cap B$. So Kőnig's theorem and the deficiency version of Hall's theorem are two formulations of the same statement, and both follow from Hall's theorem (and vice versa).</p>
+</div>
+
+<p><strong>Table form.</strong> Let the rows and columns of a table be the two classes, and the marked (or $1$-filled) cells the edges. Matching = non-attacking rooks on marked cells; vertex cover = rows and columns that together contain every marked cell. Rows and columns are collectively called <strong>lines</strong>.</p>
+<div class="box cor" data-title="Kőnig–Egerváry, table form">
+  <p>The maximum number of non-attacking rooks that can be placed on the marked cells of a table equals the minimum number of lines (rows and columns) that together cover every marked cell.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 270 245" role="img" aria-label="A 5-by-5 table with a 1 in each marked cell. The first two rows and the third column are highlighted in yellow: these three lines cover every 1. Three circled 1s (the first cell of the first row, the second cell of the second row, and the third cell of the third row) mark non-attacking rooks.">
+    <rect x="50" y="35" width="180" height="72" fill="var(--yellow)" fill-opacity="0.35"/>
+    <rect x="122" y="35" width="36" height="180" fill="var(--yellow)" fill-opacity="0.35"/>
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <rect x="50" y="35" width="180" height="180"/>
+      <line x1="86" y1="35" x2="86" y2="215"/><line x1="122" y1="35" x2="122" y2="215"/><line x1="158" y1="35" x2="158" y2="215"/><line x1="194" y1="35" x2="194" y2="215"/>
+      <line x1="50" y1="71" x2="230" y2="71"/><line x1="50" y1="107" x2="230" y2="107"/><line x1="50" y1="143" x2="230" y2="143"/><line x1="50" y1="179" x2="230" y2="179"/>
+    </g>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="68" y="59">1</text><text x="140" y="59">1</text><text x="176" y="59">1</text>
+      <text x="104" y="95">1</text><text x="176" y="95">1</text><text x="212" y="95">1</text>
+      <text x="140" y="131">1</text><text x="140" y="167">1</text><text x="140" y="203">1</text>
+    </g>
+    <g fill="none" stroke="var(--red)" stroke-width="2.5">
+      <circle cx="68" cy="53" r="13"/><circle cx="104" cy="89" r="13"/><circle cx="140" cy="125" r="13"/>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="68" y="26">1</text><text x="104" y="26">2</text><text x="140" y="26">3</text><text x="176" y="26">4</text><text x="212" y="26">5</text>
+      <text x="32" y="58">1</text><text x="32" y="94">2</text><text x="32" y="130">3</text><text x="32" y="166">4</text><text x="32" y="202">5</text>
+    </g>
+    <text x="140" y="238" font-size="13" fill="var(--fg-muted)" text-anchor="middle">ν = τ = 3</text>
+  </svg>
+  <figcaption>Three non-attacking rooks (red circles) and three lines (yellow: rows 1 and 2, and column 3) that cover every $1$. The lines prove that $4$ rooks do not fit: each rook stands on a different line.</figcaption>
+</figure>
+
+<div class="box history">
+  <p><strong>Hungarian roots.</strong> Dénes Kőnig (often spelled König in the international literature, 1884–1944) proved the theorem on decomposing regular bipartite graphs and edge coloring in 1916, and the equality $\nu = \tau$ in 1931; in the same year Jenő Egerváry published a weighted generalization. Kőnig's book, published in 1936, was the first monograph on graph theory. Philip Hall proved the set version (distinct representatives) in 1935. In 1955 Harold Kuhn, building on the results of the two Hungarian mathematicians, gave an efficient algorithm for the weighted assignment problem and named it the <strong>Hungarian method</strong> in their honor.</p>
+</div>
+
+<h2>Worked Examples: Classic Applications</h2>
+
+<div class="box example" data-title="common representatives of two partitions (classic)">
+  <p><strong>Problem.</strong> The $n^2$ cells of an $n \times n$ board have been partitioned in two ways into $n$ parts of $n$ cells each: a “red” partition and a “blue” partition. Prove that one can choose $n$ cells so that every red part and every blue part contains exactly one chosen cell.</p>
+  <p><strong>How could we come up with this?</strong> We must assign a blue part to each red part, in a one-to-one way, so that the two have a common cell—and then choose that common cell. This is a perfect matching in the bipartite graph between the red parts and the blue parts. Hall's condition can be verified by an area computation (here: by counting cells).</p>
+  <p><strong>Solution.</strong> Let the red parts be $P_1, \ldots, P_n$ and the blue ones $Q_1, \ldots, Q_n$, and let $P_i$ be adjacent to $Q_j$ if they have a common cell. Let $S$ be an arbitrary set of red parts. The parts in $S$ contain $n|S|$ cells altogether. Each of these cells lies in some blue part, and that part must be in $N(S)$, since it shares a cell with a red part in $S$. The blue parts in $N(S)$ have $n|N(S)|$ cells altogether, so $n|N(S)| \ge n|S|$, that is, $|N(S)| \ge |S|$.</p>
+  <p>By Hall's theorem there is a perfect matching: a permutation $\sigma$ such that $P_i$ and $Q_{\sigma(i)}$ intersect for every $i$. Choose a cell $c_i$ from $P_i \cap Q_{\sigma(i)}$. The cells $c_i$ are distinct, since they lie in different (disjoint) red parts; the part $P_i$ contains only $c_i$ among the chosen cells, and since $\sigma$ is a bijection, every blue part also contains exactly one.</p>
+  <p><strong>Remark.</strong> The same idea works if a polygon of area $n$ is partitioned in two ways into $n$ parts of unit area (this is a 2003 problem from the Kazakhstani olympiad; see the Problems section). Two things need care, though. Here adjacency is defined by requiring the common part of $P_i$ and $Q_j$ to have <em>positive area</em>, and for Hall's condition we count area instead of the number of cells. And the chosen point is taken from the interior of the common part $P_i \cap Q_{\sigma(i)}$, off the boundary of every part. If adjacency only meant “they have a common point,” the matching could produce a pair that touches only along a boundary segment or at a single point, and a boundary point may belong to several parts.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 240 240" role="img" aria-label="A 4-by-4 board. The red partition consists of the four 2-by-2 quarters (thick lines). The blue partition consists of four tetrominoes, marked in the cells by the numbers 1, 2, 3, 4. Four cells are circled: the top left (part 1), the top right (part 2), the third cell of the left column (part 3), and the third cell of the third row (part 4).">
+    <g fill-opacity="0.3">
+      <rect x="20" y="20" width="150" height="50" fill="var(--blue)"/><rect x="120" y="70" width="50" height="50" fill="var(--blue)"/>
+      <rect x="170" y="20" width="50" height="200" fill="var(--green)"/>
+      <rect x="20" y="70" width="100" height="50" fill="var(--orange)"/><rect x="20" y="120" width="50" height="100" fill="var(--orange)"/>
+      <rect x="70" y="120" width="100" height="100" fill="var(--purple)"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="70" y1="20" x2="70" y2="220"/><line x1="170" y1="20" x2="170" y2="220"/>
+      <line x1="20" y1="70" x2="220" y2="70"/><line x1="20" y1="170" x2="220" y2="170"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="4" fill="none">
+      <rect x="20" y="20" width="200" height="200"/><line x1="120" y1="20" x2="120" y2="220"/><line x1="20" y1="120" x2="220" y2="120"/>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="45" y="51">1</text><text x="95" y="51">1</text><text x="145" y="51">1</text><text x="195" y="51">2</text>
+      <text x="45" y="101">3</text><text x="95" y="101">3</text><text x="145" y="101">1</text><text x="195" y="101">2</text>
+      <text x="45" y="151">3</text><text x="95" y="151">4</text><text x="145" y="151">4</text><text x="195" y="151">2</text>
+      <text x="45" y="201">3</text><text x="95" y="201">4</text><text x="145" y="201">4</text><text x="195" y="201">2</text>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="2.5">
+      <circle cx="45" cy="45" r="15"/><circle cx="195" cy="45" r="15"/><circle cx="45" cy="145" r="15"/><circle cx="145" cy="145" r="15"/>
+    </g>
+  </svg>
+  <figcaption>$n = 4$: the red partition is the four quarters (thick red lines), and the blue partition is four shapes (their numbers are shown in the cells, and they are also marked by color). The four circled cells occur exactly once in each quarter and in each shape.</figcaption>
+</figure>
+
+<div class="box example" data-title="Fitch Cheney's card trick">
+  <p><strong>Problem.</strong> In a magic trick, a spectator chooses $n$ cards from a deck of $N$ cards (all different) and hands them to the magician's assistant. The assistant hides one of them and places the other $n - 1$ cards face up in a row, in some order. Then the magician enters and, from the row, names the hidden card. For which values of $N$ is this possible with a strategy agreed on in advance (whatever the spectator chooses)?</p>
+  <p><strong>How could we come up with this?</strong> The strategy is an assignment: to every $n$-card “hand” we assign a displayed sequence made up of cards from the hand. The magician can decode only if different hands get different sequences. This is a matching that covers the hands! Moreover, the graph is regular on both sides.</p>
+  <p><strong>Solution.</strong> Let $A$ be the set of $n$-element sets of cards (hands), and $B$ the set of sequences of length $n - 1$ made up of distinct cards. A hand $H \in A$ and a sequence $s \in B$ are adjacent if every card of $s$ is in $H$. A strategy is exactly a matching covering $A$: for the hand $H$ the assistant displays its partner $s$, and the magician recovers $H$ from $s$ (the unique hand whose partner is $s$) and names the card of $H$ that is not in $s$.</p>
+  <p>The degrees: a hand $H$ has $n \cdot (n-1)! = n!$ sequences (which card we hide, and in what order we display the rest). A sequence $s$ has $N - (n - 1)$ hands (the hidden card can be any card not appearing in $s$). So $d(H) = n!$ and $d(s) = N - n + 1$ for every vertex.</p>
+  <ul>
+    <li><em>If $N - n + 1 \le n!$:</em> every degree in $A$ is at least $n!$ and every degree in $B$ is at most $n!$, so by the degree condition there is a matching covering $A$—the trick works.</li>
+    <li><em>If $N - n + 1 \gt n!$:</em> double counting the edges gives $|A| \cdot n! = |E| = |B| \cdot (N - n + 1)$, so $|A| \gt |B|$, and there is no matching covering $A$ (Hall's condition already fails for $S = A$).</li>
+  </ul>
+  <p><strong>Answer:</strong> the trick is possible if and only if $N \le n! + n - 1$. In the classic version $n = 5$, and $N \le 5! + 4 = 124$, so it works with a standard $52$-card deck with room to spare.</p>
+  <p><strong>What should we watch out for?</strong> Hall's theorem gives existence, not a concrete strategy. For $52$ cards there is also an elegant explicit strategy: by the pigeonhole principle, two of the $5$ cards have the same suit; on the cycle of the $13$ ranks, their ranks are at most $6$ steps apart (in one of the two directions). The assistant hides the one that is “ahead” and displays the other one first, and uses the $3! = 6$ orders of the remaining $3$ cards (based on a fixed ordering of the $52$ cards agreed on in advance) to encode the distance ($1$–$6$).</p>
+</div>
+
+<div class="box example" data-title="Petersen's theorem, 1891">
+  <p><strong>Problem.</strong> Prove that the edge set of every $2k$-regular simple graph can be decomposed into $k$ <strong>2-factors</strong>, where a 2-factor is a spanning subgraph in which every vertex has degree $2$ (that is, vertex-disjoint cycles that together pass through every vertex).</p>
+  <p><strong>How could we come up with this?</strong> The graph is not bipartite, so Hall's theorem cannot be applied directly. We have to <em>manufacture</em> a bipartite graph. If we could orient the edges so that every vertex has out-degree and in-degree $k$, we could split every vertex into an “outgoing” and an “incoming” copy—which gives a $k$-regular bipartite graph. The orientation is provided by an Eulerian circuit.</p>
+  <p><strong>Solution.</strong> <em>Step 1: orientation.</em> Every component of the graph is connected and all degrees are even, so by Euler's theorem <em>every component</em> has an Eulerian circuit. Orient the edges of each component in the direction of its own traversal. Each time the circuit passes through a vertex, it arrives along one edge and leaves along another (at the starting point, because the circuit is closed, the first departure and the last arrival also form a pair), so $d^+(v) = d^-(v) = k$ for every vertex.</p>
+  <p><em>Step 2: bipartite graph.</em> Give every vertex $v$ two copies, $v^+$ and $v^-$, and let every directed edge $u \to v$ correspond to an edge $u^+v^-$. The resulting bipartite graph $H$ has classes $\{v^+\}$ and $\{v^-\}$, and $d_H(v^+) = d^+(v) = k$, $d_H(v^-) = d^-(v) = k$: $H$ is $k$-regular.</p>
+  <p><em>Step 3: translating back.</em> $H$ has a perfect matching; its edge set $F$ is a set of edges in the original graph such that exactly one edge leaves each vertex and exactly one edge enters it. These two edges are different (in a simple graph the edge $uw$ is oriented in only one direction, so it cannot be both $u \to w$ and $w \to u$). So every vertex has degree $2$ in $F$: $F$ is a 2-factor.</p>
+  <p><em>Step 4: induction.</em> After removing $F$, the graph is $2(k-1)$-regular; by induction on $k$ it decomposes into $k - 1$ further 2-factors.</p>
+  <p><strong>Takeaway.</strong> “Splitting a vertex into an incoming and an outgoing copy”—this trick turns non-bipartite graphs into bipartite ones, and it makes Hall's theorem usable in directed problems as well. (The theorem also holds for multigraphs, except that there a 2-factor may also contain a “cycle of length $2$” consisting of two parallel edges.)</p>
+</div>
+
+<div class="box example" data-title="positive entries in non-attacking positions (Birkhoff, 1946)">
+  <p><strong>Problem.</strong> The entries of an $n \times n$ table are nonnegative real numbers, and every row sum and column sum equals $1$. Prove that there are $n$ positive entries, no two of which are in the same row or column.</p>
+  <p><strong>Solution.</strong> Let row $i$ and column $j$ be adjacent if $a_{ij} \gt 0$. We look for a perfect matching. Let $S$ be an arbitrary set of rows. The sum of the entries in these rows is $|S|$. The positive entries of the rows in $S$ all lie in columns of $N(S)$, and their other entries are $0$, so
+  $$\begin{aligned} |S| &= \sum_{i \in S} \sum_{j \in N(S)} a_{ij} \\ &\le \sum_{j \in N(S)} \sum_{i=1}^{n} a_{ij} = |N(S)|, \end{aligned}$$
+  since on the right we take the <em>full</em> sums of the columns in $N(S)$, each of which is $1$. By Hall's theorem there is a perfect matching, and it gives $n$ positive entries in non-attacking positions.</p>
+  <p><strong>Takeaway.</strong> Here, instead of the “number of cards,” we count weights in two ways: comparing the sum by rows with the sum by columns is the continuous version of double counting. In the problem on the Birkhoff–von Neumann theorem we derive the full decomposition from this.</p>
+</div>
+
+<h2>Competition Problems</h2>
+<p>In the following two problems there is no “ready-made” regular graph. The degree condition does not apply, so Hall's condition has to be verified directly, for an arbitrary set $S$. In both cases we argue by contradiction: if we had $|N(S)| \lt |S|$, this would produce a participant whose existence conflicts with the hypotheses.</p>
+
+<div class="box example" data-title="a winner from every day (Putnam 2012, B3)">
+  <p><strong>Problem.</strong> $2n$ teams play a round-robin tournament over $2n - 1$ days. On each day every team plays exactly one game (so there are $n$ games per day), there are no ties, and by the end of the tournament any two teams have played each other exactly once. Is it always possible to choose, for each day, one of that day's winners so that no team is chosen more than once?</p>
+  <p><strong>How could we come up with this?</strong> We need to assign different teams to the days: this is a matching that covers the days. Let $A$ be the set of days and $B$ the set of teams, and let day $d$ be adjacent to team $t$ if $t$ won on day $d$. A day has degree $n$, but a team's degree can be anything between $0$ and $2n - 1$, so the degree condition does not help. For Hall's condition we must show that on any $k$ days, at least $k$ different teams won altogether. If this fails, then many teams never won on those days, and it is worth counting the teams that <em>beat</em> such a team.</p>
+  <p><strong>Solution.</strong> Let $S$ be a set of $k$ days ($1 \le k \le 2n - 1$), and suppose that $|N(S)| \le k - 1$. Since $k - 1 \lt 2n$, there is a team $t$ not in $N(S)$, that is, one that did not win on any day of $S$. The team $t$ plays every day, so it lost on all $k$ days of $S$. Its $k$ opponents are pairwise distinct, since $t$ plays each team only once, and each of them won on that day, so each is in $N(S)$. Hence $|N(S)| \ge k$, a contradiction.</p>
+  <p>So Hall's condition holds, and by Hall's theorem there is a matching covering the days: each day is assigned one of that day's winners, and these are all different. The answer: <strong>yes</strong>, such a choice is always possible.</p>
+  <p><strong>What should we watch out for?</strong> The “witness” here is not a set but a single team: the one that lost on every day of $S$. The argument uses two properties of the round-robin: every team plays every day (which is why $t$ loses on all $k$ days), and two teams meet only once (which is why the teams that beat it are different).</p>
+</div>
+
+<div class="box example" data-title="handing out presents (Baltic Way 2013/6)">
+  <p><strong>Problem.</strong> Santa Claus has at least $n$ presents for $n$ children. The $i$th child ($i = 1, 2, \ldots, n$) would be happy with $x_i \gt 0$ of the presents. We know that
+  $$\frac{1}{x_1} + \frac{1}{x_2} + \cdots + \frac{1}{x_n} \le 1.$$
+  Prove that Santa can give each child a different present that the child would be happy with.</p>
+  <p><strong>How could we come up with this?</strong> The children form class $A$, the presents class $B$, and an edge joins a child to the presents the child would be happy with; thus $d(i) = x_i$. We need a matching covering $A$. If a group $S$ has few presents in total, then <em>every</em> member of the group has few options, and this makes the sum of the reciprocals large.</p>
+  <p><strong>Solution.</strong> Let $S$ be a set of $k$ children, and suppose that $|N(S)| \le k - 1$. If $k = 1$, this would mean $x_i = 0$, which is excluded. If $k \ge 2$, then for every child $i \in S$ we have $x_i = |N(i)| \le |N(S)| \le k - 1$, so
+  $$\sum_{i=1}^{n} \frac{1}{x_i} \ge \sum_{i \in S} \frac{1}{x_i} \ge k \cdot \frac{1}{k - 1} \gt 1,$$
+  a contradiction. Hall's condition holds, so there is a matching covering $A$: every child gets a present they are happy with, and all the presents are different.</p>
+  <p><strong>Another approach.</strong> The official solution is greedy: order the children so that $x_1 \le x_2 \le \cdots \le x_n$, and let each child in this order choose from the remaining presents. If the $k$th child gets stuck, then only $k - 1$ presents were used up before, so $x_k \le k - 1$, and hence $x_1, \ldots, x_k \le k - 1$—the same bound as above. The greedy procedure works here because the “most constrained” children choose first; in general (as we saw at the beginning of the lesson) the greedy procedure does not give a maximum matching, so it is safer to appeal to Hall's theorem.</p>
+</div>
+
+<h2>How Do We Write It Down?</h2>
+<div class="box method" data-title="a full-credit Hall argument">
+  <ol>
+    <li><strong>Name the bipartite graph precisely:</strong> what $A$ is, what $B$ is, and when there is an edge. If parallel edges are needed (cards, lessons), state that you are working with a multigraph; Hall's theorem and the theorem on regular bipartite graphs hold for these as well (the proofs work without change).</li>
+    <li><strong>State what the matching means in the language of the problem,</strong> and why it suffices: “a matching covering $A$ is exactly a suitable assignment, because…”.</li>
+    <li><strong>Prove Hall's condition for an arbitrary $S \subseteq A$,</strong> not on examples. Write out both sides of the double count: “the number of edges incident to $S$ is at least …, and at most ….”</li>
+    <li><strong>For a critical set, check both parts.</strong> If you write your own induction, Hall's condition for $G_2$ requires using the set $T \cup S_0$; this cannot be dismissed with a sentence like “similarly.”</li>
+    <li><strong>Translate the matching back:</strong> at the end, write down how the desired object is obtained from the matching, and check the conditions (distinctness, “exactly one”).</li>
+    <li><strong>For an “it is impossible” claim, give a witness:</strong> a set $S$ violating Hall's condition, or a vertex cover of size no larger than $\nu$. At a competition you may cite Hall's and Kőnig's theorems (and the theorem on regular bipartite graphs) by name, but you must always verify that their hypotheses hold.</li>
+  </ol>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <p><strong>Looking only at one-element sets.</strong> It is not enough that every vertex in $A$ has a neighbor (or that every vertex has large degree): if each of $a_1, a_2, a_3$ is adjacent to the vertices $b_1, b_2$, then each has two neighbors, but for $S = \{a_1, a_2, a_3\}$ we get $|N(S)| = 2 \lt 3$.</p>
+</div>
+<div class="box warn">
+  <p><strong>Confusing a perfect matching with a matching covering $A$.</strong> Hall's condition is about matchings covering $A$. A perfect matching also requires $|A| = |B|$. In the regular case this follows from counting degrees—this sentence must not be left out of a written solution.</p>
+</div>
+<div class="box warn">
+  <p><strong>Applying it to a non-bipartite graph.</strong> Hall's theorem and Kőnig's theorem are about bipartite graphs. In the triangle $\nu = 1 \lt 2 = \tau$, and the $2$-regular triangle has no perfect matching. If the graph in the problem is not bipartite, first build a bipartite graph (as in Petersen's theorem).</p>
+</div>
+<div class="box warn">
+  <p><strong>Greedy matching.</strong> A maximal matching is not necessarily a maximum one; nothing follows from the fact that a greedy procedure gets stuck. Impossibility requires a witness (a violating $S$ or a small vertex cover).</p>
+</div>
+<div class="box warn">
+  <p><strong>Forgetting regularity in the decomposition.</strong> The argument “take a perfect matching, remove it, and repeat” works only because the remaining graph is regular again. In a non-regular bipartite graph, the remaining graph need not have a perfect matching—that is why Kőnig's embedding into a regular graph is needed.</p>
+</div>
+
+<details class="more"><summary>Going further: augmenting paths and Tutte's theorem</summary>
+  <p><strong>Augmenting paths.</strong> Let $M$ be a matching. A path is <strong>alternating</strong> if its edges are alternately outside and inside $M$, and <strong>augmenting</strong> if it is alternating and neither of its endpoints is covered by $M$. Swapping the edges in $M$ and not in $M$ along an augmenting path gives a matching larger by one. By Berge's theorem (1957), a matching is maximum if and only if there is no augmenting path—this holds in every graph. In a bipartite graph, augmenting paths are easy to search for: starting from the unmatched vertices of $A$, we move alternately along edges not in $M$ and edges in $M$. If we find no augmenting path, then a Kőnig vertex cover can be read off from the vertices reached (the unreached vertices of $A$ and the reached vertices of $B$). This is also how the interactive figure computes.</p>
+  <p><strong>Tutte's theorem (1947).</strong> An arbitrary graph $G$ has a perfect matching if and only if, for every set $U$ of vertices, deleting $U$ leaves a graph with at most $|U|$ components having an odd number of vertices. Necessity is easy here too (at least one vertex of every odd component needs a partner in $U$), while sufficiency is harder. It implies, for example, Petersen's other theorem: every bridgeless $3$-regular graph has a perfect matching.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>How many perfect matchings does the complete bipartite graph $K_{5,5}$ have? In general: how many perfect matchings does $K_{n,n}$ have?</p>
+  <div class="check" data-answer="120"></div>
+  <details class="solution"><p>A perfect matching assigns to each element of $A = \{a_1, \ldots, a_n\}$ a vertex of $B$ in a one-to-one way, and in $K_{n,n}$ every such assignment runs along edges. Their number is the number of permutations of the $n$-element set $B$: $n!$. The partner of $a_1$ can be chosen in $n$ ways, that of $a_2$ in $n - 1$ ways, and so on. For $n = 5$ this gives $5! = 120$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>How many perfect matchings does the graph of the cube ($8$ vertices, $12$ edges) have?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>Let the bottom face be $ABCD$ and the top face $EFGH$ (with $E, F, G, H$ directly above $A, B, C, D$, respectively). Classify the matchings by how many vertical edges ($AE$, $BF$, $CG$, $DH$) they contain.</p></details>
+  <details class="solution"><p>The vertices of the bottom face that are not matched by a vertical edge are matched within the bottom face, so their number is even; hence the number of vertical edges is even: $0$, $2$, or $4$.</p>
+  <ul>
+    <li><strong>$4$ vertical edges:</strong> $1$ matching.</li>
+    <li><strong>$0$ vertical edges:</strong> the bottom and top quadrilaterals must be matched separately; a cycle of length $4$ has $2$ perfect matchings, so this gives $2 \cdot 2 = 4$ matchings.</li>
+    <li><strong>$2$ vertical edges:</strong> the two bottom vertices other than the lower endpoints of the two vertical edges must be adjacent (and then so are the two top vertices above them). So the lower endpoints of the two vertical edges are also adjacent: they form one of the $4$ edges of the bottom quadrilateral, and each such edge gives exactly one matching. If the two endpoints are opposite ($A$ and $C$), then $B$ and $D$ are not adjacent—there is no matching. This gives $4$ in total.</li>
+  </ul>
+  <p>Altogether there are $1 + 4 + 4 = 9$ perfect matchings.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which graphs have a perfect matching? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>the path with $4$ vertices</li>
+    <li>$K_{1,3}$ (one vertex with three neighbors)</li>
+    <li data-correct>the cycle of length $6$</li>
+    <li>$K_{2,4}$</li>
+    <li data-correct>the graph of the cells of a $2 \times 3$ board (edges: cells sharing a side)</li>
+    <li>the graph of the cells of a $3 \times 3$ board</li>
+  </ul>
+  <details class="solution"><p>On the path with $4$ vertices, the first and third edges work. $K_{1,3}$: the neighborhood of the three leaves is a single vertex, $|N(S)| = 1 \lt 3$. On the cycle of length $6$, take every other edge. $K_{2,4}$: the neighborhood of the four-element class has two elements, so Hall's condition fails. The $2 \times 3$ board can be covered by three vertical dominoes, and a domino tiling is exactly a perfect matching in the graph of the cells. The $3 \times 3$ board has $9$ cells, and an odd number of vertices cannot be split into pairs.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Seven students ($1$–$7$) sign up for seven tasks ($a$–$g$); each student accepts only tasks on their own list, and each task can go to at most one student. The lists:
+  $1\colon \{a, b\}$, $2\colon \{b, c\}$, $3\colon \{a, c\}$, $4\colon \{a, b, c\}$, $5\colon \{c, d, e, f, g\}$, $6\colon \{d\}$, $7\colon \{d\}$. At most how many students can get a task?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Look for a group of students whose lists together contain few tasks.</p></details>
+  <details class="solution"><p><strong>Bound.</strong> The lists of the students $S_1 = \{1, 2, 3, 4\}$ contain only $a$, $b$, $c$, so at most $3$ of them can get a task; the students $\{6, 7\}$ accept only $d$, so at most $1$ of them can. Hence at least $1 + 1 = 2$ students remain without a task: in the language of the deficiency version of Hall's theorem, for $S = \{1, 2, 3, 4, 6, 7\}$ we have $|S| - |N(S)| = 6 - 4 = 2$.</p>
+  <p><strong>Example.</strong> $1 \to a$, $2 \to b$, $3 \to c$, $6 \to d$, $5 \to e$: five students get a task. The answer is $5$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>The first two rows of a $4 \times 4$ Latin rectangle are $1, 2, 3, 4$ and $2, 1, 4, 3$. In how many ways can it be completed to a Latin square? (Compare with the rectangle $1, 2, 3, 4$ / $2, 3, 4, 1$ from the lesson.)</p>
+  <div class="check" data-answer="4"></div>
+  <details class="solution"><p>In the graph for the third row, columns $1$ and $2$ are missing $3$ and $4$, and columns $3$ and $4$ are missing $1$ and $2$. The graph consists of two disjoint cycles of length $4$ ($o_1, 3, o_2, 4$ and $o_3, 1, o_4, 2$), each with $2$ perfect matchings, so the third row can be chosen in $2 \cdot 2 = 4$ ways. Once the third row is fixed, the fourth is determined: each column gets the only number still missing from it (and by the theorem this really gives a Latin square, since the graph is then $1$-regular). So there are $4$ completions.</p>
+  <p>The graph of the rectangle $1, 2, 3, 4$ / $2, 3, 4, 1$ is a single cycle of length $8$, which has only $2$ perfect matchings, so there are only $2$ completions there. The same number of filled cells, a different structure—a different count.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>In a <strong>simple</strong> (no parallel edges) bipartite graph with classes $A$ and $B$, we have $|A| = |B| = n$, and every vertex has at least $\frac n2$ neighbors. Prove that there is a perfect matching.</p>
+  <details class="hint"><p>Separate the cases $|S| \le \frac n2$ and $|S| \gt \frac n2$. In the second case, can a vertex of $B$ avoid $S$?</p></details>
+  <details class="solution"><p>We verify Hall's condition; let $\emptyset \ne S \subseteq A$. (In a simple graph the degree is the number of neighbors; in a multigraph, where the degree also counts parallel edges, the claim with “every degree is at least $\frac n2$” is false: for $n = 4$, if each of $a_1, a_2, a_3$ is joined only to $b_1$, by a double edge, then $S = \{a_1, a_2, a_3\}$ has $N(S) = \{b_1\}$.)</p>
+  <p>If $|S| \le \frac n2$: for any $a \in S$ we have $|N(S)| \ge |N(a)| \ge \frac n2 \ge |S|$.</p>
+  <p>If $|S| \gt \frac n2$: let $b \in B$ be arbitrary. The vertex $b$ has at least $\frac n2$ neighbors in $A$, but the set $A \setminus S$ has fewer than $\frac n2$ elements, so some neighbor of $b$ lies in $S$. Hence $N(S) = B$, and $|N(S)| = n \ge |S|$.</p>
+  <p>By Hall's theorem there is a matching covering $A$, and since $|A| = |B|$, it is perfect. (The bound is sharp: if $n$ is even, in the graph consisting of two pieces of the form $K_{n/2 - 1,\, n/2 + 1}$ and $K_{n/2 + 1,\, n/2 - 1}$, every degree is at least $\frac n2 - 1$, and there is no perfect matching.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>In a bipartite graph, $|N(S)| \ge 2|S|$ for every $S \subseteq A$. Prove that one can choose two neighbors for each vertex $a \in A$ so that the $2|A|$ chosen vertices in $B$ are all different.</p>
+  <details class="hint"><p>“Clone” the vertices of $A$.</p></details>
+  <details class="solution"><p>Build a new graph: replace each $a \in A$ by two copies, $a'$ and $a''$, both joined to all neighbors of $a$. Let $S^*$ be a subset of the new first class, and let $S$ be the set of original vertices with at least one copy in $S^*$. Then $|S^*| \le 2|S|$, and the neighborhood of $S^*$ is $N(S)$, so
+  $$|N(S^*)| = |N(S)| \ge 2|S| \ge |S^*|.$$
+  The new graph satisfies Hall's condition, so there is a matching covering the first class. The partners of $a'$ and $a''$ are two different neighbors of $a$, and because we have a matching, all the chosen vertices are different. (The condition is clearly also necessary.) Similarly: if $|N(S)| \ge k|S|$, everyone can get $k$ neighbors of their own.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>What is the minimum number of squares that must be marked on an $8 \times 8$ board so that, regardless of how they are marked, it is always possible to place $5$ non-attacking rooks on marked squares?</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>By Kőnig's theorem, if there are no $5$ non-attacking rooks, then $4$ lines cover all marked squares.</p></details>
+  <details class="solution"><p><strong>$33$ is enough.</strong> If at most $4$ non-attacking rooks fit on the marked squares, then $\nu \le 4$ in the bipartite graph of rows and columns, so by Kőnig's theorem $\tau \le 4$: at most $4$ lines (rows or columns) together contain every marked square. A line has $8$ squares, so at most $32$ squares can be marked. Hence with $33$ marked squares there are always $5$ non-attacking rooks.</p>
+  <p><strong>$32$ is not enough.</strong> Mark all squares of the first four rows. Non-attacking rooks stand in different rows, so at most $4$ fit.</p>
+  <p>The answer is $33$. In general, on an $n \times n$ board, $(k-1)n + 1$ marked squares are necessary and sufficient for $k$ non-attacking rooks.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>The chess teams of two schools, with $n$ players each, play a match in which every player plays exactly once against every member of the other team, over $n$ rounds, with everyone playing one game in each round. The organizers improvised the pairings for the first $r$ rounds ($r \lt n$), making sure that nobody played the same opponent twice. Prove that the remaining pairings can always be scheduled into the remaining $n - r$ rounds.</p>
+  <details class="solution"><p>Let the two classes be the two teams, and join two players by an edge if they have <em>not yet</em> played each other. In the first $r$ rounds everyone played $r$ games, always against different opponents, so every player has exactly $n - r$ games still to be played: the graph is an $(n - r)$-regular bipartite graph. By the decomposition theorem its edges split into $n - r$ perfect matchings; each one is a round (everyone plays exactly one game in it), and together they contain exactly the remaining games.</p>
+  <p><strong>Connection with Latin squares:</strong> if we write the round number of the game between players $x$ and $y$ into cell $(x, y)$, the complete schedule is exactly an $n \times n$ Latin square. The first $r$ rounds form a table containing only the numbers $1, \ldots, r$, each exactly once in every row and every column. So the claim is that such a partial filling can always be completed to a Latin square—a relative of the Latin rectangle theorem, with the same regular-graph proof.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>(Frobenius–Kőnig theorem.) The entries of an $n \times n$ table are $0$s and $1$s. Prove that there are <em>no</em> $n$ entries equal to $1$, no two of them in the same row or column, if and only if there are $a$ rows and $b$ columns, with $a + b = n + 1$, whose intersections all contain $0$.</p>
+  <details class="hint"><p>A violating set $S$ of rows and the columns outside $N(S)$…</p></details>
+  <details class="solution"><p>Consider the bipartite graph of rows and columns, with an edge wherever there is a $1$; $n$ “non-attacking” $1$s = a perfect matching.</p>
+  <p><strong>If there is such a zero block,</strong> then the $1$s of the $a$ rows lie in the remaining $n - b = a - 1$ columns: $|N(S)| \le a - 1 \lt a = |S|$, so Hall's condition fails, and there is no perfect matching.</p>
+  <p><strong>If there is no perfect matching,</strong> then by Hall's theorem there is a set $S$ of rows with $|N(S)| \le |S| - 1$. Let $a = |S|$, and take the columns outside $N(S)$; there are $n - |N(S)| \ge n - a + 1$ of them. The intersections of the rows in $S$ with these columns contain only $0$s (all the $1$s of the rows in $S$ lie in $N(S)$). Keeping exactly $b = n + 1 - a$ of these columns ($0 \le b \le n - |N(S)|$) gives the desired zero block with $a + b = n + 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>Prove that the edges of every $4$-regular simple graph can be colored red and blue so that at every vertex there are exactly $2$ red and $2$ blue edges. Generalize to $2k$-regular graphs.</p>
+  <details class="solution"><p>By Petersen's theorem (see the worked example), the edge set of a $4$-regular graph decomposes into two 2-factors, $F_1$ and $F_2$. Color the edges of $F_1$ red and those of $F_2$ blue. Since every vertex has degree $2$ in both $F_1$ and $F_2$, there are $2$ red and $2$ blue edges at every vertex.</p>
+  <p>In general, a $2k$-regular graph decomposes into $k$ 2-factors, so its edges can be colored with $k$ colors so that at every vertex there are exactly $2$ edges of each color.</p>
+  <p><strong>Second solution for the $4$-regular case.</strong> A component with vertex set $V_c$ has $\frac{4|V_c|}{2} = 2|V_c|$ edges, which is even. Color the edges of the component's Eulerian circuit alternately red and blue. At every pass through a vertex, a red edge and a blue edge meet, and at the starting point the first and last edges also have different colors, because the number of edges is even. So there are $2$ red and $2$ blue edges at every vertex.</p>
+  <p><strong>Remark.</strong> This idea does not generalize. First, it gives only two colors; second, in a $2k$-regular graph with $k$ odd, the number of edges of a component, $k|V_c|$, can be odd, and then two edges of the same color really do meet at the starting point. In fact, in a $6$-regular graph it is not always possible to have $3$ red and $3$ blue edges at every vertex: in $K_7$ the red edges would form a $3$-regular graph on $7$ vertices, and no such graph exists, since the degree sum, $21$, is odd. Decomposing into 2-factors, however, works for every $2k$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2">
+  <p>In a variant of the Fitch Cheney trick, the spectator chooses $3$ cards, and the assistant hides one and places the other two in a row, but may place each of the two cards either upright or sideways (the face of the card is always visible). What is the largest deck size for which the magician and the assistant have a guaranteed strategy?</p>
+  <div class="check" data-answer="26"></div>
+  <details class="hint"><p>Recount the degrees on the two sides.</p></details>
+  <details class="solution"><p>Let $A$ be the set of $3$-card hands, and $B$ the set of possible layouts: two different cards in order, each upright or sideways. A hand $H$ and a layout $s$ are adjacent if the cards of $s$ are in $H$. A strategy is a matching covering $A$ (the magician recovers the hand from $s$).</p>
+  <p>Degrees: $d(H) = 3 \cdot 2! \cdot 2^2 = 24$ (which card we hide, the order of the other two, and the orientation of the two cards); $d(s) = N - 2$ (the hidden card can be any other card).</p>
+  <p>If $N - 2 \le 24$, then by the degree condition there is a matching covering $A$. If $N - 2 \gt 24$, then $|A| \cdot 24 = |E| = |B| \cdot (N - 2)$ gives $|A| \gt |B|$, and there is no such matching. So a strategy exists if and only if $N \le 26$; the answer is $26$. (In general, for $n$ cards and two orientations: $N \le n! \cdot 2^{n-1} + n - 1$.)</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="2" data-tag="Kazakhstan 2003">
+  <p>Two congruent square sheets of paper, each of area $2003$, were each cut into $2003$ polygons of area $1$ each (the two partitions may differ), and then the two sheets were laid exactly on top of each other. Prove that the two layers can be pierced by $2003$ pins so that each of the $4006$ polygons is pierced by a pin.</p>
+  <details class="hint"><p>Follow the example “common representatives of two partitions,” but pay attention to the remark after that worked example: when should two polygons be adjacent, and where should the pin go?</p></details>
+  <details class="solution"><p>Denote the polygons of the bottom sheet by $P_1, \ldots, P_{2003}$, those of the top sheet by $Q_1, \ldots, Q_{2003}$, and the area of a figure $X$ by $T(X)$. Two polygons of the same partition can have at most boundary points in common. Let $P_i$ and $Q_j$ be adjacent if their common part has positive area.</p>
+  <p><strong>Hall's condition.</strong> Let $S$ be a set of bottom polygons and $U$ their union; then $T(U) = |S|$. Every point of $U$ lies in some $Q_j$. If $Q_j \notin N(S)$, then $Q_j$ meets every polygon in $S$ in a part of zero area, so $T(U \cap Q_j) = 0$. Therefore
+  $$\begin{aligned} |S| = T(U) &\le \sum_{Q_j \in N(S)} T(U \cap Q_j) \\ &\le \sum_{Q_j \in N(S)} T(Q_j) = |N(S)|. \end{aligned}$$</p>
+  <p><strong>The pins.</strong> By Hall's theorem there is a perfect matching: a permutation $\sigma$ such that $P_i \cap Q_{\sigma(i)}$ has positive area for every $i$. The boundaries of the $4006$ polygons consist of finitely many segments, whose total area is $0$. So every $P_i \cap Q_{\sigma(i)}$ has a point that lies on the boundary of no polygon; we stick the $i$th pin there. This point is in the interior of $P_i$ and of $Q_{\sigma(i)}$, and in no other polygon, since polygons of the same partition share only boundary points. So the $i$th pin pierces exactly $P_i$ and $Q_{\sigma(i)}$, and since $\sigma$ is a bijection, exactly one pin passes through each polygon.</p>
+  <p><strong>Why do we need positive area?</strong> If adjacency only meant “they have a common point,” the matching might pair two polygons that touch only along a boundary segment. A pin stuck there might pierce several polygons, and then $2003$ pins would not necessarily suffice for all $4006$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="2" data-tag="Canada 2006/3">
+  <p>The entries of a table with $m$ rows and $n$ columns are nonnegative real numbers, and every row and every column contains a positive entry. Whenever a row and a column intersect at a positive entry, the sum of the entries in the row equals the sum of the entries in the column. Prove that $m = n$.</p>
+  <details class="hint"><p>Divide each entry by the sum of its row. What are the row sums and column sums of the new table?</p></details>
+  <details class="hint"><p>The first idea—the bipartite graph of rows and columns, with edges at the positive entries, and the estimate $\sum_{i \in S} r_i \le \sum_{j \in N(S)} c_j$—is not enough on its own: the same row sum may appear several times on the right-hand side.</p></details>
+  <details class="solution"><p>Denote the entries by $a_{ij}$, the sum of the $i$th row by $r_i$, and the sum of the $j$th column by $c_j$; these are all positive. Let $b_{ij} = \frac{a_{ij}}{r_i}$. If $a_{ij} \gt 0$, then $r_i = c_j$, so $b_{ij} = \frac{a_{ij}}{c_j}$; if $a_{ij} = 0$, then again $b_{ij} = 0 = \frac{a_{ij}}{c_j}$. Therefore
+  $$\sum_{j=1}^{n} b_{ij} = \frac{r_i}{r_i} = 1, \qquad \sum_{i=1}^{m} b_{ij} = \frac{c_j}{c_j} = 1.$$
+  So in the new table every row sum and every column sum is $1$.</p>
+  <p><strong>With Hall's theorem.</strong> Let row $i$ and column $j$ be adjacent if $a_{ij} \gt 0$ (that is, $b_{ij} \gt 0$). Just as in the Birkhoff example, for an arbitrary set $S$ of rows
+  $$\begin{aligned} |S| &= \sum_{i \in S} \sum_{j \in N(S)} b_{ij} \\ &\le \sum_{j \in N(S)} \sum_{i=1}^{m} b_{ij} = |N(S)|. \end{aligned}$$
+  So there is a matching covering the rows, which maps the rows injectively into the columns: $m \le n$. The same argument applied to the columns gives $n \le m$, so $m = n$.</p>
+  <p><strong>More briefly.</strong> The sum of the entries $b_{ij}$ is $m$ when computed row by row and $n$ when computed column by column, so $m = n$. Hall's theorem gives more than this: the rows and columns can be paired so that each pair intersects at a positive entry, that is, each row is paired with a column having the same sum. The key in both approaches is <em>normalization</em>: choosing the weights so that the double counting works.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>(Birkhoff–von Neumann theorem.) The entries of an $n \times n$ table are nonnegative real numbers, and every row sum and column sum equals $1$. Prove that the table can be written in the form
+  $$c_1 P_1 + c_2 P_2 + \cdots + c_m P_m,$$
+  where $P_1, \ldots, P_m$ are rook tables, $c_1, \ldots, c_m$ are positive numbers, and $c_1 + \cdots + c_m = 1$.</p>
+  <details class="hint"><p>Induct on the number of positive entries; use the worked Birkhoff example.</p></details>
+  <details class="solution"><p>We induct on the number $p$ of positive entries of the table. Since every row contains a positive entry, $p \ge n$.</p>
+  <p>Let $T$ be such a table. By the worked example there is a rook table $P$ such that the entries of $T$ at the positions of the $1$s of $P$ are all positive. Let $c$ be the smallest of these $n$ entries; $0 \lt c \le 1$.</p>
+  <p><strong>If $c = 1$:</strong> then every row contains an entry equal to $1$, and since the row sum is $1$, the other entries of the row are $0$. So $T = P$, and we are done ($m = 1$, $c_1 = 1$). This case also covers $p = n$: if $p = n$, every row contains exactly one positive entry, which equals $1$ because of the row sum, so $c = 1$.</p>
+  <p><strong>If $c \lt 1$:</strong> let
+  $$T' = \frac{1}{1 - c}\,(T - cP).$$
+  The entries of $T'$ are nonnegative (at the positions of $P$, the entry of $T$ is at least $c$), every row sum and column sum is $\frac{1 - c}{1 - c} = 1$, and $T'$ has fewer positive entries than $T$ (where the entry of $T$ was exactly $c$, it became $0$, and no new positive entry appeared). By the inductive hypothesis $T' = \sum_i c'_i P'_i$ with $c'_i \gt 0$ and $\sum_i c'_i = 1$. Then
+  $$T = cP + \sum_i (1 - c)\,c'_i\, P'_i,$$
+  the coefficients are positive, and their sum is $c + (1 - c) \cdot 1 = 1$.</p>
+  <p><strong>Remark.</strong> Let $T$ be a table with integer entries and all row and column sums equal to $k$, and apply the procedure to $\frac1k T$. In the first step $c = \frac jk$ for some integer $1 \le j \le k$, and if $j \lt k$, then $T' = \frac{1}{k - j}\,(T - jP)$, where $T - jP$ has integer entries and row and column sums $k - j$. If (by induction) the coefficients of the decomposition of $T'$ are multiples of $\frac{1}{k-j}$, then the coefficients $(1 - c)\,c'_i = \frac{k-j}{k}\, c'_i$ in the decomposition of $T$ are multiples of $\frac1k$. So every coefficient has the form $\frac lk$; writing the rook table $P_i$ down $l$ times, we get $T$ as the sum of $k$ rook tables in total—exactly the decomposition discussed in the lesson. (The coefficients are not necessarily all equal to $\frac1k$: a rook table may occur more than once.) The procedure terminates in at most $p - n + 1$ steps, so $m \le n^2 - n + 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Let $G$ be a bipartite multigraph with maximum degree $\Delta \ge 1$.</p>
+  <ol type="a">
+    <li>Prove that there is a matching that covers all vertices of degree $\Delta$ in $G$.</li>
+    <li>Use this to derive Kőnig's edge-coloring theorem again, without embedding.</li>
+  </ol>
+  <details class="hint"><p>a) First find a matching $M_A$ covering the vertices of degree $\Delta$ in $A$, and a matching $M_B$ for those in $B$. What components does $M_A \cup M_B$ consist of?</p></details>
+  <details class="solution"><p><strong>a)</strong> Let $X$ be the set of vertices of degree $\Delta$ in $A$, and $Y$ the set of vertices of degree $\Delta$ in $B$. In the graph of edges between $X$ and $B$, the degrees in $X$ are $\Delta$ and those in $B$ are at most $\Delta$, so by the degree condition there is a matching $M_A$ covering $X$. Likewise, there is a matching $M_B$ covering $Y$.</p>
+  <p>Consider the graph formed by the edges of $M_A$ and $M_B$ (taking a common edge twice, as two parallel edges). Every vertex has degree at most $2$, and at a vertex of degree $2$ one edge of $M_A$ and one edge of $M_B$ meet. So the components are paths and (even) cycles whose edges alternate between $M_A$ and $M_B$, or isolated vertices. From each component take either all its $M_A$-edges or all its $M_B$-edges, as follows; the resulting set $M$ is a matching, since the components are vertex-disjoint.</p>
+  <ul>
+    <li><em>Cycle:</em> its $M_A$-edges cover every vertex of the cycle.</li>
+    <li><em>Path with an odd number of edges:</em> the first and last edges are of the same kind; take that kind, which covers every vertex of the path.</li>
+    <li><em>Path with an even number of edges:</em> the two endpoints are in the same class, and the first and last edges are of different kinds. If the endpoints are in $A$, take the $M_A$-edges: only the endpoint incident to an $M_B$-edge remains uncovered; no $M_A$-edge is incident to it, so it is not in $X$, and hence its degree is not $\Delta$. If the endpoints are in $B$, take the $M_B$-edges, symmetrically.</li>
+    <li><em>Isolated vertex:</em> it is covered by neither $M_A$ nor $M_B$, so its degree is not $\Delta$.</li>
+  </ul>
+  <p>Every vertex in $X$ is covered by $M_A$, so it lies in a non-isolated component, and the same holds for $Y$. In each component the choice above leaves uncovered only vertices outside $X \cup Y$, so $M$ covers every vertex of degree $\Delta$.</p>
+  <p><strong>b)</strong> Induction on $\Delta$; for $\Delta = 1$ the edge set itself is a matching. Removing the matching $M$ from part a) lowers the degree of every vertex of degree $\Delta$ by one, while the other degrees stay at most $\Delta - 1$, so the maximum degree of $G - M$ is $\Delta - 1$ (or $G - M$ has no edges). By the inductive hypothesis the edges of $G - M$ can be properly colored with $\Delta - 1$ colors; the edges of $M$ get the $\Delta$th color.</p></details>
+</div>
+
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Matching:</strong> edges with no common endpoint; perfect if it covers every vertex. $\nu(G)$ is the maximum size; a maximal matching (with respect to inclusion) is not necessarily a maximum one.</li>
+    <li><strong>Hall's theorem:</strong> a bipartite graph has a matching covering $A$ if and only if $|N(S)| \ge |S|$ for every $S \subseteq A$. Necessity is trivial; sufficiency is proved by induction, and the decisive case is a <strong>critical set</strong> ($|N(S_0)| = |S_0|$), which cuts the graph into two smaller problems. Deficiency version: $\nu = |A| - \max_S(|S| - |N(S)|)$.</li>
+    <li><strong>Double counting:</strong> if the degrees in $A$ are at least $k$ and those in $B$ at most $k$, there is a matching covering $A$. Hence every <strong>$k$-regular bipartite (multi)graph has a perfect matching</strong>, and in fact its edges decompose into $k$ perfect matchings; the edges of every bipartite graph can be properly colored with $\Delta$ colors (Kőnig).</li>
+    <li><strong>Applications:</strong> cards from piles and rearranging within columns, timetables, decomposing nonnegative integer tables into rook tables, <strong>completing Latin rectangles</strong> (the graph of missing numbers is $(n-r)$-regular), Fitch Cheney's trick, Petersen's 2-factor theorem (Euler orientation + vertex splitting). In competition problems, Hall's condition is often verified by contradiction: a violating $S$ yields a “witness” (Putnam 2012, B3: the team that always loses) or an estimate that contradicts the hypothesis (Baltic Way 2013/6); in a weighted version, we normalize first (Canada 2006/3).</li>
+    <li><strong>Kőnig's theorem:</strong> in a bipartite graph $\nu = \tau$ (maximum matching = minimum vertex cover); for tables: the maximum number of non-attacking rooks = the minimum number of lines covering the marked cells. In a general graph, only $\nu \le \tau$.</li>
+    <li><strong>In writing:</strong> a precise graph model, Hall's condition for an arbitrary $S$, translating the matching back into the language of the problem, and a witness for impossibility.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

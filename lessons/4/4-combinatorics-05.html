@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pigeonhole Principle and Extreme Cases in Competition Problems</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-combinatorics-05">
+<main class="lesson">
+
+<h1>The Pigeonhole Principle and Extreme Cases in Competition Problems</h1>
+<p class="lead">Many competition problems rest on a few simple ideas: well-chosen pigeonholes, using the average, and examining the largest or smallest element. In this lesson we practice these ideas on problems from geometry and number theory, and we learn how to give a complete answer to questions of the type “at least how many are needed?”: with a bound <em>and</em> an example.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We toss five rubber ducks into a square pool with sides $2$ meters long. However they float, there will always be two of them at most $\sqrt2 \approx 1.41$ meters apart. You can try it out—but how can we be <em>sure</em> that there is no clever arrangement that escapes the claim after all?</p>
+<p>Or another question: at least how many of the numbers $1, 2, \ldots, 100$ must we choose to be sure that two of them are such that one divides the other? Here we have to show two things: that a certain amount is <strong>always enough</strong>, and that one fewer is <strong>not always enough</strong>.</p>
+<p>Both problems are relatives of the pigeonhole principle. We already met the principle in the lesson <a href="../2/2-combinatorics-02.html">The Pigeonhole Principle</a>; now we look at its harder, competition-level applications and add the idea of the <strong>extremal element</strong>, which you met in the lesson <a href="../4/4-logic-03.html">Methods of Proof in High School</a>.</p>
+
+<h2>Review: The Two Forms of the Pigeonhole Principle</h2>
+<div class="box thm" data-title="pigeonhole principle">
+  <p>If we put $n + 1$ (or more) objects into $n$ pigeonholes, then some pigeonhole contains at least $2$ objects.</p>
+  <p><strong>General form:</strong> if we put $k\cdot n + 1$ (or more) objects into $n$ pigeonholes, then some pigeonhole contains at least $k + 1$ objects.</p>
+</div>
+<p>In both cases the proof is by contradiction: if every pigeonhole contained at most $k$ objects, there could be at most $k\cdot n$ objects in all, but there are more. The hard part of solving a problem is never this; it is figuring out <strong>what the pigeonholes should be</strong>. The pigeonholes must satisfy two conditions:</p>
+<ul>
+  <li>every object goes into <strong>exactly one</strong> pigeonhole (the pigeonholes do not overlap, and together they cover everything);</li>
+  <li>if two objects land in the same pigeonhole, the statement to be proved <strong>follows</strong>.</li>
+</ul>
+
+<h2>Pigeonholes in the Plane</h2>
+<p>In geometry problems the objects are usually <strong>points</strong>, and the pigeonholes are <strong>regions</strong> of the plane: small squares, triangles, strips. Here the second condition says: if two points fall into the same region, then they are close to each other. For this we need to know how far apart two points inside a small square can be.</p>
+
+<div class="box lemma" data-title="two points in a square">
+  <p>If two points lie in a square with side $s$ (boundary included), then their distance is at most $s\sqrt2$, that is, at most the diagonal of the square.</p>
+</div>
+<div class="box proof">
+  <p>Set up a coordinate system so that the vertices of the square are $(0,\,0)$, $(s,\,0)$, $(s,\,s)$, $(0,\,s)$. Both coordinates of every point of the square lie between $0$ and $s$. If the two points are $P(x_1,\,y_1)$ and $Q(x_2,\,y_2)$, then the differences of the coordinates satisfy $\abs{x_1 - x_2} \le s$ and $\abs{y_1 - y_2} \le s$. By the distance formula (which follows from the Pythagorean theorem),
+  $$\begin{aligned}PQ^2 &= (x_1 - x_2)^2 + (y_1 - y_2)^2\\ &\le s^2 + s^2 = 2s^2,\end{aligned}$$
+  and since both sides are nonnegative, $PQ \le \sqrt{2s^2} = s\sqrt2$.</p>
+</div>
+<p>Equality holds only if both coordinate differences are exactly $s$, that is, if $P$ and $Q$ are two opposite vertices of the square.</p>
+
+<div class="box thm" data-title="five points in a square">
+  <p>If we place $5$ points in a square with side $2$ units (boundary included), then two of them are at distance at most $\sqrt2$ from each other.</p>
+</div>
+<div class="box proof">
+  <p><strong>The pigeonholes.</strong> Use the two lines through the midpoints of opposite sides (the perpendicular bisectors of the sides) to divide the square into four small squares with side $1$. Assign the points on these dividing lines arbitrarily but unambiguously: say the points of the vertical line belong to the small square on the right, and the points of the horizontal line to the small square above. This way every point goes into exactly one pigeonhole.</p>
+  <p><strong>Pigeonhole principle.</strong> $5$ points, $4$ pigeonholes: some small square gets at least $2$ points.</p>
+  <p><strong>Conclusion.</strong> These two points lie in a square with side $1$ (boundary included), so by the lemma their distance is at most $1 \cdot \sqrt2 = \sqrt2$.</p>
+</div>
+
+<figure class="geo small" data-bbox="-0.3,2.25,2.3,-0.85" data-hint="Drag the points! Try to place them so that the smallest distance is as large as possible.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 330, fs = narrow ? 13 : 14;
+    const T = {fixed: true, highlight: false};
+    const init = [[0.35, 0.4], [1.55, 0.3], [1.7, 1.65], [0.4, 1.55], [1.15, 1.1]];
+    const P = init.map((c, i) => b.create('point', c, {name: 'ABCDE'[i], size: narrow ? 4 : 5,
+      label: {offset: [8, -10], fontSize: fs + 1}, showInfobox: false}));
+    const cell = (p) => [Math.min(1, Math.floor(p.X())), Math.min(1, Math.floor(p.Y()))];
+    const cnt = (i, j) => P.filter((p) => { const c = cell(p); return c[0] === i && c[1] === j; }).length;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const cu = b.create('curve', [[i, i + 1, i + 1, i, i], [j, j, j + 1, j + 1, j]],
+        Object.assign({strokeWidth: 0, fillColor: C.orange, fillOpacity: () => (cnt(i, j) >= 2 ? 0.28 : 0)}, T));
+    }
+    b.create('curve', [[0, 2, 2, 0, 0], [0, 0, 2, 2, 0]], Object.assign({strokeColor: C.fg, strokeWidth: 2}, T));
+    b.create('curve', [[1, 1], [0, 2]], Object.assign({strokeColor: C.muted, strokeWidth: 1.5, dash: 2}, T));
+    b.create('curve', [[0, 2], [1, 1]], Object.assign({strokeColor: C.muted, strokeWidth: 1.5, dash: 2}, T));
+    P.forEach((p) => p.on('drag', () => {
+      const x = Math.min(2, Math.max(0, p.X())), y = Math.min(2, Math.max(0, p.Y()));
+      if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+    }));
+    const best = () => {
+      let r = [0, 1, 99];
+      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { const d = P[i].Dist(P[j]); if (d < r[2]) r = [i, j, d]; }
+      return r;
+    };
+    const seg = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.red, strokeWidth: 3}, T));
+    seg.updateDataArray = function () { const r = best(); this.dataX = [P[r[0]].X(), P[r[1]].X()]; this.dataY = [P[r[0]].Y(), P[r[1]].Y()]; };
+    const f = (x) => x.toFixed(2);
+    let rec = 0;
+    b.create('text', [-0.2, -0.27, () => { const r = best(); return 'closest pair: ' + 'ABCDE'[r[0]] + 'ABCDE'[r[1]] + ' = ' + f(r[2]) + '  (√2 ≈ 1.41)'; }],
+      Object.assign({fontSize: fs, strokeColor: C.red, anchorY: 'middle'}, T));
+    b.create('text', [-0.2, -0.57, () => { rec = Math.max(rec, best()[2]); return 'record (smallest distance): ' + f(rec); }],
+      Object.assign({fontSize: fs, strokeColor: C.muted, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>An orange small square contains at least two points—there is always at least one such square. The red segment joins the two closest points; the bottom line shows the “record,” that is, the largest smallest distance achieved so far. However you try, the smallest distance will not exceed $1.41$; the best arrangement is the four vertices and the center.</figcaption>
+</figure>
+
+<div class="box note" data-title="$\sqrt2$ cannot be improved">
+  <p>The claim is <strong>sharp</strong>: if we put one point at each of the four vertices and one at the center, then the smallest distance is exactly $\sqrt2$ (the distance from the center to a vertex is half the diagonal, $\frac{2\sqrt2}{2} = \sqrt2$; two adjacent vertices are $2$ apart, two opposite vertices $2\sqrt2$ apart). So we could not write a smaller number in place of $\sqrt2$. The $5$ points are also necessary: if we put $4$ points at the four vertices, every distance is at least $2$.</p>
+</div>
+
+<h3>Triangular pigeonholes</h3>
+<p>If the figure is a triangle, the pigeonholes will be triangles too. For this we need another “at most this far apart” statement. First, an observation about a segment.</p>
+
+<div class="box lemma" data-title="the farthest point of a segment">
+  <p>If $X$ is a point of the segment $AB$ and $Q$ is any point, then $QX \le QA$ or $QX \le QB$; in short, $QX$ is not greater than the larger of $QA$ and $QB$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 320 160" role="img" aria-label="The foot F on line AB, with point Q above F. The point X lies on segment AB; QX is the hypotenuse of the right triangle QFX.">
+    <line x1="12" y1="122" x2="308" y2="122" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="40" y1="122" x2="280" y2="122" stroke="currentColor" stroke-width="3"/>
+    <line x1="130" y1="122" x2="130" y2="34" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline points="130,110 142,110 142,122" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="130" y1="34" x2="40" y2="122" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="130" y1="34" x2="280" y2="122" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="130" y1="34" x2="215" y2="122" stroke="var(--def)" stroke-width="2.5"/>
+    <g fill="currentColor"><circle cx="40" cy="122" r="4"/><circle cx="280" cy="122" r="4"/><circle cx="130" cy="34" r="4"/><circle cx="130" cy="122" r="3"/></g>
+    <circle cx="215" cy="122" r="5" fill="var(--def)"/>
+    <g font-size="16" font-style="italic" fill="currentColor" text-anchor="middle">
+      <text x="34" y="146">A</text><text x="286" y="146">B</text><text x="130" y="24">Q</text><text x="130" y="146">F</text>
+    </g>
+    <text x="215" y="146" font-size="16" font-style="italic" fill="var(--def)" text-anchor="middle">X</text>
+  </svg>
+  <figcaption>$QX^2 = QF^2 + FX^2$. As $X$ moves away from the foot $F$, $QX$ increases—so on the segment it takes its largest value at one of the endpoints.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $F$ be the foot of the perpendicular dropped from $Q$ to the line $AB$ (if $Q$ lies on the line, then $F = Q$). By the Pythagorean theorem in the right triangles $QFX$, $QFA$, $QFB$,
+  $$\begin{aligned}QX^2 &= QF^2 + FX^2,\\ QA^2 &= QF^2 + FA^2,\\ QB^2 &= QF^2 + FB^2.\end{aligned}$$
+  On the line, the point $X$ lies between $A$ and $B$, so it cannot be farther from $F$ than the farther of $A$ and $B$: $FX \le FA$ or $FX \le FB$. (Think of a number line: if $x$ lies between $a$ and $b$, then $\abs{x - f}$ is not greater than the larger of $\abs{a - f}$ and $\abs{b - f}$.) Substituting this into the equations above gives $QX \le QA$ or $QX \le QB$.</p>
+</div>
+
+<div class="box thm" data-title="two points in a triangle">
+  <p>If two points lie in a triangle (boundary included), then their distance is at most the length of the longest side of the triangle.</p>
+</div>
+<div class="box proof">
+  <p>Let the triangle be $ABC$ and the two points $P$ and $Q$.</p>
+  <p><strong>Step 1: the point of the triangle farthest from $Q$ is a vertex.</strong> If $P = A$, there is nothing to prove. Otherwise the ray $AP$ meets the side $BC$ at a point $D$, and $P$ lies on the segment $AD$. The previous lemma for the segment $AD$ gives $QP \le QA$ or $QP \le QD$. The same for the segment $BC$ gives $QD \le QB$ or $QD \le QC$. Putting these together: $QP$ is not greater than the largest of the distances $QA$, $QB$, $QC$.</p>
+  <p><strong>Step 2.</strong> Say this largest distance is $QA$. Now apply Step 1 with the vertex $A$ in the role of $Q$ and the point $Q$ in the role of $P$: $AQ$ is not greater than the largest of $AA = 0$, $AB$, $AC$, so $AQ \le AB$ or $AQ \le AC$. Thus $PQ \le QA$, and $QA$ is at most the longest side.</p>
+</div>
+
+<div class="box example" data-title="five points in an equilateral triangle">
+  <p><strong>Problem.</strong> We placed $5$ points in an equilateral triangle with side $2$ units. Prove that two of them are at distance at most $1$ from each other.</p>
+  <p><strong>The pigeonholes.</strong> Join the midpoints of the sides. The triangle falls apart into four small triangles. The small triangle at a vertex has two sides of length $1$ that form a $60^\circ$ angle; so it is congruent to an equilateral triangle with side $1$ (two sides and the included angle), and its third side is also $1$. Thus all four small triangles are equilateral triangles with side $1$ (each of the three sides of the middle one is one of the segments of length $1$ we have already computed). Assign the points on the dividing lines to one of the neighboring small triangles.</p>
+  <p><strong>Pigeonhole principle.</strong> $5$ points, $4$ pigeonholes—some small triangle gets at least two points.</p>
+  <p><strong>Conclusion.</strong> By the previous theorem, their distance is at most the longest side of the small triangle, that is, $1$.</p>
+  <p><strong>Is it sharp?</strong> Yes: put the $5$ points at the three vertices and at two midpoints of sides. Then any two points are at distance at least $1$ (a midpoint and an adjacent vertex are $1$ apart, the two midpoints are also $1$ apart, and the other distances are larger). So no smaller number can replace $1$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 250" role="img" aria-label="An equilateral triangle divided into four small equilateral triangles by joining the midpoints of its sides; of five points, two lie in the top small triangle">
+    <polygon points="150,22 90,126 210,126" fill="var(--warn-soft)"/>
+    <polygon points="30,230 270,230 150,22" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <polygon points="90,126 210,126 150,230" fill="none" stroke="var(--fg-muted)" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <g fill="var(--accent)"><circle cx="85" cy="203" r="6"/><circle cx="150" cy="165" r="6"/><circle cx="214" cy="206" r="6"/></g>
+    <g fill="var(--warn)"><circle cx="138" cy="70" r="6"/><circle cx="166" cy="96" r="6"/></g>
+    <line x1="138" y1="70" x2="166" y2="96" stroke="var(--warn)" stroke-width="2"/>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="88" y="246">1</text><text x="212" y="246">1</text><text x="98" y="84">1</text><text x="202" y="84">1</text><text x="150" y="120">1</text>
+    </g>
+  </svg>
+  <figcaption>The segments joining the midpoints divide the large triangle into four equilateral triangles with side $1$. Of five points, two fall into the same small triangle.</figcaption>
+</figure>
+
+<div class="box example" data-title="coloring the plane">
+  <p><strong>Problem.</strong> Every point of the plane is colored red or blue. Prove that there are two points of the same color at distance exactly $1$ from each other.</p>
+  <p><strong>Idea.</strong> Here we have to choose the “objects” ourselves: we look for points such that <em>any two</em> of them are at distance $1$. If there are three such points, we are done.</p>
+  <p><strong>Solution.</strong> Take an equilateral triangle with side $1$. Its three vertices are the objects, and the two colors are the pigeonholes. $3$ objects, $2$ pigeonholes: two vertices have the same color. Their distance is a side, that is, $1$.</p>
+  <p><strong>What should we watch out for?</strong> We did not sort all the points of the plane into pigeonholes—for infinitely many points the pigeonhole principle says nothing. It was enough to apply it to <em>three well-chosen</em> points.</p>
+</div>
+
+<h2>The Averaging Principle</h2>
+<p>The proof of the pigeonhole principle actually uses something even simpler: if the pigeonholes contain more than $k$ objects on average, then some pigeonhole contains more than $k$. It is worth stating this on its own, because it comes in handy in many places where there are no objects and pigeonholes.</p>
+
+<div class="box thm" data-title="averaging principle">
+  <p>If the arithmetic mean of the numbers $a_1, a_2, \ldots, a_n$ is $A$, then
+  <br>— one of them is <strong>at least</strong> $A$, and
+  <br>— one of them is <strong>at most</strong> $A$.</p>
+</div>
+<div class="box proof">
+  <p>By the definition of the mean, $a_1 + a_2 + \ldots + a_n = n\cdot A$. If every number were less than $A$, then their sum would be less than $\underbrace{A + A + \ldots + A}_{n\text{ terms}} = n\cdot A$—a contradiction. So one of them is at least $A$. The second claim works the same way: if all of them were greater than $A$, the sum would be greater than $n\cdot A$.</p>
+</div>
+
+<div class="box cor" data-title="for integers">
+  <p>If the numbers are <strong>integers</strong> and their mean $A$ is not an integer, then one of them is at least the smallest integer greater than $A$. (For example, if the mean is $16.5$, then some number is at least $17$.)</p>
+</div>
+<p>The general form of the pigeonhole principle is a direct consequence of this: if $n$ pigeonholes contain $k\cdot n + 1$ objects in all, then on average each pigeonhole holds $k + \frac1n$ objects, which is more than $k$. By the averaging principle, some pigeonhole holds no fewer than the average, so more than $k$ objects; since the number of objects is an integer, this is at least $k + 1$. (If there are more objects, the average is even larger, and the same reasoning works.)</p>
+
+<div class="box example" data-title="numbers around a circle">
+  <p><strong>Problem.</strong> The numbers $1, 2, \ldots, 10$ are placed around a circle in some order. Prove that there are three adjacent numbers whose sum is at least $17$. Can we show $18$ as well?</p>
+  <p><strong>First idea: the average of all the triples.</strong> Around the circle there are $10$ triples of adjacent numbers (each number can start one). Add up all $10$ triple sums! Every number appears in exactly $3$ triples, so the total is
+  $$3\cdot(1 + 2 + \ldots + 10) = 3\cdot 55 = 165.$$
+  The average of the $10$ triple sums is $16.5$, so one of them is at least $16.5$—and since it is an integer, at least $17$.</p>
+  <p><strong>Second idea: leave out the $1$!</strong> Going around the circle, the nine numbers after the $1$ can be split into three consecutive, non-overlapping triples. Their sums add up to $55 - 1 = 54$, and their average is $18$. So one of these triples has sum at least $18$.</p>
+  <p><strong>Can we do better than $18$?</strong> No: in the circular order
+  $$1,\ 4,\ 9,\ 5,\ 3,\ 7,\ 8,\ 2,\ 6,\ 10$$
+  the sums of the adjacent triples are $14,\allowbreak\ 18,\allowbreak\ 17,\allowbreak\ 15,\allowbreak\ 18,\allowbreak\ 17,\allowbreak\ 16,\allowbreak\ 18,\allowbreak\ 17,\allowbreak\ 15$ (the last two are $6 + 10 + 1$ and $10 + 1 + 4$). The largest is $18$, so $18$ is the best possible answer.</p>
+  <p><strong>The takeaway.</strong> The averaging principle gives only as much as a well-chosen average does. The first idea included every triple; the second cleverly left out the smallest number—the “worst” triples—and so got a sharper bound. That the bound cannot be improved is shown by a <strong>construction</strong> (a specific arrangement).</p>
+</div>
+
+<div class="box example" data-title="adjacent squares on a chessboard">
+  <p><strong>Problem.</strong> The numbers $1, 2, \ldots, 64$ are written on the $64$ squares of a chessboard, each exactly once. Two squares are adjacent if they share a side. Prove that there are two adjacent squares whose numbers differ by at least $5$.</p>
+  <p><strong>Extremal elements.</strong> Look at the two most extreme numbers: $1$ and $64$! From the square of the $1$ we can reach the square of the $64$ by stepping through adjacent squares: first horizontally to the right column (at most $7$ steps), then vertically to the right row (at most $7$ steps). That is at most $14$ steps.</p>
+  <p><strong>Averaging principle.</strong> The path starts at $1$ and ends at $64$, so the changes from step to step (increases and decreases) add up to exactly $63$. If at every step the two adjacent numbers differed by at most $4$, then each step could increase the number by at most $4$, so in at most $14$ steps it could grow by at most $14 \cdot 4 = 56$—but it grows by $63$. So at some step, that is, between two adjacent squares, the difference is at least $5$. (In terms of averages: if the path has $s \le 14$ steps, the step-by-step changes add up to exactly $63$, so their average is $\frac{63}{s} \ge \frac{63}{14} = 4.5$; hence some change is at least $4.5$, and being an integer, at least $5$.)</p>
+  <p><strong>Remark.</strong> The problem did not ask whether $5$ is the best possible. In fact it is not: with a much harder argument one can show that there is always an adjacent pair with difference at least $8$. In a competition it is important to read carefully whether you have to <em>prove</em> something or find the <em>best</em> value.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 244 300" role="img" aria-label="A chessboard; a path leads from the square of 1, first horizontally and then vertically, to the square of 64">
+    <g fill="var(--fg-faint)" fill-opacity=".35">
+      <rect x="38" y="10" width="28" height="28"/><rect x="94" y="10" width="28" height="28"/><rect x="150" y="10" width="28" height="28"/><rect x="206" y="10" width="28" height="28"/>
+      <rect x="10" y="38" width="28" height="28"/><rect x="66" y="38" width="28" height="28"/><rect x="122" y="38" width="28" height="28"/><rect x="178" y="38" width="28" height="28"/>
+      <rect x="38" y="66" width="28" height="28"/><rect x="94" y="66" width="28" height="28"/><rect x="150" y="66" width="28" height="28"/><rect x="206" y="66" width="28" height="28"/>
+      <rect x="10" y="94" width="28" height="28"/><rect x="66" y="94" width="28" height="28"/><rect x="122" y="94" width="28" height="28"/><rect x="178" y="94" width="28" height="28"/>
+      <rect x="38" y="122" width="28" height="28"/><rect x="94" y="122" width="28" height="28"/><rect x="150" y="122" width="28" height="28"/><rect x="206" y="122" width="28" height="28"/>
+      <rect x="10" y="150" width="28" height="28"/><rect x="66" y="150" width="28" height="28"/><rect x="122" y="150" width="28" height="28"/><rect x="178" y="150" width="28" height="28"/>
+      <rect x="38" y="178" width="28" height="28"/><rect x="94" y="178" width="28" height="28"/><rect x="150" y="178" width="28" height="28"/><rect x="206" y="178" width="28" height="28"/>
+      <rect x="10" y="206" width="28" height="28"/><rect x="66" y="206" width="28" height="28"/><rect x="122" y="206" width="28" height="28"/><rect x="178" y="206" width="28" height="28"/>
+    </g>
+    <rect x="10" y="10" width="224" height="224" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="38" y="178" width="28" height="28" fill="var(--note-soft)" stroke="var(--note)" stroke-width="2"/>
+    <rect x="178" y="38" width="28" height="28" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <polyline points="66,192 192,192 192,66" fill="none" stroke="var(--def)" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="var(--def)">
+      <circle cx="80" cy="192" r="3"/><circle cx="108" cy="192" r="3"/><circle cx="136" cy="192" r="3"/><circle cx="164" cy="192" r="3"/><circle cx="192" cy="192" r="3"/>
+      <circle cx="192" cy="164" r="3"/><circle cx="192" cy="136" r="3"/><circle cx="192" cy="108" r="3"/><circle cx="192" cy="80" r="3"/>
+    </g>
+    <text x="52" y="198" font-size="15" text-anchor="middle" font-weight="bold" fill="var(--note)">1</text>
+    <text x="192" y="58" font-size="15" text-anchor="middle" font-weight="bold" fill="var(--warn)">64</text>
+    <g font-size="15" text-anchor="middle">
+      <text x="122" y="260" fill="currentColor">at most 7 + 7 steps</text>
+      <text x="122" y="284" fill="var(--def)">sum of the changes: 63</text>
+    </g>
+  </svg>
+  <figcaption>Each step of the path from the $1$ to the $64$ (here $10$ steps) goes between two adjacent squares. The total change, $63$, is spread over at most $14$ steps, so at some step the difference is at least $4.5$, that is, at least $5$.</figcaption>
+</figure>
+
+<h2>Partial Sums as Objects</h2>
+<p>In one of the most beautiful number-theoretic applications of the pigeonhole principle, the objects are not the given numbers but sums formed from them.</p>
+
+<div class="box thm" data-title="a sum of some of the numbers is divisible by $n$">
+  <p>From any $n$ integers we can choose some of them (at least one) whose sum is divisible by $n$. What is more, if the numbers are written in a row, the chosen numbers can be <strong>consecutive</strong> numbers in the row.</p>
+</div>
+<div class="box proof">
+  <p>Let the numbers be $a_1, a_2, \ldots, a_n$. Form the <strong>partial sums</strong>
+  $$\begin{aligned}
+  S_1 &= a_1,\\
+  S_2 &= a_1 + a_2,\\
+  &\ \,\vdots\\
+  S_n &= a_1 + a_2 + \ldots + a_n.
+  \end{aligned}$$
+  These are $n$ numbers. Look at their remainders when divided by $n$!</p>
+  <p><strong>Case 1:</strong> some $S_j$ has remainder $0$. Then $S_j = a_1 + \ldots + a_j$ is divisible by $n$, and we are done.</p>
+  <p><strong>Case 2:</strong> none of the remainders is $0$. Then the remainders can only take the values $1, 2, \ldots, n - 1$: $n$ objects (partial sums), $n - 1$ pigeonholes (remainders). By the pigeonhole principle, there are two partial sums, $S_i$ and $S_j$ ($i \lt j$), with the same remainder. The difference of two numbers with the same remainder is divisible by $n$, and
+  $$S_j - S_i = a_{i+1} + a_{i+2} + \ldots + a_j.$$
+  This is the sum of some consecutive numbers, and it is divisible by $n$.</p>
+</div>
+
+<div class="box example" data-title="ten numbers, a divisible sum">
+  <p><strong>Problem.</strong> Using the method of the proof, find some of the numbers $13, 8, 21, 6, 17, 4, 15, 9, 12, 3$ whose sum is divisible by $10$.</p>
+  <table>
+    <tr><th>$j$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><th>$a_j$</th><td>13</td><td>8</td><td>21</td><td>6</td><td>17</td></tr>
+    <tr><th>$S_j$</th><td>13</td><td>21</td><td>42</td><td>48</td><td>65</td></tr>
+    <tr><th>remainder</th><td>3</td><td>1</td><td>2</td><td>8</td><td>5</td></tr>
+    <tr><th>$j$</th><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+    <tr><th>$a_j$</th><td>4</td><td>15</td><td>9</td><td>12</td><td>3</td></tr>
+    <tr><th>$S_j$</th><td>69</td><td>84</td><td>93</td><td>105</td><td>108</td></tr>
+    <tr><th>remainder</th><td>9</td><td>4</td><td>3</td><td>5</td><td>8</td></tr>
+  </table>
+  <p>There is no remainder $0$, but $S_1$ and $S_8$ both have remainder $3$. Their difference is $93 - 13 = 80$, and this is exactly the sum of the $2$nd through $8$th numbers: $8 + 21 + 6 + 17 + 4 + 15 + 9 = 80$. (More solutions come from the pair $S_5$, $S_9$: $4 + 15 + 9 + 12 = 40$, and from the pair $S_4$, $S_{10}$: $17 + 4 + 15 + 9 + 12 + 3 = 60$.)</p>
+</div>
+
+<div class="box note" data-title="fewer numbers are not enough">
+  <p>For $n - 1$ numbers the claim is false: if we take nine $1$s, then the sum of any of them lies between $1$ and $9$, so it is never divisible by $10$. So the theorem is <strong>sharp</strong>: $n$ numbers are needed, and that many are also enough.</p>
+</div>
+
+<h2>The Extremal Element</h2>
+<p>In the <a href="../4/4-logic-03.html">lesson on methods of proof</a> we saw the method of the minimal counterexample and the existence of a “king” in a round-robin tournament. Both rest on the same idea: <strong>among the things under study, choose the most extreme one</strong>—the largest, the smallest, the shortest, the one with the most wins—and use the fact that there is nothing “better” than it.</p>
+
+<div class="box method" data-title="the method of the extremal element">
+  <ol>
+    <li><strong>What should we choose?</strong> Think through which quantity “pushes against” the condition: the largest area, the smallest distance, the fewest bad pairs…</li>
+    <li><strong>Does it exist?</strong> Only among <em>finitely</em> many possibilities is there certainly a largest and a smallest. (Every nonempty set of positive integers—even one with infinitely many elements—always has a least element; the method of the minimal counterexample uses this.) Say this explicitly in the proof!</li>
+    <li><strong>Contradiction or conclusion.</strong> If the statement to be proved did not hold, exhibit an even more extreme element. This contradicts the choice.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="dissecting a square into squares">
+  <p><strong>Problem.</strong> Prove that for every integer $n \ge 6$, a square can be cut into $n$ (not necessarily equal) squares.</p>
+  <p><strong>Small cases.</strong> The figure below shows a dissection for each of $n = 6$, $7$, and $8$. For $6$, we divide the square into $3\times 3$ small squares and keep the upper-left $2\times 2$ block of small squares as a single piece: $1 + 5 = 6$ pieces. For $8$, similarly, we divide the square into $4\times 4$ small squares and keep a $3\times 3$ block of them as one piece: $1 + 7 = 8$. For $7$, we divide into four equal squares and then cut one of them into four again: $3 + 4 = 7$.</p>
+  <p><strong>The key observation.</strong> If we cut one piece of a dissection into four smaller squares along the lines through the midpoints of its opposite sides, one piece becomes four: the number of pieces increases by $3$. So if $k$ pieces are possible, then so are $k + 3$.</p>
+  <p><strong>Minimal counterexample.</strong> Suppose the claim is false, that is, there is some $n \ge 6$ for which no dissection exists. The set of such $n$ is a nonempty set of positive integers, so it has a least element; call it $m$. Because of the small cases, $m \ne 6, 7, 8$, so $m \ge 9$. Then $m - 3 \ge 6$ and $m - 3 \lt m$, so $m - 3$ is not a counterexample: the square can be cut into $m - 3$ squares. By the key observation, it can then also be cut into $m$ squares—a contradiction. $\blacksquare$</p>
+  <p><strong>What should we watch out for?</strong> We needed <em>three</em> base cases because the step jumps back by $3$—just as with the $3$-forint and $5$-forint stamps in the <a href="../4/4-logic-03.html">lesson on methods of proof</a>. If we had checked only $6$, then $7$ or $8$ could be a counterexample. (Fun fact: there is also a dissection for $n = 1$ and $n = 4$, but there is none for $n = 2$, $3$, $5$. To prove this, it helps to examine how the pieces can cover the four corners of the large square.)</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 330 132" role="img" aria-label="Three squares: dissections into 6, 7, and 8 smaller squares">
+    <g fill="var(--def-soft)">
+      <rect x="10" y="10" width="60" height="60"/>
+      <rect x="120" y="10" width="45" height="45" fill="var(--orange)" fill-opacity=".25"/>
+      <rect x="230" y="10" width="67.5" height="67.5"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="10" y="10" width="90" height="90"/><rect x="120" y="10" width="90" height="90"/><rect x="230" y="10" width="90" height="90"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="70" y1="10" x2="70" y2="100"/><line x1="10" y1="70" x2="100" y2="70"/>
+      <line x1="40" y1="70" x2="40" y2="100"/><line x1="70" y1="40" x2="100" y2="40"/>
+      <line x1="165" y1="10" x2="165" y2="100"/><line x1="120" y1="55" x2="210" y2="55"/>
+      <line x1="142.5" y1="10" x2="142.5" y2="55" stroke="var(--orange)" stroke-width="2"/><line x1="120" y1="32.5" x2="165" y2="32.5" stroke="var(--orange)" stroke-width="2"/>
+      <line x1="297.5" y1="10" x2="297.5" y2="100"/><line x1="230" y1="77.5" x2="320" y2="77.5"/>
+      <line x1="252.5" y1="77.5" x2="252.5" y2="100"/><line x1="275" y1="77.5" x2="275" y2="100"/>
+      <line x1="297.5" y1="32.5" x2="320" y2="32.5"/><line x1="297.5" y1="55" x2="320" y2="55"/>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="55" y="124">6 pieces</text><text x="165" y="124">7 pieces</text><text x="275" y="124">8 pieces</text>
+    </g>
+  </svg>
+  <figcaption>The three base cases. In the middle one we cut the orange square into four—the same step takes any dissection to one with $3$ more pieces.</figcaption>
+</figure>
+
+<div class="box example" data-title="the triangle of largest area">
+  <p><strong>Problem.</strong> There are finitely many points in the plane, not all on one line. Any three of them determine a triangle of area at most $1$. Prove that all the points can be covered by a triangle of area at most $4$.</p>
+  <p><strong>The extremal element.</strong> Finitely many triples can be formed from the points, so among the triangles determined by the triples there is one of <strong>largest area</strong>; call it $ABC$, with area $T$. Since the points are not all on one line, $T \gt 0$, and by the given condition $T \le 1$.</p>
+  <p><strong>The covering triangle.</strong> Draw the line through $A$ parallel to $BC$, through $B$ parallel to $CA$, and through $C$ parallel to $AB$. The three lines enclose a triangle $A'B'C'$, where $A'$ is the intersection of the lines through $B$ and $C$ (and so on). The opposite sides of the quadrilateral $ABA'C$ are parallel, so it is a parallelogram. Its diagonal $BC$ divides it into two congruent triangles (opposite sides of a parallelogram are equal, so the two triangles have three pairs of equal sides). Hence triangle $A'CB$ is congruent to $ABC$, and likewise $B'AC$ and $C'BA$. So triangle $A'B'C'$ is made up of four triangles congruent to $ABC$, and its area is $4T \le 4$.</p>
+  <p><strong>Every point is inside.</strong> Let $P$ be one of the given points, and suppose that $P$ lies on the side of the line through $A$ parallel to $BC$ opposite from $BC$. Then the distance from $P$ to the line $BC$ is greater than the distance between the two parallel lines, which is exactly the distance from $A$ to $BC$, that is, the altitude $m_a$ of triangle $ABC$. So
+  $$T_{PBC} = \frac{BC \cdot d(P,\,BC)}{2} \gt \frac{BC\cdot m_a}{2} = T,$$
+  where $d(P,\,BC)$ is the distance from $P$ to the line $BC$. This contradicts the fact that $T$ is the largest area. Similarly, if $P$ were beyond the line through $B$ (parallel to $CA$) or the line through $C$ (parallel to $AB$), then the area of triangle $PCA$ or $PAB$, respectively, would be greater than $T$. So every point lies on the “inner” side of each of the three parallel lines (or on them)—that is, in triangle $A'B'C'$. $\blacksquare$</p>
+</div>
+
+<figure class="geo" data-bbox="-4.5,4.5,4.5,-4.5" data-hint="Drag the points! The blue triangle is always the one with the largest area, and the orange one is the covering triangle constructed from it.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const init = [[-1.3, -0.9], [1.4, -1.0], [0.1, 1.5], [0.4, -0.2], [-0.5, 0.4], [0.8, 0.5]];
+    const P = init.map((c) => b.create('point', c, {name: '', size: narrow ? 4 : 5, showInfobox: false}));
+    const ar = (p, q, r) => Math.abs((q.X() - p.X()) * (r.Y() - p.Y()) - (r.X() - p.X()) * (q.Y() - p.Y())) / 2;
+    const best = () => {
+      let r = [0, 1, 2, -1];
+      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) for (let k = j + 1; k < 6; k++) {
+        const a = ar(P[i], P[j], P[k]); if (a > r[3] + 1e-12) r = [i, j, k, a];
+      }
+      return r;
+    };
+    const V = () => { const r = best(); return [P[r[0]], P[r[1]], P[r[2]]].map((p) => [p.X(), p.Y()]); };
+    const Big = () => { const [a, bb, c] = V(); return [[bb[0] + c[0] - a[0], bb[1] + c[1] - a[1]], [a[0] + c[0] - bb[0], a[1] + c[1] - bb[1]], [a[0] + bb[0] - c[0], a[1] + bb[1] - c[1]]]; };
+    const big = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.orange, strokeWidth: 2, dash: 2, fillColor: C.orange, fillOpacity: 0.08}, T));
+    big.updateDataArray = function () { const q = Big(); this.dataX = [q[0][0], q[1][0], q[2][0], q[0][0]]; this.dataY = [q[0][1], q[1][1], q[2][1], q[0][1]]; };
+    const tri = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.blue, strokeWidth: 2.5, fillColor: C.blue, fillOpacity: 0.22}, T));
+    tri.updateDataArray = function () { const q = V(); this.dataX = [q[0][0], q[1][0], q[2][0], q[0][0]]; this.dataY = [q[0][1], q[1][1], q[2][1], q[0][1]]; };
+    const cen = () => { const q = V(); return [(q[0][0] + q[1][0] + q[2][0]) / 3, (q[0][1] + q[1][1] + q[2][1]) / 3]; };
+    const lab = (src, idx, name, col, d) => b.create('text', [
+      () => { const q = src()[idx], g = cen(), dx = q[0] - g[0], dy = q[1] - g[1], L = Math.hypot(dx, dy) || 1; return q[0] + d * dx / L; },
+      () => { const q = src()[idx], g = cen(), dx = q[0] - g[0], dy = q[1] - g[1], L = Math.hypot(dx, dy) || 1; return q[1] + d * dy / L; }, name],
+      Object.assign({anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1, strokeColor: col, cssStyle: 'font-style:italic;font-weight:600'}, T));
+    ['A', 'B', 'C'].forEach((n, i) => lab(V, i, n, C.blue, 0.38));
+    ["A'", "B'", "C'"].forEach((n, i) => lab(Big, i, n, C.orange, 0.38));
+    const f = (x) => x.toFixed(2);
+    b.create('text', [-4.3, 4.1, () => 'largest area: T = ' + f(best()[3])], Object.assign({fontSize: fs, strokeColor: C.blue, anchorY: 'middle'}, T));
+    b.create('text', [-4.3, 3.6, () => 'covering triangle: 4T = ' + f(4 * best()[3])], Object.assign({fontSize: fs, strokeColor: C.orange, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>Of the $20$ triangles determined by the six points, the one with the largest area is the blue $ABC$. The parallels through its vertices form triangle $A'B'C'$, whose area is $4T$. Try to drag one of the points out of the orange triangle: as soon as it leaves, a larger blue triangle appears—this is exactly the contradiction in the proof.</figcaption>
+</figure>
+
+<div class="box example" data-title="enemies in two groups">
+  <p><strong>Problem.</strong> Every member of a club has at most $3$ enemies in the club (being enemies is mutual). Prove that the members can be divided into two groups so that everyone has at most $1$ enemy in their own group.</p>
+  <p><strong>What should we choose as the extremal element?</strong> Not a person, but a <em>division</em>. For a given division, call two enemies who ended up in the same group a <strong>bad pair</strong>. If the club has $N$ members, then each member can go into either of two groups, so by the multiplication principle there are $2^N$ divisions—finitely many. So there is a division in which the number of bad pairs is <strong>as small as possible</strong>. Choose this one!</p>
+  <p><strong>This division works.</strong> Suppose that in this division someone, say $X$, has at least $2$ enemies in their own group. Since $X$ has at most $3$ enemies in all, there is at most $1$ in the other group. Move $X$ to the other group! At least $2$ bad pairs disappear ($X$ with the enemies in the old group), and at most $1$ new one appears ($X$ with the enemy in the new group). The other pairs do not change. So the number of bad pairs decreased by at least $1$—but we chose the division with the fewest bad pairs. A contradiction. $\blacksquare$</p>
+  <p><strong>Why does this idea work?</strong> It would be hard to say directly who should go where. Instead, the extremal choice says: <em>if something is not good, it can be improved</em>—and the best one cannot be improved any further. (In the next lesson we will see the same idea as a process: we keep moving people over as long as we can.)</p>
+</div>
+
+<div class="box warn" data-title="does the extremal element exist?">
+  <p>The method works only if the chosen extremal element <strong>exists</strong>. Among finitely many numbers, points, or divisions there is always a largest and a smallest. Among infinitely many there need not be: there is no largest positive integer, and there is no smallest positive rational number. So in the proof always state: “since there are finitely many …, we can choose the largest.”</p>
+</div>
+
+<h2>“At Least How Many Are Needed?” A Bound and an Example</h2>
+<p>A common question in competition problems: <em>at least how many</em> things must be chosen to be sure that something happens (or: <em>at most how many</em> things can be chosen so that it still does not happen)? A complete answer to such a question always has <strong>two parts</strong>.</p>
+
+<div class="box method" data-title="bound and construction">
+  <ol>
+    <li><strong>Bound:</strong> prove that $N$ things are <em>always enough</em> (the statement holds for every possible choice). This is often the pigeonhole principle or the averaging principle.</li>
+    <li><strong>Construction (the worst case):</strong> give a specific choice of $N - 1$ things for which the statement does <em>not</em> hold. This proves that fewer are not enough.</li>
+  </ol>
+  <p>For the construction, it helps to look at the problem through the eyes of the “bad-luck gnome”: he does everything he can to keep the statement from holding. His best strategy can usually be read off from the pigeonholes of the bound: <strong>from each pigeonhole he takes as many as he still may, and no more</strong>.</p>
+</div>
+
+<div class="box example" data-title="divisor and multiple">
+  <p><strong>Problem.</strong> At least how many of the numbers $1, 2, \ldots, 100$ must be chosen to be sure that two of them are such that one divides the other?</p>
+  <p><strong>The idea for the pigeonholes.</strong> Every positive integer can be written in the form $2^k \cdot m$, where $m$ is odd and $k \ge 0$: we simply pull the factors of $2$ out of the prime factorization. For example, $40 = 2^3 \cdot 5$, $36 = 2^2 \cdot 9$, $7 = 2^0 \cdot 7$. The number $m$ is the <strong>odd part</strong> of the number. Let the pigeonholes be the possible odd parts: $1, 3, 5, \ldots, 99$—that is $50$ pigeonholes. The contents of a pigeonhole form a “chain” in which each number is twice the previous one:</p>
+  <ul>
+    <li>$m = 1$: $\ 1, 2, 4, 8, 16, 32, 64$</li>
+    <li>$m = 3$: $\ 3, 6, 12, 24, 48, 96$</li>
+    <li>$m = 5$: $\ 5, 10, 20, 40, 80$</li>
+    <li>…</li>
+    <li>$m = 51$: $\ 51$ (because $102 \gt 100$)—and so on up to $m = 99$.</li>
+  </ul>
+  <p><strong>Bound: $51$ is enough.</strong> If we choose $51$ numbers, then since there are $50$ pigeonholes, two of them have the same odd part: $2^k\cdot m$ and $2^l \cdot m$, say with $k \lt l$. Then the larger one is $2^{l-k}$ times the smaller one, so the smaller one divides the larger one.</p>
+  <p><strong>Construction: $50$ is not enough.</strong> Choose the numbers $51, 52, \ldots, 100$! If $a \lt b$ are two of them, then $b \lt 2a$ (since $b \le 100 \lt 102 \le 2a$), so $b$ cannot be a multiple of $a$: $1$ times $a$ is smaller than $b$, and $2$ times $a$ is already larger. So in this choice of $50$ numbers, none of the numbers divides another.</p>
+  <p><strong>Answer:</strong> at least $51$ numbers must be chosen.</p>
+</div>
+
+<div class="box warn" data-title="half an answer is no answer">
+  <p>If you prove only the bound (“$51$ is enough”), you have not shown that the answer is $51$—maybe $40$ would be enough too. If you give only the construction (“$50$ is not enough”), that is not enough either: maybe $51$ is not enough. In competitions the two parts are usually worth separate points, and only together do they make a complete solution.</p>
+</div>
+
+<h2>Small Cases, Conjecture, Proof</h2>
+<p>If a problem involves a general $n$ and the answer is not immediately visible, it is worth starting with <strong>small cases</strong>: $n = 1, 2, 3, \ldots$ If you write the results in a table, a pattern often jumps out. That becomes the <strong>conjecture</strong>, which then <strong>has to be proved</strong>.</p>
+
+<div class="box method" data-title="from small cases to a proof">
+  <ol>
+    <li><strong>Small cases:</strong> solve the problem for the smallest values, even by trial and error. Write the results in a table!</li>
+    <li><strong>Conjecture:</strong> look for a rule in the table. Notice <em>why</em> the answer is what it is in the small cases—the structure of the solution often reveals the idea of the general proof as well.</li>
+    <li><strong>Proof:</strong> the conjecture has to be proved for every $n$. For an “at most how many” question, this again means bound + construction.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="no difference of 2">
+  <p><strong>Problem.</strong> At most how many of the numbers $1, 2, \ldots, n$ can be chosen so that no two chosen numbers differ by $2$?</p>
+  <p><strong>Small cases.</strong> $n = 1$: $\{1\}$, so $1$. $n = 2$: $\{1, 2\}$ works, so $2$. $n = 3$: we cannot take all three ($3 - 1 = 2$), but $\{1, 2\}$ works: $2$. $n = 4$: $\{1, 2\}$ works; but more is impossible, because from each of the pairs $\{1, 3\}$ and $\{2, 4\}$ we can choose at most one number, so the answer is $2$. Continuing this way:</p>
+  <table>
+    <tr><th>$n$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+    <tr><th>at most</th><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td></tr>
+    <tr><th>$n$</th><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+    <tr><th>at most</th><td>4</td><td>4</td><td>5</td><td>6</td><td>6</td><td>6</td></tr>
+  </table>
+  <p><strong>Observation.</strong> In every case one best choice is $1, 2,\ 5, 6,\ 9, 10, \ldots$—that is, the numbers that leave remainder $1$ or $2$ when divided by $4$. The structure of the table, which repeats in blocks of four, also points to this: every four numbers, the result grows by two.</p>
+  <p><strong>Conjecture.</strong> The answer is the number of integers between $1$ and $n$ that leave remainder $1$ or $2$ when divided by $4$. If $n = 4k$, this is $2k$; if $n = 4k + 1$, it is $2k + 1$; if $n = 4k + 2$ or $n = 4k + 3$, it is $2k + 2$.</p>
+  <p><strong>Bound (pigeonholes).</strong> From each block of four we make two pairs with difference 2: $\{1, 3\}, \{2, 4\}, \{5, 7\}, \{6, 8\}, \ldots$ We can choose at most one number from each pigeonhole. If $n = 4k$, this gives $2k$ pigeonholes. If some numbers are left over at the end, they form pigeonholes too: for $n = 4k + 1$, $\{4k + 1\}$ ($2k + 1$ pigeonholes in all); for $n = 4k + 2$, $\{4k + 1\}$ and $\{4k + 2\}$ ($2k + 2$); for $n = 4k + 3$, $\{4k + 1, 4k + 3\}$ and $\{4k + 2\}$ ($2k + 2$). The number of chosen numbers is at most the number of pigeonholes.</p>
+  <p><strong>Construction.</strong> Choose the numbers that leave remainder $1$ or $2$ when divided by $4$. The difference of two such numbers leaves remainder $0$, $1$, or $3$ when divided by $4$; the remainder of $2$ is $2$, so the difference can never be $2$. Counting them, there are exactly as many such numbers as pigeonholes—so the bound is sharp, and the conjecture is true.</p>
+</div>
+
+<div class="box warn" data-title="a conjecture is not yet a theorem">
+  <p>Mark $n$ points on a circle so that no three of the connecting chords pass through the same point inside the circle, and draw all the chords. For $n = 1, 2, 3, 4, 5$, the interior of the circle is divided into $1, 2, 4, 8, 16$ regions, respectively. The obvious conjecture: for $n = 6$ there will be $32$ regions. But there are only $31$! Small cases give a conjecture, but without a proof the conjecture can be wrong.</p>
+</div>
+
+<div class="box history" data-title="Dániel Arany and the competition named after him">
+  <p>Dániel Arany (1863–1944), a high school teacher in Győr, founded the <em>Középiskolai Mathematikai Lapok</em>, KöMaL, in 1894; today KöMaL is the Hungarian <em>Mathematical and Physical Journal for Secondary Schools</em>, still one of the oldest mathematics journals for students in the world. The Arany Dániel competition (a Hungarian national math competition), which bears his name, is held for students in grades 9 and 10; the beginners’ category is for ninth graders. Its problems regularly feature the pigeonhole principle, averaging, and the extremal element. Several of this lesson’s problems tagged “competition,” and several of the worked examples above, are classic, frequently posed problem types of this kind—not copies of the problems from any particular year, but the lines of reasoning on which the problems of the beginners’ category are also built.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Counting points on the boundary twice.</strong> With geometric pigeonholes, the points on a shared boundary line must be assigned unambiguously to one of the regions; otherwise the pigeonholes “overlap.” This does not weaken the distance bound, because we proved it for the closed small square (boundary included).</li>
+    <li><strong>Pigeonholes of the wrong shape.</strong> In a $2\times 1$ rectangle, two points can be as far as $\sqrt5$ apart. The shape of the pigeonholes must fit what we want to prove.</li>
+    <li><strong>Rounding down with the averaging principle.</strong> If the average is $16.5$, then <em>some number is at least $17$</em>—not $16$, and not “$16.5$.” We round up to the nearest integer greater than the average.</li>
+    <li><strong>An extremal element that does not exist.</strong> An infinite set does not always have a largest or smallest element.</li>
+    <li><strong>Only one half.</strong> For an “at least how many” question, both the bound and the construction are needed.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>At least how many points must be placed in a square with side $3$ units to be sure that two of them are at distance at most $\sqrt2$ from each other?</p>
+  <div class="check" data-answer="10" data-unit="points"></div>
+  <details class="hint"><p>Divide the square into small squares with side $1$! For the construction, try an evenly spaced $3\times 3$ “grid.”</p></details>
+  <details class="solution">
+    <p><strong>Bound.</strong> Dividing each side into three equal parts splits the square into $9$ small squares with side $1$. With $10$ points, some small square gets two points, and their distance is at most $\sqrt2$. So $10$ points are enough.</p>
+    <p><strong>Construction.</strong> Let the vertices of the square be $(0,\,0)$, $(3,\,0)$, $(3,\,3)$, $(0,\,3)$, and put a point at every place whose two coordinates are each $0$, $1.5$, or $3$. These are $9$ points, and any two of them are at distance at least $1.5 \gt 1.415 \gt \sqrt2$ (since $1.5^2 = 2.25 \gt 2$). So $9$ points are not enough.</p>
+    <p><strong>Answer:</strong> $10$ points.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The members of a $6$-person team scored a total of $100$ points in a competition; everyone received a whole-number score. At least how many points did the best member of the team certainly score?</p>
+  <div class="check" data-answer="17" data-unit="points"></div>
+  <details class="solution">
+    <p>The average is $\frac{100}{6} = 16.\overline{6}$. By the averaging principle, someone scored at least this much, and since the score is an integer, at least $17$. That $18$ is not certain is shown by the distribution $17, 17, 17, 17, 16, 16$: its sum is $100$, and the best score is $17$. <strong>Answer:</strong> $17$ points.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>At least how many of the numbers $1, 2, \ldots, 100$ must be chosen to be sure that two of them are neighbors (consecutive numbers)?</p>
+  <div class="check" data-answer="51"></div>
+  <details class="solution">
+    <p><strong>Bound.</strong> Pigeonholes: $\{1, 2\}, \{3, 4\}, \ldots, \{99, 100\}$, $50$ in all. With $51$ numbers, we have chosen both numbers from some pigeonhole, and these are consecutive.</p>
+    <p><strong>Construction.</strong> No two of the $50$ odd numbers $1, 3, \ldots, 99$ are consecutive. <strong>Answer:</strong> $51$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>We placed $7$ points in a $2\times 3$ rectangle. Which division proves that two of them are at distance at most $\sqrt2$ from each other?</p>
+  <ul class="mc">
+    <li>Divide it into three $2\times 1$ rectangles.</li>
+    <li data-correct>Divide it into six $1\times 1$ squares.</li>
+    <li>Divide it into two $2\times 1.5$ rectangles.</li>
+    <li>None of them, because $7$ points are too few.</li>
+  </ul>
+  <details class="solution">
+    <p>Six unit squares, seven points: some square gets two points, and their distance is at most the diagonal of the unit square, $\sqrt2$. In a $2\times 1$ rectangle two points can be as far as $\sqrt{2^2 + 1^2} = \sqrt5$ apart, and in a $2\times 1.5$ rectangle as far as $\sqrt{4 + 2.25} = 2.5$—these pigeonholes are too large and do not prove the claim.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>At least how many of the numbers $1, 2, \ldots, 30$ must be chosen to be sure that two of them are such that one divides the other?</p>
+  <div class="check" data-answer="16"></div>
+  <details class="hint"><p>Follow the method of the worked example: odd parts and the “upper half.”</p></details>
+  <details class="solution">
+    <p><strong>Bound.</strong> Every number has the form $2^k\cdot m$ with $m$ odd. The possible odd parts are $1, 3, \ldots, 29$, $15$ in all. Among $16$ numbers, two have the same odd part, and then the smaller one divides the larger one (the quotient is a power of $2$).</p>
+    <p><strong>Construction.</strong> Among $16, 17, \ldots, 30$ ($15$ numbers), for any $a \lt b$ we have $b \le 30 \lt 32 \le 2a$, so $b$ is not a multiple of $a$. <strong>Answer:</strong> $16$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>At most how many kings can be placed on an $8\times 8$ chessboard so that no two of them attack each other? (A king attacks the squares that share a side or a corner with its own square.)</p>
+  <div class="check" data-answer="16" data-unit="kings"></div>
+  <details class="solution">
+    <p><strong>Bound.</strong> Divide the board into $16$ squares of size $2\times 2$. Any two squares of such a $2\times 2$ block are adjacent (by a side or a corner), so each block can hold at most $1$ king. That is at most $16$ in all.</p>
+    <p><strong>Construction.</strong> Put a king on the lower-left square of every $2\times 2$ block (that is, at the intersections of the odd-numbered rows and odd-numbered columns). The row numbers or the column numbers of two such squares differ by at least $2$, so they are not adjacent, and the kings do not attack each other. <strong>Answer:</strong> $16$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>We placed $10$ points in an equilateral triangle with side $1$ unit. Prove that two of them are at distance at most $\frac13$ from each other.</p>
+  <details class="hint"><p>Divide each side into three equal parts, and draw lines through the division points parallel to the sides. How many small triangles do you get?</p></details>
+  <details class="solution">
+    <p>Divide each of the three sides into three equal parts, and through the division points draw lines parallel to the sides. The triangle splits into $9$ small triangles ($1$, $3$, and $5$ in the rows from top to bottom). Why these are all equilateral triangles with side $\frac13$: the small segments on the sides of the large triangle have length $\frac13$ because the sides were divided into thirds. And every small segment we drew is an opposite side of a parallelogram whose other side is a piece of length $\frac13$ of one side of the large triangle (the two segments are parallel and lie between two of the drawn parallel lines—or between a drawn line and a side of the large triangle). Opposite sides of a parallelogram are equal, so every small segment has length $\frac13$, and all three sides of each of the $9$ small triangles are $\frac13$.</p>
+    <p>$10$ points, $9$ pigeonholes (the points on the dividing lines are assigned unambiguously): some small triangle gets two points. By the theorem “two points in a triangle,” their distance is at most the side of the small triangle, $\frac13$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="competition">
+  <p>Prove that there is a positive integer all of whose digits are $0$ or $1$ that is divisible by $2026$.</p>
+  <details class="hint"><p>Consider the numbers $1, 11, 111, \ldots$ and their remainders when divided by $2026$!</p></details>
+  <details class="solution">
+    <p>Consider the numbers $1, 11, 111, \ldots$ made up entirely of $1$s, from the first one up to the one with $2027$ digits: these are $2027$ numbers. The remainder upon division by $2026$ can take $2026$ different values ($0$ through $2025$), so two of the numbers—say the one with $j$ digits and the larger one with $i$ digits—have the same remainder. Their difference is divisible by $2026$. And the difference is
+    $$\underbrace{11\ldots1}_{i}\, - \,\underbrace{11\ldots1}_{j} = \underbrace{11\ldots1}_{i-j}\underbrace{00\ldots0}_{j},$$
+    which is positive and all of whose digits are $0$ or $1$. This number works.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>The numbers $1, 2, \ldots, 64$ are written on the squares of a chessboard. This time we call two squares adjacent if they touch along a side <em>or at a corner</em> (the way a king moves). Prove that there are two such adjacent squares whose numbers differ by at least $9$.</p>
+  <details class="hint"><p>With king moves, in at most how many steps can you get from any square to any other square?</p></details>
+  <details class="solution">
+    <p>With king moves we can get from the square of the $1$ to the square of the $64$ in at most $7$ steps: at each step we can move one row and one column closer at the same time (diagonally) until one of them matches, and then we go straight; both the row distance and the column distance are at most $7$. Along the way the number grows by $63$. If every step increased it by at most $8$, the total increase could be at most $7\cdot 8 = 56$, but $63$ is needed. So at some step the difference is at least $9$ (in terms of averages: $\frac{63}{7} = 9$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>The numbers $1, 2, \ldots, 13$ are placed around a circle in some order. What is the largest number for which it is certainly true that there are three adjacent numbers whose sum is at least that large?</p>
+  <div class="check" data-answer="23"></div>
+  <details class="hint"><p>Leave out the $1$, and split the remaining $12$ numbers into non-overlapping triples! In the construction, let large and small numbers alternate.</p></details>
+  <details class="solution">
+    <p><strong>Bound.</strong> The $12$ numbers after the $1$ can be split into four non-overlapping triples of adjacent numbers. Their sums add up to $91 - 1 = 90$, and their average is $22.5$. So some triple has sum at least $22.5$, and being an integer, at least $23$.</p>
+    <p><strong>Construction.</strong> In the circular order
+    $$1,\ 3,\ 9,\ 10,\ 4,\ 7,\ 11,\ 5,\ 6,\ 12,\ 2,\ 8,\ 13$$
+    the sums of the adjacent triples are
+    $$\begin{gathered}13,\ 22,\ 23,\ 21,\ 22,\ 23,\ 22,\\ 23,\ 20,\ 22,\ 23,\ 22,\ 17.\end{gathered}$$
+    The largest is $23$, so $24$ is not certain.</p>
+    <p>(Averaging over all the triples would give only $\frac{3\cdot 91}{13} = 21$—leaving out the smallest number helps a lot.) <strong>Answer:</strong> $23$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="competition">
+  <p>We placed $51$ points in a square with side $1$ unit. Prove that three of them can be covered by a disk of radius $\frac17$.</p>
+  <details class="hint"><p>$51 = 2\cdot 25 + 1$. Divide the square into $25$ small squares! What radius does a circle need to cover a small square?</p></details>
+  <details class="solution">
+    <p><strong>The pigeonholes.</strong> Dividing each side into five equal parts splits the square into $25$ small squares with side $\frac15$. Since $51 = 2\cdot 25 + 1$, by the general form of the pigeonhole principle some small square gets at least $3$ points.</p>
+    <p><strong>The circle.</strong> Let $O$ be the center of this small square. Both coordinates of any point of the small square differ from the coordinates of $O$ by at most $\frac1{10}$, so its distance from $O$ is at most
+    $$\sqrt{\left(\tfrac{1}{10}\right)^2 + \left(\tfrac{1}{10}\right)^2} = \frac{\sqrt2}{10}.$$
+    It is enough to show that $\frac{\sqrt2}{10} \lt \frac17$, that is, $7\sqrt2 \lt 10$. Both sides are positive; squaring gives $98 \lt 100$, which is true. So the disk with center $O$ and radius $\frac17$ covers the whole small square, including the three points.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="competition">
+  <p>An odd number of children are standing in a meadow, and all the distances between pairs of children are different. At a signal, each child squirts the child standing closest to them with a water pistol. Prove that at least one child stays dry.</p>
+  <details class="hint"><p>Who are the members of the closest pair, and whom do they squirt? Use the minimal counterexample as well!</p></details>
+  <details class="solution">
+    <p>Suppose the claim is false, and let $n$ be the <strong>smallest</strong> odd number for which there is an arrangement in which everyone gets wet. For $n = 1$ the only child squirts no one and is squirted by no one, so $n \ge 3$.</p>
+    <p><strong>The extremal pair.</strong> There are finitely many distances, all different, so there is a smallest one; let it be the distance between children $A$ and $B$. For each of them, the other is the closest, so $A$ and $B$ squirt each other.</p>
+    <p><strong>Case 1:</strong> one of the other $n - 2$ children squirts $A$ or $B$. Then these $n - 2$ children fire at most $n - 3$ shots at one another, and neither $A$ nor $B$ squirts any of them. The $n - 2$ children receive at most $n - 3$ shots, so one of them stays dry—a contradiction.</p>
+    <p><strong>Case 2:</strong> none of the others squirts $A$ or $B$. Then the other $n - 2$ children squirt only among themselves: the closest neighbor of each of them is one of them, so if we send $A$ and $B$ away, everyone squirts the same child as before. Each of them was hit by someone, and that someone was not $A$ or $B$ (they squirted each other), so in the group of $n - 2$ children everyone gets wet too. But $n - 2$ is odd and smaller than $n$—contradicting the minimality of $n$.</p>
+    <p>Both cases lead to a contradiction, so some child always stays dry. (For an even number of children this is false: two children squirt each other.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="competition">
+  <p>Every student in a class has at most $5$ enemies in the class (being enemies is mutual). Prove that the class can be divided into two groups so that everyone has at most $2$ enemies in their own group.</p>
+  <details class="solution">
+    <p>There are finitely many divisions ($2^N$ for $N$ students), so we can choose one in which the number of pairs of enemies in the same group (“bad pairs”) is as small as possible. Suppose that in this division someone, $X$, has at least $3$ enemies in their own group. Then there are at most $5 - 3 = 2$ in the other group. If we move $X$, at least $3$ bad pairs disappear and at most $2$ appear; the other pairs do not change. The number of bad pairs decreases—which contradicts our choice. So in the division with the fewest bad pairs, everyone has at most $2$ enemies in their own group.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="competition">
+  <p>The squares of a $3\times 7$ board (three rows, seven columns) are colored red and blue. Prove that there is a rectangle on the board that spans at least two rows and at least two columns (that is, its four corner squares lie at the intersections of two different rows and two different columns) and whose four corner squares all have the same color. Is the same true for a $3\times 6$ board?</p>
+  <details class="hint"><p>A column has three squares and there are two colors. What does this mean? How many kinds of “same-color pair” can a column have?</p></details>
+  <details class="solution">
+    <p><strong>$3\times 7$.</strong> Every column has $3$ squares and there are $2$ colors, so (by the pigeonhole principle) the column has two squares of the same color. In each column choose one such same-color pair, and record its <em>type</em>: which two rows it is in and what color it is. The two rows can be chosen in $3$ ways (rows 1–2, 1–3, 2–3), and the color in $2$ ways, so there are $3\cdot 2 = 6$ types. $7$ columns, $6$ types: two columns have the same type. This means that in the same two rows all four squares have the same color—these are the corners of a rectangle.</p>
+    <p><strong>$3\times 6$.</strong> It is not true. Let the columns be colored as follows (from top to bottom, R = red, B = blue):</p>
+    <table>
+      <tr><th>Row 1</th><td>R</td><td>B</td><td>R</td><td>B</td><td>R</td><td>B</td></tr>
+      <tr><th>Row 2</th><td>B</td><td>R</td><td>R</td><td>B</td><td>B</td><td>R</td></tr>
+      <tr><th>Row 3</th><td>B</td><td>B</td><td>B</td><td>R</td><td>R</td><td>R</td></tr>
+    </table>
+    <p>Every column has exactly one same-color pair, and the pairs of all $6$ columns are of different types (column 1: rows 2–3 blue; column 2: rows 1–3 blue; column 3: rows 1–2 red; column 4: rows 1–2 blue; column 5: rows 1–3 red; column 6: rows 2–3 red). So there are no two columns with the same color in the same two rows; that is, there is no rectangle with all four corners the same color.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="small cases">
+  <p>At most how many kings can be placed on a $9\times 9$ board so that no two of them attack each other? First solve the problem for the $n\times n$ board with $n = 1, 2, 3, 4$, state a conjecture for arbitrary $n$, and prove it!</p>
+  <div class="check" data-answer="25" data-unit="kings"></div>
+  <details class="hint"><p>For odd $n$ you can divide the board into $2\times 2$ squares, $1\times 2$ dominoes along the edge, and one corner square.</p></details>
+  <details class="solution">
+    <p><strong>Small cases.</strong> $n = 1$: $1$. $n = 2$: any two of the $4$ squares are adjacent, so $1$. $n = 3$: we can put kings in the four corners ($4$), and no more (see below). $n = 4$: the board splits into four $2\times 2$ blocks, so at most $4$, and $4$ can indeed be placed. The sequence is $1, 1, 4, 4$.</p>
+    <p><strong>Conjecture.</strong> If $n = 2k$ is even, the answer is $k^2$; if $n = 2k + 1$ is odd, the answer is $(k + 1)^2$.</p>
+    <p><strong>Bound.</strong> For even $n$, the board splits into $k^2$ blocks of size $2\times 2$, each holding at most $1$ king. For odd $n = 2k + 1$, the $2k\times 2k$ part without the last row and the last column splits into $k^2$ blocks of size $2\times 2$; split the last row and the last column into $k + k$ dominoes of size $1\times 2$ and the corner square. This gives $k^2 + 2k + 1 = (k + 1)^2$ parts, and any two squares of each part are adjacent, so each part can hold at most $1$ king.</p>
+    <p><strong>Construction.</strong> Put a king on every square whose row number and column number are both odd. The row numbers or the column numbers of two such squares differ by at least $2$, so they are not adjacent, and the kings do not attack each other. For even $n$ there are $k^2$ such squares, and for odd $n$ there are $(k + 1)^2$.</p>
+    <p><strong>$n = 9$:</strong> $k = 4$, and the answer is $(4 + 1)^2 = 25$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Geometric pigeonholes:</strong> we divide the figure into small (often congruent) parts in which any two points are close to each other; in a square with side $s$, two points are at most $s\sqrt2$ apart, and in a triangle at most the longest side. A classic: among $5$ points in a square with side $2$, two are at most $\sqrt2$ apart.</li>
+    <li><strong>Averaging principle:</strong> among some numbers there is always one that is not less than the average (and one that is not greater); for integers we can round up. The average must be chosen cleverly (for example, by leaving out the smallest element).</li>
+    <li><strong>Partial sums:</strong> among any $n$ integers, the sum of some consecutive ones is divisible by $n$—here the objects are the sums $S_1, \ldots, S_n$, and the pigeonholes are the remainders.</li>
+    <li><strong>Extremal element:</strong> choose the largest, the smallest, the shortest—even an entire division (the fewest bad pairs)—and show that if the statement did not hold, there would be an even more extreme one. Before that, make sure it exists (finitely many possibilities).</li>
+    <li><strong>“At least how many are needed?”:</strong> bound (this many is always enough) + construction (one fewer is not enough). The pigeonholes of the bound often suggest the construction.</li>
+    <li><strong>Strategy:</strong> small cases → table → conjecture → proof. Without a proof, a conjecture can be wrong ($1, 2, 4, 8, 16, 31$).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

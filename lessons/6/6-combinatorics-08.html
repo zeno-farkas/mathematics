@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Theory at the Competition Level</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-08">
+<main class="lesson">
+
+<h1>Graph Theory at the Competition Level</h1>
+<p class="lead">In competition problems a graph rarely shows up ready-made: we have to recognize that a bipartite graph, a tree, a tournament, or a coloring is hiding behind the problem. In this lesson we prove the most important tools (the characterization of bipartite graphs, the existence of spanning trees, the Havel–Hakimi theorem, Rédei's theorem on Hamiltonian paths in tournaments, the existence of a king, and greedy coloring with $\Delta + 1$ colors), and we see how a good graph model is built.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are three questions that seem, at first glance, to have nothing to do with each other:</p>
+<ol>
+  <li><strong>Round-robin tournament.</strong> In a chess tournament, everyone plays everyone else exactly once, and there are no draws. Can the players always be lined up so that each player has beaten the player directly behind them? And is there always a player who has beaten everyone else “with at most one intermediary”?</li>
+  <li><strong>Exam scheduling.</strong> A school holds one written exam in each subject, and a student can sit only one exam at a time. Each subject “clashes” with at most $7$ others (they share a student). Are $8$ time slots enough?</li>
+  <li><strong>Marked cells.</strong> We mark $2n$ cells of an $n \times n$ grid. Must there be some of them that can be linked by rook moves into a closed sequence in which the moves alternate between horizontal and vertical?</li>
+</ol>
+<p>We answer all three questions in this lesson, and behind each of them stands a theorem of graph theory: László Rédei's theorem on tournaments together with the existence of a king, greedy coloring, and the number of edges of a tree, applied to a bipartite graph. The difficulty is not in the theorems—their proofs are short—but in <em>seeing</em> the graph.</p>
+
+<h2>Notation and Review</h2>
+<p>In this lesson a graph, unless we say otherwise, is a <strong>simple graph</strong>: it has no loops and no multiple edges. The vertex set of a graph $G$ is $V(G)$, and its edge set is $E(G)$; the edge joining vertices $u$ and $v$ is written $uv$. From earlier lessons (<a href="../4/4-combinatorics-04.html">Graphs: Paths, Cycles, and Trees</a>, <a href="../5/5-combinatorics-02.html">Eulerian Trails and Hamiltonian Cycles</a>) we use the following:</p>
+<ul>
+  <li>$d(v)$ is the degree of vertex $v$; $\sum_v d(v) = 2\,|E(G)|$ (the handshake lemma).</li>
+  <li>Walks, paths, cycles, and their lengths (the number of edges); closed walks; every $u$–$v$ walk contains a $u$–$v$ path.</li>
+  <li>Connected graphs, components; a tree (a connected graph with no cycles), a forest; a tree with $n$ vertices has $n - 1$ edges, in a tree there is exactly one path between any two vertices, and a tree with at least $2$ vertices has at least two leaves; deleting an edge that lies on a cycle keeps the graph connected.</li>
+  <li>$G - v$ (deleting vertex $v$ and its edges), $G - xy$ (deleting one edge), $\overline{G}$ (the complement of the graph).</li>
+</ul>
+<div class="box def" data-title="neighborhood, maximum degree, subgraph">
+  <p>The set of neighbors of vertex $v$ is $N(v)$; thus $d(v) = |N(v)|$. The <strong>maximum degree</strong> of the graph is $\Delta(G) = \max_v d(v)$, and its <strong>minimum degree</strong> is $\delta(G) = \min_v d(v)$.</p>
+  <p>$H$ is a <strong>subgraph</strong> of $G$ if $V(H) \subseteq V(G)$ and $E(H) \subseteq E(G)$. The subgraph is <strong>spanning</strong> if $V(H) = V(G)$, that is, we deleted only edges. If $S \subseteq V(G)$, then $G[S]$ is the <strong>subgraph induced by</strong> $S$: its vertices are the elements of $S$, and its edges are all the edges of $G$ with both endpoints in $S$.</p>
+  <p>The <strong>distance</strong> $\operatorname{dist}(u, v)$ between two vertices is the length of a shortest $u$–$v$ path (if $u$ and $v$ are in the same component). A shortest $u$–$v$ walk is always a path, since cutting out the stretch between two occurrences of a repeated vertex would give a shorter walk.</p>
+</div>
+
+<h2>Bipartite Graphs</h2>
+<div class="box def" data-title="bipartite graph, complete bipartite graph">
+  <p>A graph $G$ is <strong>bipartite</strong> if its vertex set can be split into two disjoint sets, $V(G) = A \cup B$, so that every edge has one endpoint in $A$ and the other in $B$. The sets $A$ and $B$ are the two <strong>classes</strong> (parts) of the graph.</p>
+  <p>The same in terms of colors: the vertices can be colored with two colors so that every edge joins two vertices of different colors.</p>
+  <p>In the <strong>complete bipartite graph</strong> $K_{m,n}$ we have $|A| = m$, $|B| = n$, and every vertex in $A$ is joined to every vertex in $B$; it has $mn$ edges.</p>
+</div>
+<p>The word “bipartite” refers to the <em>two classes</em>; it has nothing to do with whether the number of vertices or edges is even. Some bipartite graphs:</p>
+<ul>
+  <li>a cycle of even length ($C_4$, $C_6$, …): color the vertices alternately;</li>
+  <li>the graph of the squares of a chessboard, where two squares are adjacent if they share a side: the checkerboard coloring gives exactly the two classes;</li>
+  <li>the knight graph: a knight always moves to a square of the opposite color;</li>
+  <li>the graph of the cube (its vertices and edges; see the figure);</li>
+  <li>every tree (we will soon see this in two ways).</li>
+</ul>
+<p>A cycle of odd length, however, is not bipartite: if we go around it coloring the vertices alternately, then when the cycle closes, two vertices of the same color end up next to each other.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 500 210" role="img" aria-label="The graph of the cube (its vertices and edges) in two drawings: on the left the usual 3-D drawing, on the right redrawn so that the four blue vertices are on top and the four green vertices are at the bottom, and every edge joins a blue vertex to a green one.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="40" y1="30" x2="190" y2="30"/><line x1="190" y1="30" x2="190" y2="180"/><line x1="190" y1="180" x2="40" y2="180"/><line x1="40" y1="180" x2="40" y2="30"/>
+      <line x1="88" y1="78" x2="142" y2="78"/><line x1="142" y1="78" x2="142" y2="132"/><line x1="142" y1="132" x2="88" y2="132"/><line x1="88" y1="132" x2="88" y2="78"/>
+      <line x1="40" y1="30" x2="88" y2="78"/><line x1="190" y1="30" x2="142" y2="78"/><line x1="190" y1="180" x2="142" y2="132"/><line x1="40" y1="180" x2="88" y2="132"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="290" y1="45" x2="290" y2="165"/><line x1="290" y1="45" x2="350" y2="165"/><line x1="290" y1="45" x2="410" y2="165"/>
+      <line x1="350" y1="45" x2="290" y2="165"/><line x1="350" y1="45" x2="350" y2="165"/><line x1="350" y1="45" x2="470" y2="165"/>
+      <line x1="410" y1="45" x2="290" y2="165"/><line x1="410" y1="45" x2="410" y2="165"/><line x1="410" y1="45" x2="470" y2="165"/>
+      <line x1="470" y1="45" x2="350" y2="165"/><line x1="470" y1="45" x2="410" y2="165"/><line x1="470" y1="45" x2="470" y2="165"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="40" cy="30" r="12"/><circle cx="190" cy="180" r="12"/><circle cx="142" cy="78" r="12"/><circle cx="88" cy="132" r="12"/>
+      <circle cx="290" cy="45" r="12"/><circle cx="350" cy="45" r="12"/><circle cx="410" cy="45" r="12"/><circle cx="470" cy="45" r="12"/>
+    </g>
+    <g fill="var(--green)">
+      <circle cx="190" cy="30" r="12"/><circle cx="40" cy="180" r="12"/><circle cx="88" cy="78" r="12"/><circle cx="142" cy="132" r="12"/>
+      <circle cx="290" cy="165" r="12"/><circle cx="350" cy="165" r="12"/><circle cx="410" cy="165" r="12"/><circle cx="470" cy="165" r="12"/>
+    </g>
+    <g fill="var(--bg-elev)" font-size="14" font-weight="bold" text-anchor="middle">
+      <text x="40" y="35">1</text><text x="190" y="185">3</text><text x="142" y="83">6</text><text x="88" y="137">8</text>
+      <text x="190" y="35">2</text><text x="40" y="185">4</text><text x="88" y="83">5</text><text x="142" y="137">7</text>
+      <text x="290" y="50">1</text><text x="350" y="50">3</text><text x="410" y="50">6</text><text x="470" y="50">8</text>
+      <text x="290" y="170">2</text><text x="350" y="170">4</text><text x="410" y="170">5</text><text x="470" y="170">7</text>
+    </g>
+    <text x="240" y="112" text-anchor="middle" font-size="24" fill="var(--fg-muted)">⇒</text>
+    <text x="380" y="22" text-anchor="middle" font-size="14" fill="var(--fg-muted)">Class A</text>
+    <text x="380" y="200" text-anchor="middle" font-size="14" fill="var(--fg-muted)">Class B</text>
+  </svg>
+  <figcaption>The graph of the cube (its vertices and edges) is bipartite. On the left is the familiar drawing; on the right is the same graph with the two classes in separate rows: every edge runs between the top row and the bottom row.</figcaption>
+</figure>
+
+<p>It is often hard to decide “at a glance” whether a graph is bipartite. Fortunately, there is a simple characterization that is easy to check. To get there, we first prove a lemma.</p>
+
+<div class="box lemma" data-title="odd closed walk">
+  <p>If a graph has a closed walk of odd length, then it also has a cycle of odd length.</p>
+</div>
+<div class="box proof">
+  <p>We use strong induction on the length $k$ of the closed walk (for odd $k$ only). Let $W = (v_0, v_1, \ldots, v_k)$, $v_k = v_0$, be a closed walk of length $k$ with $k$ odd, and suppose that the claim holds for every odd closed walk shorter than $k$.</p>
+  <p>$k = 1$ is impossible, because the edge $v_0v_1$ would be a loop. Hence $k \ge 3$.</p>
+  <p><strong>Case 1:</strong> the vertices $v_0, v_1, \ldots, v_{k-1}$ are all distinct. Then $W$ itself is a cycle of length $k$, and we are done.</p>
+  <p><strong>Case 2:</strong> $v_i = v_j$ for some $0 \le i \lt j \le k-1$. Cut the walk in two at this vertex:</p>
+  <ul>
+    <li>$W_1 = (v_i, v_{i+1}, \ldots, v_j)$ is a closed walk of length $j - i$;</li>
+    <li>$W_2 = (v_j, v_{j+1}, \ldots, v_k = v_0, v_1, \ldots, v_i)$ is a closed walk of length $k - (j - i)$.</li>
+  </ul>
+  <p>Both lengths are positive and less than $k$, and their sum is $k$, which is odd. So one of them is odd, and by the inductive hypothesis that walk—and hence the graph—contains an odd cycle.</p>
+</div>
+
+<div class="box thm" data-title="characterization of bipartite graphs (Dénes Kőnig)">
+  <p>A graph is bipartite if and only if it has no cycle of odd length.</p>
+</div>
+<div class="box proof">
+  <p><strong>If it is bipartite, it has no odd cycle.</strong> Let $(v_1, v_2, \ldots, v_k)$ be a cycle, and say $v_1 \in A$. Since every edge runs between the two classes, the vertices of the cycle lie alternately in $A$ and in $B$: $v_i \in A$ if and only if $i$ is odd. Because of the closing edge $v_kv_1$, we have $v_k \in B$, so $k$ is even.</p>
+  <p><strong>If it has no odd cycle, it is bipartite.</strong> It is enough to 2-color each component separately, since there are no edges between different components. So let $G$ be connected, and fix a vertex $r$. Let
+  $$\begin{aligned} A &= \{v : \operatorname{dist}(r, v) \text{ is even}\},\\ B &= \{v : \operatorname{dist}(r, v) \text{ is odd}\}. \end{aligned}$$
+  We show that there is no edge inside $A$ or inside $B$. Suppose that $uv$ is an edge and that $a = \operatorname{dist}(r, u)$ and $b = \operatorname{dist}(r, v)$ have the same parity. Go from $r$ to $u$ along a shortest path ($a$ steps), from there to $v$ along the edge $uv$ ($1$ step), and then back to $r$ along a shortest $v$–$r$ path ($b$ steps). This is a closed walk of odd length $a + 1 + b$. By the lemma, the graph has an odd cycle—a contradiction.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 215" role="img" aria-label="The vertices of a graph arranged in layers by their distance from vertex r. Vertices u and v are both at distance 2, and they are adjacent. The two shortest paths together with the edge uv form a closed walk of odd length.">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="40" y1="100" x2="140" y2="50"/>
+      <line x1="140" y1="50" x2="240" y2="35"/><line x1="140" y1="50" x2="240" y2="100"/>
+      <line x1="240" y1="35" x2="350" y2="65"/><line x1="240" y1="100" x2="350" y2="65"/><line x1="240" y1="165" x2="350" y2="140"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="3.5">
+      <line x1="40" y1="100" x2="140" y2="150"/><line x1="140" y1="150" x2="240" y2="100"/><line x1="140" y1="150" x2="240" y2="165"/>
+    </g>
+    <line x1="240" y1="100" x2="240" y2="165" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="var(--blue)"><circle cx="40" cy="100" r="9"/><circle cx="240" cy="35" r="9"/><circle cx="240" cy="100" r="9"/><circle cx="240" cy="165" r="9"/></g>
+    <g fill="var(--green)"><circle cx="140" cy="50" r="9"/><circle cx="140" cy="150" r="9"/><circle cx="350" cy="65" r="9"/><circle cx="350" cy="140" r="9"/></g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="20" y="90">r</text><text x="256" y="104">u</text><text x="256" y="176">v</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="40" y="205">dist. 0</text><text x="140" y="205">dist. 1</text><text x="240" y="205">dist. 2</text><text x="350" y="205">dist. 3</text>
+    </g>
+  </svg>
+  <figcaption>The figure for the proof. We arrange the vertices in layers by their distance from $r$; the even layers are blue, the odd ones green. If a (red) edge joins two vertices of the same color, then together with the two shortest paths (orange) it gives a closed walk of odd length. Here, because the two paths share a stretch, this walk is not itself a cycle (the vertex after $r$ appears in it twice), but cutting off the shared part leaves a cycle of length $3$—in general, this is exactly what the lemma does.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>The proof is also an <strong>algorithm</strong>: arrange the vertices in layers by their distance from $r$, and check whether any edge runs within a layer. If not, we have found the two classes; if so, we find an odd cycle as above. In this way we can decide for every graph, “with a certificate,” whether it is bipartite: we exhibit either the two classes or an odd cycle.</p>
+</div>
+
+<div class="box example" data-title="neighbors with prime sums">
+  <p>Can the numbers $1, 2, \ldots, 9$ be arranged around a circle so that the sum of any two neighbors is prime?</p>
+  <p><strong>How could we come up with this?</strong> The relation “any two neighbors” suggests a graph: the vertices are the numbers, and an edge joins two numbers whose sum is prime. The arrangement would be a cycle of length $9$ in this graph. What does this graph look like?</p>
+  <p><strong>Solution.</strong> The sum of two distinct positive integers is at least $3$, so if it is prime, it is odd; this can happen only if one of the numbers is even and the other is odd. So the graph is bipartite (its classes are the even and the odd numbers). In a bipartite graph every cycle has even length, so the graph has no cycle of length $9$: the arrangement is impossible.</p>
+  <p><strong>Takeaway.</strong> The parity argument (“neighbors are alternately even and odd”) can be told this way too—the advantage of the graph language is that it tells us immediately <em>what</em> the obstacle is (we would need an odd cycle) and when there is no obstacle. For example, for the numbers $1, 2, \ldots, 8$ such a cycle already exists: $1, 2, 3, 8, 5, 6, 7, 4$ (the sums are $3, 5, 11, 13, 11, 13, 11, 5$).</p>
+</div>
+
+<h2>Spanning Trees</h2>
+<div class="box def" data-title="spanning tree">
+  <p>A <strong>spanning tree</strong> of a graph $G$ is a spanning subgraph of $G$ that is a tree: it contains all the vertices of $G$, and with some of the edges of $G$ it forms a connected graph with no cycles.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 310 200" role="img" aria-label="A connected graph with eight vertices; seven thick edges form a spanning tree, and the other six edges are thin and dashed.">
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="230" y1="45" x2="270" y2="130"/><line x1="90" y1="120" x2="40" y2="40"/><line x1="40" y1="160" x2="40" y2="40"/>
+      <line x1="170" y1="170" x2="270" y2="130"/><line x1="130" y1="25" x2="90" y2="120"/><line x1="230" y1="45" x2="180" y2="110"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="3.5">
+      <line x1="40" y1="40" x2="130" y2="25"/><line x1="130" y1="25" x2="230" y2="45"/><line x1="130" y1="25" x2="180" y2="110"/>
+      <line x1="180" y1="110" x2="270" y2="130"/><line x1="180" y1="110" x2="170" y2="170"/><line x1="180" y1="110" x2="90" y2="120"/>
+      <line x1="90" y1="120" x2="40" y2="160"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="40" r="6"/><circle cx="130" cy="25" r="6"/><circle cx="230" cy="45" r="6"/><circle cx="270" cy="130" r="6"/>
+      <circle cx="180" cy="110" r="6"/><circle cx="90" cy="120" r="6"/><circle cx="40" cy="160" r="6"/><circle cx="170" cy="170" r="6"/>
+    </g>
+    <g font-size="15" font-style="italic" fill="currentColor">
+      <text x="22" y="36">a</text><text x="124" y="14">b</text><text x="240" y="40">c</text><text x="280" y="135">d</text>
+      <text x="194" y="104">e</text><text x="94" y="144">f</text><text x="22" y="170">g</text><text x="180" y="186">h</text>
+    </g>
+  </svg>
+  <figcaption>A spanning tree (thick green edges). It has seven edges, all eight vertices of the graph lie on it, and its leaves are $a$, $c$, $d$, $g$, $h$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="existence of a spanning tree">
+  <p>A graph has a spanning tree if and only if it is connected.</p>
+</div>
+<div class="box proof">
+  <p>If there is a spanning tree, then any two vertices are joined by a path already in the tree, so $G$ is connected.</p>
+  <p>Conversely, let $G$ be connected. <strong>Proof by growing a tree.</strong> Start from a single vertex $r$: this is a tree ($T_1$). If the tree $T$ does not yet contain every vertex, then $G$ has an edge with one endpoint in $T$ and the other outside $T$. Indeed, let $w$ be a vertex outside $T$, and take an $r$–$w$ path in $G$; the first vertex of this path that is not in $T$, together with the vertex before it, gives such an edge. Add this edge and the new vertex to $T$. The new vertex has degree $1$, so no cycle is created, and connectivity is preserved: we again have a tree, with one more vertex. After $n - 1$ steps the tree contains every vertex.</p>
+  <p><strong>Proof by deletion.</strong> Among the connected spanning subgraphs of $G$, choose one with as few edges as possible (one exists, since $G$ itself is a connected spanning subgraph). If it contained a cycle, deleting an edge of the cycle would leave a connected spanning subgraph with fewer edges—a contradiction. So it has no cycles; that is, it is a spanning tree.</p>
+</div>
+
+<div class="box cor" data-title="consequences">
+  <ol>
+    <li>A connected graph with $n$ vertices has at least $n - 1$ edges (the edges of a spanning tree).</li>
+    <li>If $G$ is connected and has at least $2$ vertices, then it has at least two vertices $v$ for which $G - v$ is also connected: any leaf of a spanning tree is such a vertex. Indeed, if $\ell$ is a leaf of the spanning tree $T$, then $T - \ell$ is also a tree (it is connected, since the interior vertices of a path have degree at least $2$, so a path between two other vertices does not pass through $\ell$), and this tree is a spanning tree of $G - \ell$.</li>
+  </ol>
+</div>
+
+<div class="box method" data-title="the leaf-deletion argument">
+  <p>If you need to prove a statement about <em>connected</em> graphs by induction on the number of vertices, then in the inductive step do not delete an arbitrary vertex (the graph might fall apart, and then the inductive hypothesis does not apply); delete a <strong>leaf of a spanning tree</strong> instead. The remaining graph is connected, so the hypothesis applies to it; and the leaf we put back has at least one neighbor we know about: its neighbor in the tree. The same works for trees: after deleting a leaf, a tree remains.</p>
+</div>
+
+<div class="box example" data-title="settling debts in a network">
+  <p>An integer (money or debt) is written on each vertex of a connected graph with $n$ vertices, and the sum of the numbers is $0$. In one step, one endpoint of an edge may transfer any integer amount to the other endpoint. Prove that all the numbers can be made $0$ in $n - 1$ steps, and show that in general fewer steps are not enough.</p>
+  <p><strong>How could we come up with this?</strong> The money of a leaf is easy to handle: it can go in only one direction. The leaf-deletion argument exploits exactly this.</p>
+  <p><strong>Solution.</strong> Induction on $n$. For $n = 1$ the number is $0$, and there is nothing to do. If $n \ge 2$, take a spanning tree $T$, a leaf $\ell$ of it, and the neighbor $p$ of $\ell$ in the tree. If the number on $\ell$ is $x$, then in one step $\ell$ transfers $x$ to $p$ (if $x \lt 0$, then $p$ gives $-x$ to $\ell$). Now $\ell$ holds $0$, and we never touch it again. The graph $G - \ell$ is connected and the sum of its numbers is still $0$, so by the inductive hypothesis it can be settled in $n - 2$ steps (using only edges of $G - \ell$). That is $n - 1$ steps in total.</p>
+  <p><strong>Fewer steps are not always enough.</strong> Let the numbers be $n - 1$ ones and a single $-(n-1)$. Consider the graph of the edges used. On each of its components, the sum of the numbers does not change during the steps, and at the end it is $0$; so the initial sum is $0$ on every component as well. But among our numbers, only the set of all of them has sum $0$ (the $-(n-1)$ is balanced only by all the ones together, and ones alone never sum to $0$). So the graph of the edges used is connected and spanning, which means it has at least $n - 1$ edges—and each step uses at most one new edge.</p>
+</div>
+
+<div class="box example" data-title="characterizing bipartite graphs with a spanning tree">
+  <p>Spanning trees also give a second, short proof of the theorem on bipartite graphs (of the harder direction).</p>
+  <p>Let $G$ be a connected graph with no odd cycle, let $T$ be a spanning tree of it, and let $r$ be a fixed vertex. Color each vertex according to whether the unique path <em>in the tree</em> from $r$ to it has even or odd length. For two adjacent vertices of the tree, the path to one of them is the path to the other extended by one edge, so the colors alternate along the edges of the tree. (This shows that <strong>every tree is bipartite</strong>.)</p>
+  <p>Now let $uv$ be an edge of $G$ not in the tree. Along the $u$–$v$ path in the tree the colors alternate; if $u$ and $v$ had the same color, this path would have even length, and together with the edge $uv$ it would form an odd cycle (of length at least $3$, since $uv$ is not in the tree). There is no such cycle, so the edges outside the tree also join vertices of different colors.</p>
+</div>
+
+<h2>Degree Sequences</h2>
+<div class="box def" data-title="degree sequence, graphic sequence">
+  <p>The <strong>degree sequence</strong> of a graph with $n$ vertices is the list of the degrees of its vertices in decreasing order: $d_1 \ge d_2 \ge \cdots \ge d_n$. A sequence of nonnegative integers is <strong>graphic</strong> if there is a (simple) graph with this degree sequence; such a graph is called a <strong>realization</strong> of the sequence.</p>
+</div>
+<p>Some obvious <strong>necessary</strong> conditions for a graphic sequence:</p>
+<ul>
+  <li>$d_1 + d_2 + \cdots + d_n$ is even (the handshake lemma);</li>
+  <li>$d_1 \le n - 1$ (a vertex can have at most $n-1$ neighbors);</li>
+  <li>if $n \ge 2$, then $0$ and $n - 1$ cannot both occur (a vertex of degree $n-1$ is adjacent to every other vertex).</li>
+</ul>
+<div class="box lemma" data-title="two equal degrees">
+  <p>Every graph with at least $2$ vertices has two vertices of the same degree.</p>
+</div>
+<div class="box proof">
+  <p>The degrees come from the numbers $0, 1, \ldots, n - 1$, but $0$ and $n - 1$ cannot both be present. So at most $n - 1$ distinct values occur on $n$ vertices, and by the pigeonhole principle two vertices have equal degrees.</p>
+</div>
+<p>However, the conditions above are not sufficient. The sequence $(3, 3, 3, 1)$ has sum $10$, which is even, its largest term is $3 = n - 1$, and it contains no $0$; yet it is not graphic: each of the three vertices of degree $3$ is adjacent to all the others, so the fourth vertex would also have degree at least $3$. This idea—“whom can the vertex of largest degree be joined to?”—leads to the full characterization.</p>
+
+<div class="box thm" data-title="Havel–Hakimi theorem">
+  <p>Let $d_1 \ge d_2 \ge \cdots \ge d_n$ be a sequence of nonnegative integers with $n \ge 2$ and $d_1 \le n - 1$. Delete $d_1$, and decrease each of the next $d_1$ terms by $1$:
+  $$d_2 - 1,\ \ldots,\ d_{d_1+1} - 1,\ \ d_{d_1+2},\ \ldots,\ d_n.$$
+  The original sequence is graphic if and only if this sequence of $n - 1$ terms is graphic.</p>
+</div>
+<p>The theorem gives an <strong>algorithm</strong>: re-sort the sequence and repeat the step. If at some point a negative number appears, or the largest term exceeds the number of remaining terms, the sequence is not graphic; if only $0$s remain, it is graphic (and by following the steps backward we can also build a realization).</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 190" role="img" aria-label="The edge swap: on the left, v1–vj and vi–w are edges, while v1–vi and vj–w are not. On the right, after the edge swap, v1–vi and vj–w are edges, and the other two are not. The degrees do not change.">
+    <g stroke="currentColor" stroke-width="3">
+      <line x1="50" y1="40" x2="50" y2="150"/><line x1="180" y1="40" x2="180" y2="150"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="50" y1="40" x2="180" y2="40"/><line x1="50" y1="150" x2="180" y2="150"/>
+      <line x1="280" y1="40" x2="280" y2="150"/><line x1="410" y1="40" x2="410" y2="150"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="3">
+      <line x1="280" y1="40" x2="410" y2="40"/><line x1="280" y1="150" x2="410" y2="150"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="50" cy="40" r="7"/><circle cx="180" cy="40" r="7"/><circle cx="50" cy="150" r="7"/><circle cx="180" cy="150" r="7"/>
+      <circle cx="280" cy="40" r="7"/><circle cx="410" cy="40" r="7"/><circle cx="280" cy="150" r="7"/><circle cx="410" cy="150" r="7"/>
+    </g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="24" y="35">v<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="190" y="35">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="24" y="168">v<tspan font-size="11" dy="4">j</tspan></text>
+      <text x="190" y="168">w</text>
+      <text x="254" y="35">v<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="420" y="35">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="254" y="168">v<tspan font-size="11" dy="4">j</tspan></text>
+      <text x="420" y="168">w</text>
+    </g>
+    <text x="230" y="100" text-anchor="middle" font-size="24" fill="var(--fg-muted)">⇒</text>
+    <text x="115" y="186" text-anchor="middle" font-size="13" fill="var(--fg-muted)">before the swap</text>
+    <text x="345" y="186" text-anchor="middle" font-size="13" fill="var(--fg-muted)">after the swap</text>
+  </svg>
+  <figcaption>The edge swap: instead of the two edges $v_1v_j$ and $v_iw$, the graph gets the two “crossing” edges $v_1v_i$ and $v_jw$. The degrees of all four vertices are unchanged, but $v_1$ has gained a neighbor in $X$ (of at least as large a degree) in place of one outside $X$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $S$ denote the modified sequence.</p>
+  <p><strong>If $S$ is graphic, so is the original.</strong> Take a realization of $S$, and add a new vertex joined to the vertices of degrees $d_2 - 1, \ldots, d_{d_1+1} - 1$. The new vertex has degree $d_1$, and the degree of each of its $d_1$ neighbors has gone up by one: we get the original sequence.</p>
+  <p><strong>If the original is graphic, so is $S$.</strong> In the realizations we label the vertices so that $d(v_i) = d_i$. Let $X = \{v_2, \ldots, v_{d_1+1}\}$ be the set of the $d_1$ vertices of “next largest” degree. It is enough to find a realization in which $N(v_1) = X$: deleting $v_1$ from it gives a realization of $S$.</p>
+  <p>Among the realizations, choose one in which $v_1$ has as many neighbors in $X$ as possible (an extremal choice). Suppose this number is less than $d_1$. Then there is a vertex $v_i \in X$ that is not a neighbor of $v_1$, and—since $v_1$ has $d_1 = |X|$ neighbors in total—there is a vertex $v_j \notin X$ ($j \gt d_1 + 1$) that is a neighbor. Because of the ordering, $d_i \ge d_j$.</p>
+  <p>Ignore the possible edge between $v_i$ and $v_j$: then $v_i$ and $v_j$ each lose the same number of neighbors among the remaining vertices, so among the other vertices $v_i$ still has at least as many neighbors as $v_j$. Now $v_1$ is a neighbor of $v_j$ but not of $v_i$; hence there must be a vertex $w$ ($w \ne v_1, v_i, v_j$) that is a neighbor of $v_i$ but not of $v_j$.</p>
+  <p>Perform the edge swap: delete the edges $v_1v_j$ and $v_iw$, and add the edges $v_1v_i$ and $v_jw$ (these were not edges before, so the graph stays simple). Every degree is unchanged, but $v_1$ now has one more neighbor in $X$ ($v_i$ came in, and $v_j \notin X$ dropped out). This contradicts our choice, so $N(v_1) = X$.</p>
+</div>
+
+<div class="box example" data-title="the Havel–Hakimi algorithm at work">
+  <p>Is the sequence $(4, 4, 3, 3, 2, 2)$ graphic? What about $(5, 4, 3, 2, 1, 1)$?</p>
+  <p><strong>The first sequence.</strong> Step by step (each sequence after a $\to$ is already sorted):
+  $$\begin{aligned} &(4, 4, 3, 3, 2, 2)\\ \to\ &(3, 2, 2, 2, 1)\\ \to\ &(1, 1, 1, 1)\\ \to\ &(1, 1, 0)\\ \to\ &(0, 0). \end{aligned}$$
+  In the first step we deleted the $4$ and decreased the terms $4, 3, 3, 2$: we got $(3, 2, 2, 1, 2)$, which sorted is $(3, 2, 2, 2, 1)$. At the end only $0$s remained: the sequence is graphic.</p>
+  <p><strong>A realization, working backward.</strong> Call the vertices $a, b, c, d, e, f$ (with degrees $4, 4, 3, 3, 2, 2$, respectively). By the first step, the neighbors of $a$ are $b, c, d, e$. The remaining vertices $(b, c, d, e, f)$ have degrees $3, 2, 2, 1, 2$; in the second step $b$ (degree $3$) becomes adjacent to the three largest: $c$, $d$, and $f$. That leaves $c, d, e, f$ with one degree each: let $ce$ and $df$ be edges. The edges are $ab, ac, ad, ae, bc, bd, bf, ce, df$—nine edges, and $\frac{4+4+3+3+2+2}{2} = 9$. ✓</p>
+  <p><strong>The second sequence.</strong>
+  $$\begin{aligned} &(5, 4, 3, 2, 1, 1)\\ \to\ &(3, 2, 1, 0, 0)\\ \to\ &(1, 0, -1, 0) \end{aligned}$$
+  In the second step, after deleting the $3$ we would have to decrease the terms $2, 1, 0$, and a negative number appears: the sequence is not graphic. You can also see this directly: the vertex of degree $5$ is adjacent to everyone, so it is the only neighbor of the two vertices of degree $1$; this leaves the vertex of degree $4$ with only $3$ possible neighbors ($v_1, v_3, v_4$).</p>
+</div>
+
+<div class="box thm" data-title="degree sequences of trees">
+  <p>Let $n \ge 2$, and let $d_1, d_2, \ldots, d_n$ be positive integers. There is a tree with $n$ vertices whose vertex degrees are $d_1, \ldots, d_n$ if and only if
+  $$d_1 + d_2 + \cdots + d_n = 2n - 2.$$</p>
+</div>
+<div class="box proof">
+  <p>If such a tree exists, it has $n - 1$ edges, so the sum of the degrees is $2(n - 1)$.</p>
+  <p>Conversely, we use induction on $n$. For $n = 2$: the two positive integers have sum $2$, so $d_1 = d_2 = 1$, which is realized by a single edge. Let $n \ge 3$. If every $d_i \ge 2$, the sum would be at least $2n$; so some $d_i = 1$. If every term were $1$, the sum would be $n \lt 2n - 2$; so some $d_j \ge 2$. Delete $d_i$ and decrease $d_j$ by $1$: we get $n - 1$ positive integers with sum $2n - 4 = 2(n - 1) - 2$. By the inductive hypothesis there is a tree for them; attaching a new leaf to its $j$th vertex gives the desired tree (it remains a tree, since adding a leaf creates no cycle).</p>
+</div>
+
+<details class="more"><summary>Going further: the Erdős–Gallai theorem</summary>
+  <p>In 1960 Paul Erdős and Tibor Gallai characterized graphic sequences by a single system of inequalities: a sequence of nonnegative integers $d_1 \ge \cdots \ge d_n$ with even sum is graphic if and only if for every $k = 1, \ldots, n$,
+  $$\sum_{i=1}^{k} d_i \le k(k-1) + \sum_{i=k+1}^{n} \min(d_i, k).$$
+  Necessity is easy: in the degree sum of the first $k$ vertices, the edges among them contribute at most $k(k-1)$, and each of the other vertices can be joined to them by at most $\min(d_i, k)$ edges. The proof of sufficiency is harder; in a competition the Havel–Hakimi algorithm is usually more convenient.</p>
+</details>
+
+<h2>Directed Graphs and Tournaments</h2>
+<div class="box def" data-title="directed graph">
+  <p>The edges of a <strong>directed graph</strong> are ordered pairs of vertices: the edge $(u, v)$ is written $u \to v$, and we say that it points from $u$ to $v$. (There are no loops, and at most one edge points from a given vertex to another given vertex.) The <strong>out-degree</strong> $d^+(v)$ of a vertex $v$ is the number of edges leaving it, and its <strong>in-degree</strong> $d^-(v)$ is the number of edges entering it. The <strong>out-neighbors</strong> of $v$ are $N^+(v) = \{u : v \to u\}$, and its <strong>in-neighbors</strong> are $N^-(v) = \{u : u \to v\}$.</p>
+  <p>A <strong>directed path</strong> is a sequence of distinct vertices $v_1, v_2, \ldots, v_k$ with $v_1 \to v_2 \to \cdots \to v_k$. A <strong>directed cycle</strong> is the same with $k \ge 3$ vertices when $v_k \to v_1$ is also an edge. A directed <strong>Hamiltonian path</strong> is a directed path through every vertex.</p>
+</div>
+<p>Every edge contributes one to an out-degree and one to an in-degree, so
+$$\sum_v d^+(v) = \sum_v d^-(v) = |E|.$$</p>
+
+<div class="box def" data-title="tournament">
+  <p>A <strong>tournament</strong> is a directed graph in which there is exactly one edge between any two distinct vertices $u$ and $v$: either $u \to v$ or $v \to u$. The <strong>score</strong> of a vertex $v$ is its out-degree, $s(v) = d^+(v)$.</p>
+  <p>A tournament is <strong>transitive</strong> if $u \to v$ and $v \to w$ always imply $u \to w$.</p>
+</div>
+<p>A tournament is the model of a round robin without draws: $u \to v$ means that $u$ beat $v$, and the score is the number of wins. A tournament on $n$ vertices has $\binom n2$ edges, so the sum of the scores is $\binom n2 = \frac{n(n-1)}2$. A transitive tournament is an “ordered” competition: the players can be lined up so that everyone has beaten everyone behind them. Of course, most tournaments are not like this: even three players can beat each other in a circle ($a \to b \to c \to a$; this is a <strong>directed triangle</strong>). Surprisingly, though, a weaker kind of ordering always exists.</p>
+
+<div class="box thm" data-title="László Rédei's theorem (1934)">
+  <p>Every tournament has a (directed) Hamiltonian path.</p>
+</div>
+<p>In other words, the players can always be lined up so that each player has beaten the player <em>directly</em> behind them.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 150" role="img" aria-label="A directed path from p1 to pk, and a new vertex v. If pi beats v and v beats pi+1, then v can be inserted between pi and pi+1.">
+    <defs>
+      <marker id="gr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      <marker id="gr-arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/></marker>
+    </defs>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <line x1="50" y1="115" x2="94" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="146" y1="115" x2="176" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="314" y1="115" x2="344" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="376" y1="115" x2="420" y2="115" marker-end="url(#gr-arr)"/>
+    </g>
+    <line x1="198" y1="115" x2="290" y2="115" stroke="var(--fg-muted)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#gr-arr)"/>
+    <g stroke="var(--orange)" stroke-width="3" fill="none">
+      <line x1="196" y1="104" x2="230" y2="45" marker-end="url(#gr-arr-o)"/>
+      <line x1="244" y1="45" x2="290" y2="104" marker-end="url(#gr-arr-o)"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="115" r="8"/><circle cx="188" cy="115" r="8"/><circle cx="302" cy="115" r="8"/><circle cx="430" cy="115" r="8"/>
+    </g>
+    <circle cx="237" cy="35" r="9" fill="var(--orange)"/>
+    <g font-size="20" fill="currentColor" text-anchor="middle"><text x="120" y="121">…</text><text x="360" y="121">…</text></g>
+    <g font-size="16" font-style="italic" fill="currentColor" text-anchor="middle">
+      <text x="40" y="143">p<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="188" y="143">p<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="302" y="143">p<tspan font-size="11" dy="4">i</tspan><tspan font-size="11" font-style="normal">+1</tspan></text>
+      <text x="430" y="143">p<tspan font-size="11" dy="4">k</tspan></text>
+      <text x="260" y="30">v</text>
+    </g>
+  </svg>
+  <figcaption>The insertion. If $v$ does not beat $p_1$ but beats some vertex of the path, then there is a “switch”: $p_i \to v$ and $v \to p_{i+1}$. Instead of the edge $p_i \to p_{i+1}$, we route the path through $v$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Induction on the number $n$ of vertices. For $n = 1$ the single vertex is a Hamiltonian path. Let $n \ge 2$, and let $v$ be any vertex. The other $n - 1$ vertices form a tournament, so by the inductive hypothesis it has a Hamiltonian path $p_1 \to p_2 \to \cdots \to p_{n-1}$. Insert $v$:</p>
+  <ul>
+    <li>if $v \to p_1$, then $v \to p_1 \to \cdots \to p_{n-1}$ is a Hamiltonian path;</li>
+    <li>if $p_{n-1} \to v$, then $p_1 \to \cdots \to p_{n-1} \to v$ is a Hamiltonian path;</li>
+    <li>otherwise $p_1 \to v$ and $v \to p_{n-1}$. Let $j$ be the smallest index with $v \to p_j$; then $j \ge 2$, and by the minimality of $j$ we do not have $v \to p_{j-1}$, that is, $p_{j-1} \to v$. So $p_1 \to \cdots \to p_{j-1} \to v \to p_j \to \cdots \to p_{n-1}$ is a Hamiltonian path.</li>
+  </ul>
+</div>
+<p><strong>The same with the extremal principle.</strong> Take a longest directed path $p_1 \to \cdots \to p_k$. If some vertex $v$ is not on it, then by one of the three cases above $v$ can be inserted, and we would get a longer path. So the longest path contains every vertex. The core of the two proofs is the same: insertion. Moreover, the insertion version also gives a fast algorithm, which you can follow step by step in the figure below.</p>
+
+<figure class="geo" data-bbox="-4.9,5.1,4.9,-4.5" data-hint="Drag the slider k, and use the button to get a new tournament.">
+  <script type="text/geo">
+    const fx = {fixed: true};
+    const n = 6, R = 2.9, cy = 0.35;
+    const ang = (i) => 2 * Math.PI / 3 - 2 * Math.PI * i / n;
+    let seed = 9;
+    let A = [];
+    const gen = () => {
+      let x = seed;
+      const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+      A = [...Array(n)].map(() => Array(n).fill(false));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (rnd() < 0.5) A[i][j] = true; else A[j][i] = true; }
+    };
+    gen();
+    const sk = b.create('slider', [[-3.9, 4.5], [-0.4, 4.5], [1, 4, 6]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false, withLabel: false
+    });
+    const K = () => Math.round(sk.Value());
+    b.create('text', [-0.1, 4.5, () => 'k = ' + K()], {...fx, anchorY: 'middle', fontSize: 15});
+    b.create('button', [1.2, 4.5, 'New tournament', () => { seed++; gen(); b.update(); }], {fixed: true, fontSize: 14});
+    // the insertion algorithm for vertices 1, 2, …, k
+    const run = () => {
+      const k = K();
+      let p = [], how = '';
+      for (let v = 0; v < k; v++) {
+        const lab = v + 1;
+        if (p.length === 0) { p = [v]; how = 'Start: the path is the single vertex 1'; continue; }
+        if (A[v][p[0]]) { how = 'Insert vertex ' + lab + ': ' + lab + ' → ' + (p[0] + 1) + ', so it goes to the front of the path'; p.unshift(v); continue; }
+        let done = false;
+        for (let i = 0; i + 1 < p.length; i++) {
+          if (A[p[i]][v] && A[v][p[i + 1]]) {
+            how = 'Insert vertex ' + lab + ': ' + (p[i] + 1) + ' → ' + lab + ' → ' + (p[i + 1] + 1) + ', so it goes between them';
+            p.splice(i + 1, 0, v); done = true; break;
+          }
+        }
+        if (!done) { how = 'Everyone beats vertex ' + lab + ', so it goes to the end of the path'; p.push(v); }
+      }
+      return {p, how};
+    };
+    const onPath = (i, j) => {
+      const p = run().p;
+      for (let t = 0; t + 1 < p.length; t++) if ((p[t] === i && p[t + 1] === j) || (p[t] === j && p[t + 1] === i)) return true;
+      return false;
+    };
+    const Px = (i) => R * Math.cos(ang(i)), Py = (i) => cy + R * Math.sin(ang(i));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const w = () => (A[i][j] ? i : j), l = () => (A[i][j] ? j : i);
+      const at = (t) => [() => Px(w()) + t * (Px(l()) - Px(w())), () => Py(w()) + t * (Py(l()) - Py(w()))];
+      const S = b.create('point', at(0.13), {...fx, visible: false, name: ''});
+      const E = b.create('point', at(0.85), {...fx, visible: false, name: ''});
+      const active = () => i < K() && j < K();
+      b.create('arrow', [S, E], {...fx,
+        strokeColor: () => (onPath(i, j) ? C.blue : active() ? C.muted : C.faint),
+        strokeWidth: () => (onPath(i, j) ? 3.5 : active() ? 1.6 : 1),
+        strokeOpacity: () => (active() ? 1 : 0.45),
+        lastArrow: {type: 2, size: 5}, highlight: false});
+    }
+    for (let i = 0; i < n; i++) {
+      const cur = () => i === K() - 1, inn = () => i < K();
+      b.create('point', [Px(i), Py(i)], {...fx, name: '', withLabel: false, highlight: false,
+        size: () => (cur() ? 8 : 6), strokeWidth: 2,
+        fillColor: () => (cur() ? C.orange : inn() ? C.blue : C.bg),
+        strokeColor: () => (cur() ? C.orange : inn() ? C.blue : C.gray)});
+      b.create('text', [1.19 * Px(i), cy + 1.19 * (Py(i) - cy), String(i + 1)], {...fx,
+        anchorX: 'middle', anchorY: 'middle', fontSize: 17, cssStyle: 'font-weight:600',
+        strokeColor: () => (i === K() - 1 ? C.orange : i < K() ? C.fg : C.gray)});
+    }
+    b.create('text', [-4.7, -3.4, () => {
+      const p = run().p;
+      return (p.length === n ? 'Hamiltonian path: ' : 'Path: ') + p.map((x) => x + 1).join(' → ');
+    }], {...fx, fontSize: 16, strokeColor: C.blue, cssStyle: 'font-weight:600'});
+    b.create('text', [-4.7, -4.05, () => run().how], {...fx, fontSize: 14, strokeColor: C.muted});
+  </script>
+  <figcaption>Building a Hamiltonian path by insertion in a tournament on $6$ vertices ($u \to v$: $u$ beat $v$). The slider $k$ shows how many vertices have been inserted so far, in the order $1, 2, \ldots, 6$; the orange vertex is the one inserted last, and the blue arrows form the current path. Notice that the order along the path is not the order of the scores!</figcaption>
+</figure>
+
+<div class="box history">
+  <p><strong>László Rédei</strong> (1900–1980) was an algebraist; he proved the theorem in 1934 in a paper on combinatorics, and he even showed that the number of Hamiltonian paths in every tournament is <em>odd</em>. In 1943 <strong>Tibor Szele</strong> studied the maximum number of Hamiltonian paths a tournament on $n$ vertices can have; for the lower bound he oriented the edges of the complete graph at random—one of the earliest applications of the probabilistic method.</p>
+</div>
+
+<h3>Kings in a tournament</h3>
+<p>The first vertex of a Hamiltonian path has “beaten everyone” indirectly, but the chain can be very long. We may ask whether there is a player who reaches everyone else by a <em>short</em> chain.</p>
+<div class="box def" data-title="king">
+  <p>A vertex $v$ of a tournament is a <strong>king</strong> if for every other vertex $u$ there is a directed path of length at most $2$ from $v$ to $u$: either $v \to u$, or there is a $w$ with $v \to w \to u$.</p>
+</div>
+<div class="box thm" data-title="Landau's theorem (1953)">
+  <p>In a tournament, a vertex with the largest score is always a king. Hence every tournament has a king.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 380 200" role="img" aria-label="The set of out-neighbors of vertex v is an ellipse. If a vertex u beats v and also every element of N+(v), then the score of u is greater than the score of v.">
+    <defs>
+      <marker id="gk-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+      <marker id="gk-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <ellipse cx="190" cy="85" rx="58" ry="68" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <g stroke="var(--blue)" stroke-width="2.2" fill="none">
+      <line x1="58" y1="80" x2="172" y2="42" marker-end="url(#gk-b)"/>
+      <line x1="60" y1="85" x2="170" y2="85" marker-end="url(#gk-b)"/>
+      <line x1="58" y1="90" x2="172" y2="128" marker-end="url(#gk-b)"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="2.2" fill="none">
+      <line x1="322" y1="80" x2="208" y2="42" marker-end="url(#gk-r)"/>
+      <line x1="320" y1="85" x2="210" y2="85" marker-end="url(#gk-r)"/>
+      <line x1="322" y1="90" x2="208" y2="128" marker-end="url(#gk-r)"/>
+      <path d="M326,98 Q190,215 58,100" marker-end="url(#gk-r)"/>
+    </g>
+    <g fill="currentColor"><circle cx="190" cy="40" r="6"/><circle cx="190" cy="85" r="6"/><circle cx="190" cy="130" r="6"/></g>
+    <circle cx="48" cy="85" r="9" fill="var(--blue)"/>
+    <circle cx="332" cy="85" r="9" fill="var(--red)"/>
+    <g font-size="17" font-style="italic" fill="currentColor">
+      <text x="36" y="66">v</text><text x="338" y="66">u</text>
+    </g>
+    <text x="190" y="14" text-anchor="middle" font-size="15" fill="var(--def)">N⁺(v)</text>
+  </svg>
+  <figcaption>If $v$ does not reach $u$ in two steps, then $u$ beats $v$ and all the out-neighbors of $v$ (red arrows)—so $u$ has more points than $v$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $v$ be a vertex with the largest score, and suppose that for some vertex $u \ne v$ there is no path of length at most $2$ from $v$ to $u$. Then $v \to u$ fails, so $u \to v$. Moreover, $w \to u$ holds for no vertex $w \in N^+(v)$, so $u \to w$ for every $w \in N^+(v)$. Thus $u$ beat $v$ and every element of $N^+(v)$:
+  $$s(u) \ge s(v) + 1,$$
+  which contradicts the choice of $v$.</p>
+</div>
+<div class="box note">
+  <p>The proof is a typical extremal argument: we choose the “strongest” player and show that a counterexample would be even stronger. There can be more than one king—on the vertices of a regular pentagon, with the orientation $i \to i+1$, $i \to i+2$ (mod $5$), all five vertices are kings. How many kings there can be is the subject of one of the problems: surprisingly, there can never be exactly $2$ kings.</p>
+</div>
+
+<details class="more"><summary>Going further: Hamiltonian cycles and score sequences</summary>
+  <p><strong>Camion's theorem (1959):</strong> if a tournament is <em>strongly connected</em> (there is a directed path from any vertex to any other vertex), then it also has a directed Hamiltonian cycle. <strong>Landau's score theorem (1953):</strong> nonnegative integers $s_1 \le s_2 \le \cdots \le s_n$ are the scores of a tournament if and only if $s_1 + \cdots + s_k \ge \binom k2$ for every $k$, with equality for $k = n$. Necessity is clear: in the games among themselves, $k$ players already collect $\binom k2$ points.</p>
+</details>
+
+<h2>Graph Coloring</h2>
+<div class="box def" data-title="proper coloring, chromatic number, independent set">
+  <p>A <strong>proper coloring with $k$ colors</strong> of the vertices of a graph $G$ assigns to each vertex one of $k$ colors so that any two adjacent vertices get different colors. The smallest such $k$ is the <strong>chromatic number</strong> of the graph, denoted $\chi(G)$.</p>
+  <p>A set of vertices is <strong>independent</strong> if no two of its elements are adjacent. The color classes of a proper coloring are independent sets, so a proper $k$-coloring is the same thing as a partition of the vertex set into $k$ independent sets.</p>
+</div>
+<p>Examples: $\chi(K_n) = n$ (all vertices must get different colors); a graph can be colored with $2$ colors if and only if it is bipartite—so $\chi = 2$ for an even cycle and $\chi = 3$ for an odd cycle. An upper bound is easy to give: it is enough to exhibit a proper coloring. For a lower bound, however, you need an argument (for example, the presence of a $K_m$ subgraph or of an odd cycle).</p>
+
+<div class="box thm" data-title="greedy coloring">
+  <p>For every graph $G$, $\chi(G) \le \Delta(G) + 1$.</p>
+</div>
+<div class="box proof">
+  <p>List the vertices in an arbitrary order, $v_1, v_2, \ldots, v_n$, and number the colors $1, 2, \ldots, \Delta + 1$. Going through the list, give each $v_i$ the smallest color not used by any of its already colored neighbors. Such a color always exists: $v_i$ has at most $\Delta$ neighbors, so at most $\Delta$ colors are forbidden, and one of the $\Delta + 1$ colors remains free. The resulting coloring is proper, because of two adjacent vertices, the one colored later avoided the color of the earlier one.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.9,4.7,6.9,-2.3" data-hint="Drag the slider k; the button switches between the two orders.">
+  <script type="text/geo">
+    const fx = {fixed: true};
+    const pal = [C.blue, C.red, C.green, C.orange];
+    const sub = ['₁', '₂', '₃', '₄'];
+    const V = [];
+    for (let i = 0; i < 4; i++) V.push({name: 'a' + sub[i], x: 2 * i, y: 3, s: 0, i});
+    for (let i = 0; i < 4; i++) V.push({name: 'b' + sub[i], x: 2 * i, y: 0, s: 1, i});
+    const adj = (u, v) => V[u].s !== V[v].s && V[u].i !== V[v].i;
+    let good = false;
+    const order = () => (good ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 4, 1, 5, 2, 6, 3, 7]);
+    const sk = b.create('slider', [[-0.4, 4.25], [2.6, 4.25], [0, 8, 8]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false, withLabel: false
+    });
+    b.create('button', [4.3, 4.25, 'Other order', () => { good = !good; b.update(); }], {fixed: true, fontSize: 14});
+    const K = () => Math.round(sk.Value());
+    b.create('text', [2.9, 4.25, () => 'k = ' + K()], {...fx, anchorY: 'middle', fontSize: 15});
+    const colors = () => {
+      const col = Array(8).fill(-1), ord = order();
+      for (let t = 0; t < K(); t++) {
+        const v = ord[t], used = new Set();
+        for (let u = 0; u < 8; u++) if (col[u] >= 0 && adj(u, v)) used.add(col[u]);
+        let c = 0;
+        while (used.has(c)) c++;
+        col[v] = c;
+      }
+      return col;
+    };
+    for (let u = 0; u < 4; u++) for (let v = 4; v < 8; v++) if (adj(u, v))
+      b.create('segment', [[V[u].x, V[u].y], [V[v].x, V[v].y]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, highlight: false});
+    V.forEach((P, v) => {
+      const c = () => colors()[v];
+      const cur = () => K() > 0 && order()[K() - 1] === v;
+      b.create('point', [P.x, P.y], {...fx, name: '', withLabel: false, highlight: false, strokeWidth: 2,
+        size: () => (cur() ? 10 : 7),
+        fillColor: () => (c() >= 0 ? pal[c()] : C.bg),
+        strokeColor: () => (c() >= 0 ? pal[c()] : C.gray)});
+      b.create('text', [P.x, P.y + (P.s === 0 ? 0.55 : -0.55), () => P.name + (c() >= 0 ? ' (' + (c() + 1) + ')' : '')], {...fx,
+        anchorX: 'middle', anchorY: 'middle', fontSize: 15,
+        strokeColor: () => (c() >= 0 ? pal[c()] : C.gray), cssStyle: 'font-weight:600'});
+    });
+    b.create('text', [-0.6, -1.3, () => {
+      const col = colors();
+      return 'Colors used: ' + (Math.max(-1, ...col) + 1) + ' (Δ + 1 = 4, χ = 2)';
+    }], {...fx, fontSize: 15, cssStyle: 'font-weight:600'});
+    b.create('text', [-0.6, -1.95, () => 'Order: ' + order().map((v) => V[v].name).join(', ')], {...fx, fontSize: 14, strokeColor: C.muted});
+  </script>
+  <figcaption>Greedy coloring of a bipartite graph: $a_i$ and $b_j$ are adjacent if and only if ${i \ne j}$ (every vertex has degree $3$). The slider $k$ shows how many vertices have been colored so far; the number in parentheses is the color received. In the order $a_1, b_1, a_2, b_2, \ldots$ the greedy algorithm uses all $\Delta + 1 = 4$ colors, while in the other order $2$ colors suffice.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>The bound is sharp: for the complete graph $\chi(K_{\Delta+1}) = \Delta + 1$, and for an odd cycle ($\Delta = 2$) $\chi = 3$. By <strong>Brooks's theorem</strong> (1941), these are the only exceptions: if a connected graph is neither a complete graph nor an odd cycle, then $\chi \le \Delta$. (We do not prove this.)</p>
+  <p>Greedy coloring can also be used in a stronger form: if the vertices can be ordered so that each has <strong>at most $k$ earlier</strong> neighbors, then $k + 1$ colors suffice—the proof is word for word the same. We get such an order if every subgraph $H$ of the graph has a vertex of degree at most $k$, that is, $\delta(H) \le k$: we repeatedly delete a vertex of degree at most $k$ in the remaining graph, and at the end we reverse the order of deletion (then each vertex has at most $k$ neighbors among the vertices deleted after it, which are exactly the earlier ones in the new order). Every subgraph of a tree is a forest, and every forest has a vertex of degree at most $1$ (a leaf or an isolated vertex), so $k = 1$, and we get again that trees can be colored with $2$ colors.</p>
+</div>
+
+<div class="box example" data-title="exam scheduling">
+  <p>Let us return to the second question of the introduction. Let the vertices be the subjects, and join two subjects if they share a student. A schedule is exactly a proper coloring (the colors are the time slots): exams in the same time slot cannot share a student. By hypothesis $\Delta \le 7$, so $\chi \le 8$: eight time slots are always enough, and the greedy algorithm even produces the schedule. This holds no matter how many subjects there are—the answer does not depend on the number of subjects, only on the clashes of the “worst” subject.</p>
+</div>
+
+<div class="box example" data-title="enemies in two rooms">
+  <p>In a class, everyone has at most $3$ enemies (enmity is mutual). Prove that the class can be split between two rooms so that everyone has at most $1$ enemy in their own room.</p>
+  <p><strong>How could we come up with this?</strong> The graph (vertices: students; edges: enmities) has maximum degree $3$, so it has a proper coloring with $4$ colors—but we have only two “colors,” and in exchange we allow a small defect. If a split is bad, it makes sense to move someone to the other room. Whether this repeated fixing comes to an end is decided by a well-chosen quantity.</p>
+  <p><strong>Solution.</strong> Among the finitely many splits, choose one in which the number of pairs of enemies <em>in the same room</em> is as small as possible. Suppose that some student $x$ has at least $2$ enemies in their own room. Then $x$ has at most $3 - 2 = 1$ enemy in the other room. Move $x$ to the other room: the number of pairs of enemies in the same room decreases by at least $2$ and increases by at most $1$, so overall it decreases—contradicting our choice. So in the chosen split everyone has at most $1$ enemy in their own room.</p>
+  <p><strong>Remark.</strong> This is the simplest case of a 1966 theorem of <strong>László Lovász</strong>: if $s + t \ge \Delta - 1$, then the vertices can be split into two parts so that every degree in the subgraph induced by the first part is at most $s$, and every degree in the subgraph induced by the second part is at most $t$. The scheme “minimize a well-chosen quantity, and show that a local improvement would decrease it” is one of the most common tricks in graph competition problems.</p>
+</div>
+
+<h2>Modeling: When Is It Worth Drawing a Graph?</h2>
+<div class="box method" data-title="building a graph model">
+  <ul>
+    <li><strong>Pairwise relations</strong> (acquaintance, games, adjacency, clashes)—the participants are the vertices, and the relations are the edges.</li>
+    <li><strong>Relations between two kinds of objects</strong> (rows and columns, students and problems, numbers and their divisors)—a bipartite graph; a marked cell of a grid is an edge between the vertices corresponding to its row and its column.</li>
+    <li><strong>Direction, winning, or order matters</strong>—a directed graph, a tournament.</li>
+    <li><strong>“Not at the same time,” “not in the same place”</strong>—coloring; the colors are the time slots, rooms, or groups.</li>
+    <li><strong>Spreading or passing something along in a network</strong>—a spanning tree, leaf deletion.</li>
+    <li><strong>How many, how many connections, is such a distribution possible</strong>—degree sequences, the handshake lemma.</li>
+  </ul>
+  <p>Choosing the model is the hardest step: think through what should be a vertex and what an edge, and check that the condition of the problem corresponds exactly to a graph-theoretic property. Often the right vertices are not the “participants” but the rows and columns, the remainders of the numbers, or the possible states.</p>
+</div>
+
+<div class="box example" data-title="a rook cycle among the marked cells">
+  <p>We have marked $2n$ cells of an $n \times n$ grid ($n \ge 2$). Prove that among them there is an even number, at least $4$, of cells $c_1, c_2, \ldots, c_{2k}$ such that $c_1$ and $c_2$ are in the same column, $c_2$ and $c_3$ are in the same row, $c_3$ and $c_4$ are in the same column, …, and finally $c_{2k}$ and $c_1$ are in the same row. Show that the statement is false for $2n - 1$ marked cells.</p>
+  <p><strong>How could we come up with this?</strong> The cells here are not independent participants: a cell is determined by its row and its column. So let the vertices be the rows and the columns, and let the marked cells be the edges!</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 205" role="img" aria-label="On the left, a 4×4 grid with eight marked cells; six of the marked cells are linked by a closed rook path. On the right, the corresponding bipartite graph: the rows and the columns are the vertices, and the marked cells are the edges; the rook path corresponds to a cycle of length six.">
+    <g stroke="var(--border)" stroke-width="1.5" fill="none">
+      <rect x="40" y="30" width="160" height="160"/>
+      <line x1="80" y1="30" x2="80" y2="190"/><line x1="120" y1="30" x2="120" y2="190"/><line x1="160" y1="30" x2="160" y2="190"/>
+      <line x1="40" y1="70" x2="200" y2="70"/><line x1="40" y1="110" x2="200" y2="110"/><line x1="40" y1="150" x2="200" y2="150"/>
+    </g>
+    <polyline points="60,50 60,130 140,130 140,90 100,90 100,50 60,50" fill="none" stroke="var(--orange)" stroke-width="3"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="50" r="7"/><circle cx="100" cy="50" r="7"/><circle cx="100" cy="90" r="7"/><circle cx="140" cy="90" r="7"/>
+      <circle cx="60" cy="130" r="7"/><circle cx="140" cy="130" r="7"/><circle cx="60" cy="170" r="7"/><circle cx="180" cy="170" r="7"/>
+    </g>
+    <g font-size="14" font-style="italic" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="22" y="55">s<tspan font-size="10" dy="3" font-style="normal">1</tspan></text>
+      <text x="22" y="95">s<tspan font-size="10" dy="3" font-style="normal">2</tspan></text>
+      <text x="22" y="135">s<tspan font-size="10" dy="3" font-style="normal">3</tspan></text>
+      <text x="22" y="175">s<tspan font-size="10" dy="3" font-style="normal">4</tspan></text>
+      <text x="60" y="20">o<tspan font-size="10" dy="3" font-style="normal">1</tspan></text>
+      <text x="100" y="20">o<tspan font-size="10" dy="3" font-style="normal">2</tspan></text>
+      <text x="140" y="20">o<tspan font-size="10" dy="3" font-style="normal">3</tspan></text>
+      <text x="180" y="20">o<tspan font-size="10" dy="3" font-style="normal">4</tspan></text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.8">
+      <line x1="290" y1="170" x2="420" y2="50"/><line x1="290" y1="170" x2="420" y2="170"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="3">
+      <line x1="290" y1="50" x2="420" y2="50"/><line x1="290" y1="50" x2="420" y2="90"/>
+      <line x1="290" y1="90" x2="420" y2="90"/><line x1="290" y1="90" x2="420" y2="130"/>
+      <line x1="290" y1="130" x2="420" y2="50"/><line x1="290" y1="130" x2="420" y2="130"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="290" cy="50" r="8"/><circle cx="290" cy="90" r="8"/><circle cx="290" cy="130" r="8"/><circle cx="290" cy="170" r="8"/></g>
+    <g fill="var(--green)"><circle cx="420" cy="50" r="8"/><circle cx="420" cy="90" r="8"/><circle cx="420" cy="130" r="8"/><circle cx="420" cy="170" r="8"/></g>
+    <g font-size="15" font-style="italic" fill="currentColor">
+      <text x="262" y="55">s<tspan font-size="11" dy="3" font-style="normal">1</tspan></text>
+      <text x="262" y="95">s<tspan font-size="11" dy="3" font-style="normal">2</tspan></text>
+      <text x="262" y="135">s<tspan font-size="11" dy="3" font-style="normal">3</tspan></text>
+      <text x="262" y="175">s<tspan font-size="11" dy="3" font-style="normal">4</tspan></text>
+      <text x="434" y="55">o<tspan font-size="11" dy="3" font-style="normal">1</tspan></text>
+      <text x="434" y="95">o<tspan font-size="11" dy="3" font-style="normal">2</tspan></text>
+      <text x="434" y="135">o<tspan font-size="11" dy="3" font-style="normal">3</tspan></text>
+      <text x="434" y="175">o<tspan font-size="11" dy="3" font-style="normal">4</tspan></text>
+    </g>
+  </svg>
+  <figcaption>The grid and its bipartite graph (row vertices $s_i$, column vertices $o_j$). A marked cell is the edge joining its row and its column. The orange closed rook path (cells $s_1o_1$, $s_3o_1$, $s_3o_3$, $s_2o_3$, $s_2o_2$, $s_1o_2$) is the cycle $s_1, o_1, s_3, o_3, s_2, o_2$ in the graph.</figcaption>
+</figure>
+
+<div class="box example" data-title="rook cycle: the solution">
+  <p><strong>Solution.</strong> Let $G$ be the bipartite graph whose $2n$ vertices are the rows $s_1, \ldots, s_n$ and the columns $o_1, \ldots, o_n$, where marking cell $(i, j)$ corresponds to the edge $s_io_j$. $G$ has $2n$ vertices and $2n$ edges. In a graph with no cycles (a forest), the number of edges is the number of vertices minus the number of components, so it is at most $2n - 1$; hence $G$ has a cycle. In a bipartite graph a cycle alternates between row vertices and column vertices: $s_{i_1}, o_{j_1}, s_{i_2}, o_{j_2}, \ldots, s_{i_k}, o_{j_k}$, and its length is $2k \ge 4$. Its edges, in order, are the cells
+  $$\begin{gathered} (i_1, j_1),\ (i_2, j_1),\ (i_2, j_2),\ (i_3, j_2),\ \ldots,\\ (i_k, j_{k-1}),\ (i_k, j_k),\ (i_1, j_k) \end{gathered}$$
+  ($2k$ of them); consecutive cells among these lie alternately in a common column (passing through the vertex $o_{j_1}$) and in a common row (passing through the vertex $s_{i_2}$), and the last cell, $(i_1, j_k)$, is in the row $s_{i_1}$ together with the first. This is the desired sequence of cells. (The vertices of the cycle are distinct, so the cells are distinct too.)</p>
+  <p><strong>$2n - 1$ cells are not enough.</strong> Mark all the cells of the first row and the other cells of the first column: this is $n + (n - 1) = 2n - 1$ cells. In the graph, $s_1$ is adjacent to every column vertex and $o_1$ to every row vertex, and there are no other edges. This is a connected graph with $2n$ vertices and $2n - 1$ edges, so it is a tree, and it has no cycle.</p>
+  <p>We still have to draw the conclusion about the cells, because so far we have only seen that a cycle yields a sequence of cells; now we need the converse. Suppose there is a suitable sequence of cells $c_1, c_2, \ldots, c_{2k}$. Viewed as edges, consecutive cells meet alternately at a common column vertex and at a common row vertex, and $c_{2k}$ meets $c_1$ at the common row vertex; so the edges $c_1, c_2, \ldots, c_{2k}$, in this order, form a closed walk $v_0, v_1, \ldots, v_{2k} = v_0$ whose edges are all distinct (since the cells are distinct). This walk is not necessarily a cycle—a row or a column may occur in it more than once—but it <em>contains</em> a cycle. Indeed, choose indices $a \lt b$ with $v_a = v_b$ and $b - a$ as small as possible (such a pair exists, because $v_0 = v_{2k}$). Then $v_a, v_{a+1}, \ldots, v_{b-1}$ are all distinct, since otherwise there would be a pair with a smaller difference. Now $b - a$ cannot be $1$ (there are no loops), and it cannot be $2$ either, because then the walk would use the edge $v_av_{a+1}$ twice in a row. So $b - a \ge 3$, and $v_a, v_{a+1}, \ldots, v_{b-1}$ is a cycle in the graph. But a tree has no cycle, so the desired sequence of cells does not exist either.</p>
+  <p><strong>Takeaway.</strong> In the model, the question reduced to a single known fact: “a graph with $m$ vertices and at least $m$ edges has a cycle.” Moreover, the bipartite graph automatically took care of the alternation between rows and columns.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <p><strong>“There is no triangle, so the graph is bipartite.”</strong> False: the pentagon ($C_5$) is triangle-free but not bipartite. The characterization requires the absence of <em>every</em> odd cycle.</p>
+</div>
+<div class="box warn">
+  <p><strong>“The closed walk is a cycle.”</strong> In the proof of the theorem on bipartite graphs, the two shortest paths may meet, so the closed walk we get is in general not a cycle. That is why we need the lemma: we have to <em>cut out</em> an odd cycle from the odd closed walk.</p>
+</div>
+<div class="box warn">
+  <p><strong>“Greedy coloring uses $\chi(G)$ colors.”</strong> No: the result of the greedy algorithm depends on the order, and $\Delta + 1$ is only an upper bound. In the interactive figure above, a graph that can be colored with $2$ colors gets $4$ colors in a bad order.</p>
+</div>
+<div class="box warn">
+  <p><strong>“The first vertex of the Hamiltonian path is the winner.”</strong> Not necessarily. If the four players are $x, y, z, w$, with $x \to y$, $y \to z$, $y \to w$, $z \to w$, $z \to x$, $w \to x$, then $x \to y \to z \to w$ is a Hamiltonian path, yet $x$ has $1$ point, while $y$ and $z$ have $2$ each.</p>
+</div>
+<div class="box warn">
+  <p><strong>Applying Havel–Hakimi incorrectly.</strong> The largest term must always be subtracted from the <em>next largest</em> terms (so you must sort before each step). The sequence $(2, 2, 2, 1, 1)$ is graphic (a path on $5$ vertices), but if we subtracted the $2$ from the two $1$s, we would get the non-graphic sequence $(2, 2, 0, 0)$ and wrongly answer “no.”</p>
+</div>
+<div class="box warn">
+  <p><strong>Induction on connected graphs by deleting an arbitrary vertex.</strong> If in the inductive step you delete an arbitrary vertex (for example, one of smallest degree), the graph may fall apart, and the inductive hypothesis does not apply. Delete a leaf of a spanning tree instead!</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which graphs are bipartite? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>the cycle of length $6$, $C_6$</li>
+    <li>the cycle of length $7$, $C_7$</li>
+    <li data-correct>the graph of the squares of a $4 \times 4$ chessboard, where two squares are adjacent if they share a side</li>
+    <li>the graph on the numbers $1, 2, \ldots, 10$, where two numbers are adjacent if their difference is $1$ or $2$</li>
+    <li data-correct>$K_{3,5}$</li>
+    <li>$K_4$</li>
+  </ul>
+  <details class="solution"><p>$C_6$: it can be colored alternately. $C_7$: an odd cycle, not bipartite. The chessboard graph: the checkerboard coloring gives two classes (squares sharing a side have different colors). The graph on the numbers contains the triangle $1, 2, 3$ ($2 - 1 = 1$, $3 - 2 = 1$, $3 - 1 = 2$), which is an odd cycle. $K_{3,5}$ is bipartite by definition. $K_4$ contains a triangle.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Is there a closed knight's tour on a $5 \times 5$ chessboard, that is, can a knight visit all $25$ squares, each exactly once, and finally jump back to its starting square? (Answer yes or no.)</p>
+  <div class="check" data-type="text" data-answer="no"></div>
+  <details class="solution"><p>The knight graph is bipartite (a knight always moves to a square of the opposite color). A closed tour would be a cycle of length $25$ in this graph, but in a bipartite graph every cycle has even length. So such a tour does <strong>not</strong> exist. (In the same way, there is no closed knight's tour on any board with an odd number of squares.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>In a round robin with $7$ players (no draws, everyone plays everyone else exactly once), no two players have the same number of wins. How many wins does the third-place player have? Also prove that in this case the tournament is transitive.</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>What values can a score take, and how many different values are needed?</p></details>
+  <details class="solution"><p>The scores come from the numbers $0, 1, \ldots, 6$, and there are $7$ different values, so each of $0, 1, \ldots, 6$ occurs exactly once (their sum is $21 = \binom72$, as it must be). The third-place player's score is $4$.</p>
+  <p><strong>Transitivity.</strong> We prove a more general statement by induction on $n$: if the scores in a tournament with $n$ players are all different, then the tournament is transitive. For $n = 1$ this is obvious. Let $n \ge 2$. The scores come from the numbers $0, 1, \ldots, n - 1$, and there are $n$ different values, so they are exactly $0, 1, \ldots, n - 1$; hence the player $g$ with $n - 1$ points has beaten everyone. Remove $g$: the others' scores do not change (no one beat $g$), so the scores in the remaining tournament with $n - 1$ players are $0, 1, \ldots, n - 2$, again all different. By the inductive hypothesis, this tournament is transitive. It stays transitive when $g$ is added back: if $u \to v \to w$ and $g$ is one of the three players, then only $u = g$ is possible (no one beat $g$), and $g \to w$ indeed holds. Applying the statement with $n = 7$, we get that the tournament is transitive. So the ranking is unique: the player with $k$ points beat exactly the players with $0, 1, \ldots, k - 1$ points.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which sequences are graphic (the degree sequence of a simple graph)? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$(3, 3, 2, 2, 2)$</li>
+    <li>$(5, 4, 3, 2, 1, 1)$</li>
+    <li data-correct>$(4, 4, 3, 3, 2, 2, 2)$</li>
+    <li>$(3, 3, 3, 1)$</li>
+    <li>$(3, 3, 3, 3, 3)$</li>
+  </ul>
+  <details class="solution">
+  <p>$(3, 3, 2, 2, 2) \to (2, 1, 1, 2)$, sorted $(2, 2, 1, 1)$; $\to (1, 0, 1)$, sorted $(1, 1, 0)$; $\to (0, 0)$: graphic.</p>
+  <p>$(5, 4, 3, 2, 1, 1)$: we saw in the worked example that it is not graphic.</p>
+  <p>$(4, 4, 3, 3, 2, 2, 2) \to (3, 2, 2, 1, 2, 2)$, sorted $(3, 2, 2, 2, 2, 1)$; $\to (1, 1, 1, 2, 1)$, sorted $(2, 1, 1, 1, 1)$; $\to (0, 0, 1, 1)$, sorted $(1, 1, 0, 0)$; $\to (0, 0, 0)$: graphic.</p>
+  <p>$(3, 3, 3, 1)$: we saw in the lesson that it is not graphic. $(3, 3, 3, 3, 3)$: the sum of the degrees, $15$, is odd.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>In a tree, $3$ vertices have degree $4$, $2$ vertices have degree $3$, and all other vertices are leaves. How many leaves does the tree have?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution"><p>Let $L$ be the number of leaves. There are $5 + L$ vertices and $4 + L$ edges, so by the handshake lemma
+  $$3 \cdot 4 + 2 \cdot 3 + L = 2(4 + L),$$
+  that is, $18 + L = 8 + 2L$, so $L = 10$. Such a tree does exist: by the theorem on degree sequences of trees, it is enough that the sum of the $15$ positive integers is $28 = 2 \cdot 15 - 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="classic">
+  <p>Mr. Smith and his wife invite four other married couples to a party. At the end of the party, Mr. Smith asks everyone (including his wife) how many people they shook hands with. He gets nine different answers. No one shook hands with their own spouse, and no two people shook hands more than once. How many people did Mrs. Smith shake hands with?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Which nine numbers could the answers have been? Who can be the spouse of the person who reported the most handshakes?</p></details>
+  <details class="solution"><p>There are ten people; each of them could have shaken hands with at most $8$ people (not with themselves and not with their spouse). So the nine different answers are exactly $0, 1, \ldots, 8$. Let $P_k$ denote the person asked who answered $k$.</p>
+  <p>$P_8$ shook hands with everyone except their spouse. $P_0$ shook hands with no one, so not with $P_8$ either—hence $P_0$ is the spouse of $P_8$. Remove this couple. Everyone else loses exactly one handshake (they shook hands with $P_8$ but not with $P_0$), so in the remaining group of eight people the answers of those asked are $0, 1, \ldots, 6$ (from $P_1, \ldots, P_7$), and the situation is the same as at the start, with one fewer couple. In the same way, $P_7$ and $P_1$ are spouses, then $P_6$ and $P_2$, and finally $P_5$ and $P_3$. That leaves $P_4$, whose spouse is Mr. Smith, who was not asked: so $P_4$ is Mrs. Smith, who shook hands with $4$ people. (Mr. Smith also shook $4$ hands.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>We mark some cells of a $5 \times 7$ grid. What is the smallest number of cells we must mark so that among the marked cells there is <em>certainly</em> a closed rook cycle as described in the worked example (a sequence of at least $4$ cells lying alternately in a common column and in a common row)?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution"><p>In the row–column bipartite graph with $5 + 7 = 12$ vertices, the marked cells are the edges, and—as we saw in the worked example—there is a rook cycle if and only if the graph has a cycle. With $12$ edges there is a cycle, because a forest on $12$ vertices has at most $11$ edges. But $11$ cells are not enough: the $7$ cells of the first row and the other $4$ cells of the first column give a connected graph with $12$ vertices and $11$ edges, that is, a tree, which has no cycle. The answer is $12$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>In a camp of $100$ people, everyone knows at most $4$ other campers (acquaintance is mutual). What is the largest $m$ for which we can <em>certainly</em> choose $m$ campers no two of whom know each other?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>Color the acquaintance graph greedily! For the sharpness example, think of groups of five people who all know each other.</p></details>
+  <details class="solution"><p><strong>$20$ can always be chosen.</strong> In the acquaintance graph $\Delta \le 4$, so greedy coloring gives a proper coloring with at most $5$ colors. The $5$ color classes are independent sets with $100$ vertices in total, so by the averaging principle one of them has at least $\frac{100}{5} = 20$ elements. These are $20$ campers no two of whom know each other.</p>
+  <p><strong>More is not guaranteed.</strong> If the campers form $20$ groups of five, and everyone knows exactly the members of their own group (so everyone has $4$ acquaintances), then an independent set contains at most one person from each group, so it has at most $20$ elements. Hence $m = 20$.</p>
+  <p><strong>In general:</strong> every graph with $n$ vertices has an independent set with at least $\frac{n}{\Delta + 1}$ elements.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="after Paul Erdős">
+  <p>Prove that every graph with $e$ edges has a bipartite spanning subgraph with at least $\frac e2$ edges. (In other words, the vertices can be split into two groups so that at least half of the edges run between the two groups.)</p>
+  <details class="hint"><p>Choose the split in which the number of edges running between the groups is as large as possible. What can you say about the edges at a single vertex?</p></details>
+  <details class="solution"><p>Among the ways of splitting the vertices into two groups (there are finitely many), choose one in which the number $k$ of edges running between the two groups is maximal. Let $v$ be any vertex, and let $a(v)$ be the number of its edges going into its own group and $b(v)$ the number going into the other group; $a(v) + b(v) = d(v)$. If $a(v) \gt b(v)$, then moving $v$ to the other group would increase the number of edges between the groups by $a(v) - b(v) \gt 0$—a contradiction. So $b(v) \ge \frac{d(v)}2$ for every $v$. Summing up, and noting that every edge between the groups was counted at both of its endpoints, we get
+  $$2k = \sum_v b(v) \ge \sum_v \frac{d(v)}{2} = e,$$
+  that is, $k \ge \frac e2$. The edges between the two groups form a bipartite spanning subgraph.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Prove that a tournament has a <em>unique</em> Hamiltonian path if and only if the tournament is transitive.</p>
+  <details class="hint"><p>If $p_1 \to \cdots \to p_n$ is the unique Hamiltonian path, try to insert $p_1$ into the path $p_2 \to \cdots \to p_n$ somewhere other than at the front!</p></details>
+  <details class="solution"><p><strong>If it is transitive, there is a unique Hamiltonian path.</strong> By Rédei's theorem there is a Hamiltonian path $p_1 \to p_2 \to \cdots \to p_n$. Applying transitivity repeatedly, $p_i \to p_j$ for all $i \lt j$ (by induction on $j - i$: $p_i \to p_{j-1}$ and $p_{j-1} \to p_j$ give $p_i \to p_j$). So we know every edge of the graph: $p_i \to p_j$ if and only if $i \lt j$. If $q_1 \to \cdots \to q_n$ is any Hamiltonian path, then each of its steps goes from a $p$ with a smaller index to one with a larger index, so the indices of the vertices $q_1, \ldots, q_n$ are strictly increasing. $n$ distinct numbers between $1$ and $n$ in strictly increasing order can only be $1, 2, \ldots, n$; that is, $q_t = p_t$ for every $t$.</p>
+  <p><strong>If there is a unique Hamiltonian path, it is transitive.</strong> Induction on $n$; for $n = 1$ this is obvious. Let $p_1 \to \cdots \to p_n$ be the unique Hamiltonian path, $n \ge 2$. First we show that $p_1$ beats everyone. If not, let $j$ be the largest index with $p_j \to p_1$ (here $j \ge 3$, because $p_1 \to p_2$). Insert $p_1$ into the path $p_2 \to \cdots \to p_n$ by Rédei's method: if $j = n$, then $p_2 \to \cdots \to p_n \to p_1$ is a Hamiltonian path, and if $j \lt n$, then by the maximality of $j$ we have $p_1 \to p_{j+1}$, and $p_2 \to \cdots \to p_j \to p_1 \to p_{j+1} \to \cdots \to p_n$ is a Hamiltonian path. Both differ from the original one (they do not start with $p_1$)—a contradiction.</p>
+  <p>So $p_1$ beats everyone. The remaining tournament $T - p_1$ also has a unique Hamiltonian path: if $Q$ is a Hamiltonian path of it, then $p_1 \to Q$ is a Hamiltonian path of the whole graph, so $Q = p_2 \to \cdots \to p_n$. By the inductive hypothesis, $T - p_1$ is transitive. If $u \to v \to w$ and $p_1$ is one of the three vertices, then only $u = p_1$ is possible (no one beats $p_1$), and $p_1 \to w$ holds; otherwise the triple lies in $T - p_1$. Hence $T$ is transitive.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Prove that every connected graph with an even number of vertices has a spanning subgraph in which every vertex has odd degree. Why is it necessary that the number of vertices be even?</p>
+  <details class="hint"><p>It is enough to work on a spanning tree. Deleting an edge of a tree splits the tree into two parts; when is it worth keeping the edge?</p></details>
+  <details class="solution"><p><strong>Necessity.</strong> In every graph the number of vertices of odd degree is even; if every vertex has odd degree, then the number of vertices is even.</p>
+  <p><strong>Construction.</strong> Let $n$ be even, and let $T$ be a spanning tree of the graph. Deleting any edge $e$ of the tree splits $T - e$ into two components (a forest with $n - 2$ edges on $n$ vertices has $2$ components). The sizes of the two components add up to $n$, so either both are odd or both are even. Let $H$ be the spanning subgraph containing exactly those edges of $T$ whose deletion creates two components of <em>odd</em> size.</p>
+  <p>Let $v$ be any vertex, and let $u_1, \ldots, u_m$ be its neighbors in the tree. The components of the forest $T - v$ are $C_1, \ldots, C_m$, where $u_i \in C_i$: every component contains a neighbor of $v$ (since $T$ is connected), and none can contain two (otherwise the tree would have a cycle). Deleting the edge $vu_i$ splits $T$ into the two components $C_i$ and the set of all other vertices, so the edge $vu_i$ is in $H$ if and only if $|C_i|$ is odd. Since
+  $$|C_1| + |C_2| + \cdots + |C_m| = n - 1$$
+  is odd, the number of odd $|C_i|$ is odd. So the degree of $v$ in $H$ is odd—and this holds for every vertex.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="Maurer, 1980">
+  <p>Prove that there is no tournament with exactly $2$ kings.</p>
+  <details class="hint"><p>If $x$ is a king and some vertex beats $x$, look at a king of the tournament induced by $N^-(x)$!</p></details>
+  <details class="solution"><p>If there is a vertex $s$ with in-degree $0$ (one that has beaten everyone), then $s$ is a king, and no other vertex can be a king, because no edge—hence no path at all—leads into $s$. In this case there is exactly $1$ king.</p>
+  <p>Suppose that every vertex has in-degree at least $1$. By Landau's theorem there is a king $x$. The set $N^-(x)$ is nonempty, and the subgraph it induces is also a tournament; let $y$ be a king of it (again by Landau's theorem). We show that $y$ is a king in the whole graph as well. A vertex $z \ne y$ is one of the following:</p>
+  <ul>
+    <li>$z \in N^-(x)$: then $y$ reaches it in at most $2$ steps within the subgraph, hence also in the whole graph;</li>
+    <li>$z = x$: $y \to x$, since $y \in N^-(x)$;</li>
+    <li>$z \in N^+(x)$: $y \to x \to z$.</li>
+  </ul>
+  <p>So $y$ is a king, and $y \ne x$. Repeating the same argument for $y$, we get a king $w \in N^-(y)$. Here $w \ne y$, and $w \ne x$, because $y \to x$, that is, $x \notin N^-(y)$. So there are at least three kings: $x$, $y$, $w$. To sum up: the number of kings is $1$ or at least $3$, never $2$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="classic">
+  <p>Three vertices of a tournament form a <em>cyclic triangle</em> if they beat each other in a circle ($a \to b \to c \to a$). What is the largest possible number of cyclic triangles in a tournament on $7$ vertices?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="hint"><p>The noncyclic triples are easier to count: each of them has one vertex that beats the other two.</p></details>
+  <details class="solution"><p>Any three vertices form either a cyclic triangle or a <em>transitive</em> one; in the latter, exactly one vertex beats the other two. A vertex $v$ is the “winner” of exactly $\binom{s(v)}{2}$ transitive triples (we choose two of the vertices it beat). So the number of cyclic triangles is
+  $$c = \binom n3 - \sum_v \binom{s(v)}2.$$
+  The sum of the scores is fixed: $\sum_v s(v) = \binom n2$. Since $\binom s2 = \frac{s^2 - s}{2}$, the QM–AM inequality gives
+  $$\sum_v s(v)^2 \ge \frac1n\Bigl(\sum_v s(v)\Bigr)^2 = \frac{n(n-1)^2}{4}.$$
+  Hence
+  $$\sum_v \binom{s(v)}2 \ge \frac{n(n-1)(n-3)}{8},$$
+  and for $n = 7$ this is $\frac{7 \cdot 6 \cdot 4}{8} = 21$. So $c \le \binom73 - 21 = 35 - 21 = 14$.</p>
+  <p>Equality holds when every score is $3$. Such a tournament exists: the vertices are $0, 1, \ldots, 6$, and $i \to i + 1, i + 2, i + 3$ (mod $7$). Here $c = 14$. The answer is $14$. (In general, for odd $n$ the maximum is $\frac{n(n-1)(n+1)}{24}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Nordhaus–Gaddum, 1956">
+  <p>Prove that for every graph $G$ with $n$ vertices,
+  $$\chi(G) + \chi(\overline{G}) \le n + 1.$$
+  Give an example where equality holds.</p>
+  <details class="hint"><p>Induction on $n$: delete a vertex $v$. When does the chromatic number increase when you put $v$ back?</p></details>
+  <details class="solution"><p>Induction on $n$. For $n = 1$: $1 + 1 = 2$. Let $n \ge 2$, let $v$ be any vertex, and let $G' = G - v$; then $\overline{G'} = \overline{G} - v$. Putting a vertex back increases the chromatic number by at most $1$ (the vertex can get a new color), so $\chi(G) \le \chi(G') + 1$ and $\chi(\overline{G}) \le \chi(\overline{G'}) + 1$.</p>
+  <p>If at least one of the two inequalities is strict, then by the inductive hypothesis
+  $$\begin{aligned} &\chi(G) + \chi(\overline{G})\\ &\quad \le \chi(G') + \chi(\overline{G'}) + 1\\ &\quad \le (n - 1) + 1 + 1 = n + 1. \end{aligned}$$</p>
+  <p>If both are equalities: $\chi(G) = \chi(G') + 1$ means that $d_G(v) \ge \chi(G')$. Indeed, if $v$ had fewer neighbors, then in a proper coloring of $G'$ with $\chi(G')$ colors its neighbors would not use up all the colors, and $v$ could also get an old color; then $\chi(G) \le \chi(G')$. Similarly, $d_{\overline{G}}(v) \ge \chi(\overline{G'})$. Adding these, and using $d_G(v) + d_{\overline{G}}(v) = n - 1$:
+  $$\chi(G') + \chi(\overline{G'}) \le n - 1,$$
+  and therefore $\chi(G) + \chi(\overline{G}) = \chi(G') + \chi(\overline{G'}) + 2 \le n + 1$.</p>
+  <p><strong>Equality case:</strong> $G = K_n$; then $\chi(G) = n$, $\overline{G}$ has no edges, and $\chi(\overline{G}) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 1991/4">
+  <p>A connected graph has $k$ edges. Prove that the edges can be labeled with the numbers $1, 2, \ldots, k$ (using each number exactly once) so that at every vertex of degree at least $2$, the greatest common divisor of the labels of the edges at that vertex is $1$.</p>
+  <details class="hint"><p>Two consecutive integers are relatively prime. Walk around the graph and number the edges in the order you traverse them! What happens at a vertex when you arrive at it for the first time?</p></details>
+  <details class="solution"><p><strong>The procedure.</strong> Start a counter at $1$. Start from a vertex $v_0$, and as long as the current vertex still has an unlabeled edge, walk along such an edge and give it the current value of the counter (then the counter increases). If we get stuck but unlabeled edges remain, we choose an already <em>visited</em> vertex that has an unlabeled edge and continue from there in the same way.</p>
+  <p><strong>We can always continue.</strong> Suppose there are unlabeled edges but none of them is incident to a visited vertex: take a path from $v_0$ to an endpoint of an unlabeled edge. The first edge of this path that leads from a visited vertex to an unvisited one is unlabeled (both endpoints of a labeled edge are visited)—a contradiction. So every edge gets a label, and each label is used exactly once.</p>
+  <p><strong>The condition holds.</strong> The edge labeled $1$ is incident to $v_0$, so the greatest common divisor there is $1$. Let $u \ne v_0$ be a vertex of degree at least $2$. The procedure first arrives at $u$ along an edge with some label $m$ (we start a new stretch only from a visited vertex, so the first visit happens this way). At that moment, the edge labeled $m$ is the only labeled edge at $u$—another labeled edge would mean that we had already been at $u$. Since $d(u) \ge 2$, $u$ has an unlabeled edge, so the walk continues from $u$ along the edge labeled $m + 1$. $\gcd(m,\, m + 1) = 1$, so the greatest common divisor of the labels of the edges at $u$ is also $1$.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Bipartite graph</strong> ⇔ no odd cycle. Proof: layering by the distance from $r$ (or 2-coloring along a spanning tree), and cutting an odd cycle out of an odd closed walk. In a bipartite graph every cycle has even length.</li>
+    <li>A <strong>spanning tree</strong> exists exactly in connected graphs (by growing a tree, or by taking a minimum number of edges). In connected graphs, do induction by <strong>deleting a leaf of a spanning tree</strong>: what remains is connected.</li>
+    <li><strong>Degree sequences:</strong> an even sum and $d_1 \le n - 1$ are necessary; the full characterization is the <strong>Havel–Hakimi algorithm</strong> (with an edge-swap, extremal proof). Positive integers are the degrees of a tree if and only if their sum is $2n - 2$.</li>
+    <li><strong>Tournament:</strong> one directed edge between every pair of vertices; the scores sum to $\binom n2$. <strong>Rédei:</strong> there is always a Hamiltonian path (insertion). <strong>Landau:</strong> a vertex with the most points is a king.</li>
+    <li><strong>Coloring:</strong> $\chi(G) \le \Delta(G) + 1$ by greedy coloring; the bound is sharp ($K_n$, odd cycles), but the result of the greedy algorithm depends on the order. A color class is an independent set, so there is always an independent set with at least $\frac{n}{\Delta + 1}$ elements.</li>
+    <li><strong>Modeling:</strong> decide what is a vertex and what is an edge; rows and columns, two kinds of objects → a bipartite graph; winning → a tournament; clashes → coloring; passing along → a spanning tree. An extremal choice plus a local improvement (splits, edge swaps) is the most common proof scheme.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

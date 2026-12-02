@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods for Diophantine Equations</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-07">
+<main class="lesson">
+
+<h1>Methods for Diophantine Equations</h1>
+<p class="lead">There is no general recipe for the nonlinear Diophantine equations that come up in competitions, but there is a well-tested toolkit: factoring, modular analysis with higher powers, bounding, squeezing between two consecutive powers, relatively prime factors, infinite descent, and the tricks of digit problems. In this lesson we practice each of them on classic problems, and we also look at how to figure out which one to reach for.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Look at these three equations, which at first glance are very similar:</p>
+$$\begin{gathered}
+\text{(a)}\;\; x^2 + x + 1 = y^2,\\
+\text{(b)}\;\; x^2 + y^2 = 3z^2,\\
+\text{(c)}\;\; x^2 + y^2 = 2z^2.
+\end{gathered}$$
+<p>All three are quadratic, have two or three unknowns, and have small coefficients. Yet their solutions behave completely differently:</p>
+<ul>
+  <li>Equation (a) has exactly four integer solutions: $(0,\,\pm1)$ and $(-1,\,\pm1)$. The reason is that for positive $x$ the left side always falls between two consecutive perfect squares, $x^2$ and $(x+1)^2$.</li>
+  <li>Equation (b) has only the solution $(0,\,0,\,0)$. If there were another solution, then divisibility by $3$ would let us divide all three numbers by $3$ and get a solution again, and again, forever. This is infinite descent.</li>
+  <li>Equation (c) has infinitely many solutions, for example $1^2 + 1^2 = 2\cdot 1^2$, $1^2 + 7^2 = 2\cdot 5^2$, $7^2 + 17^2 = 2\cdot 13^2$.</li>
+</ul>
+<p>So one tiny change ($2$ instead of $3$) changes everything. This is no accident: in the world of Diophantine equations there is no method that solves every equation. Instead, you need to know a handful of powerful ideas and recognize when each one works. In the lesson <a href="../4/4-number-theory-05.html">Elementary Methods for Nonlinear Diophantine Equations</a> we already saw the basics (factor pairs, parity, simple bounds, the discriminant). Now we develop them to the competition level and add new tools.</p>
+
+<div class="box history">
+  <p>In 1900 David Hilbert included among the $23$ great open problems of mathematics the question of whether there is a procedure that decides, in finitely many steps, for any Diophantine equation whether it has an integer solution (this is <em>Hilbert's tenth problem</em>). In 1970 Yuri Matiyasevich, building on the work of Julia Robinson, Martin Davis, and Hilary Putnam, proved that such a general procedure <strong>does not exist</strong>. That is why there is no single “the” method, only methods.</p>
+</div>
+
+<div class="box method" data-title="the Diophantine toolkit">
+  <ol>
+    <li><strong>Factoring:</strong> rewrite the equation in the form “product $=$ constant” and check all the factor pairs.</li>
+    <li><strong>Modular analysis (ruling out solutions modulo $m$):</strong> look for a modulus with respect to which the remainders of the two sides never agree.</li>
+    <li><strong>Bounding:</strong> use ordering ($x \le y \le z$) and inequalities to narrow down to finitely many cases.</li>
+    <li><strong>Squeezing:</strong> show that an expression lies strictly between two consecutive perfect squares (cubes, …), so it cannot be one itself.</li>
+    <li><strong>Relatively prime factors:</strong> if the product of two relatively prime positive numbers is a perfect square, then both are perfect squares.</li>
+    <li><strong>Infinite descent:</strong> produce a “smaller” solution from a given one; at the smallest solution this leads to a contradiction.</li>
+    <li><strong>Digit tricks:</strong> the base-$10$ expansion, $S(n) \equiv n \pmod 9$, repunits.</li>
+  </ol>
+  <p>In harder problems these rarely appear alone: typically modular analysis or factoring narrows down the possibilities, and a bound or a squeeze finishes off what remains.</p>
+</div>
+
+<h2>Factoring: Advanced Ways to Complete a Product</h2>
+<p>Let’s start with a review example, because the same idea comes back in the harder cases too: <em>complete the expression so that it becomes a product</em>.</p>
+
+<div class="box example" data-title="$xy - 2x - 3y = 5$ (review)">
+  <p><strong>Problem.</strong> Solve over the integers: $xy - 2x - 3y = 5$.</p>
+  <p><strong>How could we come up with this?</strong> In the product $(x - a)(y - b) = xy - bx - ay + ab$, the coefficient of $x$ is $-b$ and that of $y$ is $-a$. We need $-2x$ and $-3y$, so $b = 2$, $a = 3$, and we add the missing term $ab = 6$ to both sides:</p>
+  $$\begin{gathered}
+  xy - 2x - 3y + 6 = 11\\
+  \iff (x - 3)(y - 2) = 11.
+  \end{gathered}$$
+  <p><strong>Solution.</strong> Since $11$ is prime, $x - 3$ is one of the numbers $\pm1$, $\pm 11$, and $y - 2 = 11/(x-3)$:</p>
+  <table class="compact">
+    <tr><th>$x - 3$</th><td>$1$</td><td>$11$</td><td>$-1$</td><td>$-11$</td></tr>
+    <tr><th>$y - 2$</th><td>$11$</td><td>$1$</td><td>$-11$</td><td>$-1$</td></tr>
+    <tr><th>$(x,\,y)$</th><td>$(4,\,13)$</td><td>$(14,\,3)$</td><td>$(2,\,-9)$</td><td>$(-8,\,1)$</td></tr>
+  </table>
+  <p>There are four solutions. (Check, e.g., $(4,\,13)$: $52 - 8 - 39 = 5$.)</p>
+</div>
+
+<p>Factoring also has a visual meaning. If $N \ne 0$, then the equation $(x-3)(y-2) = N$ gives $x \ne 3$ and $y = 2 + N/(x-3)$, so the set of solutions in the plane is the graph of this function. This curve is called a <em>hyperbola</em>: it consists of two branches (one in the region $x \gt 3$, the other in the region $x \lt 3$), and the branches get closer and closer to the lines $x = 3$ and $y = 2$ but never reach them. The integer solutions are the <em>lattice points</em> of the hyperbola, and their number is exactly the number of (positive and negative) divisors of $N$.</p>
+
+<figure class="geo" data-bbox="-16,15.5,17,-11" data-axis="true" data-grid="true" data-hint="Drag the slider! The red points are the lattice points of the hyperbola, that is, the integer solutions of the equation.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[-15.2, 14], [-8.5, 14], [-12, 11, 12]], {
+      name: 'N', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const N = () => Math.round(s.Value());
+    const divs = () => { const n = Math.abs(N()); let c = 0; for (let d = 1; d <= n; d++) if (n % d === 0) c++; return c; };
+    b.create('line', [[3, 0], [3, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('line', [[0, 2], [1, 2]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('functiongraph', [x => 2 + N() / (x - 3), -16, 2.995], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('functiongraph', [x => 2 + N() / (x - 3), 3.005, 17], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('segment', [[3, -11], [3, 15.5]], {...fx, strokeColor: C.blue, strokeWidth: 2.5, visible: () => N() === 0});
+    for (let d = -12; d <= 12; d++) {
+      if (d === 0) continue;
+      b.create('point', [() => 3 + d, () => 2 + N() / d], {...fx, name: '', size: 4, color: C.red, showInfobox: false,
+        visible: () => N() !== 0 && N() % d === 0});
+    }
+    b.create('text', [-15.4, -6.2, () => '(x-3)(y-2) = ' + N()], {...fx, useKatex: true, anchorY: 'middle', fontSize: 14, strokeColor: C.blue});
+    b.create('text', [-15.4, -8, () => 'xy - 2x - 3y = ' + (N() - 6)], {...fx, useKatex: true, anchorY: 'middle', fontSize: 14, strokeColor: C.fg});
+    b.create('text', [-15.4, -9.8, () => N() === 0 ? 'infinitely many lattice points' : (2 * divs()) + ' integer solutions'], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.red});
+  </script>
+  <figcaption>The hyperbola $(x-3)(y-2) = N$ and its lattice points. The case $N = 11$ is the example above. Notice that for prime $N$ there are always $4$ lattice points, but for $N = 12$ there are $12$, because $12$ has $6$ positive divisors. For $N = 0$ the “hyperbola” degenerates into two lines.</figcaption>
+</figure>
+
+<h3>Completing the square, then a difference of squares</h3>
+<p>If you are asked when an expression of the form $n^2 + bn + c$ is a perfect square, factoring is not immediately visible. The idea: write $n^2 + bn + c = m^2$ and complete the square on the left side. To avoid fractions, first multiply by $4$:</p>
+$$4m^2 = (2n + b)^2 + (4c - b^2).$$
+<p>This gives $(2m)^2 - (2n+b)^2 = 4c - b^2$, and the left side is a difference of two squares, so it factors. A <em>constant</em> is left on the right side, and now the factor pairs can take over.</p>
+
+<div class="box example" data-title="when is $n^2 + 19n + 92$ a perfect square?">
+  <p><strong>Problem.</strong> For which integers $n$ is $n^2 + 19n + 92$ a perfect square? (A classic problem.)</p>
+  <p><strong>Solution.</strong> Let $n^2 + 19n + 92 = m^2$, where $m \ge 0$ is an integer. Multiply by $4$ and complete the square (using the identity $(2n+19)^2 = 4n^2 + 76n + 361$):</p>
+  $$\begin{aligned}
+  4m^2 &= 4n^2 + 76n + 368\\
+  &= (2n + 19)^2 + 7.
+  \end{aligned}$$
+  <p>Let $k = 2n + 19$. Then $(2m)^2 - k^2 = 7$, that is,</p>
+  $$(2m - k)(2m + k) = 7.$$
+  <p>The sum of the two factors is $4m \ge 0$ and their product is positive, so both are positive: $\{2m - k,\ 2m + k\} = \{1,\ 7\}$. Adding them gives $4m = 8$, so $m = 2$ and $k = \pm 3$. Hence $2n + 19 = 3$ or $2n + 19 = -3$, that is, $n = -8$ or $n = -11$.</p>
+  <p><strong>Check.</strong> $n = -8$: $64 - 152 + 92 = 4 = 2^2$; $n = -11$: $121 - 209 + 92 = 4$. There are no other solutions.</p>
+  <p><strong>What should we watch out for?</strong> Without multiplying by $4$, the completed square would be $\left(n + \tfrac{19}{2}\right)^2$, with fractions. After the multiplication everything stays an integer. Notice also that the method gives a <em>squeeze</em> at the same time: for large $|k|$ ($|k| \ge 4$) we have $k^2 \lt k^2 + 7 \lt (|k|+1)^2$, so $k^2 + 7 = (2m)^2$ cannot be a perfect square; hence only $|k| \le 3$ is possible.</p>
+</div>
+
+<p>Another kind of completion is when we add and subtract a term in an expression so that a difference of two squares appears. The most famous identity of this kind is the <em>Sophie Germain identity</em>:</p>
+$$\begin{aligned}
+a^4 + 4b^4 &= (a^2 + 2b^2)^2 - (2ab)^2\\
+&= (a^2 - 2ab + 2b^2)(a^2 + 2ab + 2b^2).
+\end{aligned}$$
+
+<div class="box example" data-title="when is $n^4 + 4$ prime?">
+  <p><strong>Problem.</strong> For which positive integers $n$ is $n^4 + 4$ prime?</p>
+  <p><strong>How could we come up with this?</strong> Small cases: $n = 1$: $5$ (prime); $n = 2$: $20$; $n = 3$: $85 = 5 \cdot 17$; $n = 5$: $629 = 17 \cdot 37$. It looks as if the number always factors, so let’s find the factorization as a formula.</p>
+  <p><strong>Solution.</strong> The Sophie Germain identity with $a = n$, $b = 1$ gives</p>
+  $$n^4 + 4 = (n^2 - 2n + 2)(n^2 + 2n + 2).$$
+  <p>For $n \ge 1$ the larger factor is at least $5$, and the smaller one is $n^2 - 2n + 2 = (n-1)^2 + 1 \ge 1$. If $n \ge 2$, then $(n-1)^2 + 1 \ge 2$, so both factors are at least $2$ and the number is composite. If $n = 1$, the smaller factor is $1$, and $n^4 + 4 = 5$ is prime. The answer: only $n = 1$.</p>
+</div>
+
+<h3>Checking factor pairs systematically</h3>
+<p>If after factoring a larger number stands on the right side, the number of solutions follows from the number of divisors, and there is no need to list them one by one. By the <a href="../4/4-number-theory-02.html">fundamental theorem of arithmetic</a>, if $N = p_1^{\alpha_1} \cdots p_r^{\alpha_r}$, then the number of positive divisors of $N$ is $d(N) = (\alpha_1 + 1) \cdots (\alpha_r + 1)$.</p>
+
+<div class="box thm" data-title="$\dfrac1x + \dfrac1y = \dfrac1n$">
+  <p>Let $n$ be a positive integer. The number of positive integer solutions (ordered pairs $(x,\,y)$) of the equation $\dfrac1x + \dfrac1y = \dfrac1n$ is $d(n^2)$.</p>
+</div>
+<div class="box proof">
+  <p>If $x$, $y$ is a positive solution, then $\frac1x \lt \frac1n$ and $\frac1y \lt \frac1n$, so $x \gt n$ and $y \gt n$. Multiplying by the denominators gives $ny + nx = xy$, that is, $xy - nx - ny = 0$, and adding $n^2$ gives</p>
+  $$(x - n)(y - n) = n^2.$$
+  <p>Here $x - n$ and $y - n$ are positive integers, so $x - n = t$ is a positive divisor of $n^2$, and $y - n = n^2/t$. Conversely, every positive divisor $t \mid n^2$ gives a solution: $x = n + t$, $y = n + n^2/t$. This correspondence is a bijection, so the number of solutions equals the number of positive divisors of $n^2$.</p>
+</div>
+<p>For example, for $n = 6$ we have $n^2 = 36 = 2^2 \cdot 3^2$, so there are $d(36) = 3 \cdot 3 = 9$ solutions. Since $d(n^2)$ is always odd (every exponent is even, so every $\alpha_i + 1$ is odd), there is exactly one solution with $x = y$: the one belonging to the divisor $t = n$, namely $x = y = 2n$.</p>
+
+<div class="box note">
+  <p>If you need <em>all</em> integer solutions, you must also take the negative factor pairs into account and exclude those in which $x = 0$ or $y = 0$ (there the original equation is meaningless). Similarly, if a factor can only be odd (for example $2x + 1$), then you only need to look at the odd divisors. It pays to think through such restrictions <em>before</em> writing down the table; this saves a great many cases.</p>
+</div>
+
+<h2>Modular Analysis with Higher Powers</h2>
+<p>In the lesson <a href="../5/5-number-theory-01.html">Congruences in Competition Problems: Unsolvability and Remainders of Powers</a> we saw that perfect squares leave only the remainders $0$, $1$, $4$ modulo $8$, and perfect cubes leave only the remainders $0$, $1$, or $-1$ both modulo $7$ and modulo $9$. Competition problems often involve fourth and fifth powers, and these call for other moduli.</p>
+
+<div class="box thm" data-title="fourth powers modulo $16$">
+  <p>For every integer $x$, $x^4 \equiv 0$ or $1 \pmod{16}$. More precisely: if $x$ is even, then $16 \mid x^4$; if $x$ is odd, then $x^4 \equiv 1 \pmod{16}$.</p>
+</div>
+<div class="box proof">
+  <p>If $x = 2k$, then $x^4 = 16k^4$. If $x$ is odd, then, by what we know about squares modulo $8$, $x^2 = 8l + 1$ for some integer $l$, so</p>
+  $$\begin{aligned}
+  x^4 &= (8l + 1)^2 = 64l^2 + 16l + 1\\
+  &\equiv 1 \pmod{16}.
+  \end{aligned}$$
+</div>
+
+<p>Notice: of the $16$ possible remainders, fourth powers take only two! Similarly “poor” sets of remainders occur for other powers too. The table below collects the moduli worth trying first. (Each row can be checked by running through a complete residue system.)</p>
+
+<table class="compact">
+  <tr><th>power</th><th>modulus</th><th>possible remainders</th></tr>
+  <tr><td>$x^2$</td><td>$3$; $4$; $8$</td><td>$\{0, 1\}$; $\{0, 1\}$; $\{0, 1, 4\}$</td></tr>
+  <tr><td>$x^2$</td><td>$5$</td><td>$\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^3$</td><td>$7$; $9$</td><td>$\{0, \pm 1\}$; $\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^4$</td><td>$5$; $16$</td><td>$\{0, 1\}$; $\{0, 1\}$</td></tr>
+  <tr><td>$x^5$</td><td>$11$</td><td>$\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^6$</td><td>$7$; $9$</td><td>$\{0, 1\}$; $\{0, 1\}$</td></tr>
+</table>
+
+<div class="box method" data-title="which modulus should we choose?">
+  <ul>
+    <li>Look for a modulus with respect to which the powers in the equation take <strong>few</strong> remainders. The pattern of the table: for $k$th powers, good choices are a prime of the form $2k+1$ ($7$ for cubes, $11$ for fifth powers), a prime of the form $k+1$ ($3$ for squares, $5$ for fourth powers), and suitable powers of $2$ and $3$ ($8$, $16$, $9$).</li>
+    <li>If <em>different</em> powers appear in the equation (for example $y^2$ and $x^5$), you need a modulus that restricts both: for $y^2 = x^5 - 4$ it is $11$ (see the problems).</li>
+    <li>If a coefficient “gets in the way” (e.g., $7y^3$), choose the modulus so that this term vanishes.</li>
+    <li>For a sum of many terms, the modulus should be such that the sum of the remainders “cannot reach” the remainder of the right side: modulo $16$, a sum of $14$ fourth powers can be at most $14$.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: why exactly these moduli?</summary>
+  <p>The pattern of the table is no accident. Later, with Fermat’s little theorem, we will see that if $p$ is prime and $p \nmid x$, then $x^{p-1} \equiv 1 \pmod p$. It follows, for example, that for a prime $p = 2k + 1$ we have $\left(x^k\right)^2 \equiv 1$, so $x^k \equiv \pm 1 \pmod p$; this is where the set of remainders $\{0, \pm1\}$ comes from. We don’t need this in this lesson: every row of the table can also be verified by simply trying all cases.</p>
+</details>
+
+<div class="box example" data-title="USAMO 1979/1">
+  <p><strong>Problem.</strong> Are there integers $n_1, n_2, \ldots, n_{14}$ such that</p>
+  $$n_1^4 + n_2^4 + \ldots + n_{14}^4 = 1599?$$
+  <p><strong>How could we come up with this?</strong> A sum of fourth powers appears, and the number of terms, $14$, is suspiciously just below $16$. The modulus $16$ sends fourth powers to $0$ or $1$, so the remainder of the sum is simply the number of odd terms.</p>
+  <p><strong>Solution.</strong> Modulo $16$ the remainder of every $n_i^4$ is $0$ or $1$, so the left side is congruent to the number of odd $n_i$, which lies between $0$ and $14$. The right side, however, is $1599 = 99 \cdot 16 + 15$, that is, $1599 \equiv 15 \pmod{16}$. Since $15$ is not among the numbers $0, 1, \ldots, 14$, there is no solution.</p>
+</div>
+
+<div class="box example" data-title="$a^3 + b^3 + 4$ is never a perfect cube">
+  <p><strong>Problem.</strong> Prove that there are no integers $a$, $b$, $c$ with $a^3 + b^3 + 4 = c^3$.</p>
+  <p><strong>Solution.</strong> Modulo $9$ every perfect cube leaves remainder $0$, $1$, or $-1$. Therefore</p>
+  $$\begin{gathered}
+  a^3 + b^3 + 4 \equiv 4 + r \pmod 9,\\
+  \text{where}\quad r \in \{-2, -1, 0, 1, 2\},
+  \end{gathered}$$
+  <p>so the remainder of the left side modulo $9$ is one of the numbers $2$, $3$, $4$, $5$, $6$. The remainder of the right side, $c^3$, however, is $0$, $1$, or $8$. The two sets of remainders have no common element, so there is no solution.</p>
+  <p><strong>What should we watch out for?</strong> Modulo $7$ this would not work: there $a^3 + b^3 + 4$ can be $4 + 2 = 6 \equiv -1$, which is a cubic residue. Sometimes you have to try several moduli.</p>
+</div>
+
+<div class="box example" data-title="if $7 \mid a^3 + b^3 + c^3$, then $7 \mid abc$">
+  <p><strong>Problem.</strong> Prove that if the integers $a$, $b$, $c$ satisfy $7 \mid a^3 + b^3 + c^3$, then at least one of the three numbers is divisible by $7$.</p>
+  <p><strong>Solution (by contradiction).</strong> Suppose that none of them is divisible by $7$. Then each of the three cubes leaves remainder $+1$ or $-1$ modulo $7$, so the remainder of the sum is a sum of three numbers $\pm1$: $-3$, $-1$, $1$, or $3$ (an odd number of absolute value at most $3$). None of these is divisible by $7$. Contradiction.</p>
+</div>
+
+<h2>Bounding: Ordering the Unknowns and Bounding the Smallest One</h2>
+<p>If the equation is symmetric, we may assume that the unknowns are in increasing order. Then we often get a bound on the smallest (or largest) unknown right away, and we are left with finitely many cases.</p>
+
+<div class="box example" data-title="$\dfrac1x + \dfrac1y + \dfrac1z = 1$">
+  <p><strong>Problem.</strong> Find all positive integer solutions.</p>
+  <p><strong>How could we come up with this?</strong> The equation is symmetric, so we look for the solutions up to order and assume that $x \le y \le z$. Then $\frac1x$ is the largest term, so it is at least one third of the sum.</p>
+  <p><strong>Solution.</strong> Since $\frac1x \ge \frac1y \ge \frac1z$,</p>
+  $$1 = \frac1x + \frac1y + \frac1z \le \frac3x, \quad\text{that is,}\quad x \le 3.$$
+  <p>$x = 1$ is impossible (then $\frac1y + \frac1z = 0$ would follow). Two cases remain.</p>
+  <ul>
+    <li>$x = 2$: $\frac1y + \frac1z = \frac12$, and since $y \le z$, $\frac12 \le \frac2y$, so $y \le 4$; moreover $\frac1y \lt \frac12$, so $y \ge 3$. $y = 3$ gives $z = 6$, and $y = 4$ gives $z = 4$.</li>
+    <li>$x = 3$: $\frac1y + \frac1z = \frac23$, and $\frac23 \le \frac2y$, so $y \le 3$; but $y \ge x = 3$, so $y = 3$ and $z = 3$.</li>
+  </ul>
+  <p>Up to order there are three solutions: $\{2, 3, 6\}$, $\{2, 4, 4\}$, $\{3, 3, 3\}$. As ordered triples there are $6 + 3 + 1 = 10$ solutions.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 190" role="img" aria-label="Three triangles with angles of 60-60-60, 90-45-45, and 90-60-30 degrees">
+    <!-- (3,3,3): equilateral triangle -->
+    <polygon points="20,150 160,150 90,28.8" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <text x="90" y="178" text-anchor="middle" font-size="18" fill="currentColor">(3, 3, 3)</text>
+    <text x="34" y="144" font-size="16" fill="var(--fg-muted)">60°</text>
+    <text x="116" y="144" font-size="16" fill="var(--fg-muted)">60°</text>
+    <text x="76" y="64" font-size="16" fill="var(--fg-muted)">60°</text>
+    <!-- (2,4,4): isosceles right triangle -->
+    <polygon points="200,150 340,150 200,10" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="200,136 214,136 214,150" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="270" y="178" text-anchor="middle" font-size="18" fill="currentColor">(2, 4, 4)</text>
+    <text x="286" y="144" font-size="16" fill="var(--fg-muted)">45°</text>
+    <text x="204" y="62" font-size="16" fill="var(--fg-muted)">45°</text>
+    <!-- (2,3,6): 30-60-90 -->
+    <polygon points="380,150 520,150 380,69.2" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="380,136 394,136 394,150" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="450" y="178" text-anchor="middle" font-size="18" fill="currentColor">(2, 3, 6)</text>
+    <text x="446" y="145" font-size="16" fill="var(--fg-muted)">30°</text>
+    <text x="383" y="106" font-size="16" fill="var(--fg-muted)">60°</text>
+  </svg>
+  <figcaption>The geometric meaning of the solutions: $1/x + 1/y + 1/z = 1$ if and only if $180^\circ/x + 180^\circ/y + 180^\circ/z = 180^\circ$, that is, if there is a triangle with angles $180^\circ/x$, $180^\circ/y$, and $180^\circ/z$. Only these three such triangles exist, and they are exactly the ones that tile the plane when the triangles are reflected across their sides.</figcaption>
+</figure>
+
+<div class="box method" data-title="bounding the smallest unknown">
+  <p>If the sum of $k$ positive terms is a given number $A$, then the largest term is at least $\frac{A}{k}$ and the smallest is at most $\frac{A}{k}$. In equations with fractions ($\frac1x + \ldots$) this gives an upper bound on the smallest denominator; once that is fixed, repeat the same step for the remaining equation. Each step leaves finitely many cases, so the whole procedure is finite.</p>
+</div>
+
+<h2>Squeezing between Two Consecutive Powers</h2>
+<p>One of the most effective forms of bounding is when, instead of bounding an unknown, we show that an expression lies <em>between</em> two <em>consecutive</em> perfect squares (or perfect cubes). The basic idea is simple:</p>
+
+<div class="box lemma" data-title="squeezing">
+  <p>If $A \ge 0$ is an integer, then there is no integer $m$ with $A^2 \lt m^2 \lt (A + 1)^2$. Similarly, if $A$ is an integer, there is no integer $m$ with $A^3 \lt m^3 \lt (A+1)^3$.</p>
+</div>
+<div class="box proof">
+  <p>If $A^2 \lt m^2 \lt (A+1)^2$, then (taking square roots of nonnegative numbers) $A \lt |m| \lt A + 1$, but there is no integer between two consecutive integers. In the cubic case, cubing is strictly increasing, so $A \lt m \lt A + 1$ follows, which is impossible in the same way.</p>
+</div>
+
+<div class="box example" data-title="$x^2 + x + 1 = y^2$">
+  <p><strong>Problem.</strong> Solve over the integers: $x^2 + x + 1 = y^2$.</p>
+  <p><strong>Solution.</strong> If $x \ge 1$, then</p>
+  $$x^2 \lt x^2 + x + 1 \lt x^2 + 2x + 1 = (x+1)^2,$$
+  <p>because the left inequality needs $x + 1 \gt 0$ and the right one needs $x \gt 0$. By squeezing, there is no solution in this case.</p>
+  <p>If $x \le -2$, use the symmetry: the substitution $x \mapsto -1 - x$ does not change the left side, because $(-1-x)^2 + (-1-x) + 1 = x^2 + x + 1$. So the values $x \le -2$ are carried to the values $x' = -1 - x \ge 1$, where we already know that there is no solution.</p>
+  <p>That leaves $x = 0$ and $x = -1$: for both, the left side is $1$, so $y = \pm 1$. The solutions: $(0,\,1)$, $(0,\,-1)$, $(-1,\,1)$, $(-1,\,-1)$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 120" role="img" aria-label="Number line: n squared, n squared plus n plus 1, n plus 1 squared; the distances are n plus 1 and n">
+    <line x1="30" y1="60" x2="510" y2="60" stroke="currentColor" stroke-width="2"/>
+    <line x1="70" y1="50" x2="70" y2="70" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="470" y1="50" x2="470" y2="70" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="283" cy="60" r="7" fill="var(--warn)"/>
+    <text x="70" y="100" text-anchor="middle" font-size="21" fill="currentColor"><tspan font-style="italic">n</tspan>²</text>
+    <text x="474" y="100" text-anchor="middle" font-size="21" fill="currentColor">(<tspan font-style="italic">n</tspan> + 1)²</text>
+    <text x="283" y="100" text-anchor="middle" font-size="21" fill="var(--warn)"><tspan font-style="italic">n</tspan>² + <tspan font-style="italic">n</tspan> + 1</text>
+    <path d="M 74 46 Q 176 22 279 46" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <path d="M 287 46 Q 378 22 466 46" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="176" y="22" text-anchor="middle" font-size="19" fill="var(--fg-muted)"><tspan font-style="italic">n</tspan> + 1</text>
+    <text x="378" y="22" text-anchor="middle" font-size="19" fill="var(--fg-muted)"><tspan font-style="italic">n</tspan></text>
+  </svg>
+  <figcaption>The distance between two consecutive perfect squares is $2n+1$. The number $n^2 + n + 1$ splits this distance into parts of length $n+1$ and $n$, so for $n \ge 1$ it lies strictly between the two squares.</figcaption>
+</figure>
+
+<div class="box example" data-title="$x^4 + x^3 + x^2 + x + 1 = y^2$">
+  <p><strong>Problem.</strong> For which integers $x$ is $x^4 + x^3 + x^2 + x + 1$ a perfect square? (A classic problem.)</p>
+  <p><strong>How could we come up with this?</strong> For large $x$ the square root of the expression is approximately $x^2 + \frac{x}{2}$, because $\left(x^2 + \frac x2\right)^2 = x^4 + x^3 + \frac{x^2}{4}$. Because of the fraction, multiply by $4$: $4y^2 = (2y)^2$ is a perfect square, and $(2x^2 + x)^2 = 4x^4 + 4x^3 + x^2$. The candidates for the squeeze are $2x^2 + x$ and $2x^2 + x + 1$.</p>
+  <p><strong>Solution.</strong> Let $y^2 = x^4 + x^3 + x^2 + x + 1$ and $A = 2x^2 + x$. Then $A = x(2x + 1) \ge 0$ for every integer $x$, and</p>
+  $$\begin{aligned}
+  4y^2 - A^2 &= 3x^2 + 4x + 4,\\
+  (A+1)^2 - 4y^2 &= x^2 - 2x - 3\\
+  &= (x - 3)(x + 1).
+  \end{aligned}$$
+  <p>The first difference is always positive, because $3x^2 + 4x + 4 = 2x^2 + (x + 2)^2 \gt 0$. The second is positive if $x \gt 3$ or $x \lt -1$ (then $(x-3)(x+1) \gt 0$). In that case $A^2 \lt (2y)^2 \lt (A+1)^2$, which is impossible by squeezing.</p>
+  <p>Only $x \in \{-1, 0, 1, 2, 3\}$ remain. Substituting: $x = -1$: $1$; $x = 0$: $1$; $x = 1$: $5$; $x = 2$: $31$; $x = 3$: $121 = 11^2$. So the expression is a perfect square exactly for $x = -1$, $0$, $3$.</p>
+  <p><strong>What should we watch out for?</strong> Squeezing works only for “large enough” $|x|$. The small cases left over must always be checked one by one; this is where we found the non-obvious solution $x = 3$.</p>
+</div>
+
+<h2>Relatively Prime Factors</h2>
+<p>If we know that a product is a perfect square, in general we can say nothing about the factors ($2 \cdot 8 = 16$). If, however, the factors are relatively prime, the situation is completely different.</p>
+
+<div class="box lemma" data-title="relatively prime factors">
+  <p>Let $a$, $b$ be positive integers with $\gcd(a,\,b) = 1$, and let $k \ge 2$ be an integer. If $ab = c^k$ for some positive integer $c$, then $a$ and $b$ are both $k$th powers. In particular: if $ab = c^2$ and $\gcd(a,\,b) = 1$, then $a$ and $b$ are perfect squares.</p>
+</div>
+<div class="box proof">
+  <p>Positivity of $c$ is no restriction: if $ab = c^k$ for some integer $c$, then $c \ne 0$ (because $ab \gt 0$); for even $k$ we can take $|c|$ instead of $c$, since $|c|^k = c^k$, and for odd $k$ we already have $c \gt 0$ because $c^k = ab \gt 0$. If $c = 1$, then $a = b = 1$, and we are done. Otherwise, by the fundamental theorem of arithmetic, write the prime factorization of $c$: $c = p_1^{e_1} \cdots p_r^{e_r}$. Then $ab = c^k = p_1^{ke_1} \cdots p_r^{ke_r}$. A prime $p_i$ cannot divide both $a$ and $b$, because $\gcd(a,\,b) = 1$. Therefore the prime power $p_i^{ke_i}$ lies entirely in $a$ or entirely in $b$. Thus every exponent in the prime factorization of $a$ is divisible by $k$ ($a$ is a product of some of the $p_i^{ke_i}$), so $a = u^k$, where $u$ is the product of the corresponding $p_i^{e_i}$; in the same way $b = v^k$.</p>
+</div>
+
+<div class="box cor" data-title="when the factors are not relatively prime">
+  <p>If $ab = c^2$ ($a, b \gt 0$) and $\gcd(a,\,b) = d$, then $a = d\,u^2$ and $b = d\,v^2$ for some relatively prime positive integers $u$, $v$.</p>
+</div>
+<div class="box proof">
+  <p>Let $a = d a'$, $b = d b'$, where $\gcd(a',\,b') = 1$. Then $d^2 a' b' = c^2$, so $d^2 \mid c^2$, and comparing the exponents in the prime factorizations gives $d \mid c$. Hence $a'b' = (c/d)^2$, and by the lemma $a' = u^2$, $b' = v^2$.</p>
+</div>
+
+<div class="box warn">
+  <p>The lemma is about positive numbers. With negative factors a sign can come in: $(-1)\cdot(-4) = 4$, and neither $-1$ nor $-4$ is a perfect square (only $-1$ times one). If the signs of the factors are not certain, handle them separately: $a = \pm u^2$, $b = \pm v^2$ with the same sign.</p>
+</div>
+
+<p>The key step of the method is always the same: <strong>prove that the factors are relatively prime</strong>. For this we use the rule <a href="../4/4-number-theory-01.html">learned earlier</a>: a common divisor also divides every integer linear combination of the factors. For example, $\gcd(n,\,n+1) = 1$, because a common divisor divides their difference, $1$; and $\gcd(x,\,x^2+1) = 1$, because a common divisor divides $(x^2 + 1) - x\cdot x = 1$.</p>
+
+<div class="box example" data-title="$y^2 = x^3 + x$">
+  <p><strong>Problem.</strong> Solve over the integers: $y^2 = x^3 + x$.</p>
+  <p><strong>Solution.</strong> The right side is $x(x^2 + 1)$. If $x \lt 0$, it is negative and cannot be a perfect square. If $x = 0$, then $y = 0$. Let $x \ge 1$. Then $x$ and $x^2 + 1$ are positive and relatively prime (see above), and their product is a perfect square, so by the lemma both are perfect squares. But $x^2 + 1$ cannot be a perfect square, because for $x \ge 1$</p>
+  $$x^2 \lt x^2 + 1 \lt (x + 1)^2.$$
+  <p>So the only solution is $(0,\,0)$. Notice that after the lemma, a squeeze finished the proof.</p>
+</div>
+
+<div class="box example" data-title="the product of three consecutive numbers is not a perfect square">
+  <p><strong>Problem.</strong> Prove that the product of three consecutive positive integers is never a perfect square.</p>
+  <p><strong>How could we come up with this?</strong> In the product $n(n+1)(n+2)$ the middle factor is relatively prime to the two outer ones. If we “split off” the middle one, the other part is $n(n+2) = (n+1)^2 - 1$, and we can rule out that it is a perfect square by squeezing.</p>
+  <p><strong>Solution.</strong> Suppose that $n(n+1)(n+2) = m^2$ with $n \ge 1$. Since $\gcd(n+1,\,n) = 1$ and $\gcd(n+1,\,n+2) = 1$, $n + 1$ is also relatively prime to the product $n(n+2)$ (a common prime divisor would divide $n$ or $n+2$). By the lemma, $n + 1 = a^2$ and $n(n+2) = b^2$ for some positive integers $a$, $b$. But</p>
+  $$n(n+2) = (n+1)^2 - 1,$$
+  <p>and for $n \ge 1$ we have $n^2 \lt n^2 + 2n \lt (n+1)^2$, so $n(n+2)$ lies between two consecutive perfect squares and cannot be a perfect square. Contradiction.</p>
+</div>
+
+<div class="box history">
+  <p>In 1975 Paul Erdős and John Selfridge proved a much deeper generalization: the product of <em>any number</em> (at least two) of consecutive positive integers is never a perfect power. As we have seen, the cases of two and three factors can be handled with elementary tools.</p>
+</div>
+
+<h2>Infinite Descent</h2>
+<p>Let’s return to equation (b) from the introduction. The name of the method comes from Pierre de Fermat (<em>descente infinie</em>), who used it to prove several of his famous theorems.</p>
+
+<div class="box example" data-title="$x^2 + y^2 = 3z^2$">
+  <p><strong>Problem.</strong> Prove that the equation $x^2 + y^2 = 3z^2$ has no integer solution other than $(0,\,0,\,0)$.</p>
+  <p><strong>How could we come up with this?</strong> The right side is divisible by $3$. A perfect square is only $0$ or $1$ modulo $3$, so $x^2 + y^2 \equiv 0 \pmod 3$ is possible only if both terms are $0$. But then $9$ divides the left side, and from this $z$ is also divisible by $3$: the solution can be divided by $3$.</p>
+  <p><strong>Solution.</strong> <em>Step 1: every solution is “divisible” by $3$.</em> Let $(x,\,y,\,z)$ be an integer solution. Modulo $3$: $x^2 + y^2 \equiv 0$. The possible remainders are $0 + 0$, $0 + 1$, $1 + 1$, so only $x^2 \equiv y^2 \equiv 0$ is possible, that is, $3 \mid x$ and $3 \mid y$. Let $x = 3x_1$, $y = 3y_1$. Then $9(x_1^2 + y_1^2) = 3z^2$, so $z^2 = 3(x_1^2 + y_1^2)$, that is, $3 \mid z^2$, hence $3 \mid z$; let $z = 3z_1$. Substituting and dividing by $9$ gives</p>
+  $$x_1^2 + y_1^2 = 3z_1^2.$$
+  <p>So $(x/3,\,y/3,\,z/3)$ is also an integer solution.</p>
+  <p><em>Step 2: the descent.</em> Suppose there is a solution that is not all zeros. Then $z \ne 0$ (if $z = 0$, then $x^2 + y^2 = 0$ forces $x = y = 0$). Among the solutions that are not all zeros, choose the one in which $|z|$ is the smallest positive integer. By Step 1, $(x/3,\,y/3,\,z/3)$ is also a solution, not all zeros, and $0 \lt |z/3| \lt |z|$, contradicting the choice.</p>
+</div>
+
+<div class="box method" data-title="two formulations of infinite descent">
+  <ul>
+    <li><strong>Minimal counterexample:</strong> suppose there is a (nontrivial) solution; choose one in which a well-chosen positive integer “size” (e.g., $|z|$ or $|x| + |y| + |z|$) is as small as possible; exhibit a solution of even smaller size. This is a contradiction, because every nonempty set of positive integers has a smallest element.</li>
+    <li><strong>Descending sequence:</strong> from one solution, produce infinitely many solutions whose sizes form a strictly decreasing sequence of positive integers: $|z| \gt |z/3| \gt |z/9| \gt \ldots \gt 0$. No such infinite sequence exists.</li>
+  </ul>
+  <p>The two forms say the same thing. The hard part is always the <em>descent step</em>: how to get a smaller solution from a given one. The most common tool is modular analysis showing that every unknown is divisible by the same number $p$, and that after dividing by $p$ the form of the equation does not change.</p>
+</div>
+
+<div class="box note">
+  <p>Why doesn’t the same work for equation (c) from the introduction, $x^2 + y^2 = 2z^2$? Because there the modular analysis does not force divisibility: modulo $2$, $x^2 + y^2 \equiv 0$ can also hold with $x$ and $y$ odd ($1 + 1 = 2$). The descent step gets stuck, and indeed $(1,\,1,\,1)$ is a solution. In a descent, always check that the congruence <em>really</em> allows only divisibility.</p>
+</div>
+
+<p>A direct consequence of the descent: the equation $x^2 = 3z^2$ also has no nontrivial integer solution (the case $y = 0$), that is, $\sqrt 3$ is not a rational number. The well-known proof that $\sqrt2$ is irrational is also a kind of descent: if $x^2 = 2z^2$, then $x$ is even, then $z$ is even too, and dividing the solution by $2$ gives another solution.</p>
+
+<h2>Digit Problems</h2>
+<p>Many competition problems are about the digits of a number. In such problems the decisive step is to write the number in <a href="../3/3-number-theory-02.html">expanded (place-value) form</a>, which turns the condition on the digits into an equation.</p>
+
+<div class="box def" data-title="digit sum, repunit">
+  <p>If the base-$10$ representation of the positive integer $n$ is $\overline{a_k a_{k-1} \ldots a_1 a_0}$, that is,</p>
+  $$n = a_k 10^k + a_{k-1} 10^{k-1} + \ldots + a_1 \cdot 10 + a_0,$$
+  <p>where $0 \le a_i \le 9$ and $a_k \ne 0$, then the <strong>digit sum</strong> of $n$ is $S(n) = a_k + a_{k-1} + \ldots + a_0$.</p>
+  <p>The number consisting of $k$ digits $1$ is called a <strong>repunit</strong> (short for <em>repeated unit</em>) and is denoted by $R_k$:</p>
+  $$R_k = \underbrace{11\ldots1}_{k} = \frac{10^k - 1}{9}.$$
+</div>
+<p>The formula comes from $9R_k = \underbrace{99\ldots9}_{k} = 10^k - 1$. The form $10^k = 9R_k + 1$ is the most important trick in digit problems: both a number made of identical digits ($\overline{dd\ldots d} = d\,R_k$) and a power of $10$ can be expressed in terms of $R_k$, and the problem turns into an algebraic identity in $R_k$.</p>
+
+<div class="box thm" data-title="$S(n) \equiv n \pmod 9$">
+  <p>For every positive integer $n$, $n \equiv S(n) \pmod 9$, so $9 \mid n - S(n)$. (Hence $n \equiv S(n)$ modulo $3$ as well.)</p>
+</div>
+<div class="box proof">
+  <p>Since $10 \equiv 1 \pmod 9$, raising the congruence to powers gives $10^i \equiv 1^i = 1 \pmod 9$ for every $i \ge 0$. Thus</p>
+  $$\begin{aligned}
+  n &= \sum_{i=0}^{k} a_i 10^i\\
+  &\equiv \sum_{i=0}^{k} a_i \cdot 1 = S(n) \pmod 9.
+  \end{aligned}$$
+</div>
+
+<p>This is a “stronger” version of the familiar divisibility rule for $9$: the digit sum preserves not just divisibility but the <em>remainder</em> as well. The second important tool alongside it is bounding: for a $k$-digit number,</p>
+$$10^{k-1} \le n \lt 10^k \quad\text{and}\quad 1 \le S(n) \le 9k,$$
+<p>so the digit sum is orders of magnitude smaller than the number itself.</p>
+
+<div class="box example" data-title="$n + S(n) + S(S(n)) = 2026$">
+  <p><strong>Problem.</strong> Is there a positive integer $n$ with $n + S(n) + S(S(n)) = 2026$?</p>
+  <p><strong>Solution.</strong> By the theorem, $S(n) \equiv n$ and $S(S(n)) \equiv S(n) \equiv n \pmod 9$, so the left side is $\equiv 3n \pmod 9$, and hence it is divisible by $3$ in any case. The right side, however, is $2026 = 3 \cdot 675 + 1$, which is not divisible by $3$. There is no such $n$.</p>
+  <p>(For $2025$ there are solutions; see the problems.)</p>
+</div>
+
+<div class="box example" data-title="IMO 1975/4">
+  <p><strong>Problem.</strong> Let $A$ be the sum of the digits of the number $4444^{4444}$, and let $B$ be the sum of the digits of $A$. What is the sum of the digits of $B$?</p>
+  <p><strong>How could we come up with this?</strong> Computing the number is hopeless (it has more than $16{,}000$ digits). But the digit sum preserves the remainder modulo $9$ at every step while drastically reducing the order of magnitude. If we find a small enough upper bound for the final result, the remainder modulo $9$ determines it uniquely.</p>
+  <p><strong>Solution.</strong> <em>Bound.</em> $4444 \lt 10^4$, so $4444^{4444} \lt 10^{17{,}776}$; thus the number has at most $17{,}776$ digits, and</p>
+  $$A \le 9 \cdot 17{,}776 = 159{,}984.$$
+  <p>So $A$ has at most six digits, and if it has six digits, its first digit is $1$; therefore $B = S(A) \le 1 + 5 \cdot 9 = 46$. Among the positive integers not exceeding $46$, the one with the largest digit sum is $39$, so $S(B) \le 3 + 9 = 12$.</p>
+  <p><em>Remainder.</em> $4444 \equiv 4 + 4 + 4 + 4 = 16 \equiv 7 \pmod 9$, and $7^3 = 343 = 38 \cdot 9 + 1 \equiv 1 \pmod 9$. Since $4444 = 3 \cdot 1481 + 1$,</p>
+  $$\begin{aligned}
+  4444^{4444} &\equiv 7^{4444} = (7^3)^{1481} \cdot 7\\
+  &\equiv 7 \pmod 9.
+  \end{aligned}$$
+  <p><em>Putting it together.</em> $S(B) \equiv B \equiv A \equiv 4444^{4444} \equiv 7 \pmod 9$, and $1 \le S(B) \le 12$. Between $1$ and $12$ only $7$ leaves remainder $7$, so the number we are looking for is $7$.</p>
+</div>
+
+<div class="box example" data-title="repunits">
+  <p><strong>a)</strong> Prove that for $k \ge 2$, $R_k$ is not a perfect square.</p>
+  <p><strong>Solution.</strong> $R_k = 100 \cdot R_{k-2} + 11$ (if $k = 2$, then $R_0 = 0$), and $100$ is divisible by $4$, so $R_k \equiv 11 \equiv 3 \pmod 4$. A perfect square can only be $0$ or $1$ modulo $4$.</p>
+  <p><strong>b)</strong> Prove that the number $\underbrace{11\ldots1}_{n}\underbrace{22\ldots2}_{n}$ is the product of two consecutive integers.</p>
+  <p><strong>Solution.</strong> The first half of the number contributes $R_n \cdot 10^n$, the second half $2R_n$. Substituting $10^n = 9R_n + 1$,</p>
+  $$\begin{aligned}
+  R_n \cdot 10^n + 2R_n &= R_n(9R_n + 3)\\
+  &= 3R_n\,(3R_n + 1).
+  \end{aligned}$$
+  <p>Here $3R_n = \underbrace{33\ldots3}_{n}$, and the number is $\underbrace{33\ldots3}_{n} \cdot \underbrace{33\ldots3}_{n-1}4$. For example, $1122 = 33 \cdot 34$ and $111{,}222 = 333 \cdot 334$.</p>
+</div>
+
+<div class="box method" data-title="digit problems">
+  <ul>
+    <li>Write the number in expanded (place-value) form; the unknown digits are integers between $0$ and $9$ (the first one is not $0$).</li>
+    <li>A block of identical digits: $d\,R_k$; shifting: multiplying by $10^k$; and $10^k = 9R_k + 1$.</li>
+    <li>Digit sum: it preserves the remainder modulo $9$ (and $3$); for divisibility by $11$ you need the alternating digit sum.</li>
+    <li>Bound the number of digits: $S(n) \le 9k$, $n \ge 10^{k-1}$. This often narrows things down to finitely many cases.</li>
+  </ul>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="without relative primality">
+  <p>“$ab$ is a perfect square, so $a$ and $b$ are too” is true only if $a$, $b$ are positive and relatively prime. Relative primality must always be <em>proved</em> (a common divisor also divides the combinations), and if it fails, you have to use the form $d\,u^2$, $d\,v^2$.</p>
+</div>
+<div class="box warn" data-title="the small cases of a squeeze">
+  <p>A squeeze is usually valid only for large enough $|x|$. The small values left over must be checked one by one; that is exactly where the solutions are (like $x = 3$ in the $x^4 + x^3 + x^2 + x + 1$ example). Also make sure that both inequalities are <em>strict</em> and that the base of the “consecutive squares” is nonnegative.</p>
+</div>
+<div class="box warn" data-title="the direction of modular analysis">
+  <p>Modular analysis with respect to a modulus can only <em>rule out</em> solutions. If the equation is solvable modulo some number, it does not follow that it is solvable in integers: $a^3 + b^3 + 4 = c^3$ is “solvable” modulo $7$, yet it has no integer solution.</p>
+</div>
+<div class="box warn" data-title="pitfalls of infinite descent">
+  <p>The trivial solution (e.g., $(0,\,0,\,0)$) must be handled separately: there the “size” is $0$, and dividing by $3$ gives the same thing back. The “size” must be a positive integer, and it must decrease <em>strictly</em> in the descent step.</p>
+</div>
+<div class="box warn" data-title="digit sum and remainders">
+  <p>$S(n) \equiv n$ holds only modulo $9$ (and $3$), not for other moduli: $S(13) = 4$, but $13 \equiv 1 \pmod 4$. Equality does not hold either: $S(n)$ and $n$ are only congruent.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>How many integer solutions does the equation $2xy - 4x + y = 17$ have?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>Look for the product $(2x + 1)(y - 2)$: what do you need to add to both sides of the equation?</p></details>
+  <details class="solution">
+    <p>$(2x + 1)(y - 2) = 2xy - 4x + y - 2$, so the equation can be written in the form $(2x + 1)(y - 2) = 15$. $2x + 1$ is odd, and every divisor of $15$ is odd as well, so $2x + 1$ can be any divisor of $15$: $\pm1, \pm3, \pm5, \pm15$. That is $8$ possibilities, and each gives exactly one $y$:</p>
+    <p>$(x,\,y) = (0,\,17),\allowbreak\ (1,\,7),\allowbreak\ (2,\,5),\allowbreak\ (7,\,3),\allowbreak\ (-1,\,-13),\allowbreak\ (-2,\,-3),\allowbreak\ (-3,\,-1),\allowbreak\ (-8,\,1)$.</p>
+    <p>For example, $(7,\,3)$: $42 - 28 + 3 = 17$. There are $8$ solutions in all.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the smallest number of terms needed to write $79$ as a sum of fourth powers of positive integers?</p>
+  <div class="check" data-answer="19"></div>
+  <details class="hint"><p>Which fourth powers are less than $79$?</p></details>
+  <details class="solution">
+    <p>The fourth powers that can be used are $1$ and $16$ ($3^4 = 81 \gt 79$). If we use $a$ copies of $16$ and $b$ copies of $1$, then $16a + b = 79$, and the number of terms is $a + b = 79 - 15a$. This is smaller the larger $a$ is; the largest possible value is $a = 4$ ($16 \cdot 5 = 80 \gt 79$). Then $b = 15$, and the number of terms is $19$:</p>
+    $$79 = 4 \cdot 2^4 + 15 \cdot 1^4.$$
+    <p>The same reasoning modulo $16$: odd fourth powers are $\equiv 1$ and even ones are $\equiv 0 \pmod{16}$, and $79 \equiv 15 \pmod{16}$, so the number of odd terms can be $15$, $31$, …, that is, at least $15$. If it is exactly $15$, these are all $1$s, and the remaining $64$ is made of $16$s: $4$ more terms; if there are more odd terms, the number of terms is already at least $31$.</p>
+    <p>Fun fact (Waring’s problem): in 1986 it was proved that every positive integer can be written as a sum of at most $19$ fourth powers; $79$ shows that $19$ cannot be improved.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2">
+  <p>How many integer solutions does the equation $\dfrac1x + \dfrac1y = \dfrac1{12}$ have? (We count ordered pairs $(x,\,y)$; $x$ and $y$ cannot be $0$.)</p>
+  <div class="check" data-answer="29"></div>
+  <details class="hint"><p>Rewrite it in the form $(x - 12)(y - 12) = 144$, and take the negative divisors into account too! Which factor pair gives $x = 0$ or $y = 0$?</p></details>
+  <details class="solution">
+    <p>Multiplying by the denominators gives $12y + 12x = xy$, that is, $(x - 12)(y - 12) = 144$. Conversely, if this holds and $x, y \ne 0$, then so does the original equation (divide back by $12xy$). $x - 12 = t$ can be any (positive or negative) divisor of $144$, and $y - 12 = 144/t$.</p>
+    <p>Since $144 = 2^4 \cdot 3^2$, the number of positive divisors is $5 \cdot 3 = 15$, and there are also $15$ negative ones: $30$ factor pairs in all. Of these we must exclude any in which $x = 0$ or $y = 0$: $x = 0 \iff t = -12$, and then $y - 12 = -12$, that is, $y = 0$ as well. There is no other bad pair ($y = 0 \iff 144/t = -12 \iff t = -12$). So there are $30 - 1 = 29$ solutions.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>Solve over the integers: $y^3 = x^3 + 2x^2 + 1$. Enter the values of $x$ that occur in the solutions (separated by semicolons).</p>
+  <div class="check" data-type="set" data-answer="-3;-2;0"></div>
+  <details class="hint"><p>Squeeze $y^3$ between $x^3$ and $(x+1)^3$! For which values of $x$ does the squeeze fail?</p></details>
+  <details class="solution">
+    <p>$y^3 - x^3 = 2x^2 + 1 \gt 0$, so we always have $y^3 \gt x^3$. Furthermore,</p>
+    $$\begin{aligned}
+    (x + 1)^3 - y^3 &= (x^3 + 3x^2 + 3x + 1)\\
+    &\quad - (x^3 + 2x^2 + 1)\\
+    &= x^2 + 3x = x(x + 3).
+    \end{aligned}$$
+    <p>This is positive if $x \gt 0$ or $x \lt -3$. In that case $x^3 \lt y^3 \lt (x+1)^3$, which is impossible by squeezing. That leaves $x \in \{-3, -2, -1, 0\}$:</p>
+    <ul>
+      <li>$x = 0$: $y^3 = 1$, $y = 1$;</li>
+      <li>$x = -1$: $y^3 = -1 + 2 + 1 = 2$, not a perfect cube;</li>
+      <li>$x = -2$: $y^3 = -8 + 8 + 1 = 1$, $y = 1$;</li>
+      <li>$x = -3$: $y^3 = -27 + 18 + 1 = -8$, $y = -2$.</li>
+    </ul>
+    <p>The solutions: $(0,\,1)$, $(-2,\,1)$, $(-3,\,-2)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that the product of four consecutive positive integers is never a perfect square.</p>
+  <details class="hint"><p>Pair up the factors: $n(n+3)$ and $(n+1)(n+2)$. How are the two related?</p></details>
+  <details class="solution">
+    <p>Let $n \ge 1$ and $u = n^2 + 3n$. Then $n(n+3) = u$ and $(n+1)(n+2) = n^2 + 3n + 2 = u + 2$, so</p>
+    $$\begin{aligned}
+    n(n+1)(n+2)(n+3) &= u(u + 2)\\
+    &= (u + 1)^2 - 1.
+    \end{aligned}$$
+    <p>Since $u \ge 4 \gt 0$,</p>
+    $$u^2 \lt u^2 + 2u = (u+1)^2 - 1 \lt (u + 1)^2,$$
+    <p>so the product lies between two consecutive perfect squares and cannot be a perfect square. (At the same time we have found that adding $1$ to the product always gives a perfect square: $(n^2 + 3n + 1)^2$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Prove that the product of two consecutive positive integers is never a perfect cube. (That is, the equation $y(y+1) = x^3$ has no positive integer solution.)</p>
+  <details class="hint"><p>What is $\gcd(y,\,y+1)$? Apply the lemma on relatively prime factors with $k = 3$, then squeeze!</p></details>
+  <details class="solution">
+    <p>Suppose that $y(y+1) = x^3$ for some positive integers $y$, $x$. A common divisor divides the difference, $(y + 1) - y = 1$, so $\gcd(y,\,y+1) = 1$. The two factors are positive and relatively prime, and their product is a perfect cube, so by the lemma on relatively prime factors ($k = 3$) both are perfect cubes: $y = u^3$ and $y + 1 = v^3$ for some positive integers $u$, $v$.</p>
+    <p>Then $v^3 = u^3 + 1$, and since $u \ge 1$,</p>
+    $$\begin{aligned}
+    u^3 \lt u^3 + 1 &\lt u^3 + 3u^2 + 3u + 1\\
+    &= (u + 1)^3.
+    \end{aligned}$$
+    <p>So $u^3 \lt v^3 \lt (u+1)^3$, which is impossible by squeezing. This is a contradiction, so the product of two consecutive positive integers cannot be a perfect cube.</p>
+    <p>(In other words: the difference of two positive perfect cubes is never $1$. Positivity is needed: for $y = -1$ or $y = 0$ the product is $0 = 0^3$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="Balkan MO 1998">
+  <p>Prove that the equation $y^2 = x^5 - 4$ has no integer solution.</p>
+  <details class="hint"><p>A fifth power and a second power appear; according to the table, which modulus makes the fifth powers “poor”? Look at the perfect squares for the same modulus too!</p></details>
+  <details class="solution">
+    <p>Work modulo $11$. On the complete residue system $0, \pm1, \pm2, \ldots, \pm5$, the fifth powers are as follows (it is enough to look at the positive ones, because $(-r)^5 = -r^5$):</p>
+    $$\begin{gathered}
+    1^5 = 1,\quad 2^5 = 32 \equiv -1,\quad 3^5 = 243 \equiv 1,\\
+    4^5 = 1024 \equiv 1,\quad 5^5 = 3125 \equiv 1.
+    \end{gathered}$$
+    <p>(For example, $3^5 = 243 = 22 \cdot 11 + 1$, $4^5 = (2^5)^2 \equiv (-1)^2$, $5^5 = 3125 = 284 \cdot 11 + 1$.) So $x^5 \equiv 0$ or $\pm 1 \pmod{11}$, and hence</p>
+    $$x^5 - 4 \equiv -4,\ -3,\ -5 \equiv 7,\ 8,\ 6 \pmod{11}.$$
+    <p>The remainders of perfect squares modulo $11$ are $0^2 = 0$, $1$, $4$, $9$, $16 \equiv 5$, $25 \equiv 3$, that is, $\{0, 1, 3, 4, 5, 9\}$. None of $6$, $7$, $8$ is among them, so there is no solution.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every integer $n \ge 1$ the number $\underbrace{44\ldots4}_{n}\underbrace{88\ldots8}_{n-1}9$ is a perfect square. (For example, $49 = 7^2$, $4489 = 67^2$, $444{,}889 = 667^2$.)</p>
+  <details class="hint"><p>Write the number in terms of $R_n$, and use the substitution $10^n = 9R_n + 1$!</p></details>
+  <details class="solution">
+    <p>The number has $2n$ digits. The first $n$ digits contribute $4R_n \cdot 10^n$. The last $n$ digits are $\underbrace{88\ldots8}_{n-1}9 = 8R_n + 1$ (we add $1$ to the $n$-digit number consisting of all $8$s). So the number is</p>
+    $$\begin{aligned}
+    N &= 4R_n \cdot 10^n + 8R_n + 1\\
+    &= 4R_n(9R_n + 1) + 8R_n + 1\\
+    &= 36R_n^2 + 12R_n + 1 = (6R_n + 1)^2.
+    \end{aligned}$$
+    <p>Here $6R_n + 1 = \underbrace{66\ldots6}_{n-1}7$, in agreement with the examples.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>For which positive integers $n$ does $n + S(n) + S(S(n)) = 2025$ hold? (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1989;1995;2007;2013"></div>
+  <details class="hint"><p>First estimate how much smaller than $2025$ the number $n$ can be; then use the fact that the left side is $\equiv 3n \pmod 9$.</p></details>
+  <details class="solution">
+    <p><em>Bound.</em> $n \lt 2025$, so $n \le 2024$. The digit sum of a positive integer not exceeding $2024$ is at most $1 + 9 + 9 + 9 = 28$ (that of $1999$), and that of a positive integer not exceeding $28$ is at most $1 + 9 = 10$ (that of $19$). So $S(n) + S(S(n)) \le 38$, and $n \ge 2025 - 38 = 1987$.</p>
+    <p><em>Remainder.</em> The left side is $\equiv 3n \pmod 9$, and the right side is $2025 = 225 \cdot 9 \equiv 0$. Hence $9 \mid 3n$, that is, $3 \mid n$.</p>
+    <p><em>Checking all cases.</em> The multiples of $3$ between $1987$ and $2024$:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>$S(n)$</th><th>$S(S(n))$</th><th>sum</th></tr>
+      <tr><td>$1989$</td><td>$27$</td><td>$9$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$1992$</td><td>$21$</td><td>$3$</td><td>$2016$</td></tr>
+      <tr><td>$1995$</td><td>$24$</td><td>$6$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$1998$</td><td>$27$</td><td>$9$</td><td>$2034$</td></tr>
+      <tr><td>$2001$</td><td>$3$</td><td>$3$</td><td>$2007$</td></tr>
+      <tr><td>$2004$</td><td>$6$</td><td>$6$</td><td>$2016$</td></tr>
+      <tr><td>$2007$</td><td>$9$</td><td>$9$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$2010$</td><td>$3$</td><td>$3$</td><td>$2016$</td></tr>
+      <tr><td>$2013$</td><td>$6$</td><td>$6$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$2016$</td><td>$9$</td><td>$9$</td><td>$2034$</td></tr>
+      <tr><td>$2019$</td><td>$12$</td><td>$3$</td><td>$2034$</td></tr>
+      <tr><td>$2022$</td><td>$6$</td><td>$6$</td><td>$2034$</td></tr>
+    </table>
+    <p>The solutions: $n = 1989$, $1995$, $2007$, $2013$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>Prove that the equation $x^3 + 2y^3 = 4z^3$ has no integer solution other than $(0,\,0,\,0)$.</p>
+  <details class="hint"><p>Parity: which unknown must be even? Substitute $2x_1$ and look again!</p></details>
+  <details class="solution">
+    <p><em>Descent step.</em> Let $(x,\,y,\,z)$ be an integer solution. The right side and $2y^3$ are even, so $x^3$ is even, hence $x$ is even: $x = 2x_1$. Substituting gives $8x_1^3 + 2y^3 = 4z^3$, and dividing by $2$,</p>
+    $$4x_1^3 + y^3 = 2z^3.$$
+    <p>Now $y^3$ is even, so $y = 2y_1$, and $4x_1^3 + 8y_1^3 = 2z^3$, that is, $2x_1^3 + 4y_1^3 = z^3$. So $z$ is even too: $z = 2z_1$, and $2x_1^3 + 4y_1^3 = 8z_1^3$, that is,</p>
+    $$x_1^3 + 2y_1^3 = 4z_1^3.$$
+    <p>So $(x/2,\,y/2,\,z/2)$ is also an integer solution. (After three “rounds” the equation cycles back to its original form.)</p>
+    <p><em>Descent.</em> Suppose there is a solution that is not all zeros, and choose the one in which $|x| + |y| + |z|$ is the smallest positive integer. Then $(x/2,\,y/2,\,z/2)$ is also an integer solution that is not all zeros, and its size is half as large, a contradiction. Only $(0,\,0,\,0)$ remains.</p>
+    <p>(As a side remark: by the case $z = 0$, the equation $x^3 = -2y^3$ has no nontrivial integer solution either, so $\sqrt[3]{2}$ is irrational.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="IMO 1960/1">
+  <p>Find all three-digit numbers $N$ that are divisible by $11$ and for which $N/11$ equals the sum of the squares of the digits of $N$. (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="550;803"></div>
+  <details class="hint"><p>If $N = \overline{abc}$, then $11 \mid N \iff 11 \mid a - b + c$. What values can $a - b + c$ take? In both cases you get a quadratic equation in $a$; the sign of the discriminant restricts $c$.</p></details>
+  <details class="solution">
+    <p>Let $N = 100a + 10b + c$, $1 \le a \le 9$, $0 \le b, c \le 9$. By the divisibility rule for $11$, $11 \mid a - b + c$. Since $-8 \le a - b + c \le 18$, only $a - b + c = 0$ or $11$ is possible.</p>
+    <p><strong>Case 1: $b = a + c$.</strong> Then $N = 110a + 11c$, $N/11 = 10a + c$, and the condition is</p>
+    $$\begin{aligned}
+    10a + c &= a^2 + (a + c)^2 + c^2\\
+    &= 2a^2 + 2ac + 2c^2.
+    \end{aligned}$$
+    <p>The right side is even, so $c$ is even. Rearranging gives a quadratic equation in $a$: $2a^2 + (2c - 10)a + (2c^2 - c) = 0$. It has a real root only if one quarter of the discriminant is nonnegative:</p>
+    $$\begin{aligned}
+    (c - 5)^2 - 2(2c^2 - c) &= -3c^2 - 8c + 25\\
+    &\ge 0,
+    \end{aligned}$$
+    <p>which, given $c \ge 0$, holds only for $c \le 1$ ($c = 2$: $-12 - 16 + 25 \lt 0$). Since $c$ is even, $c = 0$, and $2a^2 - 10a = 0$, $a = 5$, $b = 5$: $N = 550$.</p>
+    <p><strong>Case 2: $b = a + c - 11$</strong> (this requires $a + c \ge 11$). Then $N = 110a + 11c - 110$, $N/11 = 10a + c - 10$, and the condition is</p>
+    $$10a + c - 10 = a^2 + (a + c - 11)^2 + c^2.$$
+    <p>Parity: since $t^2 \equiv t \pmod 2$, the right side is $\equiv a + (a + c - 11) + c \equiv 1 \pmod 2$, while the left side is $\equiv c$, so $c$ is odd. Expanding and rearranging:</p>
+    $$2a^2 + (2c - 32)a + (2c^2 - 23c + 131) = 0.$$
+    <p>One quarter of the discriminant: $(c - 16)^2 - 2(2c^2 - 23c + 131) = -3c^2 + 14c - 6$. This is negative for $c = 0$ and for $c \ge 5$ ($c = 5$: $-75 + 70 - 6 \lt 0$, and even smaller for larger $c$), so $1 \le c \le 4$, and $c$ is odd: $c \in \{1, 3\}$.</p>
+    <ul>
+      <li>$c = 1$: $2a^2 - 30a + 110 = 0$, that is, $a^2 - 15a + 55 = 0$; the discriminant $225 - 220 = 5$ is not a perfect square, so there is no integer root.</li>
+      <li>$c = 3$: $2a^2 - 26a + 80 = 0$, that is, $a^2 - 13a + 40 = (a - 5)(a - 8) = 0$. The condition $a + c \ge 11$ forces $a = 8$, and $b = 8 + 3 - 11 = 0$: $N = 803$.</li>
+    </ul>
+    <p><strong>Check.</strong> $550/11 = 50 = 5^2 + 5^2 + 0^2$ and $803/11 = 73 = 8^2 + 0^2 + 3^2$. The solutions: $550$ and $803$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>Find all positive integers $x$, $y$, $z$ with $2^x + 3^y = z^2$. Enter the value of $z$.</p>
+  <div class="check" data-answer="5" data-label="$z=$"></div>
+  <details class="hint"><p>Working modulo $3$ and modulo $4$, show that $x$ and $y$ are both even. Then $2^x = z^2 - 3^y$ is a difference of two squares!</p></details>
+  <details class="solution">
+    <p><em>$x$ is even.</em> Modulo $3$ (since $y \ge 1$): $z^2 \equiv 2^x \equiv (-1)^x$. A perfect square is only $0$ or $1$ modulo $3$, and $(-1)^x \not\equiv 0$, so $(-1)^x = 1$, that is, $x$ is even; hence $x \ge 2$.</p>
+    <p><em>$y$ is even.</em> Since $x \ge 2$, modulo $4$: $z^2 \equiv 3^y \equiv (-1)^y$. A perfect square is only $0$ or $1$ modulo $4$, so $y$ is even.</p>
+    <p><em>Factoring.</em> Let $x = 2a$, $y = 2b$ ($a, b \ge 1$). Then</p>
+    $$2^{2a} = z^2 - 3^{2b} = (z - 3^b)(z + 3^b).$$
+    <p>The two factors are positive (their product is positive, and so is the second factor), and their product is a power of $2$, so by the fundamental theorem of arithmetic both are powers of $2$: $z - 3^b = 2^s$, $z + 3^b = 2^t$, where $s \lt t$ and $s + t = 2a$. Subtracting:</p>
+    $$2 \cdot 3^b = 2^t - 2^s = 2^s(2^{t-s} - 1).$$
+    <p>On the right, $2^{t-s} - 1$ is odd, and on the left the exponent of $2$ is $1$, so $s = 1$, and $3^b = 2^{t-1} - 1$, where $t = 2a - 1$. Thus</p>
+    $$3^b = 2^{2a-2} - 1 = (2^{a-1} - 1)(2^{a-1} + 1).$$
+    <p>The second factor is positive, and so is the product, so the first factor is positive too. The product of the two factors is a power of $3$, so both are powers of $3$, and their difference is $2$. Among the powers of $3$, only $1$ and $3$ differ by $2$ (if both are at least $3$, their difference is divisible by $3$). So $2^{a-1} - 1 = 1$, $a = 2$, and $3^b = 3$, $b = 1$.</p>
+    <p>The only solution is $x = 4$, $y = 2$, $z = 5$: $16 + 9 = 25$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove that the only integer solution of the equation $x^2 + y^2 + z^2 = 2xyz$ is $(0,\,0,\,0)$.</p>
+  <details class="hint"><p>Generalize: consider the equation $x^2 + y^2 + z^2 = 2^k xyz$ ($k \ge 1$), and show modulo $4$ that in every solution all three numbers are even. What does the equation become for the numbers divided by $2$?</p></details>
+  <details class="solution">
+    <p><em>Lemma.</em> Let $k \ge 1$ and $x^2 + y^2 + z^2 = 2^k xyz$. Then $x$, $y$, $z$ are all even.</p>
+    <p>The right side is even, so the left side is too; hence the number of odd numbers among $x, y, z$ is $0$ or $2$. If exactly two are odd, then modulo $4$ the left side is $1 + 1 + 0 = 2$, while on the right side $xyz$ is even (there is an even factor), so $2^k xyz$ is divisible by $2^{k+1} \ge 4$, a contradiction. So all three are even.</p>
+    <p><em>Descent step.</em> If $x = 2x_1$, $y = 2y_1$, $z = 2z_1$, then $4(x_1^2 + y_1^2 + z_1^2) = 2^k \cdot 8 x_1 y_1 z_1$, that is,</p>
+    $$x_1^2 + y_1^2 + z_1^2 = 2^{k+1} x_1 y_1 z_1.$$
+    <p>This is an equation of the same form, with exponent $k + 1$.</p>
+    <p><em>Conclusion.</em> Start from a solution $(x,\,y,\,z)$ ($k = 1$). Applying the lemma repeatedly, $x/2$, $x/4$, $x/8$, … are all integers, that is, $2^j \mid x$ for every $j$. This is possible only if $x = 0$ (if $x \ne 0$, then $2^j \nmid x$ once $2^j \gt |x|$). In the same way $y = z = 0$. (Phrased as a descent: halving the solution with the smallest positive size $|x| + |y| + |z|$ would give a smaller one.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>For which positive integers $n$ does $n = S(n)^3$ hold? (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;512;4913;5832;17576;19683"></div>
+  <details class="hint"><p>Bound the number of digits: if $n$ has $k$ digits, then $10^{k-1} \le n \le (9k)^3$. Then: $S \equiv S^3 \pmod 9$; what does this mean for $S$?</p></details>
+  <details class="solution">
+    <p>Let $s = S(n)$, so $n = s^3$.</p>
+    <p><em>Bound.</em> If $n$ has $k$ digits, then $10^{k-1} \le n = s^3 \le (9k)^3 = 729k^3$. This already fails for $k = 7$ ($10^6 \gt 729 \cdot 343 = 250{,}047$), and also for larger $k$ (each time $k$ increases by $1$, the left side is multiplied by $10$, the right side by $\left(\frac{k+1}{k}\right)^3 \lt 10$). So $k \le 6$, and $s \le 54$.</p>
+    <p><em>Remainder.</em> $n \equiv S(n) \pmod 9$, that is, $s^3 \equiv s$, so $9 \mid (s - 1)s(s + 1)$. Exactly one of three consecutive numbers is divisible by $3$, so $9$ must divide that one: $s \equiv 0$, $1$, or $8 \pmod 9$.</p>
+    <p><em>Checking all cases.</em> The candidates up to $54$: $1, 8, 9,\allowbreak\ 10, 17, 18,\allowbreak\ 19, 26, 27,\allowbreak\ 28, 35, 36,\allowbreak\ 37, 44, 45,\allowbreak\ 46, 53, 54$. Computing $s^3$ and its digit sum:</p>
+    <table class="compact">
+      <tr><th>$s$</th><td>$1$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$17$</td><td>$18$</td><td>$19$</td><td>$26$</td><td>$27$</td></tr>
+      <tr><th>$S(s^3)$</th><td>$1$</td><td>$8$</td><td>$18$</td><td>$1$</td><td>$17$</td><td>$18$</td><td>$28$</td><td>$26$</td><td>$27$</td></tr>
+    </table>
+    <table class="compact">
+      <tr><th>$s$</th><td>$28$</td><td>$35$</td><td>$36$</td><td>$37$</td><td>$44$</td><td>$45$</td><td>$46$</td><td>$53$</td><td>$54$</td></tr>
+      <tr><th>$S(s^3)$</th><td>$19$</td><td>$26$</td><td>$27$</td><td>$19$</td><td>$26$</td><td>$18$</td><td>$28$</td><td>$35$</td><td>$27$</td></tr>
+    </table>
+    <p>(For example, $17^3 = 4913$, $4 + 9 + 1 + 3 = 17$; $27^3 = 19{,}683$, $1 + 9 + 6 + 8 + 3 = 27$.) The values agree for $s = 1, 8, 17, 18, 26, 27$, so the solutions are</p>
+    $$n = 1,\ 512,\ 4913,\ 5832,\ 17{,}576,\ 19{,}683.$$
+    <p>These are called <em>Dudeney numbers</em>, after the English puzzle maker Henry Dudeney.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Factoring:</strong> complete the expression to a product ($xy + ax + by$ → $(x + b)(y + a)$; completing the square after multiplying by $4$, then a difference of squares; Sophie Germain: $a^4 + 4b^4$). The number of solutions comes from the number of divisors; watch out for negative divisors and excluded values.</li>
+    <li><strong>Remainders of higher powers:</strong> $x^3 \equiv 0, \pm1$ modulo $7$ and $9$; $x^4 \equiv 0, 1$ modulo $16$ (and $5$); $x^5 \equiv 0, \pm1$ modulo $11$. Choose the modulus so that the powers take few remainders.</li>
+    <li><strong>Bounding:</strong> for a symmetric equation, order the unknowns ($x \le y \le z$) and bound the smallest one.</li>
+    <li><strong>Squeezing:</strong> there is no other perfect square (perfect cube) between two consecutive ones; the small cases must be checked separately.</li>
+    <li><strong>Relatively prime factors:</strong> if $ab = c^k$, $a, b \gt 0$, $\gcd(a,\,b) = 1$, then $a$ and $b$ are both $k$th powers. Relative primality must always be proved.</li>
+    <li><strong>Infinite descent:</strong> produce a smaller solution from a given one (typically by modular analysis: every unknown is divisible by $p$); at the smallest solution this is a contradiction.</li>
+    <li><strong>Digits:</strong> expanded (place-value) form, $S(n) \equiv n \pmod 9$, $R_k = \frac{10^k - 1}{9}$, $10^k = 9R_k + 1$, and bounding the number of digits.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

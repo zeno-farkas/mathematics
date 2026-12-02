@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounds and Constructions</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-09">
+<main class="lesson">
+
+<h1>Bounds and Constructions</h1>
+<p class="lead">A large share of olympiad combinatorics problems begin like this: “at most how many …?”, “at least how many …?”, “what is the smallest $n$ …?”. The answer to such a question is always <em>two</em> theorems: a proven bound that holds in every possible case, and a concrete example that attains this bound. In this lesson we survey the toolkit for both halves: double counting, weighting, and the pigeonhole principle for the bound; symmetry, modular patterns, and recursive building for the construction. We also look at how small cases lead to a conjecture, and how to notice when a bound is not sharp.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>At most how many kings can be placed on an $8 \times 8$ chessboard so that no two of them attack each other? (A king attacks the squares that share a side or a corner with its own square.) Two students hand in the following solutions.</p>
+<ul>
+  <li><strong>Anna:</strong> “If we put a king at each intersection of an odd-numbered row and an odd-numbered column, we get $16$ kings, and they do not attack each other. I tried hard, but I couldn’t place $17$, so the answer is $16$.”</li>
+  <li><strong>Ben:</strong> “Divide the board into $16$ squares of size $2 \times 2$. Any two cells of such a square are neighbors, so each of them holds at most one king. So there can be at most $16$ kings, and the answer is $16$.”</li>
+</ul>
+<p>Both final answers are correct, yet both solutions are incomplete—at an olympiad neither would be worth much more than half the points. Anna did not prove that $17$ kings do <em>not</em> fit: the fact that she failed proves nothing. Ben did not show that $16$ kings <em>do</em> fit: in principle his bound could be too generous, since it is conceivable that one cannot put a king into every block at once without kings in neighboring blocks attacking each other. The complete solution is the two together: <em>Ben’s bound and Anna’s example</em>.</p>
+<p>This duality is characteristic of every extremal problem, and the difficulty lies sometimes in one half, sometimes in the other. Sometimes the example is easy to find and the bound is the heart of the problem. At other times the bound takes one line, while building the example takes a page. By the end of the lesson you will have tried-and-true techniques in both directions.</p>
+
+<h2>The Structure of the Problem Type: Bound and Example</h2>
+
+<div class="box def" data-title="bound, construction, sharp bound">
+  <p>Suppose the admissible configurations (arrangements, colorings, sets, …) form a set $\mathcal{K}$, and to each configuration $K \in \mathcal{K}$ we assign an integer $f(K)$ (for example, the number of kings). The number $M$ is the answer to the question “how large can $f$ be?” exactly when
+  </p>
+  <ul>
+    <li><strong>upper bound:</strong> $f(K) \le M$ for every $K \in \mathcal{K}$, and</li>
+    <li><strong>construction (example):</strong> there is a $K_0 \in \mathcal{K}$ with $f(K_0) = M$.</li>
+  </ul>
+  <p>So the construction is a <strong>lower bound</strong> for the maximum: it shows that the maximum is at least $M$. A bound $f \le M$ is <strong>sharp</strong> if there is a configuration in which equality holds. For an “at least how many?” (minimum) question the roles are reversed: the bound is $f(K) \ge M$ for every configuration, the construction is an example with $f(K_0) = M$, and this is an upper bound for the minimum.</p>
+</div>
+
+<p>The two statements have different logical structures, and this determines how they must be proved. The bound is a <em>universal</em> statement (“for every configuration”): here we cannot choose anything as we like; we have to argue about an arbitrary, unknown configuration. The construction is an <em>existential</em> statement (“there is one”): here we decide everything, but every property of the chosen object has to be checked.</p>
+
+<table class="compact">
+  <thead><tr><th>the question</th><th>“for all” statement (bound)</th><th>“there exists” statement (example)</th></tr></thead>
+  <tbody>
+    <tr><td>At most how many …?</td><td>$f \le M$ in every valid configuration</td><td>there is a valid configuration with $f = M$</td></tr>
+    <tr><td>At least how many …?</td><td>$f \ge M$ in every valid configuration</td><td>there is a valid configuration with $f = M$</td></tr>
+    <tr><td>What is the smallest $n$ such that $P$ holds for <em>every</em> …?</td><td>for $n$, $P$ holds in every configuration</td><td>for $n - 1$, there is a configuration in which $P$ fails</td></tr>
+    <tr><td>What is the largest $k$ such that there is <em>always</em> a …?</td><td>every configuration contains one of size $k$</td><td>there is a configuration with none of size $k+1$</td></tr>
+  </tbody>
+</table>
+
+<div class="box note" data-title="monotonicity">
+  <p>The last two rows hide a silent assumption. If property $P$ holds for $n$ and fails for $n - 1$, it does not yet follow that $n$ is the <em>smallest</em> good value: in principle $P$ could also hold for $n - 5$. In that case you must either show that every $m \lt n$ is bad, or—more commonly—that the property is <strong>monotone</strong>: if it fails for $m$, then it fails for every smaller value as well. For example, if every arrangement contains an empty $k \times k$ square, then it also contains an empty $(k-1) \times (k-1)$ square (a corner of the larger square). Monotonicity is usually one sentence, but it must not be missing from a complete solution.</p>
+</div>
+
+<div class="box example" data-title="kings on a chessboard">
+  <p><strong>Problem.</strong> At most how many kings can be placed on an $8 \times 8$ board so that no two of them attack each other?</p>
+  <p><strong>Answer:</strong> $16$.</p>
+  <p><strong>Bound.</strong> Divide the board into $16$ nonoverlapping $2 \times 2$ squares. Any two cells of such a square share a side or a corner, so each square holds at most one king. By the pigeonhole principle, if there were $17$ kings, some square would get two of them, and these would attack each other. So there can be at most $16$ kings.</p>
+  <p><strong>Construction.</strong> Put a king on every square whose row number and column number are both odd ($1, 3, 5, 7$). That is $4 \cdot 4 = 16$ kings. The row numbers or the column numbers of two different such squares differ by at least $2$, so they are not neighbors.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Two 8×8 boards: the left one divided into 16 blocks of size 2×2, the right one with 16 kings, no two attacking each other"><g fill="var(--def-soft)"><rect x="20" y="20" width="52" height="52"/><rect x="124" y="20" width="52" height="52"/><rect x="72" y="72" width="52" height="52"/><rect x="176" y="72" width="52" height="52"/><rect x="20" y="124" width="52" height="52"/><rect x="124" y="124" width="52" height="52"/><rect x="72" y="176" width="52" height="52"/><rect x="176" y="176" width="52" height="52"/></g><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="228" stroke-width="2"/><line x1="20" y1="20" x2="228" y2="20" stroke-width="2"/><line x1="46" y1="20" x2="46" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="46" x2="228" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="72" y1="20" x2="72" y2="228" stroke-width="2"/><line x1="20" y1="72" x2="228" y2="72" stroke-width="2"/><line x1="98" y1="20" x2="98" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="98" x2="228" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="124" y1="20" x2="124" y2="228" stroke-width="2"/><line x1="20" y1="124" x2="228" y2="124" stroke-width="2"/><line x1="150" y1="20" x2="150" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="150" x2="228" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="176" y1="20" x2="176" y2="228" stroke-width="2"/><line x1="20" y1="176" x2="228" y2="176" stroke-width="2"/><line x1="202" y1="20" x2="202" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="202" x2="228" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="228" y1="20" x2="228" y2="228" stroke-width="2"/><line x1="20" y1="228" x2="228" y2="228" stroke-width="2"/></g><g stroke="currentColor" fill="none"><line x1="292" y1="20" x2="292" y2="228" stroke-width="2"/><line x1="292" y1="20" x2="500" y2="20" stroke-width="2"/><line x1="318" y1="20" x2="318" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="46" x2="500" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="344" y1="20" x2="344" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="72" x2="500" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="370" y1="20" x2="370" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="98" x2="500" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="396" y1="20" x2="396" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="124" x2="500" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="422" y1="20" x2="422" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="150" x2="500" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="448" y1="20" x2="448" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="176" x2="500" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="474" y1="20" x2="474" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="202" x2="500" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="500" y1="20" x2="500" y2="228" stroke-width="2"/><line x1="292" y1="228" x2="500" y2="228" stroke-width="2"/></g><g fill="var(--blue)"><circle cx="305" cy="33" r="8"/><circle cx="357" cy="33" r="8"/><circle cx="409" cy="33" r="8"/><circle cx="461" cy="33" r="8"/><circle cx="305" cy="85" r="8"/><circle cx="357" cy="85" r="8"/><circle cx="409" cy="85" r="8"/><circle cx="461" cy="85" r="8"/><circle cx="305" cy="137" r="8"/><circle cx="357" cy="137" r="8"/><circle cx="409" cy="137" r="8"/><circle cx="461" cy="137" r="8"/><circle cx="305" cy="189" r="8"/><circle cx="357" cy="189" r="8"/><circle cx="409" cy="189" r="8"/><circle cx="461" cy="189" r="8"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="124" y="252">bound: 16 blocks, each ≤ 1</text><text x="396" y="252">example: 16 kings</text></g></svg>
+  <figcaption>The two halves of the king problem. Left, the bound: each of the $16$ blocks holds at most one king. Right, the construction: there is a king on the upper left square of every block.</figcaption>
+</figure>
+
+<p>Notice that the two halves “fit together”: in the construction every block contains <em>exactly</em> one king. This is no accident. If a bound is sharp, then in the extremal configuration equality must hold at every step of the bound. That is why analyzing the equality case is one of the best methods for finding the construction, and conversely: if the equality conditions cannot all hold at once, then the bound is not sharp.</p>
+
+<h2>Tools for Bounds</h2>
+<p>An upper bound is almost always a <em>count</em>: we count something in two ways, or sort things into pigeonholes, or distribute weights. We look at three tools in detail. The first, <strong>partitioning into pigeonholes</strong>, we have already seen with the kings: we divide the elements of the configuration (the kings) into groups each of which can hold only a few elements. For minimum problems, its counterpart is a <strong>witness set</strong>: we look for points (squares, elements) such that a single “tool” can take care of at most one of them—then at least as many tools are needed as there are witnesses. We will use this method in the section “A Faulty Bound.”</p>
+
+<h3>Double counting</h3>
+<p>If the condition is about <em>pairs</em> (“any two … have at most one common …”), a good strategy is often to count the pairs that appear in the condition. On one hand, the condition gives an upper bound on their number; on the other, we bound the contribution of each individual object from below (this often needs the inequality between the quadratic and arithmetic means, the QM–AM inequality, which is a special case of the Cauchy–Schwarz inequality). Comparing the two bounds gives the result.</p>
+
+<div class="box example" data-title="nine students, three answer choices (a smaller version of Chinese MO 1992)">
+  <p><strong>Problem.</strong> On a test, each question must be answered by marking one of the answers $A$, $B$, $C$. The test was taken by $9$ students, and each of them marked exactly one answer to every question. It turned out that any two students gave the same answer to at most one question. At most how many questions could the test have had?</p>
+  <p><strong>Answer:</strong> $4$.</p>
+  <p><strong>What should we count?</strong> The condition is about pairs of students and questions, so the right set is the set of <em>matching</em> $(\text{student pair},\,\text{question})$ pairs: those in which the two students gave the same answer to the given question. Let $N$ denote the number of questions and $X$ the number of matching pairs.</p>
+  <p><strong>Upper bound, pair by pair.</strong> There are $\binom{9}{2} = 36$ pairs of students, and each pair matches on at most one question, so $X \le 36$.</p>
+  <p><strong>Lower bound, question by question.</strong> Suppose that on a given question $a$ students answered $A$, $b$ students answered $B$, and $c$ students answered $C$, where $a + b + c = 9$. The number of matching pairs of students on this question is
+  $$\begin{aligned}&\binom a2 + \binom b2 + \binom c2 ={}\\ &\quad\frac{a^2 + b^2 + c^2 - (a + b + c)}{2}.\end{aligned}$$
+  By the QM–AM inequality (or the Cauchy–Schwarz inequality), $a^2 + b^2 + c^2 \ge \frac{(a+b+c)^2}{3} = 27$, so there are at least $\frac{27 - 9}{2} = 9$ matching pairs on each question. Hence $X \ge 9N$.</p>
+  <p><strong>Comparison.</strong> $9N \le X \le 36$, that is, $N \le 4$.</p>
+  <p><strong>How could we come up with the example?</strong> If $N = 4$, then equality holds in both bounds: on every question each of the three answers was given by exactly $3$ students, and <em>any</em> two students match on exactly one question. Arrange the students in a $3 \times 3$ table so that the answer to the first question determines the row and the answer to the second question determines the column. Two students match on one of the first two questions exactly when they sit in the same row or in the same column. So the third and fourth questions must produce groups of sizes $3$–$3$–$3$ that meet every row and every column in exactly one student: these are the (wraparound) “diagonals” of the table. In numbers: if the row index is $x$ and the column index is $y$ (each of them $0$, $1$, or $2$), then we group by the remainder of $x + y$ and of $x + 2y$, respectively, when divided by $3$.</p>
+  <p><strong>Construction.</strong> Label the students by pairs $(x,\,y)$ with $x, y \in \{0, 1, 2\}$ (that is $9$ students). The answer to each of the four questions is $A$, $B$, or $C$ according to whether the remainder of the number below, when divided by $3$, is $0$, $1$, or $2$:
+  $$\begin{aligned}&\text{question 1: } x, &&\text{question 2: } y,\\ &\text{question 3: } x + y, &&\text{question 4: } x + 2y.\end{aligned}$$
+  We show that two different students $(x,\,y)$ and $(x',\,y')$ match on at most one question. Let $u = x - x'$ and $v = y - y'$; these are integers between $-2$ and $2$, not both $0$. Two numbers have the same remainder mod $3$ exactly when their difference is divisible by $3$, so the conditions for matching on the individual questions are $3 \mid u$, $3 \mid v$, $3 \mid u + v$, $3 \mid u + 2v$, respectively. If two of these held, then:</p>
+  <ul>
+    <li>questions 1 and 2 together: $u = v = 0$;</li>
+    <li>questions 1 and 3, or 2 and 3: then both $3 \mid u$ and $3 \mid v$ hold (by taking the difference), so $u = v = 0$;</li>
+    <li>questions 1 and 4: $3 \mid 2v$, and since $3$ is a prime that does not divide $2$, we get $3 \mid v$; hence $u = v = 0$; questions 2 and 4 work the same way;</li>
+    <li>questions 3 and 4: their difference is $v$, so $3 \mid v$, and then $3 \mid u$.</li>
+  </ul>
+  <p>Since $|u|, |v| \le 2$, $3 \mid u$ is possible only for $u = 0$; so in every case $(x,\,y) = (x',\,y')$, a contradiction. Hence the test can indeed have $4$ questions.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th>student</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th></tr></thead>
+  <tbody>
+    <tr><th>$(x,\,y)$</th><td>$00$</td><td>$01$</td><td>$02$</td><td>$10$</td><td>$11$</td><td>$12$</td><td>$20$</td><td>$21$</td><td>$22$</td></tr>
+    <tr><th>question 1</th><td>A</td><td>A</td><td>A</td><td>B</td><td>B</td><td>B</td><td>C</td><td>C</td><td>C</td></tr>
+    <tr><th>question 2</th><td>A</td><td>B</td><td>C</td><td>A</td><td>B</td><td>C</td><td>A</td><td>B</td><td>C</td></tr>
+    <tr><th>question 3</th><td>A</td><td>B</td><td>C</td><td>B</td><td>C</td><td>A</td><td>C</td><td>A</td><td>B</td></tr>
+    <tr><th>question 4</th><td>A</td><td>C</td><td>B</td><td>B</td><td>A</td><td>C</td><td>C</td><td>B</td><td>A</td></tr>
+  </tbody>
+</table>
+<p>You can also check directly from the table that any two columns agree in exactly one row. This construction is a typical example of a <em>modular pattern</em>: a simple rule given by remainders describes the table that looks “irregular,” and the arithmetic of remainders also proves that it is correct.</p>
+
+<details class="more"><summary>Going further: sixteen students, four answers (China, 1992)</summary>
+  <p>The problem at the 1992 Chinese Mathematical Olympiad was the same with $16$ students and $4$ answer choices per question. There, the computation above gives $\binom{16}{2} = 120$ pairs and at least $4\binom42 = 24$ matching pairs per question, so there can be at most $5$ questions—and this can actually be attained. For the example, however, it is not enough to compute with remainders mod $4$ (since $4$ is not prime, the analogue of the step “$3 \mid 2v \Rightarrow 3 \mid v$” above fails); you need a four-element “number system” that behaves like addition and multiplication of remainders. You can prove the case of $p^2$ students and $p$ answers, where $p$ is prime, in the problems. Fun fact: with $36$ students and $6$ answers, the bound would allow $7$ questions, but this many cannot be attained—this is related to the famous “$36$ officers” problem, and the proof is hard (Tarry, 1900).</p>
+</details>
+
+<h3>Weighting</h3>
+<p>The pigeonhole principle and double counting work with elements of equal rank: every king, every pair counts as one. Often, however, objects “take up room” <em>unequally</em>: a short word blocks more long words than a long word does; a large set covers more pairs than a small one. In such cases every object receives a <strong>weight</strong> that measures how large a share of the available “room” it occupies. If the total weight of every object is known (for example, $1$), and the total weight can be bounded from above by grouping it in another way, we get the bound.</p>
+
+<div class="box def" data-title="prefix-free code">
+  <p>A <strong>code</strong> is a finite set of finite sequences of dots and dashes (<strong>codewords</strong>). The code is <strong>prefix-free</strong> if no codeword is a prefix (initial segment) of another (for example, $\bullet\,\text{–}$ and $\bullet\,\text{–}\,\text{–}\,\bullet$ cannot both be codewords). The advantage of such a code is that a message can be decoded uniquely even when the codewords are written one after another without separators.</p>
+</div>
+
+<div class="box thm" data-title="Kraft's inequality">
+  <p>If the codewords of a prefix-free code have lengths $\ell_1, \ell_2, \ldots, \ell_m$, then
+  $$2^{-\ell_1} + 2^{-\ell_2} + \dots + 2^{-\ell_m} \le 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $L$ be the length of the longest codeword, and consider all dot–dash sequences of length exactly $L$; there are $2^L$ of them. The <em>extensions</em> of a codeword $w$ of length $\ell$ are the sequences of length $L$ that have $w$ as a prefix; there are $2^{L - \ell}$ of them, since the remaining $L - \ell$ symbols can be chosen freely. The extensions of two different codewords cannot coincide: if a sequence has both $w$ and $w'$ as prefixes, then the shorter of the two is a prefix of the longer one, which is ruled out by prefix-freeness. So the sets of extensions are disjoint, and together they have at most $2^L$ elements:
+  $$2^{L - \ell_1} + 2^{L - \ell_2} + \dots + 2^{L - \ell_m} \le 2^L.$$
+  Dividing by $2^L$ gives the claim.</p>
+</div>
+<p>So the number $2^{-\ell}$ is exactly the weight of the codeword: the fraction of the sequences of length $L$ that it “reserves.” A long codeword takes up little room, a short one a lot—a codeword of length $1$ takes half of all sequences. That is why, for example, a prefix-free code cannot have one word of length $1$, two of length $2$, and three of length $3$: $\frac12 + \frac24 + \frac38 = \frac{11}{8} \gt 1$. The inequality is sharp: the $2^L$ sequences of length $L$ together form a prefix-free code for which the sum is exactly $1$.</p>
+
+<p>The real power of weighting shows when we compare <em>two different</em> weightings. The proof of the following theorem is a textbook example of this.</p>
+
+<div class="box thm" data-title="de Bruijn–Erdős theorem, 1948">
+  <p>Let $H$ be a set with $n \ge 3$ elements, which we call <em>points</em>, and let $E_1, E_2, \ldots, E_m$ be subsets of $H$, which we call <em>lines</em>, with the following properties:</p>
+  <ol>
+    <li>every line contains at least $2$ points;</li>
+    <li>any two distinct points lie on exactly one line;</li>
+    <li>no line contains all the points.</li>
+  </ol>
+  <p>Then $m \ge n$, that is, there are at least as many lines as points.</p>
+</div>
+<p>The theorem also applies to points in the plane and actual lines: if $n$ points do not all lie on one line, then they determine at least $n$ distinct lines. In the lesson <a href="../6/6-combinatorics-06.html">The Extremal Principle</a> you may have derived this geometric form from the Sylvester–Gallai theorem; now, however, we have no geometry at all at our disposal, only the three combinatorial conditions.</p>
+
+<div class="box proof">
+  <p>Let $r_p$ denote the number of lines through the point $p$, and $|E|$ the number of points on the line $E$. We start with two simple observations.</p>
+  <p><strong>(a) If $p \notin E$, then $r_p \ge |E|$.</strong> For every point $q \in E$, by condition (2) there is exactly one line through $p$ and $q$. The lines belonging to two different points $q, q' \in E$ are different: if they coincided, this line would contain $q$ and $q'$, so by (2) it would be $E$, but $p \notin E$. So at least $|E|$ lines pass through $p$.</p>
+  <p><strong>(b) For every point $p$, $r_p \lt m$</strong>, that is, there is a line not containing $p$. Suppose $p$ lies on every line. Let $q \ne p$ be a point and $E$ the line $pq$. By (3) there is a point $s$ not on $E$. The line $qs$ also passes through $p$ (since every line does), so it contains $p$ and $q$, and hence by (2) it is the line $E$—but then $s \in E$, a contradiction.</p>
+  <p><strong>The weighting.</strong> Suppose, for contradiction, that $m \lt n$. Consider the <em>non-incident</em> pairs $(p,\,E)$ with $p \notin E$; by (3) such a pair exists. We give them two kinds of weights. A fixed point $p$ belongs to $m - r_p \ge 1$ non-incident pairs, and a fixed line $E$ to $n - |E| \ge 1$. So if the pair $(p,\,E)$ gets weight $\frac{1}{n(m - r_p)}$, then summing point by point, each point contributes a total weight of $\frac1n$; and if the weight is $\frac{1}{m(n - |E|)}$, then summing line by line, each line contributes a total weight of $\frac1m$. Thus
+  $$\begin{aligned}\sum_{p \notin E} \frac{1}{n(m - r_p)} &= n \cdot \frac1n = 1,\\ \sum_{p \notin E} \frac{1}{m(n - |E|)} &= m \cdot \frac1m = 1,\end{aligned}$$
+  where both sums run over all non-incident pairs.</p>
+  <p><strong>Term-by-term comparison.</strong> Let $p \notin E$. By (a), $m - r_p \le m - |E|$; moreover, $m \lt n$ and $|E| \ge 1$ give $m|E| \lt n|E|$, that is, $nm - n|E| \lt nm - m|E|$. Thus
+  $$n(m - r_p) \le n(m - |E|) \lt m(n - |E|),$$
+  so for every non-incident pair $\frac{1}{n(m - r_p)} \gt \frac{1}{m(n - |E|)}$. Since there is at least one term, the first sum is strictly larger than the second: $1 \gt 1$. This is a contradiction, so $m \ge n$.</p>
+</div>
+
+<p>The bound is sharp, and what is more, there are two kinds of extremal configurations that do not resemble each other at all. One is the <strong>near-pencil</strong>: $n - 1$ points on one line, plus one more point $P$, joined to each of the others by a two-point line; this gives $1 + (n - 1) = n$ lines. The other is the <strong>Fano plane</strong>: $7$ points and $7$ three-element lines, any two lines having exactly one common point. (The Fano plane cannot be drawn with actual straight lines: in the figure, one of the “lines” is a circle.)</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 250" role="img" aria-label="Left: a near-pencil, with 5 points on a line and one point off it, 6 lines; right: the Fano plane with 7 points and 7 lines"><g stroke="var(--blue)" stroke-width="2"><line x1="22" y1="200" x2="238" y2="200" stroke="var(--red)" stroke-width="2.5"/><line x1="130" y1="45" x2="29.2" y2="218.6"/><line x1="130" y1="45" x2="79.6" y2="218.6"/><line x1="130" y1="45" x2="130" y2="218.6"/><line x1="130" y1="45" x2="180.4" y2="218.6"/><line x1="130" y1="45" x2="230.8" y2="218.6"/></g><g fill="currentColor"><circle cx="40" cy="200" r="5.5"/><circle cx="85" cy="200" r="5.5"/><circle cx="130" cy="200" r="5.5"/><circle cx="175" cy="200" r="5.5"/><circle cx="220" cy="200" r="5.5"/><circle cx="130" cy="45" r="5.5"/></g><text x="142" y="39" font-size="18" font-style="italic" fill="currentColor">P</text><g stroke="var(--green)" stroke-width="2" fill="none"><polygon points="310,205 490,205 400,49.12"/><line x1="400" y1="49.12" x2="400" y2="205"/><line x1="310" y1="205" x2="445" y2="127.06"/><line x1="490" y1="205" x2="355" y2="127.06"/><circle cx="400" cy="153.04" r="51.96"/></g><g fill="currentColor"><circle cx="310" cy="205" r="5.5"/><circle cx="490" cy="205" r="5.5"/><circle cx="400" cy="49.12" r="5.5"/><circle cx="400" cy="205" r="5.5"/><circle cx="355" cy="127.06" r="5.5"/><circle cx="445" cy="127.06" r="5.5"/><circle cx="400" cy="153.04" r="5.5"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="130" y="238">6 points, 6 lines</text><text x="400" y="238">Fano plane: 7 points, 7 lines</text></g></svg>
+  <figcaption>Two different extremal configurations for the de Bruijn–Erdős theorem. Left, the near-pencil ($n = 6$): the red line contains $5$ points, the blue ones are two-point lines. Right, the Fano plane: the $3$ sides of the triangle, its $3$ medians, and the inscribed circle are the $7$ three-element “lines.”</figcaption>
+</figure>
+
+<div class="box method" data-title="when should you think of weighting?">
+  <ul>
+    <li>When the pigeonhole principle fails because the pigeonholes or the objects have <em>different sizes</em>. Let the weight be “one per size”: $\frac{1}{|E|}$, $2^{-\ell}$, $\frac{1}{\text{degree}}$.</li>
+    <li>When you have to compare two quantities ($m$ and $n$) and there is a term-by-term inequality (here: $r_p \ge |E|$). Then look for weights that make both quantities the total weight of the <em>same</em> set.</li>
+    <li>Choose the weights so that the total weight of each object is simple ($1$ or $\frac1n$): then the total weight can be computed, and only the term-by-term comparison remains.</li>
+  </ul>
+</div>
+
+<h2>Ideas for Constructions</h2>
+<p>There is no recipe for constructions, but there are patterns that work again and again. The most important piece of advice: <strong>the equality case of the bound tells you what the example has to look like.</strong> For the nine students, equality required every question to split the students $3$–$3$–$3$ and any two students to match exactly once—from this, the $3 \times 3$ table could almost be read off.</p>
+
+<div class="box method" data-title="construction patterns">
+  <ul>
+    <li><strong>Symmetry.</strong> If the bound comes from averaging, then equality requires every part to be the same: equal numbers, equal group sizes, a cyclically rotated arrangement. Make the “most symmetric” candidate your first attempt.</li>
+    <li><strong>Modular pattern.</strong> On grids and sets of numbers, a rule given by remainders is often the right one: “the numbers that leave remainder $1$ when divided by $3$,” “the remainder of $x + 2y$,” “every other column.” Proving correctness then comes down to the arithmetic of remainders.</li>
+    <li><strong>Recursive building.</strong> Assemble a larger construction from smaller good ones (shifted copies, blocks), or cut a larger one down (by deleting a row and a column). The proof is then by induction.</li>
+    <li><strong>From small cases.</strong> Placing the extremal examples for small cases side by side often reveals the pattern (see the next section).</li>
+  </ul>
+</div>
+
+<p>In the following problem from the International Mathematical Olympiad (IMO), the construction uses all three ideas: we build a block-structured, “remainder-based” arrangement and then cut it down to an arbitrary size.</p>
+
+<div class="box example" data-title="peaceful rooks (IMO 2014/2)">
+  <p><strong>Problem.</strong> Let $n \ge 2$ be an integer. A configuration of $n$ rooks on an $n \times n$ board is <strong>peaceful</strong> if every row and every column contains exactly one rook. Find the greatest positive integer $k$ such that every peaceful configuration contains a $k \times k$ square (a square inside the board consisting of $k^2$ of its unit squares) none of whose unit squares contains a rook.</p>
+  <p><strong>Answer:</strong> $k = \floor{\sqrt{n - 1}}$.</p>
+  <p><strong>Small cases.</strong> There is always an empty $1 \times 1$ square (for $n \ge 2$ there is an empty unit square). For $n = 2, 3, 4$ we can find by hand a configuration with no empty $2 \times 2$ square: for $n = 4$, for example, the rooks on the squares $(1,\,1)$, $(2,\,3)$, $(3,\,2)$, $(4,\,4)$ (row, column)—it is worth drawing. For $n = 5$, however, this cannot be done, and a short case analysis proves that there is then always an empty $2 \times 2$ square. So an empty $1 \times 1$ square is guaranteed from $n = 2 = 1^2 + 1$ on, and an empty $2 \times 2$ square from $n = 5 = 2^2 + 1$ on. This suggests that an empty $k \times k$ square is guaranteed exactly when $n \ge k^2 + 1$, that is, when $k \le \sqrt{n - 1}$. (The next threshold, $n = 10$, is no longer worth searching for by hand—the proof will confirm it.)</p>
+  <p><strong>Monotonicity.</strong> If a configuration contains an empty $k \times k$ square, then it also contains an empty $(k-1) \times (k-1)$ square. So it suffices to prove: (A) if $n \ge k^2 + 1$, then every peaceful configuration contains an empty $k \times k$ square; (B) if $n \le k^2$, then there is a peaceful configuration with no empty $k \times k$ square. For $k = \floor{\sqrt{n-1}}$ (A) holds, and for $k + 1$ (B) holds because $n - 1 \lt (k+1)^2$, that is, $n \le (k + 1)^2$.</p>
+  <p><strong>(A) The bound.</strong> Let $n \ge k^2 + 1$, and look at the rook in the first column; say it is in row $r$. Choose $k$ consecutive rows that include row $r$ (this is possible since $n \ge k$). This strip of $k$ rows contains exactly $k$ rooks (one per row), and one of them is in the first column. The other $k - 1$ rooks occupy $k - 1$ of the columns $2, 3, \ldots, n$. Removing these, the remaining columns fall apart into at most $k$ blocks of consecutive columns, which together contain at least
+  $$(n - 1) - (k - 1) = n - k \ge k^2 - k + 1$$
+  columns. If every block had at most $k - 1$ columns, there would be at most $k(k - 1) = k^2 - k$ columns in total—fewer than that. So there is a block of at least $k$ consecutive columns, and $k$ of its columns together with the $k$ rows of the strip form an empty $k \times k$ square (the rooks of the strip are all in other columns).</p>
+  <p><strong>(B) The construction for $n = k^2$.</strong> Number the rows and the columns from $0$ to $k^2 - 1$. For every pair $0 \le i, j \le k - 1$, put a rook at the intersection of row number $ik + j$ and column number $jk + i$. The map $(i,\,j) \mapsto ik + j$ is a bijection between the $k^2$ pairs and the numbers $0, \ldots, k^2 - 1$ (division with remainder by $k$), and so is $(i,\,j) \mapsto jk + i$; hence every row and every column contains exactly one rook. Intuitively: the board is divided into a $k \times k$ array of $k \times k$ blocks, and in the $j$th block of the $i$th block row the rook stands in the $j$th row and $i$th column of the block.</p>
+  <p>Take $k$ consecutive rows, writing the first one as $ak + s$ ($0 \le s \le k - 1$). Among these rows there is exactly one with each remainder $j$: the one with remainder $j \ge s$ is row $ak + j$, and the one with remainder $j \lt s$ is row $(a+1)k + j$. The columns of the rooks in them are $jk + a$ (if $j \ge s$) and $jk + a + 1$ (if $j \lt s$), respectively. In increasing order, two consecutive such columns differ by $k$ or $k - 1$, so there are at most $k - 1$ empty columns between them. The smallest column index is at most $k - 1$ (if $s \gt 0$, then the last row must also be on the board, so $a \le k - 2$), and the largest is at least $(k - 1)k = k^2 - k$. So among any $k$ consecutive columns, at least one contains a rook of the strip: every $k \times k$ square of the $k$-row strip contains a rook.</p>
+  <p><strong>(B) Cutting down to $n \lt k^2$.</strong> Suppose a peaceful configuration on an $N \times N$ board ($N \gt k$) has no empty $k \times k$ square. Delete the last column and the row of the rook that stands in this column. The configuration on the remaining $(N-1) \times (N-1)$ board is peaceful. If it contained an empty $k \times k$ square $Q$, then the rows of $Q$ would correspond on the original board either to $k$ consecutive rows—in which case $Q$ is an empty $k \times k$ square on the original board as well—or to $k + 1$ consecutive rows, one of whose interior rows is the deleted row. In the latter case a $(k+1) \times k$ rectangle of the original board is empty, since the rook of the deleted row is in the last column, which is not among the columns of $Q$. Either way we reach a contradiction. So step by step, the $k^2 \times k^2$ construction yields a good configuration for every size $k \le n \le k^2$; and if $n \lt k$, then a $k \times k$ square does not even fit on the board.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 260 290" role="img" aria-label="A 10×10 board with 10 peaceful rooks; the strip formed by rows 2–4 contains the rook of the first column and two more rooks, and the four consecutive free columns left between them contain an empty 3×3 square"><rect x="20" y="42" width="220" height="66" fill="var(--def-soft)"/><rect x="42" y="42" width="88" height="66" fill="var(--green)" fill-opacity="0.22"/><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="240" stroke-width="2"/><line x1="20" y1="20" x2="240" y2="20" stroke-width="2"/><line x1="42" y1="20" x2="42" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="42" x2="240" y2="42" stroke-width="0.6" stroke-opacity="0.45"/><line x1="64" y1="20" x2="64" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="64" x2="240" y2="64" stroke-width="0.6" stroke-opacity="0.45"/><line x1="86" y1="20" x2="86" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="86" x2="240" y2="86" stroke-width="0.6" stroke-opacity="0.45"/><line x1="108" y1="20" x2="108" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="108" x2="240" y2="108" stroke-width="0.6" stroke-opacity="0.45"/><line x1="130" y1="20" x2="130" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="130" x2="240" y2="130" stroke-width="0.6" stroke-opacity="0.45"/><line x1="152" y1="20" x2="152" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="152" x2="240" y2="152" stroke-width="0.6" stroke-opacity="0.45"/><line x1="174" y1="20" x2="174" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="174" x2="240" y2="174" stroke-width="0.6" stroke-opacity="0.45"/><line x1="196" y1="20" x2="196" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="196" x2="240" y2="196" stroke-width="0.6" stroke-opacity="0.45"/><line x1="218" y1="20" x2="218" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="218" x2="240" y2="218" stroke-width="0.6" stroke-opacity="0.45"/><line x1="240" y1="20" x2="240" y2="240" stroke-width="2"/><line x1="20" y1="240" x2="240" y2="240" stroke-width="2"/></g><rect x="43.5" y="43.5" width="63" height="63" fill="none" stroke="var(--green)" stroke-width="3.5"/><rect x="20" y="42" width="220" height="66" fill="none" stroke="var(--def)" stroke-width="2.5"/><circle cx="97" cy="31" r="7" fill="currentColor"/><circle cx="185" cy="53" r="7" fill="var(--red)"/><circle cx="31" cy="75" r="7" fill="var(--red)"/><circle cx="141" cy="97" r="7" fill="var(--red)"/><circle cx="229" cy="119" r="7" fill="currentColor"/><circle cx="53" cy="141" r="7" fill="currentColor"/><circle cx="207" cy="163" r="7" fill="currentColor"/><circle cx="75" cy="185" r="7" fill="currentColor"/><circle cx="163" cy="207" r="7" fill="currentColor"/><circle cx="119" cy="229" r="7" fill="currentColor"/><g font-size="15" text-anchor="middle"><text x="130" y="264" fill="var(--red)">red: the 3 rooks of the strip</text><text x="130" y="284" fill="var(--green)">green: 4 free consecutive columns</text></g></svg>
+  <figcaption>The bound ($n = 10$, $k = 3$): in the $3$-row strip containing the rook of the first column, the other two rooks “block” only two columns, and the remaining $9 - 2 = 7$ columns fall into at most $3$ blocks, so among them there are at least $3$ consecutive ones. Here columns $2$–$5$ are free, and they contain an empty $3 \times 3$ square.</figcaption>
+</figure>
+
+<figure class="geo" data-bbox="-0.3,9.35,9.3,-2.85" data-hint="Drag the blue point (the upper left corner of the window). The m slider sets the size of the board (n = m²), and the w slider sets the size of the window; the button searches for an empty window.">
+  <script type="text/geo">
+    const fs = b.canvasWidth < 450 ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const S = 9;
+    const sm = b.create('slider', [[0.3, -0.75], [3.3, -0.75], [2, 3, 4]], {name: 'm', snapWidth: 1, precision: 0});
+    const sw = b.create('slider', [[0.3, -1.55], [3.3, -1.55], [1, 3, 5]], {name: 'w', snapWidth: 1, precision: 0});
+    const M = () => Math.round(sm.Value());
+    const N = () => M() * M();
+    const H = () => S / N();
+    const W = () => Math.min(Math.round(sw.Value()), N());
+    const colOf = r => { const m = M(), i = Math.floor(r / m), j = r % m; return j * m + i; };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let msg = '';
+    const Q = b.create('point', [0, S], {name: '', withLabel: false, size: 6, color: C.blue, layer: 9});
+    const corner = () => {
+      const h = H(), lim = N() - W();
+      return [clamp(Math.round((S - Q.Y()) / h), 0, lim), clamp(Math.round(Q.X() / h), 0, lim)];
+    };
+    const snap = () => { const [a, c] = corner(), h = H(); Q.setPositionDirectly(JXG.COORDS_BY_USER, [c * h, S - a * h]); };
+    const inWin = r => { const [a, c] = corner(), w = W(), cc = colOf(r); return r >= a && r < a + w && cc >= c && cc < c + w; };
+    const count = () => { let k = 0; for (let r = 0; r < N(); r++) if (inWin(r)) k++; return k; };
+    Q.on('drag', () => { msg = ''; snap(); });
+    sm.on('drag', () => { msg = ''; snap(); b.update(); });
+    sw.on('drag', () => { msg = ''; snap(); b.update(); });
+    const thin = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, T));
+    thin.updateDataArray = function () {
+      const n = N(), h = H(), X = [], Y = [];
+      for (let t = 0; t <= n; t++) { X.push(t * h, t * h, NaN, 0, S, NaN); Y.push(0, S, NaN, t * h, t * h, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const thick = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.fg, strokeWidth: 2}, T));
+    thick.updateDataArray = function () {
+      const n = N(), m = M(), h = H(), X = [], Y = [];
+      for (let t = 0; t <= n; t += m) { X.push(t * h, t * h, NaN, 0, S, NaN); Y.push(0, S, NaN, t * h, t * h, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const win = b.create('curve', [[0], [0]], Object.assign({
+      strokeColor: () => count() ? C.orange : C.green, strokeWidth: 3,
+      fillColor: () => count() ? C.orange : C.green, fillOpacity: 0.25}, T));
+    win.updateDataArray = function () {
+      const [a, c] = corner(), h = H(), w = W();
+      const x0 = c * h, x1 = (c + w) * h, y0 = S - a * h, y1 = S - (a + w) * h;
+      this.dataX = [x0, x1, x1, x0, x0]; this.dataY = [y0, y0, y1, y1, y0];
+    };
+    for (let t = 0; t < 16; t++) {
+      b.create('point', [() => (colOf(t) + 0.5) * H(), () => S - (t + 0.5) * H()], Object.assign({
+        name: '', withLabel: false, layer: 8,
+        visible: () => t < N(),
+        size: () => N() === 4 ? 10 : (N() === 9 ? 7 : 5),
+        fillColor: () => inWin(t) ? C.red : C.fg,
+        strokeColor: () => inWin(t) ? C.red : C.fg}, T));
+    }
+    b.create('text', [0.3, -2.35, () => 'n = ' + N() + ', window: ' + W() + '×' + W() + ', rooks in it: ' + count() + msg],
+      Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    const find = () => {
+      const n = N(), w = W(), h = H();
+      for (let a = 0; a + w <= n; a++) for (let c = 0; c + w <= n; c++) {
+        let e = true;
+        for (let r = a; r < a + w; r++) { const cc = colOf(r); if (cc >= c && cc < c + w) { e = false; break; } }
+        if (e) { msg = ''; Q.setPositionDirectly(JXG.COORDS_BY_USER, [c * h, S - a * h]); b.update(); return; }
+      }
+      msg = ' — no empty window!'; b.update();
+    };
+    const btn = b.create('button', [7.0, -1.15, 'Find an empty window', find], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+    btn.rendNodeButton.className = 'btn';
+  </script>
+  <figcaption>The construction of IMO 2014/2 on an $n \times n$ board, where $n = m^2$ ($m = 2, 3, 4$). The thick lines mark the $m \times m$ blocks; in the $j$th block of the $i$th block row, the rook stands in the $j$th row and $i$th column of the block. Set the window size to $w = m$: wherever you drag it, it always contains a rook, and the button cannot find an empty one either. For $w = m - 1$, however, there is an empty window.</figcaption>
+</figure>
+
+<div class="box note" data-title="why this particular construction?">
+  <p>In the proof of the bound, the $k - 1$ rooks of the strip other than the one in the first column cut columns $2$ through $n$ into at most $k$ blocks (in general, $k$ rooks leave at most $k + 1$ gaps). For no gap of width $k$ to remain, the rooks must follow one another evenly, roughly every $k$ columns—in <em>every</em> set of $k$ consecutive rows. The block arrangement achieves exactly this: going down within a block row, the rooks step to the right from block to block. Here, too, the equality case revealed the structure of the example.</p>
+</div>
+
+<div class="box example" data-title="recursive building: a set without arithmetic sequences">
+  <p><strong>Problem.</strong> Exhibit as large a subset of $\{1, 2, \ldots, N\}$ as possible that contains no three-term arithmetic sequence (that is, it contains no $x \lt y \lt z$ with $x + z = 2y$).</p>
+  <p><strong>Construction.</strong> Let $S_1 = \{1, 2\}$ and $S_{k+1} = S_k \cup (S_k + 3^k)$, where $S_k + 3^k$ is the copy of the elements of $S_k$ shifted by $3^k$. Thus $S_2 = \{1, 2, 4, 5\}$, $S_3 = \{1, 2, 4, 5, 10, 11, 13, 14\}$. By induction, $|S_k| = 2^k$ and $S_k \subseteq \{1, \ldots, h_k\}$, where $h_k = \frac{3^k + 1}{2}$ (the largest element is $h_{k+1} = h_k + 3^k$).</p>
+  <p><strong>There is no three-term arithmetic sequence.</strong> Induction on $k$; $S_1$ has none. Let $A = S_k$ and $B = S_k + 3^k$. The elements of $A$ are at most $h_k$, the elements of $B$ are at least $3^k + 1 = 2h_k$, and the difference of two elements within one set is at most $h_k - 1$, while the difference between an element of $B$ and an element of $A$ is at least $2h_k - h_k = h_k$. Let $x \lt y \lt z$ be an arithmetic sequence in $S_{k+1}$, that is, $y - x = z - y$.</p>
+  <ul>
+    <li>If all three are in $A$ or all three are in $B$: by the inductive hypothesis (and because a shift takes arithmetic sequences to arithmetic sequences), this is impossible.</li>
+    <li>If $x, y \in A$ and $z \in B$: then $z - y \ge h_k \gt y - x$. If $x \in A$ and $y, z \in B$: then $y - x \ge h_k \gt z - y$. There are no other cases, since every element of $A$ is smaller than every element of $B$.</li>
+  </ul>
+  <p>So, for example, $\{1, \ldots, 41\}$ has a $16$-element subset containing no arithmetic sequence.</p>
+  <p><strong>Takeaway.</strong> This “recursive” construction is good, and for the values $h_k = 5, 14, 41$ it gives exactly the maximum, but in general it is not optimal: for example, in $\{1, \ldots, 20\}$ it gives only $8$ elements, whereas $9$ can be chosen, and for large $N$ much better constructions are known. Here the two halves do not meet: the exact maximum is unknown for general $N$, and the upper bounds are research-level results. In competition problems, fortunately, the bound and the example always meet—if yours do not, then one of the halves can be improved.</p>
+</div>
+
+<h2>Small Cases, Experimentation, and Conjecture</h2>
+<p>Before proving anything, we must know what we want to prove. You do not need a computer to conjecture the answer: by going through the small cases systematically, by hand, you can often see not only the numbers but also the <em>structure</em> of the extremal configurations emerge.</p>
+
+<div class="box method" data-title="small cases by hand">
+  <ul>
+    <li><strong>Make a table</strong> for $n = 1, 2, 3, \ldots$: the conjectured maximum and an example attaining it. Record not only the number but also the example!</li>
+    <li><strong>Prove the upper bound in the small cases too</strong> (by case analysis); otherwise the table may show a false pattern.</li>
+    <li><strong>Look for the common structure of the examples:</strong> an arithmetic sequence? a residue class? blocks? symmetry? Good examples are usually “the same” in different sizes.</li>
+    <li><strong>Notice which condition is active:</strong> which conditions do the examples “just barely” satisfy? Often only a few of the restrictions really matter, and it is enough to build the bound on them.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="sum and difference (classic)">
+  <p><strong>Problem.</strong> At most how many numbers can be chosen from $1, 2, \ldots, n$ so that the sum of no two chosen numbers is divisible by their difference?</p>
+  <p><strong>Small cases.</strong> For $n = 1, 2, 3$ we can choose only one number: of two numbers $a \lt b$, if $b - a = 1$, then it divides the sum; and for $\{1, 3\}$ we have $2 \mid 4$. For $n = 4$, the set $\{1, 4\}$ works ($3 \nmid 5$). Continuing:</p>
+  <table class="compact">
+    <thead><tr><th>$n$</th><th>$1$–$3$</th><th>$4$–$6$</th><th>$7$–$9$</th><th>$10$–$12$</th></tr></thead>
+    <tbody>
+      <tr><th>maximum</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td></tr>
+      <tr><th>an example</th><td>$\{1\}$</td><td>$\{1, 4\}$</td><td>$\{1, 4, 7\}$</td><td>$\{1, 4, 7, 10\}$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Conjecture:</strong> the maximum is $\ceil{n/3}$, and the numbers that leave remainder $1$ when divided by $3$ work.</p>
+  <p><strong>Which condition is active?</strong> In the examples, the difference of neighboring elements is exactly $3$. This suggests that the differences $1$ and $2$ are forbidden—and indeed: if $b - a = 1$, it divides every sum; if $b - a = 2$, then $a$ and $b$ have the same parity, so $a + b$ is even and hence divisible by $2$.</p>
+  <p><strong>Bound.</strong> So any two of the chosen numbers differ by at least $3$. Divide the numbers $1, \ldots, n$ into $\ceil{n/3}$ groups: $\{1, 2, 3\}$, $\{4, 5, 6\}$, … (the last group may be shorter). Two elements of a group differ by at most $2$, so we can choose at most one number from each group: at most $\ceil{n/3}$ numbers.</p>
+  <p><strong>Construction.</strong> Choose the numbers of the form $3s + 1$; there are $\ceil{n/3}$ of them between $1$ and $n$. For two such numbers $3s + 1$ and $3t + 1$, the difference $3(t - s)$ is divisible by $3$, but the sum $3(s + t) + 2$ is not. If the difference divided the sum, then $3$ would divide it too—a contradiction.</p>
+  <p><strong>Takeaway.</strong> Of the many restrictions (every case in which the difference divides the sum), the bound used only two: $d = 1$ and $d = 2$. It was the small cases that showed us that exactly these are the ones we need.</p>
+</div>
+
+<h2>A Faulty Bound: Why Is It Not Sharp?</h2>
+<p>A common situation: we have a nice, true bound, but no construction manages to attain it. Then there are two possibilities: either we have not found the example yet, or the bound is weak. Before spending hours searching, it is worth <em>interrogating</em> the bound: what would equality require?</p>
+
+<div class="box example" data-title="kings dominating the board">
+  <p><strong>Problem.</strong> At least how many kings must be placed on the $8 \times 8$ board so that every square of the board is either occupied or attacked by a king standing on the board?</p>
+  <p><strong>The first bound.</strong> A king “covers” at most $9$ squares (its own and its $8$ neighbors), so covering $64$ squares requires at least $\ceil{64/9} = 8$ kings. Let’s try with $8$ kings! It doesn’t work. Why not?</p>
+  <p><strong>Interrogating the equality case.</strong> Intuitively: $8$ kings cover at most $72$ squares, so at most $8$ squares of “waste” are allowed (overlaps or squares falling off the board). A king on the edge of the board loses $3$ or $5$ squares right away, and the corners have to be covered too… The area argument does not see this: it leaves too much freedom. Equality would require almost disjoint $3 \times 3$ ranges filling the $8 \times 8$ board—this suggests that the bound is not sharp: $8$ is not divisible by $3$, so the $3 \times 3$ ranges cannot be laid out without overlap, and the reserve of $8$ squares quickly runs out along the edges. <em>This is not yet a proof, only a suspicion</em>—after all, the bound does allow $8$ squares of waste, and the kings do not have to stand on the edge. The rigorous proof is the following bound, which uses witnesses.</p>
+  <p><strong>A better bound using witnesses.</strong> Consider the $9$ squares whose row number and column number are each $1$, $4$, or $7$. Any two of them differ by at least $3$ in their row or in their column. A king covers only squares that differ from its own by at most $1$ both in row and in column, so a king can cover at most one of these witness squares: if it covered two, they would differ from each other by at most $2$ in both coordinates. All $9$ witnesses must be covered, so at least $9$ kings are needed.</p>
+  <p><strong>Construction.</strong> Put kings at the $9$ intersections of rows and columns $2$, $5$, and $8$. The kings in row $2$ cover rows $1$–$3$, those in row $5$ cover rows $4$–$6$, those in row $8$ cover rows $7$–$8$, and similarly for the columns; so every square is covered.</p>
+  <p><strong>Answer:</strong> $9$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Two 8×8 boards: on the left, 9 witness squares, of which a king covers at most one; on the right, 9 kings with their 3×3 ranges, which cover the board"><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="228" stroke-width="2"/><line x1="20" y1="20" x2="228" y2="20" stroke-width="2"/><line x1="46" y1="20" x2="46" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="46" x2="228" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="72" y1="20" x2="72" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="72" x2="228" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="98" y1="20" x2="98" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="98" x2="228" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="124" y1="20" x2="124" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="124" x2="228" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="150" y1="20" x2="150" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="150" x2="228" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="176" y1="20" x2="176" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="176" x2="228" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="202" y1="20" x2="202" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="202" x2="228" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="228" y1="20" x2="228" y2="228" stroke-width="2"/><line x1="20" y1="228" x2="228" y2="228" stroke-width="2"/></g><g fill="var(--red)" fill-opacity="0.75"><rect x="24" y="24" width="18" height="18" rx="3"/><rect x="102" y="24" width="18" height="18" rx="3"/><rect x="180" y="24" width="18" height="18" rx="3"/><rect x="24" y="102" width="18" height="18" rx="3"/><rect x="102" y="102" width="18" height="18" rx="3"/><rect x="180" y="102" width="18" height="18" rx="3"/><rect x="24" y="180" width="18" height="18" rx="3"/><rect x="102" y="180" width="18" height="18" rx="3"/><rect x="180" y="180" width="18" height="18" rx="3"/></g><g fill="var(--blue)" fill-opacity="0.13" stroke="var(--blue)" stroke-width="1.5"><rect x="294" y="22" width="74" height="74" rx="4"/><rect x="372" y="22" width="74" height="74" rx="4"/><rect x="450" y="22" width="48" height="74" rx="4"/><rect x="294" y="100" width="74" height="74" rx="4"/><rect x="372" y="100" width="74" height="74" rx="4"/><rect x="450" y="100" width="48" height="74" rx="4"/><rect x="294" y="178" width="74" height="48" rx="4"/><rect x="372" y="178" width="74" height="48" rx="4"/><rect x="450" y="178" width="48" height="48" rx="4"/></g><g stroke="currentColor" fill="none"><line x1="292" y1="20" x2="292" y2="228" stroke-width="2"/><line x1="292" y1="20" x2="500" y2="20" stroke-width="2"/><line x1="318" y1="20" x2="318" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="46" x2="500" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="344" y1="20" x2="344" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="72" x2="500" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="370" y1="20" x2="370" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="98" x2="500" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="396" y1="20" x2="396" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="124" x2="500" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="422" y1="20" x2="422" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="150" x2="500" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="448" y1="20" x2="448" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="176" x2="500" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="474" y1="20" x2="474" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="202" x2="500" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="500" y1="20" x2="500" y2="228" stroke-width="2"/><line x1="292" y1="228" x2="500" y2="228" stroke-width="2"/></g><g fill="var(--blue)"><circle cx="331" cy="59" r="8"/><circle cx="409" cy="59" r="8"/><circle cx="487" cy="59" r="8"/><circle cx="331" cy="137" r="8"/><circle cx="409" cy="137" r="8"/><circle cx="487" cy="137" r="8"/><circle cx="331" cy="215" r="8"/><circle cx="409" cy="215" r="8"/><circle cx="487" cy="215" r="8"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="124" y="252">9 witnesses, ≥ 3 apart</text><text x="396" y="252">9 kings cover the board</text></g></svg>
+  <figcaption>Left, the $9$ witness squares: any two of them differ by at least $3$ in row or column, so a king covers at most one of them. Right, the $9$ kings with their ranges: together they cover the board.</figcaption>
+</figure>
+
+<div class="box method" data-title="how do you recognize a weak bound?">
+  <ul>
+    <li><strong>Write down the equality conditions</strong> for every step of the bound. If they contradict each other, the bound is not sharp. If they only look unlikely (for example, because of a divisibility condition: above, the $3 \times 3$ ranges cannot fill the board because $3 \nmid 8$), the bound is suspicious; you then have to prove that it is not sharp with a better bound.</li>
+    <li><strong>Compare with small cases.</strong> If the bound gives $3$ for $n = 5$, but you can show by hand that $3$ cannot be attained, then the bound loses something—find the step where it happens.</li>
+    <li><strong>Look for the “waste”:</strong> edges and corners, rounding, quantities distributed unevenly. Weighting (weights that count differently along the edges) or a more cleverly chosen witness set helps here.</li>
+    <li><strong>Sometimes the good bound is a refinement of the weak one:</strong> we count the same quantity but make better use of integrality (for example, the minimum of $\binom a2 + \binom b2 + \binom c2$ over integers can be larger than over real numbers).</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="write it up like this">
+  <ul>
+    <li><strong>The first sentence is the answer.</strong> “The maximum is $\ceil{n/3}$.” If the answer depends on $n$, give it as an exact formula, including the rounding.</li>
+    <li><strong>Two parts, two headings:</strong> “1. The bound: every valid choice has at most … elements.” and “2. The construction: the set … is valid and has … elements.” Grading rubrics usually score the two parts separately; a paper that contains only an example is typically worth only a few points.</li>
+    <li><strong>Check the construction completely:</strong> state exactly what the example is (with a formula, not an “and so on” pattern), show that it satisfies every condition, and count that it really has $M$ elements. Don’t give it only for $n = 8$ if the problem is about general $n$.</li>
+    <li><strong>The bound must be about an arbitrary configuration.</strong> “We may assume the kings are placed regularly”—you cannot assume this unless you prove it.</li>
+    <li><strong>In a “smallest $n$” problem</strong>, also state the monotonicity, or show that every smaller value is bad.</li>
+    <li><strong>Write out the computation:</strong> “$9N \le X \le 36$, so $N \le 4$.” The grader will not compute for you.</li>
+  </ul>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="only one half">
+  <p>“I couldn’t find anything better” is not a bound, and “the bound is $16$” is not a construction. Both statements must be proved.</p>
+</div>
+<div class="box warn" data-title="the “natural” configuration as proof">
+  <p>“Obviously the symmetric arrangement is the best”—symmetry is a good idea for <em>finding</em> a construction, but you cannot appeal to it in the bound. For the de Bruijn–Erdős theorem, for example, there are two extremal configurations with completely different structures.</p>
+</div>
+<div class="box warn" data-title="a non-sharp bound as the answer">
+  <p>If the area argument gives $8$ kings, that does not mean the answer is $8$. The answer is $M$ only if the example also gives $M$. If you can’t find an example, be suspicious of the bound!</p>
+</div>
+<div class="box warn" data-title="off-by-one bounds and rounding">
+  <p>$\frac{n}{3}$ and $\ceil{n/3}$ are not the same, and neither are $\frac{n^2}{4}$ and $\floor{n^2/4}$. Check the formula on a few small cases, and make sure the construction attains the rounded value.</p>
+</div>
+<div class="box warn" data-title="a single flaw in the construction">
+  <p>The correctness of a construction must be checked in <em>every</em> case: at the edges, for small $n$, at the “wraparound” points of formulas with remainders (see the cases $j \lt s$ and $j \ge s$ in the rook construction). A single missed case can make even the most beautiful example worthless.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>At most how many squares of the $8 \times 8$ board can be colored so that there is no L-shaped piece of three squares (in any position) all three of whose squares are colored? (An L-shape consists of three squares of a $2 \times 2$ square.)</p>
+  <div class="check" data-answer="32" data-unit="squares"></div>
+  <details class="hint"><p>What happens inside a $2 \times 2$ square?</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $32$.</p>
+    <p><strong>Bound.</strong> Divide the board into $16$ squares of size $2 \times 2$. If such a square contained at least $3$ colored cells, then three of them (obtained by leaving out one cell of the square) would form an L-shape. So every such square contains at most $2$ colored cells, for a total of at most $16 \cdot 2 = 32$.</p>
+    <p><strong>Construction.</strong> Color every square of columns $1$, $3$, $5$, $7$: that is $4 \cdot 8 = 32$ squares. Every L-shape lies in a $2 \times 2$ square, which covers two adjacent columns, and the L-shape contains a cell in both columns. One of the two adjacent columns is uncolored, so one cell of the L-shape is uncolored.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>At most how many kings can be placed on a $9 \times 9$ board so that no two of them attack each other?</p>
+  <div class="check" data-answer="25" data-unit="kings"></div>
+  <details class="hint"><p>Because the size is odd, the blocks cannot all be $2 \times 2$—but they may also be smaller!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $25$.</p>
+    <p><strong>Bound.</strong> Divide the rows into the groups $\{1, 2\}$, $\{3, 4\}$, $\{5, 6\}$, $\{7, 8\}$, $\{9\}$, and the columns in the same way. The intersection of a row group and a column group is a block of size at most $2 \times 2$; there are $5 \cdot 5 = 25$ blocks, and any two squares of each block are neighbors. So each block holds at most one king, for a total of at most $25$.</p>
+    <p><strong>Construction.</strong> Put a king on every square whose row number and column number are both odd: $5 \cdot 5 = 25$ kings, and two such squares differ by at least $2$ in row or in column, so they are not neighbors.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2" data-tag="construction">
+  <p>In a round-robin tournament with $7$ teams, every team plays every other team exactly once. The games are scheduled in rounds, and in each round every team plays at most one game. At least how many rounds are needed? Give a schedule with that many rounds, and generalize to $2n + 1$ teams.</p>
+  <div class="check" data-answer="7" data-unit="rounds"></div>
+  <details class="hint"><p>At most how many games can a round have if the number of teams is odd? For the schedule, number the teams from $0$ to $6$ and use remainders mod $7$.</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $7$; in general, $2n + 1$ rounds.</p>
+    <p><strong>Bound.</strong> There are $\binom{2n+1}{2} = n(2n + 1)$ games in total. In a round every team plays at most once, and since the number of teams is odd, at least one team sits out; so a round has at most $n$ games. Hence at least $\frac{n(2n+1)}{n} = 2n + 1$ rounds are needed; for $n = 3$ this is $7$.</p>
+    <p><strong>Construction.</strong> Number the teams $0, 1, \ldots, 2n$, and the rounds also $0, 1, \ldots, 2n$. In round $r$, team $r$ sits out, and teams $i \ne j$ play each other if $i + j$ and $2r$ leave the same remainder when divided by $2n+1$. (For example, with $7$ teams, in round $0$: $1$–$6$, $2$–$5$, $3$–$4$.)</p>
+    <ul>
+      <li><em>This is a valid round:</em> for a team $i \ne r$ there is exactly one $j \in \{0, \ldots, 2n\}$ such that $i + j$ and $2r$ have the same remainder. This $j$ cannot be $i$: otherwise $2n + 1 \mid 2(i - r)$, and since $2n + 1$ is odd (it has no prime factor in common with $2$), $2n + 1 \mid i - r$, that is, $i = r$. Similarly, $j \ne r$. So the teams that do not sit out are matched in pairs.</li>
+      <li><em>Every pair plays exactly once:</em> the pair $\{i, j\}$ plays in the round $r$ for which $2r$ has the same remainder as $i + j$. The remainders of $2 \cdot 0, 2 \cdot 1, \ldots, 2 \cdot 2n$ are distinct (if $2r$ and $2r'$ have the same remainder, then by the previous argument $r = r'$), so each of the $2n + 1$ remainders occurs exactly once: there is exactly one such $r$.</li>
+    </ul>
+    <p>This is the symmetric, “rotated” schedule: every round is the previous one shifted by $1$ (and reduced mod $2n+1$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>At most how many elements can a subset of $\{1, 2, \ldots, 100\}$ have if no element of it is twice another?</p>
+  <div class="check" data-answer="67" data-unit="elements"></div>
+  <details class="hint"><p>Every number can be written uniquely in the form $m \cdot 2^j$ with $m$ odd. Arrange the numbers into “doubling chains”: $m, 2m, 4m, \ldots$</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $67$.</p>
+    <p><strong>Bound.</strong> Every odd number $m \le 100$ has a <em>chain</em>: $m, 2m, 4m, \ldots$, as long as the terms are at most $100$. Since every number can be written uniquely as the product of an odd number and a power of two, these $50$ chains are disjoint and together cover the set $\{1, \ldots, 100\}$. Of two neighboring terms of a chain, at most one can be in the subset (the larger one is twice the smaller one), so at most $\ceil{L/2}$ terms can be chosen from a chain with $L$ terms. (Split the chain into pairs of neighboring terms, with one term left over if $L$ is odd: at most one term of each pair can be included.) The lengths of the chains:</p>
+    <table class="compact">
+      <thead><tr><th>$m$</th><th>$1$</th><th>$3$</th><th>$5$</th><th>$7$, $9$, $11$</th><th>$13$–$25$</th><th>$27$–$49$</th><th>$51$–$99$</th></tr></thead>
+      <tbody>
+        <tr><th>number of chains</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$3$</td><td>$7$</td><td>$12$</td><td>$25$</td></tr>
+        <tr><th>length ($L$)</th><td>$7$</td><td>$6$</td><td>$5$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td></tr>
+        <tr><th>$\ceil{L/2}$</th><td>$4$</td><td>$3$</td><td>$3$</td><td>$2$</td><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+      </tbody>
+    </table>
+    <p>(For example, for $m = 13$ we get $13, 26, 52$, and $104 \gt 100$; for $m = 27$ we get $27, 54$.) In total, at most
+    $$4 + 3 + 3 + 3 \cdot 2 + 7 \cdot 2 + 12 + 25 = 67$$
+    elements can be chosen.</p>
+    <p><strong>Construction.</strong> Choose the numbers in which the exponent of $2$ is even, that is, those of the form $m \cdot 4^j$ ($m$ odd): these are exactly the $1$st, $3$rd, $5$th, … terms of the chains, so there are exactly $67$ of them. If $y = 2x$, then the exponent of $2$ in $y$ is one more than in $x$, so one of the two exponents is odd—hence $x$ and $y$ cannot both be chosen.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="weighting">
+  <p>A prefix-free dot–dash code (no codeword is a prefix of another) has exactly one codeword of length $1$ and exactly one of length $2$; all other codewords have length $4$. At most how many codewords can the code have?</p>
+  <div class="check" data-answer="6" data-unit="codewords"></div>
+  <details class="hint"><p>Kraft’s inequality: $\frac12 + \frac14 + \frac{x}{16} \le 1$. Don’t forget the example!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $6$.</p>
+    <p><strong>Bound.</strong> If there are $x$ codewords of length $4$, then by Kraft’s inequality $\frac12 + \frac14 + \frac{x}{16} \le 1$, that is, $x \le 4$. So the number of codewords is at most $1 + 1 + 4 = 6$.</p>
+    <p>This can also be seen directly, without weighting: of the $16$ sequences of length $4$, the codeword of length $1$ is a prefix of $8$, and the codeword of length $2$ is a prefix of $4$ (and these are disjoint), while none of these can be a codeword of length $4$, since then a short codeword would be its prefix. That leaves $16 - 8 - 4 = 4$ possibilities.</p>
+    <p><strong>Construction.</strong> $\bullet$, $\text{–}\,\bullet$, $\text{–}\,\text{–}\,\bullet\,\bullet$, $\text{–}\,\text{–}\,\bullet\,\text{–}$, $\text{–}\,\text{–}\,\text{–}\,\bullet$, $\text{–}\,\text{–}\,\text{–}\,\text{–}$ ($\bullet$ is a dot and $\text{–}$ is a dash). The first is a single dot: all the others begin with a dash, so they are not its extensions. The second is $\text{–}\,\bullet$: the words of length $4$ all begin with $\text{–}\,\text{–}$, so they are not its extensions. The four words of length $4$ are distinct and have the same length, so none is a prefix of another.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>At most how many elements can a subset $S$ of $\{1, 2, \ldots, 2025\}$ have if it contains no three (not necessarily distinct) elements $a$, $b$, $c$ with $a + b = c$? (So, for example, $x$ and $2x$ cannot both be in $S$.)</p>
+  <div class="check" data-answer="1013" data-unit="elements"></div>
+  <details class="hint"><p>Let $a$ be the largest element of $S$. What can you say about the numbers $a - x$ for $x \in S$, $x \lt a$?</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $1013$; in general, $\ceil{n/2}$ in $\{1, \ldots, n\}$.</p>
+    <p><strong>Bound.</strong> Let $S$ be a valid set with $|S| = s \ge 1$, and let $a$ be its largest element. If $x \in S$ and $x \lt a$, then $a - x \notin S$, since otherwise $x + (a - x) = a$ with three elements of $S$ (the case $x = a - x$ is also forbidden). So the set $S \setminus \{a\}$ and the set $\{a - x : x \in S \setminus \{a\}\}$ are disjoint, both have $s - 1$ elements, and both are subsets of $\{1, \ldots, a - 1\}$. Hence $2(s - 1) \le a - 1 \le n - 1$, that is, $s \le \frac{n + 1}{2}$. For an integer this means $s \le \floor{\frac{n+1}{2}} = \ceil{\frac n2}$; for $n = 2025$, $s \le 1013$.</p>
+    <p><strong>Construction.</strong> The set of odd numbers is valid, since the sum of two odd numbers is even. There are $1013$ odd numbers between $1$ and $2025$. (The “upper half” $\{1013, \ldots, 2025\}$ is also valid: the sum of two of its elements is at least $2026$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="witness set">
+  <p>At least how many kings must be placed on a $10 \times 10$ board so that every square is occupied or attacked?</p>
+  <div class="check" data-answer="16" data-unit="kings"></div>
+  <details class="hint"><p>The area bound is $\ceil{100/9} = 12$—it is not sharp. Look for witness squares of which a king can cover at most one!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $16$.</p>
+    <p><strong>Bound.</strong> Let the witnesses be the squares whose row number and column number are each one of the numbers $1, 4, 7, 10$: that is $16$ squares. Two different witnesses differ by at least $3$ in row or in column. A king covers only the squares that differ from its own by at most $1$ both in row and in column; if it covered two witnesses, they would differ from each other by at most $2$ both in row and in column. So a king covers at most one witness, and all $16$ witnesses must be covered: at least $16$ kings are needed.</p>
+    <p><strong>Construction.</strong> Put kings at the $16$ intersections of rows $2, 5, 8, 10$ and columns $2, 5, 8, 10$. The kings in rows $2$, $5$, $8$, $10$ cover rows $1$–$3$, $4$–$6$, $7$–$9$, $9$–$10$, respectively, which is every row; similarly for the columns. For an arbitrary square, its row is covered by some king row $r$ and its column by some king column $c$, and the king on square $(r,\,c)$ covers this square.</p>
+    <p>(In general, on an $n \times n$ board the answer is $\ceil{n/3}^2$, by the same method.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="faulty estimate">
+  <p>At most how many three-element subsets of $\{1, 2, 3, 4, 5\}$ can be chosen so that any two chosen subsets have at most one common element? What does the “degree” bound give, and why is it not sharp?</p>
+  <div class="check" data-answer="2" data-unit="subsets"></div>
+  <details class="hint"><p>At most how many chosen triples can contain a given element? Then look at what two triples can cover together!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $2$.</p>
+    <p><strong>The degree bound.</strong> If an element $x$ occurs in several chosen triples, then each of these contains two further elements besides $x$, and these pairs are disjoint (two triples can have only $x$ in common). From the other $4$ elements at most $2$ disjoint pairs can be formed, so $x$ lies in at most $2$ triples. If we chose $t$ triples, the number of (element, triple) incidences is $3t \le 5 \cdot 2 = 10$, so $t \le 3$.</p>
+    <p><strong>Why is it not sharp?</strong> Suppose $T_1$, $T_2$, $T_3$ are valid. With at most one common element, $T_1$ and $T_2$ together cover at least $3 + 3 - 1 = 5$ elements, so $T_1 \cup T_2 = \{1, \ldots, 5\}$. Then $T_3 \subseteq T_1 \cup T_2$, and
+    $$|T_3| \le |T_3 \cap T_1| + |T_3 \cap T_2| \le 1 + 1 = 2,$$
+    a contradiction. So the degree bound allows $3$, but $3$ triples do not fit: the bound looks only at the “load” on individual elements, not at the fact that two triples already take up almost everything.</p>
+    <p><strong>Construction.</strong> $\{1, 2, 3\}$ and $\{1, 4, 5\}$: they have one common element.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="IMO 1983/5">
+  <p>Is it possible to choose $1983$ distinct positive integers, each at most $10^5$, so that no three of them form a three-term arithmetic sequence?</p>
+  <ul class="mc"><li data-correct>Yes</li><li>No</li></ul>
+  <details class="hint"><p>Use the sets $S_k$ from the “recursive building” example! How large must $k$ be for there to be at least $1983$ elements, and how large is the largest element then?</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> yes.</p>
+    <p>In the <em>recursive building</em> example we proved that the set $S_k$ has $2^k$ elements, contains no three-term arithmetic sequence, and all of its elements are at most $h_k = \frac{3^k + 1}{2}$. Since $2^{10} = 1024 \lt 1983 \le 2048 = 2^{11}$, the choice $k = 11$ is the smallest that works. Then
+    $$\begin{aligned}h_{11} &= \frac{3^{11} + 1}{2} = \frac{177{,}148}{2}\\ &= 88{,}574 \le 10^5.\end{aligned}$$
+    Choose any $1983$ elements of $S_{11}$. Every subset of a set without arithmetic sequences is also such a set, so these $1983$ numbers work.</p>
+    <p><strong>Remark.</strong> This is a pure construction problem: no bound is needed, only a good enough example. The data of the problem ($1983 \le 2^{11}$, $h_{11} \le 10^5$) are tailored precisely to this recursive construction.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="ISL 2013 C1">
+  <p>Let $n$ be a positive integer. Find the smallest integer $k$ with the following property: if $a_1, a_2, \ldots, a_d$ are arbitrary real numbers in the interval $\intcc{0}{1}$ (with $d$ also arbitrary) whose sum is $n$, then they can always be distributed into $k$ groups (some of which may be empty) so that the sum of the numbers in each group is at most $1$. What is $k$ for $n = 10$?</p>
+  <div class="check" data-answer="19" data-label="$k=$"></div>
+  <details class="hint"><p>Example: many equal numbers, each slightly larger than $\frac12$. Bound: merge groups as long as you can; what can you say about the sums of two remaining groups?</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $k = 2n - 1$; for $n = 10$, $19$.</p>
+    <p><strong>$2n - 2$ is not enough (construction).</strong> Let $d = 2n - 1$ and let every number be $a_i = \frac{n}{2n - 1}$. These are in $\intcc{0}{1}$ ($n \le 2n - 1$), their sum is $n$, and the sum of any two of them is $\frac{2n}{2n - 1} \gt 1$. So each group can contain at most one number, and hence at least $2n - 1$ groups are needed.</p>
+    <p><strong>$2n - 1$ is enough (bound).</strong> Start with every number forming a group of its own. As long as there are two groups whose sums add up to at most $1$, merge them. Each step decreases the number of groups by one, so the process terminates; at the end every group has sum at most $1$ (at the start $a_i \le 1$, and merging keeps the sum at most $1$). Let the sums of the final groups be $s_1, \ldots, s_m$; then $s_i + s_j \gt 1$ for any two different groups. If we had $m \ge 2n$, then
+    $$\begin{aligned}n = \sum_{i=1}^{m} s_i &\ge (s_1 + s_2) + (s_3 + s_4) + \dots\\ &\quad+ (s_{2n-1} + s_{2n}) \gt n,\end{aligned}$$
+    a contradiction (the sums are nonnegative). So $m \le 2n - 1$, and adding empty groups gives exactly $2n - 1$ groups.</p>
+    <p><strong>Remark.</strong> The example is a pure instance of the symmetry idea: for equality, every pair of groups must be “just barely” above $1$, which is achieved with equal numbers. Caution: the number $d$ is arbitrary, so in the bound we cannot assume that there are only a few numbers.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="ISL 2009 C2">
+  <p>Let $n \ge 2$ be an integer. At most how many triples $(a_i,\,b_i,\,c_i)$ of nonnegative integers can be given such that $a_i + b_i + c_i = n$ for every triple, and for any two different triples, the first entries are different, the second entries are different, and the third entries are different? Give the answer as a function of $n$, and compute it for $n = 2025$.</p>
+  <div class="check" data-answer="1351" data-label="for $n = 2025$:"></div>
+  <details class="hint"><p>Bound: if there are $N$ triples, the numbers $a_i$ are distinct nonnegative integers, so their sum is at least $0 + 1 + \dots + (N - 1)$. The same holds for the $b_i$ and for the $c_i$.</p></details>
+  <details class="hint"><p>Construction: for equality, each of the three coordinates must take (almost) the values $0, 1, \ldots, N - 1$. Find examples for $n = 3$ and $n = 6$, and watch the parity of the third coordinate!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $\floor{2n/3} + 1$; for $n = 2025$, $1351$.</p>
+    <p><strong>Bound.</strong> Suppose there are $N$ valid triples. The numbers $a_1, \ldots, a_N$ are distinct nonnegative integers, so in increasing order the $j$th one is at least $j - 1$, and therefore their sum is at least $0 + 1 + \dots + (N - 1) = \frac{N(N-1)}{2}$. The same holds for the $b_i$ and for the $c_i$. Adding the three bounds gives
+    $$nN = \sum_{i=1}^{N} (a_i + b_i + c_i) \ge \frac{3N(N - 1)}{2},$$
+    that is, $N - 1 \le \frac{2n}{3}$. Since $N - 1$ is an integer, $N - 1 \le \floor{2n/3}$, so $N \le \floor{2n/3} + 1$.</p>
+    <p><strong>Construction for $n = 3k$</strong> ($k \ge 1$); then $\floor{2n/3} + 1 = 2k + 1$. The triples:</p>
+    <ul>
+      <li>$(i,\ k + i,\ 2k - 2i)$ for $i = 0, 1, \ldots, k$—that is $k + 1$ triples;</li>
+      <li>$(k + i,\ i - 1,\ 2k - 2i + 1)$ for $i = 1, 2, \ldots, k$—that is $k$ triples.</li>
+    </ul>
+    <p>Each of them has sum $3k$, and every entry is nonnegative. The first entries are $0, \ldots, k$ and $k + 1, \ldots, 2k$, respectively: each of the numbers $0, \ldots, 2k$ exactly once. The second entries are $k, \ldots, 2k$ and $0, \ldots, k - 1$, respectively: again all distinct. The third entries are the even numbers $2k, 2k - 2, \ldots, 0$ in the first group and the odd numbers $2k - 1, 2k - 3, \ldots, 1$ in the second: these are all distinct as well. For example, for $n = 6$: $(0,\,2,\,4)$, $(1,\,3,\,2)$, $(2,\,4,\,0)$, $(3,\,0,\,3)$, $(4,\,1,\,1)$.</p>
+    <p><strong>If $n = 3k + 1$</strong> ($k \ge 1$), then $\frac{2n}{3} = 2k + \frac23$, so $\floor{2n/3} + 1 = 2k + 1$. Increasing the first entry of each triple for $3k$ by $1$ raises the sums to $3k + 1$, and the distinctness is preserved.</p>
+    <p><strong>If $n = 3k + 2$</strong> ($k \ge 0$), then $\frac{2n}{3} = 2k + \frac43$, so $\floor{2n/3} + 1 = 2k + 2$. Increase both the first and the second entry of each of the $2k + 1$ triples for $3k$ by $1$ (sum $3k + 2$), and add the triple $(0,\,0,\,3k + 2)$. Its first and second entries are $0$, while those of the other triples are at least $1$; its third entry is $3k + 2 \gt 2k$, while those of the others are at most $2k$. (For $k = 0$, that is, $n = 2$, the formula above gives the single triple $(0,\,0,\,0)$, and starting from it the two triples are $(1,\,1,\,0)$ and $(0,\,0,\,2)$.)</p>
+    <p>For $n = 2025 = 3 \cdot 675$ the answer is $2 \cdot 675 + 1 = 1351$.</p>
+    <p><strong>Remark.</strong> For $n = 3k$, equality holds in all three steps of the bound, so each of the three coordinates must take exactly the values $0, 1, \ldots, 2k$. This equality case leads to the construction: the first two coordinates are “shifted” sequences, and the third is whatever remains, which we obtain by splitting it into two parts by parity—a small modular pattern.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="double counting">
+  <p>a) At most how many three-element subsets of a $9$-element set can be chosen so that any two chosen subsets have at most one common element?</p>
+  <div class="check" data-answer="12" data-label="a)"></div>
+  <p>b) The same question for an $8$-element set?</p>
+  <div class="check" data-answer="8" data-label="b)"></div>
+  <details class="hint"><p>The bound is the same as in the problem about the triples of $\{1, 2, 3, 4, 5\}$. For the $9$-element example, use the construction for the nine students; for the $8$-element one, delete an element!</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> a) $12$; b) $8$.</p>
+    <p><strong>Bound.</strong> In an $n$-element set, the chosen triples containing an element $x$ contain, besides $x$, disjoint pairs from the other $n - 1$ elements, so $x$ lies in at most $\floor{\frac{n-1}{2}}$ triples. Counting the incidences in two ways gives $3t \le n\floor{\frac{n-1}{2}}$.</p>
+    <ul>
+      <li>$n = 9$: $3t \le 9 \cdot 4 = 36$, so $t \le 12$.</li>
+      <li>$n = 8$: $3t \le 8 \cdot 3 = 24$, so $t \le 8$.</li>
+    </ul>
+    <p><strong>Construction for $9$ elements.</strong> Write the elements $1, \ldots, 9$ row by row into a $3 \times 3$ table (first row $1, 2, 3$, second $4, 5, 6$, third $7, 8, 9$). The $12$ triples: the $3$ rows, the $3$ columns, and the “wraparound” diagonals:
+    $$\begin{gathered}\{1,5,9\},\ \{2,6,7\},\ \{3,4,8\},\\ \{1,6,8\},\ \{2,4,9\},\ \{3,5,7\}.\end{gathered}$$
+    These are exactly the answer groups of the nine-student construction (the elements are the students, and a triple consists of the students who gave the same answer to a given question). Two triples from the same question are disjoint; two triples from different questions have at most one common element, because two students match on at most one question. (By the table, two students match on exactly one question, so here any two elements lie together in exactly one triple.)</p>
+    <p><strong>Construction for $8$ elements.</strong> Delete the element $9$ and the $4$ triples containing it ($\{7,8,9\}$, $\{3,6,9\}$, $\{1,5,9\}$, $\{2,4,9\}$). The remaining $12 - 4 = 8$ triples are subsets of $\{1, \ldots, 8\}$, and the condition is inherited. (This is the cutting-down, “recursive” idea: a smaller construction from a larger good one.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Let $p$ be a prime. On a test, every question has $p$ answer choices; the test was taken by $p^2$ students, and any two students gave the same answer to at most one question. Prove that the number of questions is at most $p + 1$, and that $p + 1$ questions are possible.</p>
+  <details class="hint"><p>The bound goes along the lines of the nine-student example. For the construction: let the students be pairs $(x,\,y)$ with $0 \le x, y \le p - 1$; the questions: “the remainder of $x + ay$ when divided by $p$” ($a = 0, \ldots, p - 1$), and one more: “$y$.”</p></details>
+  <details class="solution">
+    <p><strong>Bound.</strong> Let $N$ be the number of questions and $X$ the number of matching (student pair, question) pairs. Counting by pairs of students, $X \le \binom{p^2}{2} = \frac{p^2(p^2 - 1)}{2}$. On a single question, if the individual answers were given by $c_1, \ldots, c_p$ students ($\sum c_i = p^2$), the number of matching pairs is
+    $$\begin{aligned}\sum_{i=1}^{p} \binom{c_i}{2} &= \frac{\sum c_i^2 - p^2}{2}\\ &\ge \frac{\frac{(p^2)^2}{p} - p^2}{2} = \frac{p^2(p - 1)}{2},\end{aligned}$$
+    where we used the Cauchy–Schwarz inequality ($\sum c_i^2 \ge \frac{(\sum c_i)^2}{p}$). Thus
+    $$N \cdot \frac{p^2(p-1)}{2} \le X \le \frac{p^2(p^2 - 1)}{2},$$
+    that is, $N \le \frac{p^2 - 1}{p - 1} = p + 1$.</p>
+    <p><strong>Construction.</strong> The students are the pairs $(x,\,y)$ with $x, y \in \{0, 1, \ldots, p - 1\}$: that is $p^2$ students. The answer to question $Q_a$ ($a = 0, 1, \ldots, p - 1$) is the remainder of $x + ay$ mod $p$, and the answer to question $Q_\ast$ is $y$. That is $p + 1$ questions, each with $p$ possible answers.</p>
+    <p>Let $(x,\,y) \ne (x',\,y')$, $u = x - x'$, $v = y - y'$; then $|u|, |v| \le p - 1$, so $p \mid u$ holds only for $u = 0$, and $p \mid v$ only for $v = 0$. The condition for matching on question $Q_a$ is $p \mid u + av$, and on $Q_\ast$ it is $p \mid v$.</p>
+    <ul>
+      <li>If they match on both $Q_a$ and $Q_b$ ($a \ne b$): taking the difference gives $p \mid (a - b)v$. Since $0 \lt |a - b| \lt p$, the prime $p$ does not divide $a - b$, so (by the uniqueness of prime factorization) $p \mid v$, that is, $v = 0$. Then $p \mid u$, that is, $u = 0$: a contradiction.</li>
+      <li>If they match on $Q_a$ and on $Q_\ast$: $v = 0$, then $p \mid u$, so $u = 0$: a contradiction.</li>
+    </ul>
+    <p>So two different students match on at most one question. (For $p = 3$ this is the nine-student construction, in a different order.)</p>
+    <p><strong>Remark.</strong> Primality is essential in the construction. If we tried remainders mod $4$, the students $(0,\,0)$ and $(0,\,2)$ would match on both $Q_0$ and $Q_2$, since $0 + 0 \cdot 2 = 0$ and $0 + 2 \cdot 2 = 4$ both leave remainder $0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 2018/4">
+  <p>Anna and Brian take turns placing stones on the squares of a $20 \times 20$ board; Anna goes first. On each of her turns, Anna places a red stone on an empty square so that no two red stones are a knight’s move apart (that is, the two squares do not differ by $1$ in row and $2$ in column, or vice versa). On each of his turns, Brian places a blue stone on any empty square. The game ends when the player whose turn it is cannot move. What is the largest $K$ such that Anna can ensure that she places at least $K$ red stones, no matter how Brian plays?</p>
+  <p>(In the original problem, the stones are placed on the lattice points $(x,\,y)$ with $1 \le x, y \le 20$, and the distance between two red stones cannot be $\sqrt5$. Since $5$ can be written as a sum of two integer squares only as $1^2 + 2^2$ (or $2^2 + 1^2$), this is exactly the knight’s move.)</p>
+  <div class="check" data-answer="100" data-label="$K=$"></div>
+  <details class="hint"><p>Anna: it is enough for her to use half of the squares, if no two of them are a knight’s move apart. What does a knight’s move do to the sum of the row and column numbers?</p></details>
+  <details class="hint"><p>Brian: divide the board into $4 \times 4$ blocks, and the $16$ squares of a block into four “knight’s-move cycles” of $4$ squares each. If Anna plays on a square of a cycle, where should Brian play?</p></details>
+  <details class="solution">
+    <p><strong>Answer:</strong> $K = 100$.</p>
+    <p><strong>Anna can place at least $100$ stones (construction).</strong> Call a square white if the sum of its row and column numbers is even; there are $200$ white squares. A knight’s move changes this sum by $\pm 1 \pm 2$, that is, by $1$ or $3$—an odd number—so two white squares are never a knight’s move apart. Anna’s strategy: always place a stone on an empty white square. Every such move is legal, since all red stones stand on white squares. If both players have moved $m$ times, at most $2m$ white squares are occupied; for $m \le 99$ we have $2m \le 198 \lt 200$, so Anna can also make her $(m + 1)$st move. Thus she places at least $100$ red stones.</p>
+    <p><strong>Brian can ensure that Anna has at most $100$ stones (bound).</strong> Divide the board into $25$ blocks of size $4 \times 4$. Numbering the rows and columns within a block from $0$ to $3$, the $16$ squares split into four four-square <em>cycles</em> (see the figure) in which every square is a knight’s move away from its two neighbors in the cycle (the squares are listed in cyclic order, in the form (row, column); after the last one comes the first again):</p>
+    <table class="compact"><thead><tr><th>cycle</th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th></tr></thead><tbody><tr><th>red</th><td>$(0,\,0)$</td><td>$(1,\,2)$</td><td>$(3,\,3)$</td><td>$(2,\,1)$</td></tr><tr><th>blue</th><td>$(0,\,1)$</td><td>$(2,\,0)$</td><td>$(3,\,2)$</td><td>$(1,\,3)$</td></tr><tr><th>green</th><td>$(0,\,2)$</td><td>$(1,\,0)$</td><td>$(3,\,1)$</td><td>$(2,\,3)$</td></tr><tr><th>orange</th><td>$(0,\,3)$</td><td>$(1,\,1)$</td><td>$(3,\,0)$</td><td>$(2,\,2)$</td></tr></tbody></table>
+    <p>In a cycle, every square has an <em>opposite</em> square: the one two places further along the cycle. Brian’s strategy: whenever Anna places a stone on a square of some cycle, Brian places his on the opposite square of the same cycle.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 200 200" role="img" aria-label="A 4×4 block whose 16 squares are split into four colored knight’s-move cycles of 4 squares each"><g stroke="currentColor" fill="none"><rect x="20" y="20" width="160" height="160" stroke-width="2"/><line x1="60" y1="20" x2="60" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="100" y1="20" x2="100" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="140" y1="20" x2="140" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="60" x2="180" y2="60" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="100" x2="180" y2="100" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="140" x2="180" y2="140" stroke-width="0.6" stroke-opacity="0.45"/></g><g fill="none" stroke-width="2.5" stroke-linejoin="round"><polygon points="40,40 120,80 160,160 80,120" stroke="var(--red)"/><polygon points="80,40 40,120 120,160 160,80" stroke="var(--blue)"/><polygon points="120,40 40,80 80,160 160,120" stroke="var(--green)"/><polygon points="160,40 80,80 40,160 120,120" stroke="var(--orange)"/></g><g fill="var(--red)"><circle cx="40" cy="40" r="7"/><circle cx="120" cy="80" r="7"/><circle cx="160" cy="160" r="7"/><circle cx="80" cy="120" r="7"/></g><g fill="var(--blue)"><circle cx="80" cy="40" r="7"/><circle cx="40" cy="120" r="7"/><circle cx="120" cy="160" r="7"/><circle cx="160" cy="80" r="7"/></g><g fill="var(--green)"><circle cx="120" cy="40" r="7"/><circle cx="40" cy="80" r="7"/><circle cx="80" cy="160" r="7"/><circle cx="160" cy="120" r="7"/></g><g fill="var(--orange)"><circle cx="160" cy="40" r="7"/><circle cx="80" cy="80" r="7"/><circle cx="40" cy="160" r="7"/><circle cx="120" cy="120" r="7"/></g></svg>
+      <figcaption>The pigeonholes of the bound in IMO 2018/4: the $16$ squares of a $4 \times 4$ block form four knight’s-move cycles of $4$ squares each (the four colors). In a cycle, opposite squares are the two ends of a diagonal; the other two squares are each a knight’s move away from both of them.</figcaption>
+    </figure>
+    <p>We show that this is always possible, and that every cycle receives at most one red stone. Brian plays only in a cycle in which Anna has just played. When Anna plays in a cycle $Z$ for the first time, say on square $P$, the cycle $Z$ was empty until then, so the square opposite $P$ is free, and Brian plays there. The other two squares of $Z$ are the neighbors of $P$ in the cycle, so they are a knight’s move away from $P$: Anna cannot play there later either. So Anna places at most one stone in each cycle, and Brian can answer every move of hers. The number of cycles is $25 \cdot 4 = 100$, so Anna will have at most $100$ stones.</p>
+    <p><strong>Remark.</strong> In a game problem, each half is a strategy. On Anna’s side a modular pattern (the parity of the sum of the row and column numbers) gives the construction; on Brian’s side it is the pigeonhole principle: the $100$ cycles are the pigeonholes, and Brian’s strategy ensures that each of them receives at most one red stone.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 2003/1">
+  <p>Let $A$ be a $101$-element subset of the set $S = \{1, 2, \ldots, 10^6\}$. Prove that there exist numbers $t_1, t_2, \ldots, t_{100}$ in $S$ such that the sets
+  $$A_j = \{x + t_j : x \in A\} \quad (j = 1, \ldots, 100)$$
+  are pairwise disjoint.</p>
+  <details class="hint"><p>When are $A_i$ and $A_j$ not disjoint? Choose the $t_j$ one at a time, and count at most how many values are forbidden for the next $t$!</p></details>
+  <details class="solution">
+    <p><strong>Reformulation.</strong> Let $D = \{a - a' : a, a' \in A\}$ be the set of differences. $A_i \cap A_j \ne \emptyset$ exactly when $a + t_i = a' + t_j$ for some $a, a'$, that is, $t_j - t_i = a - a' \in D$. So the goal is to choose $100$ numbers in $S$ such that no difference of two of them lies in $D$. (Since $0 \in D$, this also means that the $t_j$ are distinct.)</p>
+    <p><strong>The size of $D$.</strong> Among the differences $a - a'$, the pairs with $a = a'$ all give $0$, and the remaining $101 \cdot 100$ ordered pairs give at most that many further values. So $|D| \le 101 \cdot 100 + 1 = 10{,}101$.</p>
+    <p><strong>The choice.</strong> Choose the $t_j$ one after another. Suppose $t_1, \ldots, t_k$ have already been chosen ($k \le 99$) so that no difference of two of them lies in $D$. A new $t$ is <em>forbidden</em> if $t - t_i \in D$ for some $i \le k$, that is, $t \in t_i + D$. The number of forbidden values is at most
+    $$\begin{aligned}k \cdot |D| &\le 99 \cdot 10{,}101 = 999{,}999\\ &\lt 10^6 = |S|.\end{aligned}$$
+    So there is a $t \in S$ that is not forbidden; let this be $t_{k+1}$. Since $D = -D$ (if $d \in D$, then $-d \in D$), the condition $t_{k+1} - t_i \notin D$ also holds for the difference $t_i - t_{k+1}$. So after $100$ steps we are done.</p>
+    <p><strong>Remark.</strong> This is a “construction by counting”: we do not write the example down explicitly, but show by counting that at every step a free choice remains. The numbers just barely work out ($999{,}999 \lt 10^6$), which suggests that the data of the problem were tailored to this line of reasoning.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>The answer to an “at most / at least how many” or “smallest / largest $n$” problem consists of two theorems: a <strong>bound</strong> that holds for <em>every</em> configuration, and a <strong>construction</strong> that attains it. For the “smallest $n$” type, monotonicity must also be justified.</li>
+    <li><strong>Tools for bounds:</strong> partitioning into pigeonholes (blocks), witness sets (for minimum problems), double counting (counting the pairs that appear in the condition, often with the Cauchy–Schwarz inequality), weighting (for objects of different sizes; Kraft’s inequality, the de Bruijn–Erdős theorem).</li>
+    <li><strong>Construction patterns:</strong> symmetry (equal parts), modular patterns (a rule given by remainders), recursive building (assembling or cutting down). The best guide is the <strong>equality case</strong> of the bound.</li>
+    <li><strong>Small cases:</strong> a table with examples, recognizing the pattern and the active conditions; the conjecture must be proved afterward.</li>
+    <li><strong>A non-sharp bound:</strong> if the equality conditions cannot all hold at once, the bound is weak—refine it (better witnesses, weights, floors) rather than forcing the example.</li>
+    <li><strong>Write-up:</strong> the answer in the first sentence, the two parts under separate headings, and the construction with a complete check.</li>
+  </ul>
+</div>
+
+
+</main>
+</body>
+</html>

@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprague–Grundy Theory</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-08">
+<main class="lesson">
+
+<h1>Sprague–Grundy Theory</h1>
+<p class="lead">If a game consists of several independent parts and every move changes only one of them, then the N- or P-classes of the parts are not enough to analyze the whole game—but a single number, the Grundy value, is. We learn how to compute it (mex), prove that the Grundy value of a sum is the nim-sum of the Grundy values of the parts, and thereby reduce every such game to Nim. Finally, we see why the Grundy sequences of take-away games are periodic, and how to analyze a game in which moves split heaps apart.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>There are three heaps of $5$, $6$, and $7$ counters. The player to move chooses a heap and takes $1$, $2$, or $3$ counters from it; whoever takes the last counter wins. For a single heap we have long known the answer: the player to move loses exactly when the number of counters is divisible by $4$. So here each of the three heaps is, on its own, an N-position. Does the first player win?</p>
+<p>The question is not simple, because the classes of the parts do not determine the class of the whole. In Nim, the positions $(1,\,1)$ and $(1,\,2)$ both consist of two N-positions, yet the first is a P-position and the second an N-position. So N-positions are not all alike: we need a finer measure that also tells us “what kind” of N-position we have. This will be the <strong>Grundy value</strong>. It turns out that the Grundy values of the three heaps above are $1$, $2$, and $3$, and since $1 \oplus 2 \oplus 3 = 0$, the first player loses. By the end of the lesson we will be able to apply this reasoning to any impartial game that splits into independent parts—for, surprisingly, Nim “contains” every such game.</p>
+
+<h2>Impartial Games and Their Sums</h2>
+<p>We build on the concepts of the lesson <a href="../6/6-combinatorics-09.html">Combinatorial Games</a>: finite game, terminal position, the normal play rule, the height $h(p)$ of a position (the number of moves in the longest play starting from $p$), N- and P-positions, the three tests, Nim, and the nim-sum ($\oplus$).</p>
+
+<div class="box def" data-title="impartial game, option">
+  <p>A two-player game of perfect information with no element of chance is <strong>impartial</strong> if in every position the same moves are available no matter whose turn it is: the available moves depend only on the position, not on the player.</p>
+  <p>If we can get from position $p$ to position $q$ in one move, we write $p \to q$ and say that $q$ is an <strong>option</strong> (also: follower) of $p$.</p>
+</div>
+<p>Nim, take-away games, and the chocolate bar game are impartial. Chess, checkers, and tic-tac-toe are not: there each player may move only their own pieces, or place only their own mark. In an impartial game, the position need not record whose turn it is. <strong>In this lesson every game is finite, impartial, and played under the normal play rule</strong> (whoever cannot move loses). In a finite game a position has only finitely many options, since only finitely many positions are reachable from it.</p>
+<p>We identify a game with its starting position: if $G$ is a position, “the game $G$” means the game starting from $G$.</p>
+
+<div class="box def" data-title="sum of games">
+  <p>Let $G$ and $H$ be two games. The positions of the <strong>sum</strong> $G + H$ are the pairs $(p,\,q)$, where $p$ is a position reachable from $G$ and $q$ is a position reachable from $H$; the starting position is $(G,\,H)$. In one move the player to move moves in <em>exactly one</em> of the components and leaves the other unchanged:</p>
+  $$\begin{gathered} (p,\,q) \to (p',\,q), \text{ if } p \to p', \\ (p,\,q) \to (p,\,q'), \text{ if } q \to q'. \end{gathered}$$
+  <p>A terminal position is one in which there is no move in either component. The sum $G_1 + G_2 + \dots + G_k$ of several games is defined in the same way: in each move we move in exactly one of the $k$ components.</p>
+</div>
+<p>Intuitively: there are several boards on the table, and the player to move decides which one to move on. Some sums we already know:</p>
+<ul>
+  <li>Nim with $k$ heaps is the sum of $k$ one-heap Nim games. Nim with a single heap of $n$ counters is denoted ${*}n$ (read “star $n$”); so the Nim position $(3,\,5,\,7)$ is the sum ${*}3 + {*}5 + {*}7$.</li>
+  <li>The game in the introduction is the sum of three one-heap “take $1$, $2$, or $3$ counters” games.</li>
+  <li>If a piece on a grid board may move any number of squares to the left <em>or</em> down in one move (toward the lower left corner of the board), then the game starting from the square $(x,\,y)$ is the sum ${*}x + {*}y$: the two coordinates are two independent heaps. (The queen game, however, where diagonal moves are also allowed, is <em>not</em> such a sum: a diagonal move decreases both heaps at once.)</li>
+</ul>
+<p>A sum is also a finite game: a move decreases the height of one component by at least $1$ and leaves the other unchanged, so a play starting from $(p,\,q)$ consists of at most $h(p) + h(q)$ moves, and only finitely many pairs are reachable from $(p,\,q)$. So in proofs we may use <strong>strong induction on the sum $h(p) + h(q)$</strong>.</p>
+
+<div class="box lemma" data-title="what do the classes of the components tell us?">
+  <ol>
+    <li>If $G$ and $H$ are both P-positions, then $G + H$ is a P-position.</li>
+    <li>If $G$ is a P-position and $H$ is an N-position, then $G + H$ is an N-position.</li>
+    <li>If $G$ and $H$ are both N-positions, then $G + H$ can be either a P-position or an N-position.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) The second player's strategy: always reply in the component in which the opponent just moved. If the opponent moves in a component that is a P-position, that component becomes an N-position (from a P-position every move leads to an N-position), so there is a move in it back to a P-position; the second player makes this move. Thus the second player has a reply to every move of the opponent, and after the reply both components are P-positions again. Since the game is finite, at some point the opponent cannot move: the opponent loses.</p>
+  <p>(2) The player to move moves in the component $H$ to a P-position (such a move exists because $H$ is an N-position). This leaves the opponent facing a “P + P” situation, and by (1) the player who just moved wins from there—that is, we do.</p>
+  <p>(3) In Nim, ${*}1 + {*}1$ is a P-position (two equal heaps), while ${*}1 + {*}2$ is an N-position (taking one counter from the heap of $2$ leaves two equal heaps), even though ${*}1$ and ${*}2$ are both N-positions.</p>
+</div>
+<p>Because of case (3), the N/P classification is “not additive.” We need some quantity that classifies the N-positions further—and from which the class of the sum can be computed.</p>
+
+<h2>The Mex and the Grundy Value</h2>
+
+<div class="box def" data-title="mex">
+  <p>The <strong>mex</strong> of a finite set $A$ of nonnegative integers is the smallest nonnegative integer that is <em>not</em> in $A$:</p>
+  $$\operatorname{mex} A = \min\bigl(\{0, 1, 2, \dots\} \setminus A\bigr).$$
+  <p>(The name is short for <em>minimal excludant</em>: the smallest excluded value.)</p>
+</div>
+<p>For example, $\operatorname{mex}\{0, 1, 3\} = 2$, $\operatorname{mex}\{1, 2, 5\} = 0$, $\operatorname{mex}\{0, 1, 2, 3\} = 4$, and for the empty set $\operatorname{mex} \emptyset = 0$. Since $A$ is finite, the mex always exists, and it is at most the number of elements of $A$: if $\abs{A} = m$, then at least one of the numbers $0, 1, \dots, m$ is missing from $A$.</p>
+
+<div class="box def" data-title="Grundy value">
+  <p>The <strong>Grundy value</strong> (also called the Grundy number or nim-value) of a position $p$ of a finite impartial game is</p>
+  $$g(p) = \operatorname{mex}\{\, g(q) : p \to q \,\}.$$
+</div>
+<p>This is a recursive definition, but a sound one: $g(p)$ depends only on the Grundy values of the options, and the options have smaller height than $p$. So we process the positions in increasing order of height—this is the same backward analysis we used to find the N- and P-positions, except that now we write a number at every position. Terminal positions have no options, so their Grundy value is $\operatorname{mex} \emptyset = 0$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 262" role="img" aria-label="The positions of a small game connected by arrows, with the Grundy values in the circles: the two terminal positions have value 0, the position at the top has value 3">
+    <defs><marker id="k08ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/></marker></defs>
+    <line x1="185.9" y1="37.4" x2="111.6" y2="86.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="214.1" y1="37.4" x2="288.4" y2="86.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="200.0" y1="45.0" x2="200.0" y2="150.0" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="84.7" y1="111.5" x2="52.1" y2="154.1" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="95.0" y1="115.0" x2="95.0" y2="220.0" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="50.5" y1="183.4" x2="82.6" y2="224.3" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="185.9" y1="179.4" x2="111.6" y2="228.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="214.1" y1="179.4" x2="288.4" y2="228.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="291.0" y1="107.6" x2="216.5" y2="158.7" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <circle cx="200" cy="28" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="200" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">3</text>
+    <text x="226" y="16" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">r</text>
+    <circle cx="95" cy="98" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="95" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">2</text>
+    <text x="69" y="86" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">e</text>
+    <circle cx="305" cy="98" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="305" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="331" y="86" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">f</text>
+    <circle cx="40" cy="170" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="40" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">1</text>
+    <text x="14" y="158" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">c</text>
+    <circle cx="200" cy="170" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="200" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">1</text>
+    <text x="174" y="156" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">d</text>
+    <circle cx="95" cy="240" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="95" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="64" y="246" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">a</text>
+    <circle cx="305" cy="240" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="305" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="331" y="228" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">b</text>
+  </svg>
+  <figcaption>A small game: the arrows are the moves, and the circles contain the Grundy values. From the bottom up: $a$ and $b$ are terminal positions, with value $0$; $g(c) = \operatorname{mex}\{0\} = 1$, $g(d) = \operatorname{mex}\{0, 0\} = 1$; $g(e) = \operatorname{mex}\{1, 0\} = 2$, $g(f) = \operatorname{mex}\{1\} = 0$; finally $g(r) = \operatorname{mex}\{2, 0, 1\} = 3$. The green circles are the P-positions. The value of $f$ is $0$ even though it has an option of value $1$.</figcaption>
+</figure>
+
+<p>Two basic properties of the Grundy value follow immediately from the definition of the mex. We will use them again and again.</p>
+<div class="box lemma" data-title="the mex property">
+  <p>Let $g(p) = n$. Then</p>
+  <ol type="a">
+    <li>$p$ has no option with Grundy value $n$;</li>
+    <li>for every $m \lt n$, $p$ has an option with Grundy value $m$.</li>
+  </ol>
+  <p>However, there may also be options with Grundy values <em>greater</em> than $n$ (as at the position $f$ in the figure).</p>
+</div>
+
+<div class="box thm" data-title="the Grundy value and the P-positions">
+  <p>A position $p$ is a P-position if and only if $g(p) = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Let $Q = \{p : g(p) = 0\}$, and let's check the three tests. (1) Every terminal position has Grundy value $\operatorname{mex} \emptyset = 0$, so it is in $Q$. (2) If $g(p) = 0$, then by part (a) of the mex property $p$ has no option of value $0$: from $Q$ every move leads outside $Q$. (3) If $g(p) = n \gt 0$, then by part (b) (with $m = 0$) there is an option of value $0$: from outside $Q$ there is always a move into $Q$. By the theorem on the three tests, $Q$ is exactly the set of P-positions.</p>
+</div>
+
+<div class="box example" data-title="a Nim heap and the “take at most three” game">
+  <p><strong>A Nim heap.</strong> The options of ${*}n$ are ${*}0, {*}1, \dots, {*}(n-1)$. By induction: if their Grundy values are $0, 1, \dots, n-1$, respectively, then $g({*}n) = \operatorname{mex}\{0, 1, \dots, n-1\} = n$. So $g({*}n) = n$: the Grundy value of a Nim heap is its size.</p>
+  <p><strong>At most three counters.</strong> If we may take $1$, $2$, or $3$ counters from a heap, then $g(n)$ is the remainder of $n$ when divided by $4$. For $n \le 2$ this is immediate: $g(0) = 0$, $g(1) = \operatorname{mex}\{0\} = 1$, $g(2) = \operatorname{mex}\{1, 0\} = 2$. If $n \ge 3$ and $n$ has remainder $r$, the options are $n - 1$, $n - 2$, $n - 3$; by the inductive hypothesis their values are the three remainders different from $r$. So the set of values of the options is $\{0, 1, 2, 3\} \setminus \{r\}$, and its mex is exactly $r$.</p>
+  <p>So the Grundy values of the heaps in the introduction are $g(5) = 1$, $g(6) = 2$, $g(7) = 3$—none of them is $0$, all three are N-positions, but N-positions “of different kinds.”</p>
+</div>
+
+<div class="box note" data-title="the Grundy value as a Nim heap in disguise">
+  <p>The mex property says that a position with Grundy value $n$ behaves <em>almost</em> like the Nim heap ${*}n$: from it we can reach every smaller value, but not $n$. The only difference is that sometimes we can also move to a larger value. Such an “increasing” move, however, is <strong>reversible</strong>: if the opponent moves from a position of value $n$ to one of value $m \gt n$, then applying property (b) to the new position, we can move back, in the same component, to a position of value $n$. So increasing moves gain nothing—this is the intuitive core of the next theorem.</p>
+</div>
+
+<h2>The Sprague–Grundy Theorem</h2>
+<p>First we collect what we will use about the nim-sum. The first two items are known from the previous lesson; the third was the key step in the proof of the Nim theorem (Bouton's theorem).</p>
+
+<div class="box lemma" data-title="properties of the nim-sum">
+  <ol>
+    <li>The operation $\oplus$ is commutative and associative (so we can write it without parentheses); $a \oplus 0 = a$ and $a \oplus a = 0$.</li>
+    <li>If $x \oplus b = y \oplus b$, then $x = y$. In particular, $x \oplus y = 0$ if and only if $x = y$.</li>
+    <li>If the highest place value in which $u \ge 1$ has a $1$ is $2^d$, and the binary representation of $a$ has a $1$ in the $2^d$ place, then $a \oplus u \lt a$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) Each digit of the result depends only on whether the corresponding column contains an even or an odd number of $1$s; this does not depend on the order or the grouping of the terms. (2) Nim-adding $b$ to both sides: $x = x \oplus b \oplus b = y \oplus b \oplus b = y$. (3) In the places higher than $2^d$ the digits of $u$ are $0$, so there the digits of $a \oplus u$ agree with those of $a$; in the $2^d$ place, $a$ has the digit $1$ and $a \oplus u$ has the digit $0$. The lower places can account for a difference of at most $2^{d-1} + \dots + 2 + 1 = 2^d - 1$ in total, which is less than $2^d$, so $a \oplus u \lt a$.</p>
+</div>
+
+<div class="box thm" data-title="Sprague–Grundy theorem">
+  <p>For any two finite impartial games,
+  $$g(G + H) = g(G) \oplus g(H).$$
+  Consequently, $g(G_1 + G_2 + \dots + G_k) = g(G_1) \oplus g(G_2) \oplus \dots \oplus g(G_k)$.</p>
+</div>
+<div class="box proof">
+  <p>We prove $g(p,\,q) = g(p) \oplus g(q)$ for the positions $(p,\,q)$ by strong induction on $h(p) + h(q)$. If $h(p) + h(q) = 0$, both components are terminal positions, and $g(p,\,q) = 0 = 0 \oplus 0$. Suppose that $h(p) + h(q) \ge 1$ and that the statement already holds for pairs with a smaller sum—and hence for every option of $(p,\,q)$. Let $a = g(p)$, $b = g(q)$, $s = a \oplus b$. By the definition of the mex we must show two things: $(p,\,q)$ has no option of value $s$, but it has an option of every value $t \lt s$.</p>
+  <p><strong>No option of value $s$.</strong> An option either has the form $(p',\,q)$, where $p \to p'$, or the form $(p,\,q')$, where $q \to q'$. In the first case $g(p') \ne a$ by part (a) of the mex property, so by the inductive hypothesis and property 2, $g(p',\,q) = g(p') \oplus b \ne a \oplus b = s$. The second case is handled in the same way.</p>
+  <p><strong>Every $t \lt s$ is attainable.</strong> Let $0 \le t \lt s$ and $u = s \oplus t$. Since $t \ne s$, we have $u \ge 1$; let $2^d$ be the highest place value in which $u$ has a $1$, that is, the highest place in which $s$ and $t$ differ. Since $t \lt s$, in this place $s$ has the digit $1$ and $t$ the digit $0$. The $2^d$ digit of $s = a \oplus b$ is $1$, so exactly one of $a$ and $b$ has a $1$ in this place; say $a$ does (the other case is symmetric). By property 3, $a' = a \oplus u \lt a$, so by part (b) of the mex property there is a move $p \to p'$ with $g(p') = a'$. By the inductive hypothesis,
+  $$\begin{aligned} g(p',\,q) &= a' \oplus b = a \oplus u \oplus b \\ &= s \oplus s \oplus t = t. \end{aligned}$$</p>
+  <p>So the values of the options include every number less than $s$, but not $s$ itself: $g(p,\,q) = \operatorname{mex}\{\dots\} = s$. For a sum of $k$ terms the statement follows by induction on $k$, since $G_1 + \dots + G_k$ is the same game as $(G_1 + \dots + G_{k-1}) + G_k$, and $\oplus$ is associative.</p>
+</div>
+
+<div class="box cor" data-title="the winning condition">
+  <p>The sum $G_1 + G_2 + \dots + G_k$ is a P-position if and only if
+  $$g(G_1) \oplus g(G_2) \oplus \dots \oplus g(G_k) = 0.$$
+  In particular (since $g({*}n) = n$), we recover Bouton's theorem: the Nim position $(a_1,\,\dots,\,a_k)$ is P if and only if $a_1 \oplus \dots \oplus a_k = 0$.</p>
+</div>
+<p>The second part of the proof also gives the <strong>winning move</strong>. If $s = g_1 \oplus \dots \oplus g_k \ne 0$ (where $g_i = g(G_i)$), find a component $i$ with $g_i \oplus s \lt g_i$ (one exists: any component whose value has a $1$ in the highest place in which $s$ has a $1$), and in it move to a position of value $g_i \oplus s$. The new nim-sum is $s \oplus g_i \oplus (g_i \oplus s) = 0$. In the introductory example this is exactly the Nim strategy, with the Grundy values in place of the heap sizes.</p>
+
+<h3>Nim as a universal game</h3>
+<div class="box def" data-title="equivalent games">
+  <p>The games $G$ and $H$ are <strong>equivalent</strong> ($G \sim H$) if for every game $X$, the games $G + X$ and $H + X$ belong to the same class (both are P, or both are N).</p>
+</div>
+<p>So equivalent games are interchangeable in any context: if we replace a component of a sum by an equivalent one, the winner does not change.</p>
+<div class="box thm" data-title="the universality of Nim">
+  <p>$G \sim H$ if and only if $g(G) = g(H)$. In particular, every finite impartial game $G$ is equivalent to a single Nim heap, namely ${*}g(G)$.</p>
+</div>
+<div class="box proof">
+  <p>If $g(G) = g(H)$, then for every $X$, by the Sprague–Grundy theorem, $g(G + X) = g(G) \oplus g(X) = g(H) \oplus g(X) = g(H + X)$, so the two sums have value $0$ simultaneously, that is, they are P simultaneously. Conversely, if $a = g(G) \ne g(H) = b$, choose the game $X = {*}a$: then $g(G + X) = a \oplus a = 0$, so $G + X$ is a P-position, while $g(H + X) = b \oplus a \ne 0$, so $H + X$ is an N-position. The second statement follows from $g({*}g(G)) = g(G)$.</p>
+</div>
+<p>This theorem is the heart of the theory: <strong>every position of a finite, impartial game under the normal play rule is a Nim heap “in disguise,”</strong> and a sum of independent games is the Nim game whose heaps are their Grundy values. So the analysis of any game, however complicated, splits into two steps: computing the Grundy values of the parts, and Nim.</p>
+
+<p>The table below shows the Grundy value of a sum of two components in terms of the values $a$ and $b$ of the components. It is also the table of Grundy values of the game in which a piece moves left or down on a grid: the value of the square $(a,\,b)$ is $a \oplus b$. The P-positions (green) lie exactly on the diagonal.</p>
+<table class="compact">
+  <tr><th>$a \backslash b$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+  <tr><th>0</th><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+  <tr><th>1</th><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td></tr>
+  <tr><th>2</th><td>2</td><td>3</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td></tr>
+  <tr><th>3</th><td>3</td><td>2</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>7</td><td>6</td><td>5</td><td>4</td></tr>
+  <tr><th>4</th><td>4</td><td>5</td><td>6</td><td>7</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>2</td><td>3</td></tr>
+  <tr><th>5</th><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>3</td><td>2</td></tr>
+  <tr><th>6</th><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td></tr>
+  <tr><th>7</th><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td></tr>
+</table>
+<p>Notice that every value occurs exactly once in every row and in every column. There are no repeats because $a \oplus b = a \oplus b'$ implies $b = b'$ (property 2); and since a row (column) has $8$ cells, while the values come from the numbers $0, 1, \dots, 7$ (they have three binary digits), each one occurs exactly once. The mex property shows up in the table like this: above the cell $(a,\,b)$ (smaller $a$) and to its left (smaller $b$), in its own column and row together, every value smaller than $a \oplus b$ appears, but $a \oplus b$ itself does not.</p>
+
+<div class="box method" data-title="the Sprague–Grundy method">
+  <ol>
+    <li><strong>Decompose</strong> the game into independent components: parts such that every move changes exactly one part, and the possible moves in a part do not depend on the state of the other parts.</li>
+    <li><strong>Compute</strong> the Grundy values of the components: for small cases with a table (mex), then conjecture a formula or a period, and prove it by strong induction.</li>
+    <li><strong>Nim-add:</strong> the whole game is a P-position if $s = g_1 \oplus \dots \oplus g_k = 0$.</li>
+    <li><strong>Winning move</strong> when $s \ne 0$: in a suitable component $i$, move to a position of value $g_i \oplus s$.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="the winning move does not always decrease a value">
+  <p>The winning moves are <em>exactly</em> the moves that lead, in some component $i$, to a position of value $g_i \oplus s$. This can happen even if $g_i \oplus s \gt g_i$, because a position can have options of greater value! In Nim this does not occur (a heap cannot be increased), so there it suffices to look at the components with $g_i \oplus s \lt g_i$—but in a general game, anyone <em>counting</em> the winning moves must check the “increasing” moves as well. We will see an example with Kayles.</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the introductory question">
+  <p><strong>Problem.</strong> There are three heaps of $5$, $6$, and $7$ counters; in one move a player may take $1$, $2$, or $3$ counters from one heap, and whoever takes the last counter wins. Who wins, and how?</p>
+  <p><strong>Solution.</strong> The game is the sum of three one-heap games, and we have seen that the Grundy value of a heap of $n$ counters is the remainder of $n$ when divided by $4$. Here $g = 1, 2, 3$, and $1 \oplus 2 \oplus 3 = 01_2 \oplus 10_2 \oplus 11_2 = 0$: a P-position, so <strong>the second player wins</strong>.</p>
+  <p><strong>The strategy.</strong> After every move of the second player, the nim-sum of the remainders of the heaps mod $4$ is $0$. If, for example, the first player takes two counters from the heap of $6$, the remainders are $1, 0, 3$, and the nim-sum is $s = 2$. Its highest place value holding a $1$ is the $2$s place; there the heap with remainder $3$ has the digit $1$, and $3 \oplus 2 = 1$. So the second player takes $2$ counters from the heap of $7$: $(5,\,4,\,5)$ remains, the remainders are $1, 0, 1$, and the nim-sum is $0$.</p>
+  <p><strong>What should we watch out for?</strong> The ordinary sum, $5 + 6 + 7 = 18$, is not divisible by $4$; nor does it help that every heap is an N-position. Only the nim-sum of the Grundy values decides.</p>
+</div>
+
+<div class="box example" data-title="Putnam 1995 B5">
+  <p><strong>Problem.</strong> Four heaps contain $3$, $4$, $5$, and $6$ beans, respectively. Two players move alternately; a move consists of one of the following:</p>
+  <ul>
+    <li>removing one bean from a heap, provided at least two beans remain in that heap;</li>
+    <li>removing a whole heap consisting of $2$ or $3$ beans.</li>
+  </ul>
+  <p>Whoever removes the last heap wins. Is it better to move first? Give a winning strategy.</p>
+  <p><strong>Rephrasing the rule.</strong> A move always affects a single heap, so the game is the sum of four one-heap games. From a heap of $n$ beans the possible moves are: $n \to n - 1$ if $n - 1 \ge 2$, that is, $n \ge 3$; and $n \to 0$ if $n \in \{2,\,3\}$. There is no move from a heap of $1$ bean—but such a heap never arises, because each initial heap has at least $3$ beans, and from a heap we can only leave either at least $2$ beans or nothing. So the game ends when all the heaps are gone, and “whoever removes the last heap wins” is the same as “whoever cannot move loses”: the game is played under the normal play rule.</p>
+  <p><strong>Grundy values.</strong> $g(0) = 0$ and $g(1) = 0$ (terminal positions). $g(2) = \operatorname{mex}\{g(0)\} = 1$, $g(3) = \operatorname{mex}\{g(2), g(0)\} = \operatorname{mex}\{1, 0\} = 2$. If $n \ge 4$, there is a single option, $n - 1$, so $g(n) = \operatorname{mex}\{g(n-1)\}$, which is $1$ if $g(n-1) = 0$, and $0$ if $g(n-1) \ne 0$. Thus $g(4) = 0$, $g(5) = 1$, $g(6) = 0$, and by induction: for $n \ge 4$, $g(n) = 0$ if $n$ is even, and $g(n) = 1$ if $n$ is odd.</p>
+  <p><strong>The starting position.</strong> $g(3) \oplus g(4) \oplus g(5) \oplus g(6) = 2 \oplus 0 \oplus 1 \oplus 0 = 3 \ne 0$: an N-position, so <strong>it is better to move first</strong>. The winning first move is in a component in which the value $g_i \oplus 3$ is attainable. For the heap of $3$ beans, $g_i \oplus 3 = 2 \oplus 3 = 1$, and the move $3 \to 2$ gives a heap of value exactly $1$. (No other heap has such a move: from the heap of $4$ only a heap of value $2$ can be reached, from the heap of $5$ only one of value $0$, and from the heap of $6$ only one of value $1$, while the required values would be $3$, $2$, and $3$, respectively.) So the first player <strong>removes one bean from the heap of $3$</strong>: $(2,\,4,\,5,\,6)$ remains, with values $1, 0, 1, 0$ and nim-sum $0$.</p>
+  <p><strong>The rest of the strategy.</strong> The values are always $0$, $1$, or $2$ (only a heap of $3$ beans has value $2$). After every move of the opponent, the first player makes a move after which the nim-sum of the values is $0$—by the Sprague–Grundy theorem this is always possible, and since the game is finite, eventually the opponent cannot move.</p>
+</div>
+
+<div class="box method" data-title="how do you write it up for full credit?">
+  <ul>
+    <li><strong>Justify the decomposition.</strong> State what the components are and why their moves are independent (here: every move affects one heap, and the possible moves of a heap depend only on its own size).</li>
+    <li><strong>Check the ending rule.</strong> The theory is about the normal play rule. If the problem phrases the rule differently (“whoever removes the last heap,” “whoever is the first unable to …”), show that it is the normal play rule—or, if it is not, do not apply the theorem blindly.</li>
+    <li><strong>Prove the Grundy values.</strong> A table by itself is not a proof; the general formula must be proved by strong induction (the set of values of the options, then the mex).</li>
+    <li><strong>Citation or a self-contained proof.</strong> The Sprague–Grundy theorem is a well-known theorem, and at an olympiad you may cite it by name if you state it precisely. It is safer (and often shorter) to verify the conjectured set of P-positions—“the nim-sum of the Grundy values is $0$”—directly with the three tests.</li>
+    <li><strong>Give the concrete move.</strong> If the problem asks for a strategy, name the first move and state the rule for replying.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="a sum in disguise: coins on a strip">
+  <p><strong>Problem.</strong> On a strip of squares numbered from $1$ to $15$, there is one coin on each of the squares $2$, $5$, $6$, $10$, and $15$. In one move a player must push one of the coins to the left by at least one square; the coin may not jump over another coin, land on an occupied square, or leave the strip. Whoever cannot move loses. Who wins, and what is the winning first move?</p>
+  <figure class="svg">
+    <svg viewBox="0 0 360 80" role="img" aria-label="A strip of fifteen squares with coins on squares 2, 5, 6, 10, and 15; below them the gaps: d1 = 1, d2 = 2, d3 = 0, d4 = 3, d5 = 4; the counted gaps (d1, d3, d5) are blue; a dashed green circle on square 12 marks the target of the winning move">
+      <g font-size="12.5" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="26" y="13">1</text><text x="48" y="13">2</text><text x="70" y="13">3</text><text x="92" y="13">4</text><text x="114" y="13">5</text><text x="136" y="13">6</text><text x="158" y="13">7</text><text x="180" y="13">8</text><text x="202" y="13">9</text><text x="224" y="13">10</text><text x="246" y="13">11</text><text x="268" y="13">12</text><text x="290" y="13">13</text><text x="312" y="13">14</text><text x="334" y="13">15</text>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <rect x="15" y="18" width="330" height="24"/>
+        <path d="M37 18v24M59 18v24M81 18v24M103 18v24M125 18v24M147 18v24M169 18v24M191 18v24M213 18v24M235 18v24M257 18v24M279 18v24M301 18v24M323 18v24"/>
+      </g>
+      <g fill="var(--yellow)" fill-opacity="0.7" stroke="currentColor" stroke-width="1.5">
+        <circle cx="48" cy="30" r="8"/><circle cx="114" cy="30" r="8"/><circle cx="136" cy="30" r="8"/><circle cx="224" cy="30" r="8"/><circle cx="334" cy="30" r="8"/>
+      </g>
+      <circle cx="268" cy="30" r="8" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="3 2"/>
+      <g fill="none" stroke-width="1.6">
+        <path d="M16 47v4H36v-4" stroke="var(--blue)"/>
+        <path d="M60 47v4H102v-4" stroke="var(--fg-muted)"/>
+        <path d="M125 47v5" stroke="var(--blue)"/>
+        <path d="M148 47v4H212v-4" stroke="var(--fg-muted)"/>
+        <path d="M236 47v4H322v-4" stroke="var(--blue)"/>
+      </g>
+      <g font-size="15" text-anchor="middle">
+        <text x="26" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">1</tspan><tspan dy="-3"> = 1</tspan></text>
+        <text x="77" y="71" fill="var(--fg-muted)"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">2</tspan><tspan dy="-3"> = 2</tspan></text>
+        <text x="132" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">3</tspan><tspan dy="-3"> = 0</tspan></text>
+        <text x="184" y="71" fill="var(--fg-muted)"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">4</tspan><tspan dy="-3"> = 3</tspan></text>
+        <text x="279" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">5</tspan><tspan dy="-3"> = 4</tspan></text>
+      </g>
+    </svg>
+    <figcaption>The starting position and the gaps. Blue, bold: the gaps in odd positions counting from the right ($d_5$, $d_3$, $d_1$)—these are the hidden Nim heaps. Dashed green circle: the target of the winning move (the coin on square $15$ moves to square $12$).</figcaption>
+  </figure>
+  <p><strong>How could we come up with this?</strong> There are no heaps here, and the coins are not independent components either: how far a coin can be pushed depends on its left neighbor. What changes in a move is the length of the <em>gaps</em> between the coins. Number the coins from left to right from $1$ to $m$ (here $m = 5$); let $d_1$ be the number of empty squares before the first coin, and let $d_i$ ($i \ge 2$) be the number of empty squares between the $(i-1)$st and the $i$th coin. If we push the $i$th coin $t$ squares to the left ($1 \le t \le d_i$), then $d_i$ decreases by $t$, and $d_{i+1}$ (if $i \lt m$) increases by $t$. This is still not a sum, since one move can change two gaps.</p>
+  <p>Let's look at the smallest interesting case, two coins. If $d_2 = 0$, then the second coin cannot move; if the opponent pushes the first coin by $t$, we push the second coin after it by the same amount, and again $d_2 = 0$. If $d_2 \gt 0$, we push the second coin up next to the first. So with two coins only $d_2$ matters: $d_1$ is a “dead” gap, a move in it only <em>increases</em> $d_2$, and this increase can be undone—exactly as we saw with increasing moves. The conjecture: counting from the right, every other gap, that is, $d_m, d_{m-2}, d_{m-4}, \dots$, is a Nim heap, and the other gaps are irrelevant. We call these the <strong>counted</strong> gaps.</p>
+  <p><strong>The Grundy values.</strong> Let $s = d_m \oplus d_{m-2} \oplus d_{m-4} \oplus \dots$ (the nim-sum of the counted gaps). Claim: <strong>the Grundy value of the position is $s$</strong>, as if the game were the Nim game ${*}d_m + {*}d_{m-2} + \dots$. We need two observations:</p>
+  <ol>
+    <li><em>Every move changes exactly one counted gap.</em> Pushing the $m$th coin changes only $d_m$, and that gap is counted. Pushing the $i$th coin ($i \lt m$) changes the gaps $d_i$ and $d_{i+1}$; counting from the right, their positions are adjacent, so exactly one of them is counted. The length of the counted gap really does change (if it is $d_i$, it decreases; if it is $d_{i+1}$, it increases), so after the move the nim-sum is some $s'$ different from $s$ (property 2).</li>
+    <li><em>For every value $t \lt s$ there is a move after which the nim-sum is $t$.</em> Exactly as in the proof of the Sprague–Grundy theorem: there is a counted gap $d_j$ with $d_j' = d_j \oplus s \oplus t \lt d_j$; pushing the $j$th coin $d_j - d_j'$ squares to the left replaces $d_j$ by $d_j'$, and the other gap that changes ($d_{j+1}$) is not counted. The new nim-sum is $s \oplus d_j \oplus d_j' = t$.</li>
+  </ol>
+  <p><strong>A complete proof with the three tests.</strong> The game is finite, because every move decreases the sum of the numbers of the squares the coins occupy. Let $Q$ be the set of positions in which $s = 0$. (1) In the terminal position all the coins are packed to the left, every gap is $0$, so $s = 0$. (2) By observation 1, from $Q$ we can move only to positions with $s \ne 0$. (3) If $s \ne 0$, then by observation 2 (with $t = 0$) there is a move into $Q$. So $Q$ is the set of P-positions. (The same two observations, combined with induction on the height, also prove the claim $g = s$: by the inductive hypothesis, the value of each option is its own nim-sum; $s$ is not among these values, but every smaller number is.)</p>
+  <p><strong>The concrete position.</strong> The gaps are $d_1, \dots, d_5 = 1, 2, 0, 3, 4$; the counted ones are $d_5 = 4$, $d_3 = 0$, $d_1 = 1$, so $s = 4 \oplus 0 \oplus 1 = 5 \ne 0$: <strong>the first player wins</strong>. In the highest place value ($4$) of $s = 101_2$, only $d_5$ has a $1$, and $d_5 \oplus 5 = 1$: the first player <strong>pushes the coin on square $15$ by $3$ squares to the left, onto square $12$</strong>. Afterward the counted gaps are $1, 0, 1$, with nim-sum $0$.</p>
+  <p><strong>What should we watch out for?</strong> This is the only winning move—but that, too, has to be checked, since here as well there can be “increasing” winning moves: decreasing an uncounted gap increases the counted gap to its right. The target value of $d_3$ would be $0 \oplus 5 = 5$, but by pushing the second coin, $d_3$ can grow to at most $d_2 = 2$; $d_1$ cannot be increased; and the target value of $d_5$ is $1 \lt 4$, which cannot be reached by increasing. Faulty ideas worth avoiding: treating the numbers of the coins’ squares, or <em>all</em> the gaps, as heaps. In general, this is the hardest step in olympiad problems: the game does not tell you where the heaps are—you have to look at the effect of the moves and “filter out” the reversible ones.</p>
+</div>
+
+<h2>Take-Away Games: Periodicity of the Grundy Sequence</h2>
+
+<div class="box def" data-title="take-away game with set $S$, Grundy sequence">
+  <p>Let $S$ be a nonempty set of positive integers. In the <strong>take-away game with set $S$</strong>, a move consists of taking $s$ counters from a heap, where $s \in S$ and $s$ is at most the size of the heap. The <strong>Grundy sequence</strong> of the game is the sequence $g(0), g(1), g(2), \dots$, where $g(n)$ is the Grundy value of a heap of $n$ counters:</p>
+  $$g(n) = \operatorname{mex}\{\, g(n - s) : s \in S,\ s \le n \,\}.$$
+</div>
+<p>With several heaps, the game is a sum of one-heap games, so it suffices to know the Grundy sequence. If $S$ is finite, let $k = \max S$. Since $g(n)$ is the mex of at most $\abs{S}$ numbers, $0 \le g(n) \le \abs{S}$ for every $n$.</p>
+
+<div class="box lemma" data-title="periodicity criterion">
+  <p>Let $S$ be finite and $k = \max S$. If for some $n_0 \ge 0$ and $p \ge 1$,
+  $$g(n + p) = g(n), \quad \text{if } n_0 \le n \le n_0 + k - 1,$$
+  then $g(n + p) = g(n)$ for all $n \ge n_0$. In other words, it suffices to check $k$ consecutive agreements.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $n$; the cases $n_0 \le n \le n_0 + k - 1$ are the hypothesis. Let $n \ge n_0 + k$, and suppose that the statement holds for every $m$ with $n_0 \le m \lt n$. Since $n \ge k$ and $n + p \ge k$, every $s \in S$ can be taken from both heaps, so
+  $$\begin{aligned} g(n) &= \operatorname{mex}\{ g(n - s) : s \in S \}, \\ g(n + p) &= \operatorname{mex}\{ g(n - s + p) : s \in S \}. \end{aligned}$$
+  For every $s \in S$ we have $n_0 \le n - k \le n - s \le n - 1$, so by the inductive hypothesis $g(n - s + p) = g(n - s)$. The two sets are equal, and hence so are their mexes.</p>
+</div>
+<p>It is important to check the agreements at $k$ consecutive places: that many previous values determine the next one. The observation that “the first few values have repeated” is conclusive only if it holds at $k$ or more consecutive places. The starting point, however, can be arbitrary, even $n_0 = 0$: the inductive step is needed only for $n \ge n_0 + k$, and there $n \ge k$, so every move is allowed (this is why $n \ge k$ appeared in the proof).</p>
+
+<div class="box thm" data-title="for finite $S$ the Grundy sequence is periodic">
+  <p>If $S$ is finite and $k = \max S$, then the Grundy sequence is <strong>eventually periodic</strong>: there are integers $n_0 \ge 0$ and $p \ge 1$ such that $g(n + p) = g(n)$ for all $n \ge n_0$. Moreover, $p$ can be chosen so that $p \le (\abs{S} + 1)^k$.</p>
+</div>
+<div class="box proof">
+  <p>Consider the consecutive blocks of length $k$, that is, the $k$-tuples $\bigl(g(n), g(n+1), \dots, g(n+k-1)\bigr)$. Each of their entries is one of the numbers $0, 1, \dots, \abs{S}$, so at most $M = (\abs{S} + 1)^k$ different $k$-tuples are possible. Among the $M + 1$ blocks starting at $n = 0, 1, \dots, M$, two are equal by the pigeonhole principle: there are $0 \le n_0 \lt n_0 + p \le M$ such that the two blocks are identical, that is, $g(n + p) = g(n)$ for all $n_0 \le n \le n_0 + k - 1$. By the periodicity criterion, then, $g(n + p) = g(n)$ for all $n \ge n_0$, and $1 \le p \le M$.</p>
+</div>
+<p>This upper bound is very crude: in practice the period is small. For every subset of $\{1, 2, \dots, 8\}$ the period is at most $25$ and the preperiod (the $n_0$) is at most $13$. Some known cases:</p>
+<ul>
+  <li>$S = \{1, 2, \dots, m\}$: $g(n)$ is the remainder of $n$ when divided by $m + 1$ (this is proved the same way as for $m = 3$).</li>
+  <li>$S = \{1, 3, 4\}$: the block $0, 1, 0, 1, 2, 3, 2$ repeats; the period is $7$.</li>
+  <li>For infinite $S$ the sequence may be periodic—if $S$ is the set of powers of $2$, then $g(n)$ is the remainder of $n$ when divided by $3$—but it need not be. If $S$ is the set of numbers one less than a prime, there are still infinitely many P-positions (see the problems), but nothing guarantees periodicity.</li>
+</ul>
+
+<div class="box example" data-title="preperiod: $S = \{2, 4, 7\}$">
+  <p><strong>Problem.</strong> Find the Grundy sequence of the take-away game with $S = \{2, 4, 7\}$.</p>
+  <p><strong>The table.</strong> $g(0) = g(1) = 0$ (terminal positions). The further values are given by the rule
+  $$g(n) = \operatorname{mex}\{g(n-2), g(n-4), g(n-7)\},$$
+  omitting the nonexistent terms (those with a negative index):</p>
+  <table class="compact">
+    <tr><th>$n$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+    <tr><th>$g(n)$</th><td>0</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>0</td><td>3</td><td>1</td></tr>
+    <tr><th>$n$</th><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+    <tr><th>$g(n)$</th><td>0</td><td>2</td><td>1</td><td>0</td><td>2</td><td>1</td><td>0</td><td>2</td><td>1</td></tr>
+  </table>
+  <p>For example:
+  $$\begin{aligned} g(6) &= \operatorname{mex}\{g(4), g(2)\} = \operatorname{mex}\{2, 1\} = 0, \\ g(7) &= \operatorname{mex}\{g(5), g(3), g(0)\} \\ &= \operatorname{mex}\{2, 1, 0\} = 3, \\ g(8) &= \operatorname{mex}\{g(6), g(4), g(1)\} \\ &= \operatorname{mex}\{0, 2, 0\} = 1, \\ g(9) &= \operatorname{mex}\{g(7), g(5), g(2)\} \\ &= \operatorname{mex}\{3, 2, 1\} = 0. \end{aligned}$$</p>
+  <p><strong>A trap.</strong> The beginning ($0, 0, 1, 1, 2, 2, 0, \dots$) suggests a pattern, but $g(7) = 3$ breaks it. From $8$ on, however, the block $1, 0, 2$ repeats.</p>
+  <p><strong>Proof.</strong> We apply the periodicity criterion with $k = 7$, $p = 3$, $n_0 = 8$: by the table, $g(n + 3) = g(n)$ for all $8 \le n \le 14$ (the values $g(8), \dots, g(14)$ are $1, 0, 2, 1, 0, 2, 1$, and the values $g(11), \dots, g(17)$ are the same). Hence $g(n + 3) = g(n)$ for all $n \ge 8$. The starting point $n_0 = 8$ is the smallest one that works, because $g(7) = 3 \ne 2 = g(10)$.</p>
+  <p><strong>Result.</strong> For $n \ge 8$: $g(n) = 0$ if $3 \mid n$; $g(n) = 2$ if $n$ leaves remainder $1$ when divided by $3$; and $g(n) = 1$ if the remainder is $2$. The value $3$ occurs only once, at $n = 7$.</p>
+</div>
+
+<p>In the figure below you can compute the first $60$ terms of the Grundy sequence for any set $S \subseteq \{1, 2, \dots, 8\}$. The program uses the periodicity criterion to find the smallest period and the smallest $n_0$ that goes with it.</p>
+
+<figure class="geo wide" data-bbox="-0.2,8.2,12.2,0.5" data-hint="Click (tap) the numbers in the top row to add them to or remove them from the set S.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 560;
+    const fs = narrow ? 11 : 15, fv = narrow ? 12 : 17, fi = narrow ? 7 : 10;
+    const T = {fixed: true, highlight: false, tabindex: null};
+    const KM = 8, COLS = 12, NS = 60, NN = 400, TY = 7.6;
+    const S = new Set([1, 3, 4]);
+    let g = [], per = {p: 1, n0: 0};
+    const mexf = (o) => { let m = 0; while (o.has(m)) m++; return m; };
+    const recompute = () => {
+      g = [];
+      for (let n = 0; n < NN; n++) {
+        const o = new Set();
+        for (const s of S) if (s <= n) o.add(g[n - s]);
+        g.push(mexf(o));
+      }
+      const k = Math.max(1, ...S);
+      per = null;
+      for (let p = 1; p <= 150 && !per; p++) {
+        for (let n0 = 0; n0 + p + k <= NN; n0++) {
+          let ok = true;
+          for (let n = n0; n < n0 + k; n++) if (g[n] !== g[n + p]) { ok = false; break; }
+          if (ok) { per = {p: p, n0: n0}; break; }
+        }
+      }
+      if (!per) per = {p: 0, n0: 0};
+    };
+    const tx = (i) => 1.75 + i * 1.3;
+    b.create('text', [-0.05, TY, 'S:'], {...T, anchorY: 'middle', fontSize: fv, cssStyle: 'font-weight:700'});
+    for (let i = 0; i < KM; i++) {
+      const v = i + 1, x = tx(i);
+      b.create('polygon', [[x - 0.45, TY - 0.42], [x + 0.45, TY - 0.42], [x + 0.45, TY + 0.42], [x - 0.45, TY + 0.42]],
+        {...T, vertices: {visible: false}, hasInnerPoints: false,
+          fillColor: () => (S.has(v) ? C.blue : C.gray), fillOpacity: () => (S.has(v) ? 0.45 : 0.1),
+          borders: {strokeColor: () => (S.has(v) ? C.blue : C.gray), strokeWidth: 1.5, highlight: false}});
+      b.create('text', [x, TY, String(v)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fv,
+        strokeColor: () => (S.has(v) ? C.fg : C.muted), cssStyle: 'font-weight:700'});
+    }
+    b.create('text', [-0.05, 6.75, () => 'S = {' + [...S].sort((x, y) => x - y).join(', ') + '}'],
+      {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [12.0, 6.75, () => (per.p ? 'n₀ = ' + per.n0 + ', period: ' + per.p : '')],
+      {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:700'});
+    const cells = [];
+    for (let i = 0; i < NS; i++) {
+      const cx = 0.5 + (i % COLS), cy = 5.7 - Math.floor(i / COLS) * 1.1;
+      const pg = b.create('polygon', [[cx - 0.47, cy - 0.52], [cx + 0.47, cy - 0.52], [cx + 0.47, cy + 0.52], [cx - 0.47, cy + 0.52]],
+        {...T, vertices: {visible: false}, hasInnerPoints: false, fillOpacity: 0.3,
+          borders: {strokeWidth: 1, highlight: false}});
+      b.create('text', [cx - 0.42, cy + 0.32, String(i)], {...T, anchorY: 'middle', fontSize: fi, strokeColor: C.muted});
+      b.create('text', [cx, cy - 0.08, () => String(g[i])], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fv});
+      cells.push(pg);
+    }
+    const paint = () => {
+      recompute();
+      for (let i = 0; i < NS; i++) {
+        const pre = i < per.n0, first = i >= per.n0 && i < per.n0 + per.p;
+        cells[i].setAttribute({fillColor: g[i] === 0 ? C.green : (first ? C.blue : C.gray), fillOpacity: g[i] === 0 ? 0.35 : (first ? 0.2 : 0.06)});
+        for (const e of cells[i].borders) e.setAttribute({strokeColor: pre ? C.orange : C.gray, strokeWidth: pre ? 2.2 : 0.8, dash: pre ? 2 : 0});
+      }
+      b.update();
+    };
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (Math.abs(c[1] - TY) > 0.5) return;
+      for (let i = 0; i < KM; i++) {
+        if (Math.abs(c[0] - tx(i)) < 0.55) {
+          const v = i + 1;
+          if (S.has(v)) { if (S.size > 1) S.delete(v); } else S.add(v);
+          paint();
+          return;
+        }
+      }
+    });
+    paint();
+  </script>
+  <figcaption>The Grundy sequence of the take-away game with set $S$, for $n = 0, 1, \dots, 59$ (the small number in the corner of a cell is $n$, the large number is $g(n)$). Green: a P-position ($g(n) = 0$); blue background: the first full period; orange dashed border: the preperiod ($n \lt n_0$). Try the sets $S = \{2, 4, 7\}$, $S = \{2, 3, 5, 8\}$ (preperiod $13$, period $17$), and $S = \{1, 4, 7, 8\}$ (period $25$)!</figcaption>
+</figure>
+
+<h2>Splitting into Heaps: When a Move Cuts the Game Apart</h2>
+<p>The real power of the Sprague–Grundy theorem shows when the game falls apart into independent parts <em>during play</em>. If a move cuts a component into several pieces, the result is the sum of the pieces, so its Grundy value is the nim-sum of the Grundy values of the pieces. Thus we use the theorem even to compute the Grundy value of a single component:</p>
+$$g(\text{position}) = \operatorname{mex}\bigl\{\, g(D_1) \oplus \dots \oplus g(D_r) \,\bigr\},$$
+<p>where the mex is taken over all moves from the position, and $D_1, \dots, D_r$ are the pieces left after the given move. Caution: <em>inside</em> the mex there is a nim-sum, not the mex or the ordinary sum of the values of the pieces.</p>
+
+<div class="box def" data-title="Kayles">
+  <p>Pins (bowling pins) stand in one or more straight rows, right next to each other. In one move a player knocks down either a single pin or two <em>adjacent</em> pins. Whoever knocks down the last pin wins.</p>
+</div>
+<p>From a row of $n$ pins, a move leaves two rows (one of which may be empty): knocking down one pin leaves rows of $a$ and $n - 1 - a$ pins, and knocking down two pins leaves rows of $a$ and $n - 2 - a$ pins. If $K(n)$ denotes the Grundy value of a row of length $n$, then
+$$K(n) = \operatorname{mex}\bigl\{ K(a) \oplus K(b) \bigr\},$$
+where $a, b \ge 0$ and $a + b \in \{n - 1,\, n - 2\}$. For example, for $K(4)$: knocking down one pin leaves $(0,\,3)$ or $(1,\,2)$, with values $3$ and $1 \oplus 2 = 3$; knocking down two leaves $(0,\,2)$ or $(1,\,1)$, with values $2$ and $0$. So $K(4) = \operatorname{mex}\{3, 2, 0\} = 1$. Similarly, $K(5) = \operatorname{mex}\{1, 2, 0, 3\} = 4$, where the $0$ comes from $(2,\,2)$, the $1$ from $(0,\,4)$, the $2$ from $(1,\,3)$, and the $3$ from $(0,\,3)$ and $(1,\,2)$.</p>
+<table class="compact">
+  <tr><th>$n$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+  <tr><th>$K(n)$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>1</td><td>4</td><td>3</td><td>2</td><td>1</td><td>4</td><td>2</td><td>6</td><td>4</td></tr>
+</table>
+<p>For a single row, $K(n) \gt 0$ for every $n \ge 1$—we also know this from the symmetry strategy: the first player knocks down one or two pins from the middle of the row and mirrors from then on. With several rows, however, only the Grundy values help.</p>
+
+<div class="box example" data-title="Kayles with three rows">
+  <p><strong>Problem.</strong> Three rows contain $2$, $5$, and $9$ pins. Who wins? Give all the winning first moves.</p>
+  <p><strong>Solution.</strong> $K(2) \oplus K(5) \oplus K(9) = 2 \oplus 4 \oplus 4 = 2 \ne 0$: an N-position, so the first player wins. A move affects a single row, and it is winning if that row (its pieces together) ends up with the value $K(n) \oplus 2$.</p>
+  <ul>
+    <li><strong>The row of $2$</strong> ($K = 2$, target $2 \oplus 2 = 0$): knocking down both pins leaves an empty row, with value $0$. ✓ (Knocking down one pin leaves $K(1) = 1$—no good.)</li>
+    <li><strong>The row of $5$</strong> ($K = 4$, target $4 \oplus 2 = 6$): the values of the options of the row of $5$ are $\{0, 1, 2, 3\}$, and $6$ is not among them. ✗</li>
+    <li><strong>The row of $9$</strong> ($K = 4$, target $6$, which is <em>greater</em> than the current $4$): if we knock down the $3$rd and $4$th pins, pieces of lengths $2$ and $5$ remain, with value $K(2) \oplus K(5) = 2 \oplus 4 = 6$. ✓ The same goes for knocking down the $6$th and $7$th pins ($5 + 2$). The other possibilities (the set of values of the options of the row of $9$ is $\{0, 1, 2, 3, 6, 7\}$) do not give $6$: knocking down one pin leaves pieces $(a,\,8-a)$, $a = 0, \dots, 4$, with values $1, 3, 1, 7, 0$; knocking down two pins leaves $(a,\,7-a)$, $a = 0, \dots, 3$, with values $2, 2, 6, 2$.</li>
+  </ul>
+  <p>There are <strong>three</strong> winning moves in all. In the row of $9$, the winning move <em>increases</em> the Grundy value of the row ($4 \to 6$)—had we looked only at the components with $g_i \oplus s \lt g_i$, we would have missed it. Incidentally, after the move in the row of $9$, $(2,\,5,\,2,\,5)$ remains: two identical pairs, where mirroring also wins.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 370 106" role="img" aria-label="Three rows of pins, with 2, 5, and 9 pins; in the row of nine the 3rd and 4th pins are knocked down, leaving pieces of 2 and 5 pins">
+    <text x="16" y="29" text-anchor="middle" font-size="15" fill="var(--fg-muted)">2</text>
+    <circle cx="40" cy="24" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="24" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="29" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 2</text>
+    <text x="16" y="67" text-anchor="middle" font-size="15" fill="var(--fg-muted)">5</text>
+    <circle cx="40" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="90" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="115" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="140" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="67" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 4</text>
+    <text x="16" y="105" text-anchor="middle" font-size="15" fill="var(--fg-muted)">9</text>
+    <circle cx="40" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="90" cy="100" r="9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <circle cx="115" cy="100" r="9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <circle cx="140" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="165" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="190" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="215" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="240" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="105" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 2 ⊕ 4 = 6</text>
+  </svg>
+  <figcaption>A winning move in the Kayles position $(2,\,5,\,9)$: we knock down the $3$rd and $4$th pins (red, dashed) of the row of nine. The value of the row <em>increases</em> from $4$ to $6$, and the total value becomes $2 \oplus 4 \oplus 6 = 0$.</figcaption>
+</figure>
+
+<p>Play against the computer! The computer follows the Sprague–Grundy strategy: if the total value after your move is not $0$, it always restores it to $0$. The starting position is the position $(2,\,5,\,9)$ from the worked example; “New game” gives a random N-position from which you win with correct play.</p>
+
+<figure class="geo wide" data-bbox="-0.3,6.75,12.2,0.15" data-hint="Choose the mode (one pin or two adjacent pins), then click (tap) a standing pin. The computer replies; the Hint button shows a winning move in red.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 560;
+    const fs = narrow ? 11 : 15, fm = narrow ? 12 : 16, fb = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false, tabindex: null};
+    const MAXL = 10, X0 = 0.45, DX = 0.8, RR = 0.28, RY = [4.55, 3.55, 2.55];
+    const K = [0];
+    for (let n = 1; n <= MAXL; n++) {
+      const o = new Set();
+      for (const t of [1, 2]) for (let a = 0; a + t <= n; a++) o.add(K[a] ^ K[n - t - a]);
+      let m = 0; while (o.has(m)) m++;
+      K.push(m);
+    }
+    let rows = [[], [], []], over = false, busy = false, timer = null, hint = null, two = false;
+    let msg = '', msg2 = '';
+    const segs = (r) => { const out = []; let c = 0; for (const x of r) { if (x) c++; else { if (c) out.push(c); c = 0; } } if (c) out.push(c); return out; };
+    const rowG = (r) => segs(r).reduce((s, l) => s ^ K[l], 0);
+    const total = () => rows.reduce((s, r) => s ^ rowG(r), 0);
+    const left = () => rows.reduce((s, r) => s + r.filter(Boolean).length, 0);
+    const allMoves = () => {
+      const res = [];
+      rows.forEach((r, i) => {
+        for (let j = 0; j < r.length; j++) if (r[j]) {
+          res.push({i: i, js: [j]});
+          if (j + 1 < r.length && r[j + 1]) res.push({i: i, js: [j, j + 1]});
+        }
+      });
+      return res;
+    };
+    const setM = (m, v) => { for (const j of m.js) rows[m.i][j] = v; };
+    const after = (m) => { setM(m, false); const t = total(); setM(m, true); return t; };
+    const winMove = () => allMoves().find((m) => after(m) === 0) || null;
+    // description of a move, e.g. "pin 3 in row 2" or "pins 3–4 in row 2"
+    const desc = (m) => (m.js.length === 1 ? 'pin ' + (m.js[0] + 1) : 'pins ' + (m.js[0] + 1) + '–' + (m.js[1] + 1)) +
+      ' in row ' + (m.i + 1);
+    const rowText = (i) => {
+      const v = segs(rows[i]).map((l) => K[l]);
+      if (v.length === 0) return 'K = 0';
+      if (v.length === 1) return 'K = ' + v[0];
+      return 'K = ' + v.join('⊕') + ' = ' + rowG(rows[i]);
+    };
+    const marked = (i, j) => !!(hint && hint.i === i && hint.js.includes(j));
+    const pins = [];
+    for (let i = 0; i < 3; i++) {
+      pins.push([]);
+      b.create('text', [X0 - 0.38, RY[i], (i + 1) + '.'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fb, strokeColor: C.muted});
+      for (let j = 0; j < MAXL; j++) {
+        const P = b.create('point', [X0 + j * DX, RY[i]], {visible: false, fixed: true});
+        pins[i].push(b.create('circle', [P, RR], {...T,
+          strokeColor: () => (rows[i][j] ? (marked(i, j) ? C.red : C.fg) : C.gray),
+          strokeOpacity: () => (rows[i][j] ? 1 : 0.45), strokeWidth: () => (rows[i][j] ? 1.6 : 0.8),
+          fillColor: () => (marked(i, j) ? C.red : C.yellow), fillOpacity: () => (rows[i][j] ? 0.6 : 0)}));
+      }
+      b.create('text', [8.45, RY[i], () => rowText(i)], {...T, anchorY: 'middle', fontSize: fm});
+    }
+    b.create('segment', [[8.35, 2.0], [12.0, 2.0]], {...T, strokeColor: C.fg, strokeWidth: 1.2});
+    b.create('text', [8.45, 1.55, () => '⊕ = ' + total() + (total() ? '  (N)' : '  (P)')],
+      {...T, anchorY: 'middle', fontSize: fm, strokeColor: () => (total() ? C.red : C.green), cssStyle: 'font-weight:700'});
+    b.create('text', [-0.2, 1.55, () => 'Mode: ' + (two ? 'two adjacent pins' : 'one pin')],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.blue});
+    b.create('text', [-0.2, 6.3, () => msg], {...T, anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:700'});
+    b.create('text', [-0.2, 5.65, () => msg2], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    const paint = () => {
+      for (let i = 0; i < 3; i++) for (let j = 0; j < MAXL; j++) pins[i][j].setAttribute({visible: j < rows[i].length});
+      b.update();
+    };
+    const start = (lens) => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      rows = lens.map((l) => Array(l).fill(true));
+      over = false; busy = false; hint = null;
+      paint();
+    };
+    const finish = (me) => {
+      over = true;
+      msg = me ? 'You knocked down the last pin: you win!' : 'The computer knocked down the last pin.';
+      msg2 = me ? 'Press the button for a new game.' : 'The computer won this time—try again!';
+    };
+    const machine = () => {
+      timer = null; busy = false;
+      let m = winMove();
+      if (!m) {
+        const all = allMoves().filter((x) => x.js.length === 1);
+        m = all[Math.floor(Math.random() * all.length)];
+      }
+      setM(m, false);
+      if (left() === 0) finish(false);
+      else { msg = 'The computer knocked down ' + desc(m) + '.'; msg2 = 'Your turn! The total value is now ' + total() + '.'; }
+      b.update();
+    };
+    const reset = () => {
+      let lens;
+      do { lens = [0, 1, 2].map(() => 2 + Math.floor(Math.random() * (MAXL - 1))); }
+      while ((K[lens[0]] ^ K[lens[1]] ^ K[lens[2]]) === 0);
+      start(lens);
+      msg = 'New game. Your turn!'; msg2 = 'Whoever knocks down the last pin wins.';
+      b.update();
+    };
+    const tip = () => {
+      if (over || busy) return;
+      hint = winMove();
+      msg2 = hint ? 'Hint: knock down ' + desc(hint) + ' (red).' : 'Hint: the total value is 0; there is no winning move.';
+      b.update();
+    };
+    const bx = narrow ? [-0.2, 2.75, 4.55, 7.25] : [-0.2, 1.75, 3.05, 4.6];
+    const mk = (x, label, fn) => { const e = b.create('button', [x, 0.7, label, fn], {fixed: true, fontSize: fb}); e.rendNodeButton.className = 'btn'; return e; };
+    mk(bx[0], 'New game', reset);
+    mk(bx[1], 'Hint', tip);
+    mk(bx[2], '1 pin', () => { two = false; b.update(); });
+    mk(bx[3], '2 pins', () => { two = true; b.update(); });
+    b.on('down', (e) => {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (over || busy) return;
+      const c = b.getUsrCoordsOfMouse(e), x = c[0], y = c[1];
+      let i = -1;
+      for (let k = 0; k < 3; k++) if (Math.abs(y - RY[k]) < 0.45) i = k;
+      if (i < 0) return;
+      const j = Math.round((x - X0) / DX);
+      if (j < 0 || j >= rows[i].length || !rows[i][j] || Math.abs(x - (X0 + j * DX)) > 0.42) return;
+      let m;
+      if (!two) m = {i: i, js: [j]};
+      else if (j + 1 < rows[i].length && rows[i][j + 1]) m = {i: i, js: [j, j + 1]};
+      else if (j > 0 && rows[i][j - 1]) m = {i: i, js: [j - 1, j]};
+      else { msg2 = 'This pin has no standing neighbor—switch to one-pin mode!'; b.update(); return; }
+      setM(m, false); hint = null;
+      if (left() === 0) { finish(true); b.update(); return; }
+      msg = 'You knocked down ' + desc(m) + '.'; msg2 = 'The computer is thinking…';
+      busy = true; b.update();
+      timer = setTimeout(machine, 700);
+    });
+    start([2, 5, 9]);
+    msg = 'Your turn: this is the position (2, 5, 9).'; msg2 = 'Whoever knocks down the last pin wins.';
+    b.update();
+  </script>
+  <figcaption>Kayles with three rows against the computer. On the right, the value of each row: the $K$-values of the pieces of the row and their nim-sum; at the bottom, the total value. If the total value after your move is $0$ (P), the computer cannot reply well.</figcaption>
+</figure>
+
+<p>Similar games in which moves split heaps:</p>
+<ul>
+  <li><strong>Grundy's game:</strong> in one move a player must split a heap into two nonempty heaps of <em>different</em> sizes; whoever cannot move loses. (Heaps of $1$ and $2$ counters cannot be split this way.)</li>
+  <li><strong>Lasker's Nim:</strong> in one move a player may take any number of counters from a heap, <em>or</em> split a heap into two nonempty heaps.</li>
+  <li><strong>Dominoes on a strip (Dawson's Kayles):</strong> the players take turns placing a domino on two adjacent empty squares of a $1 \times n$ strip. This is Kayles in which only two adjacent pins may be knocked down.</li>
+</ul>
+<p>We return to each of them in the problems.</p>
+
+<div class="box history">
+  <p>The theorem was proved independently by <strong>Roland Sprague</strong> (1935–36) and <strong>Patrick Michael Grundy</strong> (1939); <strong>Charles Bouton</strong> had already published the complete solution of Nim in 1901. Kayles was made popular by the puzzles of <strong>Henry Dudeney</strong> and <strong>Sam Loyd</strong> in the early 20th century; it is named after an old English bowling game. The systematic theory and the computer tables began with the 1956 paper of <strong>Richard Guy</strong> and <strong>Cedric Smith</strong>; the classic survey of the subject is the book <em>Winning Ways</em> (1982) by Berlekamp, Conway, and Guy.</p>
+</div>
+
+<details class="more"><summary>Going further: octal games and long periods</summary>
+  <p>Kayles and its relatives belong to the family of <em>octal</em> games: in one move a player removes some counters from a heap and, as the rules prescribe, leaves the remainder in $0$, $1$, or $2$ heaps. For these games, the periodicity theorem of Guy and Smith generalizes our criterion: if at most $t$ counters can be removed in one move, and $g(n + p) = g(n)$ for all $n_0 \le n \lt 2n_0 + p + t$, then $g(n + p) = g(n)$ for all $n \ge n_0$ (we omit the proof). In this way a finite computation proves that the Grundy sequence of Kayles is periodic with period $12$ from $n \ge 71$ on (its largest value is $8$), and that of the domino strip is periodic with period $34$ from $n \ge 53$ on. For Grundy's game, however, it is still unknown whether its sequence is periodic: it has been computed up to several billion terms, but no period has been found.</p>
+  <p>Sprague–Grundy theory does not apply to sums under the misère rule: a problem in the previous lesson could still describe the P-positions of misère Nim, but even simple misère sums are much harder to analyze.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Ordinary sum or mex instead of the nim-sum.</strong> The Grundy value of a sum is $g(G) \oplus g(H)$, not $g(G) + g(H)$, and not $\operatorname{mex}\{g(G), g(H)\}$. For a splitting move, too, it is the nim-sum of the values of the pieces that goes into the mex.</li>
+    <li><strong>A missing $0$, or the empty set.</strong> $\operatorname{mex}\{1, 2\} = 0$ and $\operatorname{mex} \emptyset = 0$. A terminal position has value $0$; it is not “without a value.”</li>
+    <li><strong>Components that are not independent.</strong> The theorem applies only if every move changes exactly one component and the moves of a component do not depend on the others. The queen game (diagonal moves) or a rule like “take the same number from two heaps” is <em>not</em> a sum.</li>
+    <li><strong>A partizan or misère game.</strong> If the two players have different moves available (their own pieces), or if whoever moves last loses, the Grundy value does not describe the sum.</li>
+    <li><strong>An “apparent” period.</strong> A few repetitions do not prove periodicity (see the example $S = \{2, 4, 7\}$). By the criterion, $k = \max S$ consecutive agreements are needed (starting from any $n_0$); fewer agreements are not enough.</li>
+    <li><strong>Incomplete counting of the winning moves.</strong> An “increasing” move in a component can also be winning; the winning moves are those that lead to a position of value $g_i \oplus s$—and they must be picked out from <em>all</em> the moves of the component.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>In the take-away game with $S = \{1, 3, 4\}$ (a player may take $1$, $3$, or $4$ counters from a heap), what is the Grundy value of a heap of $2026$ counters? Prove your answer, too.</p>
+  <div class="check" data-answer="1" data-label="$g(2026) =$"></div>
+  <details class="hint"><p>Compute $g(0), \dots, g(10)$, and use the periodicity criterion with $k = 4$.</p></details>
+  <details class="solution">
+    <p>The options of a heap of $n$ counters are $n - 1$, $n - 3$, $n - 4$ (whichever of them are nonnegative), so $g(n) = \operatorname{mex}\{g(n-1), g(n-3), g(n-4)\}$:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>values of the options</th><th>$g(n)$</th></tr>
+      <tr><td>$0$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$1$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$2$</td><td>$1$</td><td>$0$</td></tr>
+      <tr><td>$3$</td><td>$0, 0$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$1, 1, 0$</td><td>$2$</td></tr>
+      <tr><td>$5$</td><td>$2, 0, 1$</td><td>$3$</td></tr>
+      <tr><td>$6$</td><td>$3, 1, 0$</td><td>$2$</td></tr>
+      <tr><td>$7$</td><td>$2, 2, 1$</td><td>$0$</td></tr>
+      <tr><td>$8$</td><td>$0, 3, 2$</td><td>$1$</td></tr>
+      <tr><td>$9$</td><td>$1, 2, 3$</td><td>$0$</td></tr>
+      <tr><td>$10$</td><td>$0, 0, 2$</td><td>$1$</td></tr>
+    </table>
+    <p>So $g(n + 7) = g(n)$ at the places $n = 0, 1, 2, 3$ (the values are $0, 1, 0, 1$ and $0, 1, 0, 1$). Since $k = \max S = 4$, the periodicity criterion (with $n_0 = 0$, $p = 7$) gives $g(n + 7) = g(n)$ for all $n \ge 0$; the period is $0, 1, 0, 1, 2, 3, 2$. Since $2026 = 7 \cdot 289 + 3$, we get $g(2026) = g(3) = 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>On three separate $8 \times 8$ boards there is one piece each, on the squares $(3,\,5)$, $(6,\,2)$, and $(7,\,7)$ (the lower left square is $(0,\,0)$). In one move a player may move one of the pieces to the left <em>or</em> down by any number of squares, at least $1$; whoever cannot move loses. How many winning first moves are there?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>The game of one piece is the sum of two Nim heaps. Remember: in a component, the target value may also be larger than the current one!</p></details>
+  <details class="solution">
+    <p>The game of a piece on the square $(x,\,y)$ is ${*}x + {*}y$, with value $x \oplus y$. The values: $3 \oplus 5 = 6$, $6 \oplus 2 = 4$, $7 \oplus 7 = 0$, and the total value is $s = 6 \oplus 4 \oplus 0 = 2$. A move is winning if the new value of the piece moved becomes $g_i \oplus 2$.</p>
+    <ul>
+      <li>First piece, target $6 \oplus 2 = 4$: left to $(x',\,5)$, $x' \oplus 5 = 4 \Rightarrow x' = 1$ ✓; down to $(3,\,y')$, $3 \oplus y' = 4 \Rightarrow y' = 7$, but $7 \gt 5$ ✗. One move.</li>
+      <li>Second piece, target $4 \oplus 2 = 6$: $x' = 6 \oplus 2 = 4 \lt 6$ ✓; $y' = 6 \oplus 6 = 0 \lt 2$ ✓. Two moves.</li>
+      <li>Third piece, target $0 \oplus 2 = 2$ (greater than the current $0$!): $x' = 2 \oplus 7 = 5 \lt 7$ ✓; $y' = 7 \oplus 2 = 5 \lt 7$ ✓. Two moves.</li>
+    </ul>
+    <p>There are $5$ winning moves in all: $(3,\,5) \to (1,\,5)$, $(6,\,2) \to (4,\,2)$, $(6,\,2) \to (6,\,0)$, $(7,\,7) \to (5,\,7)$, $(7,\,7) \to (7,\,5)$. (The third piece stood on a P-position, yet there are winning moves there too: in a sum one may also move out of a P-component, if this makes the nim-sum of the whole game zero.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>There are some heaps of counters on the table. In one move a player must split a heap of at least $2$ counters into two nonempty heaps (of any sizes); whoever cannot move loses. Which starting positions are P-positions? Mark all of them.</p>
+  <ul class="mc">
+    <li data-correct>$(3,\,5,\,7)$</li>
+    <li data-correct>$(2,\,4)$</li>
+    <li>$(2,\,3,\,4,\,6)$</li>
+    <li>$(1,\,2,\,3)$</li>
+  </ul>
+  <details class="solution">
+    <p><strong>Grundy values.</strong> Claim: $g(n) = 0$ if $n$ is odd, and $g(n) = 1$ if $n$ is even ($n \ge 1$). Induction: $g(1) = 0$ (terminal position). An odd $n$ can be split only into an even part and an odd part; the value of the pieces is $1 \oplus 0 = 1$, so $g(n) = \operatorname{mex}\{1\} = 0$. An even $n \ge 2$ can be split into two odd parts ($0 \oplus 0$) or two even parts ($1 \oplus 1$), always with value $0$, so $g(n) = \operatorname{mex}\{0\} = 1$.</p>
+    <p><strong>Corollary.</strong> A position is P if and only if it contains an even number of even heaps: $(3,\,5,\,7)$: $0$ even heaps—P; $(2,\,4)$: $2$—P; $(2,\,3,\,4,\,6)$: $3$—N; $(1,\,2,\,3)$: $1$—N.</p>
+    <p><strong>Another approach.</strong> Every move increases the number of heaps by one, and the game ends when every heap has $1$ counter. So the number of moves is always $\sum (a_i - 1)$, regardless of the strategy—the first player wins if and only if this number is odd. (This is the principle behind the classic chocolate-breaking problem: breaking an $m \times n$ bar into unit squares always takes $mn - 1$ breaks.) The two methods give the same answer, because the parity of $\sum(a_i - 1)$ is the parity of the number of even $a_i$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true? Mark all the correct ones.</p>
+  <ul class="mc">
+    <li data-correct>If $G$ is any finite impartial game, then $G + G$ is a P-position.</li>
+    <li>The queen game (moving left, down, or diagonally down and to the left) starting from the square $(x,\,y)$ is the sum ${*}x + {*}y$, so its P-positions are the squares with $x = y$.</li>
+    <li data-correct>If $g(G) = 3$ and $g(H) = 5$, then $G + H + {*}6$ is a P-position.</li>
+    <li>If $G$ and $H$ are both N-positions, then $G + H$ is a P-position.</li>
+    <li>In misère Nim (whoever takes the last counter loses), a position is P if and only if the nim-sum of the heaps is $0$.</li>
+  </ul>
+  <details class="solution">
+    <p>(1) True: $g(G + G) = g(G) \oplus g(G) = 0$. (Directly: the second player makes the same move in the other copy—mirroring.)</p>
+    <p>(2) False: a diagonal move decreases both coordinates, so it does not take place in a single component—this is not a sum. Indeed, from the square $(1,\,1)$ one can move diagonally into the corner, so it is an N-position, while $(1,\,2)$ is a P-position (by the previous lesson).</p>
+    <p>(3) True: $3 \oplus 5 \oplus 6 = 011_2 \oplus 101_2 \oplus 110_2 = 0$.</p>
+    <p>(4) False: ${*}1 + {*}2$ is the sum of two N-positions, and it is an N-position.</p>
+    <p>(5) False: the theory is about the normal play rule. In misère Nim, for example, the position $(1,\,1)$ has nim-sum $0$, yet it is an N-position (after one counter is taken, the opponent is forced to take the last one); the position $(1,\,1,\,1)$ has nim-sum $1$, yet it is a P-position.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>The take-away game with $S = \{2, 4, 7\}$ is played with three heaps, of $7$, $100$, and $2026$ counters. How many winning first moves are there?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Use the result of the worked example: for $n \ge 8$, $g(n)$ depends only on the remainder of $n$ when divided by $3$. The heap of $7$ is an exception!</p></details>
+  <details class="solution">
+    <p>By the worked example, $g(7) = 3$, and for $n \ge 8$, $g(n) = 0$, $2$, or $1$ when the remainder of $n$ divided by $3$ is $0$, $1$, or $2$, respectively. Since $100 = 3 \cdot 33 + 1$ and $2026 = 3 \cdot 675 + 1$, we have $g(100) = g(2026) = 2$. The total value is $s = 3 \oplus 2 \oplus 2 = 3$.</p>
+    <ul>
+      <li>The heap of $7$, target $3 \oplus 3 = 0$: the options are $5$, $3$, $0$, with values $2$, $1$, $0$. Taking the whole heap ($7 \to 0$) is winning. ✓</li>
+      <li>The heap of $100$, target $2 \oplus 3 = 1$: the options are $98$, $96$, $93$, with values $1$, $0$, $0$. The move $100 \to 98$ is winning. ✓</li>
+      <li>The heap of $2026$, target $1$: the options are $2024$, $2022$, $2019$, with values $1$, $0$, $0$. The move $2026 \to 2024$ is winning. ✓</li>
+    </ul>
+    <p>There are $3$ winning moves in all. (A check for the first one: $0 \oplus 2 \oplus 2 = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Grundy's game">
+  <p>In Grundy's game, a move consists of splitting a heap into two nonempty heaps of different sizes; whoever cannot move loses. (a) Compute the values $g(1), \dots, g(10)$. (b) There is a heap of $8$ counters and a heap of $10$ counters on the table. How many winning first moves are there?</p>
+  <div class="check" data-answer="2" data-label="(b):"></div>
+  <details class="solution">
+    <p><strong>(a)</strong> $g(1) = g(2) = 0$ (neither $1$ nor $2$ can be split into two different parts). The options of a heap of $n$ are the pairs $(a,\,n-a)$ with $1 \le a \lt n/2$, with values $g(a) \oplus g(n-a)$:</p>
+    <ul>
+      <li>$n = 3$: $(1,\,2) \mapsto 0$, so $g(3) = 1$. $n = 4$: $(1,\,3) \mapsto 1$, so $g(4) = 0$.</li>
+      <li>$n = 5$: $(1,\,4) \mapsto 0$, $(2,\,3) \mapsto 1$, so $g(5) = 2$. $n = 6$: $(1,\,5) \mapsto 2$, $(2,\,4) \mapsto 0$, so $g(6) = 1$.</li>
+      <li>$n = 7$: $(1,\,6) \mapsto 1$, $(2,\,5) \mapsto 2$, $(3,\,4) \mapsto 1$, so $g(7) = 0$.</li>
+      <li>$n = 8$: $(1,\,7) \mapsto 0$, $(2,\,6) \mapsto 1$, $(3,\,5) \mapsto 1 \oplus 2 = 3$, so $g(8) = 2$.</li>
+      <li>$n = 9$: $(1,\,8) \mapsto 2$, $(2,\,7) \mapsto 0$, $(3,\,6) \mapsto 0$, $(4,\,5) \mapsto 2$, so $g(9) = 1$.</li>
+      <li>$n = 10$: $(1,\,9) \mapsto 1$, $(2,\,8) \mapsto 2$, $(3,\,7) \mapsto 1$, $(4,\,6) \mapsto 1$, so $g(10) = 0$.</li>
+    </ul>
+    <p>So the values $g(1), \dots, g(10)$ are $0, 0, 1, 0, 2, 1, 0, 2, 1, 0$.</p>
+    <p><strong>(b)</strong> $s = g(8) \oplus g(10) = 2 \oplus 0 = 2$. In the heap of $8$ the target is $2 \oplus 2 = 0$: the values of the options are $0, 1, 3$, and $0$ comes from the split $1 + 7$. ✓ In the heap of $10$ the target is $0 \oplus 2 = 2$—larger than the current value—and the split $2 + 8$ has value exactly $2$. ✓ (Then $(8,\,2,\,8)$ remains: $2 \oplus 0 \oplus 2 = 0$.) No other split gives a suitable value, so there are $2$ winning moves.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>In one move a player may take at least $1$ but at most $n/2$ counters from a heap of $n$ counters (so nothing can be taken from a heap of $1$ counter). (a) Prove that $g(2m) = m$ and $g(2m+1) = g(m)$ for all $m \ge 0$. (b) For which $n$ is a single heap of $n$ counters a P-position? (c) There are three heaps, of $10$, $13$, and $23$ counters. How many winning first moves are there?</p>
+  <div class="check" data-answer="3" data-label="(c):"></div>
+  <details class="hint"><p>From a heap of $n$ counters, the smallest reachable size is $m$ if $n = 2m$, and $m+1$ if $n = 2m+1$; the largest is $n-1$. Prove the claim together with the following lemma: for every $m \ge 1$, the values $g(m), g(m+1), \dots, g(2m-1)$ are the numbers $0, 1, \dots, m-1$ in some order.</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Taking $d$ counters from a heap of $n$ ($1 \le d \le n/2$) leaves $n - d$, and $n/2 \le n - d \le n - 1$. So for $n = 2m$ the options are exactly the sizes $m \le j \le 2m - 1$, and for $n = 2m + 1$ they are the sizes $m + 1 \le j \le 2m$ (since then $j \ge m + \tfrac12$).</p>
+    <p>We prove the following statement by induction on $m$: $g(2m) = m$, $g(2m+1) = g(m)$, and (for $m \ge 1$) the values $g(m), \dots, g(2m-1)$ are the numbers $0, \dots, m-1$ in some order. $m = 0$: $g(0) = 0$ and $g(1) = 0 = g(0)$ (terminal positions). $m = 1$: $g(1) = 0$, so the list $g(1)$ consists of the single number $0$, as required; $g(2) = \operatorname{mex}\{g(1)\} = 1$, $g(3) = \operatorname{mex}\{g(2)\} = 0 = g(1)$.</p>
+    <p>Let $m \ge 1$, and assume the statement for $m$. The values taken at the places $m+1, \dots, 2m+1$ are obtained from the values taken at the places $m, \dots, 2m-1$ by removing $g(m)$ and adding $g(2m) = m$ and $g(2m+1) = g(m)$. The result is the numbers $0, \dots, m-1$ together with $m$, that is, the numbers $0, \dots, m$ in some order: this is the lemma for $m+1$. Hence:</p>
+    <ul>
+      <li>$g(2m+2) = \operatorname{mex}\{g(j) : m+1 \le j \le 2m+1\} = \operatorname{mex}\{0, \dots, m\} = m + 1$;</li>
+      <li>$g(2m+3) = \operatorname{mex}\{g(j) : m+2 \le j \le 2m+2\}$; this set consists of the numbers $0, \dots, m$ with $g(m+1)$ removed and $m+1$ added, so its mex is $g(m+1)$.</li>
+    </ul>
+    <p>This is exactly the statement for $m+1$.</p>
+    <p><strong>(b)</strong> $g(n) = 0$ if and only if $n = 0$, or $n$ is odd and $g\bigl((n-1)/2\bigr) = 0$. From this, by induction: the P-positions are the numbers $n = 2^j - 1$ ($0, 1, 3, 7, 15, \dots$), that is, the numbers whose binary representation consists of $1$s only.</p>
+    <p><strong>(c)</strong> $g(10) = 5$, $g(13) = g(6) = 3$, $g(23) = g(11) = g(5) = g(2) = 1$, and the total value is $s = 5 \oplus 3 \oplus 1 = 7$. The target values: $5 \oplus 7 = 2$, $3 \oplus 7 = 4$, $1 \oplus 7 = 6$.</p>
+    <ul>
+      <li>From $10$ the sizes $5, \dots, 9$ can be reached, with values $g(5), \dots, g(9) = 1, 3, 0, 4, 2$: the value $2$ comes from $9$ (we take $1$ counter). ✓</li>
+      <li>From $13$ the sizes $7, \dots, 12$: their values are $0, 4, 2, 5, 1, 6$; the value $4$ comes from $8$ (we take $5$ counters). ✓</li>
+      <li>From $23$ the sizes $12, \dots, 22$: an even size $2j$ has value $j$, so the value $6$ comes from $12$; the odd sizes have values $g(6), \dots, g(10) = 3, 0, 4, 2, 5$, and $6$ is not among them. The move $23 \to 12$ (taking $11$ counters) is winning. ✓</li>
+    </ul>
+    <p>There are $3$ winning moves in all.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="Lasker's Nim">
+  <p>In Lasker's Nim, a move consists of taking any (positive) number of counters from a heap, <em>or</em> splitting a heap of at least $2$ counters into two nonempty heaps. (a) Prove that for every $k \ge 0$,
+  $$\begin{aligned} g(4k+1) &= 4k+1, & g(4k+2) &= 4k+2, \\ g(4k+3) &= 4k+4, & g(4k+4) &= 4k+3. \end{aligned}$$
+  (b) How many winning first moves are there from the position $(3,\,4,\,5)$?</p>
+  <div class="check" data-answer="1" data-label="(b):"></div>
+  <details class="hint"><p>The last two binary digits of a nim-sum can be computed from the last two digits of the terms: the remainder of $x \oplus y$ when divided by $4$ is the nim-sum of the two remainders mod $4$. Find out what remainder mod $4$ the value of a split can have!</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Strong induction on $n$; $g(0) = 0$. According to the claim, $g$ maps each block $\{4j+1, \dots, 4j+4\}$ onto itself (swapping the two top elements of the block), and the image of a number with remainder $r$ mod $4$ has remainder $f(r)$ mod $4$, where $f(1) = 1$, $f(2) = 2$, $f(3) = 0$, $f(0) = 3$. Since the last two binary digits of a nim-sum depend only on the last two digits of the terms, the value of a split $a + b = n$ has remainder $f(r_a) \oplus f(r_b)$ mod $4$, where $r_a$ and $r_b$ are the remainders of $a$ and $b$, respectively, when divided by $4$. Going through the possible pairs of remainders:</p>
+    <table class="compact">
+      <tr><th>$n$ mod $4$</th><th>$(r_a,\,r_b)$</th><th>$f(r_a) \oplus f(r_b)$</th></tr>
+      <tr><td>$1$</td><td>$(0,\,1)$, $(2,\,3)$</td><td>$2$, $2$</td></tr>
+      <tr><td>$2$</td><td>$(1,\,1)$, $(0,\,2)$, $(3,\,3)$</td><td>$0$, $1$, $0$</td></tr>
+      <tr><td>$3$</td><td>$(1,\,2)$, $(0,\,3)$</td><td>$3$, $3$</td></tr>
+      <tr><td>$0$</td><td>$(1,\,3)$, $(2,\,2)$, $(0,\,0)$</td><td>$1$, $0$, $0$</td></tr>
+    </table>
+    <p>So the remainder mod $4$ of the value of a split is: $2$ if $n$ has remainder $1$; $0$ or $1$ if $n$ has remainder $2$ or $0$; and $3$ if $n$ has remainder $3$.</p>
+    <p>Now let $n = 4k + r$, and assume the claim for smaller numbers. The removals give the values $g(0), \dots, g(n-1)$.</p>
+    <ul>
+      <li>$r = 1$: the values of the removals are $\{0, \dots, 4k\}$ (complete blocks). The values of the splits have remainder $2$, so none of them is $4k+1$. $g(n) = 4k + 1$.</li>
+      <li>$r = 2$: the removals give $\{0, \dots, 4k+1\}$; the splits have remainder $0$ or $1$, so none of them is $4k + 2$. $g(n) = 4k+2$.</li>
+      <li>$r = 3$: the removals give $\{0, \dots, 4k+2\}$; the split $(1,\,4k+2)$ has value $1 \oplus (4k+2) = 4k+3$; nothing gives the value $4k+4$, which has remainder $0$ (the splits have remainder $3$). $g(n) = 4k+4$.</li>
+      <li>$r = 0$, $n = 4k+4$: the removals give $\{0, \dots, 4k+2\} \cup \{4k+4\}$ (since $g(4k+3) = 4k+4$); no split gives the value $4k+3$, which has remainder $3$ (the splits have remainder $0$ or $1$). $g(n) = 4k+3$.</li>
+    </ul>
+    <p><strong>(b)</strong> $g(3) = 4$, $g(4) = 3$, $g(5) = 5$, $s = 4 \oplus 3 \oplus 5 = 2$. The target values: $6$ for the heap of $3$, $1$ for the heap of $4$, and $7$ for the heap of $5$. The values of the options of the heap of $3$: $0, 1, 2$ (removals) and $1 \oplus 2 = 3$ (split)—no $6$. For the heap of $4$: $0, 1, 2, 4$ and $1 \oplus 4 = 5$, $2 \oplus 2 = 0$—the value $1$ comes from the removal $4 \to 1$. ✓ For the heap of $5$: $0, 1, 2, 4, 3$ and $1 \oplus 3 = 2$, $2 \oplus 4 = 6$—no $7$. There is a single winning move: taking $3$ counters from the heap of $4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="proof">
+  <p>In one move a player may take from a heap of $n$ counters as many counters as some positive divisor of $n$ that is less than $n$ (so nothing can be taken from a heap of $1$ counter). (a) Prove that for $n \ge 1$, $g(n) = a$, where $2^a$ is the largest power of $2$ dividing $n$. (b) There are three heaps, of $12$, $20$, and $40$ counters. How many winning first moves are there?</p>
+  <div class="check" data-answer="6" data-label="(b):"></div>
+  <details class="hint"><p>Write $n$ in the form $n = 2^a m$ ($m$ odd). If $d \mid n$ and $d = 2^b c$ ($c$ odd), then $b \le a$. What can you say about $n - d$ when $b \lt a$, and when $b = a$?</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Let $\nu(n)$ denote the exponent $a$ for which $2^a \mid n$ but $2^{a+1} \nmid n$. We use strong induction; $g(1) = 0 = \nu(1)$, since there is no move from $1$. Let $n = 2^a m \ge 2$ with $m$ odd, and let $d \lt n$ be a divisor of $n$, $d = 2^b c$ with $c$ odd. Since $d \mid n$, we have $b \le a$ and $c \mid m$.</p>
+    <ul>
+      <li>If $b \lt a$: $n - d = 2^b(2^{a-b}m - c)$, and the expression in parentheses is an even number minus an odd number, that is, odd, so $\nu(n - d) = b$.</li>
+      <li>If $b = a$: $n - d = 2^a(m - c)$, where $m - c$, the difference of two odd numbers, is even and positive (since $d \lt n$), so $\nu(n - d) \gt a$.</li>
+    </ul>
+    <p>By the inductive hypothesis the values of the options are $\nu(n - d)$, so none of them is $a$. On the other hand, for every $0 \le b \lt a$ the divisor $d = 2^b$ (here $2^b \lt 2^a \le n$) gives an option of value exactly $b$. Thus $g(n) = \operatorname{mex}\bigl(\{0, \dots, a-1\} \cup B\bigr) = a$, where $B$ consists only of numbers greater than $a$.</p>
+    <p><strong>(b)</strong> $g(12) = 2$, $g(20) = 2$, $g(40) = 3$, $s = 2 \oplus 2 \oplus 3 = 3$. The target values: $2 \oplus 3 = 1$ for $12$ and for $20$, and $3 \oplus 3 = 0$ for $40$. By the proof of (a), removing a divisor $d = 2^b c$ gives a position of value $b$ if $b \lt a$, and a position of value greater than $a$ if $b = a$.</p>
+    <ul>
+      <li>$12 = 4 \cdot 3$, target $1$: the divisors with $b = 1$, namely $d = 2$ and $d = 6$ ✓—two moves ($12 \to 10$, $12 \to 6$).</li>
+      <li>$20 = 4 \cdot 5$, target $1$: $d = 2$ and $d = 10$ ✓—two moves.</li>
+      <li>$40 = 8 \cdot 5$, target $0$: the odd divisors, $d = 1$ and $d = 5$ ✓—two moves ($40 \to 39$, $40 \to 35$).</li>
+    </ul>
+    <p>The divisors with $b = a$ do not work here, because they give values greater than $a$, while the target value is less than $a$ for every heap. There are $6$ winning moves in all.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="Dawson's Kayles">
+  <p>There are three paper strips: a $1 \times 5$, a $1 \times 8$, and a $1 \times 12$ strip. Two players take turns placing a domino on two adjacent empty squares of one of the strips; whoever cannot move loses. Who wins, and how many winning first moves are there?</p>
+  <div class="check" data-answer="2" data-label="winning moves:"></div>
+  <details class="hint"><p>A domino placed on an empty segment of length $n$ leaves an empty segment of length $a$ and one of length $n - 2 - a$. Compute the values $D(0), \dots, D(12)$.</p></details>
+  <details class="solution">
+    <p>A domino splits an empty segment into two empty segments, so the game is the sum of the empty segments. If $D(n)$ is the value of a segment of length $n$, then
+    $$D(n) = \operatorname{mex}\{ D(a) \oplus D(n-2-a) \},$$
+    where $0 \le a \le n - 2$. $D(0) = D(1) = 0$. By symmetry it suffices to look at the splits with $a \le n - 2 - a$; the table lists the values $D(a) \oplus D(n-2-a)$ in the order $a = 0, 1, 2, \dots$:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>values of the options</th><th>$D(n)$</th></tr>
+      <tr><td>$2$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$3$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$1, 0$</td><td>$2$</td></tr>
+      <tr><td>$5$</td><td>$1, 1$</td><td>$0$</td></tr>
+      <tr><td>$6$</td><td>$2, 1, 0$</td><td>$3$</td></tr>
+      <tr><td>$7$</td><td>$0, 2, 0$</td><td>$1$</td></tr>
+      <tr><td>$8$</td><td>$3, 0, 3, 0$</td><td>$1$</td></tr>
+      <tr><td>$9$</td><td>$1, 3, 1, 3$</td><td>$0$</td></tr>
+      <tr><td>$10$</td><td>$1, 1, 2, 1, 0$</td><td>$3$</td></tr>
+      <tr><td>$11$</td><td>$0, 1, 0, 2, 2$</td><td>$3$</td></tr>
+      <tr><td>$12$</td><td>$3, 0, 0, 0, 1, 0$</td><td>$2$</td></tr>
+    </table>
+    <p>For example, for $D(12)$ the split $(4,\,6)$ has value $D(4) \oplus D(6) = 2 \oplus 3 = 1$, and the others have value $3$ or $0$, so $D(12) = \operatorname{mex}\{0, 1, 3\} = 2$.</p>
+    <p>The total value is $D(5) \oplus D(8) \oplus D(12) = 0 \oplus 1 \oplus 2 = 3 \ne 0$: <strong>the first player wins</strong>. The target values: on the strip of $5$, $0 \oplus 3 = 3$ (the values of the options are $1, 1$—no); on the strip of $8$, $1 \oplus 3 = 2$ (the values of the options are $3, 0, 3, 0$—no); on the strip of $12$, $2 \oplus 3 = 1$, which only the split $(4,\,6)$ gives. So on the strip of $12$ the domino can go on squares $5$–$6$ or on squares $7$–$8$: there are <strong>two</strong> winning moves.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Putnam 2006 A2">
+  <p>A heap contains $n$ stones. Two players alternately take stones from it; in one move the number of stones taken must be one less than a prime (that is, $1, 2, 4, 6, 10, 12, \dots$). Whoever takes the last stone wins. Prove that there are infinitely many $n$ for which the second player has a winning strategy.</p>
+  <details class="hint"><p>Argue by contradiction: if there were only finitely many P-positions, choose a large $n$ from which none of the P-positions can be reached. When is $L! + j$ composite?</p></details>
+  <details class="solution">
+    <p>This is a take-away game with an infinite set $S = \{q - 1 : q \text{ prime}\}$. The second player wins exactly from the P-positions; we must show that there are infinitely many P-positions. Suppose, for contradiction, that there are only finitely many: $0 = p_1 \lt p_2 \lt \dots \lt p_r$ ($0$ is a terminal position, hence P).</p>
+    <p>Let $L = p_r + 2$ and $n = L! + p_r + 1$. From $n$ one could move to the position $p_i$ only if $n - p_i$ were one less than a prime, that is, if $n - p_i + 1$ were prime. But
+    $$n - p_i + 1 = L! + j, \qquad j = p_r + 2 - p_i,$$
+    where $2 \le j \le p_r + 2 = L$. Then $j \mid L!$, so $j \mid L! + j$, and $L! + j \gt j \ge 2$: this number is composite. So no move leads from $n$ to any $p_i$. On the other hand, $n \gt p_r$, so by our assumption $n$ is an N-position—but then there would have to be a move from it to a P-position, that is, to some $p_i$. This is a contradiction.</p>
+    <p>Hence there are infinitely many P-positions, and for these $n$ the second player wins. (Notice that the proof does not name a single P-position: the periodicity that holds for finite $S$ is not available here, and an extremal-type argument does the work instead.)</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Impartial game:</strong> the available moves depend only on the position. <strong>Sum:</strong> several games side by side, with each move made in exactly one component. The N/P classes of the components are not enough: P + P = P and P + N = N, but N + N can be anything.</li>
+    <li><strong>mex</strong>: the smallest missing nonnegative integer. <strong>Grundy value</strong>: $g(p) = \operatorname{mex}\{g(q) : p \to q\}$; terminal positions have value $0$. Mex property: there is no option of value $g(p)$, but there is one of every smaller value. $p$ is a P-position $\iff g(p) = 0$.</li>
+    <li><strong>Sprague–Grundy theorem:</strong> $g(G_1 + \dots + G_k) = g(G_1) \oplus \dots \oplus g(G_k)$; the proof is modeled on that of the Nim theorem, by induction on the sum of the heights.</li>
+    <li><strong>Nim is universal:</strong> every game is equivalent to the heap ${*}g(G)$; $G \sim H \iff g(G) = g(H)$. Winning move: in some component, move to a position of value $g_i \oplus s$—this may also be an increasing move.</li>
+    <li><strong>Take-away games:</strong> for finite $S$, $g(n) \le \abs{S}$, and the Grundy sequence is eventually periodic (pigeonhole principle); to verify periodicity, $k = \max S$ consecutive agreements suffice. An apparent period is no proof.</li>
+    <li><strong>Sum in disguise:</strong> if the game has no heaps, look at which quantities a move changes (e.g., the gaps between coins); moves in the irrelevant parts are reversible increases, and the nim-sum of the hidden heaps decides.</li>
+    <li><strong>Splitting into heaps:</strong> if a move cuts the game apart, the nim-sum of the values of the pieces goes into the mex (Kayles, Grundy's game, Lasker's Nim, dominoes on a strip).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Invariants and Potential Functions</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-04">
+<main class="lesson">
+
+<h1>Advanced Invariants and Potential Functions</h1>
+<p class="lead">There are two kinds of questions we usually ask about a system that changes step by step: can a given state be reached, and does the process end? In this lesson we answer them not with simple sums and remainders but with quantities we construct ourselves: products, polynomials, weighted sums, and lexicographic order. Along the way we also solve two classics of competition math: Conway's soldiers and the pentagon problem, IMO 1986/3.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>On an infinite square grid, a horizontal line is drawn. Below the line stand finitely many soldiers, each on its own square; every square above the line is empty. In one move, a soldier jumps over a horizontally or vertically adjacent soldier and lands on the <em>empty</em> square right behind it; the soldier jumped over is removed from the board. (This is the same move as in the board game peg solitaire.) The question: how high above the line can a soldier get?</p>
+<p>If we experiment, we quickly find that $2$ soldiers suffice to reach the first row above the line, $4$ to reach the second, and $8$ to reach the third. The fourth row already takes $20$ soldiers. And the fifth row? There the surprising answer is: <strong>no number</strong> of soldiers is enough. This cannot be verified by trial, since the number and the arrangement of the soldiers are arbitrary. We need a quantity that never increases with a jump and that is smaller in the starting position than it would be at the goal. Neither “the number of soldiers&rdquo; nor “the sum of the row numbers&rdquo; does this. The right quantity comes from a clever weighting of the squares. The weights will be powers of the golden ratio, and the weight of the starting position will be bounded by an infinite geometric series.</p>
+<p>By the end of the lesson, you will have the following tools:</p>
+<ul>
+  <li><strong>product and polynomial invariants:</strong> when it is not the sum but a more complicated expression that stays unchanged;</li>
+  <li><strong>coloring mod $k$:</strong> when the “color&rdquo; of the squares, given by remainders, carries the invariant;</li>
+  <li><strong>lexicographic monovariant:</strong> when no single number decreases, but a sequence of numbers does decrease “in dictionary order&rdquo;;</li>
+  <li><strong>weighted invariant and semi-invariant:</strong> when we weight the positions ($2^{-d}$, powers of the golden ratio);</li>
+  <li><strong>potential function:</strong> a quantity constructed for the problem that lets us decide whether the process ends.</li>
+</ul>
+
+<h2>Review and New Invariants</h2>
+<p>In the lessons on <a href="../3/3-combinatorics-04.html">invariants</a> and <a href="../4/4-combinatorics-06.html">monovariants</a> we saw the basic principle. If a quantity does not change in any allowed move (an <strong>invariant</strong>) and its value in the target state differs from its value in the initial state, then the target is unreachable. If a quantity never increases in a move (a <strong>monovariant</strong>), then no state can be reached in which it is larger than in the initial state; if, in addition, it is a nonnegative integer and strictly decreases with every move, then the process ends. The quantities we have used so far:</p>
+<div class="box note" data-title="the toolkit so far">
+  <ul>
+    <li><strong>sum</strong> and <strong>remainder mod $m$:</strong> for example, the remainder of the digit sum mod $9$;</li>
+    <li><strong>parity</strong> and <strong>checkerboard coloring:</strong> proving impossibility with two colors;</li>
+    <li><strong>sum of squares:</strong> decreases in equalizing processes;</li>
+    <li><strong>number of “bad&rdquo; pairs:</strong> in the Parliament problem, the number of pairs of enemies in the same house; in sorting, the number of inversions;</li>
+    <li><strong>product:</strong> in the lesson <a href="../6/6-logic-01.html">Induction at the Competition Level</a>, for the operation $a + b + ab$ the product $\prod (1 + x)$ was invariant, because $a + b + ab + 1 = (a + 1)(b + 1)$.</li>
+  </ul>
+</div>
+<p>The last example already goes beyond simple sums. This is the direction we pursue further.</p>
+
+<div class="box def" data-title="product invariant, polynomial invariant">
+  <p>Suppose the state of a system is described by numbers (for example, the numbers written on the board, or the coefficients of a polynomial).</p>
+  <ul>
+    <li>A <strong>product invariant</strong> is an invariant of the form $f(x_1) \cdot f(x_2) \cdots f(x_n)$, where $x_1, \dots, x_n$ are the numbers describing the state and $f$ is a suitably chosen function.</li>
+    <li>A <strong>polynomial invariant</strong> is an invariant that is a polynomial in the numbers describing the state, that is, an expression built from them by addition, subtraction, and multiplication. For example, $a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$ or $b^2 - 4ac$.</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="how do we find a product invariant?">
+  <p>Suppose a move replaces two numbers $a$ and $b$ with a single number $a \ast b$. Look for a function $f$ such that</p>
+  $$\begin{gathered} f(a \ast b) = f(a) \cdot f(b) \\ \text{or} \\ f(a \ast b) = f(a) + f(b). \end{gathered}$$
+  <p>In the first case the product $\prod f(x)$ over the numbers on the board is invariant; in the second, the sum $\sum f(x)$ is. To find $f$, try to factor the expressions $a \ast b + c$ or $a \ast b - c$ for a cleverly chosen number $c$. If two such expressions both factor, it is worth looking at their quotient.</p>
+</div>
+
+<div class="box example" data-title="a fraction operation on the board">
+  <p><strong>Problem.</strong> The numbers $2, 3, 4, \dots, 10$ are written on the board. In one move we erase two numbers $a$ and $b$ and write the number $\dfrac{a + b}{1 + ab}$ in their place. After eight moves a single number remains. What can it be?</p>
+  <p><strong>How could we come up with this?</strong> The sum is not invariant, and neither is the product. The denominator is $1 + ab$, so let us add $1$ to the new number, and also subtract the new number from $1$. Let $s = \frac{a + b}{1 + ab}$:</p>
+  $$\begin{aligned}
+  1 + s &= \frac{1 + ab + a + b}{1 + ab} = \frac{(1 + a)(1 + b)}{1 + ab},\\[2pt]
+  1 - s &= \frac{1 + ab - a - b}{1 + ab} = \frac{(1 - a)(1 - b)}{1 + ab}.
+  \end{aligned}$$
+  <p>Both factored, and in their quotient the troublesome $1 + ab$ cancels:</p>
+  $$\frac{1 - s}{1 + s} = \frac{1 - a}{1 + a} \cdot \frac{1 - b}{1 + b}.$$
+  <p>So with the function $g(x) = \frac{1 - x}{1 + x}$ we have $g(s) = g(a)\,g(b)$, and hence the product of the $g$-values of the numbers on the board is invariant. (The numbers on the board are always positive, since for positive $a$, $b$ we get $s \gt 0$; so no denominator is ever $0$.)</p>
+  <p><strong>The value of the product.</strong> Initially,</p>
+  $$\begin{aligned} \prod_{k=2}^{10} \frac{1 - k}{1 + k} &= (-1)^9 \cdot \frac{1 \cdot 2 \cdots 9}{3 \cdot 4 \cdots 11} \\ &= -\frac{1 \cdot 2}{10 \cdot 11} = -\frac{1}{55}. \end{aligned}$$
+  <p>If the number $z$ remains at the end, then $\frac{1 - z}{1 + z} = -\frac{1}{55}$, that is, $55 - 55z = -1 - z$, whence $z = \frac{56}{54} = \frac{28}{27}$.</p>
+  <p><strong>What should we watch out for?</strong> The final result does not depend on the order of the moves, because the equation $\frac{1 - z}{1 + z} = c$ has exactly one solution. So here the invariant does more than forbid: it determines the final state uniquely.</p>
+</div>
+
+<p>A polynomial invariant often hides where the move is a substitution or a kind of “reflection.&rdquo; A quantity well known from the theory of quadratic equations, the discriminant, is itself a polynomial in the coefficients.</p>
+
+<div class="box example" data-title="the discriminant as an invariant">
+  <p><strong>Problem.</strong> We write the polynomial $f(x) = x^2 + 4x + 3$ on the board. In one move, the polynomial $f(x)$ on the board may be replaced by the polynomial</p>
+  $$\begin{gathered} x^2 \cdot f\!\left(1 + \frac1x\right) \\ \text{or by} \\ (x - 1)^2 \cdot f\!\left(\frac{1}{x - 1}\right). \end{gathered}$$
+  <p>Can we obtain the polynomial $x^2 + 10x + 9$ this way?</p>
+  <p><strong>The moves on the coefficients.</strong> Let $f(x) = ax^2 + bx + c$ (we also allow $a = 0$: the leading coefficient may vanish along the way). Then</p>
+  $$\begin{aligned}
+  &x^2 f\!\left(1 + \tfrac1x\right) \\
+  &\quad = a(x + 1)^2 + bx(x + 1) + cx^2 \\
+  &\quad = (a + b + c)\,x^2 + (2a + b)\,x + a,\\[6pt]
+  &(x - 1)^2 f\!\left(\tfrac{1}{x - 1}\right) \\
+  &\quad = a + b(x - 1) + c(x - 1)^2 \\
+  &\quad = c\,x^2 + (b - 2c)\,x + (a - b + c).
+  \end{aligned}$$
+  <p><strong>The invariant.</strong> Let us compute the discriminant $D = b^2 - 4ac$ of both new polynomials. In the first case</p>
+  $$\begin{gathered}
+  (2a + b)^2 = 4a^2 + 4ab + b^2,\\
+  4a\,(a + b + c) = 4a^2 + 4ab + 4ac,
+  \end{gathered}$$
+  <p>and their difference is $b^2 - 4ac$. In the second case</p>
+  $$\begin{gathered}
+  (b - 2c)^2 = b^2 - 4bc + 4c^2,\\
+  4c\,(a - b + c) = 4ac - 4bc + 4c^2,
+  \end{gathered}$$
+  <p>and the difference is again $b^2 - 4ac$. So the discriminant does not change in either move. Initially $D = 16 - 12 = 4$, whereas for $x^2 + 10x + 9$ it is $100 - 36 = 64$. The target cannot be reached.</p>
+  <p><strong>How could we come up with this?</strong> The substitution $x \mapsto 1 + \frac1x$ maps the roots to one another: if $r$ is a root of the old polynomial, then $\frac{1}{r - 1}$ is a root of the new one. The distance between the roots changes, and so does the leading coefficient, but not the two together. The relation $D = a^2 (x_1 - x_2)^2$ links exactly these two (by the quadratic formula, $x_1 - x_2 = \pm\frac{\sqrt{D}}{a}$, hence $D = a^2 (x_1 - x_2)^2$). In a competition it is of course enough to compute that $D$ does not change; but it is a thought like this that leads to the conjecture.</p>
+</div>
+
+<p>The third new tool is a generalization of coloring. The two colors of the checkerboard coloring were given by the parity of the sum of a square's coordinates. We can do the same mod $k$.</p>
+
+<div class="box def" data-title="coloring mod $k$ as an invariant">
+  <p>Let the <strong>color</strong> of the square $(x,\,y)$ of a square grid be a remainder mod $k$, for example the remainder of $x + y$ when divided by $k$. Let $n_0, n_1, \dots, n_{k-1}$ denote the numbers of objects on the squares of each color. If the moves change these numbers only in specific ways, then some quantity built from them (for example, the parity of their differences) may be invariant. The power of the method lies in tailoring the coloring to the move. With the mod $3$ coloring, for example, any three consecutive squares (in a row or in a column) have three different colors.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 216 218" role="img" aria-label="A six-by-six board; the color and the label of each square are the remainder of x plus y mod 3; in a highlighted row, three consecutive squares have three different colors">
+    <rect x="24" y="164" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="183" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="52" y="164" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="183" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="80" y="164" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="183" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="108" y="164" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="183" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="136" y="164" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="183" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="164" y="164" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="183" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="24" y="136" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="155" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="136" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="155" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="80" y="136" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="155" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="108" y="136" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="155" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="136" y="136" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="155" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="164" y="136" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="155" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="24" y="108" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="127" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="52" y="108" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="127" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="80" y="108" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="127" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="108" y="108" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="127" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="136" y="108" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="127" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="164" y="108" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="127" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="24" y="80" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="99" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="52" y="80" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="99" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="80" y="80" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="99" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="108" y="80" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="99" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="136" y="80" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="99" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="164" y="80" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="99" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="24" y="52" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="71" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="52" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="71" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="80" y="52" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="71" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="108" y="52" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="71" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="136" y="52" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="71" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="164" y="52" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="71" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="24" y="24" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="43" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="52" y="24" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="43" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="80" y="24" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="43" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="108" y="24" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="43" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="136" y="24" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="43" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="164" y="24" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="43" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="108" width="84" height="28" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <rect x="136" y="24" width="28" height="84" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <text x="14" y="16" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">y</text>
+    <text x="204" y="210" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">x</text>
+    <text x="38" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="66" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="94" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="122" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="150" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="178" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <text x="14" y="183" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="14" y="155" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="14" y="127" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="14" y="99" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="14" y="71" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="14" y="43" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+  </svg>
+  <figcaption>The number written in each square (and its color) is the remainder of $x + y$ mod $3$. Any three consecutive squares, horizontal or vertical, have three different colors (red frames).</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 1993/3 — the impossibility part">
+  <p><strong>Problem.</strong> On an infinite square grid, a piece stands on every square of an $n \times n$ square. In one move, a piece jumps over a horizontally or vertically adjacent piece and lands on the empty square right behind it; the piece jumped over is removed. Prove that if $3 \mid n$, then it is impossible to end with a single piece.</p>
+  <p><strong>The coloring.</strong> Let the color of the square $(x,\,y)$ be the remainder of $x + y$ mod $3$, and let $n_0, n_1, n_2$ be the numbers of pieces on squares of color $0$, $1$, and $2$, respectively. In a jump, the starting square, the square jumped over, and the landing square are three consecutive squares in a row or column, so they have three different colors. After the jump, the starting square and the square jumped over become empty, and a piece arrives on the landing square. Thus for two colors the number of pieces decreases by $1$, and for the third it increases by $1$.</p>
+  <p><strong>The invariant.</strong> In every move, the parity of all three numbers changes. So if $n_0, n_1, n_2$ initially have the same parity, this remains true throughout.</p>
+  <p><strong>The initial and the final state.</strong> If $3 \mid n$, then each row of the square has $n$ consecutive squares, whose colors repeat $0, 1, 2$. In each row each of the three colors occurs $\frac n3$ times, so $n_0 = n_1 = n_2 = \frac{n^2}{3}$: they have the same parity. With a single piece, however, the three numbers are $1, 0, 0$ in some order, and these do not have the same parity. So the final state is unreachable.</p>
+  <p><strong>Remark.</strong> The original olympiad problem asked for which $n$ a single piece can remain. The answer: exactly when $3 \nmid n$. The other direction requires a construction, and that is the harder half of the problem. An invariant can only forbid!</p>
+</div>
+
+<h2>Lexicographic Decrease</h2>
+<p>Consider the following process. Finitely many positive integers are written on the board. In one move we erase a number $n$ and (if $n \gt 1$) write in its place any finite number of positive integers smaller than $n$, possibly none at all. Does the process end?</p>
+<p>The sum is not a good monovariant: in place of a $2$ we may write a thousand $1$s. The count of numbers on the board is no good either. Still, we feel that “the large numbers are running out.&rdquo; Dictionary order makes this feeling precise.</p>
+
+<div class="box def" data-title="lexicographic order">
+  <p>Let $u = (u_1, u_2, \dots, u_m)$ and $v = (v_1, v_2, \dots, v_m)$ be two ordered $m$-tuples. We say that $u$ is <strong>lexicographically smaller</strong> than $v$ if, at the first position $i$ where $u_i \ne v_i$, we have $u_i \lt v_i$. In this case we write $u \prec v$.</p>
+  <p>This is the order of words in a dictionary, and also the usual order of numbers with the same number of digits: $(3, 9, 9) \prec (4, 0, 0)$, because already in the first position $3 \lt 4$. Whatever comes after the first difference does not matter.</p>
+</div>
+
+<div class="box thm" data-title="no infinite lexicographic decrease">
+  <p>Among ordered $m$-tuples of nonnegative integers, there is no infinite lexicographically strictly decreasing sequence. That is, if $v^{(1)} \succ v^{(2)} \succ v^{(3)} \succ \dots$, then this sequence is finite.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $m$. If $m = 1$, we have a strictly decreasing sequence of nonnegative integers. It is finite: each step decreases by at least $1$, so there can be at most $v^{(1)}$ steps.</p>
+  <p>Suppose the statement holds for $m$-tuples, and let $v^{(1)} \succ v^{(2)} \succ \dots$ be an infinite, strictly decreasing sequence of $(m+1)$-tuples. The sequence of first coordinates does not increase: if the first coordinate of $v^{(j+1)}$ were larger than that of $v^{(j)}$, we would have $v^{(j+1)} \succ v^{(j)}$. A nonincreasing sequence of nonnegative integers can decrease only finitely many times (each decrease is at least $1$), so from some index $J$ on, the first coordinate is constant. From then on the comparison is decided by the remaining $m$ coordinates, so from the $J$th term on, the “remaining&rdquo; $m$-tuples form an infinite, strictly decreasing sequence. This contradicts the inductive hypothesis.</p>
+</div>
+
+<div class="box def" data-title="lexicographic monovariant">
+  <p>If to each state of a process we assign an $m$-tuple of nonnegative integers (with $m$ fixed) that strictly decreases lexicographically in every allowed move, we speak of a <strong>lexicographic monovariant</strong>. By the theorem, the process is then certain to end.</p>
+</div>
+
+<div class="box warn" data-title="finite, but not bounded">
+  <p>For an integer-valued monovariant, the initial value gave an upper bound on the number of moves. For a lexicographic monovariant there is generally no such bound! In one move, the pair $(1, 0)$ can become the pair $(0, N)$ with $N$ as large as we like, and $N$ more moves can follow from there. The process always ends, but when it ends cannot be predicted in advance. This is exactly why it is a stronger tool: it also works for processes in which the number of moves is unbounded.</p>
+</div>
+
+<div class="box example" data-title="replacing by smaller numbers">
+  <p>Let us return to the process from the introduction. Let $M$ be the largest number written initially. During the process, no number larger than $M$ ever appears on the board. To each state assign the $M$-tuple</p>
+  $$v = (c_M,\, c_{M-1},\, \dots,\, c_2,\, c_1),$$
+  <p>where $c_k$ denotes how many copies of $k$ are on the board. If a move erases a number $n$, then $c_n$ decreases by one, the counts of the numbers larger than $n$ ($c_M, \dots, c_{n+1}$) do not change, and the counts of the smaller ones may increase arbitrarily. So the first coordinate of $v$ that differs is $c_n$, and it has decreased: $v$ decreases strictly in lexicographic order. By the theorem, the process ends; it stops only when the board is empty.</p>
+  <p><strong>What should we watch out for?</strong> The order of the coordinates is crucial: the counts of the largest numbers come first. In the reverse order, $(c_1, c_2, \dots, c_M)$, a move could increase $c_1$, and this $M$-tuple would increase lexicographically.</p>
+</div>
+
+<h2>Weighted Invariants: Weights $2^{-d}$</h2>
+<p>When the moves move objects around a board, the counts and the remainders often tell us nothing. In such cases we weight the <em>positions</em>: the farther away a square is, the less it is worth.</p>
+
+<div class="box def" data-title="weighted invariant">
+  <p>Assign to every square $P$ of the board a <strong>weight</strong> $w(P) \gt 0$, and let the weight of a state be the sum of the weights of the occupied squares:</p>
+  $$W = \sum_{P \text{ occupied}} w(P).$$
+  <p>If the weights are chosen so that no move changes $W$, we speak of a <strong>weighted invariant</strong>. We always tailor the weights to the move: the total weight of the objects removed by the move should equal that of the objects that appear.</p>
+</div>
+
+<div class="box example" data-title="Kontsevich's chips (Tournament of Towns, 1981)">
+  <p><strong>Problem.</strong> We label the squares of a grid $(x,\,y)$, where $x, y \ge 0$ are integers (this is one quadrant of the plane). Initially there is one chip on each of the squares $(0,\,0)$, $(1,\,0)$, and $(0,\,1)$. In one move, if the right neighbor $(x + 1,\,y)$ and the upper neighbor $(x,\,y + 1)$ of a chip on square $(x,\,y)$ are both empty, we remove that chip and put one chip on each of these two neighbors. Is it possible for the three initial squares to be empty at the same time?</p>
+  <p><strong>The weights.</strong> A move replaces one chip at distance $d = x + y$ from the corner with two chips at distance $d + 1$. If the weight is $w(x,\,y) = 2^{-(x+y)}$, then $2^{-d} = 2 \cdot 2^{-(d+1)}$, that is, the weight $W$ stays the same in every move. Initially,</p>
+  $$W = 1 + \frac12 + \frac12 = 2.$$
+  <p><strong>The upper bound.</strong> Each square holds at most one chip, since we only place chips on empty squares. At any given moment there are finitely many chips, so they all fit into a square $0 \le x, y \le N - 1$ for a suitable number $N \ge 2$. By the distributive law, the total weight of this square is</p>
+  $$\begin{aligned} \sum_{x=0}^{N-1} \sum_{y=0}^{N-1} 2^{-x} \cdot 2^{-y} &= \left(\sum_{i=0}^{N-1} 2^{-i}\right)^{\!2} \\ &= \left(2 - 2^{1-N}\right)^2 \lt 4. \end{aligned}$$
+  <p>If the three initial squares were empty, every chip would be on the other squares of this square. Their total weight is $1 + \frac12 + \frac12 = 2$ less than the weight of the square, so</p>
+  $$W \le \left(2 - 2^{1-N}\right)^2 - 2 \lt 4 - 2 = 2.$$
+  <p>But $W = 2$ always. Therefore the three squares can never be empty at the same time.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 246 222" role="img" aria-label="The bottom-left four-by-four squares of the quadrant with their weights: the corner square has weight 1, its neighbors 1/2, and so on; the three corner squares hold chips">
+    <rect x="30" y="144" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="52" cy="166" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="52" y="171" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="74" y="144" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="96" cy="166" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="96" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/2</text>
+    <rect x="118" y="144" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="162" y="144" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="30" y="100" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="52" cy="122" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="52" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/2</text>
+    <rect x="74" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="118" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="162" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="30" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="52" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="74" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="118" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="162" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/32</text>
+    <rect x="30" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="52" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="74" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="118" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/32</text>
+    <rect x="162" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/64</text>
+    <path d="M 30 6 V 188 H 220" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <text x="228" y="193" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <text x="24" y="4" text-anchor="end" font-size="15" fill="currentColor" font-style="italic">y</text>
+    <text x="214" y="39" font-size="16" fill="currentColor">…</text>
+    <text x="52" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="96" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="140" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="184" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="18" y="171" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="18" y="127" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="18" y="83" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="18" y="39" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+  </svg>
+  <figcaption>The weight of each square is $2^{-(x+y)}$. The three initial chips (highlighted squares) have total weight $2$. The whole quadrant would have weight $4$, but at any moment only finitely many squares are occupied.</figcaption>
+</figure>
+
+<div class="box note" data-title="why don't we need an infinite series?">
+  <p>The weight of the whole quadrant is $\left(1 + \frac12 + \frac14 + \dots\right)^2 = 4$, and it would be tempting to argue like this: “the total weight of the remaining squares is $4 - 2 = 2$.&rdquo; But that would only give $W \le 2$, not a contradiction. The decisive point is the <strong>strict</strong> inequality, and it comes from the fact that there are only finitely many chips at any time: the weight of a finite square (a finite board) is already strictly less than the limit. This is the “finite board trick,&rdquo; and it will be decisive for Conway's soldiers, too.</p>
+</div>
+<p>It is worth checking how sensitive the problem is to the starting position. If initially there is only a single chip, on the square $(0,\,0)$, then the three squares <em>can</em> be emptied, in four moves: we move the chips from the squares $(0,\,0)$, $(0,\,1)$, $(1,\,1)$, $(1,\,0)$, in this order. Then $W = 1$, and the weight does not forbid emptying them. In Problem 8, however, we show that with one chip the six-square “staircase&rdquo; $x + y \le 2$ can no longer be emptied.</p>
+
+<h2>Conway's Soldiers</h2>
+<p>Let us return to the problem from the introduction. We number the rows by $y$: the rows below the line are rows $0, -1, -2, \dots$, and those above it are rows $1, 2, 3, \dots$. Initially every soldier stands on a square with $y \le 0$. In the figure below you can try to reach the first three rows; afterward we prove why the fifth row cannot be reached.</p>
+
+<figure class="geo" data-bbox="-6.4,7.5,5.7,-6.75" data-hint="Click a soldier, then the empty square it should jump to. Clicking an empty square below the line places a new soldier there.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const q = (Math.sqrt(5) - 1) / 2;
+    const XM = 5, YMIN = -4, YMAX = 5;
+    const key = (i, j) => i + ',' + j;
+    const PRE = {
+      1: {init: [[0, 0], [0, -1]], mv: [[0, -1, 0, 1]]},
+      2: {init: [[-2, 0], [-1, 0], [0, 0], [0, -1]], mv: [[0, -1, 0, 1], [-2, 0, 0, 0], [0, 0, 0, 2]]},
+      3: {init: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-2, -1], [-1, -1], [0, -1]],
+          mv: [[0, -1, 0, 1], [2, 0, 0, 0], [-1, -1, -1, 1], [-2, -1, -2, 1], [0, 0, 0, 2], [-2, 1, 0, 1], [0, 1, 0, 3]]}
+    };
+    let S = new Set(), R = 3, sel = null, steps = 0, demo = null, di = 0, msg = '';
+    const fmt = (v) => v.toFixed(4);
+    const wt = (i, j) => Math.pow(q, Math.abs(i) + Math.abs(R - j));
+    const Wt = () => { let s = 0; for (const k of S) { const [i, j] = k.split(',').map(Number); s += wt(i, j); } return s; };
+    b.create('segment', [[-XM - 0.5, 0.5], [XM + 0.5, 0.5]], {...T, strokeColor: C.fg, strokeWidth: 2.5});
+    for (let j = YMIN; j <= YMAX; j++) b.create('text', [-5.95, j, String(j).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    const tc = b.create('point', [0, () => R], {visible: false, fixed: true, name: '', withLabel: false});
+    b.create('circle', [tc, 0.46], {...T, strokeColor: C.red, strokeWidth: 2.5, fillColor: C.red, fillOpacity: 0.12});
+    const dot = {}, hit = {};
+    const ur = Math.max(4, Math.round(0.34 * b.unitX));
+    for (let i = -XM; i <= XM; i++) for (let j = YMIN; j <= YMAX; j++) {
+      dot[key(i, j)] = b.create('point', [i, j], {...T, name: '', withLabel: false, size: 2, fillColor: C.muted, strokeColor: C.muted});
+    }
+    for (let i = -XM; i <= XM; i++) for (let j = YMIN; j <= YMAX; j++) {
+      const h = b.create('point', [i, j], {...T, name: '', withLabel: false, size: Math.round(0.48 * b.unitX), fillOpacity: 0, strokeOpacity: 0});
+      h.on('down', () => click(i, j));
+      hit[key(i, j)] = h;
+    }
+    const top = b.create('text', [-6.2, 6.95, () => 'Target: row ' + R + '   ·   W = ' + fmt(Wt()) + '   ·   jumps: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-6.2, 6.2, () => msg], {...T, anchorY: 'middle', fontSize: fs - 1});
+    const refresh = () => {
+      for (const k in dot) {
+        const on = S.has(k), s = (k === sel);
+        dot[k].setAttribute(on ? {size: ur, fillColor: s ? C.orange : C.blue, strokeColor: s ? C.orange : C.blue}
+                               : {size: 2, fillColor: C.muted, strokeColor: C.muted});
+      }
+      let hitT = false; for (const k of S) { const [i, j] = k.split(',').map(Number); if (i === 0 && j >= R) hitT = true; }
+      info.setAttribute({strokeColor: hitT ? C.green : C.fg});
+      b.update();
+    };
+    const jump = (a, c) => {
+      const [ai, aj] = a.split(',').map(Number), [ci, cj] = c.split(',').map(Number);
+      const mi = (ai + ci) / 2, mj = (aj + cj) / 2, m = key(mi, mj);
+      const ok = (Math.abs(ai - ci) === 2 && aj === cj) || (Math.abs(aj - cj) === 2 && ai === ci);
+      if (!ok || !S.has(m) || S.has(c)) return false;
+      const before = Wt();
+      S.delete(a); S.delete(m); S.add(c); steps++;
+      const dW = Wt() - before;
+      msg = Math.abs(dW) < 1e-9 ? 'Jump toward the target: W did not change.' : 'W decreased by ' + fmt(-dW) + '.';
+      if (cj >= R) msg = (ci === 0) ? 'You reached the target square!' : 'Target row, but not the target square: W is measured from the red circle.';
+      return true;
+    };
+    const click = (i, j) => {
+      const k = key(i, j);
+      if (S.has(k)) { sel = (sel === k) ? null : k; msg = sel ? 'Where should it jump? Click an empty square.' : ''; refresh(); return; }
+      if (sel) {
+        if (jump(sel, k)) { sel = null; demo = null; } else msg = 'That is not a legal jump.';
+        refresh(); return;
+      }
+      if (j <= 0) { S.add(k); demo = null; msg = 'New soldier below the line.'; refresh(); return; }
+      msg = 'You can’t place a soldier above the line.'; refresh();
+    };
+    const load = (r) => {
+      R = r; S = new Set(); sel = null; steps = 0; di = 0;
+      if (PRE[r]) { for (const [i, j] of PRE[r].init) S.add(key(i, j)); demo = PRE[r].mv; msg = PRE[r].init.length + ' soldiers. The \u201CStep\u201D button shows a solution.'; }
+      else { demo = null; msg = 'Place soldiers below the line and start jumping!'; }
+      refresh();
+    };
+    const btn = (x, y, label, fn) => { const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    const bx = narrow ? [-6.2, -3.4, -0.6, 2.2] : [-6.2, -4.1, -2.0, 0.1];
+    const by = narrow ? -5.05 : -5.5;
+    btn(bx[0], by, 'Row 1', () => load(1));
+    btn(bx[1], by, 'Row 2', () => load(2));
+    btn(bx[2], by, 'Row 3', () => load(3));
+    btn(bx[3], by, 'Row 5?', () => load(5));
+    btn(narrow ? -6.2 : 2.4, narrow ? -6.2 : by, 'Step ▶', () => {
+      if (!demo) { msg = 'The demo only runs from a loaded starting position.'; refresh(); return; }
+      if (di >= demo.length) { msg = 'The demo is over.'; refresh(); return; }
+      const [ai, aj, ci, cj] = demo[di];
+      if (jump(key(ai, aj), key(ci, cj))) { di++; sel = null; } else { demo = null; msg = 'The position has changed; load it again.'; }
+      refresh();
+    });
+    load(3);
+  </script>
+  <figcaption>Conway's soldiers. The soldiers stand below the thick line; the red circle is the target square. The value $W$ is the total weight of the soldiers, where the weight is $q^d$, $d$ is the distance from the target square, and $q = \frac{\sqrt5 - 1}{2}$. Notice: with a jump toward the target, $W$ does not change, and with every other jump it decreases. The “Row 5?&rdquo; button gives you an empty board: no matter how many soldiers you place, $W$ stays below $1$.</figcaption>
+</figure>
+
+<h3>Finding the weights</h3>
+<p>Let the target square be $T = (0,\,5)$. Define the <strong>distance</strong> of a square $(x,\,y)$ from $T$ as</p>
+$$d = \abs{x} + \abs{y - 5},$$
+<p>that is, the number of steps it takes to reach $T$ through adjacent squares. Stepping to an adjacent square changes $d$ by exactly $1$, because one of $x$ and $y$ changes by $1$, and for an integer $t$ we have $\abs{t + 1} - \abs{t} = \pm 1$.</p>
+<p>We look for the weight in the form $w = q^d$, where $0 \lt q \lt 1$: the farther away a square is, the less it is worth. The most important move is the “jump toward the target&rdquo;: two soldiers at distances $d + 2$ and $d + 1$ become a single soldier at distance $d$. If we want this move not to change the weight, then</p>
+$$q^{d+2} + q^{d+1} = q^d, \quad\text{that is,}\quad q^2 + q - 1 = 0.$$
+<p>Its positive root is</p>
+$$q = \frac{\sqrt5 - 1}{2} \approx 0.618.$$
+<p>This is the reciprocal of the golden ratio: $\frac1q = \frac{1 + \sqrt5}{2}$. Throughout the computation we use the relation $q^2 = 1 - q$.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 316 262" role="img" aria-label="Conway's soldiers: the number in each square is its distance from the target square T in the fifth row; the squares below the line are shaded">
+    <rect x="34" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="64" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="94" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="124" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="154" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <circle cx="169" cy="25" r="12" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+    <text x="169" y="30" text-anchor="middle" font-size="14" fill="var(--red)" font-style="italic">T</text>
+    <rect x="184" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="214" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="244" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="274" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="34" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="64" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="94" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="124" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="154" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="184" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="214" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="244" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="274" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="34" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="64" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="94" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="124" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="154" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="184" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="214" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="244" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="274" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="34" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="64" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="94" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="124" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="154" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="184" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="214" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="244" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="274" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="34" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">8</text>
+    <rect x="64" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="94" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="124" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="154" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="184" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="214" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="244" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="274" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">8</text>
+    <rect x="34" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="180" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="64" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="180" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="94" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="180" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="124" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="180" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="154" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="180" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <rect x="184" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="180" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="214" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="180" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="244" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="180" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="274" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="180" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="34" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="210" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="64" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="210" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="94" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="210" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="124" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="210" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="154" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="210" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="184" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="210" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="214" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="210" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="244" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="210" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="274" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="210" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="34" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="240" text-anchor="middle" font-size="13" fill="currentColor">11</text>
+    <rect x="64" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="240" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="94" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="240" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="124" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="240" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="154" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="240" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="184" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="240" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="214" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="240" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="244" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="240" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="274" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="240" text-anchor="middle" font-size="13" fill="currentColor">11</text>
+    <line x1="30" y1="160" x2="308" y2="160" stroke="currentColor" stroke-width="2.5"/>
+    <text x="26" y="30" text-anchor="end" font-size="13" fill="var(--fg-muted)">5</text>
+    <text x="26" y="60" text-anchor="end" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="26" y="90" text-anchor="end" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="26" y="120" text-anchor="end" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="26" y="150" text-anchor="end" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="26" y="180" text-anchor="end" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="26" y="210" text-anchor="end" font-size="13" fill="var(--fg-muted)">−1</text>
+    <text x="26" y="240" text-anchor="end" font-size="13" fill="var(--fg-muted)">−2</text>
+  </svg>
+  <figcaption>The number in each square is its distance $d$ from the target square $T$; the weight of the square is $q^d$. The soldiers may start on the (shaded) squares below the thick line: their distance is at least $5$.</figcaption>
+</figure>
+
+<div class="box def" data-title="semi-invariant">
+  <p>A quantity assigned to the states is a <strong>semi-invariant</strong> if it can change in one direction only: it does not increase in any allowed move (or it does not decrease in any move). In some moves it may also stay the same.</p>
+  <p>If a semi-invariant never increases, then no state can be reached in which its value is larger than in the initial state. A semi-invariant sits between an invariant (equality) and a strictly decreasing monovariant (an actual decrease in every move). It is a tool for proving unreachability where nothing stays exactly the same.</p>
+  <p>This is the same as the (non-strict) monovariant from the lesson <a href="../4/4-combinatorics-06.html">Invariants and Monovariants: Processes That Must End</a>; the competition literature calls it a semi-invariant when it is used to prove unreachability and some of the moves leave it unchanged.</p>
+</div>
+
+<div class="box lemma" data-title="the weight is a semi-invariant">
+  <p>Let $W$ be the total weight of the soldiers, with weights $q^d$. No jump increases $W$: with a jump toward the target $W$ does not change, and with every other jump it strictly decreases.</p>
+</div>
+<div class="box proof">
+  <p>A jump involves three consecutive squares $A$, $B$, $C$ in a row or column: the soldier on $A$ jumps over the one on $B$ and lands on $C$. The distances of adjacent squares differ by exactly $1$. Along a horizontal line, $d = \abs{x} + \text{constant}$, and the values of $\abs{x}$ at consecutive integers are either monotonic or (around $x = 0$) of the form $1, 0, 1$. The same holds vertically for $\abs{y - 5}$. So the square $B$ cannot be farther away than both of its neighbors, and three cases remain for the distances. Let $k \ge 0$ be an integer.</p>
+  <ul>
+    <li><strong>Toward the target:</strong> $d_A = k + 2$, $d_B = k + 1$, $d_C = k$. The change is $q^k - q^{k+1} - q^{k+2} = q^k(1 - q - q^2) = 0$.</li>
+    <li><strong>Away from the target:</strong> $d_A = k$, $d_B = k + 1$, $d_C = k + 2$. The change is $q^{k+2} - q^k - q^{k+1} = q^k(q^2 - 1 - q) = -2q^{k+1} \lt 0$, since $q^2 - 1 = -q$.</li>
+    <li><strong>Sideways:</strong> $d_A = k + 1$, $d_B = k$, $d_C = k + 1$. The change is $q^{k+1} - q^{k+1} - q^k = -q^k \lt 0$.</li>
+  </ul>
+</div>
+
+<div class="box lemma" data-title="the weight of the half-plane">
+  <p>If there were a soldier on every square of rows $0, -1, -2, \dots$, their total weight would be exactly $1$. It follows that the total weight of finitely many soldiers on squares with $y \le 0$ is <strong>less</strong> than $1$.</p>
+</div>
+<div class="box proof">
+  <p><strong>One row.</strong> In row $y = j$ ($j \le 0$), the distance of the square $(x,\,j)$ is $\abs{x} + 5 - j$. Let $h = 5 - j$. The middle square of the row has weight $q^h$, and to its right and to its left starts a sequence of squares with weights $q^{h+1}, q^{h+2}, \dots$. By the formula for the sum of an infinite geometric series ($\abs{q} \lt 1$):</p>
+  $$\begin{aligned}
+  &q^h + 2\left(q^{h+1} + q^{h+2} + \dots\right) \\
+  &\quad = q^h + 2 \cdot \frac{q^{h+1}}{1 - q} \\
+  &\quad = q^h + 2 \cdot \frac{q^{h+1}}{q^2} = q^h + 2q^{h-1}.
+  \end{aligned}$$
+  <p>(Here $1 - q = q^2$.) Denote this by $s_h$.</p>
+  <p><strong>All the rows.</strong> For rows $0, -1, -2, \dots$ we have $h = 5, 6, 7, \dots$, and $s_h$ is a geometric sequence with common ratio $q$. Their sum is</p>
+  $$\begin{aligned}
+  s_5 + s_6 + \dots &= \frac{s_5}{1 - q} = \frac{q^5 + 2q^4}{q^2} \\ &= q^3 + 2q^2.
+  \end{aligned}$$
+  <p>Since $q^2 = 1 - q$ and $q^3 = q \cdot q^2 = q - q^2 = 2q - 1$, we get $q^3 + 2q^2 = (2q - 1) + (2 - 2q) = 1$.</p>
+  <p><strong>Finitely many soldiers.</strong> Finitely many soldiers fit into a rectangle $\abs{x} \le N$, $-N \le y \le 0$. In each row of it, the weight of the soldiers is at most the weight of the part $\abs{x} \le N$ of that row, and this is less than $s_h$ (the rest of the row, with positive weights, was left out). So the weight of the soldiers is less than $s_5 + s_6 + \dots + s_{N+5} \lt 1$.</p>
+</div>
+
+<div class="box thm" data-title="Conway, 1961">
+  <p>If initially finitely many soldiers stand below the line, then none of them can reach the fifth row above the line.</p>
+</div>
+<div class="box proof">
+  <p>Suppose, for contradiction, that at some point a soldier reaches the fifth row. By a shift (renumbering the horizontal direction) we may assume that this happens on the square $T = (0,\,5)$. Then the weight of this one soldier is $q^0 = 1$, so the total $W$ is at least $1$. But by the second lemma, initially $W \lt 1$, and by the first, $W$ never increases. Contradiction.</p>
+  <p>Nobody can get higher, either. The first soldier to get above the fifth row can arrive there only by a vertical jump, namely by jumping over a soldier in the fifth row. But nobody ever reaches the fifth row.</p>
+</div>
+
+<div class="box history" data-title="Conway's soldiers">
+  <p>The English mathematician John Horton Conway (1937–2020) discovered this proof in 1961. The weighting also shows that reaching the third row takes at least $8$ soldiers (see Problem 9). For the fourth row the weights give only $19$ as a lower bound; the true minimum is $20$, and proving it requires a further idea beyond the weighting. So the golden ratio turns up on the square grid as well, even though nothing in the problem hints at it. The equation $q^2 + q = 1$ comes from the structure of the “jump toward the target.&rdquo;</p>
+</div>
+
+<h2>Potential Functions: Which Quantity Should We Track?</h2>
+<p>What the examples so far have in common is that the decisive quantity was not handed to us by the problem; we constructed it ourselves: we specified in advance what it must do, and from that we computed its form. Such a quantity is called a potential function.</p>
+
+<div class="box def" data-title="potential function">
+  <p>A <strong>potential function</strong> of a process is a numerical value $\Phi$ assigned to the states, chosen so that the effect of the allowed moves on it is easy to keep under control. Typical uses:</p>
+  <ul>
+    <li><strong>termination:</strong> $\Phi$ is bounded below and decreases in every move by at least a fixed value $\delta \gt 0$;</li>
+    <li><strong>unreachability:</strong> $\Phi$ is a semi-invariant, and in the target state it is on the “wrong side&rdquo;;</li>
+    <li><strong>exact number of moves:</strong> $\Phi$ decreases by exactly $1$ in every move, and is $0$ at the end of the process.</li>
+  </ul>
+</div>
+
+<div class="box thm" data-title="decreasing potential">
+  <p>If in a process always $\Phi \ge m$, and $\Phi$ decreases by at least $\delta \gt 0$ in every move, then at most $\frac{\Phi_0 - m}{\delta}$ moves are possible, where $\Phi_0$ is the initial value.</p>
+</div>
+<div class="box proof">
+  <p>After $k$ moves, $\Phi \le \Phi_0 - k\delta$, and this is at least $m$. Hence $k\delta \le \Phi_0 - m$.</p>
+</div>
+<p>The role of $\delta$ is essential. If $\Phi$ merely “decreases,&rdquo; but in smaller and smaller steps, the process may be infinite. For an integer-valued $\Phi$ this problem does not arise, since there $\delta = 1$ holds automatically.</p>
+
+<div class="box method" data-title="which quantity should we track?">
+  <ol>
+    <li><strong>Does the move replace two numbers with one?</strong> Look for $f$ with $f(a \ast b) = f(a) f(b)$ or $f(a) + f(b)$. Factor the expressions $a \ast b \pm c$.</li>
+    <li><strong>Does it move objects around a board?</strong> Weight by position, in the form $w = q^d$, where $d$ is a well-chosen distance. The “useful&rdquo; move should preserve the weight; this gives an equation for $q$. Then check that the other moves do not increase it.</li>
+    <li><strong>Does the process equalize?</strong> A sum of squares, or a sum of squared differences.</li>
+    <li><strong>Does the process sort or “break things down&rdquo;?</strong> The number of inversions, lexicographic order.</li>
+    <li><strong>None of these is clear?</strong> Write down a general form with unknown coefficients (for example, $\alpha \sum x_i^2 + \beta \sum x_i x_{i+1}$), compute how it changes in one move, and choose the coefficients so that the sign of the change is certain.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="pebbles in boxes">
+  <p><strong>Problem.</strong> There are $n$ boxes in a row, $D_1, D_2, \dots, D_n$, containing pebbles. In one move we take a pebble out of a nonempty box $D_i$ ($i \lt n$) and put two pebbles into its right neighbor $D_{i+1}$. From $D_n$ we may simply remove a pebble. a) Prove that the process ends. b) After how many moves does it end?</p>
+  <p><strong>a) Lexicographically.</strong> The $n$-tuple of pebble counts $(k_1, k_2, \dots, k_n)$ decreases lexicographically in every move: the $i$th coordinate decreases by $1$, and the ones before it do not change. By the theorem, the process ends. This, however, says nothing about the number of moves.</p>
+  <p><strong>b) With a potential.</strong> Let us look for weights $w_1, \dots, w_n$ such that the potential $\Phi = w_1 k_1 + \dots + w_n k_n$ decreases by <em>exactly</em> $1$ in every move. Because of the pebble removed from $D_n$, $w_n = 1$. A move starting from $D_i$ changes $\Phi$ by $-w_i + 2w_{i+1}$; let this be $-1$:</p>
+  $$w_i = 2w_{i+1} + 1.$$
+  <p>Computing from the back, $w_n = 1$, $w_{n-1} = 3$, $w_{n-2} = 7$, … By induction, $w_i = 2^{n+1-i} - 1$, because $2\,(2^{n-i} - 1) + 1 = 2^{n+1-i} - 1$. The process ends when every box is empty, and then $\Phi = 0$. Since $\Phi$ decreases by exactly $1$ per move, the number of moves is</p>
+  $$\Phi_0 = \sum_{i=1}^{n} \left(2^{n+1-i} - 1\right) k_i,$$
+  <p>in whatever order we make the moves. For example, for $n = 4$ and the starting position $(2, 1, 0, 3)$, the weights are $15, 7, 3, 1$, and the number of moves is $2 \cdot 15 + 7 + 3 = 40$.</p>
+  <p><strong>What should we watch out for?</strong> The meaning of the weights: $w_i$ is the number of moves “caused&rdquo; by a single pebble in $D_i$ until all of its descendants have disappeared. This meaning is worth looking for, because it is what gives the recursion for the weights.</p>
+</div>
+
+<h2>The Pentagon Problem (IMO 1986/3)</h2>
+<p>In the <a href="../4/4-combinatorics-06.html">Parliament problem</a>, the monovariant, the number of pairs of enemies in the same house, was offered by the problem itself. In the next olympiad problem there is no such obvious quantity. We have to construct the potential ourselves, exactly as in item 5 of the method box above.</p>
+
+<div class="box example" data-title="IMO 1986/3">
+  <p><strong>Problem.</strong> An integer is assigned to each vertex of a regular pentagon so that the sum of the five numbers is positive. If three consecutive vertices carry the numbers $x$, $y$, $z$ and $y \lt 0$, then the following move may be performed: the numbers $x$, $y$, $z$ are replaced by $x + y$, $-y$, $z + y$, respectively. Moves are performed as long as there is a negative number. Must the process necessarily end?</p>
+</div>
+
+<figure class="geo small" data-bbox="-3.3,3.5,3.3,-3.6" data-hint="Click a vertex with a negative number (red).">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const PRE = [[-1, -1, -1, -1, 5], [2, -5, 3, -4, 5], [-7, 2, 2, 2, 2]];
+    let pi = 0, v = PRE[0].slice(), steps = 0, msg = '';
+    const f = () => { let s = 0; for (let i = 0; i < 5; i++) s += (v[i] - v[(i + 2) % 5]) ** 2; return s; };
+    const sum = () => v.reduce((a, c) => a + c, 0);
+    const P = [];
+    for (let k = 0; k < 5; k++) { const t = (90 - 72 * k) * Math.PI / 180; P[k] = [2.05 * Math.cos(t), 0.15 + 2.05 * Math.sin(t)]; }
+    for (let k = 0; k < 5; k++) b.create('segment', [P[k], P[(k + 1) % 5]], {...T, strokeColor: C.muted, strokeWidth: 2});
+    const pts = [], lab = [];
+    for (let k = 0; k < 5; k++) {
+      pts[k] = b.create('point', P[k], {...T, name: '', withLabel: false, size: narrow ? 15 : 18, strokeWidth: 2});
+      pts[k].on('down', () => {
+        if (v[k] >= 0) { msg = 'You can only move at a vertex with a negative number.'; refresh(); return; }
+        const y = v[k], f0 = f();
+        v[(k + 4) % 5] += y; v[k] = -y; v[(k + 1) % 5] += y; steps++;
+        msg = 'f: ' + f0 + ' → ' + f() + ', decrease 2·|y|·S = ' + (f0 - f());
+        refresh();
+      });
+      lab[k] = b.create('text', [P[k][0], P[k][1], () => String(v[k]).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.bg, cssStyle: 'pointer-events:none;font-weight:700'});
+    }
+    b.create('text', [-3.15, 3.15, () => 'S = ' + sum() + '   ·   f = ' + f() + '   ·   moves: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-3.15, -2.55, () => msg], {...T, anchorY: 'middle', fontSize: fs - 2});
+    const refresh = () => {
+      for (let k = 0; k < 5; k++) { const c = v[k] < 0 ? C.red : C.blue; pts[k].setAttribute({fillColor: c, strokeColor: c}); }
+      if (v.every((a) => a >= 0)) { msg = 'Done: no negative numbers left (' + steps + (steps === 1 ? ' move).' : ' moves).'); info.setAttribute({strokeColor: C.green}); }
+      else info.setAttribute({strokeColor: C.fg});
+      b.update();
+    };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -3.2, label, fn], {fixed: true, fontSize: fs - 2, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-3.15, 'Restart', () => { v = PRE[pi].slice(); steps = 0; msg = ''; refresh(); });
+    btn(narrow ? -0.4 : -0.6, 'Another start', () => { pi = (pi + 1) % PRE.length; v = PRE[pi].slice(); steps = 0; msg = ''; refresh(); });
+    refresh();
+  </script>
+  <figcaption>The pentagon problem. The red vertices carry negative numbers. The potential $f$ (see below) decreases by exactly $2\abs{y}\cdot S$ in every move. Try different orders: the number of moves always comes out the same (we prove this in Problem 10).</figcaption>
+</figure>
+
+<p><strong>What does not change.</strong> The move does not change the sum of the five numbers: $(x + y) + (-y) + (z + y) = x + y + z$. So the sum $S$ is invariant: it is the same positive integer throughout, and hence useless as a monovariant. We have to look for something else.</p>
+
+<h3>How could we come up with the potential?</h3>
+<p>Denote the numbers around the vertices by $u, x, y, z, v$, where $y \lt 0$; after the move they become $u,\ x + y,\ -y,\ z + y,\ v$. With the notation $S = u + x + y + z + v$, we would like the change of the potential to be a multiple of $y \cdot S$, because its sign is certainly negative. Let us try the simplest quadratic expressions.</p>
+<p><strong>The sum of squares.</strong> Only three terms change:</p>
+$$\begin{aligned}
+&\Delta \sum x_i^2 \\
+&\quad = (x + y)^2 - x^2 + (z + y)^2 - z^2 \\
+&\quad = 2y\,(x + y + z).
+\end{aligned}$$
+<p>(The square of the middle number does not change, because $(-y)^2 = y^2$.)</p>
+<p>The sign of this is not certain: $x + y + z$ can be positive or negative. The term $u + v$ is missing from it.</p>
+<p><strong>The “second-neighbor&rdquo; products.</strong> Let $P$ be the sum of the products of the pairs of numbers that are neighbors with one vertex skipped in the pentagon: $P = uy + xz + yv + zu + vx$. After the move,</p>
+$$\begin{aligned}
+P_{\text{new}} &= u(-y) + (x + y)(z + y) \\ &\quad + (-y)v + (z + y)u + v(x + y),\\[4pt]
+\Delta P &= xy + yz + y^2 - uy - vy \\ &= y\,(x + y + z - u - v).
+\end{aligned}$$
+<p><strong>The combination.</strong> We look for the potential in the form $\alpha \sum x_i^2 + \beta P$. The change is</p>
+$$2\alpha y\,(x + y + z) + \beta y\,(x + y + z) - \beta y\,(u + v).$$
+<p>This is proportional to $yS$ if the coefficients of the two parentheses are equal: $2\alpha + \beta = -\beta$, that is, $\beta = -\alpha$. With the choice $\alpha = 2$, $\beta = -2$, the change is exactly $2yS$. The resulting expression can be written in a nice form. In the squares $(x_i - x_{i+2})^2$, the square of each number appears twice, and each product in $P$ appears once, with coefficient $-2$:</p>
+$$f = \sum_{i=1}^{5} (x_i - x_{i+2})^2 = 2\sum x_i^2 - 2P,$$
+<p>where indices are taken mod $5$ ($x_6 = x_1$, $x_7 = x_2$).</p>
+
+<div class="box thm" data-title="IMO 1986/3">
+  <p>The process always ends.</p>
+</div>
+<div class="box proof">
+  <p>Let $f = \sum_{i=1}^{5} (x_i - x_{i+2})^2$. By the computation above, a move made at a vertex with number $y \lt 0$ changes $f$ by exactly $2yS$. Here $y \le -1$ and $S \ge 1$ are integers, so $2yS \le -2$: $f$ decreases by at least $2$ in every move. Since $f$ is a nonnegative integer (a sum of squares of integers), by the theorem on decreasing potentials at most $\frac{f_0}{2}$ moves are possible. So the process ends, and at that point there is no negative number.</p>
+</div>
+
+<div class="box note" data-title="the role of the condition">
+  <p>Without the condition $S \gt 0$, the statement is false. If $S = 0$, then $f$ does not change, and the process may be infinite. For example, from the position $(-1, 1, 0, 0, 0)$ (around the pentagon), the moves lead to $(1, 0, 0, 0, -1)$, then to $(0, 0, 0, -1, 1)$: the pair $-1, 1$ travels around and around and never stops.</p>
+</div>
+<p>So this goes beyond the Parliament problem in two ways. There the potential was the number of “bad pairs,&rdquo; and we only had to bound how it changes in one move. Here we first have to construct this quantity, with unknown coefficients. In Problem 10, using a different idea, the number of inversions of the partial sums, we even find a potential that decreases by <em>exactly</em> $1$ in every move. It also follows that the number of moves does not depend on the order.</p>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="losing the strict inequality">
+  <p>For Conway's soldiers, the weight of the half-plane is exactly $1$, and so is the weight of the target square. If we only say that “the initial weight is at most $1$,&rdquo; the proof collapses. The strict $W_0 \lt 1$ comes from the fact that there are <em>finitely</em> many soldiers, and this must be stated explicitly. The same is true for Kontsevich's chips.</p>
+</div>
+<div class="box warn" data-title="a semi-invariant in the wrong direction">
+  <p>A semi-invariant forbids in one direction only. If $W$ never increases, then states with larger $W$ are unreachable, but we know nothing about the smaller ones. If we put the target square in the fourth row, the same weighting gives a total weight of $\frac1q \approx 1.618$ for the half-plane below the line, which is larger than the weight $1$ of the target square. So there the weight forbids nothing—and the fourth row is indeed reachable.</p>
+</div>
+<div class="box warn" data-title="the direction of the lexicographic order">
+  <p>For a lexicographic monovariant, the coordinates <em>before</em> the one the move decreases must not change. The order of the coordinates has to be chosen accordingly. For replacing by smaller numbers, $(c_M, \dots, c_1)$ is right, and $(c_1, \dots, c_M)$ is wrong.</p>
+</div>
+<div class="box warn" data-title="a real-valued potential: it decreases, but by how much?">
+  <p>For a real-valued potential, “it decreases in every move&rdquo; is not enough for termination: we need a fixed minimal decrease $\delta \gt 0$, or that only finitely many states are possible. In the pentagon problem, integrality provides the value $\delta = 2$.</p>
+</div>
+
+<details class="more"><summary>Going further: Goodstein sequences</summary>
+  <p>A far-reaching generalization of lexicographic order is the theory of ordinal numbers. Its most famous application is Goodstein's theorem (1944). We write a number in “hereditary&rdquo; base-2 notation (writing the exponents in base 2 as well), then replace every $2$ with $3$ and subtract $1$; then replace every $3$ with $4$ and subtract $1$ again, and so on. At first the numbers grow unimaginably fast, yet by Goodstein's theorem every such sequence eventually reaches $0$. The proof uses a lexicographic monovariant that “reaches into the infinite.&rdquo; Remarkably, the theorem cannot be proved from the usual axioms of the natural numbers. This is not part of the curriculum; it only shows how far the idea of “dictionary decrease&rdquo; can lead.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1" data-tag="product invariant">
+  <p>The numbers $2, 3, 4, \dots, 11$ are written on the board. In one move we erase two numbers $a$ and $b$ and write the number $ab - a - b + 2$ in their place. After nine moves a single number remains. Which number is it?</p>
+  <div class="check" data-answer="3628801"></div>
+  <details class="hint"><p>What is $(ab - a - b + 2) - 1$? Factor it!</p></details>
+  <details class="solution">
+    <p>Subtracting $1$ from the new number gives $ab - a - b + 1 = (a - 1)(b - 1)$. So with the function $f(x) = x - 1$ we have $f(a \ast b) = f(a)\,f(b)$, and therefore the product of the numbers on the board, each decreased by $1$, is invariant. Initially it is</p>
+    $$1 \cdot 2 \cdot 3 \cdots 10 = 10! = 3{,}628{,}800.$$
+    <p>If the number $z$ remains at the end, then $z - 1 = 3{,}628{,}800$, that is, $z = 3{,}628{,}801$, regardless of the order of the moves.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1" data-tag="coloring mod 3">
+  <p>We start the game of IMO 1993/3 from a $6 \times 6$ square (with a piece on every square). Which of the following final positions are ruled out by the mod $3$ coloring invariant? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>a single piece</li>
+    <li data-correct>two pieces next to each other in a row</li>
+    <li>two pieces in a row with two empty squares between them</li>
+    <li data-correct>two pieces on the squares $(x,\,y)$ and $(x + 1,\,y + 1)$</li>
+    <li>three pieces next to each other in a row</li>
+  </ul>
+  <details class="hint"><p>Initially $n_0 = n_1 = n_2 = 12$. In which final position do the three numbers have the same parity?</p></details>
+  <details class="solution">
+    <p>By the worked example, the parities of $n_0$, $n_1$, $n_2$ all change at once in every move, so if they are initially the same ($12, 12, 12$), they always stay the same. Let us look at the final positions (the color is the remainder of $x + y$ mod $3$):</p>
+    <ul>
+      <li>one piece: the numbers are $1, 0, 0$—mixed parity, <strong>ruled out</strong>;</li>
+      <li>two neighbors in a row: their colors are $c$ and $c + 1$, the numbers are $1, 1, 0$—<strong>ruled out</strong>;</li>
+      <li>two pieces with two empty squares between them: columns $x$ and $x + 3$, the same color, the numbers are $2, 0, 0$—all even, not ruled out;</li>
+      <li>$(x,\,y)$ and $(x + 1,\,y + 1)$: the coordinate sum increases by $2$, the numbers are $1, 0, 1$—<strong>ruled out</strong>;</li>
+      <li>three neighbors in a row: each color once, $1, 1, 1$—all odd, not ruled out.</li>
+    </ul>
+    <p>Caution: the invariant says nothing about whether the two positions not ruled out are actually reachable.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2" data-tag="weighted invariant">
+  <p>We now start Kontsevich's game with a single chip, on the square $(0,\,0)$. For which group of squares can there be, at some moment, a chip on <em>every</em> square of the group <em>at the same time</em>? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$(1,\,0)$, $(0,\,1)$, $(1,\,1)$</li>
+    <li data-correct>$(2,\,0)$, $(1,\,1)$, $(0,\,2)$</li>
+    <li>$(1,\,0)$, $(2,\,0)$</li>
+    <li data-correct>$(1,\,1)$, $(2,\,1)$, $(1,\,2)$, $(2,\,2)$</li>
+  </ul>
+  <details class="hint"><p>Compute the weights of the groups of squares! And how many chips can be in the bottom row, $y = 0$, at the same time?</p></details>
+  <details class="solution">
+    <p>The weight $W = \sum 2^{-(x+y)}$ is $1$ throughout.</p>
+    <ul>
+      <li>The first group has weight $\frac12 + \frac12 + \frac14 = \frac54 \gt 1$, so it is <strong>impossible</strong>.</li>
+      <li>The third group has weight only $\frac12 + \frac14 = \frac34$, so the weight does not forbid it. However, the row $y = 0$ always contains <em>exactly one</em> chip. This is true initially, and a move of the chip $(x,\,0)$ in that row leaves a chip $(x + 1,\,0)$ in the row (the other one goes to row $y = 1$). And no other chip can get into the bottom row, because moves only go right and up. Therefore the squares $(1,\,0)$ and $(2,\,0)$ are never occupied at the same time: <strong>impossible</strong>.</li>
+      <li>The second group is reachable. Moving the chips from the squares $(0,\,0)$, $(1,\,0)$, $(1,\,1)$, $(0,\,1)$ in this order, the occupied squares are $(2,\,0)$, $(2,\,1)$, $(1,\,2)$, $(1,\,1)$, $(0,\,2)$.</li>
+      <li>The fourth group is reachable, too. Moving the chips from the squares $(0,\,0)$, $(0,\,1)$, $(0,\,2)$, $(1,\,2)$, $(1,\,1)$, $(1,\,0)$ in this order, the occupied squares are $(2,\,0)$, $(1,\,1)$, $(2,\,1)$, $(1,\,2)$, $(2,\,2)$, $(1,\,3)$, $(0,\,3)$. (At each move you can check that both neighbors were empty.)</li>
+    </ul>
+    <p>The takeaway: the weight is only one of the obstacles; in the third case a simple counting invariant (one chip in the bottom row) decided the matter.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="polynomial invariant">
+  <p>The numbers $2$, $3$, $5$ are written on the board. In one move we choose one of the numbers, say $a$, and replace it with the number $2(b + c) - a$, where $b$ and $c$ are the other two numbers. Can $0$ ever appear on the board? (Enter yes or no.)</p>
+  <div class="check" data-type="text" data-answer="no"></div>
+  <details class="hint"><p>Try the expression $Q = a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$! Write it in powers of $a$: $a^2 - 2(b + c)\,a + (b - c)^2$, and compute what happens when $a$ is replaced by $2(b + c) - a$.</p></details>
+  <details class="solution">
+    <p><strong>The invariant.</strong> Let $Q(a, b, c) = a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$. In terms of $a$, this has the form $a^2 - 2(b + c)\,a + (b - c)^2$. If $a' = 2(b + c) - a$, then</p>
+    $$\begin{aligned}
+    &Q(a', b, c) - Q(a, b, c) \\
+    &\quad = a'^2 - a^2 - 2(b + c)(a' - a) \\
+    &\quad = (a' - a)\bigl(a' + a - 2(b + c)\bigr) = 0,
+    \end{aligned}$$
+    <p>because $a' + a = 2(b + c)$. Since $Q$ is symmetric, the same holds when any of the numbers is replaced: $Q$ is invariant.</p>
+    <p><strong>The value.</strong> $Q(2, 3, 5) = 4 + 9 + 25 - 2(6 + 15 + 10) = 38 - 62 = -24$.</p>
+    <p><strong>Ruling out $0$.</strong> If one of the numbers, say $a$, were $0$, then $Q = b^2 + c^2 - 2bc = (b - c)^2 \ge 0$, which cannot equal $-24$. So $0$ never appears on the board. (Similarly, the three numbers can never all be equal: for $t, t, t$ we get $Q = -3t^2$, and $-3t^2 = -24$ would give $t^2 = 8$, but the numbers on the board are always integers.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="golden-ratio weights">
+  <p>There are chips on the integer points of the number line. Initially, finitely many of the points $0, -1, -2, \dots$ hold one chip each, and there are no chips anywhere else. In one move, if both points $i$ and $i + 1$ hold a chip, we remove one chip from each of them and put one chip on the point $i + 2$ (a point may hold several chips). What is the largest integer that a chip can reach?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Give the point $i$ the weight $\varphi^i$, where $\varphi = \frac{1 + \sqrt5}{2}$, that is, $\varphi^2 = \varphi + 1$!</p></details>
+  <details class="solution">
+    <p><strong>The invariant.</strong> Let the weight of a chip on the point $i$ be $\varphi^i$, where $\varphi = \frac{1 + \sqrt5}{2} \gt 1$ is the positive root of the equation $\varphi^2 = \varphi + 1$, and let $W$ be the total weight of all chips. A move removes weight $\varphi^i + \varphi^{i+1}$ and adds weight $\varphi^{i+2} = \varphi^i(\varphi + 1)$: $W$ is invariant.</p>
+    <p><strong>The initial weight.</strong> By the formula for the sum of an infinite geometric series, the total weight of one chip on each of the points $0, -1, -2, \dots$ is</p>
+    $$1 + \frac1\varphi + \frac1{\varphi^2} + \dots = \frac{1}{1 - \frac1\varphi} = \frac{\varphi}{\varphi - 1} = \varphi^2,$$
+    <p>since $\varphi(\varphi - 1) = \varphi^2 - \varphi = 1$, so $\frac{1}{\varphi - 1} = \varphi$. The weight of finitely many chips is strictly less than this: $W \lt \varphi^2$.</p>
+    <p><strong>The upper bound.</strong> If at some point a chip got to the point $2$ or to the right of it, it alone would have weight at least $\varphi^2$, and since all weights are positive, we would have $W \ge \varphi^2$. This is impossible.</p>
+    <p><strong>$1$ is reachable.</strong> If the points $-1$ and $0$ hold chips, one move brings a chip to the point $1$. So the answer is $1$.</p>
+    <p><strong>Remark.</strong> This is the one-dimensional version of Conway's soldiers. Here too the weight is a power of the golden ratio, since $\frac1\varphi = q$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="potential">
+  <p>There are $10$ coins in a row, all heads up. In one move we choose a coin showing heads, turn it over, and if it has a right neighbor, we turn that over too (whichever side it was showing). a) Prove that the process ends. b) What is the largest possible number of moves? (For part b), enter the number.)</p>
+  <div class="check" data-answer="55"></div>
+  <details class="hint"><p>a) Write $1$ for heads and $0$ for tails: how does this $0$–$1$ sequence of length $10$ change lexicographically? b) Weight the coins by their position: how much should the $j$th coin from the right end be worth?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Write $1$ for heads and $0$ for tails, and read the resulting $0$–$1$ sequence of length $10$ from left to right. In one move, the $1$ at the position of the chosen coin becomes $0$, nothing before it changes (and after it only one digit). So the sequence strictly decreases lexicographically, and by the theorem the process ends. Since there are only $2^{10}$ different $0$–$1$ sequences (ordered selections with repetition), and none of them can occur twice in a strictly decreasing sequence, there can be at most $2^{10} - 1 = 1023$ moves. This is a weak bound.</p>
+    <p><strong>b) A better potential.</strong> Let the weight of the $j$th coin from the right end be $j$ (the rightmost has weight $1$, the leftmost $10$), and let $\Phi$ be the total weight of the coins showing heads. If we choose the $j$th coin ($j \ge 2$), its weight $j$ drops out, and the weight $j - 1$ of its right neighbor either comes in or drops out. The change is $-j + (j - 1) = -1$ or $-j - (j - 1) \lt -1$. If we choose the rightmost coin, the change is $-1$. So $\Phi$ decreases by at least $1$ in every move; initially $\Phi = 10 + 9 + \dots + 1 = 55$, and $\Phi \ge 0$. There can be at most $55$ moves.</p>
+    <p><strong>$55$ is attainable.</strong> Always turn over the first head from the right! If this is the rightmost coin, $\Phi$ decreases by $1$. If not, then its right neighbor shows tails (otherwise that would be the first head from the right) and turns to heads, so again $\Phi$ decreases by exactly $1$. This can be continued as long as there is a head, that is, as long as $\Phi \gt 0$. So exactly $55$ moves are made. The answer: $55$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="lexicographic">
+  <p>We play with a triple $(a,\,b,\,c)$ of nonnegative integers. In one move we decrease one of the positive coordinates by $1$ and replace the coordinates to its right (if any) with arbitrary nonnegative integers. Prove that the process ends, from any starting triple and with any choice of moves! Show also that, starting from the triple $(1,\,0,\,0)$, there is no number $K$ such that every run has at most $K$ moves.</p>
+  <details class="hint"><p>Which coordinate is the first one that changes in a move?</p></details>
+  <details class="solution">
+    <p><strong>It ends.</strong> If the move decreases the $i$th coordinate, then the ones before it do not change, and the $i$th decreases. So the first position that differs is the $i$th, and the new value there is smaller: the triple strictly decreases lexicographically. Among triples of nonnegative integers there is no infinite lexicographically decreasing sequence (the theorem with $m = 3$), so every run is finite.</p>
+    <p><strong>No bound.</strong> Let $K$ be arbitrary. From the triple $(1,\,0,\,0)$, in the first move we may choose the triple $(0,\,K,\,0)$. After that we can decrease the second coordinate by $1$ a total of $K$ times (always setting the third one to $0$), which is $K$ more moves. So there is a run with $K + 1$ moves, and $K$ is not a bound.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="Kontsevich's chips">
+  <p>We start Kontsevich's game with a single chip, on the square $(0,\,0)$. Prove that the six squares with $x + y \le 2$ can never be empty at the same time! (As shown in the lesson, the three-square corner $x + y \le 1$ can be emptied.)</p>
+  <details class="hint"><p>The weight is now $W = 1$, and the rest of the quadrant has a larger weight than that, so the weight alone is not enough. How many chips can be in the row $y = 0$, and in the column $x = 0$, at the same time?</p></details>
+  <details class="solution">
+    <p><strong>One chip on each edge.</strong> The row $y = 0$ always contains exactly one chip. This is true initially. If the chip $(a,\,0)$ there moves, a chip remains in the row, on the square $(a + 1,\,0)$ (the other one goes to row $y = 1$). A move of any other chip does not affect the bottom row, since moves only go right and up. Similarly, the column $x = 0$ always contains exactly one chip.</p>
+    <p><strong>Bounding the weight.</strong> Suppose all squares with $x + y \le 2$ are empty. Then the chip of the bottom row is on a square $(a,\,0)$ with $a \ge 3$, so its weight is at most $\frac18$. Likewise, the weight of the chip of the left column is at most $\frac18$. (These are two different chips, because their only common square could be $(0,\,0)$, which is empty.) The other chips are on squares with $x, y \ge 1$, but not on the square $(1,\,1)$. There are finitely many of them, so they fit into a square $1 \le x, y \le N$, whose total weight is</p>
+    $$\left(\frac12 + \frac14 + \dots + \frac{1}{2^N}\right)^{\!2} \lt 1.$$
+    <p>The weight $\frac14$ of the square $(1,\,1)$ is left out of this, so the weight of these chips is less than $1 - \frac14 = \frac34$. Altogether, then,</p>
+    $$W \lt \frac18 + \frac18 + \frac34 = 1.$$
+    <p>But $W$ is invariant, and initially it is $1$. Contradiction; so the six squares can never be empty at the same time.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="Conway's soldiers">
+  <p>In Conway's soldiers, what is the minimum number of soldiers needed for one of them to reach the third row above the line? Prove that fewer are not enough, and give a construction!</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>The target square is now $T = (0,\,3)$. How many squares below the line are at distance $3$, $4$, $5$ from $T$? Use $q^3 = 2q - 1$, $q^4 = 2 - 3q$, $q^5 = 5q - 3$.</p></details>
+  <details class="solution">
+    <p><strong>Lower bound.</strong> The target square is $T = (0,\,3)$, and the weight is $q^d$, where $d = \abs{x} + \abs{y - 3}$. The proof in the lesson applies word for word: $W$ is a semi-invariant, and a soldier reaching the target has weight $1$. A square with $y \le 0$ has distance $d = \abs{x} + (3 - y) \ge 3$. By distance:</p>
+    <ul>
+      <li>$d = 3$: only the square $(0,\,0)$;</li>
+      <li>$d = 4$: $(\pm1,\,0)$ and $(0,\,-1)$, that is, $3$ squares;</li>
+      <li>$d = 5$: $(\pm2,\,0)$, $(\pm1,\,-1)$, and $(0,\,-2)$, that is, $5$ squares;</li>
+      <li>all other squares are at distance at least $6$.</li>
+    </ul>
+    <p>The total weight of at most $7$ soldiers is largest when they stand on the squares of largest weight: $1$ square at distance $d = 3$, $3$ squares at $d = 4$, and $3$ squares at $d = 5$. From the relation $q^2 = 1 - q$ we get $q^3 = 2q - 1$, $q^4 = q \cdot q^3 = 2q^2 - q = 2 - 3q$, $q^5 = q \cdot q^4 = 2q - 3q^2 = 5q - 3$. Thus</p>
+    $$\begin{aligned}
+    W_0 &\le q^3 + 3q^4 + 3q^5 \\
+    &= (2q - 1) + (6 - 9q) + (15q - 9) \\
+    &= 8q - 4 = 4q^3.
+    \end{aligned}$$
+    <p>Since $q \lt \frac58$ (because $\sqrt5 \lt \frac94$, as $5 \lt \frac{81}{16}$), we have $q^3 = 2q - 1 \lt \frac14$, so $W_0 \lt 1$. So with at most $7$ soldiers the third row is unreachable.</p>
+    <p><strong>Construction with $8$ soldiers.</strong> The soldiers stand on the squares $(-2,\,0)$, $(-1,\,0)$, $(0,\,0)$, $(1,\,0)$, $(2,\,0)$, $(-2,\,-1)$, $(-1,\,-1)$, $(0,\,-1)$. The jumps (from → to):</p>
+    <ol>
+      <li>$(0,\,-1) \to (0,\,1)$,</li>
+      <li>$(2,\,0) \to (0,\,0)$,</li>
+      <li>$(-1,\,-1) \to (-1,\,1)$,</li>
+      <li>$(-2,\,-1) \to (-2,\,1)$,</li>
+      <li>$(0,\,0) \to (0,\,2)$,</li>
+      <li>$(-2,\,1) \to (0,\,1)$,</li>
+      <li>$(0,\,1) \to (0,\,3)$.</li>
+    </ol>
+    <p>In every jump there is a soldier on the middle square, and the landing square is empty; you can also follow this in the figure above with the “Row 3&rdquo; and “Step&rdquo; buttons. The answer: $8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="IMO 1986/3, second solution">
+  <p>In the pentagon problem (IMO 1986/3), prove that the number of moves does not depend on the order in which we choose the negative vertices! After how many moves does the process end if the numbers around the vertices are $-1, -1, -1, -1, 5$?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>Let the numbers at the vertices be $x_1, \dots, x_5$, extend them periodically ($x_{k+5} = x_k$), and look at the partial sums $s_k$, where $s_k - s_{k-1} = x_k$ for every integer $k$. What happens to the partial sums in a move?</p></details>
+  <details class="hint"><p>A move swaps two adjacent partial sums. What does an adjacent swap do to the number of inversions?</p></details>
+  <details class="solution">
+    <p><strong>The partial sums.</strong> Let $x_{k+5} = x_k$ for every integer $k$, $s_0 = 0$, and $s_k - s_{k-1} = x_k$ (for positive and negative $k$ alike). Then $s_{k+5} = s_k + S$. So a state corresponds to a sequence $(s_k)$ that is infinite in both directions. It is determined up to an added constant, but the constant does not matter for comparisons ($s_k \gt s_l$?).</p>
+    <p><strong>The effect of a move.</strong> Let the move be at the $i$th vertex, $x_i = y \lt 0$. Then $x_{i-1}$ becomes $x_{i-1} + y$, $x_i$ becomes $-y$, and $x_{i+1}$ becomes $x_{i+1} + y$. In the sequence $(s_k)$, swap the terms $s_{i-1+5t}$ and $s_{i+5t}$ for every $t$! The differences of adjacent terms in the new sequence are</p>
+    $$\begin{aligned}
+    s_i - s_{i-2} &= x_{i-1} + x_i = x_{i-1} + y,\\
+    s_{i-1} - s_i &= -x_i = -y,\\
+    s_{i+1} - s_{i-1} &= x_i + x_{i+1} = x_{i+1} + y,
+    \end{aligned}$$
+    <p>and the other differences are unchanged. These are exactly the new numbers, so <em>the move swaps the adjacent terms at positions $(i-1+5t,\ i+5t)$ in the sequence of partial sums</em>, for every $t$. Before the swap, $s_{i-1} \gt s_i$ (since $x_i \lt 0$); after it, the reverse holds.</p>
+    <p><strong>The potential.</strong> Call a pair of positions $(k, l)$ ($k \lt l$) an inversion if $s_k \gt s_l$. The pairs $(k, l)$ and $(k + 5t,\ l + 5t)$ are inversions at the same time, because both terms are shifted by the same amount, $tS$. Let $N$ be the number of inversions, counting such shifted pairs as one. This is the same as the number of inversions $(k, l)$ (that is, pairs with $s_k \gt s_l$) with $1 \le k \le 5$ and $l \gt k$. This number is finite, because $s_{r + 5t} = s_r + tS$ is larger than every $s_k$ for large $t$.</p>
+    <p><strong>In one move, $N$ decreases by exactly $1$.</strong> The pair $(i - 1,\ i)$ (and its shifts) was an inversion and has ceased to be one. For every other pair $(k, l)$, after the swap the two positions hold the same two values that, before the swap, were held by some other pair, also in the order $k \lt l$. Indeed, the swap only exchanges values within disjoint pairs of adjacent positions, so apart from that it does not change the order of the positions. So the pairs other than those of the form $(i-1,\ i)$ are permuted among themselves, and the number of inversions among them does not change. (This is the same argument as in the lemma on adjacent swaps in the lesson <a href="../4/4-combinatorics-06.html">Invariants and Monovariants: Processes That Must End</a>.)</p>
+    <p><strong>The end.</strong> The process stops when there is no negative number, that is, when the sequence $(s_k)$ is nondecreasing, and then $N = 0$. Conversely, if $N = 0$, then there is no negative number, because if $x_i \lt 0$, the pair $(i - 1,\ i)$ is an inversion. Since $N$ decreases by exactly $1$ in every move, the number of moves is exactly the initial value $N_0$, regardless of the order. (This is also a second proof of termination.)</p>
+    <p><strong>The specific case.</strong> For the numbers $-1, -1, -1, -1, 5$, we have $S = 1$ and $s_0, \dots, s_5 = 0, -1, -2, -3, -4, 1$, and $s_{r + 5t} = s_r + t$. The number of terms to the right of $s_k$ that are smaller than it, for $k = 1, \dots, 5$:</p>
+    <table class="compact">
+      <tr><th>$k$</th><th>$s_k$</th><th>smaller terms to its right</th><th>count</th></tr>
+      <tr><td>$1$</td><td>$-1$</td><td>$s_2$; $s_3, s_8$; $s_4, s_9, s_{14}$</td><td>$6$</td></tr>
+      <tr><td>$2$</td><td>$-2$</td><td>$s_3$; $s_4, s_9$</td><td>$3$</td></tr>
+      <tr><td>$3$</td><td>$-3$</td><td>$s_4$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$-4$</td><td>none</td><td>$0$</td></tr>
+      <tr><td>$5$</td><td>$1$</td><td>$s_6$; $s_7, s_{12}$; $s_8, s_{13}, s_{18}$; $s_9, s_{14}, s_{19}, s_{24}$</td><td>$10$</td></tr>
+    </table>
+    <p>(For example, $s_8 = s_3 + 1 = -2 \lt -1 = s_1$, but $s_{13} = -1$ is no longer smaller than $s_1$; $s_{24} = s_4 + 4 = 0 \lt 1 = s_5$.) In total $N_0 = 6 + 3 + 1 + 0 + 10 = 20$, so the process ends after exactly $20$ moves, in any order. You can check this in the figure above.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Product and polynomial invariants:</strong> if the move is $a, b \mapsto a \ast b$, look for $f$ with $f(a \ast b) = f(a)f(b)$. Factoring the expressions $a \ast b \pm c$ leads you to it. Examples of polynomial invariants are the discriminant and $a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$.</li>
+    <li><strong>Coloring mod $k$:</strong> with the coloring by the remainder of $x + y$, three consecutive squares have three different colors. A jump flips the parity of every color class (IMO 1993/3).</li>
+    <li><strong>Lexicographic monovariant:</strong> among $m$-tuples of nonnegative integers there is no infinite dictionary-order decrease. The process ends, but the number of moves is not necessarily bounded.</li>
+    <li><strong>Weighted invariant:</strong> we weight the positions by $q^d$, and the useful move should preserve the weight. For Kontsevich's chips $q = \frac12$; for Conway's soldiers $q^2 + q = 1$, that is, $q = \frac{\sqrt5 - 1}{2}$.</li>
+    <li><strong>Semi-invariant:</strong> changes in one direction only; it rules out the states on the “wrong side.&rdquo; Conway: the half-plane has weight $1$, finitely many soldiers have strictly less, so the fifth row is unreachable.</li>
+    <li><strong>Potential function:</strong> we construct it ourselves, with unknown weights or coefficients, from the desired behavior. If it decreases by at least $\delta \gt 0$ and is bounded below, the process ends; if it decreases by exactly $1$, we also learn the number of moves.</li>
+    <li><strong>IMO 1986/3:</strong> $f = \sum (x_i - x_{i+2})^2$ changes by $2yS \le -2$ per move. The number of inversions of the partial sums decreases by exactly $1$, so the number of moves does not depend on the order.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

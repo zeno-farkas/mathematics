@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime Numbers and Prime Factorization</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="2-number-theory-02">
+<main class="lesson">
+
+<h1>Prime Numbers and Prime Factorization</h1>
+<p class="lead">Some numbers cannot be built out of smaller numbers by multiplication: these are the prime numbers. In this lesson you will learn to recognize them and pick them out, to break every number down into a product of primes, and to read off all the divisors of a number from this factorization.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>When we build a house, we put it together from bricks. We can “build” numbers too: by multiplication. For example, we can get $12$ as $3 \times 4$, or as $2 \times 6$, and we can break the $4$ or the $6$ down further: $12 = 2 \times 2 \times 3$. The number $60$ is made of even more pieces: $60 = 2 \times 2 \times 3 \times 5$.</p>
+<p>With $7$, however, we get nowhere: no matter how hard we try, it cannot be written as the product of two numbers greater than $1$. The only way is $7 = 1 \times 7$, and that does not break it into smaller pieces. Numbers like this are the “bricks” of multiplication: every number greater than $1$ can be built from them, but they themselves cannot be broken down any further.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 180" role="img" aria-label="Numbers made of bricks: 12 equals 2 times 2 times 3, 60 equals 2 times 2 times 3 times 5, and 7 is just a single brick">
+    <g font-size="20" fill="currentColor" text-anchor="end">
+      <text x="62" y="42">12 =</text>
+      <text x="62" y="102">60 =</text>
+      <text x="62" y="162">7 =</text>
+    </g>
+    <g stroke-width="2">
+      <rect x="74" y="15" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="136" y="15" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="198" y="15" width="44" height="40" rx="7" fill="var(--example-soft)" stroke="var(--example)"/>
+      <rect x="74" y="75" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="136" y="75" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="198" y="75" width="44" height="40" rx="7" fill="var(--example-soft)" stroke="var(--example)"/>
+      <rect x="260" y="75" width="44" height="40" rx="7" fill="var(--note-soft)" stroke="var(--note)"/>
+      <rect x="74" y="135" width="44" height="40" rx="7" fill="var(--thm-soft)" stroke="var(--thm)"/>
+    </g>
+    <g font-size="20" text-anchor="middle" font-weight="bold">
+      <text x="96" y="42" fill="var(--def)">2</text><text x="158" y="42" fill="var(--def)">2</text><text x="220" y="42" fill="var(--example)">3</text>
+      <text x="96" y="102" fill="var(--def)">2</text><text x="158" y="102" fill="var(--def)">2</text><text x="220" y="102" fill="var(--example)">3</text><text x="282" y="102" fill="var(--note)">5</text>
+      <text x="96" y="162" fill="var(--thm)">7</text>
+    </g>
+    <g font-size="20" text-anchor="middle" fill="currentColor">
+      <text x="127" y="41">×</text><text x="189" y="41">×</text>
+      <text x="127" y="101">×</text><text x="189" y="101">×</text><text x="251" y="101">×</text>
+    </g>
+    <text x="132" y="161" font-size="14" fill="var(--fg-muted)">can’t be broken down further</text>
+  </svg>
+  <figcaption>Numbers can be built from “bricks” by multiplication. The same number always means the same bricks.</figcaption>
+</figure>
+
+<p>You can try the same thing with counters. Multiplication can also be pictured as an array: $12 = 3 \times 4$, because $12$ counters can be laid out in $3$ rows with $4$ in each row. In the figure below, the counters are dealt out among the rows like playing cards: one at a time, round and round. If every row gets the same number, we have a rectangle.</p>
+
+<figure class="geo small" data-bbox="-0.8,3.6,13,-10.6" data-hint="Drag the points of the two sliders: one sets the number of counters, the other the number of rows.">
+  <script type="text/geo">
+    const N = b.create('slider', [[0.5, -8.9], [7.5, -8.9], [1, 12, 24]], {name: 'counters', snapWidth: 1, precision: 0});
+    const R = b.create('slider', [[0.5, -9.9], [7.5, -9.9], [2, 5, 8]], {name: 'rows', snapWidth: 1, precision: 0,
+      fillColor: C.orange, strokeColor: C.orange, highline: {strokeColor: C.orange}});
+    const n = () => Math.round(N.Value()), r = () => Math.round(R.Value());
+    const dots = [];
+    for (let i = 0; i < 24; i++) {
+      const P = b.create('point', [() => (i < n() ? Math.floor(i / r()) : -50), () => -(i % r())], {visible: false, fixed: true, withLabel: false});
+      dots.push(b.create('circle', [P, 0.38], {fixed: true, highlight: false, strokeColor: C.blue, strokeWidth: 1.5, fillColor: C.blue, fillOpacity: 0.55}));
+    }
+    let last = '';
+    const paint = () => {
+      const key = n() + ',' + r();
+      if (key === last) return;
+      last = key;
+      const full = r() * Math.floor(n() / r());
+      dots.forEach((d, i) => {
+        const col = (i >= full) ? C.red : C.blue;
+        d.setAttribute({strokeColor: col, fillColor: col});
+      });
+    };
+    b.on('update', paint);
+    paint();
+    b.create('text', [-0.5, 2.85, () => {
+      if (r() > n()) return 'More rows than counters. Choose fewer rows!';
+      const q = Math.floor(n() / r()), m = n() % r();
+      return m === 0 ? n() + ' = ' + r() + ' × ' + q + ': ' + q + ' counters in every row.'
+                     : n() + ' ÷ ' + r() + ' = ' + q + ', remainder ' + m + ': the rows are not equal.';
+    }], {fontSize: 14, fixed: true, highlight: false});
+    b.create('text', [-0.5, 1.6, () => {
+      if (r() > n()) return '';
+      const m = n() % r();
+      if (m !== 0) return 'The red counters are the remainder.';
+      if (r() === n()) return 'This is just a single column.';
+      return 'A real rectangle!';
+    }], {fontSize: 14, fixed: true, highlight: false, strokeColor: C.muted});
+  </script>
+  <figcaption>Set the number of counters to $12$, and find out how many rows give you a rectangle! Then try the numbers $7,\ 11,\ 13,\ 17,\ 19,\ 23$: for these, no matter how many rows you choose (as long as there are fewer rows than counters), there are always red counters left over.</figcaption>
+</figure>
+
+<p>Numbers that “can’t be arranged into a rectangle” like this are called <em>prime numbers</em>. They are the most important characters in number theory.</p>
+
+<h2>Prime Numbers and Composite Numbers</h2>
+<p>In this lesson, “number” always means one of the numbers $1, 2, 3, 4, \ldots$ Remember: $a \mid b$ means that $a$ is a divisor of $b$, that is, $b$ can be written in the form $a \cdot (\text{something})$. Every number has $1$ and itself as divisors. The question is whether it has any <em>other</em> divisors.</p>
+
+<p>Let’s write down all the divisors of the first few numbers (looking for them in pairs, as we learned in the previous lesson).</p>
+<table>
+  <thead><tr><th>number</th><th>its divisors</th><th>number of divisors</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$2$</td><td>$1,\ 2$</td><td>$2$</td></tr>
+    <tr><td>$3$</td><td>$1,\ 3$</td><td>$2$</td></tr>
+    <tr><td>$4$</td><td>$1,\ 2,\ 4$</td><td>$3$</td></tr>
+    <tr><td>$5$</td><td>$1,\ 5$</td><td>$2$</td></tr>
+    <tr><td>$6$</td><td>$1,\ 2,\ 3,\ 6$</td><td>$4$</td></tr>
+    <tr><td>$7$</td><td>$1,\ 7$</td><td>$2$</td></tr>
+    <tr><td>$8$</td><td>$1,\ 2,\ 4,\ 8$</td><td>$4$</td></tr>
+    <tr><td>$9$</td><td>$1,\ 3,\ 9$</td><td>$3$</td></tr>
+    <tr><td>$10$</td><td>$1,\ 2,\ 5,\ 10$</td><td>$4$</td></tr>
+    <tr><td>$11$</td><td>$1,\ 11$</td><td>$2$</td></tr>
+    <tr><td>$12$</td><td>$1,\ 2,\ 3,\ 4,\ 6,\ 12$</td><td>$6$</td></tr>
+  </tbody>
+</table>
+<p>Three groups emerge. There is one number that has only a single divisor ($1$). There are numbers that have exactly two divisors ($2, 3, 5, 7, 11$). And there are numbers that have more than two ($4, 6, 8, 9, 10, 12$).</p>
+
+<div class="box def" data-title="prime number">
+  <p>A number that has <strong>exactly two divisors</strong> ($1$ and itself) is called a <strong>prime number</strong>, or a <strong>prime</strong> for short.</p>
+  <p>The smallest primes are $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \ldots$</p>
+</div>
+
+<div class="box def" data-title="composite number">
+  <p>A number that has <strong>more than two divisors</strong> is called a <strong>composite number</strong>. For example, $15$ is composite, because its divisors are $1, 3, 5, 15$.</p>
+  <p>If a number is composite, then it also has a divisor other than $1$ and itself, so it can be written as <strong>the product of two numbers that are smaller than it and greater than $1$</strong>: for example, $15 = 3 \times 5$, $12 = 2 \times 6$.</p>
+</div>
+
+<div class="box note" data-title="1 is neither prime nor composite">
+  <p>The number $1$ has only one divisor: itself. That is not “exactly two,” so $1$ is <strong>not prime</strong>. But it is not “more than two” either, so it is <strong>not composite</strong> either. The number $1$ forms a group all by itself.</p>
+  <p>So every number greater than $1$ is either prime or composite—exactly one of the two. (Later you will also see why it is a good idea not to count $1$ among the primes.)</p>
+</div>
+
+<p>In the language of the counter figure: the counters of a composite number can be arranged into a real rectangle (at least $2$ rows, with at least $2$ in each row), but the counters of a prime only into a single row.</p>
+
+<div class="box note" data-title="2 is the only even prime">
+  <p>Every even number is divisible by $2$. If an even number is greater than $2$, then $1$, $2$, and the number itself are already three different divisors, so it is composite. So $2$ is the only even prime; all the other primes are odd.</p>
+  <p>The reverse, however, is not true: <em>not</em> every odd number is prime! The numbers <span class="nowrap">$9 = 3 \times 3$,</span> <span class="nowrap">$15 = 3 \times 5$,</span> <span class="nowrap">$21 = 3 \times 7$,</span> and $25 = 5 \times 5$ are odd, yet composite.</p>
+</div>
+
+<div class="box example" data-title="prime, composite, or neither?">
+  <p><strong>Problem.</strong> Decide for each of the following numbers: $1$, $2$, $17$, $27$, $51$.</p>
+  <p><strong>Solution.</strong></p>
+  <ul>
+    <li>$1$: neither prime nor composite (it has only one divisor).</li>
+    <li>$2$: prime; its divisors are $1$ and $2$.</li>
+    <li>$17$: it is not divisible by $2$, by $3$ <span class="nowrap">($1 + 7 = 8$),</span> by $4$, by $5$, … If we try them all, it has no divisor between $1$ and $17$. Prime.</li>
+    <li>$27$: the digit sum is $2 + 7 = 9$, which is divisible by $3$, so $3 \mid 27$. Composite: $27 = 3 \times 9$.</li>
+    <li>$51$: at first glance it “looks prime,” but the digit sum is $5 + 1 = 6$, so $3 \mid 51$, and $51 = 3 \times 17$. Composite!</li>
+  </ul>
+  <p><em>What should we watch out for?</em> The digit sum quickly tells us whether a number is divisible by $3$. The numbers $51, 57, 87, 91$ often fool people: all of them are composite.</p>
+</div>
+
+<h2>The Sieve of Eratosthenes</h2>
+<p>How can we collect all the primes up to $100$? We could test every number one by one, but there is a much cleverer method. Instead of looking for the primes, we cross out the composite numbers—whatever is left is prime. It works like a sieve: the extra stuff falls through, and what matters stays behind.</p>
+
+<div class="box method" data-title="the sieve of Eratosthenes up to 100">
+  <ol>
+    <li>Write the numbers from $1$ to $100$ in a $10 \times 10$ table. Cross out $1$, because it is not prime.</li>
+    <li>The smallest number not crossed out is $2$. It is prime: circle it! Cross out all the other multiples of $2$: $4, 6, 8, 10, \ldots$ (every second number).</li>
+    <li>The next number not crossed out is $3$. It is prime: circle it, and cross out its multiples: $6, 9, 12, \ldots$ (every third number; don’t worry about the ones that are already crossed out).</li>
+    <li>The next number not crossed out is $5$, and after that, $7$. Do the same: circle it, and cross out its multiples.</li>
+    <li>Now you are done: every number that is not crossed out is prime.</li>
+  </ol>
+</div>
+
+<figure class="geo small" data-bbox="-0.6,1.6,9.6,-11.2" data-hint="Drag the slider point step by step, from 0 to 5!">
+  <script type="text/geo">
+    const P = [2, 3, 5, 7], K = [C.blue, C.orange, C.green, C.purple];
+    const s = b.create('slider', [[1.4, -10.5], [7.4, -10.5], [0, 0, 5]], {name: 'step', snapWidth: 1, precision: 0});
+    const cells = [];
+    for (let n = 1; n <= 100; n++) {
+      const x = (n - 1) % 10, y = -Math.floor((n - 1) / 10);
+      const p = P.find((q) => n % q === 0);
+      const kind = n === 1 ? 'one' : (p === undefined ? 'bigprime' : (p === n ? 'smallprime' : 'composite'));
+      const k = p === undefined ? -1 : P.indexOf(p);
+      const box = b.create('polygon', [[x - 0.47, y + 0.47], [x + 0.47, y + 0.47], [x + 0.47, y - 0.47], [x - 0.47, y - 0.47]], {
+        fixed: true, highlight: false, fillColor: C.bg, fillOpacity: 0,
+        vertices: {visible: false}, borders: {strokeColor: C.grid, strokeWidth: 1, highlight: false, fixed: true}
+      });
+      const M = b.create('point', [x, y], {visible: false, fixed: true, withLabel: false});
+      const ring = b.create('circle', [M, 0.41], {fixed: true, highlight: false, strokeWidth: 2.5, strokeColor: C.red, fillOpacity: 0, visible: false});
+      const cross = b.create('segment', [[x - 0.33, y - 0.33], [x + 0.33, y + 0.33]], {fixed: true, highlight: false, strokeWidth: 2, strokeColor: C.gray, visible: false,
+        point1: {visible: false, fixed: true}, point2: {visible: false, fixed: true}});
+      const txt = b.create('text', [x, y, String(n)], {anchorX: 'middle', anchorY: 'middle', fontSize: 13, fixed: true, highlight: false});
+      cells.push({n, kind, k, box, ring, cross, txt});
+    }
+    let last = -1;
+    const paint = () => {
+      const t = Math.round(s.Value());
+      if (t === last) return;
+      last = t;
+      for (const c of cells) {
+        let fill = null, crossed = false, ring = null;
+        if (c.kind === 'one') { crossed = true; fill = C.gray; }
+        else if (c.kind === 'composite' && t >= c.k + 1) { crossed = true; fill = K[c.k]; }
+        else if (c.kind === 'smallprime' && t >= c.k + 1) { ring = t === 5 ? C.red : K[c.k]; }
+        else if (c.kind === 'bigprime' && t === 5) { ring = C.red; }
+        c.box.setAttribute({fillColor: fill || C.bg, fillOpacity: fill ? 0.3 : 0});
+        c.cross.setAttribute({visible: crossed, strokeColor: fill || C.gray});
+        c.ring.setAttribute({visible: ring !== null, strokeColor: ring || C.red});
+        c.txt.setAttribute({strokeColor: crossed ? C.muted : C.fg});
+      }
+    };
+    b.on('update', paint);
+    paint();
+    const msg = [
+      '1 is not prime: we cross it out.',
+      '2 is prime. We cross out its multiples from 4 on.',
+      '3 is prime. We cross out its multiples from 9 on.',
+      '5 is prime. We cross out its multiples from 25 on.',
+      '7 is prime. We cross out its multiples from 49 on.',
+      'Done! 25 primes are left (red circles).'
+    ];
+    b.create('text', [-0.5, 0.95, () => msg[Math.round(s.Value())]], {fontSize: 14, fixed: true, highlight: false});
+  </script>
+  <figcaption>The sieve of Eratosthenes, step by step. The color of a crossed-out number shows which prime it was first crossed out as a multiple of: blue for $2$, orange for $3$, green for $5$, purple for $7$.</figcaption>
+</figure>
+
+<p>At the end of the sieve, these $25$ primes up to $100$ are left:</p>
+<p style="text-align:center">$2,\ 3,\ 5,\ 7,\ 11,\ 13,\ 17,\ 19,\ 23,\ 29,\ 31,\ 37,\ 41,$<br>$43,\ 47,\ 53,\ 59,\ 61,\ 67,\ 71,\ 73,\ 79,\ 83,\ 89,\ 97.$</p>
+
+<p>Two questions naturally come up.</p>
+<p><strong>1. Why can we start crossing out at the prime times itself?</strong> Let’s look at $7$! The smaller multiples of $7$ are $14 = 2 \times 7$, $21 = 3 \times 7$, $28 = 4 \times 7$, $35 = 5 \times 7$, $42 = 6 \times 7$. Each of these is also a multiple of a prime smaller than $7$ ($14$ and $28$ of $2$, $21$ of $3$, $35$ of $5$, $42$ of $2$), so we have already crossed them out. The first “new” multiple is $7 \times 7 = 49$.</p>
+<p><strong>2. Why can we stop after $7$?</strong> The next prime is $11$, but we would not need to cross out the multiples of $11$ either: each of $22, 33, \ldots, 99$ is also a multiple of a prime smaller than $11$ ($2$, $3$, $5$, or $7$), so it is already crossed out. The first new multiple would be $11 \times 11 = 121$—but that is already greater than $100$. The same is true for $13$, $17$, … too. The theorem below shows this in general.</p>
+
+<div class="box history">
+  <p>Eratosthenes was a Greek scholar who lived in the 3rd century BCE and was head of the famous library of Alexandria in Egypt. He did not just invent the sieve named after him: he was also the first to measure the circumference of the Earth fairly accurately—using nothing but the lengths of shadows and a little geometry.</p>
+</div>
+
+<h2>How Do We Decide Whether a Number Is Prime?</h2>
+<p>If we want to check whether a number is prime, we don’t have to try dividing it by every smaller number. The following theorem tells us when we can stop.</p>
+
+<div class="box thm" data-title="the smallest divisor">
+  <p>Let a number be composite. Take the <strong>smallest</strong> of its divisors greater than $1$. This divisor</p>
+  <ol>
+    <li>is <strong>prime</strong>, and</li>
+    <li>multiplied by itself, is at most as large as the original number.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>We follow the argument through an example, but it works the same way for every composite number. Let the number be $91$, and suppose we have already found its smallest divisor greater than $1$: it is $7$, and $91 = 7 \times 13$.</p>
+  <p><strong>1. The smallest divisor is prime.</strong> If it were not prime, then it would also have a divisor greater than $1$ and smaller than itself. That divisor would also be a divisor of the number. (For example: if $3 \mid 12$ and $12 \mid 36$, then $36 = 12 \times 3 = 3 \times 4 \times 3$, so $3 \mid 36$ is also true. A divisor of a divisor is also a divisor.) But then we would have found an even smaller divisor greater than $1$—which contradicts the fact that we took the smallest one. So the smallest divisor is prime.</p>
+  <p><strong>2. The smallest divisor multiplied by itself is not greater than the number.</strong> We have written the number as a product of two numbers: (smallest divisor) $\cdot$ (the other factor), like $91 = 7 \times 13$. The other factor is also a divisor of the number, and it is greater than $1$ (otherwise the smallest divisor would be the number itself, but a composite number has a divisor greater than $1$ that is smaller than the number). Since we took the smallest one, the other factor is at least as large as the smallest divisor: $13$ is not smaller than $7$. If we replace the other factor with the smallest divisor, the product does not get bigger: $7 \times 7 = 49$ is not greater than $7 \times 13 = 91$.</p>
+</div>
+
+<div class="box method" data-title="testing for primes by trial division">
+  <p>We want to decide whether a number is prime. We divide it by the primes in order: $2, 3, 5, 7, 11, 13, \ldots$</p>
+  <ul>
+    <li>If one of them divides it, the number is <strong>composite</strong>.</li>
+    <li>We only need to try the primes that, multiplied by themselves, are not greater than the number. If none of them divides it, the number is <strong>prime</strong>.</li>
+  </ul>
+  <p>Why is this enough? If the number were composite, then by the theorem it would have a prime divisor that, multiplied by itself, is at most as large as the number—and we would have found it while testing.</p>
+</div>
+
+<p>That is why it is enough to go up to $7$ in the sieve: every composite number not greater than $100$ has a prime divisor that, multiplied by itself, is at most $100$. Since $7 \times 7 = 49$ but $11 \times 11 = 121$, this prime divisor can only be $2$, $3$, $5$, or $7$.</p>
+
+<div class="box example" data-title="91 and 97">
+  <p><strong>Problem.</strong> Is $91$ prime? What about $97$?</p>
+  <p><strong>Solution.</strong> Both numbers are less than $100$, and $11 \times 11 = 121 \gt 100$, so it is enough to try the primes $2$, $3$, $5$, $7$.</p>
+  <p><em>$91$:</em> it is odd, so it is not divisible by $2$; its digit sum is $9 + 1 = 10$, so it is not divisible by $3$ either; it does not end in $0$ or $5$, so it is not divisible by $5$ either. Now $7$: $91 \div 7 = 13$, with no remainder! So $91 = 7 \times 13$ is composite.</p>
+  <p><em>$97$:</em> it is odd; its digit sum is $16$, which is not divisible by $3$; it does not end in $0$ or $5$; $97 \div 7 = 13$, remainder $6$. None of them divides it, so $97$ is prime.</p>
+</div>
+
+<div class="box example" data-title="a three-digit number">
+  <p><strong>Problem.</strong> Is $143$ prime?</p>
+  <p><strong>Solution.</strong> Which primes do we need to try? $11 \times 11 = 121$ is not yet greater than $143$, but <span class="nowrap">$13 \times 13 = 169 \gt 143$.</span> So the primes $2, 3, 5, 7, 11$.</p>
+  <ul>
+    <li>$2$: $143$ is odd. It does not divide it.</li>
+    <li>$3$: the digit sum is $1 + 4 + 3 = 8$. It does not divide it.</li>
+    <li>$5$: it does not end in $0$ or $5$. It does not divide it.</li>
+    <li>$7$: $143 \div 7 = 20$, remainder $3$. It does not divide it.</li>
+    <li>$11$: $143 \div 11 = 13$, with no remainder! It divides it.</li>
+  </ul>
+  <p>So $143 = 11 \times 13$ is composite. If $11$ had not divided it either, we would already know that it is prime.</p>
+</div>
+
+<h2>Prime Factorization</h2>
+<p>Now let’s go back to the “bricks.” If a number is composite, we can write it as the product of two smaller numbers. If one of these is still composite, we break it down too, and so on. The factors keep getting smaller, so this cannot go on forever: at some point every factor will be prime.</p>
+
+<div class="box def" data-title="prime factorization">
+  <p>The <strong>prime factorization</strong> of a number means writing the number <strong>as a product of prime numbers</strong>. The factors of this product are called the <strong>prime factors</strong> of the number.</p>
+  <p>By convention, we write the primes in increasing order, and we write repeated factors as powers:
+  $$72 = 2 \times 2 \times 2 \times 3 \times 3 = 2^3 \times 3^2.$$
+  A prime that appears only once gets no exponent: $60 = 2^2 \times 3 \times 5$. The “factorization” of a prime consists of a single factor: $7 = 7$.</p>
+  <p>(It is also called the <em>prime decomposition</em> of the number, or its <em>factorization into primes</em>.)</p>
+</div>
+
+<h3>Method 1: The factor tree</h3>
+<p>Write the number at the top, and split it into any two factors that come to mind. If a factor is prime, circle it—that is a “leaf,” and the tree ends there. If it is composite, split it further too. At the end, the product of the circled primes gives the factorization.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Two different factor trees for 72. Left: 72 = 8 × 9, 8 = 2 × 4, 4 = 2 × 2, 9 = 3 × 3. Right: 72 = 6 × 12, 6 = 2 × 3, 12 = 3 × 4, 4 = 2 × 2. In both, the leaves are three 2s and two 3s.">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="122" y1="40" x2="88" y2="76"/><line x1="138" y1="40" x2="172" y2="76"/>
+      <line x1="74" y1="100" x2="56" y2="134"/><line x1="86" y1="100" x2="104" y2="134"/>
+      <line x1="174" y1="100" x2="162" y2="134"/><line x1="186" y1="100" x2="200" y2="134"/>
+      <line x1="104" y1="160" x2="92" y2="194"/><line x1="116" y1="160" x2="128" y2="194"/>
+      <line x1="382" y1="40" x2="338" y2="76"/><line x1="398" y1="40" x2="442" y2="76"/>
+      <line x1="324" y1="100" x2="306" y2="134"/><line x1="336" y1="100" x2="354" y2="134"/>
+      <line x1="444" y1="100" x2="426" y2="134"/><line x1="456" y1="100" x2="474" y2="134"/>
+      <line x1="474" y1="160" x2="462" y2="194"/><line x1="486" y1="160" x2="498" y2="194"/>
+    </g>
+    <g fill="var(--example-soft)" stroke="var(--example)" stroke-width="2">
+      <circle cx="50" cy="150" r="16"/><circle cx="158" cy="150" r="16"/><circle cx="204" cy="150" r="16"/>
+      <circle cx="88" cy="210" r="16"/><circle cx="132" cy="210" r="16"/>
+      <circle cx="300" cy="150" r="16"/><circle cx="360" cy="150" r="16"/><circle cx="420" cy="150" r="16"/>
+      <circle cx="458" cy="210" r="16"/><circle cx="502" cy="210" r="16"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="130" y="34" font-weight="bold">72</text>
+      <text x="80" y="94">8</text><text x="180" y="94">9</text>
+      <text x="110" y="154">4</text>
+      <text x="390" y="34" font-weight="bold">72</text>
+      <text x="330" y="94">6</text><text x="450" y="94">12</text>
+      <text x="480" y="154">4</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--example)" font-weight="bold">
+      <text x="50" y="156">2</text><text x="158" y="156">3</text><text x="204" y="156">3</text>
+      <text x="88" y="216">2</text><text x="132" y="216">2</text>
+      <text x="300" y="156">2</text><text x="360" y="156">3</text><text x="420" y="156">3</text>
+      <text x="458" y="216">2</text><text x="502" y="216">2</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="130" y="254">2 × 2 × 2 × 3 × 3</text>
+      <text x="390" y="254">2 × 2 × 2 × 3 × 3</text>
+    </g>
+  </svg>
+  <figcaption>Two different factor trees for $72$: on the left we started with $72 = 8 \times 9$, on the right with $72 = 6 \times 12$. Yet the circled leaves are the same: three $2$s and two $3$s.</figcaption>
+</figure>
+
+<h3>Method 2: The ladder method</h3>
+<p>The factor tree is nice, but with large numbers it is easy to get lost in it. The ladder method (repeated division) is more systematic: we always divide by the smallest possible prime.</p>
+
+<div class="box method" data-title="the ladder method">
+  <ol>
+    <li>Draw a vertical line. Write the number at the top, on the left side.</li>
+    <li>Find the smallest prime that divides it (try $2$ first, then $3$, $5$, $7$, …). Write it on the right side of the line.</li>
+    <li>Do the division, and write the quotient under the number, on the left side of the line.</li>
+    <li>Repeat with the quotient until you get $1$.</li>
+    <li>The numbers in the right-hand column are the prime factors.</li>
+  </ol>
+  <p>The divisibility rules are very useful here: the last digit tells you about $2$, the digit sum about $3$, and the last digit about $5$.</p>
+</div>
+
+<div class="box example" data-title="factoring 360">
+  <p><strong>Problem.</strong> Find the prime factorization of $360$!</p>
+  <p><strong>Solution.</strong>
+  $$\begin{array}{r|l}
+  360 & 2\\
+  180 & 2\\
+  90 & 2\\
+  45 & 3\\
+  15 & 3\\
+  5 & 5\\
+  1 &
+  \end{array}$$
+  The reasoning, line by line: $360$ is even, so we divide by $2$: $180$. This is even too: $90$. This is even too: $45$. The number $45$ is odd, but its digit sum is $9$, so it is divisible by $3$: $15$. The number $15$ is also divisible by $3$: $5$. The number $5$ is prime, so we divide it by itself: $1$. Done.</p>
+  <p>So $360 = 2 \times 2 \times 2 \times 3 \times 3 \times 5 = 2^3 \times 3^2 \times 5$.</p>
+  <p><em>Check:</em> $8 \times 9 \times 5 = 72 \times 5 = 360$. ✓</p>
+</div>
+
+<div class="box example" data-title="when a larger prime is needed">
+  <p><strong>Problem.</strong> Find the prime factorization of $1001$!</p>
+  <p><strong>Solution.</strong> The number $1001$ is odd, its digit sum is $2$ (not divisible by $3$), and it does not end in $0$ or $5$. Next comes $7$: $1001 \div 7 = 143$, with no remainder. We already found out above that $143$ is $11 \times 13$.
+  $$\begin{array}{r|l}
+  1001 & 7\\
+  143 & 11\\
+  13 & 13\\
+  1 &
+  \end{array}$$
+  So $1001 = 7 \times 11 \times 13$.</p>
+</div>
+
+<h3>The factorization is unique</h3>
+<p>In the factor tree figure we started down two different paths and got the same primes. Try it with $360$ too: you can start with $360 = 10 \times 36$, or $360 = 4 \times 90$, or $360 = 12 \times 30$—you will always end up with three $2$s, two $3$s, and one $5$. This is no coincidence.</p>
+
+<div class="box thm" data-title="the factorization is unique">
+  <p>Every number greater than $1$ can be written as a product of prime numbers, and this way of writing it is <strong>unique</strong>, apart from the order of the factors: no matter how we factor the number, we always get the same primes, each the same number of times.</p>
+</div>
+
+<p>We have already seen that the factorization <em>exists</em>: we keep splitting the composite factors until only primes are left. But for now we accept only as an observation that every path leads to the <em>same</em> result: you can try it on lots and lots of examples, and it will always be true. The proof is not easy; you will learn it in high school, where it is called “the fundamental theorem of arithmetic.”</p>
+
+<div class="box note" data-title="Why 1 is not a prime">
+  <p>If we called $1$ a prime too, the factorization would no longer be unique: $6 = 2 \times 3 = 1 \times 2 \times 3 = 1 \times 1 \times 2 \times 3 = \ldots$—there would be infinitely many different “prime factorizations.” The number $1$ adds nothing to a product; it is not a “brick.” That is why it is convenient to leave it out of the primes.</p>
+</div>
+
+<h2>Reading Off the Divisors from the Factorization</h2>
+<p>One of the biggest benefits of the prime factorization is that it lets us write down all the divisors of a number systematically, and count them too—without forgetting a single one.</p>
+
+<p>Let’s look at the number $72 = 2^3 \times 3^2 = 2 \times 2 \times 2 \times 3 \times 3$! If a number is a divisor of $72$, then $72$ can be written in the form (divisor) $\cdot$ (something). Let’s factor both factors into primes and write the two factorizations side by side: this gives a prime factorization of $72$. Because the factorization is unique, it can only be $2 \times 2 \times 2 \times 3 \times 3$. So:</p>
+<ul>
+  <li>the factorization of a divisor of $72$ can contain <strong>only $2$s and $3$s</strong> (no other prime);</li>
+  <li>and <strong>at most three</strong> $2$s and <strong>at most two</strong> $3$s.</li>
+</ul>
+<p>And the other way around: if we choose at most three $2$s and at most two $3$s and multiply them together, we get a divisor of $72$, because the product of the primes we did not choose is exactly the “something.” For example, $2 \times 3 \times 3 = 18$ is a divisor, because multiplied by the remaining $2 \times 2 = 4$, it gives $18 \times 4 = 72$.</p>
+
+<p>So a divisor consists of two parts: a “$2$ part” (this can be $1$ if it contains no $2$s, or $2$, $2^2 = 4$, $2^3 = 8$) and a “$3$ part” ($1$, $3$, or $3^2 = 9$). Let’s arrange these in a multiplication table!</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 310 200" role="img" aria-label="The divisors of 72 in a multiplication table: the column headings are 1, 2, 4, 8, the row headings are 1, 3, 9; the cells are 1, 2, 4, 8, 3, 6, 12, 24, 9, 18, 36, 72">
+    <rect x="60" y="50" width="240" height="138" fill="var(--thm-soft)" stroke="none"/>
+    <g stroke="var(--border)" stroke-width="1.5">
+      <line x1="60" y1="96" x2="300" y2="96"/><line x1="60" y1="142" x2="300" y2="142"/>
+      <line x1="120" y1="50" x2="120" y2="188"/><line x1="180" y1="50" x2="180" y2="188"/><line x1="240" y1="50" x2="240" y2="188"/>
+    </g>
+    <rect x="60" y="50" width="240" height="138" fill="none" stroke="var(--thm)" stroke-width="2"/>
+    <line x1="10" y1="50" x2="300" y2="50" stroke="currentColor" stroke-width="2"/>
+    <line x1="60" y1="10" x2="60" y2="188" stroke="currentColor" stroke-width="2"/>
+    <text x="35" y="37" text-anchor="middle" font-size="18" fill="var(--fg-muted)">×</text>
+    <g font-size="18" text-anchor="middle" fill="var(--def)" font-weight="bold">
+      <text x="90" y="37">1</text><text x="150" y="37">2</text><text x="210" y="37">4</text><text x="270" y="37">8</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--example)" font-weight="bold">
+      <text x="35" y="79">1</text><text x="35" y="125">3</text><text x="35" y="171">9</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="90" y="79">1</text><text x="150" y="79">2</text><text x="210" y="79">4</text><text x="270" y="79">8</text>
+      <text x="90" y="125">3</text><text x="150" y="125">6</text><text x="210" y="125">12</text><text x="270" y="125">24</text>
+      <text x="90" y="171">9</text><text x="150" y="171">18</text><text x="210" y="171">36</text><text x="270" y="171" font-weight="bold" fill="var(--thm)">72</text>
+    </g>
+  </svg>
+  <figcaption>The divisors of $72$. Along the top (in blue) are the choices for the $2$ part, on the left (in green) the choices for the $3$ part; each cell holds the product of the two. The $4$ columns and $3$ rows give $4 \times 3 = 12$ cells.</figcaption>
+</figure>
+
+<p>Every cell of the table is a divisor of $72$, and every divisor appears in it exactly once (because the factorization is unique). So the divisors of $72$ are
+$$1,\ 2,\ 3,\ 4,\ 6,\ 8,\ 9,\ 12,\ 18,\ 24,\ 36,\ 72,$$
+$12$ in all. The counting is simple: there are $4$ choices for the $2$ part (zero, one, two, or three $2$s), $3$ for the $3$ part (zero, one, or two $3$s), and the table is a rectangle of $4 \times 3 = 12$ cells.</p>
+
+<div class="box method" data-title="the number of divisors">
+  <p>Write the prime factorization of the number using powers. For each prime, look at how many times it appears (this is its exponent; if there is no exponent, then $1$ time), and add $1$—that is how many choices there are for the part of the divisor that belongs to this prime. Multiply these numbers together.</p>
+  <p>For example, $72 = 2^3 \times 3^2$: $(3 + 1) \times (2 + 1) = 4 \times 3 = 12$ divisors.</p>
+</div>
+
+<div class="box warn">
+  <p>We need to “add $1$” because a prime may also <em>not appear at all</em> in a divisor. From $2^3$, the $2$ part can be not only $2$, $4$, $8$, but also $1$. If you forget this, you get $3 \times 2 = 6$ divisors for $72$—but it has $12$.</p>
+</div>
+
+<div class="box example" data-title="the number of divisors of 360">
+  <p><strong>Problem.</strong> How many divisors does $360$ have?</p>
+  <p><strong>Solution.</strong> We saw above that $360 = 2^3 \times 3^2 \times 5 = 72 \times 5$. In a divisor, the $2$ part and the $3$ part can be the same as for the divisors of $72$—these are the $12$ cells above—and in addition, it either contains no $5$, or it contains one. So the divisors are all the divisors of $72$ ($12$ of them), and $5$ times each of these ($12$ more: $5, 10, 15, 20, 30, 40, 45, 60, 90, 120, 180, 360$). That is $12 \times 2 = 24$ divisors in all.</p>
+  <p>With the rule: $(3 + 1) \times (2 + 1) \times (1 + 1) = 4 \times 3 \times 2 = 24$. ✓</p>
+</div>
+
+<div class="box example" data-title="the divisors of 100">
+  <p><strong>Problem.</strong> Write down all the divisors of $100$!</p>
+  <p><strong>Solution.</strong> $100 = 2^2 \times 5^2$. The $2$ part: $1, 2, 4$; the $5$ part: $1, 5, 25$. The multiplication table:</p>
+  <table>
+    <thead><tr><th>$\times$</th><th>$1$</th><th>$2$</th><th>$4$</th></tr></thead>
+    <tbody>
+      <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$4$</td></tr>
+      <tr><th>$5$</th><td>$5$</td><td>$10$</td><td>$20$</td></tr>
+      <tr><th>$25$</th><td>$25$</td><td>$50$</td><td>$100$</td></tr>
+    </tbody>
+  </table>
+  <p>The divisors: $1, 2, 4, 5, 10, 20, 25, 50, 100$, that is, $3 \times 3 = 9$ in all. Since $100 = 10 \times 10$ is a square number, when we look for the divisors in pairs, $10$ is “paired with itself”—that is why there is an odd number of divisors.</p>
+</div>
+
+<h2>When Is a Number Divisible by 6 or by 12?</h2>
+<p>In the previous lesson you learned the rules for divisibility by $2$, $3$, $4$, $5$, $9$, $10$, $25$, and $100$. For $6$ and $12$ there is no such simple rule about the digits—but with the help of the prime factorization, we can put them together from the rules we already have.</p>
+
+<div class="box thm" data-title="divisibility by 6">
+  <p>A number is divisible by $6$ exactly when it is divisible by both $2$ <strong>and</strong> $3$.</p>
+  <p>In practice: when it is <strong>even</strong> and <strong>the sum of its digits is divisible by $3$</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p><em>If the number is divisible by $6$,</em> then it can be written in the form $6 \cdot (\text{something}) = 2 \cdot 3 \cdot (\text{something})$, so it is divisible by both $2$ and $3$.</p>
+  <p><em>Conversely:</em> if the number is divisible by $2$, then it can be written in the form $2 \cdot (\text{something})$; factoring the “something” into primes, we get a factorization of the number that contains a $2$. So, because the factorization is unique, the prime factorization of the number contains a $2$. In the same way, since it is divisible by $3$, its factorization also contains a $3$. These are two different primes, so both $2$ and $3$ are in the factorization, and the number can be written in the form $2 \cdot 3 \cdot (\text{the other primes}) = 6 \cdot (\text{the other primes})$. That is, it is divisible by $6$.</p>
+</div>
+
+<div class="box thm" data-title="divisibility by 12">
+  <p>A number is divisible by $12$ exactly when it is divisible by both $4$ <strong>and</strong> $3$.</p>
+  <p>In practice: when <strong>the number formed by its last two digits is divisible by $4$</strong> and <strong>its digit sum is divisible by $3$</strong>.</p>
+</div>
+<p>The reasoning is the same: $12 = 2^2 \times 3$. If the number is divisible by $4 = 2 \times 2$, then its factorization contains at least two $2$s; if it is also divisible by $3$, then it contains a $3$ too. So we can pick $2 \times 2 \times 3 = 12$ out of the factorization.</p>
+
+<div class="box warn" data-title="12 is not “2 and 6”!">
+  <p>Since $12 = 2 \times 6$, it is tempting to check only divisibility by $2$ and by $6$. This is <strong>wrong</strong>! The number $18$ is divisible by both $2$ and $6$, but not by $12$.</p>
+  <p>What is the problem? $18 = 2 \times 3^2$: it contains only <em>one</em> $2$. Divisibility by $2$ and divisibility by $6$ both use “the same single $2$.” But $12$ needs <em>two</em> $2$s. That is why we have to split $12$ into pieces that have no prime in common: $12 = 4 \times 3$.</p>
+</div>
+
+<div class="box method" data-title="divisibility by a composite divisor">
+  <p>Factor the divisor into primes, and group the equal primes together: $12 = 2^2 \times 3 = 4 \times 3$, $18 = 2 \times 3^2 = 2 \times 9$, $20 = 2^2 \times 5 = 4 \times 5$, $36 = 2^2 \times 3^2 = 4 \times 9$, $45 = 3^2 \times 5 = 9 \times 5$. A number is divisible by the divisor exactly when it is divisible by each of the groups. So, for example (the symbol $\iff$ means “exactly when,” or “if and only if”):</p>
+  <ul>
+    <li>divisible by $15$ $\iff$ divisible by $3$ and by $5$;</li>
+    <li>divisible by $18$ $\iff$ divisible by $2$ and by $9$;</li>
+    <li>divisible by $36$ $\iff$ divisible by $4$ and by $9$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="is it divisible by 12?">
+  <p><strong>Problem.</strong> Is $2724$ divisible by $12$? What about $2718$?</p>
+  <p><strong>Solution.</strong> <em>$2724$:</em> the last two digits are $24$, which is divisible by $4$. The digit sum is $2 + 7 + 2 + 4 = 15$, which is divisible by $3$. So $2724$ is divisible by $12$. (Indeed: $2724 = 12 \times 227$.)</p>
+  <p><em>$2718$:</em> the digit sum is $18$, so it is divisible by $3$ (and even by $9$); and it is even, so it is also divisible by $6$. But the last two digits are $18$, which is not divisible by $4$. So $2718$ is <strong>not</strong> divisible by $12$.</p>
+</div>
+
+<div class="box example" data-title="divisibility from the factorization">
+  <p><strong>Problem.</strong> Let $A = 2^3 \times 3^2 \times 7$. Is $A$ divisible by each of the following numbers: $12$, $14$, $63$, $27$, $10$, $16$? (You don’t need to compute the value of $A$!)</p>
+  <p><strong>Solution.</strong> The factorization of $A$ contains three $2$s, two $3$s, and one $7$. A number is a divisor of $A$ if its factorization “fits inside” this one:</p>
+  <ul>
+    <li>$12 = 2^2 \times 3$: two $2$s and one $3$—it fits. <strong>A divisor.</strong></li>
+    <li>$14 = 2 \times 7$: it fits. <strong>A divisor.</strong></li>
+    <li>$63 = 3^2 \times 7$: it fits. <strong>A divisor.</strong></li>
+    <li>$27 = 3^3$: it would need three $3$s, but there are only two. <strong>Not a divisor.</strong></li>
+    <li>$10 = 2 \times 5$: there is no $5$ in the factorization of $A$. <strong>Not a divisor.</strong></li>
+    <li>$16 = 2^4$: it would need four $2$s, but there are only three. <strong>Not a divisor.</strong></li>
+  </ul>
+  <p><em>Check:</em> $A = 8 \times 9 \times 7 = 504$, and indeed $504 = 12 \times 42 = 14 \times 36 = 63 \times 8$, while $504 \div 27$, $504 \div 10$, and $504 \div 16$ all leave a remainder.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>“$1$ is prime.”</strong> No: a prime has exactly two divisors, and $1$ has only one.</li>
+    <li><strong>“Every odd number is prime.”</strong> No: $9$, $15$, $21$, $25$, $27$, $33$, $35$, $39$, $45$, $49$, $51$, … are odd, yet composite.</li>
+    <li><strong>“$2$ is not prime, because it is even.”</strong> Yes, it is: its divisors are $1$ and $2$, exactly two. It is the only even prime.</li>
+    <li><strong>A composite number is left in the factorization.</strong> $72 = 2^3 \times 9$ is not a prime factorization, because $9$ is not prime. The correct one: $72 = 2^3 \times 3^2$.</li>
+    <li><strong>Leaving out the $1$ when counting divisors.</strong> The number of divisors of $72 = 2^3 \times 3^2$ is $(3+1)\times(2+1) = 12$, not $3 \times 2 = 6$.</li>
+    <li><strong>Mixing up powers and products.</strong> $2^3 = 2 \times 2 \times 2 = 8$, not $2 \times 3 = 6$.</li>
+    <li><strong>Stopping trial division too early.</strong> $91$ is not divisible by $2$, $3$, or $5$—but it is divisible by $7$! You have to keep trying until the prime multiplied by itself is greater than the number.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: how many primes are there?</summary>
+  <p>The primes get rarer and rarer: there are $25$ between $1$ and $100$, but only $14$ between $901$ and $1000$. Do they ever run out? No! The Greek mathematician Euclid already knew this around 300 BCE, and his argument is still beautiful today.</p>
+  <p>Suppose someone has listed all the primes they know, for example: $2, 3, 5, 7$. Let’s multiply them together and add $1$: $2 \times 3 \times 5 \times 7 + 1 = 211$. None of the listed primes divides this number, because dividing by any of them leaves a remainder of $1$. But $211$ (like every number greater than $1$) has a prime divisor—so there is a prime that is not on the list. (Here $211$ itself is prime.) No matter what primes we list, the method always finds a new one: $2 \times 3 \times 5 \times 7 \times 11 \times 13 + 1 = 30{,}031 = 59 \times 509$, and neither $59$ nor $509$ was on the list. So there are <strong>infinitely many</strong> primes.</p>
+  <p>The largest primes known today are enormous: in 2024, one was found that has more than $41$ million digits. Written out, it would fill thousands of book pages.</p>
+</details>
+
+<div class="box history">
+  <p>There is still a lot we don’t know about primes. In 1742, in a letter to Leonhard Euler, Christian Goldbach raised the conjecture that today we state like this: every even number greater than $2$ can be written as the sum of two primes: $4 = 2 + 2$, $6 = 3 + 3$, $8 = 3 + 5$, $10 = 5 + 5 = 3 + 7$, … It has been checked by computers up to enormous numbers, and it has always been true—yet no one can prove it. This is <em>Goldbach’s conjecture</em>, one of the most famous unsolved problems in mathematics.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which numbers are prime? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$29$</li>
+    <li data-correct>$41$</li>
+    <li data-correct>$53$</li>
+    <li>$69$</li>
+    <li>$77$</li>
+    <li>$81$</li>
+    <li>$93$</li>
+  </ul>
+  <details class="hint"><p>Look at the digit sums (divisibility by $3$), and try $7$ too!</p></details>
+  <details class="solution">
+    <p>Since every number is less than $100$, it is enough to try the primes $2$, $3$, $5$, $7$. None of the numbers is even, and none ends in $0$ or $5$.</p>
+    <ul>
+      <li>$69$, $81$, $93$: their digit sums are $15$, $9$, $12$, all divisible by $3$. Indeed: $69 = 3 \times 23$, $81 = 3 \times 27$, $93 = 3 \times 31$. Composite.</li>
+      <li>$77$: the digit sum is $14$, so $3$ does not divide it; but $77 \div 7 = 11$, so $77 = 7 \times 11$ is composite.</li>
+      <li>$29$: its digit sum is $11$, and $29 \div 7 = 4$, remainder $1$. Prime.</li>
+      <li>$41$: its digit sum is $5$, and $41 \div 7 = 5$, remainder $6$. Prime.</li>
+      <li>$53$: its digit sum is $8$, and $53 \div 7 = 7$, remainder $4$. Prime.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>How many prime numbers are there between $50$ and $100$?</p>
+  <div class="check" data-answer="10" data-unit="primes"></div>
+  <details class="hint"><p>Use the sieve, or the list of primes in the lesson!</p></details>
+  <details class="solution"><p>According to the sieve, they are $53, 59, 61, 67, 71, 73, 79, 83, 89, 97$. That is $10$ primes. ($50$ and $100$ themselves are not prime, so it does not matter whether we include them.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which one is the prime factorization of $60$?</p>
+  <ul class="mc">
+    <li>$2 \times 30$</li>
+    <li>$4 \times 3 \times 5$</li>
+    <li data-correct>$2^2 \times 3 \times 5$</li>
+    <li>$2 \times 3 \times 5$</li>
+    <li>$2^2 \times 15$</li>
+  </ul>
+  <details class="solution"><p>By the ladder method: $60 \div 2 = 30$, $30 \div 2 = 15$, $15 \div 3 = 5$, $5 \div 5 = 1$, so $60 = 2 \times 2 \times 3 \times 5 = 2^2 \times 3 \times 5$. The products $2 \times 30$, $4 \times 3 \times 5$, and $2^2 \times 15$ do equal $60$, but they contain composite factors ($30$, $4$, $15$), so they are not prime factorizations. And $2 \times 3 \times 5$ is only $30$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Use the ladder method to find the prime factorization of <strong>(a)</strong> $84$; <strong>(b)</strong> $90$; <strong>(c)</strong> $126$. Enter the largest prime factor of $126$!</p>
+  <div class="check" data-answer="7"></div>
+  <details class="solution">
+    <p><strong>(a)</strong> $84 \div 2 = 42$, $42 \div 2 = 21$, $21 \div 3 = 7$, $7 \div 7 = 1$. So $84 = 2^2 \times 3 \times 7$.</p>
+    <p><strong>(b)</strong> $90 \div 2 = 45$, $45 \div 3 = 15$, $15 \div 3 = 5$, $5 \div 5 = 1$. So $90 = 2 \times 3^2 \times 5$.</p>
+    <p><strong>(c)</strong> $126 \div 2 = 63$, $63 \div 3 = 21$, $21 \div 3 = 7$, $7 \div 7 = 1$. So $126 = 2 \times 3^2 \times 7$, and the largest prime factor is $7$.</p>
+    <p>$$\begin{array}{r|l} 126 & 2\\ 63 & 3\\ 21 & 3\\ 7 & 7\\ 1 & \end{array}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="1">
+  <p>Which number has the prime factorization $2^2 \times 3 \times 5^2$?</p>
+  <div class="check" data-answer="300"></div>
+  <details class="solution"><p>$2^2 = 4$ and $5^2 = 25$, so the number is $4 \times 3 \times 25$. Grouping cleverly: $4 \times 25 = 100$, and $100 \times 3 = 300$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Which numbers are prime? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$119$</li>
+    <li data-correct>$127$</li>
+    <li>$133$</li>
+    <li data-correct>$139$</li>
+    <li>$187$</li>
+  </ul>
+  <details class="hint"><p>Since $13 \times 13 = 169$, for numbers less than $169$ it is enough to try the primes $2, 3, 5, 7, 11$. For $187$, try $13$ as well.</p></details>
+  <details class="solution">
+    <p>None of the numbers is even, and none ends in $0$ or $5$, so neither $2$ nor $5$ divides any of them.</p>
+    <ul>
+      <li>$119$: digit sum $11$, so $3$ does not divide it; but $119 \div 7 = 17$. So $119 = 7 \times 17$ is composite.</li>
+      <li>$127$: digit sum $10$; $127 \div 7 = 18$, remainder $1$; $127 \div 11 = 11$, remainder $6$. Since $13 \times 13 = 169 \gt 127$, there is no need to try any further: prime.</li>
+      <li>$133$: $133 \div 7 = 19$. So $133 = 7 \times 19$ is composite.</li>
+      <li>$139$: digit sum $13$; $139 \div 7 = 19$, remainder $6$; $139 \div 11 = 12$, remainder $7$. Since $169 \gt 139$, we are done: prime.</li>
+      <li>$187$: $187 \div 11 = 17$. So $187 = 11 \times 17$ is composite.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Find the prime factorization of $48$, and write down all its divisors! How many divisors does it have?</p>
+  <div class="check" data-answer="10" data-unit="divisors"></div>
+  <details class="solution">
+    <p>$48 \div 2 = 24$, $24 \div 2 = 12$, $12 \div 2 = 6$, $6 \div 2 = 3$, $3 \div 3 = 1$, so $48 = 2^4 \times 3$.</p>
+    <p>The $2$ part can be $1, 2, 4, 8, 16$ ($5$ choices), and the $3$ part can be $1$ or $3$ ($2$ choices). The divisors:</p>
+    <table>
+      <thead><tr><th>$\times$</th><th>$1$</th><th>$2$</th><th>$4$</th><th>$8$</th><th>$16$</th></tr></thead>
+      <tbody>
+        <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td></tr>
+        <tr><th>$3$</th><td>$3$</td><td>$6$</td><td>$12$</td><td>$24$</td><td>$48$</td></tr>
+      </tbody>
+    </table>
+    <p>That is $(4 + 1) \times (1 + 1) = 5 \times 2 = 10$ divisors in all: $1, 2, 3, 4, 6, 8, 12, 16, 24, 48$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>How many divisors does $1001$ have? (We already found its factorization in the lesson.)</p>
+  <div class="check" data-answer="8" data-unit="divisors"></div>
+  <details class="solution">
+    <p>$1001 = 7 \times 11 \times 13$. Each prime appears once, so for each one we only have to decide whether it is in the divisor or not: $2 \times 2 \times 2 = 8$ possibilities. The divisors: $1$, $7$, $11$, $13$, $7 \times 11 = 77$, $7 \times 13 = 91$, $11 \times 13 = 143$, $7 \times 11 \times 13 = 1001$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Which numbers are divisible by $6$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$234$</li>
+    <li>$316$</li>
+    <li data-correct>$534$</li>
+    <li>$1113$</li>
+    <li data-correct>$1002$</li>
+    <li>$2005$</li>
+  </ul>
+  <details class="solution">
+    <p>The number must be even, and its digit sum must be divisible by $3$.</p>
+    <ul>
+      <li>$234$: even, $2 + 3 + 4 = 9$. Divisible by $6$ ($234 = 6 \times 39$).</li>
+      <li>$316$: even, but $3 + 1 + 6 = 10$. Not divisible.</li>
+      <li>$534$: even, $5 + 3 + 4 = 12$. Divisible ($534 = 6 \times 89$).</li>
+      <li>$1113$: $1 + 1 + 1 + 3 = 6$, so it is divisible by $3$—but it is odd! Not divisible by $6$.</li>
+      <li>$1002$: even, $1 + 0 + 0 + 2 = 3$. Divisible ($1002 = 6 \times 167$).</li>
+      <li>$2005$: odd. Not divisible.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Which numbers are divisible by $12$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$1836$</li>
+    <li>$2418$</li>
+    <li data-correct>$3324$</li>
+    <li>$726$</li>
+    <li>$1230$</li>
+  </ul>
+  <details class="hint"><p>$12 = 4 \times 3$. Look at the last two digits and the digit sum!</p></details>
+  <details class="solution">
+    <ul>
+      <li>$1836$: $36$ is divisible by $4$, and $1 + 8 + 3 + 6 = 18$ is divisible by $3$. Divisible by $12$ ($1836 = 12 \times 153$).</li>
+      <li>$2418$: $18$ is not divisible by $4$. Not divisible by $12$ (even though it is divisible by $6$!).</li>
+      <li>$3324$: $24$ is divisible by $4$, and $3 + 3 + 2 + 4 = 12$ is divisible by $3$. Divisible ($3324 = 12 \times 277$).</li>
+      <li>$726$: $26$ is not divisible by $4$. Not divisible.</li>
+      <li>$1230$: $30$ is not divisible by $4$. Not divisible.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2">
+  <p>Which digit can go in place of the $\square$ so that the three-digit number $5\square4$ is divisible by $12$? Give all the possibilities!</p>
+  <div class="check" data-type="set" data-answer="0;6" data-placeholder="e.g. 1;2"></div>
+  <details class="solution">
+    <p>The number is divisible by $12$ exactly when it is divisible by both $4$ and $3$.</p>
+    <p><em>By $4$:</em> the number formed by the last two digits, $\square 4$, must be divisible by $4$. Of the two-digit numbers ending in $4$ (together with $04$), these work: $04$, $24$, $44$, $64$, $84$. So the missing digit is $0$, $2$, $4$, $6$, or $8$.</p>
+    <p><em>By $3$:</em> the digit sum $5 + \square + 4 = 9 + \square$ must be divisible by $3$, so the missing digit is $0$, $3$, $6$, or $9$.</p>
+    <p>Both conditions hold only for $0$ and $6$: $504 = 12 \times 42$ and $564 = 12 \times 47$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2">
+  <p>In how many ways can $30$ be written as the sum of two prime numbers? ($7 + 23$ and $23 + 7$ count as the same.)</p>
+  <div class="check" data-answer="3"></div>
+  <details class="solution">
+    <p>Let’s go through the primes not greater than $15$ ($2, 3, 5, 7, 11, 13$)—the smaller term must be one of these—and check whether the number needed to make $30$ is prime:</p>
+    <ul>
+      <li>$30 - 2 = 28$ (not prime), $30 - 3 = 27$ (no), $30 - 5 = 25$ (no),</li>
+      <li>$30 - 7 = 23$ (prime!), $30 - 11 = 19$ (prime!), $30 - 13 = 17$ (prime!).</li>
+    </ul>
+    <p>So there are $3$ ways: $7 + 23$, $11 + 19$, $13 + 17$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>Which numbers less than $100$ have exactly $3$ divisors? Give all of them!</p>
+  <div class="check" data-type="set" data-answer="4;9;25;49" data-placeholder="e.g. 1;2;3"></div>
+  <details class="hint"><p>Think it through: if the factorization contains two different primes, at least how many divisors do you get? And if it contains only one kind of prime, how many times can it appear?</p></details>
+  <details class="solution">
+    <p>The number of divisors comes from the exponents in the factorization: for each prime, take (exponent $+ 1$), and multiply these together. If the factorization of the number contained at least two different primes, the number of divisors would be at least $2 \times 2 = 4$. So it can contain only one kind of prime. If this prime appears $1$ time, there are $2$ divisors (the number is prime); if it appears $2$ times, there are $3$ divisors; if more times, there are more than $3$. So the number is the square of a prime: of the form $p \cdot p$, where $p$ is prime.</p>
+    <p>The squares of the primes: $2^2 = 4$, $3^2 = 9$, $5^2 = 25$, $7^2 = 49$, and the next one is already $11^2 = 121 \gt 100$. The numbers we are looking for: $4$, $9$, $25$, $49$. (For example, the divisors of $49$ are $1$, $7$, $49$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>What is the smallest number that has exactly $6$ divisors?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution">
+    <p><em>First solution (by trying):</em> according to the table at the beginning of the lesson, the numbers $1, 2, \ldots, 11$ have at most $4$ divisors, but $12$ has $6$: $1, 2, 3, 4, 6, 12$. So $12$ is the smallest.</p>
+    <p><em>Second solution (from the factorization):</em> the number of divisors is the product of the numbers (exponent $+1$). The number $6$ can arise like this: $6$ (a single prime, to the fifth power), or $3 \times 2$ (the square of one prime times another prime). Three or more different primes would already give at least $2 \times 2 \times 2 = 8$ divisors. The smallest numbers of these kinds are $2^5 = 32$ and $2^2 \times 3 = 12$ (we square the smallest prime and put the next one beside it). The smallest: $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>Find the prime factorization of the product $1 \times 2 \times 3 \times 4 \times 5 \times 6 \times 7 \times 8 \times 9 \times 10$! To what power does $2$ appear in it?</p>
+  <div class="check" data-answer="8" data-label="exponent:"></div>
+  <details class="hint"><p>You don’t need to compute the product! Factor each factor separately.</p></details>
+  <details class="solution">
+    <p>Let’s factor the factors separately: $2$, $3$, $4 = 2^2$, $5$, $6 = 2 \times 3$, $7$, $8 = 2^3$, $9 = 3^2$, $10 = 2 \times 5$ ($1$ does not count).</p>
+    <ul>
+      <li>$2$s: $1$ in $2$, $2$ in $4$, $1$ in $6$, $3$ in $8$, $1$ in $10$; that is $1 + 2 + 1 + 3 + 1 = 8$ in all.</li>
+      <li>$3$s: $1$ in $3$, $1$ in $6$, $2$ in $9$; that is $4$ in all.</li>
+      <li>$5$s: in $5$ and in $10$, $2$ in all.</li>
+      <li>$7$s: $1$.</li>
+    </ul>
+    <p>So the product is $2^8 \times 3^4 \times 5^2 \times 7$, and the exponent of $2$ is $8$. (By the way, the value of the product is $3{,}628{,}800$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3">
+  <p>How many zeros does the product $1 \times 2 \times 3 \times \ldots \times 19 \times 20$ (the product of all the numbers from $1$ to $20$) end in?</p>
+  <div class="check" data-answer="4" data-unit="zeros"></div>
+  <details class="hint"><p>Each zero at the end means a factor of $10$, and $10 = 2 \times 5$. Which prime is there less of?</p></details>
+  <details class="solution">
+    <p>A number ends in exactly as many zeros as the number of times we can pull a factor of $10$ out of it: for example, if a number is divisible by $10^4$ but not by $10^5$, then it ends in exactly $4$ zeros. Since $10 = 2 \times 5$, every factor of $10$ needs one $2$ and one $5$ from the prime factorization.</p>
+    <p>The $5$s: the factors divisible by $5$ are $5, 10, 15, 20$, and each of them contains exactly one $5$ ($25$ is not in the product). So the factorization contains four $5$s. There are many more $2$s (already $2, 4, 6, 8$ give $1 + 2 + 1 + 3 = 7$ of them). So we can form exactly $4$ pairs $2 \times 5 = 10$, that is, the product is divisible by $10^4$ but not by $10^5$ (that would need five $5$s).</p>
+    <p>So the product ends in $4$ zeros. (Indeed: $2{,}432{,}902{,}008{,}176{,}640{,}000$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="proof">
+  <p>Show that every prime greater than $3$ leaves a remainder of $1$ or $5$ when divided by $6$! (For example, <span class="nowrap">$7 = 6 + 1$,</span> <span class="nowrap">$11 = 6 + 5$,</span> <span class="nowrap">$13 = 12 + 1$.)</span></p>
+  <details class="hint"><p>When you divide by $6$, the remainder can be $0, 1, 2, 3, 4$, or $5$. For which remainders is the number certainly even, and for which is it divisible by $3$?</p></details>
+  <details class="solution">
+    <p>When a number is divided by $6$, the remainder can be $0$, $1$, $2$, $3$, $4$, or $5$; the number then has the form (a multiple of $6$) $+$ (remainder). Let’s go through the remainders!</p>
+    <ul>
+      <li><strong>Remainder $0$, $2$, or $4$:</strong> every multiple of $6$ is even, the remainder is even too, and the sum of two even numbers is even. So the number is even. An even number greater than $3$ is not prime (its divisors include $1$, $2$, and the number itself).</li>
+      <li><strong>Remainder $3$:</strong> every multiple of $6$ is divisible by $3$, and so is $3$; and if both terms of a sum are divisible by $3$, so is the sum. So the number is divisible by $3$. Since it is greater than $3$, the divisor $3$ is not the number itself, so the number has at least three divisors ($1$, $3$, and itself): it is not prime.</li>
+    </ul>
+    <p>So for a prime greater than $3$, only the remainders $1$ and $5$ are possible.</p>
+    <p><em>Watch out:</em> the converse is not true! $25$ also leaves a remainder of $1$ ($25 = 24 + 1$), yet it is not prime. The statement only says that the primes are found among these numbers.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>A <strong>prime number</strong> has exactly two divisors: $1$ and itself. A <strong>composite number</strong> has more than two. <strong>$1$ is neither prime nor composite.</strong></li>
+    <li>$2$ is the only even prime. The primes up to $100$: $2, 3, 5, 7, 11,$ $13, 17, 19, 23, 29,$ $31, 37, 41, 43, 47,$ $53, 59, 61, 67, 71,$ $73, 79, 83, 89, 97$ ($25$ of them).</li>
+    <li><strong>The sieve of Eratosthenes:</strong> we cross out the multiples of $2$, $3$, $5$, $7$ in turn (always starting from the prime times itself); whatever is left is prime.</li>
+    <li><strong>Prime test:</strong> it is enough to try the primes that, multiplied by themselves, are not greater than the number.</li>
+    <li><strong>Prime factorization:</strong> writing a number as a product of primes, with a factor tree or the ladder method, e.g. $72 = 2^3 \times 3^2$, $360 = 2^3 \times 3^2 \times 5$. The factorization is <strong>unique</strong> (apart from the order).</li>
+    <li><strong>Divisors from the factorization:</strong> the factorization of a divisor can contain only the primes of the number, each at most as many times as it appears in the number. The number of divisors is the product of the numbers (exponent $+ 1$): $72$ has $4 \times 3 = 12$ divisors.</li>
+    <li><strong>Divisible by $6$</strong> $\iff$ divisible by both $2$ and $3$. <strong>Divisible by $12$</strong> $\iff$ divisible by both $4$ and $3$ (not “by $2$ and by $6$”!).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

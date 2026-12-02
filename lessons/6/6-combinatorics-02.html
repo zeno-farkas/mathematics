@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Inclusion–Exclusion Principle</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-02">
+<main class="lesson">
+
+<h1>The Inclusion–Exclusion Principle</h1>
+<p class="lead">We extend the inclusion–exclusion principle, which you learned for two and three sets, to any number of sets, and we prove it with a single idea: “every element is counted exactly once.” With this tool we count misaddressed letters, surjections, and the primes up to $100$, and we derive the formula for Euler's totient function $\varphi$ once more.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A careless secretary writes $n$ different letters to $n$ different recipients, addresses $n$ envelopes for them, and then puts the letters into the envelopes at random (one in each). In how many ways can it happen that <em>not a single</em> letter ends up in its own envelope?</p>
+<p>For small $n$ you can try it out. If $n = 2$, one of the two possible placements has no letter in its place (the swap). If $n = 3$, two of the $3! = 6$ placements are like this: the ones in which the letters shift “around a cycle” ($1 \to 2 \to 3 \to 1$, or the other way around). If $n = 4$, a systematic listing finds $9$ such placements out of $24$: $2143$, $2341$, $2413$, $3142$, $3412$, $3421$, $4123$, $4312$, $4321$ (the $i$th digit tells which envelope the $i$th letter goes into). But for $n = 10$ there are already $10! = 3{,}628{,}800$ placements—we are not going to check them one by one.</p>
+<p>The key is the <strong>complement</strong>: the good cases are hard to count directly, but the “bad” ones (in which some letter is in its place) are easier. The catch is that the bad cases overlap: in a single placement several letters can be in their places at the same time. These overlaps are sorted out by the <strong>inclusion–exclusion principle</strong> (also called the sieve formula), which you met for two and three sets in the lesson <a href="../4/4-logic-01.html">Sets and Set Operations</a>. Now we state and prove it for any number of sets.</p>
+
+<h2>Reminder: Two and Three Sets</h2>
+<p>For finite sets $A$, $B$, $C$,
+$$|A \cup B| = |A| + |B| - |A \cap B|,$$
+$$\begin{aligned} |A \cup B \cup C| = {} & |A| + |B| + |C| \\ & - |A \cap B| - |A \cap C| - |B \cap C| \\ & + |A \cap B \cap C|. \end{aligned}$$
+For three sets we showed that the right-hand side counts every element of the union exactly once: an element in one set is counted $1$ time, an element in two sets $2 - 1 = 1$ time, and an element in all three $3 - 3 + 1 = 1$ time. We now carry the same idea through for $n$ sets; all we need is good notation and one identity for binomial coefficients.</p>
+
+<h2>Notation</h2>
+<p>Let $A_1, A_2, \ldots, A_n$ be subsets of a finite universal set $H$. We use shorthand notation for unions and intersections:
+$$\bigcup_{i=1}^{n} A_i = A_1 \cup A_2 \cup \cdots \cup A_n.$$</p>
+
+<div class="box def" data-title="index set, $A_I$, and $S_k$">
+  <p>A subset $I$ of the set $\{1, 2, \ldots, n\}$ is called an <strong>index set</strong>. For nonempty $I$, let
+  $$A_I = \bigcap_{i \in I} A_i,$$
+  that is, $A_I$ is the set of elements that belong to <em>every</em> set indexed by $I$ (and possibly to other sets as well). By convention, $A_\emptyset = H$.</p>
+  <p>For an integer $0 \le k \le n$, $S_k$ denotes the sum of the sizes of the intersections over all $k$-element index sets:
+  $$S_k = \sum_{\substack{I \subseteq \{1, \ldots, n\} \\ |I| = k}} |A_I|.$$
+  In particular, $S_0 = |H|$ and $S_1 = |A_1| + \cdots + |A_n|$.</p>
+</div>
+<p>The sum $S_k$ has as many terms as an $n$-element set has $k$-element subsets, namely $\binom{n}{k}$. For three sets, for example,
+$$\begin{aligned} S_2 &= |A_1 \cap A_2| + |A_1 \cap A_3| + |A_2 \cap A_3|, \\ S_3 &= |A_1 \cap A_2 \cap A_3|, \end{aligned}$$
+and the formula for three sets is exactly $|A_1 \cup A_2 \cup A_3| = S_1 - S_2 + S_3$.</p>
+
+<h2>The Inclusion–Exclusion Principle for $n$ Sets</h2>
+<div class="box thm" data-title="inclusion–exclusion principle">
+  <p>If $A_1, \ldots, A_n$ are finite sets, then
+  $$\Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| = \sum_{k=1}^{n} (-1)^{k-1} S_k,$$
+  or, written out,
+  $$\Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| = S_1 - S_2 + S_3 - \cdots + (-1)^{n-1} S_n.$$</p>
+</div>
+<p>In words: add the sizes of the individual sets, subtract the sizes of all pairwise intersections, add those of all triple intersections, subtract those of all quadruple intersections, and so on, with alternating signs. The proof needs just one lemma, which follows from the alternating sum in the <a href="../4/4-combinatorics-02.html">binomial theorem</a>.</p>
+
+<div class="box lemma" data-title="alternating sum">
+  <p>If $m \ge 1$ is an integer, then
+  $$\begin{aligned} & \sum_{k=0}^{m} (-1)^k \binom{m}{k} \\ & = \binom m0 - \binom m1 + \binom m2 - \cdots \\ & \quad + (-1)^m \binom mm = 0. \end{aligned}$$
+  If $m = 0$, the sum consists of a single term, and its value is $1$.</p>
+</div>
+<div class="box proof">
+  <p>By the binomial theorem, $(a + b)^m = \sum_{k=0}^{m} \binom{m}{k} a^{m-k} b^k$. Substituting $a = 1$, $b = -1$, the left-hand side becomes $(1 - 1)^m = 0^m = 0$ (since $m \ge 1$), and the right-hand side is exactly the sum in question. The case $m = 0$: $\binom00 = 1$.</p>
+</div>
+
+<p>We carry out the proof for the complement form, because that is where it is cleanest; the theorem follows from it immediately.</p>
+
+<div class="box thm" data-title="complement form of inclusion–exclusion">
+  <p>If $A_1, \ldots, A_n$ are subsets of the finite set $H$, then the number of elements that belong to <em>none</em> of the $A_i$ is
+  $$\begin{aligned} \Bigl|\,H \setminus \bigcup_{i=1}^{n} A_i\Bigr| &= \sum_{k=0}^{n} (-1)^k S_k \\ &= \sum_{I \subseteq \{1, \ldots, n\}} (-1)^{|I|}\, |A_I|. \end{aligned}$$</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Every element counts exactly once.</strong> Take an arbitrary element $x \in H$, and let $M = \{\,i : x \in A_i\,\}$ be the set of indices whose sets contain $x$; let $|M| = m$. We count how many times (and with what sign) the right-hand side counts $x$.</p>
+  <p>The element $x$ belongs to $A_I$ exactly when $x \in A_i$ for every index $i$ in $I$, that is, when $I \subseteq M$. So $x$ appears in the sum $S_k$ as many times as $M$ has $k$-element subsets: $\binom{m}{k}$ times (if $k \gt m$, this is $0$). In total, the right-hand side counts $x$ with weight
+  $$\sum_{k=0}^{m} (-1)^k \binom{m}{k}.$$
+  By the lemma, this is $0$ if $m \ge 1$, and $1$ if $m = 0$. So the right-hand side counts exactly those elements—each of them once—that belong to none of the $A_i$. This is exactly the left-hand side.</p>
+  <p><strong>The theorem.</strong> Since $|H| = S_0$, taking complements gives
+  $$\begin{aligned} \Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| &= S_0 - \sum_{k=0}^{n} (-1)^k S_k \\ &= \sum_{k=1}^{n} (-1)^{k-1} S_k. \end{aligned}$$
+  (Any finite $H \supseteq A_1 \cup \cdots \cup A_n$ works as the universal set, for example the union itself.)</p>
+</div>
+
+<p>In the figure below you can follow how a single element that belongs to exactly $m$ sets is “counted”: the $k$th column shows how many times, and with what sign, the term $S_k$ counts it.</p>
+
+<figure class="geo" data-bbox="-0.9,12.6,8.5,-11.4" data-ratio="1.1" data-keepaspect="false" data-hint="Drag the slider: m is the number of sets the element belongs to.">
+  <script type="text/geo">
+    const ms = b.create('slider', [[0.3, 11.6], [3.8, 11.6], [1, 4, 7]], {name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const M = () => Math.round(ms.Value());
+    const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+    const sc = () => 6.5 / binom(M(), Math.floor(M() / 2));
+    const term = (k) => (k <= M() ? (k % 2 ? 1 : -1) * binom(M(), k) : 0);
+    const part = (j) => { let s = 0; for (let k = 1; k <= j; k++) s += term(k); return s; };
+    const fmt = (v) => (v < 0 ? '−' + (-v) : String(v));
+    b.create('segment', [[0.3, 0], [7.7, 0]], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('text', [-0.55, 0, '0'], {anchorX: 'middle', anchorY: 'middle', fontSize: 13, strokeColor: C.muted, fixed: true, highlight: false});
+    b.create('text', [-0.55, 9.0, 'k:'], {anchorX: 'middle', anchorY: 'bottom', fontSize: 14, strokeColor: C.muted, fixed: true, highlight: false});
+    for (let k = 1; k <= 7; k++) {
+      const col = k % 2 ? C.green : C.red;
+      const bar = b.create('curve', [[0], [0]], {strokeColor: col, fillColor: col, fillOpacity: 0.3, strokeWidth: 1.5, highlight: false});
+      bar.updateDataArray = function () {
+        const h = term(k) * sc();
+        this.dataX = k <= M() ? [k - 0.32, k + 0.32, k + 0.32, k - 0.32, k - 0.32] : [];
+        this.dataY = k <= M() ? [0, 0, h, h, 0] : [];
+      };
+      b.create('text', [k, () => term(k) * sc() + (k % 2 ? 0.25 : -0.25), () => (k <= M() ? (k % 2 ? '+' : '−') + binom(M(), k) : '')],
+        {anchorX: 'middle', anchorY: k % 2 ? 'bottom' : 'top', fontSize: 13, strokeColor: col, fixed: true, highlight: false});
+      b.create('text', [k, 9.0, String(k)], {anchorX: 'middle', anchorY: 'bottom', fontSize: 14, strokeColor: () => (k <= M() ? C.fg : C.muted), fixed: true, highlight: false});
+    }
+    // the line at height 1
+    const one = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, highlight: false});
+    one.updateDataArray = function () { this.dataX = [0.3, 7.7]; this.dataY = [sc(), sc()]; };
+    b.create('text', [7.85, () => sc(), '1'], {anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.blue, fixed: true, highlight: false});
+    // partial sums
+    const ps = b.create('curve', [[0], [0]], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    ps.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let j = 1; j <= M(); j++) { this.dataX.push(j); this.dataY.push(part(j) * sc()); }
+    };
+    for (let j = 1; j <= 7; j++) {
+      b.create('point', [() => j, () => part(j) * sc()], {name: '', withLabel: false, size: 3.5, fixed: true, highlight: false,
+        strokeColor: C.orange, fillColor: C.orange, visible: () => j <= M()});
+    }
+    b.create('text', [-0.6, -9.2, () => {
+      let s = 'terms: ';
+      for (let k = 1; k <= M(); k++) s += (k === 1 ? '' : (k % 2 ? ' + ' : ' − ')) + binom(M(), k);
+      return s + ' = 1';
+    }], {anchorX: 'left', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false});
+    b.create('text', [-0.6, -10.5, () => {
+      const a = [];
+      for (let j = 1; j <= M(); j++) a.push(fmt(part(j)));
+      return 'partial sums: ' + a.join(', ');
+    }], {anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.orange, fixed: true, highlight: false});
+  </script>
+  <figcaption>An element that belongs to exactly $m$ sets: the green bars show the counts that are added, and the red bars the counts that are subtracted ($\binom mk$ in the $k$th term). The orange points are the partial sums: the last one is always at $1$ (dashed line), so the element is counted exactly once. Notice also that the partial sums lie alternately above and below $1$ (or on it)—this is what the Bonferroni inequalities, in the “Going further” section at the end of the lesson, are about. (The vertical scale changes with $m$.)</figcaption>
+</figure>
+
+<div class="box cor" data-title="symmetric case">
+  <p>If the size of an intersection depends only on how many sets are intersected—that is, there is a sequence of numbers $N_0, N_1, \ldots, N_n$ such that $|A_I| = N_k$ for every $k$-element $I$—then $S_k = \binom nk N_k$, and
+  $$\Bigl|\,H \setminus \bigcup_{i=1}^{n} A_i\Bigr| = \sum_{k=0}^{n} (-1)^k \binom{n}{k} N_k.$$</p>
+</div>
+<p>Most competition problems are symmetric in this way: the “bad properties” are on an equal footing, and the size of an intersection depends only on the number of conditions imposed. Then the whole problem reduces to finding $N_k$.</p>
+
+<div class="box method" data-title="how can we tell that inclusion–exclusion is needed?">
+  <ol>
+    <li><strong>Telltale words:</strong> “none of,” “nowhere,” “every one of them appears,” “at least one,” “nobody gets their own.” These are all questions of the type “many conditions hold at once (or none of them does).”</li>
+    <li><strong>Name the bad properties:</strong> $T_1, \ldots, T_n$, and let $A_i$ be the set of objects with property $T_i$. The number we want is $|H \setminus (A_1 \cup \cdots \cup A_n)|$.</li>
+    <li><strong>Check that the intersections are easy:</strong> in $|A_I|$ we <em>require</em> some of the bad properties (and say nothing about the rest)—this can usually be counted right away with the multiplication principle or by “gluing.” If even the intersections are not easy, inclusion–exclusion is not the right tool.</li>
+    <li><strong>Symmetry?</strong> If $|A_I|$ depends only on $|I|$, use the form $\sum (-1)^k \binom nk N_k$.</li>
+    <li><strong>Check</strong> a small case by listing directly.</li>
+  </ol>
+</div>
+
+<h2>Divisibility: The First Application</h2>
+<p>Number theory is the oldest field of application of inclusion–exclusion. We will need a short notation.</p>
+<div class="box def" data-title="$\floor{N/d}$">
+  <p>If $N \ge 0$ and $d \ge 1$ are integers, then $\floor{N/d}$ denotes the quotient when $N$ is divided by $d$ with remainder, that is, the integer $q$ for which $N = q d + r$, $0 \le r \lt d$. (This is the floor of the number $N/d$: the greatest integer not greater than it.)</p>
+</div>
+<div class="box lemma" data-title="number of multiples">
+  <p>Among the numbers $1, 2, \ldots, N$, exactly $\floor{N/d}$ are divisible by $d$. If $d_1, \ldots, d_k$ are positive integers, then the number of those divisible by each of them is $\floor{N/L}$, where $L = \lcm(d_1, \ldots, d_k)$.</p>
+</div>
+<div class="box proof">
+  <p>The multiples of $d$ between $1$ and $N$ are $d, 2d, \ldots, qd$, where $qd \le N \lt (q+1)d$—this is exactly the division with remainder $N = qd + r$, $0 \le r \lt d$. For the second part: a number is a common multiple of the $d_i$ exactly when it is a multiple of $L$.</p>
+</div>
+
+<div class="box example" data-title="divisible by none of $2$, $3$, and $5$">
+  <p>How many of the numbers $1, 2, \ldots, 1000$ are divisible by none of $2$, $3$, and $5$?</p>
+  <p><strong>Solution.</strong> Let $H = \{1, \ldots, 1000\}$, and let $A_1$, $A_2$, $A_3$ be the sets of numbers divisible by $2$, $3$, and $5$, respectively. The lcm of distinct primes is their product, so the complement form gives
+  $$\begin{aligned} & 1000 - \left(\floor{\tfrac{1000}{2}} + \floor{\tfrac{1000}{3}} + \floor{\tfrac{1000}{5}}\right) \\ & \quad + \left(\floor{\tfrac{1000}{6}} + \floor{\tfrac{1000}{10}} + \floor{\tfrac{1000}{15}}\right) - \floor{\tfrac{1000}{30}} \\ & = 1000 - (500 + 333 + 200) \\ & \quad + (166 + 100 + 66) - 33 = 266. \end{aligned}$$</p>
+  <p><strong>Check by another method.</strong> Whether a number is divisible by $2$, $3$, or $5$ depends only on its remainder mod $30$, and among any $30$ consecutive numbers exactly $\varphi(30) = 8$ are relatively prime to $30$ (those with remainders $1, 7, 11, 13, 17, 19, 23, 29$). Since $1000 = 33 \cdot 30 + 10$, there are $33 \cdot 8 = 264$ such numbers among the first $990$, and among $991, \ldots, 1000$ there are $991$ and $997$ (remainders $1$ and $7$). That makes $266$ in all. ✓</p>
+  <p><strong>Why isn't it exactly $1000 \cdot \frac12 \cdot \frac23 \cdot \frac45 \approx 266.67$?</strong> Because $1000$ is not divisible by $30$, so the roundings in $\floor{\cdot}$ do not disappear. If $N$ is a multiple of $30$, inclusion–exclusion and the product give exactly the same result—we will take advantage of this soon for $\varphi$.</p>
+</div>
+
+<div class="box example" data-title="primes up to $100$: Legendre's idea">
+  <p>How many primes are there between $1$ and $100$?</p>
+  <p><strong>Idea.</strong> If a composite number $n \le 100$ has the form $n = ab$ with $1 \lt a \le b$, then $a^2 \le ab \le 100$, so $a \le 10$, and every prime divisor of $a$ is also at most $10$. So every composite number not greater than $100$ is divisible by one of $2, 3, 5, 7$. This is the essence of the sieve of Eratosthenes—and it is also where inclusion–exclusion got its other name, the sieve formula.</p>
+  <p><strong>Computation.</strong> Let's sieve the numbers $1, \ldots, 100$ with the primes $2, 3, 5, 7$ (four sets; every intersection consists of the multiples of an lcm, that is, of a product):
+  $$\begin{aligned} S_1 &= 50 + 33 + 20 + 14 = 117, \\ S_2 &= \floor{\tfrac{100}{6}} + \floor{\tfrac{100}{10}} + \floor{\tfrac{100}{14}} \\ &\quad + \floor{\tfrac{100}{15}} + \floor{\tfrac{100}{21}} + \floor{\tfrac{100}{35}} \\ &= 16 + 10 + 7 + 6 + 4 + 2 = 45, \\ S_3 &= \floor{\tfrac{100}{30}} + \floor{\tfrac{100}{42}} + \floor{\tfrac{100}{70}} + \floor{\tfrac{100}{105}} \\ &= 3 + 2 + 1 + 0 = 6, \\ S_4 &= \floor{\tfrac{100}{210}} = 0. \end{aligned}$$
+  The number of integers divisible by none of the four primes is $100 - 117 + 45 - 6 + 0 = 22$.</p>
+  <p><strong>Interpretation.</strong> These $22$ numbers are $1$ (which is not a prime) and the primes greater than $7$ up to $100$—by the idea above, there is no composite number among them. So there are $21$ primes greater than $7$, and to these we add the sieved-out $2, 3, 5, 7$. Hence there are $21 + 4 = 25$ primes up to $100$.</p>
+</div>
+
+<h2>The Formula for $\varphi$ via Inclusion–Exclusion</h2>
+<p>In the lesson <a href="../6/6-number-theory-04.html">Euler's Totient Function and Euler's Theorem</a>, we obtained the formula $\varphi(n) = n \prod_{p \mid n}\bigl(1 - \frac1p\bigr)$ from multiplicativity, that is, from the Chinese remainder theorem. Inclusion–exclusion gives a direct route that does not use the Chinese remainder theorem.</p>
+
+<div class="box lemma" data-title="expanding a product">
+  <p>For any numbers $x_1, \ldots, x_r$,
+  $$\prod_{i=1}^{r} (1 - x_i) = \sum_{I \subseteq \{1, \ldots, r\}} (-1)^{|I|} \prod_{i \in I} x_i,$$
+  where the empty product equals $1$.</p>
+</div>
+<div class="box proof">
+  <p>When we multiply out the product (by repeatedly applying the distributive property), from each factor we choose either $1$ or $-x_i$ and multiply these together; the expansion is the sum of the products over all such choices. If we choose $-x_i$ exactly for the indices in $I$, the product is $(-1)^{|I|} \prod_{i \in I} x_i$. Each $I$ corresponds to exactly one choice.</p>
+</div>
+
+<div class="box thm" data-title="$\varphi(n)$ from inclusion–exclusion">
+  <p>If the distinct prime divisors of the number $n \ge 2$ are $p_1, \ldots, p_r$, then
+  $$\varphi(n) = n \prod_{i=1}^{r} \Bigl(1 - \frac{1}{p_i}\Bigr).$$</p>
+</div>
+<div class="box proof">
+  <p>Let $H = \{1, \ldots, n\}$ and let $A_i$ be the set of its elements divisible by $p_i$. An element $k \in H$ is relatively prime to $n$ exactly when none of the $p_i$ divides it: if $k$ and $n$ had a common divisor greater than $1$, a prime divisor of it would also divide $n$, so it would be one of the $p_i$. Hence $\varphi(n) = |H \setminus (A_1 \cup \cdots \cup A_r)|$.</p>
+  <p>For an index set $I$, $A_I$ consists of the multiples of the number $P_I = \prod_{i \in I} p_i$ (the lcm of distinct primes is their product). Since $P_I \mid n$, rounding causes no trouble here: $|A_I| = n / P_I$. By the complement form and the lemma on expanding a product (with $x_i = 1/p_i$),
+  $$\begin{aligned} \varphi(n) &= \sum_{I} (-1)^{|I|} \frac{n}{P_I} = n \sum_{I} (-1)^{|I|} \prod_{i \in I} \frac{1}{p_i} \\ &= n \prod_{i=1}^{r} \Bigl(1 - \frac{1}{p_i}\Bigr). \end{aligned}$$</p>
+</div>
+<p>For example, for $n = 360 = 2^3 \cdot 3^2 \cdot 5$, inclusion–exclusion term by term gives
+$$\begin{aligned} \varphi(360) &= 360 - (180 + 120 + 72) \\ &\quad + (60 + 36 + 24) - 12 = 96, \end{aligned}$$
+the same as $360 \cdot \frac12 \cdot \frac23 \cdot \frac45 = 96$.</p>
+<div class="box note">
+  <p>The inclusion–exclusion derivation gives even more: for any $N$ it tells us how many of the numbers $1, \ldots, N$ are relatively prime to $n$—except that then we have to add up the terms $\floor{N/P_I}$, and the product form is no longer exact (see the example with $1000$).</p>
+</div>
+
+<h2>Misaddressed Letters: Derangements</h2>
+<p>Let's return to the opening question. Number the letters and their envelopes from $1$ to $n$. A placement is a permutation $\sigma$: the $i$th letter goes into envelope number $\sigma(i)$. We can also think of a permutation as a bijection from the set $\{1, \ldots, n\}$ to itself.</p>
+
+<div class="box def" data-title="fixed point, derangement">
+  <p>The number $i$ is a <strong>fixed point</strong> of the permutation $\sigma$ if $\sigma(i) = i$. A permutation with no fixed points is called a <strong>derangement</strong> (the problem of misaddressed letters asks exactly for the number of these). The number of derangements of $n$ elements is denoted by $D_n$; by convention, $D_0 = 1$ (the empty permutation has no fixed point).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 210" role="img" aria-label="Two placements of four letters. On the left, letter 1 goes into envelope 3, letter 2 into envelope 1, letter 3 into envelope 2, and letter 4 into its own envelope: this is a fixed point, marked in red. On the right, letter 1 goes into envelope 2, letter 2 into envelope 4, letter 3 into envelope 1, and letter 4 into envelope 3: none of them is in its place.">
+    <defs>
+      <marker id="k02-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/></marker>
+      <marker id="k02-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="135" y="18">one letter in its place</text>
+      <text x="425" y="18">no letter in its place</text>
+    </g>
+    <!-- arrows, left panel: 1→3, 2→1, 3→2, 4→4 -->
+    <g stroke-width="2" fill="none">
+      <line x1="45" y1="66" x2="161" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="105" y1="66" x2="49" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="165" y1="66" x2="109" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="225" y1="66" x2="225" y2="142" stroke="var(--red)" stroke-width="2.5" marker-end="url(#k02-ahr)"/>
+      <!-- right panel: 1→2, 2→4, 3→1, 4→3 -->
+      <line x1="335" y1="66" x2="391" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="395" y1="66" x2="511" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="455" y1="66" x2="339" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="515" y1="66" x2="459" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+    </g>
+    <!-- letters -->
+    <g stroke="currentColor" stroke-width="1.5" fill="var(--bg-elev)">
+      <circle cx="45" cy="48" r="18"/><circle cx="105" cy="48" r="18"/><circle cx="165" cy="48" r="18"/>
+      <circle cx="225" cy="48" r="18" stroke="var(--red)" stroke-width="2.5"/>
+      <circle cx="335" cy="48" r="18"/><circle cx="395" cy="48" r="18"/><circle cx="455" cy="48" r="18"/><circle cx="515" cy="48" r="18"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="45" y="54">1</text><text x="105" y="54">2</text><text x="165" y="54">3</text><text x="225" y="54" fill="var(--red)">4</text>
+      <text x="335" y="54">1</text><text x="395" y="54">2</text><text x="455" y="54">3</text><text x="515" y="54">4</text>
+    </g>
+    <!-- envelopes -->
+    <g stroke="currentColor" stroke-width="1.5" fill="var(--def-soft)">
+      <rect x="25" y="148" width="40" height="28" rx="2"/><rect x="85" y="148" width="40" height="28" rx="2"/><rect x="145" y="148" width="40" height="28" rx="2"/>
+      <rect x="205" y="148" width="40" height="28" rx="2" stroke="var(--red)" stroke-width="2.5"/>
+      <rect x="315" y="148" width="40" height="28" rx="2"/><rect x="375" y="148" width="40" height="28" rx="2"/><rect x="435" y="148" width="40" height="28" rx="2"/><rect x="495" y="148" width="40" height="28" rx="2"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <path d="M25,148 L45,163 L65,148"/><path d="M85,148 L105,163 L125,148"/><path d="M145,148 L165,163 L185,148"/>
+      <path d="M205,148 L225,163 L245,148" stroke="var(--red)"/>
+      <path d="M315,148 L335,163 L355,148"/><path d="M375,148 L395,163 L415,148"/><path d="M435,148 L455,163 L475,148"/><path d="M495,148 L515,163 L535,148"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="45" y="200">1</text><text x="105" y="200">2</text><text x="165" y="200">3</text><text x="225" y="200" fill="var(--red)">4</text>
+      <text x="335" y="200">1</text><text x="395" y="200">2</text><text x="455" y="200">3</text><text x="515" y="200">4</text>
+    </g>
+  </svg>
+  <figcaption>Letters on top, envelopes below; the arrow points from the $i$th letter to envelope number $\sigma(i)$. On the left, $\sigma(4) = 4$, so $4$ is a fixed point. On the right, no number is a fixed point: this permutation is one of the $D_4 = 9$ derangements.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the number of derangements">
+  <p>For every integer $n \ge 0$,
+  $$\begin{aligned} D_n &= n! \sum_{k=0}^{n} \frac{(-1)^k}{k!} \\ &= n!\Bigl(1 - \frac{1}{1!} + \frac{1}{2!} - \cdots + \frac{(-1)^n}{n!}\Bigr). \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $H$ be the set of all permutations of $\{1, \ldots, n\}$, so $|H| = n!$, and let $A_i$ be the set of those permutations for which $i$ is a fixed point. The number $D_n$ we want is exactly $|H \setminus (A_1 \cup \cdots \cup A_n)|$.</p>
+  <p>If $|I| = k$, then $A_I$ consists of the permutations that fix every element of $I$. These can permute the remaining $n - k$ elements among themselves arbitrarily (the “envelopes” in $I$ are already taken), and every such permutation works. So $|A_I| = (n - k)!$, which depends only on $k$. By the symmetric form,
+  $$D_n = \sum_{k=0}^{n} (-1)^k \binom{n}{k} (n-k)! = \sum_{k=0}^{n} (-1)^k \frac{n!}{k!}.$$</p>
+</div>
+
+<p>The first few values:</p>
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr></thead>
+  <tbody><tr><td>$D_n$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$9$</td><td>$44$</td><td>$265$</td><td>$1854$</td><td>$14{,}833$</td></tr></tbody>
+</table>
+<p>For example, $D_4 = 24 - 24 + 12 - 4 + 1 = 9$, in agreement with the nine placements listed in the introduction.</p>
+
+<div class="box note">
+  <p><strong>The same thing in disguise.</strong> Place $n$ rooks on an $n \times n$ chessboard so that no two of them attack each other: then every row and every column contains exactly one rook, and if the rook in row $i$ stands in column $\sigma(i)$, then $\sigma$ is a permutation. Leaving the main diagonal empty means exactly that $\sigma$ is a derangement. So the number of such placements is $D_n$.</p>
+</div>
+
+<h3>A recurrence with a combinatorial proof</h3>
+<p>Besides the formula, $D_n$ also satisfies a simple recurrence, which we prove by direct counting.</p>
+
+<div class="box thm" data-title="recurrence for $D_n$">
+  <p>If $n \ge 2$, then
+  $$D_n = (n - 1)\,(D_{n-1} + D_{n-2}).$$</p>
+</div>
+<div class="box proof">
+  <p>Let $\sigma$ be a derangement of the set $\{1, \ldots, n\}$, and let $j = \sigma(1)$; since $j \ne 1$, there are $n - 1$ possible values for it. For a fixed $j$ we distinguish two cases according to where letter $j$ goes.</p>
+  <p><strong>Case 1: $\sigma(j) = 1$.</strong> Then $1$ and $j$ “swap places.” The remaining $n - 2$ elements are permuted among themselves without fixed points, and conversely: every derangement of the remaining elements gives such a $\sigma$. That is $D_{n-2}$ possibilities.</p>
+  <p><strong>Case 2: $\sigma(j) \ne 1$.</strong> Let $i_0$ be the letter that goes into envelope $1$: $\sigma(i_0) = 1$; now $i_0 \ne 1$ and $i_0 \ne j$. Define a permutation $\tau$ of the set $\{2, \ldots, n\}$: let $\tau(i_0) = j$ (we put letter $i_0$ into the “freed-up” envelope $j$ instead of envelope $1$), and let $\tau(i) = \sigma(i)$ for every other $i$. This is indeed a permutation of $\{2, \ldots, n\}$ ($\sigma$ mapped $\{2, \ldots, n\}$ onto $\{1, \ldots, n\} \setminus \{j\}$, and we replaced its only value $1$ with $j$), and it has no fixed points: $\tau(i_0) = j \ne i_0$, and the other values are those of $\sigma$.</p>
+  <p>Conversely, from any derangement $\tau$ of $\{2, \ldots, n\}$ we can recover $\sigma$. Let $i_0$ be the element with $\tau(i_0) = j$; then $i_0 \ne j$, because $\tau(j) \ne j$. Let $\sigma(1) = j$, $\sigma(i_0) = 1$, and $\sigma = \tau$ everywhere else. This is a derangement, and $\sigma(j) = \tau(j) \ne 1$, so it belongs to Case 2. The two maps are inverses of each other, so the number of possibilities in Case 2 is $D_{n-1}$.</p>
+  <p>So for each $j$ there are $D_{n-1} + D_{n-2}$ permutations, which gives $(n-1)(D_{n-1} + D_{n-2})$ in total.</p>
+</div>
+<p>An even simpler relation can be read off from the closed formula. The sum $n \cdot D_{n-1} = n! \sum_{k=0}^{n-1} \frac{(-1)^k}{k!}$ consists of exactly the first $n$ terms of the formula for $D_n$, so
+$$D_n = n\,D_{n-1} + (-1)^n \qquad (n \ge 1).$$
+Check: $D_5 = 5 \cdot 9 - 1 = 44$, $D_6 = 6 \cdot 44 + 1 = 265$. (The second-order recurrence can also be recovered from this: $D_n - n D_{n-1} = (-1)^n = -\bigl(D_{n-1} - (n-1)D_{n-2}\bigr)$, which rearranges to $D_n = (n-1)(D_{n-1} + D_{n-2})$.)</p>
+
+<details class="more"><summary>Going further: $D_n$ is close to $n!/e$</summary>
+  <p>The ratio $D_n / n!$ tells us what fraction of the permutations are derangements. The values are: $0$; $0.5$; $0.3333$; $0.375$; $0.3667$; $0.3681$; $0.3679$; $0.3679$; … They settle down to a single number remarkably quickly, lying alternately below and above it.</p>
+  <p>Calculus shows that the infinite sum $1 - \frac1{1!} + \frac1{2!} - \frac1{3!} + \cdots$ equals $\frac1e \approx 0.367\,879$, where $e \approx 2.718\,28$ is the base of the natural logarithm (this number is introduced in later lessons). The difference between $D_n$ and $n!/e$ is less than $\frac{1}{n+1}$, so for $n \ge 1$, <strong>$D_n$ is the integer nearest to $n!/e$</strong>. For example, $10!/e \approx 1{,}334{,}960.9$, and indeed $D_{10} = 1{,}334{,}961$.</p>
+  <p>A surprising consequence: when the secretary places $10$ letters at random, about $36.8\%$ of the permutations are such that nobody gets their own letter—and for $1000$ letters the proportion is practically the same.</p>
+</details>
+
+<h2>The Number of Surjections</h2>
+<p>In how many ways can $n$ different gifts be distributed among $k$ children so that everyone gets at least one? A distribution is a function $f\colon A \to B$ from the set $A$ of gifts to the set $B$ of children, and the condition is that $f$ be <a href="../5/5-logic-01.html">surjective</a>: at least one arrow must arrive at each child.</p>
+
+<div class="box thm" data-title="the number of surjections">
+  <p>If $|A| = n \ge 1$ and $|B| = k$, then the number of surjections (onto functions) $A \to B$ is
+  $$\sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $H$ be the set of all functions $A \to B$: each element has $k$ possible images, so $|H| = k^n$ (ordered selections with repetition). For each element $b \in B$, let $A_b$ be the set of functions that <em>miss</em> $b$ (map nothing to $b$). A function is surjective exactly when it belongs to none of the sets $A_b$.</p>
+  <p>If $J \subseteq B$ is a $j$-element set, then $A_J$ consists of the functions that miss every element of $J$, that is, of the functions $A \to B \setminus J$: $|A_J| = (k - j)^n$. This depends only on $j$, and the symmetric form gives the claim. (The term $j = k$ is $0^n = 0$.)</p>
+</div>
+
+<div class="box example" data-title="five gifts, three children">
+  <p>Five different gifts are distributed among three children so that everyone gets something. In how many ways can this be done?</p>
+  <p><strong>Solution.</strong> By the theorem,
+  $$\begin{aligned} & 3^5 - \binom31 2^5 + \binom32 1^5 - \binom33 0^5 \\ & = 243 - 96 + 3 - 0 = 150. \end{aligned}$$</p>
+  <p><strong>Check by case analysis.</strong> The numbers of gifts the children get (ignoring order) are either $3+1+1$ or $2+2+1$. In the first case we choose the child with three gifts in $3$ ways and that child's gifts in $\binom53 = 10$ ways, and the remaining two gifts go to the other two children in $2$ ways: $60$. In the second case we choose the child with one gift in $3$ ways and that gift in $5$ ways, and then from the remaining four gifts we choose those of one of the other two children in $\binom42 = 6$ ways: $90$. That makes $150$ in all. ✓</p>
+</div>
+
+<div class="box cor" data-title="two surprising identities">
+  <p>For every integer $n \ge 1$,
+  $$\sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n = \begin{cases} 0, & \text{if } n \lt k, \\ n!, & \text{if } n = k. \end{cases}$$</p>
+</div>
+<div class="box proof">
+  <p>The left-hand side is the number of surjections. If $n \lt k$, there is no surjection: $n$ elements can have at most $n$ distinct images. If $n = k$, a surjection from a finite set onto a set of the same size is one-to-one (if two elements had the same image, the remaining $n - 2$ elements could not cover the remaining $n - 1$ values), that is, it is a bijection; there are $n!$ of these.</p>
+</div>
+<p>For example, for $n = k = 3$: $27 - 3 \cdot 8 + 3 \cdot 1 - 0 = 6 = 3!$, and for $n = 2$, $k = 3$: $9 - 3 \cdot 4 + 3 \cdot 1 - 0 = 0$. Identities like these are hard to prove algebraically—by counting they are almost self-evident.</p>
+<div class="box note">
+  <p>If instead of giving the gifts to $k$ children we put them into $k$ identical, indistinguishable boxes (at least one in each), then every distribution has been counted exactly $k!$ times (once for each ordering of the boxes), so the number of possibilities is the sum above divided by $k!$. This is the number of ways to partition an $n$-element set into $k$ nonempty parts, called a <strong>Stirling number of the second kind</strong>. For example, the five gifts can be split into three nonempty piles in $150 / 6 = 25$ ways.</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="no two identical letters adjacent">
+  <p>In how many ways can the letters $A, A, B, B, C, C$ be arranged in a row so that no two identical letters are next to each other?</p>
+  <p><strong>How could we come up with this?</strong> “Nowhere are two identical letters next to each other” means that none of three bad properties holds (the two $A$'s are adjacent; the two $B$'s are adjacent; the two $C$'s are adjacent)—we need inclusion–exclusion. The intersections are easy: if we require the two $A$'s to be adjacent, we “glue” them together into a single block $AA$.</p>
+  <p><strong>Solution.</strong> The total number of arrangements (permutations of a multiset) is $\frac{6!}{2!\,2!\,2!} = 90$. Let $A_X$ be the set of arrangements in which the two letters $X$ are adjacent ($X \in \{A, B, C\}$). These arrangements correspond one-to-one to the arrangements of the block $XX$ and the other four letters (the two identical letters can sit in the block in only one way):
+  $$|A_X| = \frac{5!}{2!\,2!} = 30.$$
+  With two blocks, four objects remain, including one pair of letters: $\frac{4!}{2!} = 12$; with three blocks, $3! = 6$. By the symmetric form,
+  $$90 - 3 \cdot 30 + 3 \cdot 12 - 6 = 30.$$</p>
+  <p><strong>What should we watch out for?</strong> In $|A_A \cap A_B|$ we do not require the $C$'s to be nonadjacent—in an intersection we only require that the listed conditions <em>hold</em>, and we say nothing about the rest. This is what makes the computation simple, and it is exactly what the inclusion–exclusion principle calls for.</p>
+</div>
+
+<div class="box example" data-title="couples at a round table">
+  <p>Four married couples sit down at a round table for eight. Two seatings are considered the same if one can be rotated into the other. How many seatings are there in which no couple sits side by side?</p>
+  <p><strong>Solution.</strong> We work with $n$ couples, $n \ge 2$, and substitute $n = 4$ at the end. The number of circular seatings of the $2n$ people is $(2n - 1)!$. Let $A_i$ be the set of seatings in which the $i$th couple sits side by side.</p>
+  <p>If we require $k$ couples to sit side by side, we glue each of these couples into a block. Then $2n - k$ “units” sit around the circle (the $k$ blocks and the other $2n - 2k$ people), and the number of circular seatings of these is $(2n - k - 1)!$; within each block the two people can sit in $2$ orders. So $N_k = 2^k (2n - k - 1)!$, and the number of good seatings is
+  $$\sum_{k=0}^{n} (-1)^k \binom{n}{k} 2^k (2n - k - 1)!.$$</p>
+  <p>For $n = 4$ the terms are:
+  $$\begin{aligned} & 7! - 4 \cdot 2 \cdot 6! + 6 \cdot 4 \cdot 5! \\ & \quad - 4 \cdot 8 \cdot 4! + 1 \cdot 16 \cdot 3! \\ & = 5040 - 5760 + 2880 - 768 + 96 \\ & = 1488. \end{aligned}$$</p>
+  <p><strong>Check on a small case.</strong> For $n = 2$ the formula gives $3! - 2 \cdot 2 \cdot 2! + 4 \cdot 1! = 2$; indeed, if the couples are $A$ and $a$, and $B$ and $b$, then only the circular orders $A, B, a, b$ and $A, b, a, B$ work. The block argument would fail for $n = 1$ (two people at a round table are always neighbors, and “seating $1$ unit around a circle” makes no sense)—that is why we assumed $n \ge 2$.</p>
+</div>
+
+<details class="more"><summary>Going further: the Bonferroni inequalities</summary>
+  <p>If we stop summing somewhere in the inclusion–exclusion formula, we do not get the exact value, but we do get <em>upper and lower bounds, alternately</em>:
+  $$\begin{aligned} \Bigl|\,\bigcup A_i\Bigr| &\le S_1, \\ \Bigl|\,\bigcup A_i\Bigr| &\ge S_1 - S_2, \\ \Bigl|\,\bigcup A_i\Bigr| &\le S_1 - S_2 + S_3, \end{aligned}$$
+  and so on: after an odd number of terms we get an upper bound, after an even number a lower bound. These are the <strong>Bonferroni inequalities</strong> (named after the Italian mathematician Carlo Emilio Bonferroni). They are useful when we do not know the higher intersections, only the first few $S_k$.</p>
+  <p><strong>Proof sketch.</strong> Again it is enough to look at a single element that belongs to exactly $m \ge 1$ sets; in the sum of the first $j$ terms it appears with weight
+  $$\sum_{k=1}^{j} (-1)^{k-1} \binom mk = 1 - \sum_{k=0}^{j} (-1)^k \binom mk.$$
+  By induction (using the Pascal's triangle relation $\binom mk = \binom{m-1}{k} + \binom{m-1}{k-1}$) one gets
+  $$\sum_{k=0}^{j} (-1)^k \binom mk = (-1)^j \binom{m-1}{j}.$$
+  So for odd $j$ the weight is $1 + \binom{m-1}{j} \ge 1$, and for even $j$ it is $1 - \binom{m-1}{j} \le 1$—exactly what the orange partial sums show in the interactive figure above. Elements outside the union always have weight $0$. Summing over all elements gives the inequalities. In Problems 13 and 14 we use the simplest lower bound, $S_1 - S_2$.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="“exactly” or “at least”?">
+  <p>The set $A_I$ contains the elements that belong to every set indexed by $I$—<em>and possibly to others as well</em>. If, when computing $|A_I|$, you require that they not belong to the other sets (“exactly these letters are in their places”), you get a wrong result: inclusion–exclusion does for you exactly what you would be trying to do by hand with that requirement.</p>
+</div>
+<div class="box warn" data-title="order in the index set">
+  <p>The terms of $S_k$ correspond to $k$-element <em>subsets</em>, not to ordered selections: there are $\binom nk$ of them, not $\frac{n!}{(n-k)!}$. If you fix “first the $i$th, then the $j$th,” you count every intersection $k!$ times.</p>
+</div>
+<div class="box warn" data-title="lcm, not product">
+  <p>The numbers divisible by both $4$ and $6$ are the multiples of $12$ (not of $24$). Only for pairwise relatively prime divisors is the modulus of the intersection equal to their product.</p>
+</div>
+<div class="box warn" data-title="the first correction is not enough">
+  <p>“The number of surjections is $k^n - k(k-1)^n$”—this is only the Bonferroni lower bound: the functions that miss two values were subtracted twice. For example, for $n = 3$, $k = 3$ it gives $27 - 24 = 3 \ne 6$. Every term of inclusion–exclusion is needed.</p>
+</div>
+<div class="box warn" data-title="forgotten internal order">
+  <p>When gluing, think about how many ways the inside of the block can be arranged: $1$ way for identical letters, $2$ ways for a married couple, $1$ way for a chain with a prescribed order (e.g., “$i + 1$ immediately after $i$”).</p>
+</div>
+
+<div class="box history">
+  <p>The problem of misaddressed letters was posed by Pierre Rémond de Montmort in 1708 in connection with a card game called “treize” (the cards are turned over one by one while counting from $1$ to $13$, and one watches whether the value of a card ever matches the number called out); it was solved by Nicolaus Bernoulli and later by Euler as well. The general form of the inclusion–exclusion principle was formulated by Abraham de Moivre and then, in the 19th century, by James Joseph Sylvester; the inequalities come from Bonferroni's work of 1936. A harder version of the couples problem—where, in addition, men and women alternate—is Édouard Lucas's famous “ménage problem” (1891).</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Six letters are put into six addressed envelopes, one in each. How many placements are there in which no letter goes into its own envelope?</p>
+  <div class="check" data-answer="265"></div>
+  <details class="hint"><p>$D_6 = 720\bigl(1 - 1 + \frac12 - \frac16 + \frac1{24} - \frac1{120} + \frac1{720}\bigr)$—or use the relation $D_n = n D_{n-1} + (-1)^n$.</p></details>
+  <details class="solution"><p>By the formula,
+  $$\begin{aligned} D_6 &= 720 - 720 + 360 - 120 \\ &\quad + 30 - 6 + 1 = 265. \end{aligned}$$
+  The same with the recurrence: $D_4 = 9$, $D_5 = 5 \cdot 9 - 1 = 44$, $D_6 = 6 \cdot 44 + 1 = 265$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>On the right-hand side of the inclusion–exclusion formula for $n$ sets (with the sums $S_1, S_2, \ldots, S_n$ written out), how many intersection sizes appear in total?</p>
+  <ul class="mc">
+    <li>$n$</li>
+    <li>$n^2$</li>
+    <li>$n!$</li>
+    <li data-correct>$2^n - 1$</li>
+    <li>$2^n$</li>
+  </ul>
+  <details class="solution"><p>Every nonempty index set $I \subseteq \{1, \ldots, n\}$ gives exactly one term, and the number of these is $\binom n1 + \binom n2 + \cdots + \binom nn = 2^n - 1$ (all $2^n$ subsets except the empty set). For example, for $n = 3$ there are $7$ terms, in agreement with the formula for three sets.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>How many of the numbers $1, 2, \ldots, 1000$ are neither a perfect square, nor a perfect cube, nor a perfect fifth power?</p>
+  <div class="check" data-answer="960"></div>
+  <details class="hint"><p>A number is both a perfect square and a perfect cube exactly when it is a perfect sixth power. In general: when is a positive integer both an $a$th power and a $b$th power?</p></details>
+  <details class="solution"><p>Let $A_2$, $A_3$, $A_5$ be the sets of perfect squares, perfect cubes, and perfect fifth powers, respectively. A positive integer is both an $a$th power and a $b$th power exactly when it is an $\lcm(a, b)$th power: by the fundamental theorem of arithmetic, this means that every exponent in its prime factorization is divisible by both $a$ and $b$, that is, by $\lcm(a, b)$. So:</p>
+  <ul>
+    <li>$|A_2| = 31$ ($31^2 = 961$, $32^2 = 1024$), $|A_3| = 10$, $|A_5| = 3$ ($1, 32, 243$);</li>
+    <li>sixth powers: $1, 64, 729$, that is, $3$; tenth powers: only $1$ ($2^{10} = 1024$); fifteenth powers: only $1$;</li>
+    <li>thirtieth powers: only $1$.</li>
+  </ul>
+  <p>The size of the union is $31 + 10 + 3 - 3 - 1 - 1 + 1 = 40$, so the number we want is $1000 - 40 = 960$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>How many of the numbers $1, 2, \ldots, 2026$ are relatively prime to $30$? Compute it in two ways: with the inclusion–exclusion principle and by using the period $30$.</p>
+  <div class="check" data-answer="540"></div>
+  <details class="hint"><p>$2026 = 67 \cdot 30 + 16$.</p></details>
+  <details class="solution"><p><strong>With inclusion–exclusion.</strong> We are looking for the numbers divisible by none of $2$, $3$, $5$:
+  $$\begin{aligned} & 2026 - (1013 + 675 + 405) \\ & \quad + (337 + 202 + 135) - 67 \\ & = 2026 - 2093 + 674 - 67 = 540. \end{aligned}$$
+  (Here $\floor{2026/3} = 675$, $\floor{2026/5} = 405$, $\floor{2026/6} = 337$, $\floor{2026/10} = 202$, $\floor{2026/15} = 135$, $\floor{2026/30} = 67$.)</p>
+  <p><strong>Using the period.</strong> $2026 = 67 \cdot 30 + 16$. Among the first $67 \cdot 30$ numbers there are $67 \cdot \varphi(30) = 67 \cdot 8 = 536$ such numbers, and among the remaining $16$ numbers ($2011, \ldots, 2026$, with remainders $1, \ldots, 16$) the ones with remainders $1, 7, 11, 13$ qualify: that is $4$ more. That makes $540$ in all.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>A four-member team preparing for a competition divides six different problems among themselves so that each problem is assigned to exactly one student and everyone gets at least one. In how many ways can they do this?</p>
+  <div class="check" data-answer="1560"></div>
+  <details class="solution"><p>We count the surjections from the six-element set of problems onto the four-element set of students:
+  $$\begin{aligned} & 4^6 - \binom41 3^6 + \binom42 2^6 - \binom43 1^6 + \binom44 0^6 \\ & = 4096 - 2916 + 384 - 4 + 0 = 1560. \end{aligned}$$
+  <strong>Check:</strong> the numbers of problems per student are $3+1+1+1$ or $2+2+1+1$. The first case: $4 \cdot \binom63 \cdot 3! = 480$; the second: the two students with two problems each can be chosen in $\binom42 = 6$ ways, they can get their problems in $\binom62\binom42 = 90$ ways, and the remaining two problems go to the other two students in $2$ ways: $6 \cdot 90 \cdot 2 = 1080$. That makes $1560$ in all. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>In how many ways can the digits $1, 1, 2, 2, 3, 3, 4, 4$ be arranged in a row so that no two equal digits are next to each other?</p>
+  <div class="check" data-answer="864"></div>
+  <details class="hint"><p>This is the same as the $AABBCC$ example, just with four pairs. How many objects remain after gluing $k$ blocks, and how many pairs remain among them?</p></details>
+  <details class="solution"><p>If we glue $k$ pairs of digits into blocks, $8 - k$ objects remain, among them $4 - k$ pairs of equal digits, so the number of arrangements is $\frac{(8-k)!}{2^{4-k}}$. By the symmetric form,
+  $$\begin{aligned} & \frac{8!}{2^4} - 4 \cdot \frac{7!}{2^3} + 6 \cdot \frac{6!}{2^2} - 4 \cdot \frac{5!}{2} + 4! \\ & = 2520 - 2520 + 1080 - 240 + 24 \\ & = 864. \end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>How many permutations of the set $\{1, \ldots, 6\}$ have exactly two fixed points? In general: how many permutations of the set $\{1, \ldots, n\}$ have exactly $r$ fixed points?</p>
+  <div class="check" data-answer="135"></div>
+  <details class="solution"><p>First we choose the fixed points: in $\binom nr$ ways. The remaining $n - r$ elements are permuted among themselves, and there can be no further fixed points among them: that gives $D_{n-r}$ possibilities. Conversely, every permutation with exactly $r$ fixed points arises in this way in exactly one way (from its set of fixed points). So the number is $\binom nr D_{n-r}$; for $n = 6$, $r = 2$ it is $\binom62 D_4 = 15 \cdot 9 = 135$.</p>
+  <p><em>Check:</em> $\sum_{r=0}^{6} \binom6r D_{6-r} = 265 + 6 \cdot 44 + 15 \cdot 9 + 20 \cdot 2 + 15 \cdot 1 + 6 \cdot 0 + 1 = 720 = 6!$, as it should be (every permutation has some number of fixed points).</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove the inclusion–exclusion principle by induction on the number of sets, using only the formula for two sets.</p>
+  <details class="hint"><p>Let $U = A_1 \cup \cdots \cup A_n$. Then $|U \cup A_{n+1}| = |U| + |A_{n+1}| - |U \cap A_{n+1}|$, and $U \cap A_{n+1}$ is also a union of $n$ sets.</p></details>
+  <details class="solution"><p>For $n = 1$ the statement is $|A_1| = S_1$, which is true. Suppose it holds for any $n$ sets, and let $n+1$ sets be given. Let $U = A_1 \cup \cdots \cup A_n$. By the formula for two sets,
+  $$\Bigl|\,\bigcup_{i=1}^{n+1} A_i\Bigr| = |U| + |A_{n+1}| - |U \cap A_{n+1}|.$$
+  By distributivity, $U \cap A_{n+1} = \bigcup_{i=1}^{n} B_i$, where $B_i = A_i \cap A_{n+1}$, and for a nonempty $I \subseteq \{1, \ldots, n\}$ we have $B_I = A_{I \cup \{n+1\}}$. Applying the inductive hypothesis to $|U|$ and to $\bigl|\bigcup B_i\bigr|$:
+  $$\begin{aligned} |U| &= \sum_{I} (-1)^{|I|-1} |A_I|, \\ |U \cap A_{n+1}| &= \sum_{I} (-1)^{|I|-1} |A_{I \cup \{n+1\}}|, \end{aligned}$$
+  where both sums run over the nonempty subsets $I$ of $\{1, \ldots, n\}$.
+  Now let's check that every nonempty subset $J$ of $\{1, \ldots, n+1\}$ appears exactly once, with sign $(-1)^{|J|-1}$:</p>
+  <ul>
+    <li>if $n + 1 \notin J$: only in the expansion of $|U|$, with sign $(-1)^{|J|-1}$;</li>
+    <li>if $J = \{n+1\}$: only in the term $|A_{n+1}|$, with sign $+$, and $(-1)^{1-1} = 1$;</li>
+    <li>if $J = I \cup \{n+1\}$, $I \ne \emptyset$: only in the expansion of $-|U \cap A_{n+1}|$, with sign $-(-1)^{|I|-1} = (-1)^{|I|} = (-1)^{|J|-1}$.</li>
+  </ul>
+  <p>This is exactly the inclusion–exclusion formula for $n + 1$ sets, which completes the induction.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that $D_n$ is odd if and only if $n$ is even.</p>
+  <details class="hint"><p>Use the relation $D_n = n D_{n-1} + (-1)^n$ modulo $2$.</p></details>
+  <details class="solution"><p>We show that $D_n \equiv n + 1 \pmod 2$ for every $n \ge 1$; this is exactly the claim. (For $n = 0$, $D_0 = 1$ is odd and $0$ is even, so the claim holds there too.) For $n = 1$, $D_1 = 0 \equiv 2$. If $n \ge 2$ and $D_{n-1} \equiv n \pmod 2$, then, since $(-1)^n \equiv 1 \pmod 2$,
+  $$\begin{aligned} D_n &= n D_{n-1} + (-1)^n \\ &\equiv n \cdot n + 1 \equiv n + 1 \pmod 2, \end{aligned}$$
+  because $n^2 - n = n(n-1)$ is the product of two consecutive integers, hence even. (In the table, $0, 1, 2, 9, 44, 265, \ldots$ do indeed alternate between even and odd.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3">
+  <p>How many orderings of the numbers $1, 2, \ldots, n$ are there in which, for no $i$, does $i + 1$ come immediately after $i$? Give the answer for $n = 6$ as a number, and prove that this number $Q_n$ equals $D_n + D_{n-1}$ ($n \ge 2$).</p>
+  <div class="check" data-answer="309"></div>
+  <details class="hint"><p>Bad properties: $T_i$ = “$i + 1$ comes immediately after $i$” ($i = 1, \ldots, n-1$). If you require $k$ of these, how many “chains” remain? For the rewriting: $\binom{n-1}{k}(n-k)! = \frac{n!}{k!} - \frac{(n-1)!}{(k-1)!}$.</p></details>
+  <details class="solution"><p><strong>The formula.</strong> Let $A_i$ be the set of orderings in which $i + 1$ comes immediately after $i$ ($1 \le i \le n - 1$). If we require these “links” for a $k$-element $I$, the numbers join up into chains of consecutive numbers ($i, i+1, \ldots$, with a required link between each adjacent pair). Each link reduces the number of pieces by one, so there are $n - k$ chains, and an ordering corresponds exactly to an ordering of the chains (the insides of the chains are fixed): $|A_I| = (n - k)!$. By the symmetric form,
+  $$Q_n = \sum_{k=0}^{n-1} (-1)^k \binom{n-1}{k} (n-k)!.$$
+  For $n = 6$: $720 - 5 \cdot 120 + 10 \cdot 24 - 10 \cdot 6 + 5 \cdot 2 - 1 = 309$.</p>
+  <p><strong>$Q_n = D_n + D_{n-1}$.</strong> Since $(n-k)! = (n-k) \cdot (n-1-k)!$,
+  $$\begin{aligned} \binom{n-1}{k}(n-k)! &= \frac{(n-1)!\,(n-k)}{k!} \\ &= \frac{n!}{k!} - \frac{(n-1)!}{(k-1)!} \end{aligned}$$
+  (the second term is $0$ for $k = 0$). Hence
+  $$\begin{aligned} Q_n &= \sum_{k=0}^{n-1} (-1)^k \frac{n!}{k!} - \sum_{k=1}^{n-1} (-1)^k \frac{(n-1)!}{(k-1)!} \\ &= \bigl(D_n - (-1)^n\bigr) + \sum_{j=0}^{n-2} (-1)^j \frac{(n-1)!}{j!} \\ &= D_n - (-1)^n + D_{n-1} - (-1)^{n-1} \\ &= D_n + D_{n-1}. \end{aligned}$$
+  (In the second line $j = k - 1$, and the first sum is missing the last term of $D_n$, namely $(-1)^n$; in the third line, the second sum is missing the last term of $D_{n-1}$.) Check: $Q_6 = 265 + 44 = 309$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="IMO 1987/1">
+  <p>For $n \ge 1$, let $p_n(k)$ denote the number of permutations of the set $\{1, 2, \ldots, n\}$ that have exactly $k$ fixed points. Prove that
+  $$\sum_{k=0}^{n} k \cdot p_n(k) = n!.$$</p>
+  <details class="hint"><p>By Problem 7, $p_n(k) = \binom nk D_{n-k}$. Use the identity $k\binom nk = n\binom{n-1}{k-1}$.</p></details>
+  <details class="solution"><p>By Problem 7, $p_n(k) = \binom nk D_{n-k}$, and $k\binom nk = k \cdot \frac{n!}{k!\,(n-k)!} = n \cdot \frac{(n-1)!}{(k-1)!\,(n-k)!} = n\binom{n-1}{k-1}$ (if $k \ge 1$). So, dropping the $k = 0$ term and substituting $j = k - 1$,
+  $$\begin{aligned} \sum_{k=1}^{n} k \cdot p_n(k) &= n \sum_{k=1}^{n} \binom{n-1}{k-1} D_{n-k} \\ &= n \sum_{j=0}^{n-1} \binom{n-1}{j} D_{(n-1)-j} \\ &= n \sum_{j=0}^{n-1} p_{n-1}(j). \end{aligned}$$
+  The last sum is the number of all permutations of $n - 1$ elements, grouped by their number of fixed points (addition principle), that is, $(n-1)!$. The result is $n \cdot (n-1)! = n!$.</p>
+  <p><em>Remark.</em> The left-hand side can also be viewed as the number of pairs $(\sigma, i)$ with $\sigma(i) = i$. If we fix $i$ first, there are $(n-1)!$ such $\sigma$, and there are $n$ choices for $i$—this is a shorter proof by “counting in two ways,” an idea we return to in the lesson Double Counting.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Let $A_1, \ldots, A_n$ be subsets of a finite universal set $H$ ($S_0 = |H|$), and let $0 \le r \le n$. Prove that the number $E_r$ of elements that belong to <em>exactly</em> $r$ of the sets is
+  $$E_r = \sum_{k=r}^{n} (-1)^{k-r} \binom{k}{r} S_k.$$
+  Check the formula for the fixed points of permutations: it gives the same result as Problem 7.</p>
+  <details class="hint"><p>An element that belongs to exactly $m$ sets has weight $\sum_k (-1)^{k-r} \binom mk \binom kr$. Choosing $k$ elements from an $m$-element set and then $r$ of those is the same as choosing the $r$ first and then the further $k - r$.</p></details>
+  <details class="solution"><p>Let $x$ be an element that belongs to exactly $m$ sets. As in the main proof, it appears $\binom mk$ times in $S_k$, so its weight on the right-hand side is
+  $$w = \sum_{k=r}^{m} (-1)^{k-r} \binom mk \binom kr.$$
+  If $m \lt r$, the sum is empty and $w = 0$. Otherwise $\binom mk \binom kr = \binom mr \binom{m-r}{k-r}$: both sides count the ways to choose a $k$-element part of an $m$-element set together with an $r$-element part inside it (on the right, first the small part, then the further $k - r$ elements from the remaining $m - r$). So, writing $j = k - r$,
+  $$w = \binom mr \sum_{j=0}^{m-r} (-1)^j \binom{m-r}{j},$$
+  which, by the lemma on alternating sums, is $0$ if $m \gt r$ and $1$ if $m = r$. So the right-hand side counts exactly the elements that belong to exactly $r$ sets, each of them once.</p>
+  <p><strong>Fixed points.</strong> Here $S_k = \binom nk (n-k)! = \frac{n!}{k!}$, so
+  $$\begin{aligned} E_r &= \sum_{k=r}^{n} (-1)^{k-r} \frac{k!}{r!\,(k-r)!} \cdot \frac{n!}{k!} \\ &= \frac{n!}{r!} \sum_{j=0}^{n-r} \frac{(-1)^j}{j!} = \frac{n!}{r!\,(n-r)!}\, D_{n-r}, \end{aligned}$$
+  that is, $E_r = \binom nr D_{n-r}$, in agreement with Problem 7.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1989/6">
+  <p>Let $n \ge 1$. A permutation $(x_1, x_2, \ldots, x_{2n})$ of the set $\{1, 2, \ldots, 2n\}$ has <em>property P</em> if $|x_i - x_{i+1}| = n$ for at least one $1 \le i \le 2n - 1$. Prove that there are more permutations with property P than without it.</p>
+  <details class="hint"><p>The difference of two numbers is $n$ exactly when they form a pair $\{k, k+n\}$ for some $1 \le k \le n$. Let $A_k$ be the set of permutations in which $k$ and $k + n$ are adjacent. It suffices to show that the union contains more than half of all permutations—and for that the lower bound $S_1 - S_2$ is enough.</p></details>
+  <details class="solution"><p><strong>The sets.</strong> The condition $|x_i - x_{i+1}| = n$ means that two adjacent entries form a pair $\{k, k+n\}$ ($1 \le k \le n$); there are $n$ such pairs, and every number from $1$ to $2n$ belongs to exactly one pair. Let $A_k$ be the set of permutations in which $k$ and $k + n$ are adjacent. The permutations with property P are exactly the elements of $A_1 \cup \cdots \cup A_n$.</p>
+  <p><strong>The intersections.</strong> For $A_k$ we glue the two numbers into a block: we order $2n - 1$ objects and choose the internal order of the block ($2$ ways), so $|A_k| = 2\,(2n-1)!$. For two different pairs ($j \ne k$) there are two blocks and $2n - 4$ other numbers, that is, $2n - 2$ objects: $|A_j \cap A_k| = 4\,(2n-2)!$. So
+  $$\begin{aligned} S_1 &= 2n\,(2n-1)!, \\ S_2 &= \binom n2 \cdot 4\,(2n-2)! \\ &= 2n(n-1)\,(2n-2)!. \end{aligned}$$</p>
+  <p><strong>The lower bound.</strong> A permutation that lies in exactly $m$ of the sets is counted $m$ times by $S_1$ and $\binom m2$ times by $S_2$, and $m - \binom m2 = \frac{m(3-m)}{2} \le 1$ for every integer $m \ge 0$ (for $m = 0$ it is $0$). Therefore $S_1 - S_2 \le |A_1 \cup \cdots \cup A_n|$ (this is the first lower bound among the Bonferroni inequalities). Hence
+  $$\begin{aligned} |A_1 \cup \cdots \cup A_n| &\ge 2n(2n-1)\,(2n-2)! \\ &\quad - 2n(n-1)\,(2n-2)! \\ &= 2n^2\,(2n-2)!. \end{aligned}$$</p>
+  <p><strong>Comparison.</strong> Half of all permutations is
+  $$\begin{aligned} \frac{(2n)!}{2} &= n(2n-1)\,(2n-2)! \\ &= (2n^2 - n)\,(2n-2)!, \end{aligned}$$
+  which is less than $2n^2\,(2n-2)!$. So the permutations with property P make up more than half of all permutations, that is, there are more of them than permutations without property P.</p>
+  <p><em>Takeaway.</em> Computing the exact value with the full inclusion–exclusion formula would also work, but it is unnecessary: the question is only a comparison, and for that the first two terms are enough.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic competition problem">
+  <p>Nine polygons lie in a square of area $1$, each of area at least $\frac15$. Prove that two of them have an intersection of area at least $\frac{1}{45}$.</p>
+  <details class="hint"><p>The simplest case of the Bonferroni inequalities, $S_1 - S_2 \le |A_1 \cup \cdots \cup A_n|$, holds for areas as well as for numbers of elements—by the same “how many times is a point counted?” argument. How many pairs are there?</p></details>
+  <details class="solution"><p><strong>Step 1: the bound.</strong> Let $T_1, \ldots, T_9$ denote the areas of the polygons and $T_{ij}$ the area of the intersection of the $i$th and $j$th polygons. Divide the square into finitely many parts according to which polygons a point belongs to (the boundaries of the polygons consist of finitely many segments, so these parts are unions of polygonal regions, and their areas make sense and add up). A part that belongs to exactly $m$ polygons appears $m$ times in the sum $\sum T_i$ and $\binom m2$ times in the sum $\sum_{i \lt j} T_{ij}$. Since for every integer $m \ge 0$
+  $$m - \binom m2 = \frac{m(3 - m)}{2} \le 1$$
+  (this equals $0, 1, 1, 0$ for $m = 0, 1, 2, 3$, respectively, and is negative for larger $m$), adding up over the areas of the parts gives
+  $$\sum_{i} T_i - \sum_{i \lt j} T_{ij} \le U \le 1,$$
+  where $U$ is the area of the union of the polygons.</p>
+  <p><strong>Step 2: averaging.</strong> Since $\sum T_i \ge 9 \cdot \frac15 = \frac95$, it follows that $\sum_{i \lt j} T_{ij} \ge \frac95 - 1 = \frac45$. The number of pairs is $\binom92 = 36$. If every $T_{ij}$ were less than $\frac1{45}$, their sum would be less than $36 \cdot \frac1{45} = \frac45$—a contradiction. So there is a pair with $T_{ij} \ge \frac1{45}$.</p>
+  <p><em>Takeaway.</em> The full inclusion–exclusion formula would be useless here (we know nothing about the triple, quadruple, … intersections), but the truncated form is just enough.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Inclusion–exclusion:</strong> $\bigl|\bigcup A_i\bigr| = S_1 - S_2 + \cdots + (-1)^{n-1}S_n$, where $S_k$ is the sum of the sizes of the $k$-fold intersections ($\binom nk$ terms). In complement form: the number of elements in none of the $A_i$ is $\sum_{k=0}^{n}(-1)^k S_k$, with $S_0 = |H|$.</li>
+    <li><strong>Proof:</strong> an element in exactly $m$ sets has weight $\sum_k (-1)^k \binom mk$, which for $m \ge 1$ is $(1-1)^m = 0$—every element counts exactly once (or not at all).</li>
+    <li><strong>Symmetric case:</strong> if $|A_I| = N_k$ depends only on $|I| = k$, the answer is $\sum_k (-1)^k\binom nk N_k$. In the intersections we only require the bad properties and do not forbid the others; gluing is a common tool.</li>
+    <li><strong>Misaddressed letters:</strong> $D_n = n!\sum_{k=0}^{n} \frac{(-1)^k}{k!}$, $D_n = (n-1)(D_{n-1} + D_{n-2})$, and $D_n = nD_{n-1} + (-1)^n$ (going further: $D_n$ is the integer nearest to $n!/e$).</li>
+    <li><strong>Surjections</strong> from an $n$-element set onto a $k$-element set: $\sum_{j=0}^{k} (-1)^j \binom kj (k-j)^n$.</li>
+    <li><strong>Number theory:</strong> the number of integers up to $N$ divisible by each of $d_1, \ldots, d_k$ is $\floor{N/L}$, where $L = \lcm(d_1, \ldots, d_k)$; from this we get the number of primes up to $100$ and $\varphi(n) = n\prod_{p \mid n}(1 - \frac1p)$.</li>
+    <li><strong>Bonferroni:</strong> stopping inclusion–exclusion partway gives upper and lower bounds alternately—useful even when we know nothing about the higher intersections.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

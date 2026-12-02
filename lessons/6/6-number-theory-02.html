@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fermat's Little Theorem and Wilson's Theorem</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-02">
+<main class="lesson">
+
+<h1>Fermat's Little Theorem and Wilson's Theorem</h1>
+<p class="lead">Modulo a prime, the remainders of powers and of products behave with surprising regularity:
+$$\begin{gathered}a^{p-1} \equiv 1 \pmod p \ \ (\text{if } p \nmid a),\\ (p-1)! \equiv -1 \pmod p.\end{gathered}$$
+In this lesson we prove both theorems (Fermat's little theorem in two different ways), learn to use them to compute the remainders of huge powers quickly, and solve classic competition problems with them.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are three questions that we will answer in a few lines by the end of the lesson:</p>
+<ol>
+  <li><strong>What is the remainder when $2^{100}$ is divided by $13$?</strong> $2^{100}$ is a $31$-digit number; computing it is tedious, but its remainder can be found in your head.</li>
+  <li><strong>What is the largest integer that divides $n^{13} - n$ for every integer $n$?</strong> For small $n$: $2^{13} - 2 = 8190$, $3^{13} - 3 = 1{,}594{,}320$. The answer is $2730$—but why exactly this number?</li>
+  <li><strong>Can we decide whether a number is prime without looking for a divisor?</strong> Let's look at the remainder of $2^{n-1}$ when divided by $n$:</li>
+</ol>
+
+<table class="compact">
+  <tbody>
+    <tr><th>$n$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr>
+    <tr><th>remainder</th><td>$0$</td><td><strong>$1$</strong></td><td>$0$</td><td><strong>$1$</strong></td><td>$2$</td><td><strong>$1$</strong></td><td>$0$</td></tr>
+    <tr><th>$n$</th><th>$9$</th><th>$10$</th><th>$11$</th><th>$12$</th><th>$13$</th><th>$14$</th><th>$15$</th></tr>
+    <tr><th>remainder</th><td>$4$</td><td>$2$</td><td><strong>$1$</strong></td><td>$8$</td><td><strong>$1$</strong></td><td>$2$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>(The table shows the remainder of $2^{n-1}$ upon division by $n$; from now on, the notation “$x \bmod n$” also means the remainder of $x$ upon division by $n$.) For the odd primes we always get $1$, and for the composite numbers we do not. This is no coincidence—it is Fermat's little theorem. Whether the converse also holds, that is, whether a remainder of $1$ already guarantees a prime, is something we return to at the end of the lesson, in the “Going further” section.</p>
+
+<p>This lesson builds on the lessons <a href="../4/4-number-theory-03.html">Congruences</a>, <a href="../5/5-number-theory-01.html">Congruences in Competition Problems: Unsolvability and Remainders of Powers</a>, and <a href="../4/4-combinatorics-02.html">The Binomial Theorem and Pascal's Triangle</a>, as well as on the <a href="6-number-theory-01.html">previous lesson</a>, on modular inverses. Throughout, we use Euclid's lemma: if a prime $p$ divides the product $ab$, then $p \mid a$ or $p \mid b$.</p>
+
+<h2>Experiment: Remainders of Powers Modulo a Prime</h2>
+<p>Let's write down the remainders of the powers $a, a^2, \ldots, a^6$ modulo $7$ for $a = 1, 2, \ldots, 6$. (Each entry in a row is the remainder of $a$ times the previous entry, so this goes quickly even in your head.)</p>
+
+<table class="compact">
+  <thead><tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th><th>$a^5$</th><th>$a^6$</th></tr></thead>
+  <tbody>
+    <tr><th>$1$</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$2$</th><td>$2$</td><td>$4$</td><td>$1$</td><td>$2$</td><td>$4$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$3$</th><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$4$</th><td>$4$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$2$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$5$</th><td>$5$</td><td>$4$</td><td>$6$</td><td>$2$</td><td>$3$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$6$</th><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$6$</td><td><strong>$1$</strong></td></tr>
+  </tbody>
+</table>
+<p>The last column is all $1$s: $a^6 \equiv 1 \pmod 7$ for every $a$ not divisible by $7$. The rows repeat with periods of different lengths ($1$, $3$, $6$, $3$, $6$, $2$), but every period divides $6$, so the $6$th power is $1$ everywhere. In the lesson <a href="../5/5-number-theory-01.html">Congruences in Competition Problems: Unsolvability and Remainders of Powers</a> we only proved that for a relatively prime base there is <em>some</em> exponent $1 \le k \le m$ with $a^k \equiv 1 \pmod m$; now we conjecture that for a prime modulus a single exponent, common to all bases, works: $p - 1$.</p>
+<p>For a composite modulus this fails. Modulo $9$, the remainders of the eighth powers for $a = 1, \ldots, 8$ are
+$$1,\ 4,\ 0,\ 7,\ 7,\ 0,\ 4,\ 1,$$
+so, for example, $2^8 = 256 \equiv 4 \pmod 9$, even though $\gcd(2,\,9) = 1$. So the conjecture is about a <em>prime</em> modulus. Why this is so will become clear from the proof.</p>
+
+<h2>Reminder: Residue Systems and Inverses</h2>
+<div class="box note">
+  <p>From the <a href="6-number-theory-01.html">previous lesson</a>: $m$ integers form a <strong>complete residue system</strong> modulo $m$ if, upon division by $m$, they give each possible remainder ($0, 1, \ldots, m-1$) exactly once. A <strong>reduced residue system</strong> modulo $m$ is a set of numbers that represents each remainder relatively prime to $m$ exactly once. For a prime modulus $p$, the numbers $1, 2, \ldots, p-1$ form a reduced residue system.</p>
+  <p>The <strong>inverse</strong> of $x$ modulo $m$ is an integer $x'$ such that $x x' \equiv 1 \pmod m$. An inverse exists if and only if $\gcd(x,\,m) = 1$, and it is unique modulo $m$. So for a prime modulus, every number not divisible by $p$ has an inverse.</p>
+</div>
+
+<h2>Fermat's Little Theorem</h2>
+<div class="box thm" data-title="Fermat's little theorem">
+  <p>Let $p$ be a prime and $a$ any integer. Then
+  $$a^p \equiv a \pmod p.$$
+  If, in addition, $p \nmid a$, then
+  $$a^{p-1} \equiv 1 \pmod p.$$</p>
+</div>
+<p>The two forms follow from each other. If $p \nmid a$ and $a^{p-1} \equiv 1$, then multiplying by $a$ gives $a^p \equiv a$; and if $p \mid a$, then $a^p \equiv 0 \equiv a$. Conversely, if $a^p \equiv a$, that is, $a \cdot a^{p-1} \equiv a \cdot 1$, and $p \nmid a$, then $\gcd(a,\,p) = 1$, so we may cancel $a$: $a^{p-1} \equiv 1$. Thus the first form holds for every integer, while the second holds only for integers not divisible by $p$ (if $p \mid a$, then $a^{p-1} \equiv 0$).</p>
+
+<h3>How could we come up with the proof?</h3>
+<p>Multiply the numbers $1, 2, \ldots, 6$ by $3$ and look at the remainders modulo $7$:</p>
+<table class="compact">
+  <tbody>
+    <tr><th>$k$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+    <tr><th>$3k$</th><td>$3$</td><td>$6$</td><td>$9$</td><td>$12$</td><td>$15$</td><td>$18$</td></tr>
+    <tr><th>$3k \bmod 7$</th><td>$3$</td><td>$6$</td><td>$2$</td><td>$5$</td><td>$1$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>The bottom row contains the same numbers as the top row, just in a different order! So if we multiply each row together, the products are congruent:
+$$(3 \cdot 1)(3 \cdot 2)\cdots(3 \cdot 6) \equiv 1 \cdot 2 \cdots 6 \pmod 7,$$
+that is, $3^6 \cdot 6! \equiv 6! \pmod 7$. Since $6! = 720$ is not divisible by $7$, we may cancel it: $3^6 \equiv 1 \pmod 7$. This idea works in general. In the figure below you can explore when multiplication by $a$ “shuffles” the remainders.</p>
+
+<figure class="geo" data-bbox="-7.2,7.6,7.2,-8.4" data-hint="Drag the two sliders: m is the modulus, a is the multiplier.">
+  <script type="text/geo">
+    const R = 3.5;
+    const ms = b.create('slider', [[-5.6, 6.7], [1.4, 6.7], [3, 7, 17]], {name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const as = b.create('slider', [[-5.6, 5.8], [1.4, 5.8], [1, 3, 16]], {name: 'a', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const M = () => Math.round(ms.Value());
+    const A = () => Math.round(as.Value());
+    const P = (k, m, r) => [r * Math.sin(2 * Math.PI * k / m), r * Math.cos(2 * Math.PI * k / m)];
+    const powmod = (a, e, m) => { let r = 1 % m; for (let i = 0; i < e; i++) r = (r * a) % m; return r; };
+    const factmod = (m) => { let r = 1 % m; for (let i = 2; i < m; i++) r = (r * i) % m; return r; };
+    const state = () => {
+      const m = M(), a = A() % m, img = [], cnt = new Array(m).fill(0);
+      for (let k = 1; k < m; k++) { img[k] = (a * k) % m; cnt[img[k]]++; }
+      let perm = true;
+      for (let k = 1; k < m; k++) if (img[k] === 0 || cnt[img[k]] > 1) perm = false;
+      return {m, a, img, cnt, perm};
+    };
+    // the circle and the dots for the residues
+    b.create('circle', [[0, 0], R], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false, dash: 2});
+    const dots = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 2, fillColor: C.fg, highlight: false});
+    dots.updateDataArray = function () {
+      const m = M(); this.dataX = []; this.dataY = [];
+      for (let k = 0; k < m; k++) {
+        const [x, y] = P(k, m, R);
+        for (let i = 0; i <= 12; i++) { this.dataX.push(x + 0.09 * Math.cos(i * Math.PI / 6)); this.dataY.push(y + 0.09 * Math.sin(i * Math.PI / 6)); }
+        this.dataX.push(NaN); this.dataY.push(NaN);
+      }
+    };
+    for (let k = 0; k < 17; k++) {
+      b.create('text', [() => P(k, M(), R + 0.6)[0], () => P(k, M(), R + 0.6)[1], () => (k < M() ? String(k) : '')],
+        {anchorX: 'middle', anchorY: 'middle', fontSize: 15, fixed: true, highlight: false, strokeColor: k === 0 ? C.muted : C.fg});
+    }
+    // arrows: k -> the remainder of a·k
+    const arrows = (bad) => function () {
+      const s = state(); this.dataX = []; this.dataY = [];
+      const X = this.dataX, Y = this.dataY;
+      for (let k = 1; k < s.m; k++) {
+        const t = s.img[k];
+        const isBad = (t === 0 || s.cnt[t] > 1);
+        if (isBad !== bad) continue;
+        if (t === k) {
+          const [cx, cy] = P(k, s.m, R - 0.42);
+          for (let i = 0; i <= 16; i++) { X.push(cx + 0.3 * Math.cos(i * Math.PI / 8)); Y.push(cy + 0.3 * Math.sin(i * Math.PI / 8)); }
+          X.push(NaN); Y.push(NaN);
+          continue;
+        }
+        const [x1, y1] = P(k, s.m, R), [x2, y2] = P(t, s.m, R);
+        const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const sx = x1 + 0.2 * ux, sy = y1 + 0.2 * uy, ex = x2 - 0.2 * ux, ey = y2 - 0.2 * uy;
+        X.push(sx, ex, NaN); Y.push(sy, ey, NaN);
+        const h = 0.32, c = Math.cos(0.42), sn = Math.sin(0.42);
+        X.push(ex - h * (ux * c - uy * sn), ex, ex - h * (ux * c + uy * sn), NaN);
+        Y.push(ey - h * (uy * c + ux * sn), ey, ey - h * (uy * c - ux * sn), NaN);
+      }
+    };
+    const good = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 2, highlight: false});
+    good.updateDataArray = arrows(false);
+    const badc = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    badc.updateDataArray = arrows(true);
+    const sup = (n) => String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+    b.create('text', [-6.8, -4.9, () => {
+      const s = state();
+      return 'm = ' + s.m + ', a = ' + A() + (A() >= s.m ? ' ≡ ' + s.a + ' (mod ' + s.m + ')' : '');
+    }], {fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-6.8, -5.8, () => (state().perm ? 'remainders of a·k: 1, …, m − 1 in a new order' : 'no shuffle: a collision or a remainder of 0')],
+      {fontSize: 15, fixed: true, highlight: false, strokeColor: () => (state().perm ? C.blue : C.red)});
+    b.create('text', [-6.8, -6.7, () => {
+      const s = state();
+      return s.a + sup(s.m - 1) + ' mod ' + s.m + ' = ' + powmod(s.a, s.m - 1, s.m);
+    }], {fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-6.8, -7.6, () => (M() - 1) + '! mod ' + M() + ' = ' + factmod(M())],
+      {fontSize: 15, fixed: true, highlight: false});
+  </script>
+  <figcaption>The circle shows the residues modulo $m$; a blue arrow points from residue $k$ to the residue of $a \cdot k$ (a small loop means that $a k \equiv k$). Set $m$ to a prime and choose $a$ not divisible by $m$: then exactly one arrow enters each nonzero residue (and none enters $0$). If $\gcd(a,\,m) \gt 1$ (e.g., $m = 12$, $a = 8$, or $a = m$ for a prime $m$), red arrows mark the collisions. Also watch the remainders of $a^{m-1}$ and of $(m-1)!$: for a prime $m$ (with $m \nmid a$) they are always $1$ and $m - 1$, respectively; with the setting $m = 9$, $a = 2$, multiplication still shuffles the residues, yet the result is not $1$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="multiplication shuffles the residues">
+  <p>Let $p$ be a prime and $p \nmid a$. Then the remainders of the numbers
+  $$a,\ 2a,\ 3a,\ \ldots,\ (p-1)a$$
+  upon division by $p$ are the numbers $1, 2, \ldots, p-1$, each exactly once (in some order).</p>
+</div>
+<div class="box proof">
+  <p><em>None of them is divisible by $p$.</em> If $p \mid ka$ for some $1 \le k \le p-1$, then by Euclid's lemma $p \mid k$ or $p \mid a$. The first is impossible because $0 \lt k \lt p$, and the second is ruled out by the hypothesis.</p>
+  <p><em>Any two of them give different remainders.</em> If $ia \equiv ja \pmod p$ with $1 \le j \lt i \le p - 1$, then $p \mid (i - j)a$, and in the same way it would follow that $p \mid i - j$; but $0 \lt i - j \lt p$. Contradiction.</p>
+  <p>So we have $p - 1$ different nonzero remainders, and there are exactly $p-1$ nonzero remainders in all ($1, \ldots, p-1$). Hence each occurs exactly once. (This is a special case of the theorem of the <a href="6-number-theory-01.html">previous lesson</a>: multiplying a reduced residue system by $a$ gives a reduced residue system.)</p>
+</div>
+
+<div class="box proof" data-title="first approach: with residue systems">
+  <p>It suffices to prove the second form, so let $p \nmid a$. By the lemma, the remainders of the numbers $a, 2a, \ldots, (p-1)a$ are the numbers $1, 2, \ldots, p-1$ in a different order, so their products are congruent too:
+  $$\begin{aligned}
+  &a \cdot 2a \cdot 3a \cdots (p-1)a\\
+  &\quad\equiv 1 \cdot 2 \cdot 3 \cdots (p-1) \pmod p.
+  \end{aligned}$$
+  On the left there are $p - 1$ factors of $a$, so
+  $$a^{p-1} \cdot (p-1)! \equiv (p-1)! \pmod p.$$
+  The factors of $(p-1)!$ are all positive integers less than $p$, none of them divisible by $p$, so by Euclid's lemma neither is their product: $\gcd\big((p-1)!,\,p\big) = 1$. A congruence may be divided by a number relatively prime to the modulus, so
+  $$a^{p-1} \equiv 1 \pmod p.$$</p>
+</div>
+
+<div class="box note" data-title="where did we use that $p$ is prime?">
+  <p>Twice. First in the lemma: if $m$ is composite and $\gcd(a,\,m) \gt 1$, multiplication does not shuffle the residues (the red arrows in the figure). Second—and this is the more important one—when cancelling. In the case $m = 9$, $a = 2$, the remainders of $2, 4, \ldots, 16$ really are the numbers $1, \ldots, 8$ in a different order, so $2^8 \cdot 8! \equiv 8! \pmod 9$ is true. But $8! = 40{,}320$ is divisible by $9$, so this congruence reads $0 \equiv 0$ and says nothing about $2^8$. If we multiply only the residues relatively prime to $9$ ($1, 2, 4, 5, 7, 8$), the cancellation does work, and we get $2^6 \equiv 1 \pmod 9$—this idea will lead to Euler's theorem.</p>
+</div>
+
+<h2>Second Proof: With the Binomial Theorem</h2>
+<p>Now we take a completely different route: we prove the form $a^p \equiv a$ by induction on $a$. If the statement holds for $a$, we need to express $(a+1)^p$ in terms of $a^p$—that is exactly what the binomial theorem is for. The key is that the inner coefficients of row $p$ are all divisible by $p$. This is easy to see in Pascal's triangle: row $5$ is $1, 5, 10, 10, 5, 1$, and row $7$ is $1, 7, 21, 35, 35, 21, 7, 1$.</p>
+
+<div class="box lemma" data-title="$p \mid \binom pk$">
+  <p>If $p$ is a prime and $1 \le k \le p - 1$, then $p \mid \dbinom pk$.</p>
+</div>
+<div class="box proof">
+  <p>From the formula for the binomial coefficient,
+  $$k! \cdot (p-k)! \cdot \binom pk = p!.$$
+  The right-hand side is divisible by $p$, so the left-hand side is too. Every factor of $k!$ and of $(p-k)!$ lies between $1$ and $p - 1$ (since $k \le p-1$ and $p - k \le p - 1$), so none of them is divisible by $p$. By Euclid's lemma, $p$ can then divide only the third factor, $\binom pk$.</p>
+</div>
+<div class="box warn">
+  <p>For composite $n$ the lemma is false: $\binom 42 = 6$ is not divisible by $4$, and $\binom 63 = 20$ is not divisible by $6$. The proof breaks down here because $n$ can divide the product $k!\,(n-k)!$ without dividing any of its factors—Euclid's lemma holds only for primes.</p>
+</div>
+
+<div class="box cor" data-title="raising to the $p$th power term by term, modulo $p$">
+  <p>If $p$ is a prime, then for all integers $a$, $b$,
+  $$(a + b)^p \equiv a^p + b^p \pmod p.$$</p>
+</div>
+<div class="box proof">
+  <p>By the binomial theorem,
+  $$\begin{aligned}
+  (a + b)^p &= a^p + \binom p1 a^{p-1}b + \ldots\\
+  &\quad + \binom p{p-1} ab^{p-1} + b^p.
+  \end{aligned}$$
+  The coefficients of the middle terms, $\binom pk$ ($1 \le k \le p-1$), are divisible by $p$ by the lemma, so these terms are $\equiv 0 \pmod p$.</p>
+</div>
+<p>In ordinary arithmetic this identity would be a mistake ($(a+b)^2 \ne a^2 + b^2$), but modulo $p$ it is true. That is why it is jokingly called “the freshman's dream.”</p>
+
+<div class="box proof" data-title="second approach: by induction">
+  <p>First we prove $a^p \equiv a \pmod p$ for nonnegative $a$, by induction on $a$.</p>
+  <p><em>Base case:</em> for $a = 0$, $0^p = 0$.</p>
+  <p><em>Inductive step:</em> suppose that $a^p \equiv a$. The corollary with $b = 1$ gives
+  $$(a + 1)^p \equiv a^p + 1^p \equiv a + 1 \pmod p.$$</p>
+  <p><em>For negative $a$:</em> let $r$ be the remainder of $a$ upon division by $p$; then $a \equiv r$ and $0 \le r \lt p$, so by the rule for powers of congruences and the case already proved, $a^p \equiv r^p \equiv r \equiv a$.</p>
+  <p>Thus $a^p \equiv a$ holds for every integer, and the second form follows (as we saw right after the theorem) by cancelling $a$ when $p \nmid a$.</p>
+</div>
+
+<div class="box method" data-title="two approaches, two lessons">
+  <p>The first proof uses the structure of <strong>multiplication</strong>: multiplying the residues not divisible by $p$ by $a$ only shuffles them. The second uses that of <strong>addition</strong>: raising to the $p$th power modulo $p$ can be done “term by term.” Both ideas come up again and again: the first argument leads to Euler's theorem, the second to the study of polynomials modulo $p$.</p>
+</div>
+
+<details class="more"><summary>Going further: a third proof—by counting necklaces</summary>
+  <p>Let $a \ge 1$ be an integer. How many “words” of length $p$ are there whose letters come from an alphabet of $a$ letters? Counting ordered selections with repetition, there are $a^p$. Of these, $a$ are “single-colored” (all their letters are the same). Group the remaining $a^p - a$ words according to whether they can be turned into each other by cyclic shifts (moving the first letter to the end, and repeating this); this is like threading the letters as beads onto a circle.</p>
+  <p><em>Claim:</em> the $p$ shifts of a word $w$ that is not single-colored (the words shifted by $s = 0, 1, \ldots, p-1$ places) are all different. If two shifts were equal, then shifting $w$ by their difference, some $1 \le s \le p-1$ places, would map $w$ to itself; that is, every letter of $w$ would equal the letter $s$ places later (positions counted modulo $p$). Then the $i$th letter equals the $(i+s)$th, the $(i + 2s)$th, …, the $(i + js)$th. Since $p \nmid s$, by the lemma the remainders of $s, 2s, \ldots, (p-1)s$ run through all nonzero residues, so every letter of $w$ would equal the $i$th—$w$ would be single-colored. Contradiction.</p>
+  <p>So the words that are not single-colored split into groups of exactly $p$ words each, hence $p \mid a^p - a$. (The case $a \le 0$ follows as at the end of the second proof, by replacing $a$ with its remainder.)</p>
+</details>
+
+<h2>Wilson's Theorem</h2>
+<p>In the proof of Fermat's theorem, $(p-1)!$ showed up. What is its remainder modulo $p$?</p>
+<table class="compact">
+  <thead><tr><th>$p$</th><th>$2$</th><th>$3$</th><th>$5$</th><th>$7$</th><th>$11$</th></tr></thead>
+  <tbody>
+    <tr><th>$(p-1)!$</th><td>$1$</td><td>$2$</td><td>$24$</td><td>$720$</td><td>$3{,}628{,}800$</td></tr>
+    <tr><th>$(p-1)! \bmod p$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$6$</td><td>$10$</td></tr>
+  </tbody>
+</table>
+<p>The remainder is always $p - 1$, that is, $(p-1)! \equiv -1 \pmod p$.</p>
+
+<div class="box thm" data-title="Wilson's theorem">
+  <p>If $p$ is a prime, then
+  $$(p-1)! \equiv -1 \pmod p.$$</p>
+</div>
+
+<p><em>How could we come up with the proof?</em> Each of the numbers $1, 2, \ldots, p-1$ has an inverse modulo $p$, and the inverse is again one of these numbers. If in the product we pair up every number with its inverse, the product of each pair is $\equiv 1$. Only the numbers that are their own inverses are “left over.” Let's look at $p = 13$.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 300" role="img" aria-label="The numbers 1–12 arranged like a clock face; the inverse pairs (2,7), (3,9), (4,10), (5,8), (6,11) are connected, and 1 and 12 are their own inverses">
+    <circle cx="150" cy="150" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 4"/>
+    <g stroke="var(--accent)" stroke-width="2.5">
+      <line x1="240.9" y1="97.5" x2="97.5" y2="240.9"/>
+      <line x1="255.0" y1="150.0" x2="45.0" y2="150.0"/>
+      <line x1="240.9" y1="202.5" x2="59.1" y2="97.5"/>
+      <line x1="202.5" y1="240.9" x2="59.1" y2="202.5"/>
+      <line x1="150.0" y1="255.0" x2="97.5" y2="59.1"/>
+    </g>
+    <g font-size="16" text-anchor="middle" font-weight="600">
+      <circle cx="202.5" cy="59.1" r="16" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="202.5" y="65" fill="var(--red)">1</text>
+      <circle cx="150.0" cy="45.0" r="16" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="150.0" y="51" fill="var(--red)">12</text>
+      <circle cx="240.9" cy="97.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="240.9" y="103.4" fill="currentColor">2</text>
+      <circle cx="255.0" cy="150.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="255.0" y="155.9" fill="currentColor">3</text>
+      <circle cx="240.9" cy="202.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="240.9" y="208.4" fill="currentColor">4</text>
+      <circle cx="202.5" cy="240.9" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="202.5" y="246.8" fill="currentColor">5</text>
+      <circle cx="150.0" cy="255.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="150.0" y="260.9" fill="currentColor">6</text>
+      <circle cx="97.5" cy="240.9" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="97.5" y="246.8" fill="currentColor">7</text>
+      <circle cx="59.1" cy="202.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="59.1" y="208.4" fill="currentColor">8</text>
+      <circle cx="45.0" cy="150.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="45.0" y="155.9" fill="currentColor">9</text>
+      <circle cx="59.1" cy="97.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="59.1" y="103.4" fill="currentColor">10</text>
+      <circle cx="97.5" cy="59.1" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="97.5" y="65" fill="currentColor">11</text>
+    </g>
+  </svg>
+  <figcaption>The inverse pairs modulo $13$: $2 \cdot 7 = 14$, $3 \cdot 9 = 27$, $4 \cdot 10 = 40$, $5 \cdot 8 = 40$, $6 \cdot 11 = 66$, all $\equiv 1$. The numbers $1$ and $12 \equiv -1$ are their own inverses (in red). Hence $12! \equiv 1 \cdot 12 \cdot 1^5 \equiv -1 \pmod{13}$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="numbers that are their own inverses">
+  <p>If $p$ is a prime, then $x^2 \equiv 1 \pmod p$ holds if and only if $x \equiv 1$ or $x \equiv -1 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>If $x \equiv \pm 1$, then clearly $x^2 \equiv 1$. Conversely, $x^2 \equiv 1$ means that $p \mid x^2 - 1 = (x-1)(x+1)$. By Euclid's lemma, $p \mid x - 1$ or $p \mid x + 1$, that is, $x \equiv 1$ or $x \equiv -1$.</p>
+</div>
+<div class="box warn">
+  <p>For a composite modulus this is false: modulo $8$, all four odd residues satisfy $1^2 \equiv 3^2 \equiv 5^2 \equiv 7^2 \equiv 1$. Here, too, the proof hinged on Euclid's lemma.</p>
+</div>
+
+<div class="box proof">
+  <p>For $p = 2$, $1! = 1 \equiv -1 \pmod 2$, and for $p = 3$, $2! = 2 \equiv -1 \pmod 3$. Now let $p \ge 5$.</p>
+  <p>Each of the numbers $1, 2, \ldots, p-1$ has an inverse modulo $p$, and this inverse can be chosen uniquely from among these same numbers (by the lemma, exactly one of the remainders of $x, 2x, \ldots, (p-1)x$ is $1$). If $x'$ is the inverse of $x$, then $x$ is also the inverse of $x'$, so the inverse relation sorts the numbers into <em>pairs</em>—except for those with $x' = x$, that is, $x^2 \equiv 1$. By the previous lemma, these are only $x = 1$ and $x = p - 1$.</p>
+  <p>The remaining numbers $2, 3, \ldots, p-2$ (there are $p - 3$ of them, an even number) therefore form $\frac{p-3}{2}$ pairs, and the product of each pair is $\equiv 1$. Hence
+  $$(p-1)! \equiv 1 \cdot (p-1) \cdot 1^{\frac{p-3}{2}} \equiv -1 \pmod p.$$</p>
+</div>
+
+<p>Wilson's theorem also has a converse, so it <em>characterizes</em> the primes:</p>
+<div class="box thm" data-title="the converse of Wilson's theorem">
+  <p>If $n \ge 2$ is an integer and $(n-1)! \equiv -1 \pmod n$, then $n$ is prime. More precisely: if $n$ is composite, then the remainder of $(n-1)!$ modulo $n$ is $0$, except in the case $n = 4$, when $3! = 6 \equiv 2 \pmod 4$.</p>
+</div>
+<div class="box proof">
+  <p><em>The first statement.</em> Let $n$ be composite and let $d$ be a divisor of it with $1 \lt d \lt n$. Then $d$ is one of the factors of $(n-1)! = 1 \cdot 2 \cdots (n-1)$, so $d \mid (n-1)!$. If $(n-1)! \equiv -1 \pmod n$ held, then $n \mid (n-1)! + 1$, so $d \mid (n-1)! + 1$ as well, and from the difference of the two, $d \mid 1$. Contradiction.</p>
+  <p><em>The refinement.</em> Let $n = ab$ with $1 \lt a \le b \lt n$. If $a \lt b$, then $a$ and $b$ are two different factors of the product $1 \cdot 2 \cdots (n-1)$, so $ab = n$ divides it. If $a = b$, that is, $n = a^2$, and $a \ge 3$, then $a \lt 2a \lt a^2 = n$ (because $2a \lt a \cdot a$), so $a$ and $2a$ are two different factors, and $a \cdot 2a = 2n$ divides the product. The only case left over is $a = 2$, that is, $n = 4$.</p>
+</div>
+<div class="box note">
+  <p>So in principle, Wilson's theorem is a perfect primality test. In practice it is useless: for a $30$-digit $n$, computing the remainder of $(n-1)!$ would take roughly $n$ multiplications, which is more than the number of divisors trial division would try (about $\sqrt n$).</p>
+</div>
+
+<h2>Computing Remainders of Powers Quickly</h2>
+<p>Together with the <a href="../5/5-number-theory-01.html">theorem on reducing the exponent</a>, Fermat's little theorem gives the most efficient tool: if $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$, so $p - 1$ is a period. Therefore
+$$a^n \equiv a^r \pmod p,$$
+where $r$ is the remainder of $n$ upon division by $p-1$.
+So we do not have to find the period by experimenting. Whatever is left after the reduction, we compute by <em>repeated squaring</em>.</p>
+
+<div class="box method" data-title="the remainder of $a^n$ modulo $p$">
+  <ol>
+    <li><strong>Reduce the base:</strong> replace $a$ with its remainder modulo $p$ (or with a congruent number of small absolute value, e.g., $-1$ or $\pm 2$). If $p \mid a$, the result is $0$ (for a positive exponent).</li>
+    <li><strong>Reduce the exponent:</strong> if $p \nmid a$, replace $n$ with its remainder modulo $p-1$. <em>Modulo $p-1$, not modulo $p$!</em></li>
+    <li><strong>Repeated squaring:</strong> compute the remainders of $a^2, a^4, a^8, a^{16}, \ldots$ in turn (each the square of the previous one), write the exponent as a sum of distinct powers of $2$ (always subtracting the largest power of $2$ that still fits: $22 = 16 + 4 + 2$), and multiply the corresponding factors. If $2^k \le n \lt 2^{k+1}$, this takes at most $k$ squarings and $k$ multiplications instead of $n - 1$ multiplications.</li>
+    <li><strong>For a power tower</strong>, in step 2 the remainder of the exponent modulo $p-1$ is itself the remainder of a power: we apply the same method one level up, with the new modulus $p-1$ (which is no longer prime for $p \gt 3$, so there we find the period the old way, by writing out the remainders).</li>
+  </ol>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="$2^{100}$ modulo $13$">
+  <p><strong>Problem.</strong> What is the remainder when $2^{100}$ is divided by $13$?</p>
+  <p><strong>Solution.</strong> $13$ is prime and $13 \nmid 2$, so by Fermat's little theorem $2^{12} \equiv 1 \pmod{13}$. Since $100 = 8 \cdot 12 + 4$,
+  $$2^{100} = \left(2^{12}\right)^8 \cdot 2^4 \equiv 1^8 \cdot 16 \equiv 3 \pmod{13}.$$
+  The remainder is $3$.</p>
+  <p><em>What should we watch out for?</em> We divided the exponent by $12$ (not by $13$). The remainder of $100$ modulo $13$ would be $9$, and $2^9 = 512 \equiv 5 \pmod{13}$—the wrong answer.</p>
+</div>
+
+<div class="box example" data-title="repeated squaring: $7^{222}$ modulo $101$">
+  <p><strong>Problem.</strong> What is the remainder when $7^{222}$ is divided by $101$?</p>
+  <p><strong>Solution.</strong> $101$ is prime and $101 \nmid 7$, so $7^{100} \equiv 1$, and since $222 = 2 \cdot 100 + 22$, we get $7^{222} \equiv 7^{22} \pmod{101}$. Now repeated squaring:
+  $$\begin{aligned}
+  7^2 &= 49,\\
+  7^4 &\equiv 49^2 = 2401 \equiv 78,\\
+  7^8 &\equiv 78^2 = 6084 \equiv 24,\\
+  7^{16} &\equiv 24^2 = 576 \equiv 71 \pmod{101}.
+  \end{aligned}$$
+  The exponent: $22 = 16 + 4 + 2$, so
+  $$\begin{aligned}
+  7^{22} &= 7^{16} \cdot 7^4 \cdot 7^2 \equiv 71 \cdot 78 \cdot 49\\
+  &\equiv 84 \cdot 49 = 4116 \equiv 76 \pmod{101}
+  \end{aligned}$$
+  (because $71 \cdot 78 = 5538 = 54 \cdot 101 + 84$ and $4116 = 40 \cdot 101 + 76$). The remainder is $76$.</p>
+  <p><em>Why does this work?</em> To compute $7^{22}$ we needed $4$ squarings and $2$ multiplications instead of $21$ multiplications, and every intermediate result stayed below $101$. For large exponents (e.g., in computer cryptography, with numbers hundreds of digits long) this difference is decisive.</p>
+</div>
+
+<div class="box example" data-title="a power tower: $3^{3^{100}}$ modulo $7$">
+  <p><strong>Problem.</strong> What is the remainder when $3^{3^{100}}$ is divided by $7$?</p>
+  <p><strong>Solution.</strong> By Fermat's little theorem $3^6 \equiv 1 \pmod 7$, so only the remainder of the exponent $3^{100}$ modulo $6$ matters. Modulo $6$: $3^1 = 3$, $3^2 = 9 \equiv 3$, and by induction $3^n \equiv 3 \pmod 6$ for every $n \ge 1$ (if $3^n \equiv 3$, then $3^{n+1} \equiv 9 \equiv 3$). So $3^{100} = 6q + 3$ for some integer $q$, and
+  $$3^{3^{100}} = \left(3^6\right)^q \cdot 3^3 \equiv 27 \equiv 6 \pmod 7.$$
+  The remainder is $6$.</p>
+  <p><em>What should we watch out for?</em> On the upper level the modulus is $6$, which is not prime, and $\gcd(3,\,6) = 3$: Fermat's little theorem does not apply here ($3^5 \equiv 3 \not\equiv 1 \pmod 6$), so we had to write out the remainders directly.</p>
+</div>
+
+<div class="box example" data-title="$p \mid 2^p - 2$, and when does $p$ divide $2^p + 1$?">
+  <p><strong>Problem.</strong> (a) Prove that $p \mid 2^p - 2$ for every prime $p$. (b) For which primes $p$ does $p \mid 2^p + 1$ hold?</p>
+  <p><strong>Solution.</strong> (a) The first form of Fermat's little theorem with $a = 2$: $2^p \equiv 2 \pmod p$, that is, $p \mid 2^p - 2$. (In the same way, $p \mid a^p - a$ for every integer $a$; moreover, for odd $p$ we even have $2p \mid 2^p - 2$, since $2^p - 2$ is even and $\gcd(2,\,p) = 1$.)</p>
+  <p>(b) By (a), $2^p + 1 = (2^p - 2) + 3 \equiv 3 \pmod p$. So $p \mid 2^p + 1$ if and only if $p \mid 3$, that is, $p = 3$. Indeed: $2^3 + 1 = 9$.</p>
+  <p><em>Why does this idea work?</em> The exponent of $2^p$ changes together with the modulus—in such cases the form $a^p \equiv a$ is almost always the key, because it makes the exponent disappear.</p>
+</div>
+
+<div class="box example" data-title="the greatest common divisor of the values of $n^{13} - n$">
+  <p><strong>Problem.</strong> What is the largest positive integer $d$ such that $d \mid n^{13} - n$ for every integer $n$?</p>
+  <p><strong>How could we come up with this?</strong> By Fermat's little theorem, $n^{p} \equiv n$ for a prime $p$, but we need the $13$th power. If $p \nmid n$, then $n^{13} - n = n\,(n^{12} - 1)$, and $n^{12} \equiv 1 \pmod p$ certainly holds if $12$ is a multiple of $p - 1$. For which primes does $p - 1$ divide $12$? $p - 1 \in \{1, 2, 3, 4, 6, 12\}$, that is, $p \in \{2, 3, 4, 5, 7, 13\}$, and of these the primes are $2, 3, 5, 7, 13$.</p>
+  <p><strong>Solution.</strong> <em>All of these primes are divisors.</em> Let $p \in \{2, 3, 5, 7, 13\}$ and $12 = (p - 1)\,t$. If $p \mid n$, then clearly $p \mid n^{13} - n$. If $p \nmid n$, then
+  $$n^{12} = \left(n^{p-1}\right)^t \equiv 1^t = 1 \pmod p,$$
+  so $p \mid n\,(n^{12} - 1) = n^{13} - n$. Since each of five different primes divides $n^{13} - n$, by the fundamental theorem of arithmetic so does their product:
+  $$2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 = 2730 \mid n^{13} - n.$$</p>
+  <p><em>No larger $d$ works.</em> If $d$ is a divisor for every $n$, then in particular for $n = 2$ and $n = 3$. $2^{13} - 2 = 8190 = 2 \cdot 3^2 \cdot 5 \cdot 7 \cdot 13$, so $d$ divides this number. For $n = 3$, $3^{13} - 3 = 3\,(3^{12} - 1)$, and $3^{12} - 1$ is not divisible by $3$, so $9 \nmid 3^{13} - 3$, hence $9 \nmid d$. Therefore $d \mid 2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 = 2730$.</p>
+  <p>The answer: $d = 2730$.</p>
+  <p><em>What should we watch out for?</em> “Largest” calls for a proof in two directions: that $2730$ works, <em>and</em> that nothing larger does. For the second part, a few specific values of $n$ suffice.</p>
+</div>
+
+<div class="box example" data-title="Wilson at work: $97!$ modulo $101$">
+  <p><strong>Problem.</strong> What is the remainder when $97!$ is divided by $101$?</p>
+  <p><strong>Solution.</strong> $101$ is prime, so by Wilson's theorem $100! \equiv -1 \pmod{101}$. We get $100!$ from $97!$ by multiplying by $98$, $99$, and $100$, and modulo $101$ these are exactly $-3$, $-2$, $-1$:
+  $$\begin{aligned}
+  100! &= 97! \cdot 98 \cdot 99 \cdot 100\\
+  &\equiv 97! \cdot (-3)(-2)(-1) = -6 \cdot 97!.
+  \end{aligned}$$
+  So $-6 \cdot 97! \equiv -1$, that is, $6 \cdot 97! \equiv 1 \pmod{101}$: $97!$ is the inverse of $6$ modulo $101$. Since $6 \cdot 17 = 102 \equiv 1$, the inverse is $17$, so
+  $$97! \equiv 17 \pmod{101}.$$</p>
+  <p><em>Why does this idea work?</em> We “fill in” factorials close to $(p-1)!$ by writing the missing factors in the form $-1, -2, \ldots$, which reduces the problem to Wilson's theorem.</p>
+</div>
+
+<div class="box example" data-title="when is the congruence $x^2 \equiv -1 \pmod p$ solvable?">
+  <p><strong>Problem.</strong> Let $p$ be an odd prime. Prove that the congruence $x^2 \equiv -1 \pmod p$ has a solution if and only if $p \equiv 1 \pmod 4$.</p>
+  <p><strong>Solution.</strong> Let $h = \frac{p-1}{2}$. If $p \equiv 1 \pmod 4$, then $h$ is even; if $p \equiv 3 \pmod 4$, then $h$ is odd.</p>
+  <p><em>If $p \equiv 3 \pmod 4$, there is no solution (Fermat).</em> Suppose that $x^2 \equiv -1$. Then $p \nmid x$ (otherwise $x^2 \equiv 0$), so by Fermat's little theorem
+  $$1 \equiv x^{p-1} = \left(x^2\right)^h \equiv (-1)^h = -1 \pmod p,$$
+  because $h$ is odd. Hence $p \mid 2$, which is impossible for odd $p$.</p>
+  <p><em>If $p \equiv 1 \pmod 4$, there is a solution (Wilson).</em> Pair up the factors of $(p-1)!$ so that $k$ is matched with $p - k \equiv -k$ ($k = 1, 2, \ldots, h$):
+  $$\begin{aligned}
+  (p-1)! &= 1 \cdot (p-1) \cdot 2 \cdot (p-2)\\
+  &\qquad \cdots h \cdot (p-h)\\
+  &\equiv 1 \cdot (-1) \cdot 2 \cdot (-2) \cdots h \cdot (-h)\\
+  &= (-1)^h \,(h!)^2 \pmod p.
+  \end{aligned}$$
+  By Wilson's theorem the left-hand side is $\equiv -1$, and $h$ is even, so $(h!)^2 \equiv -1 \pmod p$. Thus $x = h! = \left(\frac{p-1}{2}\right)!$ is a solution.</p>
+  <p>For example, $p = 13$: $h = 6$, $6! = 720 \equiv 5 \pmod{13}$, and $5^2 = 25 \equiv -1 \pmod{13}$. ✓</p>
+  <p><em>Why does this work?</em> The two theorems complement each other: Fermat's theorem is useful for <em>ruling things out</em> (proving unsolvability), Wilson's theorem for <em>constructions</em> (producing an explicit solution). This result is used often: for example, a prime of the form $4k + 3$ never divides $x^2 + 1$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="reducing the exponent modulo the wrong number">
+  <p>Modulo $p$, the exponent is reduced modulo $p - 1$, not modulo $p$. For $2^{100} \bmod 13$, we must divide $100$ by $12$ (see the example).</p>
+</div>
+<div class="box warn" data-title="using $a^{p-1} \equiv 1$ when $p \mid a$">
+  <p>$a^{p-1} \equiv 1$ holds only when $p \nmid a$: $7^6 \equiv 0 \pmod 7$. If we do not know whether $p$ divides the base, we use the form $a^p \equiv a$, or we split into the two cases (as in the $n^{13} - n$ example).</p>
+</div>
+<div class="box warn" data-title="a composite modulus">
+  <p>The theorem is about a prime modulus: $2^8 \equiv 4 \pmod 9$ and $2^{14} \equiv 4 \pmod{15}$ ($16{,}384 = 1092 \cdot 15 + 4$), even though in both cases the base is relatively prime to the modulus. Similarly, $(m-1)! \equiv -1$ holds only for prime $m$, and “raising to a power term by term” works only for a prime exponent: $(1 + 1)^4 = 16 \equiv 0$, but $1^4 + 1^4 = 2 \pmod 4$.</p>
+</div>
+<div class="box warn" data-title="the converse">
+  <p>From $a^{n-1} \equiv 1 \pmod n$ it does <em>not</em> follow that $n$ is prime (see “Going further”: $2^{340} \equiv 1 \pmod{341}$, although $341 = 11 \cdot 31$). Fermat's little theorem can only <em>reveal</em> that a number is composite: if $n$ is odd and the remainder of $2^{n-1}$ modulo $n$ is not $1$, then $n$ is certainly not prime. (Oddness is needed: $2$ is prime, yet $2^{1} \equiv 0 \pmod 2$—the theorem gives $1$ only when $p \nmid a$.)</p>
+</div>
+
+<details class="more"><summary>Going further: primality testing and pseudoprimes</summary>
+  <p><strong>The Fermat test.</strong> To decide whether a large odd number $n$ is prime, we compute—quickly, by repeated squaring—the remainder of $2^{n-1}$ modulo $n$. If it is not $1$, then $n$ is certainly composite, even though we have not found a single divisor of it! If it is $1$, then $n$ is “probably prime.”</p>
+  <p><strong>Pseudoprimes.</strong> The test can be wrong. The smallest composite $n$ with $2^{n-1} \equiv 1 \pmod n$ is $341 = 11 \cdot 31$. Indeed: $2^{10} = 1024 = 3 \cdot 341 + 1$, so $2^{10} \equiv 1 \pmod{341}$, and hence $2^{340} = \left(2^{10}\right)^{34} \equiv 1$. Such numbers are called <strong>pseudoprimes</strong> to base $2$. With another base, $341$ is exposed: $3^{340} \equiv 56 \pmod{341}$.</p>
+  <p><strong>Carmichael numbers.</strong> Is there a composite $n$ that passes the test for <em>every</em> base relatively prime to it? Yes: the smallest is $561 = 3 \cdot 11 \cdot 17$ (see one of the problems). These are called Carmichael numbers, and in 1994 it was proved that there are infinitely many of them. The primality tests used in practice (e.g., the Miller–Rabin test) supplement the Fermat test with the lemma on numbers that are their own inverses: for a prime modulus, the only solutions of $x^2 \equiv 1$ are $\pm 1$, so if we find a square root of $1$ in the “wrong” place, the number is exposed.</p>
+</details>
+
+<div class="box history">
+  <p>Pierre de Fermat stated the theorem in a letter in 1640, without proof (“I would send you the proof, if I did not fear it being too long”). The first published proof is Leonhard Euler's, from 1736—essentially our second proof, by induction—but Leibniz's manuscripts show that he knew a proof earlier. Wilson's theorem was published by Edward Waring in 1770, who attributed it to his student John Wilson; neither of them could prove it. The first proof was given by Lagrange in 1771. Incidentally, the statement was already known to Ibn al-Haytham around the year 1000.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>What is the remainder when $3^{2026}$ is divided by $7$?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>By Fermat's little theorem, $3^6 \equiv 1 \pmod 7$. What is the remainder when $2026$ is divided by $6$?</p></details>
+  <details class="solution"><p>$7$ is prime and $7 \nmid 3$, so $3^6 \equiv 1 \pmod 7$. Since $2026 = 337 \cdot 6 + 4$,
+  $$3^{2026} = \left(3^6\right)^{337} \cdot 3^4 \equiv 81 \equiv 4 \pmod 7.$$
+  The remainder is $4$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which statements are true <em>in every case</em> (where $p$ is a prime, $a$, $b$ are integers, and $n \ge 2$ is an integer)? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$a^p \equiv a \pmod p$</li>
+    <li>$a^{p-1} \equiv 1 \pmod p$</li>
+    <li data-correct>$(a + b)^p \equiv a^p + b^p \pmod p$</li>
+    <li data-correct>$(p-1)! \equiv -1 \pmod p$</li>
+    <li>for every integer $n \ge 2$: if $2^{n-1} \equiv 1 \pmod n$, then $n$ is prime</li>
+  </ul>
+  <details class="solution"><p>The first is Fermat's little theorem, the third is “raising to a power term by term,” which follows from the binomial theorem, and the fourth is Wilson's theorem. The second is false if $p \mid a$ (e.g., $p = a = 2$: $2^1 = 2 \not\equiv 1$). The fifth is the converse of Fermat's little theorem, and it is false: $2^{340} \equiv 1 \pmod{341}$, but $341 = 11 \cdot 31$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>What is the remainder when $15!$ is divided by $17$?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Wilson's theorem: $16! \equiv -1 \pmod{17}$. What is $16$ congruent to?</p></details>
+  <details class="solution"><p>By Wilson's theorem $16! \equiv -1 \pmod{17}$, and $16! = 15! \cdot 16 \equiv 15! \cdot (-1)$. So $-15! \equiv -1$, that is, $15! \equiv 1 \pmod{17}$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="proof">
+  <p>Prove that $30 \mid n^5 - n$ for every integer $n$. Conclude that $n^5$ and $n$ always have the same last digit.</p>
+  <details class="hint"><p>For which primes $p$ does $p - 1$ divide $4$?</p></details>
+  <details class="solution"><p>We show that $2$, $3$, and $5$ all divide $n^5 - n = n\,(n^4 - 1)$. For $p = 5$ this is Fermat's little theorem ($n^5 \equiv n$). For $p = 2$ and $p = 3$: if $p \mid n$, we are done; if not, then $n^{p-1} \equiv 1$, and since $p - 1$ (that is, $1$ and $2$, respectively) divides $4$, $n^4 = \left(n^{p-1}\right)^{4/(p-1)} \equiv 1 \pmod p$, so $p \mid n^4 - 1$. Each of the three different primes divides $n^5 - n$, so their product, $30$, does too.</p>
+  <p>In particular, $10 \mid n^5 - n$, so $n^5$ and $n$ have the same remainder modulo $10$ (for nonnegative $n$, the same last digit). For example, $7^5 = 16{,}807$ and $8^5 = 32{,}768$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>What is the remainder when $2^{2026}$ is divided by $101$? Use repeated squaring.</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>First reduce the exponent modulo $100$, then compute the remainders of $2^2, 2^4, 2^8, 2^{16}$.</p></details>
+  <details class="solution"><p>$101$ is prime, so $2^{100} \equiv 1 \pmod{101}$, and since $2026 = 20 \cdot 100 + 26$, $2^{2026} \equiv 2^{26}$. By repeated squaring (modulo $101$):
+  $$\begin{aligned}
+  2^8 &= 256 \equiv 54,\\
+  2^{16} &\equiv 54^2 = 2916 \equiv 88.
+  \end{aligned}$$
+  ($2916 = 28 \cdot 101 + 88$.) Since $26 = 16 + 8 + 2$,
+  $$\begin{aligned}
+  2^{26} &\equiv 88 \cdot 54 \cdot 4 \equiv (-13) \cdot 216\\
+  &\equiv (-13) \cdot 14 = -182\\
+  &\equiv 20 \pmod{101}.
+  \end{aligned}$$
+  (Here $88 \equiv -13$, $216 = 2 \cdot 101 + 14$, and $-182 + 2 \cdot 101 = 20$.) The remainder is $20$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>What is the remainder when $2 \cdot 26!$ is divided by $29$?</p>
+  <div class="check" data-answer="28"></div>
+  <details class="hint"><p>Express $28!$ in terms of $26!$, and use Wilson's theorem.</p></details>
+  <details class="solution"><p>$29$ is prime, so $28! \equiv -1 \pmod{29}$. On the other hand,
+  $$\begin{aligned}
+  28! &= 26! \cdot 27 \cdot 28\\
+  &\equiv 26! \cdot (-2)(-1)\\
+  &= 2 \cdot 26! \pmod{29}.
+  \end{aligned}$$
+  So $2 \cdot 26! \equiv -1 \equiv 28 \pmod{29}$. The remainder is $28$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Let $p$ be a prime and $0 \le k \le p - 1$. Prove that
+  $$\binom{p-1}{k} \equiv (-1)^k \pmod p.$$</p>
+  <details class="hint"><p>Multiply the binomial coefficient by $k!$ and look at the numerator modulo $p$.</p></details>
+  <details class="solution"><p>For $k = 0$ both sides are $1$. If $k \ge 1$, then by the formula
+  $$k! \cdot \binom{p-1}{k} = (p-1)(p-2)\cdots(p-k).$$
+  The $k$ factors on the right are $-1, -2, \ldots, -k$ modulo $p$, respectively, so
+  $$k! \cdot \binom{p-1}{k} \equiv (-1)^k \cdot k! \pmod p.$$
+  The factors of $k!$ are positive integers less than $p$, so $\gcd(k!,\,p) = 1$, and we may cancel $k!$: $\binom{p-1}{k} \equiv (-1)^k$.</p>
+  <p>For example, $p = 7$: row $6$ is $1, 6, 15, 20, 15, 6, 1$, which modulo $7$ is $1, -1, 1, -1, 1, -1, 1$. ✓ (Another approach: by Pascal's rule, $\binom{p-1}{k} + \binom{p-1}{k-1} = \binom pk \equiv 0$ for $1 \le k \le p-1$, and the claim also follows from this by induction.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Let $p$ be a prime. Prove that
+  $$\begin{gathered}1^{p-1} + 2^{p-1} + \ldots + (p-1)^{p-1}\\ \equiv -1 \pmod p,\end{gathered}$$
+  and that for odd $p$, $1^p + 2^p + \ldots + (p-1)^p \equiv 0 \pmod p$.</p>
+  <details class="solution"><p>By Fermat's little theorem, every term of the first sum is $\equiv 1$, since none of $1, \ldots, p-1$ is divisible by $p$. The sum of $p - 1$ ones is $p - 1 \equiv -1$.</p>
+  <p>In the second sum every term satisfies $k^p \equiv k$, so the sum is
+  $$\begin{aligned}
+  &\equiv 1 + 2 + \ldots + (p-1)\\
+  &= \frac{(p-1)p}{2} = p \cdot \frac{p-1}{2}.
+  \end{aligned}$$
+  For odd $p$, $\frac{p-1}{2}$ is an integer, so this is a multiple of $p$. (For $p = 2$ the sum is $1$, not $0$—that is why the condition was needed.)</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What is the largest positive integer $d$ that divides $n^{17} - n$ for every integer $n$?</p>
+  <div class="check" data-answer="510"></div>
+  <details class="hint"><p>For which primes $p$ does $p - 1$ divide $16$? For the upper bound, look at the cases $n = 2$ and $n = 3$; $2^{16} - 1 = 65{,}535 = 3 \cdot 5 \cdot 17 \cdot 257$.</p></details>
+  <details class="solution"><p><em>Lower bound.</em> If $p - 1 \mid 16$, then $p - 1 \in \{1, 2, 4, 8, 16\}$, that is, $p \in \{2, 3, 5, 9, 17\}$, and of these the primes are $2, 3, 5, 17$. For these, if $p \nmid n$, then $n^{16} = \left(n^{p-1}\right)^{16/(p-1)} \equiv 1$, so $p \mid n\,(n^{16} - 1) = n^{17} - n$ (and also when $p \mid n$). Thus $2 \cdot 3 \cdot 5 \cdot 17 = 510 \mid n^{17} - n$ for every $n$.</p>
+  <p><em>Upper bound.</em> $d$ divides the number $2^{17} - 2 = 2\,(2^{16} - 1) = 2 \cdot 3 \cdot 5 \cdot 17 \cdot 257$. Here every prime appears to the first power, so it suffices to rule out $257$. For $n = 3$, compute modulo $257$: $3^4 = 81$, $3^8 = 6561 = 25 \cdot 257 + 136 \equiv 136$, $3^{16} \equiv 136^2 = 18{,}496 = 71 \cdot 257 + 249 \equiv -8$, so
+  $$\begin{aligned}
+  3^{17} - 3 &\equiv -24 - 3 = -27\\
+  &\not\equiv 0 \pmod{257}.
+  \end{aligned}$$
+  Hence $257 \nmid d$, and $d \mid 2 \cdot 3 \cdot 5 \cdot 17 = 510$.</p>
+  <p>The answer: $d = 510$. (Note: $257$ is prime, and $256 = 2^8$ does not divide $16$—that is why we should not expect it to be a divisor for every $n$.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3">
+  <p>What is the remainder when $2^{2^{2026}}$ is divided by $13$?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Modulo $13$, only the remainder of the exponent modulo $12$ matters. Write out the remainders of $2^n$ modulo $12$.</p></details>
+  <details class="solution"><p>By Fermat's little theorem $2^{12} \equiv 1 \pmod{13}$, so only the remainder of the exponent $N = 2^{2026}$ modulo $12$ matters.</p>
+  <p>The powers of $2$ modulo $12$: $2^1 \equiv 2$, $2^2 \equiv 4$, $2^3 \equiv 8$, $2^4 = 16 \equiv 4$, $2^5 \equiv 8$, $2^6 \equiv 4$, …—from the second term on, $4, 8$ repeats: $4$ for an even exponent, $8$ for an odd one ($\ge 3$). (By induction: if $2^n \equiv 4$, then $2^{n+1} \equiv 8$, and if $2^n \equiv 8$, then $2^{n+1} \equiv 16 \equiv 4$.) Since $2026$ is even, $N = 2^{2026} \equiv 4 \pmod{12}$, that is, $N = 12q + 4$.</p>
+  <p>Therefore
+  $$2^{N} = \left(2^{12}\right)^q \cdot 2^4 \equiv 16 \equiv 3 \pmod{13}.$$
+  The remainder is $3$. (On the upper level the modulus $12$ is not prime and $\gcd(2,\,12) \ne 1$, so there it was not Fermat but writing out the remainders that helped.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Let $n \ge 3$ be an odd integer. Prove that $n$ and $n + 2$ are both prime if and only if
+  $$n(n+2) \mid 4\big((n-1)! + 1\big) + n.$$</p>
+  <details class="hint"><p>$n$ and $n + 2$ are relatively prime, so you can examine the two divisibilities separately. Modulo $n$, Wilson's theorem and its converse decide the matter. Modulo $n + 2$, express $(n+1)!$ in terms of $(n-1)!$.</p></details>
+  <details class="solution"><p>Let $X = {4\big((n-1)! + 1\big)} + n$.</p>
+  <p><em>Splitting up.</em> A common divisor of $n$ and $n + 2$ divides their difference, $2$; since both are odd, ${\gcd(n,\,n+2)} = 1$. A product of relatively prime numbers divides $X$ if and only if each of them divides it (by the fundamental theorem of arithmetic). So it suffices to show that $n \mid X$ if and only if $n$ is prime, and $n + 2 \mid X$ if and only if $n + 2$ is prime.</p>
+  <p><em>Modulo $n$.</em> $X \equiv {4\big((n-1)! + 1\big)} \pmod n$. Since $n$ is odd, $\gcd(4,\,n) = 1$, so $n \mid X$ if and only if $n \mid {(n-1)! + 1}$, that is, $(n-1)! \equiv -1 \pmod n$. By Wilson's theorem and its converse, this holds if and only if $n$ is prime.</p>
+  <p><em>Modulo $n + 2$.</em> Here $n \equiv -2$ and $n + 1 \equiv -1$, so
+  $$\begin{aligned}
+  (n+1)! &= (n-1)! \cdot n \cdot (n+1)\\
+  &\equiv (n-1)! \cdot (-2)(-1)\\
+  &= 2\,(n-1)!.
+  \end{aligned}$$
+  Hence
+  $$\begin{aligned}
+  X &= 2 \cdot 2\,(n-1)! + 2 + (n + 2)\\
+  &\equiv 2\,(n+1)! + 2\\
+  &= 2\big((n+1)! + 1\big) \pmod{n+2}.
+  \end{aligned}$$
+  Since $n + 2$ is odd, $\gcd(2,\,n+2) = 1$, so $n + 2 \mid X$ if and only if ${(n+1)!} \equiv -1 \pmod{n+2}$, that is (again by Wilson's theorem and its converse), if and only if $n + 2$ is prime.</p>
+  <p>The two parts together give the claim. Check: for $n = 3$, $X = 4 \cdot 3 + 3 = 15 = 3 \cdot 5$; for $n = 5$, $X = 4 \cdot 25 + 5 = 105 = 3 \cdot 35$; for $n = 7$, $X = 4 \cdot 721 + 7 = 2891$, which is not divisible by $9$ (its digit sum is $20$), and indeed $9$ is not prime. (This is a theorem of P. A. Clement from 1949.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="IMO 1970/4">
+  <p>Prove that there is no positive integer $n$ for which the set $\{n, n+1, n+2, n+3, n+4, n+5\}$ can be split into two parts (each element going into exactly one part) so that the products of the elements of the two subsets are equal.</p>
+  <details class="hint"><p>Suppose that such a split exists, with common product $P$. What does this imply about the product of the six numbers? Can any of the six numbers be divisible by $7$?</p></details>
+  <details class="solution"><p>Suppose that the split exists, and the product in each subset is $P$. Then the product of the six numbers is $P^2$.</p>
+  <p><em>None of the numbers is divisible by $7$.</em> Among six consecutive integers, at most one is divisible by $7$. If there were one, then $7$ would divide the product of one subset but not that of the other (by Euclid's lemma, $7$ divides a product only if it divides one of its factors)—but the two products are equal. Contradiction.</p>
+  <p><em>The product modulo $7$.</em> So the remainders of the six numbers modulo $7$ are six different nonzero remainders (consecutive numbers have different remainders), that is, exactly the numbers $1, 2, \ldots, 6$. By Wilson's theorem,
+  $$\begin{aligned}
+  P^2 &= n(n+1)\cdots(n+5)\\
+  &\equiv 6! \equiv -1 \pmod 7.
+  \end{aligned}$$
+  But for the prime $7 \equiv 3 \pmod 4$, the congruence $x^2 \equiv -1$ has no solution (see the worked example; or directly: the remainders of perfect squares modulo $7$ are only $0, 1, 2, 4$). Contradiction, so no such $n$ exists.</p>
+  <p><em>How could we come up with this?</em> A split with equal products means that the total product is a perfect square. Remainders are the natural tool for deciding whether something is a perfect square, and six consecutive numbers with a modulus of $7$ practically “hand us” $6!$—which suggests Wilson's theorem.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Let $p$ be an odd prime. Prove that there are infinitely many positive integers $n$ such that $p \mid n \cdot 2^n + 1$.</p>
+  <details class="hint"><p>If $p - 1 \mid n$, then $2^n \equiv 1 \pmod p$. What else must we then require of $n$? Look for $n$ of the form $(p-1)\cdot m$.</p></details>
+  <details class="solution"><p>The idea: we satisfy two conditions at once. If $p - 1 \mid n$, then by Fermat's little theorem $2^n = \left(2^{p-1}\right)^{n/(p-1)} \equiv 1 \pmod p$, and so $n \cdot 2^n + 1 \equiv n + 1$. So it suffices if, in addition, $n \equiv -1 \pmod p$.</p>
+  <p>Let $n = (p-1)(kp + 1)$, where $k \ge 0$ is an integer. Then $p - 1 \mid n$, and since $p - 1 \equiv -1$ and $kp + 1 \equiv 1 \pmod p$,
+  $$n \equiv (-1) \cdot 1 = -1 \pmod p.$$
+  So $n \cdot 2^n + 1 \equiv (-1) \cdot 1 + 1 = 0 \pmod p$. Different values of $k$ give different values of $n$, so there are infinitely many suitable $n$.</p>
+  <p>For example, $p = 3$, $k = 0$: $n = 2$, and $2 \cdot 2^2 + 1 = 9$. $p = 5$, $k = 0$: $n = 4$, $4 \cdot 16 + 1 = 65 = 5 \cdot 13$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Prove that $561 \mid a^{561} - a$ for every integer $a$, even though $561 = 3 \cdot 11 \cdot 17$ is composite. (So $561$ is a composite number that passes the Fermat test for every base: it is the smallest Carmichael number.)</p>
+  <details class="hint"><p>It suffices to show that $3$, $11$, and $17$ each divide $a^{561} - a$. Check whether $560$ is divisible by $2$, by $10$, and by $16$.</p></details>
+  <details class="solution"><p>Let $p \in \{3, 11, 17\}$. Then $p - 1 \in \{2, 10, 16\}$, and all three divide $560 = 2^4 \cdot 5 \cdot 7$: $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$.</p>
+  <p>If $p \mid a$, then clearly $p \mid a^{561} - a$. If $p \nmid a$, then by Fermat's little theorem $a^{p-1} \equiv 1$, so
+  $$a^{560} = \left(a^{p-1}\right)^{560/(p-1)} \equiv 1 \pmod p,$$
+  and $a^{561} - a = a\,(a^{560} - 1)$ is divisible by $p$.</p>
+  <p>Each of the distinct primes $3$, $11$, $17$ divides $a^{561} - a$, so their product, $561$, does too. In particular, if $\gcd(a,\,561) = 1$, then cancelling $a$ gives $a^{560} \equiv 1 \pmod{561}$.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 2005/4">
+  <p>Consider the sequence $a_n = 2^n + 3^n + 6^n - 1$ ($n = 1, 2, 3, \ldots$). How many positive integers are relatively prime to every term of the sequence?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Show that every prime $p$ divides at least one term. For $p \ge 5$, try the index $n = p - 2$, and multiply $a_{p-2}$ by $6$.</p></details>
+  <details class="solution"><p>We show that every prime $p$ divides some term of the sequence.</p>
+  <p>$p = 2$: $a_1 = 2 + 3 + 6 - 1 = 10$ is even. $p = 3$: $a_2 = 4 + 9 + 36 - 1 = 48$ is divisible by $3$.</p>
+  <p>$p \ge 5$: then $p \nmid 2$, $p \nmid 3$, $p \nmid 6$, so by Fermat's little theorem $2^{p-1} \equiv 3^{p-1} \equiv 6^{p-1} \equiv 1 \pmod p$. Multiply $a_{p-2}$ by $6$:
+  $$\begin{aligned}
+  6\,a_{p-2} &= 3 \cdot 2^{p-1} + 2 \cdot 3^{p-1} + 6^{p-1} - 6\\
+  &\equiv 3 + 2 + 1 - 6 = 0 \pmod p.
+  \end{aligned}$$
+  Since $\gcd(6,\,p) = 1$, it follows that $p \mid a_{p-2}$ (and $p - 2 \ge 3$, so this really is a term of the sequence).</p>
+  <p>So if $m \gt 1$ is an integer, it has a prime divisor $p$, and $p$ divides some $a_n$, hence $\gcd(m,\,a_n) \ge p \gt 1$. The only number relatively prime to every term is $1$. The answer: $1$.</p>
+  <p><em>How could we come up with this?</em> The term $-1$ and $1 + 1 + 1$ “almost” cancel: for $n = p - 1$ we get $a_{p-1} \equiv 1 + 1 + 1 - 1 = 2$, which does not work. We need to handle the inverses of $2^n$, $3^n$, $6^n$ together: for $n = p - 2$, $2^{p-2} \equiv 2'$, $3^{p-2} \equiv 3'$, $6^{p-2} \equiv 6'$ (the inverses), and $\frac12 + \frac13 + \frac16 = 1$—hence the multiplication by $6$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Fermat's little theorem:</strong> for a prime $p$, $a^p \equiv a \pmod p$ for every $a$, and $a^{p-1} \equiv 1 \pmod p$ if $p \nmid a$.</li>
+    <li><strong>First proof:</strong> if $p \nmid a$, the remainders of $a, 2a, \ldots, (p-1)a$ are $1, \ldots, p-1$ in a different order; multiplying gives $a^{p-1}(p-1)! \equiv (p-1)!$, and we cancel $(p-1)!$.</li>
+    <li><strong>Second proof:</strong> $p \mid \binom pk$ ($1 \le k \le p-1$), so $(a+1)^p \equiv a^p + 1$, and by induction $a^p \equiv a$.</li>
+    <li><strong>Wilson's theorem:</strong> $(p-1)! \equiv -1 \pmod p$; proof: inverse pairs, and only $1$ and $-1$ are their own inverses. Conversely, if $(n-1)! \equiv -1 \pmod n$, then $n$ is prime.</li>
+    <li><strong>Remainders of powers:</strong> reduce the base modulo $p$ and the exponent modulo $p-1$ (if $p \nmid a$), and compute the rest by repeated squaring.</li>
+    <li><strong>Typical applications:</strong> $p \mid a^p - a$; the divisors of $n^k - n$ (the primes with $p - 1 \mid k - 1$); $x^2 \equiv -1 \pmod p$ is solvable exactly when $p \equiv 1 \pmod 4$.</li>
+    <li>The converse of Fermat's little theorem is false (pseudoprimes, Carmichael numbers), so it is good only for showing that a number is composite.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

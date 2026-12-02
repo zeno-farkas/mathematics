@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hölder's Inequality and Power Means</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-03">
+<main class="lesson">
+
+<h1>Hölder's Inequality and Power Means</h1>
+<p class="lead">We generalize the Cauchy–Schwarz inequality to arbitrary exponents: from Jensen's inequality we build the monotone family of weighted power means, from Young's inequality we derive Hölder's inequality, and from that, Minkowski's inequality. We learn how to “tune” Hölder for olympiad problems and how to write up the step for full credit.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In the lesson <a href="../6/6-functions-01.html">Convex Functions and Jensen's Inequality</a>, we solved Problem 2 of the 2001 International Mathematical Olympiad (IMO 2001/2) with weighted Jensen: for positive $a, b, c$,
+$$\frac{a}{\sqrt{a^2+8bc}}+\frac{b}{\sqrt{b^2+8ca}}+\frac{c}{\sqrt{c^2+8ab}}\ge 1.$$
+The idea worked, but it was far from obvious: we had to guess both the weights and the function. By the end of this lesson, we will prove the same inequality with a single estimate that simply makes the square roots “disappear”:
+$$\begin{gathered}\Bigl(\sum\frac{a}{\sqrt{a^2+8bc}}\Bigr)^2\cdot\sum a(a^2+8bc)\\ \ge\ (a+b+c)^3.\end{gathered}$$
+This is a case of Hölder's inequality. It bounds the product of three sums from below, just as Cauchy–Schwarz bounds the product of two.</p>
+<p>A simpler question leads here too. If $a+b+c=3$ and $a, b, c\gt 0$, is it true that $a^3+b^3+c^3\ge 3$? What about $a^{3/2}+b^{3/2}+c^{3/2}\ge 3$? And $\sqrt a+\sqrt b+\sqrt c\le 3$? All three are true, and all three are consequences of the same theorem, the power mean inequality. This theorem extends the familiar chain $\mathrm{HM}\le\mathrm{GM}\le\mathrm{AM}\le\mathrm{QM}$ to a continuous, infinite chain.</p>
+
+<h2>Weighted Means</h2>
+<p>Take one semester's grades (on the Hungarian 1–5 scale, where 5 is the best): two oral quizzes ($3$ and $4$) and an end-of-unit test ($5$) that counts double. The average is not $\frac{3+4+5}{3}=4$ but $\frac{3+4+2\cdot 5}{4}=4.25$. The test “counts” twice. We can also write this as $\frac14\cdot 3+\frac14\cdot 4+\frac12\cdot 5$: each grade is multiplied by a <em>weight</em>, and the weights add up to $1$. We have already met such weights in the weighted AM–GM inequality. Now we define all the classical means in weighted form.</p>
+
+<div class="box def" data-title="weights, weighted means">
+  <p>Throughout this lesson, $x_1, \dots, x_n$ are <strong>positive</strong> numbers, and $w_1, \dots, w_n$ are fixed <strong>weights</strong>: $w_i\gt 0$ and $w_1+\dots+w_n=1$. The weighted</p>
+  <ul>
+    <li><strong>arithmetic mean</strong> of the numbers $x_i$ is $A=w_1x_1+\dots+w_nx_n$;</li>
+    <li><strong>geometric mean</strong> is $G=x_1^{w_1}x_2^{w_2}\cdots x_n^{w_n}$;</li>
+    <li><strong>harmonic mean</strong> is $H=\dfrac{1}{\frac{w_1}{x_1}+\dots+\frac{w_n}{x_n}}$;</li>
+    <li><strong>quadratic mean</strong> (root mean square) is $Q=\sqrt{w_1x_1^2+\dots+w_nx_n^2}$.</li>
+  </ul>
+  <p>Choosing $w_i=\frac1n$ gives back the unweighted (ordinary) means. If instead of weights we are given arbitrary positive “masses” $m_1, \dots, m_n$, we work with the weights $w_i=\frac{m_i}{m_1+\dots+m_n}$.</p>
+</div>
+
+<p>The four formulas follow a common pattern. The arithmetic mean is the weighted average of the $x_i$. The quadratic mean is the square root of the average of their squares, and the harmonic mean is the average of their powers with exponent $-1$, raised to the power $-1$. This pattern extends to any real exponent.</p>
+
+<div class="box def" data-title="power mean">
+  <p>For a real number $p\ne 0$, the <strong>power mean of order $p$</strong> (the $p$th power mean) of the numbers $x_i$ (with weights $w_i$) is
+  $$M_p=\bigl(w_1x_1^p+w_2x_2^p+\dots+w_nx_n^p\bigr)^{\frac1p}.$$
+  For $p=0$, we set $M_0=G=x_1^{w_1}\cdots x_n^{w_n}$, the weighted geometric mean.</p>
+  <p>Thus $M_{-1}=H$, $M_1=A$, $M_2=Q$. When we want to indicate the numbers or the weights as well, we write $M_p(x_1, \dots, x_n)$.</p>
+</div>
+
+<p>The case $p=0$ cannot be obtained from the formula, since $\frac1p$ is meaningless there. Why the geometric mean is the right “zeroth” power mean we will show below with a limit. First, some simple properties. We will use them constantly in the proofs.</p>
+
+<div class="box lemma" data-title="basic properties of power means">
+  <p>For every real $p$:</p>
+  <ol>
+    <li><strong>Mean property:</strong> $\min x_i\le M_p\le\max x_i$, and equality holds on either side if and only if all the $x_i$ are equal.</li>
+    <li><strong>Homogeneity:</strong> if $t\gt 0$, then $M_p(tx_1, \dots, tx_n)=t\,M_p(x_1, \dots, x_n)$.</li>
+    <li><strong>Reciprocals:</strong> $M_{-p}(x_1, \dots, x_n)=\dfrac{1}{M_p\bigl(\frac{1}{x_1}, \dots, \frac{1}{x_n}\bigr)}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>2.</em> If $p\ne 0$, then $\bigl(\sum w_i(tx_i)^p\bigr)^{1/p}=\bigl(t^p\sum w_ix_i^p\bigr)^{1/p}=t\,M_p$. If $p=0$, then $\prod(tx_i)^{w_i}=t^{w_1+\dots+w_n}\prod x_i^{w_i}=t\,G$.</p>
+  <p><em>3.</em> If $p\ne0$:
+  $$\begin{aligned}M_{-p}(x)&=\Bigl(\sum w_i\,(1/x_i)^{p}\Bigr)^{-\frac1p}\\ &=\frac{1}{M_p(1/x_1, \dots, 1/x_n)}.\end{aligned}$$
+  If $p=0$, then $\prod (1/x_i)^{w_i}=1/\prod x_i^{w_i}$.</p>
+  <p><em>1.</em> Let $m=\min x_i$ and $M=\max x_i$. If $p\gt 0$, then $m^p\le x_i^p\le M^p$; multiplying by $w_i$ and adding gives $m^p\le \sum w_ix_i^p\le M^p$, and raising to the power $\frac1p$ (an increasing operation) preserves the inequalities. If $p=0$, taking logarithms shows that $\ln G=\sum w_i\ln x_i$ also lies between $\ln m$ and $\ln M$. If $p\lt 0$, then by part 3, $M_p(x)=1/M_{-p}(1/x)$, and $M_{-p}(1/x)$ lies between $\frac1M$ and $\frac1m$.</p>
+  <p><em>Equality in part 1.</em> If all the $x_i$ are equal, then $m=M$, so $M_p$ equals this common value too. If not all the $x_i$ are equal, then $m\lt M$, so there is a $j$ with $x_j\gt m$ and a $k$ with $x_k\lt M$. If $p\gt 0$, then $x_j^p\gt m^p$ and $x_k^p\lt M^p$, and since the weights $w_j$, $w_k$ are positive, both inequalities remain strict after adding: $m^p\lt\sum w_ix_i^p\lt M^p$, that is, $m\lt M_p\lt M$. If $p=0$, the same argument works with the numbers $\ln x_i$: $\ln m\lt\sum w_i\ln x_i\lt\ln M$. If $p\lt 0$, then the numbers $\frac{1}{x_i}$ are not all equal either, so by the above, $M_{-p}(1/x)$ lies strictly between $\frac1M$ and $\frac1m$; hence $m\lt M_p(x)\lt M$.</p>
+</div>
+
+<div class="box note" data-title="why is $G$ the zeroth mean?">
+  <p>For fixed $x_i$ and $w_i$, consider the function
+  $$\varphi(p)=\ln\bigl(w_1x_1^p+\dots+w_nx_n^p\bigr).$$
+  Since $x_i^p=e^{p\ln x_i}$, the chain rule gives
+  $$\varphi'(p)=\frac{\sum w_ix_i^p\ln x_i}{\sum w_ix_i^p},$$
+  so $\varphi'(0)=\sum w_i\ln x_i=\ln G$. Moreover, $\varphi(0)=\ln(w_1+\dots+w_n)=\ln 1=0$. If $p\ne 0$, then
+  $$\ln M_p=\frac{\varphi(p)}{p}=\frac{\varphi(p)-\varphi(0)}{p-0},$$
+  which is exactly a difference quotient, and as $p\to 0$ it tends to $\varphi'(0)=\ln G$. By the continuity of $e^x$, therefore,
+  $$\lim_{p\to 0}M_p=G.$$
+  So the choice of $G$ is not arbitrary. It is the only value that makes the function $p\mapsto M_p$ continuous at $0$ as well.</p>
+</div>
+
+<h2>The Power Mean Inequality</h2>
+<div class="box thm" data-title="power mean inequality">
+  <p>If $p\lt q$ are real numbers, then
+  $$M_p\le M_q,$$
+  and equality holds if and only if $x_1=x_2=\dots=x_n$. So the power mean is a strictly increasing function of the exponent, unless all the numbers are equal (in which case all the means are the same).</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> Let $0\lt p\lt q$, and introduce the numbers $y_i=x_i^p$. Then $x_i^q=y_i^{q/p}$, and after raising to the $q$th power, the claim reads
+$$\Bigl(\sum w_iy_i\Bigr)^{q/p}\le\sum w_iy_i^{q/p}.$$
+This is the weighted Jensen inequality for the function $f(y)=y^{r}$, where $r=\frac qp\gt 1$. And we know that this function is strictly convex on $\intoo{0}{\infty}$. The other cases (zero or negative exponents) can be reduced to this one using the reciprocal property.</p>
+
+<div class="box proof">
+  <p><em>Case 1: $0\lt p\lt q$.</em> Let $y_i=x_i^p\gt 0$ and $r=\frac qp\gt 1$. The second derivative of $f(y)=y^r$ is $r(r-1)y^{r-2}\gt 0$, so $f$ is strictly convex on $\intoo{0}{\infty}$. By the weighted Jensen inequality,
+  $$\begin{aligned}M_p^{\,q}&=\Bigl(\sum w_iy_i\Bigr)^{r}\le\sum w_iy_i^{r}\\ &=\sum w_ix_i^q=M_q^{\,q}.\end{aligned}$$
+  Raising to the power $\frac1q$ is increasing, so $M_p\le M_q$. By strict convexity, equality holds if and only if all the $y_i$, that is, all the $x_i$, are equal.</p>
+  <p><em>Case 2: $0=p\lt q$.</em> The weighted AM–GM inequality for the numbers $x_i^q$ gives
+  $$\begin{aligned}M_0^{\,q}&=\prod\bigl(x_i^{q}\bigr)^{w_i}\le\sum w_ix_i^q=M_q^{\,q}.\end{aligned}$$
+  Hence $M_0\le M_q$, with equality if and only if the numbers $x_i^q$, that is, the numbers $x_i$, are equal.</p>
+  <p><em>Case 3: $p\lt q\le 0$.</em> Then $0\le -q\lt -p$, so by Cases 1 and 2, applied to the numbers $\frac{1}{x_i}$, we get $M_{-q}(1/x)\le M_{-p}(1/x)$. By the reciprocal property, this says $\frac{1}{M_q(x)}\le\frac{1}{M_p(x)}$, that is, $M_p(x)\le M_q(x)$. The equality case carries over.</p>
+  <p><em>Case 4: $p\lt 0\lt q$.</em> By Cases 3 and 2, $M_p\le M_0\le M_q$. If the two outer means are equal, then $M_p=M_0$, and by Case 3 all the $x_i$ are equal.</p>
+</div>
+
+<div class="box cor" data-title="the chain of classical means, weighted">
+  <p>For positive numbers $x_i$ and arbitrary weights,
+  $$\min x_i\le H\le G\le A\le Q\le\max x_i,$$
+  and equality between any two neighbors holds if and only if all the $x_i$ are equal (for the two outer pairs by part 1 of the basic properties, for the others by the power mean inequality). The unweighted chain $H\le G\le A\le Q$ is the case $w_i=\frac1n$.</p>
+</div>
+
+<figure class="geo" data-bbox="-6.5,9.2,6.5,-1.3" data-axis="true" data-hint="Drag the sliders. Notice that the curve always increases and stays squeezed between the two dashed lines.">
+  <script type="text/geo">
+    const off = {fixed: true, highlight: false};
+    const bg = {cssStyle: 'background: var(--bg-elev); padding: 0 3px; border-radius: 3px;'};
+    const fmt = (v) => v.toFixed(2);
+    const sa = b.create('slider', [[-6, 8.7], [-3.6, 8.7], [0.5, 1, 6]], {name: 'a', snapWidth: 0.1, withLabel: false});
+    const sb = b.create('slider', [[-6, 7.9], [-3.6, 7.9], [0.5, 5, 6]], {name: 'b', snapWidth: 0.1, withLabel: false});
+    const sw = b.create('slider', [[-6, 7.1], [-3.6, 7.1], [0.05, 0.5, 0.95]], {name: 'w', snapWidth: 0.05, withLabel: false});
+    const A = () => sa.Value(), B = () => sb.Value(), W = () => sw.Value();
+    b.create('text', [-3.3, 8.7, () => 'a = ' + fmt(A())], Object.assign({fontSize: 14, anchorY: 'middle'}, off));
+    b.create('text', [-3.3, 7.9, () => 'b = ' + fmt(B())], Object.assign({fontSize: 14, anchorY: 'middle'}, off));
+    b.create('text', [-3.3, 7.1, () => 'weight: ' + fmt(W())], Object.assign({fontSize: 14, anchorY: 'middle'}, off));
+    const M = (p) => Math.abs(p) < 1e-9 ? A() ** W() * B() ** (1 - W()) : (W() * A() ** p + (1 - W()) * B() ** p) ** (1 / p);
+    b.create('line', [[0, () => Math.min(A(), B())], [1, () => Math.min(A(), B())]], Object.assign({strokeColor: C.muted, dash: 2, strokeWidth: 1.2}, off));
+    b.create('line', [[0, () => Math.max(A(), B())], [1, () => Math.max(A(), B())]], Object.assign({strokeColor: C.muted, dash: 2, strokeWidth: 1.2}, off));
+    b.create('text', [5.0, () => Math.max(A(), B()) + 0.35, 'max'], Object.assign({fontSize: 13, strokeColor: C.muted}, off));
+    b.create('text', [5.0, () => Math.min(A(), B()) - 0.35, 'min'], Object.assign({fontSize: 13, strokeColor: C.muted, anchorY: 'top'}, off));
+    b.create('functiongraph', [M, -6.5, 6.5], Object.assign({strokeColor: C.blue, strokeWidth: 3}, off));
+    const marks = [[-1, 'H', C.purple], [0, 'G', C.green], [1, 'A', C.orange], [2, 'Q', C.red]];
+    for (const [p, n, col] of marks) {
+      b.create('point', [p, () => M(p)], Object.assign({name: n, size: 3.5, color: col, label: {offset: [-14, 12], strokeColor: col, fontSize: 15}}, off));
+    }
+    const rd = [[0.6, 8.7, 'H', -1, C.purple], [3.6, 8.7, 'G', 0, C.green], [0.6, 7.9, 'A', 1, C.orange], [3.6, 7.9, 'Q', 2, C.red]];
+    for (const [x, y, n, p, col] of rd) {
+      b.create('text', [x, y, () => n + ' = ' + fmt(M(p))], Object.assign({fontSize: 14, anchorY: 'middle', strokeColor: col}, bg, off));
+    }
+    b.create('text', [6.0, -0.5, 'p'], Object.assign({fontSize: 15, cssStyle: 'font-style: italic;'}, off));
+  </script>
+  <figcaption>The blue curve is the function $p\mapsto M_p$ for two numbers, $M_p=\bigl(w\,a^p+(1-w)\,b^p\bigr)^{1/p}$, where $w$ is the weight of $a$. The curve is always increasing, continuous at $0$ as well, and squeezed between $\min(a, b)$ and $\max(a, b)$. For large positive $p$ it approaches the maximum, and for large negative $p$ the minimum. The highlighted points are $H=M_{-1}$, $G=M_0$, $A=M_1$, $Q=M_2$. If $a=b$, the curve is a horizontal line.</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: $M_{+\infty}=\max$ and $M_{-\infty}=\min$</summary>
+  <p>Let $x_k=\max x_i$. If $p\gt 0$, then keeping only a single term gives the lower bound, and bounding every term from above by $x_k^p$ gives the upper bound:
+  $$w_k^{1/p}\,x_k\le M_p\le x_k.$$
+  Since $w_k^{1/p}=e^{(\ln w_k)/p}\to e^0=1$ as $p\to\infty$, the squeeze theorem gives $M_p\to\max x_i$. In the same way, the reciprocal property gives $M_p\to\min x_i$ as $p\to-\infty$. This is why one writes $M_{+\infty}=\max x_i$ and $M_{-\infty}=\min x_i$. Thus, as $p$ runs over the “interval” $\intcc{-\infty}{+\infty}$, the power means sweep out the interval $\intcc{\min x_i}{\max x_i}$ monotonically.</p>
+</details>
+
+<div class="box example" data-title="five means of three numbers">
+  <p>For the numbers $1, 2, 4$ (with equal weights):
+  $$\begin{aligned}
+  H&=\frac{3}{1+\frac12+\frac14}=\frac{12}{7}\approx 1.714,\\
+  G&=\sqrt[3]{8}=2,\\
+  A&=\frac{7}{3}\approx 2.333,\\
+  Q&=\sqrt{\tfrac{1+4+16}{3}}=\sqrt7\approx 2.646,\\
+  M_3&=\sqrt[3]{\tfrac{1+8+64}{3}}\approx 2.898.
+  \end{aligned}$$
+  The values are indeed increasing, and every one lies between $1$ and $4$.</p>
+</div>
+
+<h3>The typical application: a given sum, a sum of powers</h3>
+<p>In competition problems, the power mean inequality is most often used with equal weights, between two exponents. If $p=1$ and $q=k\gt 1$, then after raising to the $q$th power,
+$$\frac{a_1^k+\dots+a_n^k}{n}\ge\Bigl(\frac{a_1+\dots+a_n}{n}\Bigr)^k,$$
+that is,
+$$\bigl(a_1^k+\dots+a_n^k\bigr)\,n^{k-1}\ge(a_1+\dots+a_n)^k.$$
+The case $k=3$, $n=3$ comes up most often:
+$$\begin{gathered}(a^3+b^3+c^3)(1+1+1)(1+1+1)\\ \ge(a+b+c)^3.\end{gathered}$$
+On the left, we deliberately wrote $(1+1+1)(1+1+1)$ instead of $9$: we will soon see that this is a product of <em>three</em> sums and the simplest case of Hölder's inequality.</p>
+
+<div class="box example" data-title="the questions from the introduction">
+  <p><strong>Problem.</strong> The positive numbers $a, b, c$ satisfy $a+b+c=3$. Show that $a^3+b^3+c^3\ge 3$, $a^{3/2}+b^{3/2}+c^{3/2}\ge 3$, and $\sqrt a+\sqrt b+\sqrt c\le 3$.</p>
+  <p><strong>Solution.</strong> By hypothesis, $M_1(a, b, c)=1$. By the power mean inequality, $M_3\ge M_1=1$, $M_{3/2}\ge M_1=1$, and $M_{1/2}\le M_1=1$. After raising to the appropriate power, the first two say $\frac{a^3+b^3+c^3}{3}\ge 1$ and $\frac{a^{3/2}+b^{3/2}+c^{3/2}}{3}\ge 1$. The third says $\bigl(\frac{\sqrt a+\sqrt b+\sqrt c}{3}\bigr)^2\le 1$, and since the left side is the square of a nonnegative number, $\sqrt a+\sqrt b+\sqrt c\le 3$. In all three cases, equality holds only for $a=b=c=1$.</p>
+  <p><strong>In general:</strong> if $a+b+c=3$, then $a^k+b^k+c^k\ge 3$ for $k\ge 1$ or $k\lt 0$, and $a^k+b^k+c^k\le 3$ for $0\lt k\lt 1$. (In the case $k\lt 0$, we have $M_k\le 1$, but now raising to the $k$th power reverses the inequality.)</p>
+</div>
+
+<h2>Young's Inequality</h2>
+<p>One proof of the Cauchy–Schwarz inequality (see the lesson <a href="../6/6-algebra-05.html">The Cauchy–Schwarz Inequality</a>) was based on the estimate $uv\le\frac{u^2}{2}+\frac{v^2}{2}$. If we want to work with exponents other than squares, we need a generalization of this two-term estimate.</p>
+
+<div class="box def" data-title="conjugate exponents">
+  <p>Real numbers $p, q\gt 1$ are <strong>conjugate exponents</strong> (each is the conjugate of the other) if
+  $$\frac1p+\frac1q=1,\quad\text{that is,}\quad q=\frac{p}{p-1}.$$
+  For example, $(2,\,2)$, $\bigl(3,\,\frac32\bigr)$, $\bigl(4,\,\frac43\bigr)$. Useful reformulations: $pq=p+q$, $(p-1)(q-1)=1$, $q(p-1)=p$.</p>
+</div>
+
+<div class="box thm" data-title="Young's inequality">
+  <p>If $a, b\ge 0$ and $p, q$ are conjugate exponents, then
+  $$ab\le\frac{a^p}{p}+\frac{b^q}{q}.$$
+  Equality holds if and only if $a^p=b^q$.</p>
+</div>
+<div class="box proof">
+  <p>If $a=0$ or $b=0$, the left side is $0$ and the right side is nonnegative, with equality if and only if the other number is $0$ too, that is, if $a^p=b^q\ (=0)$. Now let $a, b\gt 0$. Apply the weighted AM–GM inequality with weights $w_1=\frac1p$, $w_2=\frac1q$ (their sum is $1$) to the numbers $a^p$ and $b^q$:
+  $$\begin{aligned}ab&=\bigl(a^p\bigr)^{1/p}\bigl(b^q\bigr)^{1/q}\\ &\le\frac1p\,a^p+\frac1q\,b^q.\end{aligned}$$
+  Equality holds if and only if the two numbers are equal: $a^p=b^q$.</p>
+</div>
+
+<p><strong>How could we come up with this? With derivatives.</strong> Fix $b\gt 0$ and consider the function
+$$f(a)=\frac{a^p}{p}+\frac{b^q}{q}-ab\qquad(a\ge 0).$$
+Then $f'(a)=a^{p-1}-b$, which is negative below $a_0=b^{1/(p-1)}=b^{\,q-1}$ and positive above it. So the function decreases up to $a_0$ and increases after it, and its minimum is $f(a_0)$. Here $a_0^{\,p}=b^{(q-1)p}=b^q$ and $a_0b=b^q$, so
+$$f(a_0)=b^q\Bigl(\frac1p+\frac1q-1\Bigr)=0.$$
+Thus $f\ge 0$, and $f=0$ only for $a=a_0$, that is, for $a^p=b^q$. This also shows that the estimate cannot be improved: for fixed $b$, $\frac{b^q}{q}$ is the smallest number $C$ such that $ab\le\frac{a^p}{p}+C$ holds for all $a\ge 0$.</p>
+
+<figure class="geo" data-bbox="-0.45,3.3,3.75,-1.55" data-axis="false" data-hint="Drag the points a and b along the axes, and the p slider. When does the gap disappear?">
+  <script type="text/geo">
+    const off = {fixed: true, highlight: false};
+    const bg = {cssStyle: 'background: var(--bg-elev); padding: 0 3px; border-radius: 3px;'};
+    const fmt = (v) => v.toFixed(2);
+    b.create('arrow', [[-0.2, 0], [3.65, 0]], Object.assign({strokeColor: C.muted, strokeWidth: 1.2}, off));
+    b.create('arrow', [[0, -0.2], [0, 3.2]], Object.assign({strokeColor: C.muted, strokeWidth: 1.2}, off));
+    const sp = b.create('slider', [[0.25, -0.75], [1.65, -0.75], [1.25, 2.5, 4]], {name: 'p', snapWidth: 0.05, withLabel: false});
+    const P = () => sp.Value(), Q = () => P() / (P() - 1);
+    const xa = b.create('segment', [[0, 0], [3.3, 0]], {visible: false, fixed: true});
+    const yb = b.create('segment', [[0, 0], [0, 3.0]], {visible: false, fixed: true});
+    const Ga = b.create('glider', [1.6, 0, xa], {name: 'a', label: {offset: [4, -14], fontSize: 15}});
+    const Gb = b.create('glider', [0, 1.0, yb], {name: 'b', label: {offset: [-16, 4], fontSize: 15}});
+    const a = () => Ga.X(), bb = () => Gb.Y();
+    const N = 80;
+    const under = b.create('curve', [[0], [0]], Object.assign({strokeWidth: 0, fillColor: C.blue, fillOpacity: 0.3}, off));
+    under.updateDataArray = function () {
+      this.dataX = [0]; this.dataY = [0];
+      for (let i = 0; i <= N; i++) { const t = a() * i / N; this.dataX.push(t); this.dataY.push(Math.min(t ** (P() - 1), 50)); }
+      this.dataX.push(a()); this.dataY.push(0);
+    };
+    const left = b.create('curve', [[0], [0]], Object.assign({strokeWidth: 0, fillColor: C.orange, fillOpacity: 0.35}, off));
+    left.updateDataArray = function () {
+      this.dataX = [0]; this.dataY = [0];
+      for (let i = 0; i <= N; i++) { const s = bb() * i / N; this.dataX.push(s ** (Q() - 1)); this.dataY.push(s); }
+      this.dataX.push(0); this.dataY.push(bb());
+    };
+    b.create('functiongraph', [(x) => x ** (P() - 1), 0, 3.6], Object.assign({strokeColor: C.fg, strokeWidth: 2.5}, off));
+    b.create('polygon', [[0, 0], [() => a(), 0], [() => a(), () => bb()], [0, () => bb()]], Object.assign({fillOpacity: 0, borders: {strokeColor: C.red, strokeWidth: 2, dash: 2}, vertices: {visible: false}}, off));
+    b.create('text', [1.9, -0.75, () => 'p = ' + fmt(P()) + ',  q = ' + fmt(Q())], Object.assign({fontSize: 14, anchorY: 'middle'}, off));
+    const tex = (v) => v.toFixed(2).replace('.', '.');
+    b.create('text', [0.25, -1.25, () => 'ab = ' + tex(a() * bb()) + ',\\quad \\dfrac{a^p}{p}+\\dfrac{b^q}{q} = ' + tex(a() ** P() / P() + bb() ** Q() / Q())], Object.assign({fontSize: 15, anchorY: 'middle', useKatex: true}, off));
+    b.create('text', [2.45, 3.0, 'y = x^{p-1}'], Object.assign({fontSize: 15, useKatex: true}, bg, off));
+  </script>
+  <figcaption>A picture of Young's inequality. The black curve is $y=x^{p-1}$, which is the same as $x=y^{q-1}$ (since $(p-1)(q-1)=1$). The blue region lies under the curve from $0$ to $a$, and the orange region lies to the left of the curve from $0$ to $b$. Together they always cover the $a\times b$ rectangle (dashed red), and nothing sticks out of it exactly when $b=a^{p-1}$, that is, when $a^p=b^q$. Using integration one can show that the two areas are exactly $\frac{a^p}{p}$ and $\frac{b^q}{q}$. The lesson does not rely on this; it only gives the intuition, and the proof is the AM–GM argument above.</figcaption>
+</figure>
+
+<p>Weighted AM–GM works the same way with more factors. If $p_1, \dots, p_k\gt 1$ and $\frac1{p_1}+\dots+\frac1{p_k}=1$, then for nonnegative numbers $u_1, \dots, u_k$,
+$$u_1u_2\cdots u_k\le\frac{u_1^{p_1}}{p_1}+\dots+\frac{u_k^{p_k}}{p_k}.$$
+(The proof is word for word the same: weighted AM–GM for the numbers $u_j^{p_j}$ with the weights $\frac{1}{p_j}$.)</p>
+
+<div class="box example" data-title="a Young estimate">
+  <p><strong>Problem.</strong> Show that $a^3b\le\frac{3a^4+b^4}{4}$ for $a, b\ge 0$.</p>
+  <p><strong>Solution.</strong> The right side contains $a^4$ and $b^4$, and the left side is $a^3\cdot b$. The factor $b$ calls for the exponent $q=4$, whose conjugate is $p=\frac43$. Then $(a^3)^{4/3}=a^4$, and by Young's inequality,
+  $$a^3\cdot b\le\frac{(a^3)^{4/3}}{4/3}+\frac{b^4}{4}=\frac34a^4+\frac14b^4.$$
+  Equality: $(a^3)^{4/3}=b^4$, that is, $a=b$. The same also follows at once from weighted AM–GM: $a^3b=\sqrt[4]{a^4a^4a^4b^4}\le\frac{a^4+a^4+a^4+b^4}{4}$.</p>
+</div>
+
+<h2>Hölder's Inequality</h2>
+<div class="box thm" data-title="Hölder's inequality">
+  <p>If $a_1, \dots, a_n$ and $b_1, \dots, b_n$ are nonnegative numbers and $p, q$ are conjugate exponents, then
+  $$\sum_{i=1}^n a_ib_i\le\Bigl(\sum_{i=1}^n a_i^p\Bigr)^{\frac1p}\Bigl(\sum_{i=1}^n b_i^q\Bigr)^{\frac1q}.$$
+  Equality holds if and only if the sequences $(a_1^p, \dots, a_n^p)$ and $(b_1^q, \dots, b_n^q)$ are proportional.</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> Both sides are homogeneous: if we multiply the $a_i$ by $t$, both sides are multiplied by $t$, and the same goes for the $b_i$. So we may assume that both factors on the right side equal $1$ (this is <em>normalization</em>). Then the claim is $\sum a_ib_i\le 1$, and this follows termwise from Young's inequality, because the sum of the right sides is $\frac1p\sum a_i^p+\frac1q\sum b_i^q=\frac1p+\frac1q=1$.</p>
+
+<div class="box proof">
+  <p>Let
+  $$S=\Bigl(\sum a_i^p\Bigr)^{\frac1p},\qquad T=\Bigl(\sum b_i^q\Bigr)^{\frac1q}.$$
+  If $S=0$, then every $a_i=0$, and both sides are $0$. The same holds if $T=0$. (In that case one of the sequences is all zeros, which is proportional to every sequence.) So let $S, T\gt 0$. For every $i$, Young's inequality applied to the numbers $\frac{a_i}{S}$ and $\frac{b_i}{T}$ gives
+  $$\frac{a_i}{S}\cdot\frac{b_i}{T}\le\frac1p\cdot\frac{a_i^p}{S^p}+\frac1q\cdot\frac{b_i^q}{T^q}.$$
+  Adding these ($i=1, \dots, n$) and using $\sum a_i^p=S^p$ and $\sum b_i^q=T^q$, we get
+  $$\frac{\sum a_ib_i}{ST}\le\frac1p\cdot 1+\frac1q\cdot 1=1.$$
+  Multiplying by $ST$ gives the claim.</p>
+  <p><em>Equality</em> holds if and only if there is equality in all $n$ Young estimates, that is, $\frac{a_i^p}{S^p}=\frac{b_i^q}{T^q}$ for every $i$. This means that $b_i^q=\frac{T^q}{S^p}\,a_i^p$, so the two sequences of powers are proportional. Conversely, if $b_i^q=\lambda a_i^p$ for every $i$ (with $\lambda\ge0$), then $T^q=\lambda S^p$, hence $\frac{b_i^q}{T^q}=\frac{a_i^p}{S^p}$, and equality holds at every step.</p>
+</div>
+
+<p>For real (possibly negative) numbers, the theorem holds with absolute values: $\bigl|\sum a_ib_i\bigr|\le\sum\abs{a_i}\abs{b_i}\le\bigl(\sum\abs{a_i}^p\bigr)^{1/p}\bigl(\sum\abs{b_i}^q\bigr)^{1/q}$.</p>
+
+<h3>Cauchy–Schwarz as a special case</h3>
+<div class="box cor" data-title="Cauchy–Schwarz from Hölder">
+  <p>With the choice $p=q=2$ (the only exponent that is its own conjugate), Hölder's inequality reads
+  $$\sum\abs{a_ib_i}\le\sqrt{\sum a_i^2}\cdot\sqrt{\sum b_i^2},$$
+  which, after squaring, is the Cauchy–Schwarz inequality. Here the equality condition is that the sequences $(a_i^2)$ and $(b_i^2)$ are proportional. In the absolute value form, this means exactly that $(\abs{a_i})$ and $(\abs{b_i})$ are proportional. The proof also turned out to be the same as the AM–GM proof in the Cauchy–Schwarz lesson: the estimate $uv\le\frac{u^2}2+\frac{v^2}2$ applied termwise to normalized numbers.</p>
+</div>
+
+<p>So Hölder's inequality is the version of the Cauchy–Schwarz inequality with “free exponents.” Cauchy–Schwarz with $b_i=1$ gave the relation between the quadratic mean and the arithmetic mean. In the same way, Hölder with $b_i=1$ gives the inequality $M_p\ge M_1$ (see the problems).</p>
+
+<h3>Hölder's inequality for several sequences</h3>
+<p>In olympiad problems, the theorem is most often used in another, more symmetric form. Rewrite the two-sequence form in terms of the numbers $u_i=a_i^p$, $v_i=b_i^q$: then $a_ib_i=u_i^{1/p}v_i^{1/q}$, and the theorem says
+$$\sum u_i^{1/p}v_i^{1/q}\le\Bigl(\sum u_i\Bigr)^{1/p}\Bigl(\sum v_i\Bigr)^{1/q}.$$
+Here $\frac1p$ and $\frac1q$ are two positive weights with sum $1$. This form generalizes to any number of sequences.</p>
+
+<div class="box thm" data-title="Hölder's inequality, general form">
+  <p>Let $k\ge 2$, let $\lambda_1, \dots, \lambda_k$ be positive weights ($\lambda_1+\dots+\lambda_k=1$), and let $a_{ij}\ge 0$ be numbers ($i=1, \dots, n$; $j=1, \dots, k$). The $j$th sequence is $a_{1j}, \dots, a_{nj}$, and its sum is $S_j=\sum_i a_{ij}$. Then
+  $$\sum_{i=1}^n a_{i1}^{\lambda_1}a_{i2}^{\lambda_2}\cdots a_{ik}^{\lambda_k}\le S_1^{\lambda_1}S_2^{\lambda_2}\cdots S_k^{\lambda_k}.$$
+  If every $S_j\gt 0$, equality holds if and only if the $k$ sequences are pairwise proportional (that is, the $j$th sequence is $\frac{S_j}{S_1}$ times the first). If one of the sequences is all zeros, both sides are $0$.</p>
+</div>
+<div class="box proof">
+  <p>If some $S_j=0$, then the $j$th sequence is all zeros, and both sides are $0$. If every $S_j\gt 0$, then for every $i$, the weighted AM–GM inequality for the numbers $\frac{a_{i1}}{S_1}, \dots, \frac{a_{ik}}{S_k}$ gives
+  $$\prod_{j=1}^k\Bigl(\frac{a_{ij}}{S_j}\Bigr)^{\lambda_j}\le\sum_{j=1}^k\lambda_j\,\frac{a_{ij}}{S_j}.$$
+  (If one of the numbers is $0$, the left side is $0$ and the estimate is obvious.) Adding over $i$, the right sides sum to $\sum_j\lambda_j\cdot\frac{S_j}{S_j}=1$, so
+  $$\frac{\sum_i\prod_j a_{ij}^{\lambda_j}}{\prod_j S_j^{\lambda_j}}\le 1.$$
+  Equality holds if and only if for every $i$ the numbers $\frac{a_{i1}}{S_1}, \dots, \frac{a_{ik}}{S_k}$ are equal. This means precisely that the $j$th sequence is $\frac{S_j}{S_1}$ times the first sequence.</p>
+</div>
+
+<p>The most common case is that of equal weights. For three sequences, with $\lambda_1=\lambda_2=\lambda_3=\frac13$, after cubing we get:</p>
+<div class="box cor" data-title="Hölder for three sequences">
+  <p>For nonnegative numbers $a_i, b_i, c_i$,
+  $$\begin{gathered}\Bigl(\sum a_i\Bigr)\Bigl(\sum b_i\Bigr)\Bigl(\sum c_i\Bigr)\\ \ge\Bigl(\sum\sqrt[3]{a_ib_ic_i}\Bigr)^3.\end{gathered}$$
+  In general, for $k$ sequences: the product of the $k$ sums is at least the $k$th power of the sum of the “$k$th roots of the termwise products.”</p>
+</div>
+
+<p>Now we can see why we wrote the typical application as a product of three factors. Take the cubes of the sequence $(a, b, c)$, and the sequence $(1, 1, 1)$ twice:
+$$\begin{gathered}(a^3+b^3+c^3)(1+1+1)(1+1+1)\\ \ge\bigl(\sqrt[3]{a^3\cdot1\cdot1}+\sqrt[3]{b^3\cdot1\cdot1}+\sqrt[3]{c^3\cdot1\cdot1}\bigr)^3\\ =(a+b+c)^3.\end{gathered}$$
+So the equal-weight case $M_1\le M_k$ of the power mean inequality is the simplest application of Hölder.</p>
+
+<div class="box cor" data-title="the “Engel form” of Hölder">
+  <p>If $x_i\ge 0$ and $y_i\gt 0$, then
+  $$\sum\frac{x_i^3}{y_i^2}\ge\frac{\bigl(\sum x_i\bigr)^3}{\bigl(\sum y_i\bigr)^2},$$
+  and more generally $\sum\frac{x_i^{k}}{y_i^{k-1}}\ge\frac{(\sum x_i)^{k}}{(\sum y_i)^{k-1}}$ (for integers $k\ge 2$). The case $k=2$ is the Engel form familiar from the Cauchy–Schwarz lesson.</p>
+</div>
+<div class="box proof">
+  <p>The three sequences are $\frac{x_i^3}{y_i^2}$, $y_i$, and $y_i$. The termwise product is $x_i^3$, whose cube root is $x_i$. By Hölder,
+  $$\Bigl(\sum\frac{x_i^3}{y_i^2}\Bigr)\Bigl(\sum y_i\Bigr)^2\ge\Bigl(\sum x_i\Bigr)^3.$$
+  For $k$ sequences, the same works: $\frac{x_i^k}{y_i^{k-1}}$ once, and $y_i$ a total of $(k-1)$ times.</p>
+</div>
+
+<h2>How Do We Tune Hölder?</h2>
+<p>The real power of Hölder's inequality is that we get to choose the “auxiliary” sequences ourselves. In the introduction, we took two copies of the sum $\sum\frac{a}{\sqrt{a^2+8bc}}$ with its square roots, and added a third sequence chosen so that the square root cancels from the termwise product:
+$$\frac{a}{\sqrt{a^2+8bc}}\cdot\frac{a}{\sqrt{a^2+8bc}}\cdot a(a^2+8bc)=a^3.$$
+Its cube root is $a$, so $(a+b+c)^3$ appears on the right side. This is a general recipe.</p>
+
+<div class="box method" data-title="the recipe for fractions with radicals">
+  <p>If $x_i\ge 0$ and $y_i\gt 0$, then by Hölder (the sequence $\frac{x_i}{\sqrt{y_i}}$ twice, the sequence $x_iy_i$ once):
+  $$\Bigl(\sum\frac{x_i}{\sqrt{y_i}}\Bigr)^2\Bigl(\sum x_iy_i\Bigr)\ge\Bigl(\sum x_i\Bigr)^3.$$
+  Likewise for cube roots: $\bigl(\sum\frac{x_i}{\sqrt[3]{y_i}}\bigr)^3\bigl(\sum x_iy_i\bigr)\ge\bigl(\sum x_i\bigr)^4$.</p>
+  <p>The steps of tuning:</p>
+  <ol>
+    <li><strong>Equality case.</strong> Figure out where equality can hold (in a symmetric problem, usually when the variables are equal).</li>
+    <li><strong>Auxiliary sequence.</strong> Choose it so that the radical or the denominator cancels from the termwise product, and a manageable expression ($(a+b+c)^3$ and the like) remains on the right side. Our freedom: the choice of the weight $x_i$ written in the numerator (see the remark below).</li>
+    <li><strong>Bounding the auxiliary sum.</strong> The resulting sum $\sum x_iy_i$ must be bounded in the right direction. This is usually a polynomial inequality, which we settle with AM–GM or a sum of squares.</li>
+    <li><strong>Check.</strong> In the equality case, are both Hölder's proportionality condition <em>and</em> the equality condition of step 3 satisfied? If not, the estimate will be too weak.</li>
+  </ol>
+</div>
+
+<div class="box note">
+  <p>In the auxiliary sequence, the numerator need not be the numerator of the problem itself. In IMO 2001/2, with the choice $x_i=a$, the right side is $(a+b+c)^3$ and the auxiliary sum is $a^3+b^3+c^3+24abc$, both of degree three. However, for any real $s$, we can also write the term $\frac{a}{\sqrt y}$ as $\frac{a^s}{\sqrt{a^{2s-2}y}}$. Then the right side of the recipe is $\bigl(\sum a^s\bigr)^3$, and the auxiliary sum becomes $\sum a^{3s-2}y$. In another problem, a different $s$ may give a more manageable polynomial inequality. Homogeneity (matching degrees) is a good check: in a homogeneous problem, the polynomial inequality obtained after Hölder must also be homogeneous.</p>
+</div>
+
+<h2>Worked Olympiad Problems</h2>
+
+<div class="box example" data-title="IMO 2001/2 with Hölder">
+  <p><strong>Problem.</strong> Prove that for all positive $a, b, c$,
+  $$\frac{a}{\sqrt{a^2+8bc}}+\frac{b}{\sqrt{b^2+8ca}}+\frac{c}{\sqrt{c^2+8ab}}\ge 1.$$</p>
+  <p><strong>How could we come up with this?</strong> Equality holds for $a=b=c$: then every term is $\frac{a}{3a}=\frac13$. Because of the square roots, the recipe suggests itself: $x_1=a$, $y_1=a^2+8bc$, and cyclically.</p>
+  <p><strong>Solution.</strong> Let $L$ denote the left side. Hölder's inequality for three sequences (the first two are the terms of the left side, the third is $a(a^2+8bc)$, $b(b^2+8ca)$, $c(c^2+8ab)$) gives
+  $$L\cdot L\cdot\sum a(a^2+8bc)\ge(a+b+c)^3,$$
+  since the termwise products are $a^3$, $b^3$, $c^3$. The auxiliary sum is $a^3+b^3+c^3+24abc$. So it suffices to show that
+  $$(a+b+c)^3\ge a^3+b^3+c^3+24abc,$$
+  because then $L^2\ge 1$, and since $L\gt 0$, $L\ge 1$. Expanding the left side, by the well-known identity,
+  $$\begin{gathered}(a+b+c)^3-a^3-b^3-c^3\\ =3(a+b)(b+c)(c+a).\end{gathered}$$
+  (Check: the left side is $0$ when $a=-b$, so it is divisible by $(a+b)$, and by symmetry also by $(b+c)$ and $(c+a)$. The coefficient of the cubic product comes from substituting $a=b=c=1$: $27-3=24=3\cdot 8$.) Applying two-term AM–GM to each of the three factors and multiplying the (positive) estimates gives $(a+b)(b+c)(c+a)\ge 2\sqrt{ab}\cdot 2\sqrt{bc}\cdot 2\sqrt{ca}=8abc$. Hence $(a+b+c)^3-a^3-b^3-c^3\ge 24abc$, and we are done.</p>
+  <p><strong>Equality case.</strong> The AM–GM step requires $a=b=c$. Then the three Hölder sequences are also proportional (all are constant sequences), so equality does hold, $L=1$.</p>
+  <p><strong>Takeaway.</strong> In the Jensen solution, we had to “guess” the weights and the function. Here the recipe mechanically told us the auxiliary sequence, and the thinking was pushed into the final polynomial inequality.</p>
+</div>
+
+<div class="box example" data-title="USAMO 2004/5">
+  <p><strong>Problem.</strong> (USA Mathematical Olympiad 2004, Problem 5.) Prove that for all positive $a, b, c$,
+  $$\begin{gathered}(a^5-a^2+3)(b^5-b^2+3)(c^5-c^2+3)\\ \ge(a+b+c)^3.\end{gathered}$$</p>
+  <p><strong>How could we come up with this?</strong> The right side is the cube of a sum, and the left side is a product of three factors: this is Hölder's shape. If the factors were sums of three terms, for example $a^3+1+1$, then by “rotating” the sequences, each termwise product would leave a single variable:
+  $$\begin{gathered}(a^3+1+1)(1+b^3+1)(1+1+c^3)\\ \ge(a+b+c)^3.\end{gathered}$$
+  The three sequences are $(a^3, 1, 1)$, $(1, b^3, 1)$, $(1, 1, c^3)$. The termwise products are $a^3$, $b^3$, $c^3$, with cube roots $a$, $b$, $c$. So the question is whether $a^5-a^2+3\ge a^3+2$.</p>
+  <p><strong>Solution.</strong> For every $x\gt 0$,
+  $$\begin{aligned}&(x^5-x^2+3)-(x^3+2)\\ &=x^5-x^3-x^2+1\\ &=(x^3-1)(x^2-1)\ge 0,\end{aligned}$$
+  because $x^3-1$ and $x^2-1$ both have the sign of $x-1$ (both $x^3$ and $x^2$ are strictly increasing on the positive numbers and equal $1$ at $1$). Since both sides are positive, we may multiply the three estimates:
+  $$\begin{gathered}\prod(a^5-a^2+3)\ge(a^3+2)(b^3+2)(c^3+2)\\ =(a^3+1+1)(1+b^3+1)(1+1+c^3).\end{gathered}$$
+  Hölder's inequality for the three sequences above bounds this from below by $(a+b+c)^3$.</p>
+  <p><strong>Equality case.</strong> In the first step, equality holds only for $a=b=c=1$, since $(x^3-1)(x^2-1)=0$ holds only for $x=1$. Then all three sequences are $(1, 1, 1)$, so the Hölder step is also an equality: $27=27$.</p>
+  <p><strong>What should we watch out for?</strong> The <em>order</em> of the sequences matters! For the sequences $(a^3, 1, 1)$, $(b^3, 1, 1)$, $(c^3, 1, 1)$, Hölder would give $(\sqrt[3]{a^3b^3c^3}+1+1)^3=(abc+2)^3$, which does not help here. The terms of the sequences must be matched up so that the termwise products give exactly the desired expression.</p>
+</div>
+
+<h2>Minkowski's Inequality</h2>
+<p>In the plane, the length of the sum of two vectors is at most the sum of their lengths: this is the triangle inequality. In coordinates: $\sqrt{(a_1+b_1)^2+(a_2+b_2)^2}\le\sqrt{a_1^2+a_2^2}+\sqrt{b_1^2+b_2^2}$. The question is whether this is also true for $n$ coordinates and for exponents other than the square.</p>
+
+<div class="box def" data-title="$p$-norm">
+  <p>The <strong>$p$-norm</strong> ($p$-length, $p\ge 1$) of an $n$-tuple $\mathbf a=(a_1, \dots, a_n)$ of real numbers is
+  $$\lVert\mathbf a\rVert_p=\bigl(\abs{a_1}^p+\dots+\abs{a_n}^p\bigr)^{\frac1p}.$$
+  For $p=2$, this is the usual (Euclidean) length, and for $p=1$, it is the sum of the absolute values.</p>
+</div>
+
+<div class="box thm" data-title="Minkowski's inequality">
+  <p>If $p\ge 1$ and $a_1, \dots, a_n$, $b_1, \dots, b_n$ are nonnegative numbers, then
+  $$\begin{gathered}\Bigl(\sum(a_i+b_i)^p\Bigr)^{\frac1p}\\ \le\Bigl(\sum a_i^p\Bigr)^{\frac1p}+\Bigl(\sum b_i^p\Bigr)^{\frac1p}.\end{gathered}$$
+  In short: $\lVert\mathbf a+\mathbf b\rVert_p\le\lVert\mathbf a\rVert_p+\lVert\mathbf b\rVert_p$. If $p\gt 1$, equality holds if and only if the two sequences are proportional.</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> Split the $p$th power of the left side into two parts so that one contains only $a_i$ and the other only $b_i$ “in pure form”:
+$$(a_i+b_i)^p=a_i(a_i+b_i)^{p-1}+b_i(a_i+b_i)^{p-1}.$$
+Both parts are sums of products, which Hölder bounds from above. With cleverly chosen exponents, the factor $(a_i+b_i)^{p-1}$ gives back the left side.</p>
+
+<div class="box proof">
+  <p>If $p=1$, equality holds. Let $p\gt 1$, let $q$ be its conjugate, and let $U=\sum(a_i+b_i)^p$. If $U=0$, there is nothing to prove. Apply Hölder's inequality twice with the exponents $p$, $q$:
+  $$\begin{aligned}
+  &\sum a_i(a_i+b_i)^{p-1}\\
+  &\quad\le\lVert\mathbf a\rVert_p\Bigl(\sum(a_i+b_i)^{(p-1)q}\Bigr)^{\frac1q},\\
+  &\sum b_i(a_i+b_i)^{p-1}\\
+  &\quad\le\lVert\mathbf b\rVert_p\Bigl(\sum(a_i+b_i)^{(p-1)q}\Bigr)^{\frac1q}.
+  \end{aligned}$$
+  Since $(p-1)q=p$, the second factor on the right is $U^{1/q}$ in both lines. Adding:
+  $$U\le\bigl(\lVert\mathbf a\rVert_p+\lVert\mathbf b\rVert_p\bigr)\,U^{\frac1q}.$$
+  Dividing by $U^{1/q}\gt 0$ gives $U^{1-\frac1q}=U^{\frac1p}\le\lVert\mathbf a\rVert_p+\lVert\mathbf b\rVert_p$, and $U^{1/p}$ is exactly the left side.</p>
+  <p><em>For real (possibly negative) coordinates</em>, the form $\lVert\mathbf a+\mathbf b\rVert_p\le\lVert\mathbf a\rVert_p+\lVert\mathbf b\rVert_p$ also holds. Indeed, because $\abs{a_i+b_i}\le\abs{a_i}+\abs{b_i}$ and the function $t\mapsto t^p$ is increasing on the nonnegative numbers, the left side is at most the $p$-norm of the $n$-tuple $\bigl(\abs{a_i}+\abs{b_i}\bigr)$, and to this we can apply the nonnegative case for the $n$-tuples $(\abs{a_i})$ and $(\abs{b_i})$.</p>
+  <p><em>Equality</em> ($p\gt 1$, $U\gt 0$, nonnegative terms): we need equality in both Hölder steps, that is, both $(a_i^p)$ and $(b_i^p)$ must be proportional to the sequence $\bigl((a_i+b_i)^p\bigr)$: $a_i=\alpha(a_i+b_i)$ and $b_i=\beta(a_i+b_i)$ for suitable numbers $\alpha, \beta\ge 0$, for every $i$. If $\beta=0$, then $\mathbf b=\mathbf 0$; otherwise $a_i=\frac\alpha\beta b_i$. In both cases, the two sequences are proportional. Conversely, if, say, $\mathbf b=t\mathbf a$ ($t\ge 0$), then both sides equal $(1+t)\lVert\mathbf a\rVert_p$.</p>
+</div>
+
+<p>By induction, it holds for any number of $n$-tuples: $\lVert\mathbf a^{(1)}+\dots+\mathbf a^{(k)}\rVert_p\le\lVert\mathbf a^{(1)}\rVert_p+\dots+\lVert\mathbf a^{(k)}\rVert_p$. In competitions, the case $p=2$ is used most often, for many two-coordinate vectors. Here, too, coordinates of any sign are allowed:</p>
+
+<div class="box cor" data-title="Minkowski in the plane">
+  <p>For arbitrary real numbers $x_1, \dots, x_k$ and $y_1, \dots, y_k$,
+  $$\begin{gathered}\sum_{j=1}^k\sqrt{x_j^2+y_j^2}\\ \ge\sqrt{\Bigl(\sum x_j\Bigr)^2+\Bigl(\sum y_j\Bigr)^2}.\end{gathered}$$
+  Equality holds if and only if all the nonzero vectors among the vectors $(x_j,\,y_j)$ point in the same direction.</p>
+</div>
+<div class="box proof">
+  <p>For two vectors ($k=2$), both sides are nonnegative, so squaring gives an equivalent form. After expanding the squares and canceling, what remains is
+  $$\sqrt{x_1^2+y_1^2}\sqrt{x_2^2+y_2^2}\ge x_1x_2+y_1y_2,$$
+  which is the square root form of the Cauchy–Schwarz inequality. Equality holds here if $(x_2,\,y_2)$ is a nonnegative multiple of $(x_1,\,y_1)$ (or vice versa). The statement for $k$ vectors follows by induction: combine the first $k-1$ vectors, then apply the two-vector case. In the equality case, every step must be an equality, which gives that the vectors point in the same direction.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,6.6,8.6,-0.8" data-axis="true" data-grid="true" data-hint="Drag the vertices of the polygonal path. When are the two lengths equal?">
+  <script type="text/geo">
+    const off = {fixed: true, highlight: false};
+    const bg = {cssStyle: 'background: var(--bg-elev); padding: 0 3px; border-radius: 3px;'};
+    const fmt = (v) => v.toFixed(2);
+    const O = b.create('point', [0, 0], Object.assign({name: 'O', size: 2.5, color: C.gray, label: {offset: [-14, -10]}}, off));
+    const P1 = b.create('point', [2, 1], {name: 'P₁', snapToGrid: true, label: {offset: [6, -12]}});
+    const P2 = b.create('point', [3, 3], {name: 'P₂', snapToGrid: true, label: {offset: [-24, 8]}});
+    const P3 = b.create('point', [7, 4], {name: 'P₃', snapToGrid: true, label: {offset: [6, 8]}});
+    b.create('arrow', [O, P1], Object.assign({strokeColor: C.blue, strokeWidth: 3}, off));
+    b.create('arrow', [P1, P2], Object.assign({strokeColor: C.green, strokeWidth: 3}, off));
+    b.create('arrow', [P2, P3], Object.assign({strokeColor: C.orange, strokeWidth: 3}, off));
+    b.create('arrow', [O, P3], Object.assign({strokeColor: C.red, strokeWidth: 2, dash: 2}, off));
+    const sum = () => O.Dist(P1) + P1.Dist(P2) + P2.Dist(P3);
+    b.create('text', [4.6, 1.2, () => 'path: ' + fmt(sum())], Object.assign({fontSize: 14}, bg, off));
+    b.create('text', [4.6, 0.55, () => 'OP₃ = ' + fmt(O.Dist(P3))], Object.assign({fontSize: 14, strokeColor: C.red}, bg, off));
+  </script>
+  <figcaption>Minkowski's inequality in the plane as a polygonal path. The $j$th arrow has coordinates $(x_j,\,y_j)$ and length $\sqrt{x_j^2+y_j^2}$. Placing the arrows head to tail takes us from $O$ to the point $P_3=\bigl(\sum x_j,\,\sum y_j\bigr)$, and the polygonal path is at least as long as the straight segment $OP_3$. The two lengths are equal if and only if the arrows all point in the same direction. So in optimization problems, the goal is to make the endpoint $P_3$ <em>fixed</em>, because the constraint only pins down the sums.</figcaption>
+</figure>
+
+<div class="box example" data-title="the $\sqrt{82}$ problem">
+  <p><strong>Problem.</strong> The positive numbers $a, b, c$ satisfy $a+b+c=1$. Prove that
+  $$\sqrt{a^2+\frac1{b^2}}+\sqrt{b^2+\frac1{c^2}}+\sqrt{c^2+\frac1{a^2}}\ge\sqrt{82}.$$</p>
+  <p><strong>How could we come up with this?</strong> We have a sum of three “vector lengths,” where the sum of the first coordinates is known from the constraint. By Minkowski, the polygonal path is at least as long as the segment leading to its endpoint. The sum of the second coordinates, $\frac1a+\frac1b+\frac1c$, is not fixed, but it can be bounded from below.</p>
+  <p><strong>Solution.</strong> Minkowski's inequality in the plane for the vectors $\bigl(a,\,\frac1b\bigr)$, $\bigl(b,\,\frac1c\bigr)$, $\bigl(c,\,\frac1a\bigr)$ gives
+  $$\begin{aligned}\text{left side}&\ge\sqrt{(a+b+c)^2+\Bigl(\frac1a+\frac1b+\frac1c\Bigr)^2}\\ &=\sqrt{1+\Bigl(\frac1a+\frac1b+\frac1c\Bigr)^2}.\end{aligned}$$
+  By the inequality between the harmonic and arithmetic means (or by the Engel form), $\frac1a+\frac1b+\frac1c\ge\frac{9}{a+b+c}=9$. So the left side is at least $\sqrt{1+81}=\sqrt{82}$.</p>
+  <p><strong>Equality</strong> holds for $a=b=c=\frac13$: then all three vectors are $\bigl(\frac13,\,3\bigr)$ (they point in the same direction), and $\frac1a+\frac1b+\frac1c=9$. Check: $3\sqrt{\frac19+9}=3\cdot\frac{\sqrt{82}}{3}=\sqrt{82}$.</p>
+  <p><strong>What should we watch out for?</strong> If we estimated each term separately with AM–GM, $\sqrt{a^2+\frac1{b^2}}\ge\sqrt{\frac{2a}{b}}$, then the equality case of the estimate would be $a=\frac1b$. This fails at the point $a=b=c=\frac13$, so the estimate is weak, and in the end we would get only $3\sqrt2\approx 4.24$ instead of $\sqrt{82}$.</p>
+</div>
+
+<div class="box note" data-title="the $p$-norm and the power mean: opposite monotonicity">
+  <p>Be careful: the power mean <em>increases</em> in $p$, but the $p$-norm <em>decreases</em>! If $1\le p\lt q$ and $\mathbf a\ne\mathbf 0$, then $\lVert\mathbf a\rVert_q\le\lVert\mathbf a\rVert_p$. (The formula and the argument below also make sense for $0\lt p\lt 1$, but there it is no longer a “length”; see the common mistake on Minkowski for $p\lt 1$.) By homogeneity, it suffices to prove this when $\lVert\mathbf a\rVert_p=1$. Then every $\abs{a_i}\le 1$, so $\abs{a_i}^q\le\abs{a_i}^p$, and adding gives $\sum\abs{a_i}^q\le 1$. For example, for $(1, 1)$ we have $\lVert\cdot\rVert_1=2$, $\lVert\cdot\rVert_2=\sqrt2$, and the $\max$ is $1$. The reason for the difference is that in the power mean the weights add up to $1$, while in the $p$-norm every “weight” is $1$, and these add up to $n$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="negative terms">
+  <p>The multi-sequence form of Hölder is valid only for nonnegative numbers. If $\mathbf a=\mathbf b=(1, -1)$ and $\mathbf c=(1, 1)$, then $(\sum a_i)(\sum b_i)(\sum c_i)=0\cdot 0\cdot 2=0$, but the right side is $\bigl(\sqrt[3]{1}+\sqrt[3]{(-1)(-1)\cdot 1}\bigr)^3=8$. With real numbers, only the absolute value form can be used.</p>
+</div>
+<div class="box warn" data-title="number of factors and the exponent">
+  <p>With equal weights, a product of $k$ sums goes with the $k$th roots of the termwise products and the $k$th power. The “inequality” $(\sum a_i)(\sum b_i)\ge\bigl(\sum\sqrt[3]{a_ib_i}\bigr)^3$ is false: for $\mathbf a=\mathbf b=(1, 1)$ it would say $4\ge 8$. <strong>Quick test:</strong> substitute $1$ for every variable. In a correct Hölder form, equality then holds ($n^k=n^k$).</p>
+</div>
+<div class="box warn" data-title="the equality condition">
+  <p>The equality condition of Hölder's inequality is that the <em>sequences of powers</em> $(a_i^p)$ and $(b_i^q)$ are proportional, not the sequences $(a_i)$ and $(b_i)$. In Young's inequality with $p=3$, $q=\frac32$, $a=2$, equality holds not at $b=2$ but when $b^{3/2}=8$, that is, $b=4$: $ab=8=\frac83+\frac{8}{3/2}$.</p>
+</div>
+<div class="box warn" data-title="zero and negative exponents">
+  <p>$M_0$ is not the formula with $p=0$ plugged in but a separately defined value (the geometric mean). For nonnegative exponents, the number $0$ may also be allowed (by continuity), but for exponents $p\lt 0$ the power $x_i^p$ is undefined at $0$. So there, all the numbers must be positive.</p>
+</div>
+<div class="box warn" data-title="Minkowski for $p\lt 1$">
+  <p>Minkowski's inequality is false for $0\lt p\lt 1$. If $\mathbf a=(1, 0)$, $\mathbf b=(0, 1)$, $p=\frac12$, then the left side is $(1+1)^2=4$, while the right side is $1+1=2$. (In this case the inequality actually reverses.)</p>
+</div>
+<div class="box warn" data-title="incompatible equality cases">
+  <p>If we chain several estimates in a proof, each of them must hold with equality at the <em>same</em> point where the problem has its equality case. This is exactly what went wrong with termwise AM–GM in the $\sqrt{82}$ problem. Before a Hölder step, always write down whether the sequences are proportional at the equality point.</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write up the Hölder step?">
+  <ol>
+    <li><strong>Name the theorem and the form.</strong> “By Hölder's inequality for three sequences with equal weights, …” Hölder's, Minkowski's, and the power mean inequality are well-known theorems; in a competition you may cite them without proof. But a custom form that you came up with yourself (for example, the recipe for fractions with radicals) should be derived from the theorem in one line.</li>
+    <li><strong>State the sequences precisely.</strong> Write out what the first, second, and third sequences are (and the order of their terms!). The grader should not have to guess. In the USAMO example, without the order the step cannot be checked.</li>
+    <li><strong>Check the hypotheses.</strong> The terms are nonnegative, the weights are positive and add up to $1$ (or $\frac1p+\frac1q=1$), and for power means the numbers are positive.</li>
+    <li><strong>Show the termwise product.</strong> For example: “the products are $a^3$, $b^3$, $c^3$, with cube roots $a, b, c$.” This is where most slips happen.</li>
+    <li><strong>The remaining step should be a self-contained proof.</strong> Prove the polynomial inequality obtained after Hölder just as carefully as any other claim.</li>
+    <li><strong>Equality case.</strong> If the problem asks for an extremum, show that all the estimates are equalities simultaneously at a specific point. If you only have to prove an inequality, this is not required, but it is a good self-check.</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>The two-sequence inequality was first published by the English mathematician Leonard James Rogers in 1888; a year later, the German mathematician Otto Hölder rediscovered it and proved it with an early form of the weighted Jensen inequality. The modern form, with exponents satisfying $\frac1p+\frac1q=1$, became standard in the work of Frigyes Riesz, in the theory of $p$-norms. Hermann Minkowski used his inequality in his book <em>Geometry of Numbers</em> (<em>Geometrie der Zahlen</em>, 1896). There he worked with general “distance functions” whose unit balls are convex bodies, and he reduced questions of number theory to the lattice points of such bodies. Young's inequality is named after the English mathematician William Henry Young (1912).</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>What is the power mean $M_{1/3}$ of the numbers $1$ and $8$ (with equal weights)? Check that it lies between $G$ and $A$.</p>
+  <div class="check" data-answer="27/8" data-label="$M_{1/3} =$"></div>
+  <details class="solution"><p>By the definition,
+  $$\begin{aligned}M_{1/3}&=\Bigl(\frac{1^{1/3}+8^{1/3}}{2}\Bigr)^3=\Bigl(\frac{1+2}{2}\Bigr)^3\\ &=\frac{27}{8}=3.375.\end{aligned}$$
+  Indeed, $G=\sqrt{8}\approx 2.828\le 3.375\le 4.5=A$, as the power mean inequality requires for the exponents $0\lt\frac13\lt 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which inequalities hold for all positive $a, b, c$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$(a+b+c)^3\le 9(a^3+b^3+c^3)$</li>
+    <li>$(a+b)^3\le 2(a^3+b^3)$</li>
+    <li data-correct>$\sqrt a+\sqrt b\le\sqrt{2(a+b)}$</li>
+    <li>$\dfrac{2ab}{a+b}\ge\sqrt{ab}$</li>
+    <li data-correct>$\dfrac{a+b}{2}\le\sqrt[3]{\dfrac{a^3+b^3}{2}}$</li>
+  </ul>
+  <details class="solution">
+  <p>$(a+b+c)^3\le 9(a^3+b^3+c^3)$: true; this is $M_1\le M_3$ for three numbers, after cubing: $\frac{(a+b+c)^3}{27}\le\frac{a^3+b^3+c^3}{3}$.</p>
+  <p>$(a+b)^3\le 2(a^3+b^3)$: false; for $a=b=1$ it would say $8\le 4$. The correct form, by $M_1\le M_3$, is $(a+b)^3\le 4(a^3+b^3)$.</p>
+  <p>$\sqrt a+\sqrt b\le\sqrt{2(a+b)}$: true; this is $M_{1/2}\le M_1$: $\bigl(\frac{\sqrt a+\sqrt b}{2}\bigr)^2\le\frac{a+b}{2}$, and both sides are nonnegative, so we may take square roots.</p>
+  <p>$\frac{2ab}{a+b}\ge\sqrt{ab}$: false; this would be $H\ge G$. For example, for $a=1$, $b=4$, the inequality $\frac85\ge 2$ fails.</p>
+  <p>$\frac{a+b}{2}\le\sqrt[3]{\frac{a^3+b^3}{2}}$: true; this is $M_1\le M_3$ itself.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The positive numbers $a, b, c$ satisfy $a+b+c=6$. What is the minimum value of $a^3+b^3+c^3$?</p>
+  <div class="check" data-answer="24"></div>
+  <details class="solution"><p>$M_3\ge M_1=2$, that is, $\frac{a^3+b^3+c^3}{3}\ge 2^3=8$, so $a^3+b^3+c^3\ge 24$. The triple $a=b=c=2$ attains this ($3\cdot 8=24$) and also satisfies the constraint. The minimum value is $24$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>What is the minimum value of the function $f(x)=\frac{x^4}{4}-2x$ on the positive numbers? Solve it with Young's inequality, without derivatives. (You can also enter a radical expression, e.g. as <code>sqrt(5)</code> or <code>5^(1/3)</code>.)</p>
+  <div class="check" data-answer="-1.5*2^(1/3)" data-tol="1e-3"></div>
+  <details class="hint"><p>Bound the product $2x$ using the exponents $p=4$ and $q=\frac43$.</p></details>
+  <details class="solution"><p>By Young's inequality with exponents $p=4$, $q=\frac43$:
+  $$2x=x\cdot 2\le\frac{x^4}{4}+\frac{2^{4/3}}{4/3}=\frac{x^4}{4}+\frac34\cdot 2^{4/3}.$$
+  So $f(x)\ge-\frac34\cdot 2^{4/3}=-\frac32\cdot 2^{1/3}\approx-1.890$. Equality holds if $x^4=2^{4/3}$, that is, $x=\sqrt[3]{2}$. Check: $f(\sqrt[3]2)=\frac{2\sqrt[3]2}{4}-2\sqrt[3]2=-\frac32\sqrt[3]2$. The minimum value is $-\frac32\sqrt[3]{2}$.</p>
+  <p>(With derivatives: $f'(x)=x^3-2=0$, $x=\sqrt[3]2$, and we get the same result. So Young's inequality is also good for “finding extrema without derivatives.”)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that if $a, b, c$ are positive and $a+b+c=3$, then $a^ab^bc^c\ge 1$.</p>
+  <details class="hint"><p>Consider the numbers $a, b, c$ with the weights $\frac a3, \frac b3, \frac c3$. What are their weighted geometric and harmonic means?</p></details>
+  <details class="solution"><p>The numbers $w_1=\frac a3$, $w_2=\frac b3$, $w_3=\frac c3$ are positive and add up to $1$, so they form a system of weights. The geometric mean of $a, b, c$ with these weights is
+  $$G=a^{a/3}b^{b/3}c^{c/3}=\bigl(a^ab^bc^c\bigr)^{1/3},$$
+  and their harmonic mean is
+  $$H=\frac{1}{\frac{a/3}{a}+\frac{b/3}{b}+\frac{c/3}{c}}=\frac{1}{1}=1.$$
+  By the weighted inequality $G\ge H$ (that is, $M_0\ge M_{-1}$), $\bigl(a^ab^bc^c\bigr)^{1/3}\ge 1$, and cubing gives the claim. Equality holds exactly for $a=b=c=1$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>The positive numbers $x, y, z$ satisfy $x+y+z=6$. What is the minimum value of $\dfrac{1}{x^2}+\dfrac{8}{y^2}+\dfrac{27}{z^2}$?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>The numerators are perfect cubes. Use the “Engel form” of Hölder.</p></details>
+  <details class="solution"><p>The numerators are $1^3, 2^3, 3^3$, so by the Engel form of Hölder (the three sequences: $\frac{k^3}{x_k^2}$, $x_k$, $x_k$):
+  $$\begin{aligned}\frac{1^3}{x^2}+\frac{2^3}{y^2}+\frac{3^3}{z^2}&\ge\frac{(1+2+3)^3}{(x+y+z)^2}\\ &=\frac{216}{36}=6.\end{aligned}$$
+  Equality holds if the three sequences are proportional: $\frac{1}{x^2}:x=\frac{8}{y^2}:y=\frac{27}{z^2}:z$, that is, $\frac1{x^3}=\frac8{y^3}=\frac{27}{z^3}$, so $x:y:z=1:2:3$. With the constraint, $x=1$, $y=2$, $z=3$, and indeed $1+\frac84+\frac{27}{9}=1+2+3=6$. The minimum value is $6$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>The nonnegative numbers $x, y, z$ satisfy $x+y+z=8$. What is the minimum value of $\sqrt{x^2+1}+\sqrt{y^2+4}+\sqrt{z^2+9}$?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="hint"><p>Consider the vectors $(x,\,1)$, $(y,\,2)$, $(z,\,3)$.</p></details>
+  <details class="solution"><p>Minkowski's inequality in the plane for the vectors $(x,\,1)$, $(y,\,2)$, $(z,\,3)$ gives
+  $$\begin{gathered}\sqrt{x^2+1}+\sqrt{y^2+4}+\sqrt{z^2+9}\\ \ge\sqrt{(x+y+z)^2+(1+2+3)^2}\\ =\sqrt{64+36}=10.\end{gathered}$$
+  Equality holds if the vectors point in the same direction: $x:1=y:2=z:3$. With the constraint, $x=\frac43$, $y=\frac83$, $z=4$. Check: $\sqrt{\frac{16}{9}+1}+\sqrt{\frac{64}{9}+4}+\sqrt{16+9}=\frac53+\frac{10}{3}+5=10$. The minimum value is $10$. (Geometrically: among the polygonal paths from $(0,\,0)$ to the point $(8,\,6)$, the straight segment is the shortest.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that for positive $a, b, c$,
+  $$(1+a)(1+b)(1+c)\ge\bigl(1+\sqrt[3]{abc}\bigr)^3.$$
+  What is the minimum value of the left side if $abc=8$?</p>
+  <div class="check" data-answer="27"></div>
+  <details class="solution"><p>Use Hölder's inequality for three sequences with equal weights: the sequences are $(1, a)$, $(1, b)$, $(1, c)$. The termwise products are $1\cdot1\cdot1=1$ and $abc$, with cube roots $1$ and $\sqrt[3]{abc}$. Thus
+  $$(1+a)(1+b)(1+c)\ge\bigl(1+\sqrt[3]{abc}\bigr)^3.$$
+  Equality holds if the sequences are proportional: $\frac a1=\frac b1=\frac c1$, that is, $a=b=c$.</p>
+  <p>If $abc=8$, then the right side is $(1+2)^3=27$, and for $a=b=c=2$ the left side is also $3^3=27$. The minimum value is $27$.</p>
+  <p><strong>Remark.</strong> This can also be proved by expanding: $(1+a)(1+b)(1+c)=1+(a+b+c)+(ab+bc+ca)+abc$, and here $a+b+c\ge 3g$ and $ab+bc+ca\ge 3g^2$ (AM–GM), where $g=\sqrt[3]{abc}$. So the left side is at least $1+3g+3g^2+g^3=(1+g)^3$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that for positive $a, b, c$,
+  $$\begin{gathered}\sqrt{a^2+ab+b^2}+\sqrt{b^2+bc+c^2}\\ {}+\sqrt{c^2+ca+a^2}\ \ge\ \sqrt3\,(a+b+c).\end{gathered}$$</p>
+  <details class="hint"><p>Write $a^2+ab+b^2$ as a sum of two squares: $\bigl(a+\frac b2\bigr)^2+\bigl(\cdot\bigr)^2$.</p></details>
+  <details class="solution"><p>Completing the square, $a^2+ab+b^2=\bigl(a+\frac b2\bigr)^2+\bigl(\frac{\sqrt3}{2}b\bigr)^2$, and cyclically. Minkowski's inequality in the plane for the vectors
+  $$\begin{gathered}\Bigl(a+\tfrac b2,\ \tfrac{\sqrt3}{2}b\Bigr),\quad \Bigl(b+\tfrac c2,\ \tfrac{\sqrt3}{2}c\Bigr),\\ \Bigl(c+\tfrac a2,\ \tfrac{\sqrt3}{2}a\Bigr)\end{gathered}$$
+  says that the left side is at least the length of the sum vector. Let $s=a+b+c$. The sum vector is $\bigl(\frac32s,\ \frac{\sqrt3}{2}s\bigr)$, and its length is
+  $$s\sqrt{\tfrac94+\tfrac34}=s\sqrt3.$$
+  This is the claim. Equality holds if the three vectors point in the same direction, which happens when $a=b=c$ (all three are $\bigl(\frac32a,\,\frac{\sqrt3}{2}a\bigr)$).</p>
+  <p><strong>Another approach:</strong> termwise, $a^2+ab+b^2\ge\frac34(a+b)^2$, because the difference is $\frac14(a-b)^2\ge0$. Taking square roots, $\sqrt{a^2+ab+b^2}\ge\frac{\sqrt3}{2}(a+b)$, and adding these finishes the proof as well. (Geometrically—by the law of cosines, which is covered in the lesson <a href="../5/5-geometry-04.html">The Law of Cosines</a>—$\sqrt{a^2+ab+b^2}$ is the third side of a triangle whose sides $a$ and $b$ enclose a $120°$ angle.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Derive the power mean inequality for $0\lt p\lt q$ <em>directly from the two-sequence Hölder inequality</em>, without Jensen's inequality.</p>
+  <details class="hint"><p>Write the term $w_ix_i^p$ as $\bigl(w_i^{p/q}x_i^p\bigr)\cdot w_i^{1-p/q}$, and use the exponent $r=\frac qp$ and its conjugate.</p></details>
+  <details class="solution"><p>Let $r=\frac qp\gt 1$ and let $s=\frac{r}{r-1}$ be its conjugate, so $\frac1s=1-\frac pq$. Hölder's inequality for the numbers $u_i=w_i^{p/q}x_i^p$ and $v_i=w_i^{1-p/q}$, with the exponents $r$, $s$, gives
+  $$\begin{aligned}\sum w_ix_i^p&=\sum u_iv_i\\ &\le\Bigl(\sum u_i^r\Bigr)^{\frac1r}\Bigl(\sum v_i^s\Bigr)^{\frac1s}.\end{aligned}$$
+  Here $u_i^r=w_ix_i^q$ and $v_i^s=w_i$, so the second factor is $\bigl(\sum w_i\bigr)^{1/s}=1$. Therefore
+  $$\sum w_ix_i^p\le\Bigl(\sum w_ix_i^q\Bigr)^{\frac pq}.$$
+  Raising both sides to the power $\frac1p$ (an increasing operation) gives $M_p\le M_q$. Equality holds if $(u_i^r)=(w_ix_i^q)$ is proportional to $(v_i^s)=(w_i)$, that is, if $x_i^q$ is constant: all the $x_i$ are equal.</p>
+  <p><strong>Takeaway.</strong> Hölder by itself already “contains” the power mean inequality. Jensen's inequality, Young's inequality, and Hölder's inequality are three views of the same convexity phenomenon.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="JBMO 2002/4">
+  <p>Prove that for all positive $a, b, c$,
+  $$\begin{gathered}\frac{1}{b(a+b)}+\frac{1}{c(b+c)}+\frac{1}{a(c+a)}\\ \ge\frac{27}{2(a+b+c)^2}.\end{gathered}$$</p>
+  <details class="hint"><p>The denominators are products of two factors. Choose two auxiliary sequences so that both factors of the denominator cancel from the termwise product.</p></details>
+  <details class="hint"><p>First try the Engel form of Cauchy–Schwarz. Why is it not enough?</p></details>
+  <details class="solution"><p><strong>How could we come up with this?</strong> Equality holds for $a=b=c$: then both sides equal $\frac{3}{2a^2}$. On the left side, the denominator has the form $b\cdot(a+b)$. If next to the fraction we put the terms $b$ and $a+b$ into separate sequences, the termwise product becomes $1$, and the two auxiliary sums ($a+b+c$ and $2(a+b+c)$) give exactly the denominator of the right side.</p>
+  <p><strong>Solution.</strong> Let $s=a+b+c$, and let $L$ denote the left side. Apply Hölder's inequality for three sequences with equal weights (the order of the terms matters):</p>
+  <ul>
+    <li>sequence 1: $\frac{1}{b(a+b)}$, $\frac{1}{c(b+c)}$, $\frac{1}{a(c+a)}$;</li>
+    <li>sequence 2: $b$, $c$, $a$;</li>
+    <li>sequence 3: $a+b$, $b+c$, $c+a$.</li>
+  </ul>
+  <p>Each termwise product is $1$, with cube root $1$, so
+  $$\begin{gathered}L\cdot(b+c+a)\\ {}\cdot\bigl((a+b)+(b+c)+(c+a)\bigr)\\ \ge(1+1+1)^3=27,\end{gathered}$$
+  that is, $L\cdot s\cdot 2s\ge 27$, so $L\ge\frac{27}{2s^2}$.</p>
+  <p><strong>Equality case.</strong> Sequences 2 and 3 must be proportional: $\frac{a+b}{b}=\frac{b+c}{c}=\frac{c+a}{a}$, that is, $\frac ab=\frac bc=\frac ca=r$. The product of these is $r^3=1$, so $r=1$ and $a=b=c$. Then all three sequences are constant, so equality does hold. Hence equality holds exactly when $a=b=c$.</p>
+  <p><strong>What should we watch out for?</strong> The Engel form (two sequences) is not enough here. It gives that $L$ is at least $9$ divided by the sum $\sum b(a+b)$, but since $ab+bc+ca\le\frac{s^2}{3}$,
+  $$\begin{gathered}\sum b(a+b)=s^2-(ab+bc+ca)\\ \ge\frac23s^2,\ \text{so}\\[6pt]\quad\frac{9}{\sum b(a+b)}\le\frac{27}{2s^2}.\end{gathered}$$
+  So the lower bound we obtain is <em>smaller</em> than the one we need, and the proof cannot be completed. The third sequence is needed because the two factors of the denominator must be “canceled” separately.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Derive the three-sequence, equal-weight Hölder inequality,
+  $$\Bigl(\sum\sqrt[3]{a_ib_ic_i}\Bigr)^3\le\Bigl(\sum a_i\Bigr)\Bigl(\sum b_i\Bigr)\Bigl(\sum c_i\Bigr),$$
+  from the two-sequence Hölder inequality (with conjugate exponents) and the Cauchy–Schwarz inequality. ($a_i, b_i, c_i\ge 0$.)</p>
+  <details class="hint"><p>Write the term $\sqrt[3]{a_ib_ic_i}$ as $a_i^{1/3}\cdot(b_ic_i)^{1/3}$, and use the exponents $p=3$, $q=\frac32$.</p></details>
+  <details class="solution"><p>The two-sequence Hölder inequality with the conjugate exponents $p=3$, $q=\frac32$, for the numbers $a_i^{1/3}$ and $(b_ic_i)^{1/3}$, gives
+  $$\begin{aligned}&\sum a_i^{1/3}(b_ic_i)^{1/3}\\ &\quad\le\Bigl(\sum a_i\Bigr)^{\frac13}\Bigl(\sum(b_ic_i)^{\frac12}\Bigr)^{\frac23},\end{aligned}$$
+  since $\bigl(a_i^{1/3}\bigr)^3=a_i$ and $\bigl((b_ic_i)^{1/3}\bigr)^{3/2}=\sqrt{b_ic_i}$. The Cauchy–Schwarz inequality for the numbers $\sqrt{b_i}$ and $\sqrt{c_i}$ gives
+  $$\sum\sqrt{b_ic_i}\le\Bigl(\sum b_i\Bigr)^{\frac12}\Bigl(\sum c_i\Bigr)^{\frac12}.$$
+  Raising this to the power $\frac23$ (an increasing operation) gives $\bigl(\sum\sqrt{b_ic_i}\bigr)^{2/3}\le\bigl(\sum b_i\bigr)^{1/3}\bigl(\sum c_i\bigr)^{1/3}$. Chaining the two estimates,
+  $$\begin{gathered}\sum\sqrt[3]{a_ib_ic_i}\\ \le\Bigl(\sum a_i\Bigr)^{\frac13}\Bigl(\sum b_i\Bigr)^{\frac13}\Bigl(\sum c_i\Bigr)^{\frac13},\end{gathered}$$
+  which, after cubing, is the claim.</p>
+  <p><strong>Remark.</strong> The same idea works by induction for any $k$ and any weights: split off the $k$th sequence with the exponent $p=\frac1{\lambda_k}$, and apply the inductive hypothesis to the remaining $k-1$ sequences.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="competition">
+  <p>Let $n\ge 2$, and let $a_1, \dots, a_n$ be positive numbers with $a_1+\dots+a_n=1$. Prove that
+  $$\sum_{i=1}^n\frac{a_i}{\sqrt{1-a_i}}\ge\sqrt{\frac{n}{n-1}}.$$</p>
+  <details class="hint"><p>The recipe for fractions with radicals: $\bigl(\sum\frac{x_i}{\sqrt{y_i}}\bigr)^2\bigl(\sum x_iy_i\bigr)\ge\bigl(\sum x_i\bigr)^3$. Bound the auxiliary sum using the inequality between the quadratic and arithmetic means.</p></details>
+  <details class="solution"><p>Let $L$ denote the left side. (Since $n\ge2$ and every $a_j$ is positive, $a_i\lt 1$, so the square roots are defined.) Apply Hölder's inequality for three sequences: $\frac{a_i}{\sqrt{1-a_i}}$ twice and $a_i(1-a_i)$ once. The termwise product is $a_i^3$, with cube root $a_i$, so
+  $$L^2\cdot\sum a_i(1-a_i)\ge\Bigl(\sum a_i\Bigr)^3=1.$$
+  The auxiliary sum is $\sum a_i-\sum a_i^2=1-\sum a_i^2$. By $Q\ge A$, $\sum a_i^2\ge\frac{(\sum a_i)^2}{n}=\frac1n$, so
+  $$\sum a_i(1-a_i)\le 1-\frac1n=\frac{n-1}{n}.$$
+  (The auxiliary sum is positive, since all its terms are positive.) Thus $L^2\ge\frac{1}{\sum a_i(1-a_i)}\ge\frac{n}{n-1}$, and since $L\gt 0$, $L\ge\sqrt{\frac{n}{n-1}}$.</p>
+  <p><strong>Equality</strong> holds for $a_1=\dots=a_n=\frac1n$: then $L=n\cdot\frac{1/n}{\sqrt{(n-1)/n}}=\sqrt{\frac{n}{n-1}}$. The step $Q\ge A$ is an equality only here, so equality cannot hold anywhere else.</p>
+  <p><strong>Remark.</strong> The homogeneous form of the case $n=3$: for positive $a, b, c$, $\sum\frac{a}{\sqrt{b+c}}\ge\sqrt{\frac32}\cdot\sqrt{a+b+c}$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="ISL 2004 A5">
+  <p>The positive numbers $a, b, c$ satisfy $ab+bc+ca=1$. Prove that
+  $$\sqrt[3]{\frac1a+6b}+\sqrt[3]{\frac1b+6c}+\sqrt[3]{\frac1c+6a}\le\frac{1}{abc}.$$</p>
+  <details class="hint"><p>The sum of the cube roots is bounded from above by $M_{1/3}\le M_1$. After that, you need to relate the expressions $a+b+c$ and $abc$ to the constraint $ab+bc+ca=1$.</p></details>
+  <details class="hint"><p>Useful estimates: $(ab+bc+ca)^2\ge 3abc(a+b+c)$ and $ab+bc+ca\ge 3\sqrt[3]{(abc)^2}$.</p></details>
+  <details class="solution"><p>Let $t=abc\gt 0$, and let $u_1=\frac1a+6b$, $u_2=\frac1b+6c$, $u_3=\frac1c+6a$. By the inequality $M_{1/3}\le M_1$ (with equal weights),
+  $$\Bigl(\frac{\sqrt[3]{u_1}+\sqrt[3]{u_2}+\sqrt[3]{u_3}}{3}\Bigr)^3\le\frac{u_1+u_2+u_3}{3},$$
+  so the left side is at most $3\sqrt[3]{\frac{u_1+u_2+u_3}{3}}$.</p>
+  <p><em>The sum of the $u_i$.</em> By the constraint, $\frac1a+\frac1b+\frac1c=\frac{ab+bc+ca}{abc}=\frac1t$, so $u_1+u_2+u_3=\frac1t+6(a+b+c)$. The inequality $x^2+y^2+z^2\ge xy+yz+zx$ for the numbers $x=ab$, $y=bc$, $z=ca$ takes the form
+  $$\begin{aligned}&(ab+bc+ca)^2\\ &\quad\ge 3(ab\cdot bc+bc\cdot ca+ca\cdot ab)\\ &\quad=3abc(a+b+c),\end{aligned}$$
+  that is, $1\ge 3t(a+b+c)$, so $a+b+c\le\frac{1}{3t}$. Therefore $u_1+u_2+u_3\le\frac1t+\frac2t=\frac3t$, and the left side is at most $3\sqrt[3]{\frac1t}$.</p>
+  <p><em>Finishing.</em> So it suffices to show that $3\sqrt[3]{\frac1t}\le\frac1t$. Cubing, this becomes $\frac{27}{t}\le\frac{1}{t^3}$, that is, $t^2\le\frac1{27}$. This follows from three-term AM–GM: $1=ab+bc+ca\ge 3\sqrt[3]{a^2b^2c^2}=3t^{2/3}$, so $t^{2/3}\le\frac13$, and cubing gives $t^2\le\frac1{27}$.</p>
+  <p><strong>Equality</strong> holds in every step when $a=b=c$, which by the constraint means $a=b=c=\frac{1}{\sqrt3}$. Then $t=\frac{1}{3\sqrt3}$, each $u_i=\sqrt3+\frac{6}{\sqrt3}=3\sqrt3$, the left side is $3\sqrt[3]{3\sqrt3}=3\sqrt3$, and the right side is also $3\sqrt3$.</p>
+  <p><strong>Takeaway.</strong> The power mean inequality gathered the cube roots “under a single cube root.” After that, only symmetric expressions ($a+b+c$, $abc$) remained, and these had to be connected through the constraint. Both auxiliary estimates have the equality case $a=b=c$, so we lost nothing.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Weighted means:</strong> $w_i\gt 0$, $\sum w_i=1$; the power mean of order $p$ is $M_p=\bigl(\sum w_ix_i^p\bigr)^{1/p}$, and $M_0=\prod x_i^{w_i}$ (this is $\lim_{p\to0}M_p$). Special cases: $M_{-1}=H$, $M_0=G$, $M_1=A$, $M_2=Q$, and as limiting cases $M_{\pm\infty}=\max/\min$.</li>
+    <li><strong>Power mean inequality:</strong> $p\lt q\Rightarrow M_p\le M_q$, with equality only for equal numbers. Proof: Jensen for the function $y^{q/p}$; the other cases via the reciprocal property. Typical use: $(\sum a_i^k)\,n^{k-1}\ge(\sum a_i)^k$.</li>
+    <li><strong>Young:</strong> $ab\le\frac{a^p}{p}+\frac{b^q}{q}$ if $\frac1p+\frac1q=1$; equality: $a^p=b^q$. This is weighted AM–GM for two numbers.</li>
+    <li><strong>Hölder:</strong> $\sum a_ib_i\le\lVert\mathbf a\rVert_p\lVert\mathbf b\rVert_q$; proof: normalization + Young termwise. General form: $\sum_i\prod_j a_{ij}^{\lambda_j}\le\prod_j\bigl(\sum_i a_{ij}\bigr)^{\lambda_j}$. For three sequences: $(\sum a)(\sum b)(\sum c)\ge(\sum\sqrt[3]{abc})^3$. The case $p=q=2$ is Cauchy–Schwarz.</li>
+    <li><strong>Minkowski:</strong> $\lVert\mathbf a+\mathbf b\rVert_p\le\lVert\mathbf a\rVert_p+\lVert\mathbf b\rVert_p$ ($p\ge1$), the triangle inequality for the $p$-norm; proof: $(a+b)^p=a(a+b)^{p-1}+b(a+b)^{p-1}$ and Hölder twice. In the plane: a polygonal path is at least as long as the segment.</li>
+    <li><strong>Method:</strong> find the equality case; choose the auxiliary sequence so that the radical or the denominator cancels from the termwise product; match up the terms of the sequences carefully; in the write-up, state the sequences and the exponents, and check that the equality cases are compatible.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

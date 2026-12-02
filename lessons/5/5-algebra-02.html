@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logarithms</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-algebra-02">
+<main class="lesson">
+
+<h1>Logarithms</h1>
+<p class="lead">The solution of the equation $2^x = 8$ is $x = 3$—but which number solves $2^x = 10$, or $3^x = 7$? The logarithm is exactly the name for this missing exponent. In this lesson we define it precisely, prove that it always exists and is unique, derive its laws from the laws of exponents, and learn to use it to solve exponential equations and to compute with large numbers.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A bacterial culture doubles every hour. If its size is $1$ unit now, then after $x$ hours it will be $2^x$ times as large. When will the culture be $8$ times as large? We can do this one in our heads: $2^3 = 8$, so after $3$ hours. When will it be $10$ times as large? For that we would have to solve the equation
+$$2^x = 10.$$
+We can see right away that $2^3 = 8 \lt 10 \lt 16 = 2^4$, so the time we are looking for is between $3$ and $4$ hours. But exactly how much is it? There is no “nice” number (an integer or a fraction) we could write down—and yet we feel that there is a well-defined moment when the culture is exactly ten times as large.</p>
+
+<p>Exponentiation involves three numbers: the base, the exponent, and the value of the power. Any one of them can be the unknown:</p>
+<table class="compact">
+  <tr><th>unknown</th><th>example</th><th>solution</th></tr>
+  <tr><td>value of the power</td><td>$2^3 = x$</td><td>$x = 8$ (exponentiation)</td></tr>
+  <tr><td>base</td><td>$x^3 = 8$</td><td>$x = \sqrt[3]{8} = 2$ (taking a root)</td></tr>
+  <tr><td>exponent</td><td>$2^x = 8$</td><td>$x = \log_2 8 = 3$ (logarithm)</td></tr>
+</table>
+<p>We recover the base by taking a root—this we already know. To recover the exponent, we now introduce a new operation: the <strong>logarithm</strong>.</p>
+
+<h2>The Concept of a Logarithm</h2>
+
+<h3>Does the exponent we are looking for always exist?</h3>
+<p>Before we give a name to the solution of $2^x = 10$, we have to make sure that such an $x$ <em>exists</em> and that there is only <em>one</em> of it—otherwise the word “solution” would be meaningless. For this we use what we learned about exponential functions. If $a \gt 0$ and $a \ne 1$, then the function $x \mapsto a^x$</p>
+<ul>
+  <li>is defined for every real $x$, and its value is always positive;</li>
+  <li>is strictly increasing if $a \gt 1$ and strictly decreasing if $0 \lt a \lt 1$;</li>
+  <li>has range equal to the whole interval $\intoo{0}{\infty}$.</li>
+</ul>
+
+<div class="box thm" data-title="existence and uniqueness of the logarithm">
+  <p>Let $a \gt 0$ and $a \ne 1$. Then for every number $b \gt 0$ there is <strong>exactly one</strong> real number $c$ such that
+  $$a^c = b.$$
+  If $b \le 0$, there is no such $c$.</p>
+</div>
+
+<div class="box proof">
+  <p><em>Existence.</em> The range of the function $x \mapsto a^x$ is $\intoo{0}{\infty}$, that is, every positive number occurs as a value of the function. So if $b \gt 0$, there is a $c$ with $a^c = b$.</p>
+  <p><em>Uniqueness.</em> Suppose that $a^{c_1} = b$ and $a^{c_2} = b$, but $c_1 \ne c_2$, say $c_1 \lt c_2$. If $a \gt 1$, the function is strictly increasing, so $a^{c_1} \lt a^{c_2}$; if $0 \lt a \lt 1$, it is strictly decreasing, so $a^{c_1} \gt a^{c_2}$. In both cases $a^{c_1} \ne a^{c_2}$, a contradiction. Therefore $c_1 = c_2$.</p>
+  <p><em>If $b \le 0$:</em> $a^c$ is positive for every $c$, so it can never equal $b$.</p>
+</div>
+
+<p>In the language of functions: the function $x \mapsto a^x$ is a <strong>bijection</strong> between $\R$ and $\intoo{0}{\infty}$. Surjectivity gives existence, and injectivity (which follows from strict monotonicity) gives uniqueness. Graphically: the horizontal line at height $b \gt 0$ meets the graph of $y = a^x$ in <em>exactly one</em> point, and a horizontal line at height $b \le 0$ does not meet it at all.</p>
+
+<figure class="geo small" data-bbox="-4.2,8.6,4.2,-2.6" data-axis="true">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[-3.9, -1.95], [-2.1, -1.95], [0.2, 2, 4]], {name: 'a', snapWidth: 0.1});
+    const A = () => s.Value();
+    const isOne = () => Math.abs(A() - 1) < 1e-9;
+    b.create('functiongraph', [(x) => Math.pow(A(), x), -4.5, 4.5], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    const yax = b.create('segment', [[0, 0.1], [0, 7.6]], {visible: false, fixed: true});
+    const B = b.create('glider', [0, 5, yax], {name: 'b', size: 4, label: {offset: [8, 14]}});
+    const cx = () => isOne() ? NaN : Math.log(B.Y()) / Math.log(A());
+    b.create('line', [[0, () => B.Y()], [1, () => B.Y()]], {...fx, strokeColor: C.red, strokeWidth: 1.5, dash: 2});
+    const P = b.create('point', [cx, () => B.Y()], {...fx, name: '', size: 4, fillColor: C.purple, strokeColor: C.purple});
+    const Q = b.create('point', [cx, 0], {...fx, name: 'c', size: 3, fillColor: C.red, strokeColor: C.red, label: {offset: [6, 12], strokeColor: C.red}});
+    b.create('segment', [P, Q], {...fx, strokeColor: C.red, strokeWidth: 1.5, dash: 2});
+    const f = (v, d) => v.toFixed(d).replace('.', '.').replace('-', '-');
+    b.create('text', [0.25, -1.95, () => {
+      if (isOne()) return Math.abs(B.Y() - 1) < 0.005 ? '1^c = 1 \\text{ for every } c' : '1^c \\ne ' + f(B.Y(), 2) + '\\text{ for every } c';
+      return 'c = \\log_{' + f(A(), 1) + '} ' + f(B.Y(), 2) + ' \\approx ' + f(cx(), 3);
+    }], {...fx, useKatex: true, anchorY: 'middle', fontSize: 15, strokeColor: C.fg});
+  </script>
+  <figcaption>The graph of $y = a^x$ (blue) and the horizontal line $y = b$ (red) meet in a single point; the first coordinate of the intersection point is $c = \log_a b$. Drag the point $b$ along the $y$-axis, and set the base $a$. Notice: for $b \lt 1$ and $a \gt 1$, $c$ is negative; for $a \lt 1$ the situation is reversed; and at $a = 1$ the graph becomes a horizontal line, and the intersection point disappears (or the whole line is shared).</figcaption>
+</figure>
+
+<h3>The definition</h3>
+<div class="box def" data-title="logarithm">
+  <p>Let $a \gt 0$, $a \ne 1$, and $b \gt 0$. The <strong>logarithm of $b$ to the base $a$</strong> (or base-$a$ logarithm of $b$) is the exponent (unique, by the previous theorem) to which we must raise $a$ to get $b$. It is written $\log_a b$. So
+  $$\log_a b = c \iff a^c = b.$$
+  The number $a$ is the <strong>base</strong> of the logarithm, and $b$ is its <strong>argument</strong> (an older term is the <em>numerus</em>).</p>
+</div>
+
+<p>In short: <em>a logarithm is an exponent.</em> The question that $\log_a b$ asks is: “To what power must we raise $a$ to get $b$?” For example, $\log_2 8 = 3$ because $2^3 = 8$.</p>
+
+<div class="box note">
+  <p><strong>Why exactly these conditions?</strong></p>
+  <ul>
+    <li>$a \gt 0$: we do not define powers of a negative base for arbitrary real exponents (for example, $(-2)^{1/2}$ is not a real number).</li>
+    <li>$a \ne 1$: every power of $1$ is $1$. So $1^c = 5$ has no solution at all, while every $c$ is a solution of $1^c = 1$—in neither case could we single out one number.</li>
+    <li>$b \gt 0$: every power of a positive base is positive, so zero or a negative number can never be a power.</li>
+  </ul>
+  <p>So, for example, $\log_2(-8)$, $\log_3 0$, $\log_{-2} 4$, and $\log_1 1$ are <strong>undefined</strong>. The value of a logarithm itself, however, can be any real number: positive, negative, or zero.</p>
+</div>
+
+<div class="box example" data-title="computing logarithms from the definition">
+  <p>In each case we ask to what power we must raise the base.</p>
+  <ol>
+    <li>$\log_3 81 = 4$, because $3^4 = 81$.</li>
+    <li>$\log_5 \frac{1}{25} = -2$, because $5^{-2} = \frac{1}{25}$.</li>
+    <li>$\log_{1/2} 8 = -3$, because $\left(\frac12\right)^{-3} = 2^3 = 8$.</li>
+    <li>$\log_7 \sqrt{7} = \frac12$, because $7^{1/2} = \sqrt7$.</li>
+    <li>$\log_4 8 = ?$ Let $\log_4 8 = c$, that is, $4^c = 8$. Write both sides as powers of $2$: $2^{2c} = 2^3$. Since the function $x \mapsto 2^x$ is injective, $2c = 3$, so $\log_4 8 = \frac32$.</li>
+    <li>$\log_{25} \frac15 = ?$ If $25^c = \frac15$, then $5^{2c} = 5^{-1}$, so $2c = -1$, that is, $\log_{25}\frac15 = -\frac12$.</li>
+  </ol>
+  <p><em>What should we watch out for?</em> If the base and the argument are both powers of the same number, it is worth writing both of them as powers of that common number—then, because the exponential function is injective, it is enough to compare the exponents.</p>
+</div>
+
+<h3>Two basic relationships</h3>
+<p>The definition can be read “backward” in two directions. These are the relationships used most often in this lesson.</p>
+<div class="box thm" data-title="the relationship between logarithms and exponentiation">
+  <p>Let $a \gt 0$, $a \ne 1$. Then
+  $$\begin{gathered} a^{\log_a b} = b \quad (b \gt 0), \\ \log_a a^c = c \quad (c \in \R). \end{gathered}$$
+  In particular, $\log_a 1 = 0$ and $\log_a a = 1$.</p>
+</div>
+<div class="box proof">
+  <p>The first: by definition, $\log_a b$ is the exponent to which we must raise $a$ to get $b$—so $a^{\log_a b} = b$. The second: the number $a^c$ is obtained as exactly the $c$th power of $a$, and there is only one such exponent, so $\log_a a^c = c$. Finally, since $a^0 = 1$ and $a^1 = a$, we get $\log_a 1 = 0$ and $\log_a a = 1$.</p>
+</div>
+<p>So the two operations “cancel” each other: exponentiation with base $a$ and the logarithm to the base $a$ are inverses of each other. (In a later lesson we will also state this in terms of functions: the logarithmic function is the inverse of the exponential function.)</p>
+
+<div class="box example" data-title="a logarithm in the exponent">
+  <p>$2^{\log_2 5} = 5$; $\;\log_3 3^{-7} = -7$; and with the help of the laws of exponents,
+  $$3^{2 + \log_3 4} = 3^2 \cdot 3^{\log_3 4} = 9 \cdot 4 = 36.$$</p>
+</div>
+
+<h3>Estimation: between two integers</h3>
+<p>We cannot compute the value of $\log_2 10$ yet, but we can trap it between two bounds. For this we use strict monotonicity.</p>
+<div class="box lemma" data-title="bounding">
+  <p>Let $a \gt 1$, $b \gt 0$, and let $m \lt n$ be real numbers. If $a^m \le b \lt a^n$, then $m \le \log_a b \lt n$. If the lower bound is also strict, that is, $a^m \lt b$, then $m \lt \log_a b$ holds as well.</p>
+</div>
+<div class="box proof">
+  <p>Let $c = \log_a b$, that is, $a^c = b$. If $c \lt m$, then because the function is strictly increasing, $a^c \lt a^m \le b$—a contradiction. If $c \ge n$, then $a^c \ge a^n \gt b$—again a contradiction. So $m \le c \lt n$. And if $a^m \lt b$, then $c = m$ is impossible too, because then $b = a^c = a^m$—a contradiction. In this case, therefore, $m \lt c$.</p>
+</div>
+<p>(If $0 \lt a \lt 1$, the function is decreasing, so the direction of the bounds is reversed.) For example, since $2^3 = 8 \lt 10 \lt 16 = 2^4$, we get $3 \lt \log_2 10 \lt 4$—the bacterial culture will be ten times as large sometime between $3$ and $4$ hours. More precisely: $2^{3.5} = \sqrt{2^7} = \sqrt{128} \gt 10$, because $128 \gt 100$, so $3 \lt \log_2 10 \lt 3.5$.</p>
+<p>The same reasoning also gives a useful <strong>sign rule</strong>. Let $a \gt 1$, and consider positive numbers $b$.</p>
+<ul>
+  <li>If $b \gt 1$: if we had $c = \log_a b \le 0$, then because the function is increasing, $b = a^c \le a^0 = 1$—a contradiction. So $\log_a b \gt 0$.</li>
+  <li>If $0 \lt b \lt 1$: if we had $c = \log_a b \ge 0$, then $b = a^c \ge a^0 = 1$—a contradiction. So $\log_a b \lt 0$.</li>
+  <li>If $b = 1$, then $\log_a b = 0$.</li>
+</ul>
+<p>Since these three cases are mutually exclusive and every positive $b$ falls into one of them, both directions hold: <strong>for $a \gt 1$, $\log_a b \gt 0 \iff b \gt 1$</strong>, and $\log_a b \lt 0 \iff 0 \lt b \lt 1$.</p>
+
+<h3>The common logarithm</h3>
+<div class="box def" data-title="common logarithm">
+  <p>The logarithm to the base $10$ is written $\log$: $\;\log b = \log_{10} b$ (where $b \gt 0$). It is called the <strong>common logarithm</strong>.</p>
+</div>
+<p>For example, $\log 1000 = 3$, $\log 0.01 = -2$, $\log 1 = 0$, $\log \sqrt{10} = \frac12$. On calculators, the <code>log</code> key usually computes the common logarithm. A few values to four decimal places: $\log 2 \approx 0.3010$, $\log 3 \approx 0.4771$, $\log 7 \approx 0.8451$. By the bounding lemma, $0 \le \log b \lt 1$ if $1 \le b \lt 10$, $1 \le \log b \lt 2$ if $10 \le b \lt 100$, and so on: $\log b$ measures the order of magnitude of the number.</p>
+
+<h2>Laws of Logarithms</h2>
+<p>Let’s write the powers of $2$ in a row, with their exponents underneath.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 175" role="img" aria-label="The powers of 2 (1, 2, 4, …, 256) with the exponents (0, 1, …, 8) underneath; highlighted: 4 · 16 = 64 in the top row and 2 + 4 = 6 in the bottom row">
+    <text x="235" y="24" text-anchor="middle" font-size="17" fill="var(--def)" font-weight="bold">4 · 16 = 64</text>
+    <rect x="134" y="44" width="40" height="32" rx="6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <rect x="230" y="44" width="40" height="32" rx="6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <rect x="326" y="44" width="40" height="32" rx="6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <rect x="134" y="104" width="40" height="32" rx="6" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.5"/>
+    <rect x="230" y="104" width="40" height="32" rx="6" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.5"/>
+    <rect x="326" y="104" width="40" height="32" rx="6" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.5"/>
+    <line x1="10" y1="90" x2="460" y2="90" stroke="var(--fg-muted)" stroke-width="1"/>
+    <text x="22" y="66" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-style="italic">2ᵏ</text>
+    <text x="22" y="126" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-style="italic">k</text>
+    <g font-size="17" text-anchor="middle" fill="currentColor">
+      <text x="58" y="66">1</text><text x="106" y="66">2</text><text x="154" y="66">4</text><text x="202" y="66">8</text><text x="250" y="66">16</text><text x="298" y="66">32</text><text x="346" y="66">64</text><text x="394" y="66">128</text><text x="442" y="66">256</text>
+      <text x="58" y="126">0</text><text x="106" y="126">1</text><text x="154" y="126">2</text><text x="202" y="126">3</text><text x="250" y="126">4</text><text x="298" y="126">5</text><text x="346" y="126">6</text><text x="394" y="126">7</text><text x="442" y="126">8</text>
+    </g>
+    <text x="235" y="166" text-anchor="middle" font-size="17" fill="var(--thm)" font-weight="bold">2 + 4 = 6</text>
+  </svg>
+  <figcaption>In the top row we multiply, in the bottom row we add: $4 \cdot 16 = 64$, and for the exponents $2 + 4 = 6$. The bottom row consists of the base-$2$ logarithms of the numbers in the top row.</figcaption>
+</figure>
+
+<p>When we multiply two numbers in the top row, the corresponding exponents in the bottom row add: $2^2 \cdot 2^4 = 2^{2+4}$. Since the bottom row contains exactly the $\log_2$ values, this means: $\log_2(4 \cdot 16) = \log_2 4 + \log_2 16$. The logarithm turns <em>multiplication into addition</em>. This is true not only for the numbers in the table but for all positive numbers—because the law of exponents $a^u \cdot a^v = a^{u+v}$ holds for all real exponents.</p>
+
+<div class="box thm" data-title="laws of logarithms">
+  <p>Let $a \gt 0$, $a \ne 1$, let $x \gt 0$, $y \gt 0$, and let $k$ be any real number. Then</p>
+  $$\begin{aligned}
+  &\text{(1)} & \log_a(xy) &= \log_a x + \log_a y, \\
+  &\text{(2)} & \log_a \frac{x}{y} &= \log_a x - \log_a y, \\
+  &\text{(3)} & \log_a x^k &= k \cdot \log_a x.
+  \end{aligned}$$
+  <p>In words: the logarithm of a product is the sum of the logarithms of the factors; the logarithm of a quotient is the difference of the logarithms of the numerator and the denominator; the logarithm of a power is the exponent times the logarithm of the base.</p>
+</div>
+
+<div class="box proof">
+  <p>Introduce the notation $u = \log_a x$ and $v = \log_a y$. By the definition, $x = a^u$ and $y = a^v$. We use the laws of exponents (by what we learned about rational exponents and exponential functions, these hold for arbitrary real exponents).</p>
+  <p>(1) $xy = a^u \cdot a^v = a^{u+v}$. So we get $xy$ by raising $a$ to the exponent $u + v$; by the definition, $\log_a(xy) = u + v = \log_a x + \log_a y$.</p>
+  <p>(2) $\frac{x}{y} = \frac{a^u}{a^v} = a^{u-v}$, so $\log_a \frac{x}{y} = u - v = \log_a x - \log_a y$.</p>
+  <p>(3) $x^k = (a^u)^k = a^{ku}$, so $\log_a x^k = ku = k \cdot \log_a x$.</p>
+</div>
+
+<p>Notice the structure of the proof: each of the three laws is a “translation” of a law of exponents into a statement about the exponents. The conditions ($x, y \gt 0$) are needed so that the logarithms on the right-hand side are defined.</p>
+
+<div class="box cor" data-title="frequently used forms">
+  <p>Under the conditions above, and for an integer $n \ge 2$,
+  $$\log_a \frac1y = -\log_a y, \qquad \log_a \sqrt[n]{x} = \frac1n \log_a x,$$
+  and for several factors $\log_a(x_1 x_2 \cdots x_m) = \log_a x_1 + \log_a x_2 + \dots + \log_a x_m$.</p>
+</div>
+<div class="box proof">
+  <p>The first is law (2) with $x = 1$, because $\log_a 1 = 0$. The second is law (3) with $k = \frac1n$, because $\sqrt[n]{x} = x^{1/n}$. The third follows by applying (1) repeatedly: $\log_a(x_1 x_2 x_3) = \log_a(x_1x_2) + \log_a x_3 = \log_a x_1 + \log_a x_2 + \log_a x_3$, and so on.</p>
+</div>
+
+<div class="box example" data-title="computing with the laws">
+  <p>Without a calculator:</p>
+  $$\begin{aligned}
+  \log_6 4 + \log_6 9 &= \log_6 36 = 2, \\
+  \log_3 162 - \log_3 2 &= \log_3 81 = 4, \\
+  \log_2 \sqrt{32} &= \tfrac12 \log_2 32 = \tfrac52, \\
+  \log_5 \sqrt[3]{25} &= \tfrac13 \log_5 25 = \tfrac23.
+  \end{aligned}$$
+  <p><em>Why does this work?</em> The individual terms ($\log_6 4$, $\log_3 162$) are not “nice” numbers on their own, but the laws let us combine them into a single logarithm whose argument is already an integer power of the base.</p>
+</div>
+
+<div class="box example" data-title="expanding and combining">
+  <p><strong>a)</strong> Let $p, q, r \gt 0$. Express $\log_2 \frac{8p^3}{q\sqrt r}$ in terms of $\log_2 p$, $\log_2 q$, and $\log_2 r$.</p>
+  $$\begin{aligned}
+  \log_2 \frac{8p^3}{q\sqrt r} &= \log_2 8 + \log_2 p^3 \\
+  &\quad - \log_2 q - \log_2 \sqrt r \\
+  &= 3 + 3\log_2 p \\
+  &\quad - \log_2 q - \tfrac12 \log_2 r.
+  \end{aligned}$$
+  <p>In the first step we split up the numerator as a product and subtracted the logarithm of the denominator (<em>both</em> factors of the denominator are subtracted!); in the second step we applied the power law.</p>
+  <p><strong>b)</strong> Write as a single logarithm: $2\log_3 x + \log_3 y - 3\log_3 z$ ($x, y, z \gt 0$). First we move the coefficients into the exponents, then we combine:</p>
+  $$\begin{aligned} &2\log_3 x + \log_3 y - 3\log_3 z \\ ={}& \log_3 x^2 + \log_3 y - \log_3 z^3 \\ ={}& \log_3 \frac{x^2 y}{z^3}. \end{aligned}$$
+</div>
+
+<h3>Common mistakes</h3>
+<div class="box warn">
+  <p><strong>There is no law for the logarithm of a sum.</strong> $\log_a(x + y) \ne \log_a x + \log_a y$. For example,
+  $$\begin{gathered} \log(10 + 10) = \log 20 \approx 1.301, \\ \text{but}\quad \log 10 + \log 10 = 2. \end{gathered}$$
+  Addition and the logarithm cannot be “interchanged”; law (1) is about a <em>product</em>, and it can be used read from right to left: $\log_a x + \log_a y = \log_a(xy)$.</p>
+</div>
+<div class="box warn">
+  <p><strong>Don’t mix up products and quotients with what is “inside” the logarithm!</strong></p>
+  <ul>
+    <li>$\log_a(xy) \ne \log_a x \cdot \log_a y$. For example, $\log_2(4 \cdot 8) = 5$, but $\log_2 4 \cdot \log_2 8 = 6$.</li>
+    <li>The quotient of two logarithms is not the logarithm of the quotient: $\dfrac{\log_a x}{\log_a y} \ne \log_a\dfrac{x}{y}$. For example,
+    $$\frac{\log 100}{\log 10} = \frac21 = 2, \quad\text{but}\quad \log\frac{100}{10} = 1.$$
+    (Quotients of logarithms will play a role in the change of base.)</li>
+    <li>$(\log_a x)^k \ne \log_a x^k$. For example, $(\log 1000)^2 = 9$, but $\log 1000^2 = \log 10^6 = 6$. The usual notation: $\log^2 x = (\log x)^2$, while $\log x^2 = \log(x^2)$.</li>
+  </ul>
+</div>
+<div class="box warn">
+  <p><strong>The domain conditions are not a side issue.</strong> The equation $\log x^2 = 2\log x$ is true only for $x \gt 0$: for $x = -10$ the left-hand side is $\log 100 = 2$, but the right-hand side ($\log(-10)$) is undefined. The correct statement for every $x \ne 0$ is
+  $$\log x^2 = 2\log\abs{x}.$$
+  Similarly: if $xy \gt 0$ but $x$ and $y$ are negative, then $\log(xy) = \log\abs{x} + \log\abs{y}$—the form $\log x + \log y$ is meaningless here. When transforming equations, this can produce extraneous solutions or lose solutions.</p>
+</div>
+
+<h2>Change of Base</h2>
+<p>Calculators usually have a key only for the common logarithm. How can we compute $\log_2 10$ or $\log_3 7$, then? Logarithms to different bases are closely related.</p>
+
+<div class="box thm" data-title="change of base">
+  <p>Let $a, c \gt 0$, $a \ne 1$, $c \ne 1$, and $b \gt 0$. Then
+  $$\log_a b = \frac{\log_c b}{\log_c a}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $x = \log_a b$, that is, $a^x = b$. These are two equal positive numbers, so their logarithms to the base $c$ are also equal (the logarithm is unique):
+  $$\log_c a^x = \log_c b.$$
+  By the law for the logarithm of a power, the left-hand side is $x \cdot \log_c a$, so $x \cdot \log_c a = \log_c b$. Here $\log_c a \ne 0$, because $\log_c a = 0$ would mean $a = c^0 = 1$, which we have excluded. So we may divide by $\log_c a$:
+  $$x = \log_a b = \frac{\log_c b}{\log_c a}.$$</p>
+</div>
+
+<div class="box cor" data-title="consequences of the change of base">
+  <p>If $a, b \gt 0$, $a \ne 1$, $b \ne 1$, $d \gt 0$, and $k \ne 0$, then
+  $$\begin{gathered} \log_a b \cdot \log_b a = 1, \qquad \log_{a^k} d = \frac1k \log_a d, \\ \log_a b \cdot \log_b d = \log_a d. \end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>We prove all three statements by rewriting them with a common base (for example, $a$). $\log_b a = \frac{\log_a a}{\log_a b} = \frac{1}{\log_a b}$, which gives the first. $\log_{a^k} d = \frac{\log_a d}{\log_a a^k} = \frac{\log_a d}{k}$, which is the second (here $a^k \ne 1$, because $k \ne 0$). Finally, $\log_b d = \frac{\log_a d}{\log_a b}$, and multiplying this by $\log_a b$ gives the third.</p>
+</div>
+
+<div class="box example" data-title="change of base">
+  <p><strong>a)</strong> $\log_8 32 = \frac{\log_2 32}{\log_2 8} = \frac53$. (Check: $8^{5/3} = (2^3)^{5/3} = 2^5 = 32$.)</p>
+  <p><strong>b)</strong> $\log_2 3 \cdot \log_3 4 \cdot \log_4 8 = \log_2 4 \cdot \log_4 8 = \log_2 8 = 3$—by applying the third relationship twice: the intermediate bases of the “chain” drop out.</p>
+  <p><strong>c)</strong> $\log_9 25 = \log_{3^2} 5^2 = \frac12 \cdot 2 \log_3 5 = \log_3 5$.</p>
+  <p><strong>d)</strong> $\log_2 9 \cdot \log_3 8 = 2\log_2 3 \cdot 3\log_3 2 = 6 \cdot (\log_2 3 \cdot \log_3 2) = 6$.</p>
+</div>
+
+<h2>Computing with Common Logarithms</h2>
+<p>From the values $\log 2$, $\log 3$, $\log 7$ and from $\log 10 = 1$, the laws give many other values, for example $\log 5 = \log\frac{10}{2} = 1 - \log 2 \approx 0.6990$ and $\log 6 = \log 2 + \log 3 \approx 0.3010 + 0.4771 = 0.7781$.</p>
+<p>The change-of-base formula with the choice $c = 10$:
+$$\log_a b = \frac{\log b}{\log a}.$$
+So $\log_2 10 = \frac{1}{\log 2} \approx 3.3219$: the bacterial culture becomes ten times as large in about $3$ hours $19$ minutes.</p>
+
+<div class="box note">
+  <p>Calculators also have an <code>ln</code> key. It computes the logarithm to a different base, the so-called <em>natural</em> logarithm, whose base is a famous irrational number, $e \approx 2.718$ (we will meet it in calculus). The change-of-base formula works with it, too: $\log_a b = \frac{\ln b}{\ln a}$—it gives the same result as the form with $\log$.</p>
+</div>
+
+<h3>Scientific notation and logarithms</h3>
+<p>If a positive number in scientific notation is $b = m \cdot 10^k$ ($1 \le m \lt 10$, $k$ an integer), then by the law for the logarithm of a product,
+$$\log b = \log m + \log 10^k = k + \log m,$$
+where, by the bounding lemma, $10^0 \le m \lt 10^1$ implies $0 \le \log m \lt 1$. So $\log b$ splits into an integer ($k$, the order of magnitude) and a number in $\intco{0}{1}$ ($\log m$, which carries the significant digits). For example,
+$$\begin{aligned} \log 32{,}000 &= \log(3.2 \cdot 10^4) \\ &= 4 + \log 3.2 \approx 4.5051, \\ \log 0.0032 &= \log(3.2 \cdot 10^{-3}) \\ &= -3 + \log 3.2 \approx -2.4949. \end{aligned}$$</p>
+
+<div class="box thm" data-title="the number of digits">
+  <p>Let $N$ be a positive integer and $k \ge 0$ an integer. $N$ has $k+1$ digits if and only if $k \le \log N \lt k + 1$.</p>
+</div>
+<div class="box proof">
+  <p>$N$ has $k+1$ digits if and only if $10^k \le N \lt 10^{k+1}$ (the smallest $(k+1)$-digit number is $10^k$, and the smallest $(k+2)$-digit number is $10^{k+1}$). If this holds, then by the bounding lemma $k \le \log N \lt k+1$. Conversely: if $k \le \log N \lt k+1$, then because the function $10^x$ is strictly increasing, $10^k \le 10^{\log N} = N \lt 10^{k+1}$.</p>
+</div>
+
+<div class="box example" data-title="how many digits does $2^{100}$ have?">
+  <p>$\log 2^{100} = 100 \cdot \log 2$. Since $0.30102 \lt \log 2 \lt 0.30104$ (a calculator gives this; to six decimal places, $\log 2 \approx 0.301030$),
+  $$30.102 \lt \log 2^{100} \lt 30.104,$$
+  so $30 \le \log 2^{100} \lt 31$, and therefore $2^{100}$ <strong>has $31$ digits</strong>.</p>
+  <p>We can find its first digit, too: $2^{100} = 10^{30.103\ldots} = 10^{0.103\ldots} \cdot 10^{30}$, and $10^{0.103} \approx 1.27$, so $2^{100} \approx 1.27 \cdot 10^{30}$, and the first digit is $1$.</p>
+  <p><em>What should we watch out for?</em> Multiplication magnifies the rounding error: here the error in $\log 2$ is multiplied by $100$. So we must use a sufficiently accurate approximation to be sure we do not “step over” an integer.</p>
+</div>
+
+<h3>Multiplying by adding: the slide rule</h3>
+<p>Before pocket calculators existed, astronomers, engineers, and navigators did their multiplications with tables of logarithms. For example, to compute $3.7 \cdot 4.8$, they looked up in the table: $\log 3.7 \approx 0.5682$ and $\log 4.8 \approx 0.6812$. They added these: $1.2494$. Finally, they looked up which number has this logarithm: $10^{1.2494} = 10 \cdot 10^{0.2494} \approx 17.76$. (Indeed: $3.7 \cdot 4.8 = 17.76$.) Instead of one hard multiplication, it took two lookups and one addition. For powers and roots the savings are even greater: $\log \sqrt[5]{2} = \frac{\log 2}{5} \approx 0.0602$, so $\sqrt[5]{2} \approx 10^{0.0602} \approx 1.149$.</p>
+<p>The <strong>slide rule</strong> does the same thing mechanically: on two rulers, the numbers $1, 2, \ldots, 10$ are marked not at equal intervals but at distances proportional to their $\log$ values (the mark for $n$ is at $10 \cdot \log n$ units). When the upper ruler is slid along, the lengths—that is, the logarithms—add, and we can read off the product.</p>
+
+<figure class="geo wide" data-bbox="-0.6,3.4,10.6,-1.9" data-hint="Drag the blue point (the 1 mark of the upper ruler), and set the y slider.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const L = (n) => 10 * Math.log10(n);
+    const f = (v, d) => v.toFixed(d);
+    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const minors = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5];
+    // lower (fixed) ruler
+    b.create('polygon', [[0, -0.9], [10, -0.9], [10, 0.6], [0, 0.6]], {...fx, fillColor: C.gray, fillOpacity: C.fill,
+      borders: {strokeColor: C.muted, strokeWidth: 1, ...fx}, vertices: {visible: false, ...fx}});
+    for (const n of nums) {
+      b.create('segment', [[L(n), 0.6], [L(n), 0.2]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+      b.create('text', [n === 10 ? L(n) - 0.12 : (n === 1 ? 0.1 : L(n)), -0.25, String(n)], {...fx, anchorX: n === 10 || n === 1 ? 'left' : 'middle', anchorY: 'middle', fontSize: 13});
+    }
+    for (const n of minors) b.create('segment', [[L(n), 0.6], [L(n), 0.38]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    // upper (sliding) ruler
+    const track = b.create('segment', [[0, 0.6], [10, 0.6]], {visible: false, fixed: true});
+    const S = b.create('glider', [L(2), 0.6, track], {name: '', size: 5});
+    const X = () => S.X();
+    b.create('polygon', [[X, 0.6], [() => X() + 10, 0.6], [() => X() + 10, 2.1], [X, 2.1]], {...fx, fillColor: C.blue, fillOpacity: C.fill,
+      borders: {strokeColor: C.blue, strokeWidth: 1, ...fx}, vertices: {visible: false, ...fx}});
+    for (const n of nums) {
+      b.create('segment', [[() => X() + L(n), 0.6], [() => X() + L(n), 1.0]], {...fx, strokeColor: C.blue, strokeWidth: 1.5});
+      b.create('text', [() => X() + L(n) - (n === 10 ? 0.12 : 0) + (n === 1 ? 0.1 : 0), 1.45, String(n)], {...fx, anchorX: n === 10 || n === 1 ? 'left' : 'middle', anchorY: 'middle', fontSize: 13, strokeColor: C.blue});
+    }
+    for (const n of minors) b.create('segment', [[() => X() + L(n), 0.6], [() => X() + L(n), 0.82]], {...fx, strokeColor: C.blue, strokeWidth: 1});
+    // the second factor and the reading line
+    const sy = b.create('slider', [[0.2, 2.85], [4.2, 2.85], [1, 3, 10]], {name: 'y', snapWidth: 0.1});
+    const H = () => X() + L(sy.Value());
+    const hx = () => (H() <= 10.0001 ? H() : NaN);
+    // the reading line skips the bands of the number labels so that the numbers stay readable
+    for (const [y1, y2] of [[-0.9, -0.5], [0.0, 1.2], [1.7, 2.1]])
+      b.create('segment', [[hx, y1], [hx, y2]], {...fx, strokeColor: C.red, strokeWidth: 2});
+    b.create('text', [-0.4, -1.45, () => {
+      const x = Math.pow(10, X() / 10), y = sy.Value();
+      if (H() > 10.0001) return 'x ≈ ' + f(x, 2) + ', y = ' + f(y, 1) + ': the product is greater than 10, so it runs off the ruler.';
+      return 'x ≈ ' + f(x, 2) + ', y = ' + f(y, 1) + '; at the red line on the lower ruler: x · y ≈ ' + f(x * y, 2);
+    }], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.fg});
+  </script>
+  <figcaption>A slide rule. The $1$ mark of the upper ruler is above the value $x$ on the lower ruler; at the mark $y$ on the upper ruler (red line), you can read off $x \cdot y$ on the lower ruler, because the sum of the two distances is $10\log x + 10\log y = 10\log(xy)$. Try it: for $x = 2$ and $y = 3$, the red line is at the $6$ on the lower ruler.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>Logarithms were published in $1614$ by John Napier, a Scottish landowner and mathematician; independently of him, the Swiss Jost Bürgi also worked out similar tables. The English mathematician Henry Briggs, in consultation with Napier, switched to base-$10$ logarithms and computed tables to $14$ digits. According to Pierre-Simon Laplace, the invention of logarithms “doubled the life of the astronomer,” because it shortened calculations that took months to a matter of days. The slide rule was made by William Oughtred in the $1620$s; engineers used it all the way until the $1970$s, when pocket calculators became widespread, and four-digit log tables long remained part of the standard books of mathematical tables used in Hungarian schools.</p>
+</div>
+
+<h2>Solving Exponential Equations with Logarithms</h2>
+<p>If the two sides of an exponential equation cannot be written as powers of the same base, logarithms come to the rescue. The key is the following observation.</p>
+
+<div class="box lemma" data-title="taking logarithms">
+  <p>Let $u, v \gt 0$, and let $c \gt 0$, $c \ne 1$. Then $u = v \iff \log_c u = \log_c v$.</p>
+</div>
+<div class="box proof">
+  <p>($\Rightarrow$) The logarithm is unique: equal numbers have equal logarithms. ($\Leftarrow$) If $\log_c u = \log_c v$, then $u = c^{\log_c u} = c^{\log_c v} = v$.</p>
+</div>
+<p>So taking the logarithm of both sides of an equation (in short: <em>taking logarithms</em>) is an <strong>equivalent transformation</strong> if both sides are positive. For exponential expressions ($a^x$, $a \gt 0$) this holds automatically.</p>
+
+<div class="box method" data-title="solving an exponential equation by taking logarithms">
+  <ol>
+    <li>Rearrange the equation so that both sides are products (if a side is a sum of terms, taking logarithms does not help, because there is no law for the logarithm of a sum!).</li>
+    <li>Check that both sides are positive, then take the $\log$ of both sides.</li>
+    <li>Use the laws to “bring down” the exponents as factors: $\log a^{x} = x \log a$. This gives a <em>linear</em> equation in $x$, in which $\log 2$, $\log 3$, etc. are ordinary numbers (coefficients).</li>
+    <li>Solve it, give the exact result in terms of logarithms, and round only at the very end.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$3^x = 7$">
+  <p>Directly from the definition: $x = \log_3 7$. This is the exact solution. Its approximate value, using the change of base:
+  $$x = \log_3 7 = \frac{\log 7}{\log 3} \approx \frac{0.8451}{0.4771} \approx 1.771.$$
+  The same by taking logarithms: $\log 3^x = \log 7$, that is, $x \log 3 = \log 7$, and since $\log 3 \ne 0$, $x = \frac{\log 7}{\log 3}$.</p>
+  <p><em>Checking with an estimate:</em> $3^1 = 3 \lt 7 \lt 9 = 3^2$, so $1 \lt x \lt 2$—the value $1.77$ we got agrees with this, and it is closer to $2$, just as $7$ is closer to $9$ than to $3$.</p>
+</div>
+
+<div class="box example" data-title="$2^{x+1} = 5^x$">
+  <p>Here the two bases ($2$ and $5$) cannot be rewritten with a common base. Both sides are positive, so let’s take logarithms:
+  $$\begin{aligned}
+  \log 2^{x+1} &= \log 5^x \\
+  (x+1)\log 2 &= x \log 5 \\
+  \log 2 &= x(\log 5 - \log 2) \\
+  x &= \frac{\log 2}{\log 5 - \log 2} = \frac{\log 2}{\log 2.5} \approx 0.7565.
+  \end{aligned}$$
+  The division is allowed, because $\log 5 - \log 2 = \log 2.5 \gt 0$ (since $2.5 \gt 1$). The exact result can also be written as $x = \log_{2.5} 2$.</p>
+  <p><em>Common mistake:</em> leaving out the parentheses: $\log 2^{x+1} = x + 1 \cdot \log 2$—the <em>whole</em> exponent multiplies $\log 2$.</p>
+</div>
+
+<div class="box example" data-title="$2^{x+1} + 2^x = 3^x$: factor out first, then take logarithms">
+  <p>The left-hand side is a <em>sum</em>, so it is not worth taking logarithms right away: we could not split up $\log(2^{x+1} + 2^x)$ any further. First we factor. Since $2^{x+1} = 2 \cdot 2^x$, we can factor out $2^x$:
+  $$2^{x+1} + 2^x = 2 \cdot 2^x + 2^x = 3 \cdot 2^x.$$
+  So the equation is $3 \cdot 2^x = 3^x$. Both sides are positive, so let’s take logarithms (using the law for the logarithm of a product on the left):
+  $$\begin{aligned}
+  \log 3 + x\log 2 &= x \log 3 \\
+  \log 3 &= x(\log 3 - \log 2) \\
+  x &= \frac{\log 3}{\log 1.5} \approx 2.710.
+  \end{aligned}$$
+  The division is allowed, because $\log 1.5 \gt 0$. A shorter way: dividing by $2^x$ gives $3 = \frac{3^x}{2^x} = 1.5^x$, so $x = \log_{1.5} 3$.</p>
+  <p><em>Check:</em> $2^{3.71} + 2^{2.71} \approx 13.09 + 6.54 = 19.63$ and $3^{2.71} \approx 19.63$. ✓</p>
+  <p><em>What should we watch out for?</em> From a sum of powers with the same base, we can factor out the power with the smallest exponent ($2^{x+1} = 2 \cdot 2^x$, $2^{x-1} = \frac12 \cdot 2^x$, etc.). We take logarithms only <em>after</em> factoring, when both sides are already products.</p>
+</div>
+
+<div class="box example" data-title="half-life">
+  <p>The half-life of radioactive iodine-131 is $8$ days: every $8$ days, the amount decreases to half. After how many days will $1\%$ of the original amount remain?</p>
+  <p>In $t$ days, $\frac{t}{8}$ half-lives pass, and the fraction remaining is $\left(\frac12\right)^{t/8}$. The condition is
+  $$\left(\tfrac12\right)^{t/8} = 0.01.$$
+  Taking logarithms: $\frac{t}{8} \cdot \log\frac12 = \log 0.01$, that is, $\frac{t}{8} \cdot (-\log 2) = -2$. Hence
+  $$t = \frac{16}{\log 2} \approx 53.15.$$
+  After about $53$ days, $1\%$ of the original amount remains. (Worth remembering: $\log\frac12 = -\log 2$ is negative—so the two negative signs should come as no surprise.)</p>
+</div>
+
+<div class="box example" data-title="when does it double?">
+  <p>The economic output of a country grows by $4\%$ per year. What is the least number of years in which it doubles?</p>
+  <p>After $n$ years, the output is $1.04^n$ times the original. We are looking for the smallest integer $n$ with $1.04^n \ge 2$. Since the function $x \mapsto 1.04^x$ is strictly increasing, and $1.04^{x_0} = 2$ exactly when $x_0 = \log_{1.04} 2$, the inequality means that
+  $$n \ge \log_{1.04} 2 = \frac{\log 2}{\log 1.04} \approx 17.67.$$
+  So it takes $18$ years. (Check: $1.04^{17} \approx 1.948 \lt 2$, $1.04^{18} \approx 2.026 \ge 2$.)</p>
+</div>
+
+<h2>Worked Examples in the Style of the Hungarian Matura Exam</h2>
+
+<div class="box example" data-title="expressing in terms of log 2 and log 3">
+  <p>Let $\log 2 = p$ and $\log 3 = q$. Express in terms of $p$ and $q$: <strong>a)</strong> $\log 72$; <strong>b)</strong> $\log 1.5$; <strong>c)</strong> $\log_6 15$.</p>
+  <p><strong>a)</strong> We start from the prime factorization: $72 = 2^3 \cdot 3^2$, so $\log 72 = 3\log 2 + 2\log 3 = 3p + 2q$.</p>
+  <p><strong>b)</strong> $1.5 = \frac32$, so $\log 1.5 = \log 3 - \log 2 = q - p$.</p>
+  <p><strong>c)</strong> We change to base $10$: $\log_6 15 = \frac{\log 15}{\log 6}$. The denominator is $\log 6 = \log 2 + \log 3 = p + q$. In the numerator, $\log 15 = \log 3 + \log 5$, and we express the $5$ using $10$: $\log 5 = \log\frac{10}{2} = 1 - p$. So
+  $$\log_6 15 = \frac{q + 1 - p}{p + q}.$$</p>
+  <p><em>Why is this a good idea?</em> Because the base is $10$, the $5$ comes “for free”: $5 = \frac{10}{2}$. So knowing $\log 2$ and $\log 3$ is enough to express the logarithm of every number that is a product of powers of $2$, $3$, and $5$.</p>
+</div>
+
+<div class="box example" data-title="powers and logarithms together">
+  <p>Compute: <strong>a)</strong> $25^{\log_5 3}$; <strong>b)</strong> $10^{2 - \log 4}$; <strong>c)</strong> $\frac{\log_3 64}{\log_3 4}$.</p>
+  <p><strong>a)</strong> $25^{\log_5 3} = (5^2)^{\log_5 3} = \left(5^{\log_5 3}\right)^2 = 3^2 = 9$.</p>
+  <p><strong>b)</strong> $10^{2 - \log 4} = \frac{10^2}{10^{\log 4}} = \frac{100}{4} = 25$.</p>
+  <p><strong>c)</strong> The change-of-base formula read backward: $\frac{\log_3 64}{\log_3 4} = \log_4 64 = 3$. (Or: $\log_3 64 = 3\log_3 4$.)</p>
+  <p><em>What should we watch out for?</em> In part c) we have the <em>quotient</em> of two logarithms—this is not $\log_3\frac{64}{4}$, but a change of base.</p>
+</div>
+
+<div class="box example" data-title="which is greater: $\log_2 3$ or $\log_3 5$?">
+  <p>Let’s decide without a calculator! Both lie between $1$ and $2$ ($2 \lt 3 \lt 4$, $3 \lt 5 \lt 9$), which does not settle it yet. Let’s try $\frac32$ as a “dividing line”:</p>
+  <ul>
+    <li>$2^{3/2} = \sqrt{8} \lt \sqrt{9} = 3$, so by the bounding lemma $\log_2 3 \gt \frac32$.</li>
+    <li>$3^{3/2} = \sqrt{27} \gt \sqrt{25} = 5$, so $\log_3 5 \lt \frac32$.</li>
+  </ul>
+  <p>So $\log_3 5 \lt \frac32 \lt \log_2 3$, that is, <strong>$\log_2 3$ is greater</strong>. (Checking with a calculator: $\log_2 3 \approx 1.585$, $\log_3 5 \approx 1.465$.)</p>
+  <p><em>How could we come up with this?</em> We look for a simple fraction that lies between the two numbers and for which the corresponding powers are square roots (or cube roots) of integers—these can then be compared with integers.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Compute $\log_{1/3} 81$.</p>
+  <div class="check" data-answer="-4"></div>
+  <details class="hint"><p>To what power must you raise $\frac13$ to get $81 = 3^4$? Think of negative exponents!</p></details>
+  <details class="solution"><p>$\left(\frac13\right)^c = 3^{-c}$, and this must equal $81 = 3^4$. By injectivity, $-c = 4$, so $\log_{1/3} 81 = -4$. Check: $\left(\frac13\right)^{-4} = 3^4 = 81$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which expressions are defined? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$\log(-100)$</li>
+    <li>$\log_{-3} 9$</li>
+    <li>$\log_1 1$</li>
+    <li data-correct>$\log_{0.5} 0.25$</li>
+    <li>$\log_3 0$</li>
+    <li data-correct>$\log_{\sqrt2} 4$</li>
+  </ul>
+  <details class="solution"><p>The conditions: the base is positive and not $1$, and the argument is positive. $\log(-100)$: the argument is negative—undefined. $\log_{-3} 9$: negative base—undefined. $\log_1 1$: the base is $1$—undefined (since $1^c = 1$ for every $c$). $\log_3 0$: $0$ is not positive—undefined. Defined: $\log_{0.5} 0.25 = 2$ (because $0.5^2 = 0.25$) and $\log_{\sqrt2} 4 = 4$ (because $(\sqrt2)^4 = 4$).</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute $\log_8 4$. (You can enter a fraction, e.g. <code>3/4</code>.)</p>
+  <div class="check" data-answer="2/3"></div>
+  <details class="solution"><p>Let $\log_8 4 = c$, that is, $8^c = 4$. Writing both sides with base $2$: $2^{3c} = 2^2$, so $3c = 2$, $c = \frac23$. Check: $8^{2/3} = (\sqrt[3]{8})^2 = 2^2 = 4$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Compute $5^{\log_5 7} + 3^{2 + \log_3 4} + \log 0.001$.</p>
+  <div class="check" data-answer="40"></div>
+  <details class="solution"><p>$5^{\log_5 7} = 7$ by the basic relationship. $3^{2+\log_3 4} = 3^2 \cdot 3^{\log_3 4} = 9 \cdot 4 = 36$. $\log 0.001 = \log 10^{-3} = -3$. The total is $7 + 36 - 3 = 40$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Compute without a calculator: $\log 8 + 3\log 5 - \log_2 \sqrt[3]{4}$.</p>
+  <div class="check" data-answer="7/3"></div>
+  <details class="hint"><p>$\log 8 = 3\log 2$, and $\log 2 + \log 5 = \log 10$.</p></details>
+  <details class="solution"><p>$\log 8 + 3\log 5 = 3\log 2 + 3\log 5 = 3(\log 2 + \log 5) = 3\log 10 = 3$. Also, $\log_2 \sqrt[3]{4} = \frac13 \log_2 4 = \frac23$. The result is $3 - \frac23 = \frac73$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Compute $\log_2 3 \cdot \log_3 4 \cdot \log_4 5 \cdot \ldots \cdot \log_{15} 16$.</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Write each factor as a quotient of common logarithms!</p></details>
+  <details class="solution"><p>By the change of base, $\log_k (k+1) = \frac{\log(k+1)}{\log k}$. The product is
+  $$\frac{\log 3}{\log 2} \cdot \frac{\log 4}{\log 3} \cdot \frac{\log 5}{\log 4} \cdots \frac{\log 16}{\log 15} = \frac{\log 16}{\log 2},$$
+  because each numerator cancels with the denominator of the next factor. So the product is $\log_2 16 = 4$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Let $\log 2 = p$ and $\log 3 = q$. Express in terms of $p$ and $q$: <strong>a)</strong> $\log 0.6$; <strong>b)</strong> $\log_3 20$; <strong>c)</strong> $\log\sqrt{1.2}$.</p>
+  <details class="solution">
+    <p><strong>a)</strong> $0.6 = \frac{6}{10}$, so $\log 0.6 = \log 2 + \log 3 - \log 10 = p + q - 1$.</p>
+    <p><strong>b)</strong> $\log_3 20 = \frac{\log 20}{\log 3} = \frac{\log 2 + \log 10}{\log 3} = \frac{p + 1}{q}$.</p>
+    <p><strong>c)</strong> $1.2 = \frac{12}{10} = \frac{2^2 \cdot 3}{10}$, so $\log 1.2 = 2p + q - 1$, and $\log \sqrt{1.2} = \frac12 \log 1.2 = \frac{2p + q - 1}{2}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Solve over the real numbers: $5^x = 12$. Give the result rounded to three decimal places.</p>
+  <div class="check" data-answer="1.544" data-tol="1e-3" data-label="$x \approx$"></div>
+  <details class="solution"><p>By the definition, $x = \log_5 12 = \frac{\log 12}{\log 5} \approx \frac{1.07918}{0.69897} \approx 1.544$. An estimate as a check: $5 \lt 12 \lt 25$, so $1 \lt x \lt 2$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Solve $3^{2x-1} = 2^{x+2}$. Give the exact solution in terms of logarithms, and also rounded to three decimal places.</p>
+  <div class="check" data-answer="1.652" data-tol="1e-3" data-label="$x \approx$"></div>
+  <details class="hint"><p>Take logarithms, then collect the terms containing $x$ on one side. Watch out for the parentheses!</p></details>
+  <details class="solution"><p>Both sides are positive, so take their $\log$:
+  $$\begin{aligned}
+  (2x - 1)\log 3 &= (x + 2)\log 2 \\
+  2x\log 3 - x\log 2 &= \log 3 + 2\log 2 \\
+  x(\log 9 - \log 2) &= \log 3 + \log 4 \\
+  x \cdot \log 4.5 &= \log 12.
+  \end{aligned}$$
+  Since $\log 4.5 \gt 0$, $x = \frac{\log 12}{\log 4.5} = \log_{4.5} 12 \approx 1.652$. Check: $3^{2 \cdot 1.652 - 1} \approx 12.57$ and $2^{1.652 + 2} \approx 12.57$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Solve over the real numbers: $5^{x+1} - 5^x = 3^{x+1}$. Give the solution rounded to three decimal places.</p>
+  <div class="check" data-answer="-0.563" data-tol="1e-3" data-label="$x \approx$"></div>
+  <details class="hint"><p>The left-hand side is a difference—first factor out $5^x$, and write the right-hand side in the form $3 \cdot 3^x$!</p></details>
+  <details class="solution"><p>Factoring out: $5^{x+1} - 5^x = 5 \cdot 5^x - 5^x = 4 \cdot 5^x$, and $3^{x+1} = 3 \cdot 3^x$. So the equation is
+  $$4 \cdot 5^x = 3 \cdot 3^x.$$
+  Dividing both sides by $4 \cdot 3^x \gt 0$: $\frac{5^x}{3^x} = \left(\frac53\right)^x = \frac34$. Both sides are positive; taking logarithms gives $x \log\frac53 = \log 0.75$, and since $\log\frac53 \gt 0$,
+  $$x = \frac{\log 0.75}{\log\frac53} \approx \frac{-0.12494}{0.22185} \approx -0.563.$$
+  The negative sign is expected: $\frac53 \gt 1$, but $\frac34$ is less than $1$, so by the sign rule $x = \log_{5/3} 0.75 \lt 0$. Check: $4 \cdot 5^{-0.563} \approx 1.616$ and $3 \cdot 3^{-0.563} \approx 1.616$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>The half-life of the isotope cesium-137 is $30$ years. How many years does it take for the amount in a sample to decrease to $10\%$ of the original? Give the answer rounded to one decimal place.</p>
+  <div class="check" data-answer="99.7" data-tol="5e-4" data-unit="years"></div>
+  <details class="solution"><p>After $t$ years, the fraction remaining is $\left(\frac12\right)^{t/30}$. The condition is $\left(\frac12\right)^{t/30} = 0.1$. Taking logarithms: $\frac{t}{30}\cdot(-\log 2) = -1$, so
+  $$t = \frac{30}{\log 2} \approx 99.7 \text{ years}.$$
+  An interesting observation: $\frac{1}{\log 2} = \log_2 10 \approx 3.32$—decreasing to one tenth always takes about $3.32$ half-lives.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="word problem">
+  <p>The population of a town grows by $3\%$ per year. What is the least number of whole years needed for the population to reach one and a half times its current size?</p>
+  <div class="check" data-answer="14" data-unit="years"></div>
+  <details class="solution"><p>After $n$ years, the population is $1.03^n$ times as large. We are looking for the smallest integer $n$ with $1.03^n \ge 1.5$. Since the function $x \mapsto 1.03^x$ is strictly increasing, this means that
+  $$\begin{aligned} n &\ge \log_{1.03} 1.5 = \frac{\log 1.5}{\log 1.03} \\ &\approx \frac{0.17609}{0.01284} \approx 13.72. \end{aligned}$$
+  The smallest such integer is $n = 14$. Check: $1.03^{13} \approx 1.469 \lt 1.5$, but $1.03^{14} \approx 1.513 \ge 1.5$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="2">
+  <p>How many digits does $3^{50}$ have? What is its first digit?</p>
+  <div class="check" data-answer="24" data-label="number of digits:"></div>
+  <details class="solution"><p>$\log 3^{50} = 50 \log 3$. Since $0.47712 \lt \log 3 \lt 0.47713$, we get $23.856 \lt \log 3^{50} \lt 23.8565$. So $23 \le \log 3^{50} \lt 24$, and therefore $3^{50}$ <strong>has $24$ digits</strong>. The first digit: $3^{50} = 10^{0.856\ldots} \cdot 10^{23}$, and $10^{0.856} \approx 7.18$, so the first digit is $7$. (Indeed: $3^{50} = 717{,}897{,}987{,}691{,}852{,}588{,}770{,}249$.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Solve $2^x \cdot 3^{x+1} = 5^{2x}$. Give the solution rounded to three decimal places.</p>
+  <div class="check" data-answer="0.770" data-tol="1e-3" data-label="$x \approx$"></div>
+  <details class="hint"><p>After taking logarithms, every term will have the form $x \cdot (\text{number})$ or be a number.</p></details>
+  <details class="solution"><p>Both sides are positive; take their $\log$, and use the law for the logarithm of a product on the left-hand side:
+  $$\begin{aligned}
+  x\log 2 + (x+1)\log 3 &= 2x\log 5 \\
+  x(\log 2 + \log 3 - 2\log 5) &= -\log 3 \\
+  x(\log 25 - \log 6) &= \log 3 \\
+  x &= \frac{\log 3}{\log \frac{25}{6}} \approx 0.770.
+  \end{aligned}$$
+  (In the third line we multiplied by $-1$.) We can also think of it another way: the equation is $3 \cdot 6^x = 25^x$, that is, $\left(\frac{25}{6}\right)^x = 3$, so $x = \log_{25/6} 3$—the same result.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Prove that $\log 2$ is irrational.</p>
+  <details class="hint"><p>By contradiction: suppose that $\log 2 = \frac{p}{q}$. What does this say, by the definition? Raise both sides to the $q$th power!</p></details>
+  <details class="solution"><p>First: $\log 2 \gt 0$, because $2 \gt 1$ (sign rule). Suppose, for contradiction, that $\log 2$ is rational; then $\log 2 = \frac{p}{q}$, where $p$ and $q$ are positive integers. By the definition, $10^{p/q} = 2$. Raising both sides to the $q$th power:
+  $$10^p = 2^q.$$
+  The left-hand side is divisible by $5$ (because $p \ge 1$), but the prime factorization of the right-hand side contains only $2$, so it is not divisible by $5$. This is a contradiction, so $\log 2$ is irrational.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>The positive numbers $a$ and $b$ satisfy $a^2 + b^2 = 7ab$. Prove that
+  $$\log\frac{a+b}{3} = \frac{\log a + \log b}{2}.$$</p>
+  <details class="hint"><p>Add $2ab$ to both sides! The right-hand side is the logarithm of the square root of a product.</p></details>
+  <details class="solution"><p>Adding $2ab$ to both sides of the condition: $a^2 + 2ab + b^2 = 9ab$, that is, $(a+b)^2 = 9ab$, so $\left(\frac{a+b}{3}\right)^2 = ab$. Since $\frac{a+b}{3} \gt 0$, it follows that $\frac{a+b}{3} = \sqrt{ab}$. By the laws of logarithms,
+  $$\begin{aligned} \log\frac{a+b}{3} &= \log\sqrt{ab} = \frac12\log(ab) \\ &= \frac{\log a + \log b}{2}. \end{aligned}$$
+  (Every logarithm is defined, because $a, b \gt 0$.) In words: the condition says exactly that $\frac{a+b}{3} = \sqrt{ab}$.</p></details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3">
+  <p>Let $\log_{12} 18 = a$. Which expression is equal to $\log_{24} 16$?</p>
+  <ul class="mc">
+    <li>$\dfrac{2a - 1}{2 - a}$</li>
+    <li data-correct>$\dfrac{4(2 - a)}{5 - a}$</li>
+    <li>$\dfrac{5 - a}{4(2 - a)}$</li>
+    <li>$\dfrac{4a}{a + 3}$</li>
+  </ul>
+  <details class="hint"><p>Write everything in terms of $t = \log_2 3$, and express $t$ in terms of $a$!</p></details>
+  <details class="solution"><p>Let’s change to base $2$, and let $t = \log_2 3$. Then $\log_2 18 = \log_2(2 \cdot 3^2) = 1 + 2t$ and $\log_2 12 = \log_2(2^2 \cdot 3) = 2 + t$, so
+  $$a = \frac{1 + 2t}{2 + t}.$$
+  Solving for $t$: $a(2 + t) = 1 + 2t$, $\;2a - 1 = t(2 - a)$, so $t = \frac{2a - 1}{2 - a}$ (here $a \ne 2$, since $a = 2$ would give $4 + 2t = 1 + 2t$, that is, $4 = 1$—a contradiction). On the other hand,
+  $$\begin{aligned} \log_{24} 16 &= \frac{\log_2 16}{\log_2 24} = \frac{4}{3 + t} \\ &= \frac{4}{3 + \frac{2a-1}{2-a}} \\ &= \frac{4(2-a)}{3(2-a) + 2a - 1} \\ &= \frac{4(2-a)}{5 - a}. \end{aligned}$$
+  The first answer choice is just $t = \log_2 3$ itself—a trap.</p></details>
+</div>
+
+<div class="exercise" data-key="18" data-difficulty="3">
+  <p>Decide without a calculator which is greater: $\log_2 5$ or $\log_3 10$.</p>
+  <ul class="mc">
+    <li data-correct>$\log_2 5$ is greater</li>
+    <li>$\log_3 10$ is greater</li>
+    <li>they are equal</li>
+  </ul>
+  <details class="hint"><p>Both lie between $2$ and $3$. Try $\frac94$ as a dividing line!</p></details>
+  <details class="solution"><p>Both are greater than $2$ ($2^2 = 4 \lt 5$, $3^2 = 9 \lt 10$), so $2$ does not separate them. Let’s look at $\frac94$:</p>
+  <ul>
+    <li>$2^{9/4} = \sqrt[4]{2^9} = \sqrt[4]{512} \lt \sqrt[4]{625} = 5$, so $\log_2 5 \gt \frac94$.</li>
+    <li>$3^{9/4} = \sqrt[4]{3^9} = \sqrt[4]{19{,}683} \gt \sqrt[4]{10{,}000} = 10$, so $\log_3 10 \lt \frac94$.</li>
+  </ul>
+  <p>(Here we used the fact that of two positive numbers, the larger one also has the larger fourth root, as well as the bounding lemma.) So $\log_3 10 \lt \frac94 \lt \log_2 5$: <strong>$\log_2 5$ is greater</strong>. With a calculator: $\log_2 5 \approx 2.322$, $\log_3 10 \approx 2.096$.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Definition:</strong> for $a \gt 0$, $a \ne 1$, $b \gt 0$: $\log_a b = c \iff a^c = b$. A logarithm is an exponent: “To what power must we raise $a$ to get $b$?”</li>
+    <li><strong>Existence and uniqueness:</strong> the function $x \mapsto a^x$ is a bijection between $\R$ and $\intoo{0}{\infty}$—it is surjective (existence) and strictly monotonic, hence injective (uniqueness).</li>
+    <li><strong>Basic relationships:</strong> $a^{\log_a b} = b$, $\log_a a^c = c$, $\log_a 1 = 0$, $\log_a a = 1$.</li>
+    <li><strong>Laws</strong> ($x, y \gt 0$): $\log_a(xy) = \log_a x + \log_a y$, $\log_a\frac{x}{y} = \log_a x - \log_a y$, $\log_a x^k = k\log_a x$. These follow from the laws of exponents.</li>
+    <li><strong>Common mistakes:</strong> there is no law for $\log_a(x+y)$; $\log_a(xy) \ne \log_a x \cdot \log_a y$; $(\log_a x)^2 \ne \log_a x^2$; pay attention to the domain conditions ($\log x^2 = 2\log\abs{x}$).</li>
+    <li><strong>Change of base:</strong> $\log_a b = \frac{\log_c b}{\log_c a}$, in particular $\log_a b = \frac{\log b}{\log a}$; consequence: $\log_a b \cdot \log_b a = 1$.</li>
+    <li><strong>Common logarithm:</strong> $\log b = \log_{10} b$; from scientific notation, $\log(m \cdot 10^k) = k + \log m$; $N$ has $k+1$ digits if and only if $k \le \log N \lt k+1$.</li>
+    <li><strong>Exponential equations:</strong> if both sides are positive, taking logarithms is an equivalent transformation; $3^x = 7 \iff x = \log_3 7 = \frac{\log 7}{\log 3} \approx 1.771$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

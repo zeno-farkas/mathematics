@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ptolemy's Theorem and the Simson Line</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometry-06">
+<main class="lesson">
+
+<h1>Ptolemy's Theorem and the Simson Line</h1>
+<p class="lead">We prove two classical theorems about cyclic quadrilaterals. Ptolemy’s theorem gives an equation relating the lengths of the four sides and the two diagonals, and the Simson line theorem is about the feet of the perpendiculars dropped from a point of the circle to the sidelines. Along the way we also learn two general methods: directed angles, which make a proof independent of the figure, and the phantom point method.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Draw an equilateral triangle $ABC$ and its circumcircle. Choose a point $P$ on the arc $BC$ that does not contain $A$, and measure the distances $PA$, $PB$, $PC$. Wherever you put $P$, you always get
+$$PA = PB + PC.$$
+Why? The three segments point in three different directions; the sum $PB + PC$ cannot be &ldquo;laid end to end&rdquo; along a single line. Behind this equation stands a general theorem that holds for <em>every</em> cyclic quadrilateral.</p>
+<p>Another surprise: if we drop perpendiculars from a point $P$ of the circumcircle of a triangle to the three sidelines, then the three feet always lie on one line. If $P$ is outside or inside the circle, the feet form a triangle. So collinearity characterizes exactly the property &ldquo;lies on the circle.&rdquo;</p>
+<p>Both proofs are short once you have the right idea: a cleverly chosen auxiliary point, and a few cyclic quadrilaterals that come from right angles, respectively. For the Simson line, however, an annoying problem comes up: the steps of the angle chase depend on how the points are arranged in the figure. To cure this, we introduce <strong>directed angles</strong>.</p>
+
+<h2>Ptolemy’s Theorem</h2>
+<div class="box thm" data-title="Ptolemy’s theorem">
+  <p>If $ABCD$ is a cyclic quadrilateral (the vertices follow each other around the circle in this order), then the product of the diagonals equals the sum of the products of the opposite sides:
+  $$AC\cdot BD = AB\cdot CD + AD\cdot BC.$$</p>
+</div>
+
+<p><strong>How could we come up with the proof?</strong> The theorem involves <em>products</em> of segments. Ratios of segments come from similar triangles, and a proportion, cross-multiplied, is exactly an equality of two products. But a single product will not turn into the sum of two products by itself. We have to cut one of the segments into two pieces. Let us split the diagonal $BD$ by a point $K$ into the pieces $BK$ and $KD$, and try to arrange that
+$$\begin{aligned}BK\cdot AC &= AB\cdot CD \quad\text{and}\\ KD\cdot AC &= AD\cdot BC.\end{aligned}$$
+Adding these would give exactly the theorem. As a ratio, the first equation reads $BK : CD = AB : AC$. This holds if triangles $ABK$ and $ACD$ are similar. So the point $K$ must be chosen so that this similarity comes about. Triangles $ABK$ and $ACD$ already have one pair of equal angles: $\angle ABD = \angle ACD$, because both are inscribed angles subtending the chord $AD$. We need one more angle: let $\angle BAK = \angle CAD$. So the goal told us where to put the auxiliary point. We worked backward, and later we will develop this idea into a method.</p>
+
+<figure class="geo" data-bbox="-4.3,3.8,4.3,-5.6" data-hint="Drag the four points along the circle! If you mix up their order, the point K disappears and only an inequality remains.">
+  <script type="text/geo">
+    const r = 3, deg = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const k = b.create('circle', [[0, 0], r], {strokeColor: C.gray, ...nofix});
+    const mk = (t) => b.create('glider', [r * Math.cos(t * deg), r * Math.sin(t * deg), k], {name: '', size: 4});
+    const A = mk(205), B = mk(285), Cc = mk(35), D = mk(115);
+    const lab = (P, s) => b.create('text', [() => P.X() * 1.13, () => P.Y() * 1.13, s],
+      {anchorX: 'middle', anchorY: 'middle', fontSize: 16, ...nofix});
+    lab(A, 'A'); lab(B, 'B'); lab(Cc, 'C'); lab(D, 'D');
+    const pts = [A, B, Cc, D];
+    const conv = () => {
+      let s = 0;
+      for (let i = 0; i < 4; i++) {
+        const V = pts[i], W = pts[(i + 1) % 4], Z = pts[(i + 2) % 4];
+        const c = (W.X() - V.X()) * (Z.Y() - W.Y()) - (W.Y() - V.Y()) * (Z.X() - W.X());
+        s += c > 0 ? 1 : -1;
+      }
+      return Math.abs(s) === 4;
+    };
+    const Kc = () => {
+      if (!conv()) return [NaN, NaN];
+      const a1 = Math.atan2(Cc.Y() - A.Y(), Cc.X() - A.X()), a2 = Math.atan2(D.Y() - A.Y(), D.X() - A.X());
+      const ph = a2 - a1, ux = B.X() - A.X(), uy = B.Y() - A.Y();
+      const vx = ux * Math.cos(ph) - uy * Math.sin(ph), vy = ux * Math.sin(ph) + uy * Math.cos(ph);
+      const wx = D.X() - B.X(), wy = D.Y() - B.Y();
+      const det = -vx * wy + vy * wx;
+      if (Math.abs(det) < 1e-9) return [NaN, NaN];
+      const bx = B.X() - A.X(), by = B.Y() - A.Y();
+      const s = (-bx * wy + by * wx) / det;
+      return [A.X() + s * vx, A.Y() + s * vy];
+    };
+    b.create('polygon', [A, B, Cc, D], {fillColor: C.blue, fillOpacity: C.fill * 0.6, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    b.create('segment', [A, Cc], {strokeColor: C.fg, strokeWidth: 1.5, ...nofix});
+    b.create('segment', [B, D], {strokeColor: C.fg, strokeWidth: 1.5, ...nofix});
+    const K = b.create('point', [() => Kc()[0], () => Kc()[1]], {name: 'K', size: 3, color: C.red, ...nofix,
+      label: {strokeColor: C.red, offset: [8, -10], fontSize: 15}});
+    b.create('segment', [A, K], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...nofix});
+    b.create('nonreflexangle', [B, A, K], {radius: 1.1, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.35, ...nofix});
+    b.create('nonreflexangle', [Cc, A, D], {radius: 0.8, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.35, ...nofix});
+    const L = (P, Q) => P.Dist(Q);
+    const fm = (x) => x.toFixed(2);
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-4.0, -3.85, () => 'AC·BD = ' + fm(L(A, Cc) * L(B, D))], st);
+    b.create('text', [-4.0, -4.5, () => 'AB·CD + AD·BC = ' + fm(L(A, B) * L(Cc, D) + L(A, D) * L(B, Cc))], st);
+    b.create('text', [-4.0, -5.15, () => conv()
+      ? 'Cyclic quadrilateral: the two values are equal.'
+      : 'The order is not A, B, C, D now: AC·BD is smaller.'], {...st, fontSize: 14, strokeColor: C.orange});
+  </script>
+  <figcaption>The auxiliary point: $K$ on the diagonal $BD$ with $\angle BAK = \angle CAD$ (the two orange angles). The two products stay equal as you move the points.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Choosing the auxiliary point.</strong> Since $ABCD$ is convex, the diagonal $AC$ runs inside the angle $BAD$, so $\angle BAD = \angle BAC + \angle CAD$, and therefore $\angle CAD \lt \angle BAD$. Lay off the angle $\angle CAD$ from the ray $AB$ toward the interior of the angle $BAD$. The resulting ray runs inside the angle $BAD$, so it meets the segment $BD$ at an interior point $K$. Thus $\angle BAK = \angle CAD$ and $BK + KD = BD$.</p>
+  <p><strong>First similarity.</strong> In triangles $ABK$ and $ACD$,
+  $$\angle BAK = \angle CAD \quad\text{(by construction)},$$
+  $$\angle ABK = \angle ABD = \angle ACD,$$
+  because $\angle ABD$ and $\angle ACD$ are inscribed angles subtending the same arc $AD$ ($B$ and $C$ lie on the same side of the chord $AD$). So the two triangles are similar, with corresponding vertices $A \leftrightarrow A$, $B \leftrightarrow C$, $K \leftrightarrow D$. Hence
+  $$\begin{gathered}\frac{AB}{AC} = \frac{BK}{CD}, \ \text{that is,}\\ BK\cdot AC = AB\cdot CD.\end{gathered}$$</p>
+  <p><strong>Second similarity.</strong> In triangles $AKD$ and $ABC$,
+  $$\begin{aligned}\angle KAD &= \angle BAD - \angle BAK\\ &= \angle BAD - \angle CAD = \angle BAC,\end{aligned}$$
+  $$\angle ADK = \angle ADB = \angle ACB,$$
+  the last two angles both subtending the arc $AB$. So $AKD \sim ABC$ with the correspondence $A \leftrightarrow A$, $K \leftrightarrow B$, $D \leftrightarrow C$, and therefore
+  $$\begin{gathered}\frac{AD}{AC} = \frac{KD}{BC}, \ \text{that is,}\\ KD\cdot AC = AD\cdot BC.\end{gathered}$$</p>
+  <p><strong>Summing up.</strong> Adding the two equations gives
+  $$AC\cdot(BK + KD) = AB\cdot CD + AD\cdot BC,$$
+  and since $BK + KD = BD$, this is exactly $AC\cdot BD = AB\cdot CD + AD\cdot BC$.</p>
+</div>
+
+<div class="box note">
+  <p>The point $K$ was not given by the problem. We chose it on the diagonal $BD$, and we chose it so that <em>one</em> desired equality of angles holds ($\angle BAK = \angle CAD$); everything else followed from that: $ABK \sim ACD$ and $AKD \sim ABC$. This way of thinking will be one of the main tools of the lesson; below we systematize it under the name <em>phantom point method</em>.</p>
+</div>
+
+
+<h3>What if the quadrilateral is not cyclic?</h3>
+<p>In the proof we used the equality of inscribed angles ($\angle ABD = \angle ACD$). If the four points do not lie on a circle, this fails, and the two sides are in general different. It turns out that the difference always goes in the same direction.</p>
+
+<div class="box thm" data-title="Ptolemy’s inequality">
+  <p>For any four points $A$, $B$, $C$, $D$ in the plane,
+  $$AB\cdot CD + AD\cdot BC \ge AC\cdot BD.$$
+  Equality holds if and only if the four (distinct) points</p>
+  <ul>
+    <li>lie on a circle in the order $A, B, C, D$ around it, or</li>
+    <li>lie on a line in such a way that the pair $A$, $C$ &ldquo;separates&rdquo; the pair $B$, $D$: exactly one of $B$ and $D$ lies between $A$ and $C$ (for example, in the order $A, B, C, D$ or $B, C, D, A$).</li>
+  </ul>
+</div>
+<p>For now we only state this theorem; we will see its full proof in the level 7 lesson on inversion, where it takes just a few lines. But we may already use it in the problems. Two of its consequences are especially important.</p>
+<div class="box cor" data-title="converse of Ptolemy’s theorem">
+  <p>If a convex quadrilateral $ABCD$ satisfies $AC\cdot BD = AB\cdot CD + AD\cdot BC$, then $ABCD$ is cyclic.</p>
+</div>
+<p>This follows directly from the equality case of the inequality, since the vertices of a convex quadrilateral cannot lie on a line. The other consequence is that the inequality bounds sums of products for any four points, not just for points on a circle. We will use this for Pompeiu’s theorem and in an olympiad problem.</p>
+
+<details class="more"><summary>Going further: where does the inequality come from?</summary>
+  <p>The same auxiliary point works, except that now it does not necessarily fall on the segment $BD$. Choose the point $K$ so that triangle $ABK$ is similar to triangle $ACD$ with the same orientation (that is, $\angle BAK = \angle CAD$ and $\angle ABK = \angle ACD$). Then $BK = AB\cdot CD/AC$ and $AB : AC = AK : AD$. Because of the angle equality $\angle BAC = \angle KAD$, the SAS similarity criterion gives $AKD \sim ABC$, so $KD = AD\cdot BC/AC$. The triangle inequality in $BKD$ gives $BK + KD \ge BD$, and multiplying by $AC$ yields the claim. Equality holds when $K$ lies on the segment $BD$, which means $\angle ABD = \angle ACD$, that is, $A$, $B$, $C$, $D$ lie on a circle. The details (handling the orientation and the degenerate cases) come at level 7.</p>
+</details>
+
+<div class="box warn">
+  <p><strong>Which product is which?</strong> In the theorem, the left side has the two <em>diagonals</em>, and the right side has the two pairs of <em>opposite sides</em>. So always check the order of the points on the circle! If the order on the circle is $A, C, B, D$, then $AB$ and $CD$ are the diagonals, and the theorem reads $AB\cdot CD = AC\cdot BD + AD\cdot BC$. If you apply it to a quadrilateral that is not cyclic, you get only an inequality, not an equation.</p>
+</div>
+
+<h2>The Circumcircle of an Equilateral Triangle</h2>
+<p>Now we can prove the relation we found in the introduction. In many books, this statement is called <em>van Schooten’s theorem</em>.</p>
+
+<div class="box thm" data-title="a point on the circumcircle of an equilateral triangle">
+  <p>If $ABC$ is an equilateral triangle and $P$ lies on the arc $BC$ of its circumcircle that does not contain $A$, then
+  $$PA = PB + PC.$$</p>
+</div>
+
+<div class="box proof">
+  <p><strong>First proof (Ptolemy).</strong> The order of the points on the circle is $A, B, P, C$, so $ABPC$ is a cyclic quadrilateral with diagonals $AP$ and $BC$. By Ptolemy’s theorem,
+  $$AP\cdot BC = AB\cdot PC + AC\cdot BP.$$
+  Since $AB = BC = CA$, dividing by this common side length gives $PA = PC + PB$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="30 4 245 252" role="img" aria-label="Equilateral triangle ABC with its circumcircle, P on the arc BC. Point Q on segment AP with PQ equal to PB; triangle BPQ is equilateral.">
+    <circle cx="150" cy="130" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="150,25 59.1,182.5 240.9,182.5" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="59.1,182.5 177.2,231.4 160.5,104.7" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.8"/>
+    <line x1="177.2" y1="231.4" x2="150" y2="25" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="177.2" y1="231.4" x2="240.9" y2="182.5" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="59.1" y1="182.5" x2="160.5" y2="104.7" stroke="var(--example)" stroke-width="1.8"/>
+    <path d="M153.2,221.5 A26,26 0 0 1 173.8,205.6" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <path d="M173.8,205.6 A26,26 0 0 1 197.8,215.6" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <g fill="currentColor">
+      <circle cx="150" cy="25" r="3"/><circle cx="59.1" cy="182.5" r="3"/><circle cx="240.9" cy="182.5" r="3"/>
+      <circle cx="177.2" cy="231.4" r="3"/><circle cx="160.5" cy="104.7" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="146" y="17">A</text><text x="40" y="190">B</text><text x="248" y="190">C</text>
+      <text x="183" y="250">P</text><text x="167" y="102">Q</text>
+    </g>
+    <g font-size="12" fill="var(--orange)">
+      <text x="140" y="203">60°</text><text x="190" y="196">60°</text>
+    </g>
+  </svg>
+  <figcaption>The second proof: $Q$ on the segment $AP$ with $PQ = PB$. Triangle $BPQ$ is equilateral, and triangle $ABQ$ is congruent to triangle $CBP$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Second proof (cutting off a piece).</strong> Instead of the sum, we cut the long segment into two pieces. First, $\angle APB = \angle ACB = 60^\circ$, because $P$ and $C$ lie on the same arc cut off by the chord $AB$. Similarly, $\angle APC = \angle ABC = 60^\circ$. In triangle $ABP$, $\angle PBA = \angle PBC + 60^\circ \gt 60^\circ$, so the side $PA$ opposite it is longer than the side $PB$ opposite $\angle PAB$, which is less than $60^\circ$. So we can choose the point $Q$ on the segment $PA$ with $PQ = PB$. This point lies inside triangle $ABC$. Indeed, if $X$ is the intersection point of $PA$ and $BC$, then in triangle $PBX$ we have $\angle BPX = 60^\circ$ and $\angle PBX = \angle PBC = \angle PAC \lt 60^\circ$, so $\angle PXB \gt 60^\circ$, and therefore $PB \gt PX$.</p>
+  <p>Triangle $BPQ$ is isosceles with vertex angle $\angle BPQ = 60^\circ$, so it is equilateral: $BQ = BP$ and $\angle QBP = 60^\circ$. In triangles $ABQ$ and $CBP$, $AB = CB$, $BQ = BP$, and
+  $$\begin{aligned}\angle ABQ &= \angle ABC - \angle QBC = 60^\circ - \angle QBC\\ &= \angle QBP - \angle QBC = \angle CBP.\end{aligned}$$
+  By the SAS congruence criterion, the two triangles are congruent, so $AQ = CP$. Finally, $PA = PQ + QA = PB + PC$.</p>
+  <p>(The second proof is really a $60^\circ$ rotation about $B$: it takes $C$ to $A$ and $P$ to $Q$.)</p>
+</div>
+
+<figure class="geo small" data-bbox="-3.7,3.7,3.7,-4.9" data-hint="Drag the point P around the circle! Watch which distance is the largest.">
+  <script type="text/geo">
+    const r = 3, deg = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const k = b.create('circle', [[0, 0], r], {strokeColor: C.gray, ...nofix});
+    const V = [90, 210, 330].map(t => b.create('point', [r * Math.cos(t * deg), r * Math.sin(t * deg)],
+      {name: '', size: 3, color: C.fg, ...nofix}));
+    const [A, B, Cc] = V;
+    [['A', 90], ['B', 210], ['C', 330]].forEach(([s, t]) => b.create('text',
+      [1.15 * r * Math.cos(t * deg), 1.15 * r * Math.sin(t * deg), s], {anchorX: 'middle', anchorY: 'middle', fontSize: 16, ...nofix}));
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: C.fill * 0.6, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+    const P = b.create('glider', [r * Math.cos(285 * deg), r * Math.sin(285 * deg), k], {name: 'P', size: 4, label: {fontSize: 16, offset: [6, -12]}});
+    b.create('segment', [P, A], {strokeColor: C.red, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [P, B], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [P, Cc], {strokeColor: C.orange, strokeWidth: 2.5, ...nofix});
+    const fm = (x) => x.toFixed(2);
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-3.5, -3.75, () => 'PA = ' + fm(P.Dist(A)) + ',  PB = ' + fm(P.Dist(B)) + ',  PC = ' + fm(P.Dist(Cc))], st);
+    b.create('text', [-3.5, -4.4, () => {
+      const d = [['PA', P.Dist(A)], ['PB', P.Dist(B)], ['PC', P.Dist(Cc)]].sort((u, v) => v[1] - u[1]);
+      return d[0][0] + ' = ' + d[1][0] + ' + ' + d[2][0] + ' = ' + fm(d[1][1] + d[2][1]);
+    }], {...st, strokeColor: C.blue});
+  </script>
+  <figcaption>Whichever arc $P$ is on, the largest distance is the sum of the other two. Depending on the arc, the theorem comes in three forms.</figcaption>
+</figure>
+
+<p>It is also worth remembering a generalization of the theorem, which we prove in the next worked example: if in a cyclic quadrilateral one diagonal bisects the angle at its vertex, then the bisecting diagonal can be expressed in terms of the two sides from that same vertex. Van Schooten’s theorem is the special case in which the bisected angle is $120^\circ$.</p>
+
+<h2>The Trigonometric Form and the Angle Addition Formula</h2>
+<p>We saw with the <a href="../5/5-geometry-02.html">law of sines</a> that in a circle of radius $R$, a chord subtending an inscribed angle of measure $\varphi$ has length $2R\sin\varphi$. So in a cyclic quadrilateral, every segment can be expressed through the sines of inscribed angles. Let the inscribed angles subtending the sides $AB$, $BC$, $CD$, $DA$ be $x$, $y$, $z$, $w$, respectively (for example, $x = \angle ADB = \angle ACB$). The four arcs together make up the whole circle, so $x + y + z + w = 180^\circ$. The diagonal $AC$ subtends the inscribed angle $\angle ADC = \angle ADB + \angle BDC = x + y$ at $D$, and the diagonal $BD$ subtends $y + z$. Dividing Ptolemy’s theorem by $4R^2$ gives
+$$\sin(x+y)\sin(y+z) = \sin x\sin z + \sin y \sin w.$$
+This is the <strong>trigonometric form</strong> of the theorem. In a well-chosen special case, it yields the angle addition formula for sine, by purely geometric means.</p>
+
+<div class="box thm" data-title="the angle addition formula for sine">
+  <p>If $\alpha$ and $\beta$ are acute angles, then
+  $$\sin(\alpha+\beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta.$$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="8 -4 300 250" role="img" aria-label="Circle with diameter AC. B is on one side of the diameter, D on the other. AB = cos alpha, BC = sin alpha, AD = cos beta, CD = sin beta, BD = sin(alpha+beta).">
+    <circle cx="150" cy="125" r="110" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="40,125 187.6,21.6 260,125 220.7,209.3" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="40" y1="125" x2="260" y2="125" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="187.6" y1="21.6" x2="220.7" y2="209.3" stroke="var(--thm)" stroke-width="2"/>
+    <polyline points="180.2,26.8 185.4,34.1 192.8,29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <polyline points="212.5,205.5 216.3,197.3 224.5,201.1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M74,125 A34,34 0 0 0 67.8,105.5" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <path d="M84,125 A44,44 0 0 1 79.9,143.6" fill="none" stroke="var(--green)" stroke-width="1.6"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="125" r="3"/><circle cx="260" cy="125" r="3"/><circle cx="187.6" cy="21.6" r="3"/><circle cx="220.7" cy="209.3" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="20" y="131">A</text><text x="266" y="131">C</text><text x="183" y="13">B</text><text x="224" y="228">D</text>
+    </g>
+    <text x="89.6" y="114" font-size="14" fill="var(--orange)" font-style="italic">α</text>
+    <text x="100" y="143" font-size="14" fill="var(--green)" font-style="italic">β</text>
+    <g font-size="14" fill="currentColor">
+      <text x="102" y="60" text-anchor="middle">cos <tspan font-style="italic">α</tspan></text>
+      <text x="252" y="56">sin <tspan font-style="italic">α</tspan></text>
+      <text x="121" y="192" text-anchor="middle">cos <tspan font-style="italic">β</tspan></text>
+      <text x="264" y="182">sin <tspan font-style="italic">β</tspan></text>
+      <text x="150" y="142" text-anchor="middle">1</text>
+    </g>
+    <text x="197" y="96" font-size="14" fill="var(--thm)" text-anchor="end">sin(<tspan font-style="italic">α</tspan>+<tspan font-style="italic">β</tspan>)</text>
+  </svg>
+  <figcaption>In the circle with diameter $AC = 1$, the angles at the vertices $B$ and $D$ are right angles (Thales). The chord $BD$ subtends the inscribed angle $\alpha+\beta$ at $A$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Take a circle with diameter $AC = 1$ (so $2R = 1$). On one side of $AC$, choose the point $B$ of the circle with $\angle BAC = \alpha$, and on the other side the point $D$ with $\angle CAD = \beta$. By Thales’s theorem, $\angle ABC = \angle ADC = 90^\circ$, so the right triangles $ABC$ and $ADC$ give
+  $$\begin{aligned}AB &= \cos\alpha, &\quad BC &= \sin\alpha,\\ AD &= \cos\beta, &\quad CD &= \sin\beta.\end{aligned}$$
+  Since $B$ and $D$ are on opposite sides of $AC$, $ABCD$ is a convex cyclic quadrilateral and $\angle BAD = \alpha + \beta \lt 180^\circ$. So the inscribed angle subtending the chord $BD$ is $\alpha + \beta$, and $BD = 2R\sin(\alpha+\beta) = \sin(\alpha+\beta)$. By Ptolemy’s theorem, $AC\cdot BD = AB\cdot CD + AD\cdot BC$, that is,
+  $$1\cdot \sin(\alpha+\beta) = \cos\alpha\sin\beta + \cos\beta\sin\alpha.$$</p>
+</div>
+
+<div class="box note">
+  <p>The proof also works when $\alpha + \beta \ge 90^\circ$, since the chord-length formula is valid for an obtuse inscribed angle as well. All we need is that $\alpha$ and $\beta$ are each acute, because then each of them can be placed in a right triangle. A similar arrangement gives the sine of a difference and the cosine of a sum (see the problems). The general form for arbitrary angles can be derived using the trigonometric functions of any angle.</p>
+</div>
+
+<div class="box history">
+  <p>Claudius Ptolemy (c. 100–170) was an astronomer in Alexandria. In his main work, the <em>Almagest</em>, he compiled a table of chords for astronomical computations: it gave the length of the chord for a given central angle. To build the table, he used essentially the idea above. From known chords (e.g., the sides of the regular triangle, square, and pentagon), his theorem lets you compute the lengths of further chords, using sums, differences, and halvings. This is the ancient form of the angle addition formulas.</p>
+</div>
+
+<h2>The Simson Line</h2>
+<p>Let us turn to the other main character of the lesson. If we drop a perpendicular from a point $P$ to a line, the intersection point of the perpendicular and the line is the <strong>foot</strong> of the perpendicular (it is the orthogonal projection of $P$ onto the line). The feet of the perpendiculars dropped from $P$ to the <em>sidelines</em> of triangle $ABC$ are the vertices of the <em>pedal triangle of the point $P$</em>. (The pedal triangle we saw in the lesson <a href="6-geometry-01.html">Angle Chasing and Spotting Cyclic Quadrilaterals</a> is a special case of this: the pedal triangle of the orthocenter.) A foot does not necessarily lie on the side itself; it may also lie on the extension of the side.</p>
+
+<figure class="geo" data-bbox="-4.6,4.3,4.6,-5.0" data-hint="Drag the point P! Near the circle, the circle pulls it in. The vertices A, B, C can be moved too.">
+  <script type="text/geo">
+    const deg = Math.PI / 180, r = 3;
+    const nofix = {fixed: true, highlight: false};
+    const pv = (t, s) => b.create('point', [r * Math.cos(t * deg), r * Math.sin(t * deg)], {name: s, size: 4, label: {fontSize: 16}});
+    const A = pv(112, 'A'), B = pv(208, 'B'), Cc = pv(328, 'C');
+    const k = b.create('circumcircle', [A, B, Cc], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix,
+      center: {visible: true, name: 'O', withLabel: true, size: 2, color: C.gray, fixed: true, highlight: false, label: {fontSize: 14, offset: [5, -9]}}});
+    const ln = {strokeColor: C.gray, strokeWidth: 1, dash: 2, ...nofix};
+    const lBC = b.create('line', [B, Cc], ln), lCA = b.create('line', [Cc, A], ln), lAB = b.create('line', [A, B], ln);
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: C.fill * 0.5, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const P = b.create('point', [r * Math.cos(240 * deg), r * Math.sin(240 * deg)], {name: 'P', size: 5, color: C.purple, attractors: [k], attractorDistance: 0.15, snatchDistance: 0.4,
+      label: {fontSize: 16, offset: [8, 8], strokeColor: C.purple}});
+    const ft = {size: 3, color: C.red, ...nofix, label: {fontSize: 15, strokeColor: C.red, offset: [6, -12]}};
+    const A1 = b.create('orthogonalprojection', [P, lBC], {...ft, name: 'A_1'});
+    const B1 = b.create('orthogonalprojection', [P, lCA], {...ft, name: 'B_1'});
+    const C1 = b.create('orthogonalprojection', [P, lAB], {...ft, name: 'C_1'});
+    const pp = {strokeColor: C.purple, strokeWidth: 1.2, dash: 1, ...nofix};
+    b.create('segment', [P, A1], pp); b.create('segment', [P, B1], pp); b.create('segment', [P, C1], pp);
+    b.create('polygon', [A1, B1, C1], {fillColor: C.orange, fillOpacity: 0.3, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.orange, strokeWidth: 1.5, highlight: false}});
+    b.create('line', [A1, C1], {strokeColor: C.green, strokeWidth: 1.5, ...nofix});
+    const fm = (x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3).replace('-', '−');
+    const area = () => Math.abs((B1.X() - A1.X()) * (C1.Y() - A1.Y()) - (B1.Y() - A1.Y()) * (C1.X() - A1.X())) / 2;
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-4.4, -4.05, () => 'OP − R = ' + fm(Math.hypot(P.X() - k.center.X(), P.Y() - k.center.Y()) - k.Radius())], st);
+    b.create('text', [-4.4, -4.65, () => area() < 5e-4
+      ? 'The feet lie on one line.'
+      : 'Area of the pedal triangle of P: ' + fm(area())], {...st, strokeColor: C.orange});
+  </script>
+  <figcaption>The green line passes through the feet $A_1$ and $C_1$. The third foot, $B_1$, lies on it if and only if $P$ is on the circumcircle. $O$ is the circumcenter and $R$ the circumradius: the value $OP - R$ shows how far $P$ is outside the circle (positive) or inside it (negative).</figcaption>
+</figure>
+
+<div class="box thm" data-title="Simson line">
+  <p>Let $P$ be a point on the circumcircle of triangle $ABC$, and let $A_1$, $B_1$, $C_1$ be the feet of the perpendiculars from $P$ to the lines $BC$, $CA$, $AB$. Then $A_1$, $B_1$, $C_1$ are collinear. This line is the <strong>Simson line</strong> of the point $P$.</p>
+  <p><strong>Converse:</strong> if the feet of the perpendiculars dropped from a point $P$ to the three sidelines are collinear, then $P$ lies on the circumcircle.</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> The figure has six right angles, at the feet. Right angles should make you think of Thales’s theorem and cyclic quadrilaterals. Since $\angle PB_1A = \angle PC_1A = 90^\circ$, the points $B_1$ and $C_1$ lie on the Thales circle with diameter $PA$, so $A$, $C_1$, $B_1$, $P$ are concyclic. Likewise, $C$, $A_1$, $B_1$, $P$ lie on the circle with diameter $PC$, and $B$, $A_1$, $C_1$, $P$ on the circle with diameter $PB$. Collinearity can then be proved with angles: we must show that two &ldquo;vertical angles&rdquo; at $B_1$ are equal, or that two angles add up to $180^\circ$.</p>
+
+<h3>Proof for a fixed figure</h3>
+
+<figure class="svg">
+  <svg viewBox="40 12 262 240" role="img" aria-label="Triangle ABC with its circumcircle, P on the circle. The feet of the perpendiculars: A1 on the extension of BC, B1 on side CA, C1 on side AB. The three feet are collinear.">
+    <circle cx="150" cy="130" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="105.6,34.8 114.1,228.7 217.5,210.4" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="217.5" y1="210.4" x2="284" y2="198.6" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <line x1="251.4" y1="102.8" x2="105.6" y2="34.8" stroke="var(--note)" stroke-width="1.2"/>
+    <line x1="251.4" y1="102.8" x2="217.5" y2="210.4" stroke="var(--note)" stroke-width="1.2"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="3 3">
+      <line x1="251.4" y1="102.8" x2="268.8" y2="201.4"/>
+      <line x1="251.4" y1="102.8" x2="178.5" y2="149.3"/>
+      <line x1="251.4" y1="102.8" x2="108.9" y2="109"/>
+    </g>
+    <line x1="76.9" y1="90.6" x2="288" y2="212.5" stroke="var(--accent)" stroke-width="2.2"/>
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <polyline points="116.9,108.7 116.5,100.7 108.5,101.1"/>
+      <polyline points="185.3,145 189.6,151.7 182.8,156"/>
+      <polyline points="267.4,193.5 259.5,194.9 260.9,202.8"/>
+    </g>
+    <path d="M224.2,90.1 A30,30 0 0 0 221.5,104.1" fill="none" stroke="var(--orange)" stroke-width="2"/>
+    <path d="M242.4,131.4 A30,30 0 0 0 256.6,132.4" fill="none" stroke="var(--orange)" stroke-width="2"/>
+    <path d="M166.7,130.7 A22,22 0 0 0 159.5,138.3" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <path d="M190.3,167.8 A22,22 0 0 0 197.6,160.3" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <g fill="currentColor">
+      <circle cx="105.6" cy="34.8" r="3"/><circle cx="114.1" cy="228.7" r="3"/><circle cx="217.5" cy="210.4" r="3"/>
+      <circle cx="251.4" cy="102.8" r="3.2"/>
+    </g>
+    <g fill="var(--accent)">
+      <circle cx="268.8" cy="201.4" r="3"/><circle cx="178.5" cy="149.3" r="3"/><circle cx="108.9" cy="109" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="94" y="30">A</text><text x="100" y="245">B</text><text x="210" y="230">C</text><text x="258" y="99">P</text>
+      <text x="258" y="226">A<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="156" y="173">B<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="84" y="126">C<tspan font-size="11" dy="4">1</tspan></text>
+    </g>
+  </svg>
+  <figcaption>In the figure, $P$ is on the arc $AC$ that does not contain $B$; $A_1$ is on the extension of side $BC$ beyond $C$, and $B_1$ and $C_1$ are on the sides. Orange: $\angle APC_1 = \angle CPA_1$; green: $\angle AB_1C_1 = \angle CB_1A_1$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>We work with the arrangement shown in the figure.</p>
+  <p><strong>Step 1.</strong> The quadrilateral $BC_1PA_1$ has right angles at $C_1$ and $A_1$, so it is cyclic, and $\angle C_1PA_1 = 180^\circ - \angle C_1BA_1 = 180^\circ - \angle ABC$. In the cyclic quadrilateral $ABCP$, $\angle APC = 180^\circ - \angle ABC$. So $\angle C_1PA_1 = \angle APC$. According to the figure, both angles contain the angle $\angle C_1PC$; subtracting it gives
+  $$\angle APC_1 = \angle CPA_1.$$</p>
+  <p><strong>Step 2.</strong> The points $A$, $C_1$, $B_1$, $P$ lie on the circle with diameter $PA$, and $B_1$, $P$ lie on the same side of the chord $AC_1$, so $\angle AB_1C_1 = \angle APC_1$. The points $C$, $A_1$, $B_1$, $P$ lie on the circle with diameter $PC$, and $B_1$, $P$ lie on the same side of the chord $CA_1$, so $\angle CB_1A_1 = \angle CPA_1$.</p>
+  <p><strong>Step 3.</strong> From the previous two steps, $\angle AB_1C_1 = \angle CB_1A_1$. Since $B_1$ is on the segment $AC$, the rays $B_1A$ and $B_1C$ point in opposite directions. The points $C_1$ and $A_1$ lie on opposite sides of the line $AC$. Therefore the two equal angles form a pair of vertical angles, that is, the rays $B_1C_1$ and $B_1A_1$ also point in opposite directions: $C_1$, $B_1$, $A_1$ are collinear.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Dependence on the figure.</strong> The proof above relied on the figure in three places: what to subtract from what (Step 1), whether $B_1$ and $P$ are on the same side of the chord (Step 2), and whether $C_1$ and $A_1$ are on opposite sides of $AC$ (Step 3). Move the point $P$ to another arc in the interactive figure! The roles of the feet switch: for example, $C_1$ moves onto the extension of a side, and $B_1$ may also leave its side. Then the subtraction becomes an addition, and the equality becomes &ldquo;supplementary angles.&rdquo; Going through all the arrangements is long, and it is easy to miss one. On a competition paper, such a gap costs points.</p>
+</div>
+
+<h2>Directed Angles (mod 180°)</h2>
+<p>The root of the problem is that the ordinary angle (a number between $0^\circ$ and $180^\circ$) is not sensitive to direction. The angle $\angle ABC$ is the same as $\angle CBA$, and if a point moves to the other side of a line, the statement &ldquo;the inscribed angles are equal&rdquo; turns into &ldquo;the angles are supplementary.&rdquo; Directed angles merge this duality into a single rule.</p>
+
+<div class="box def" data-title="directed angle">
+  <p>Let $e$ and $f$ be two lines. The <strong>directed angle</strong> of $e$ and $f$, written $\measuredangle(e,f)$, is the angle by which the line $e$ must be rotated in the positive direction (counterclockwise) to become parallel to $f$. Since a line is mapped onto itself by a $180^\circ$ rotation, this angle is determined only up to a multiple of $180^\circ$: directed angles are computed <strong>mod $180^\circ$</strong>. For example, $\measuredangle(e,f) = -30^\circ$ and $\measuredangle(e,f) = 150^\circ$ mean the same thing.</p>
+  <p>For points: if $A \ne B$ and $C \ne B$, then $\measuredangle ABC = \measuredangle(BA, BC)$, where $BA$ and $BC$ denote the <em>lines</em> through the points.</p>
+</div>
+
+<p>So a directed angle is an angle between lines, not between rays. If the ordinary angle $ABC$ is $\theta$, then $\measuredangle ABC = \theta$ or $\measuredangle ABC = -\theta$. The first case occurs when the ray $BA$ must be rotated by $\theta$ in the positive direction to reach $BC$; this means that the triangle traversed in the order $B$, $A$, $C$ is positively oriented. The second case is that of negative orientation. So if the points $A$ and $C$ on the sides are fixed and the vertex $B$ of the angle crosses to the other side of the line $AC$, then the orientation is reversed: <em>the directed angle switches from $\theta$ to $-\theta$</em>.</p>
+
+<div class="box lemma" data-title="computation rules">
+  <p>For any lines $e$, $f$, $g$ and any points (mod $180^\circ$):</p>
+  <ol>
+    <li>$\measuredangle(e,f) + \measuredangle(f,g) = \measuredangle(e,g)$, and $\measuredangle(f,e) = -\measuredangle(e,f)$; in particular, $\measuredangle CBA = -\measuredangle ABC$.</li>
+    <li>$e \parallel f$ (or $e = f$) if and only if $\measuredangle(e,f) = 0^\circ$; $e \perp f$ if and only if $\measuredangle(e,f) = 90^\circ$. (Here $90^\circ = -90^\circ$, so for perpendicularity you need not worry about direction!)</li>
+    <li>$A$, $B$, $C$ are collinear if and only if $\measuredangle ABC = 0^\circ$. If $X \ne B$ is a point of the line $BC$, then $\measuredangle ABX = \measuredangle ABC$: a line may be specified by any two of its points.</li>
+    <li>In any triangle $ABC$, $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Rule 1 says that rotating $e$ to the direction of $f$ and then $f$ to the direction of $g$ together rotates $e$ to the direction of $g$; the second part is the special case $g = e$. Rules 2 and 3 follow immediately from the definition. For rule 4, write the angles in terms of lines and use rule 1:
+  $$\begin{aligned}&\measuredangle ABC + \measuredangle BCA + \measuredangle CAB\\ &= \measuredangle(AB,BC) + \measuredangle(BC,CA)\\ &\qquad + \measuredangle(CA,AB)\\ &= \measuredangle(AB,AB) = 0^\circ.\end{aligned}$$
+  (This is the directed form of the angle sum theorem: $180^\circ \equiv 0^\circ$.)</p>
+</div>
+
+<p>The most important rule is about cyclic quadrilaterals. It says that, with directed angles, the inscribed angle theorem and the cyclic quadrilateral theorem are <em>the same statement</em>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 6 420 222" role="img" aria-label="Two circles with chord AB. On the left, C and D are on the same side of the chord, and both angles are theta. On the right, C and D are on opposite sides of the chord, and the angles are theta and 180 degrees minus theta.">
+    <circle cx="105" cy="105" r="78" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <circle cx="315" cy="105" r="78" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="34.3" y1="138" x2="175.7" y2="138"/><line x1="244.3" y1="138" x2="385.7" y2="138"/>
+    </g>
+    <g stroke="var(--def)" stroke-width="1.5" fill="none">
+      <polyline points="34.3,138 125.2,29.7 175.7,138"/><polyline points="34.3,138 54.9,45.2 175.7,138"/>
+      <polyline points="244.3,138 335.2,29.7 385.7,138"/><polyline points="244.3,138 288.3,178.3 385.7,138"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="1.8" fill="none">
+      <path d="M111,46.5 A22,22 0 0 0 134.5,49.6"/><path d="M50.1,66.7 A22,22 0 0 0 72.3,58.6"/>
+      <path d="M321,46.5 A22,22 0 0 0 344.5,49.6"/><path d="M275.1,166.1 A18,18 0 0 1 305,171.4"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="34.3" cy="138" r="3"/><circle cx="175.7" cy="138" r="3"/><circle cx="125.2" cy="29.7" r="3"/><circle cx="54.9" cy="45.2" r="3"/>
+      <circle cx="244.3" cy="138" r="3"/><circle cx="385.7" cy="138" r="3"/><circle cx="335.2" cy="29.7" r="3"/><circle cx="288.3" cy="178.3" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="16" y="146">A</text><text x="181" y="146">B</text><text x="128" y="22">C</text><text x="38" y="40">D</text>
+      <text x="226" y="146">A</text><text x="391" y="146">B</text><text x="338" y="22">C</text><text x="280" y="200">D</text>
+    </g>
+    <g font-size="17" fill="var(--orange)" font-style="italic" text-anchor="middle">
+      <text x="121" y="68">θ</text><text x="68" y="82">θ</text><text x="331" y="68">θ</text>
+      <text x="306" y="156" font-size="15" font-style="normal">180° − <tspan font-style="italic">θ</tspan></text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="105" y="222">same side</text><text x="315" y="222">opposite sides</text>
+    </g>
+  </svg>
+  <figcaption>On the left, the two ordinary angles are equal and have the same orientation; on the right, they are supplementary, with opposite orientations. With directed angles, $\measuredangle ACB = \measuredangle ADB$ in both cases.</figcaption>
+</figure>
+
+<div class="box thm" data-title="cyclic quadrilaterals with directed angles">
+  <p>Let $A$, $B$, $C$, $D$ be four distinct points, no three of which are collinear. Then
+  $$\begin{gathered}A, B, C, D \text{ are concyclic}\\ \iff \measuredangle ACB = \measuredangle ADB.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $\theta_1 = \angle ACB$ and $\theta_2 = \angle ADB$ be the ordinary angles (between $0^\circ$ and $180^\circ$), and let $k$ be the circle through $A$, $B$, $C$.</p>
+  <p><strong>Case 1: $C$ and $D$ are on the same side of the line $AB$.</strong> Then the two triangles have the same orientation, so $\measuredangle ACB = \pm\theta_1$ and $\measuredangle ADB = \pm\theta_2$ with the same sign. The two directed angles are equal (mod $180^\circ$) if and only if $\theta_1 = \theta_2$. (The difference of two numbers between $0^\circ$ and $180^\circ$ can be a multiple of $180^\circ$ only if they are equal.) By the theorem on the constant-angle arc (the arc of points from which $AB$ subtends a given angle), the points on the same side as $C$ at which $AB$ subtends the angle $\theta_1$ form exactly the arc of $k$ on that side. So $\theta_1 = \theta_2 \iff D \in k$.</p>
+  <p><strong>Case 2: $C$ and $D$ are on opposite sides of $AB$.</strong> Then the orientations are opposite, so, for example, $\measuredangle ACB = \theta_1$ and $\measuredangle ADB = -\theta_2$ (or the other way around). Now equality means that $\theta_1 + \theta_2$ is a multiple of $180^\circ$, and since $0^\circ \lt \theta_1 + \theta_2 \lt 360^\circ$, this means $\theta_1 + \theta_2 = 180^\circ$. From the points of the arc of $k$ on $D$’s side, $AB$ subtends exactly the angle $180^\circ - \theta_1$ (the inscribed angles on the two arcs add up to $180^\circ$). By the constant-angle arc theorem, no other point on this side sees $AB$ at this angle. So $\theta_2 = 180^\circ - \theta_1 \iff D \in k$.</p>
+</div>
+
+<div class="box method" data-title="how to compute with directed angles">
+  <ul>
+    <li>Write every angle as an angle between <em>lines</em>. The angle $\measuredangle XYZ$ involves the lines $YX$ and $YZ$, and you may freely replace the points by other points of the same lines (rule 3).</li>
+    <li>From a cyclic quadrilateral: $A, B, C, D$ concyclic $\Rightarrow$ $\measuredangle ACB = \measuredangle ADB$. The two &ldquo;viewing&rdquo; points ($C$ and $D$) look at the same segment ($AB$), in the same order.</li>
+    <li>Perpendicularity: $\measuredangle(e,f) = 90^\circ$, with no sign. So two right angles always give a cyclic quadrilateral: if $\measuredangle AXB = \measuredangle AYB = 90^\circ$, then $A, B, X, Y$ are concyclic, wherever the points are.</li>
+    <li>Collinearity: $X$, $Y$, $Z$ collinear $\iff \measuredangle XYZ = 0^\circ$. So it suffices to show that the sum of two directed angles is $0^\circ$.</li>
+  </ul>
+</div>
+
+<div class="box warn">
+  <p><strong>Never halve a directed angle.</strong> We compute mod $180^\circ$, so $2\measuredangle X = 2\measuredangle Y$ implies only $\measuredangle X = \measuredangle Y$ or $\measuredangle X = \measuredangle Y + 90^\circ$. So the inscribed angle theorem ($2\cdot$inscribed $=$ central) must be used carefully with directed angles. The same caution applies to angle bisectors. Bisecting an angle is not a well-defined operation for directed angles, since a pair of lines has two angle bisectors. The other trap: $\measuredangle ABC$ and $\measuredangle CBA$ are <em>opposites</em>, so the order of the letters matters.</p>
+</div>
+
+<h3>The Simson line theorem and its converse at once</h3>
+<p>Now we prove the theorem independently of the figure, for all arrangements at once, and the argument gives the converse as well.</p>
+
+<div class="box proof">
+  <p>Let $P$ be any point that lies on none of the sidelines, and let $A_1$, $B_1$, $C_1$ be the three feet. Since
+  $$\measuredangle PB_1A = 90^\circ = \measuredangle PC_1A,$$
+  the points $P$, $A$, $B_1$, $C_1$ are concyclic (on the circle with diameter $PA$). Likewise, $\measuredangle PB_1C = 90^\circ = \measuredangle PA_1C$ implies that $P$, $C$, $A_1$, $B_1$ are concyclic. From these two circles (looking at the segments $C_1P$ and $PA_1$, respectively), and then by rule 3,
+  $$\measuredangle C_1B_1P = \measuredangle C_1AP = \measuredangle BAP,$$
+  $$\measuredangle PB_1A_1 = \measuredangle PCA_1 = \measuredangle PCB,$$
+  since the line $AC_1$ is the same as $AB$, and the line $CA_1$ is the same as $CB$. By rule 1,
+  $$\begin{aligned}\measuredangle C_1B_1A_1 &= \measuredangle C_1B_1P + \measuredangle PB_1A_1\\ &= \measuredangle BAP + \measuredangle PCB.\end{aligned}$$
+  The feet are collinear if and only if $\measuredangle C_1B_1A_1 = 0^\circ$, that is,
+  $$\measuredangle BAP = -\measuredangle PCB = \measuredangle BCP.$$
+  By the directed form of the cyclic quadrilateral theorem (the points $A$ and $C$ look at the segment $BP$), this means precisely that $A$, $C$, $B$, $P$ are concyclic, that is, $P$ lies on the circumcircle. Since every step was an equivalence, we have obtained the theorem and its converse at the same time.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Degenerate cases.</strong> If $P$ is a vertex of the triangle, say $P = A$, then $B_1 = C_1 = A$, and collinearity is obvious. If, in the proof (where $P$ lies on none of the sidelines), one of the feet coincides with a vertex, then only three distinct points remain on the corresponding auxiliary circle, but the equalities we used remain valid. If $B_1 = A$, then $\measuredangle C_1B_1P = \measuredangle C_1AP$ is literally the same angle. If $C_1 = A$, then $\measuredangle C_1AP$ is not defined, but since $PA \perp AB$ and $PB_1 \perp CA$, we get $\measuredangle C_1B_1P = \measuredangle AB_1P = 90^\circ = \measuredangle BAP$. Similarly, if $B_1 = C$, then $\measuredangle PB_1A_1 = \measuredangle PCA_1$ is the same angle, and if $A_1 = C$, then $\measuredangle PB_1A_1 = \measuredangle PB_1C = 90^\circ = \measuredangle PCB$.</p>
+  <p><strong>If $P$ lies on a sideline but is not a vertex,</strong> the computation above does not apply, so we handle this case separately. Say $P$ is on the line $BC$, $P \ne B$, $P \ne C$. Then $A_1 = P$. The point $P$ is not on the line $CA$ (its only common point with $BC$ is $C$), and likewise it is not on the line $AB$, so $B_1 \ne P$ and $C_1 \ne P$. The points $B_1$ and $C_1$ lie on the circle with diameter $PA$, and $B_1 \ne C_1$: the only common point of the lines $CA$ and $AB$ is $A$, so otherwise we would have $B_1 = C_1 = A$, and $PA$ would be perpendicular to both $CA$ and $AB$, which is impossible. So $P = A_1$, $B_1$, $C_1$ are three distinct points of a circle, and a circle and a line have at most two common points: the feet are <em>not</em> collinear. This agrees with the theorem, because $P$ is not on the circumcircle: the line $BC$ meets the circle only at $B$ and $C$. So the theorem and its converse hold for every point $P$ of the plane. In a complete competition solution, such degenerate cases must also be handled, or at least pointed out.</p>
+</div>
+
+<div class="box history">
+  <p>The theorem is attributed to the Scottish mathematician Robert Simson (1687–1768), but it cannot be found in his works. It was first published by William Wallace at the end of the 18th century. That is why it is sometimes also called the <em>Wallace line</em>.</p>
+</div>
+
+<h2>The Phantom Point Method</h2>
+<p>In the proof of Ptolemy’s theorem, we did not construct the point $K$ from the given data. We chose it on the diagonal $BD$ based on a desired equality of angles, and verified the rest afterward. A sharpened version of this idea is one of the most powerful tricks in competitions.</p>
+
+<div class="box method" data-title="phantom point method (reverse construction)">
+  <p>Suppose we must prove that a point $X$, given by certain conditions, has a property $T$, and it is hard to start directly from the conditions.</p>
+  <ol>
+    <li>Choose a point $X'$ (the &ldquo;phantom point&rdquo;) for which $T$ holds <em>by construction</em>.</li>
+    <li>Show that $X'$ satisfies the conditions that define $X$.</li>
+    <li>These conditions determine the point uniquely, so $X' = X$, and hence $T$ holds for $X$ as well.</li>
+  </ol>
+  <p>Step 3 is the crux: uniqueness <em>must be justified separately</em> (for example: two nonparallel lines have exactly one intersection point; a ray starting from a point of a circle meets the circle in at most one further point besides its starting point).</p>
+</div>
+
+<div class="box example" data-title="the 15° square">
+  <p><strong>Problem</strong> (classic). A point $P$ inside the square $ABCD$ satisfies $\angle PAB = \angle PBA = 15^\circ$. Prove that triangle $PCD$ is equilateral.</p>
+
+  <figure class="svg small">
+    <svg viewBox="10 14 256 256" role="img" aria-label="Square ABCD with the equilateral triangle CDQ erected inward on side CD; angles QAB and QBA are 15 degrees.">
+      <polygon points="40,240 240,240 240,40 40,40" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="40,40 240,40 140,213.2" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.8"/>
+      <polyline points="40,240 140,213.2 240,240" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="40" y1="240" x2="140" y2="213.2" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M80,240 A40,40 0 0 0 78.6,229.6" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <path d="M201.4,229.6 A40,40 0 0 0 200,240" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <path d="M40,74 A34,34 0 0 0 57,69.4" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+      <path d="M55,66 A30,30 0 0 0 70,40" fill="none" stroke="var(--example)" stroke-width="1.8"/>
+      <g fill="currentColor"><circle cx="140" cy="213.2" r="3"/></g>
+      <g font-size="16" fill="currentColor" font-style="italic">
+        <text x="24" y="258">A</text><text x="244" y="258">B</text><text x="244" y="34">C</text><text x="24" y="34">D</text>
+        <text x="134" y="234">Q</text>
+      </g>
+      <g font-size="12">
+        <text x="98" y="236" fill="var(--orange)">15°</text><text x="182" y="236" fill="var(--orange)" text-anchor="end">15°</text>
+        <text x="45" y="94" fill="var(--blue)">30°</text><text x="74" y="66" fill="var(--example)">60°</text>
+      </g>
+    </svg>
+    <figcaption>The phantom point: the vertex $Q$ of the equilateral triangle erected inward on side $CD$. We prove the $15^\circ$ angles for $Q$, and it follows that $Q$ coincides with the point $P$ of the problem.</figcaption>
+  </figure>
+
+  <p><strong>Why is it hard to do directly?</strong> The point $P$ is given by two $15^\circ$ angles. From these we could get the lengths $PC$ and $PD$ only by a lengthy computation. On the other hand, it is easy to start from the desired property (an equilateral triangle).</p>
+  <p><strong>Solution.</strong> Construct the equilateral triangle $CDQ$ on side $CD$, toward the interior of the square. ($Q$ lies inside the square, because the height of the triangle is $\frac{\sqrt3}{2}$ times the side, which is less than the side.) Then $DQ = DC = DA$, and $\angle ADQ = \angle ADC - \angle QDC = 90^\circ - 60^\circ = 30^\circ$. Triangle $ADQ$ is isosceles with base $AQ$, so its base angles are
+  $$\angle DAQ = \angle DQA = \frac{180^\circ - 30^\circ}{2} = 75^\circ.$$
+  Therefore $\angle QAB = 90^\circ - 75^\circ = 15^\circ$. By symmetry (both the square and triangle $CDQ$ are symmetric about the perpendicular bisector of $CD$), $\angle QBA = 15^\circ$ as well.</p>
+  <p><strong>Uniqueness.</strong> There is only one point inside the square with $\angle PAB = \angle PBA = 15^\circ$. Indeed, it is the intersection point of the two rays from $A$ and from $B$ that make a $15^\circ$ angle with $AB$ (pointing into the square), and two nonparallel rays have at most one common point. Since $Q$ is such a point too, $Q = P$, so triangle $PCD$ is equilateral.</p>
+  <p><strong>Takeaway.</strong> We did not start from $P$; instead, we constructed a point &ldquo;backward&rdquo; from the statement to be proved. In this way the hard problem (computing distances from angles) became an easy one (computing angles from distances).</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the regular pentagon: the golden ratio">
+  <p><strong>Problem.</strong> A regular pentagon has side $a$ and diagonal $d$. Find the ratio $d : a$.</p>
+  <p><strong>Idea.</strong> The vertices of a regular polygon lie on a circle, so any four of them form a cyclic quadrilateral, and the distances between vertices can take only a few values. We look for four vertices for which Ptolemy’s theorem gives an equation in a single unknown.</p>
+  <p><strong>Solution.</strong> Let the pentagon be $ABCDE$, and consider the cyclic quadrilateral $ABCD$. Its sides are $AB = BC = CD = a$ and $DA = d$ ($A$ and $D$ are not adjacent vertices), and its diagonals are $AC = BD = d$. By Ptolemy’s theorem,
+  $$d\cdot d = a\cdot a + d\cdot a.$$
+  Divide by $a^2$ and let $x = d/a \gt 0$. Then $x^2 = 1 + x$. By the special product $(a - b)^2$, we have $(x - \tfrac12)^2 = x^2 - x + \tfrac14$, and $\sqrt{(x-\tfrac12)^2} = \abs{x - \tfrac12}$, so
+  $$\begin{aligned}x^2 - x = 1 &\iff \left(x - \tfrac12\right)^2 = \tfrac54\\ &\iff \abs{x - \tfrac12} = \tfrac{\sqrt5}{2}.\end{aligned}$$
+  So $x = \frac12 + \frac{\sqrt5}{2}$ or $x = \frac12 - \frac{\sqrt5}{2}$. The latter is negative ($\sqrt5 \gt 1$), so
+  $$\frac{d}{a} = \frac{1+\sqrt5}{2} \approx 1.618.$$
+  This is the <em>golden ratio</em>: the diagonal of a regular pentagon is the golden ratio times its side.</p>
+</div>
+
+<div class="box example" data-title="a bisecting diagonal in a cyclic quadrilateral">
+  <p><strong>Problem</strong> (classic). In the cyclic quadrilateral $ABCD$, the diagonal $AC$ bisects the angle $BAD$, and $\angle BAD = 2\varphi$. Prove that
+  $$AB + AD = 2\,AC\cos\varphi.$$</p>
+  <p><strong>Idea.</strong> The left side is a sum. Ptolemy’s theorem also contains a sum, in which $AB$ and $AD$ are multiplied by $CD$ and $BC$, respectively. If $BC = CD$, we could factor it out. And indeed: equal inscribed angles subtend equal chords.</p>
+  <p><strong>Solution.</strong> The chords subtending the inscribed angles $\angle BAC = \angle CAD = \varphi$ are equal: $BC = CD = 2R\sin\varphi$, where $R$ is the radius of the circle. The chord $BD$ subtends the inscribed angle $2\varphi$, so $BD = 2R\sin 2\varphi$. By Ptolemy’s theorem,
+  $$\begin{aligned}AC\cdot BD &= AB\cdot CD + AD\cdot BC\\ &= (AB + AD)\cdot 2R\sin\varphi.\end{aligned}$$
+  By the angle addition formula (applied to $\sin 2\varphi = \sin(\varphi+\varphi)$, where $\varphi \lt 90^\circ$ is acute), $\sin 2\varphi = 2\sin\varphi\cos\varphi$, so
+  $$\begin{gathered}AC\cdot 2R\cdot 2\sin\varphi\cos\varphi\\ = (AB + AD)\cdot 2R\sin\varphi.\end{gathered}$$
+  Dividing by $2R\sin\varphi \ne 0$ gives $AB + AD = 2\,AC\cos\varphi$.</p>
+  <p><strong>Connection with van Schooten’s theorem.</strong> If $ABC$ is an equilateral triangle and $P$ is on the arc $BC$, then in the cyclic quadrilateral $PBAC$ we have $\angle BPC = 180^\circ - 60^\circ = 120^\circ$, and $PA$ bisects this angle (because $AB = AC$). Here $\varphi = 60^\circ$ and $2\cos 60^\circ = 1$, so $PB + PC = PA$.</p>
+</div>
+
+<div class="box example" data-title="the line of the reflections">
+  <p><strong>Problem.</strong> The point $P$ lies on the circumcircle of triangle $ABC$. Prove that the reflections of $P$ across the three sidelines are collinear.</p>
+  <p><strong>Solution.</strong> Let $P_a$ be the reflection of $P$ across the line $BC$. By the definition of reflection across a line, $BC$ is the perpendicular bisector of the segment $PP_a$, so the midpoint of the segment is exactly the foot $A_1$. So $P_a$ is the image of $A_1$ under the homothety with center $P$ and ratio $2$. The same holds for the other two reflections and feet. A homothety maps lines to lines, and by the Simson line theorem, the points $A_1$, $B_1$, $C_1$ are collinear. Therefore their images $P_a$, $P_b$, $P_c$ are also collinear, on a line parallel to the Simson line. (The converse also holds: if the three reflections are collinear, then so are the feet, and hence $P$ lies on the circle.)</p>
+</div>
+
+<div class="box example" data-title="the Simson line with directed angles: a parallelism">
+  <p><strong>Problem.</strong> The point $P$ lies on the circumcircle of triangle $ABC$, and the perpendicular from $P$ to the line $BC$ meets the circle again at the point $Q$. Prove that the line $AQ$ is parallel to the Simson line of $P$.</p>
+  <p><strong>Idea.</strong> With directed angles, we prove parallelism by comparing the angles that the two lines make with the same third line. The Simson line passes through $B_1$, and $B_1$ lies on the line $CA$, so it is worth looking at the angle with $CA$.</p>
+  <p><strong>Solution.</strong> Let $s$ be the Simson line. It passes through the points $A_1$ and $B_1$. First we assume that $P$ is not a vertex, $A_1 \ne C$, $B_1 \ne C$, and $Q \ne P$; we look at the degenerate cases at the end. (Then $A_1 \ne B_1$ also holds: the only common point of the lines $BC$ and $CA$ is $C$.) The points $P$, $A_1$, $B_1$, $C$ are concyclic ($\measuredangle PA_1C = \measuredangle PB_1C = 90^\circ$). Looking at the segment $A_1C$ from the points $B_1$ and $P$,
+  $$\begin{aligned}\measuredangle(s, CA) &= \measuredangle A_1B_1C\\ &= \measuredangle A_1PC = \measuredangle QPC,\end{aligned}$$
+  because the line $PA_1$ is the same as the line $PQ$. The points $A$, $Q$, $P$, $C$ are concyclic, so looking at the segment $QC$ from the points $P$ and $A$, $\measuredangle QPC = \measuredangle QAC$. Therefore
+  $$\begin{aligned}\measuredangle(s, CA) &= \measuredangle QAC\\ &= \measuredangle(AQ, AC) = \measuredangle(AQ, CA),\end{aligned}$$
+  that is, $s$ and $AQ$ make the same directed angle with the line $CA$. By rule 1, $\measuredangle(s, AQ) = \measuredangle(s,CA) - \measuredangle(AQ,CA) = 0^\circ$, so $s \parallel AQ$. The proof did not use any figure, so under the assumptions above it is valid in every arrangement. If $Q = A$, the line $AQ$ must be taken to be the tangent to the circle at $A$; in that case the step $\measuredangle QPC = \measuredangle QAC$ follows from the tangent–chord angle theorem.</p>
+  <p><strong>Degenerate cases.</strong></p>
+  <ul>
+    <li>$P = A$: then $B_1 = C_1 = A$, and both $s$ and $AQ$ are the altitude from $A$.</li>
+    <li>$P = B$ (or $P = C$): then $s$ is the altitude from $B$ (from $C$). For the point $Q$, $\angle CBQ = 90^\circ$ ($\angle BCQ = 90^\circ$), so $CQ$ ($BQ$) is a diameter, and by Thales’s theorem $AQ \perp AC$ ($AQ \perp AB$). Since $s$ is also perpendicular to this side, $AQ \parallel s$.</li>
+    <li>$B_1 = C$, $P \ne C$: then $PC \perp CA$, so $PA$ is a diameter and $s = BC$ (see Problem 3). By Thales’s theorem $AQ \perp PQ$, and $PQ \perp BC$, so $AQ \parallel BC = s$.</li>
+    <li>$A_1 = C$, $P \ne C$: then $PC \perp BC$, so $Q = C$, $PB$ is a diameter, and $s = CA$, that is, $s$ is exactly the line $AQ$.</li>
+    <li>$Q = P$: then the line $PA_1$ is the tangent to the circle at $P$, and by the tangent–chord angle theorem we again have $\measuredangle A_1PC = \measuredangle PAC = \measuredangle QAC$, so the computation works unchanged.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1" data-tag="proof">
+  <p>Apply Ptolemy’s theorem to an $a \times b$ rectangle. Which well-known theorem do you get?</p>
+  <details class="solution"><p>Let the rectangle $ABCD$ have sides $AB = CD = a$ and $BC = DA = b$. A rectangle is a cyclic quadrilateral (its opposite angles add up to $180^\circ$), and its diagonals are equal: $AC = BD = c$. By Ptolemy’s theorem, $AC\cdot BD = AB\cdot CD + AD\cdot BC$, that is,
+  $$c^2 = a^2 + b^2.$$
+  This is the Pythagorean theorem for the right triangle $ABC$, whose legs are $a$ and $b$ and whose hypotenuse is the diagonal $AC = c$. So Ptolemy’s theorem is a generalization of the Pythagorean theorem. (This is also yet another proof of the Pythagorean theorem: the proof of Ptolemy’s theorem (similarity, inscribed angles) nowhere used the Pythagorean theorem, so the argument is not circular.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The point $P$ lies on the arc $BC$ not containing $A$ of the circumcircle of the equilateral triangle $ABC$, with $PB = 3$ and $PC = 5$. Find $PA$.</p>
+  <div class="check" data-answer="8" data-label="$PA=$"></div>
+  <details class="solution"><p>By van Schooten’s theorem, $PA = PB + PC = 3 + 5 = 8$. (In detail: Ptolemy’s theorem for the cyclic quadrilateral $ABPC$ gives $PA\cdot BC = PB\cdot AC + PC\cdot AB$, and dividing by the side of the triangle gives $PA = PB + PC$.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Let $A'$ be the point diametrically opposite $A$ on the circumcircle of the acute triangle $ABC$. Which line is the Simson line of $A'$?</p>
+  <ul class="mc">
+    <li>the line $AA'$</li>
+    <li data-correct>the line $BC$</li>
+    <li>the tangent to the circle at $A'$</li>
+    <li>the altitude from $A$</li>
+  </ul>
+  <details class="solution"><p>$AA'$ is a diameter, so by Thales’s theorem $\angle ABA' = 90^\circ$, that is, $A'B \perp AB$. So the foot of the perpendicular from $A'$ to the line $AB$ is $B$ itself. Likewise, $\angle ACA' = 90^\circ$, so the foot of the perpendicular to $AC$ is $C$. The Simson line passes through the points $B$ and $C$, so it is the line $BC$. (The third foot, the foot of the perpendicular from $A'$ to $BC$, does indeed lie on the line $BC$. The triangle being acute guarantees that $A' \ne B$ and $A' \ne C$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true for arbitrary points $A$, $B$, $C$ and lines $e$, $f$, $g$? (Directed angles are taken mod $180^\circ$.)</p>
+  <ul class="mc">
+    <li data-correct>$\measuredangle ABC = -\measuredangle CBA$</li>
+    <li>$\measuredangle ABC = \measuredangle CBA$</li>
+    <li data-correct>$e \perp f$ if and only if $\measuredangle(e,f) = \measuredangle(f,e) \ne 0^\circ$</li>
+    <li>If $2\measuredangle(e,f) = 2\measuredangle(e,g)$, then $f \parallel g$.</li>
+    <li data-correct>In a triangle, $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+  </ul>
+  <details class="solution"><p>The first and the last statements are rules 1 and 4 of the computation rules. The second is false in general: $\measuredangle CBA = -\measuredangle ABC$, and this equals $\measuredangle ABC$ only if $2\measuredangle ABC = 0^\circ$, that is, the angle is $0^\circ$ or $90^\circ$. The third is true: $\measuredangle(f,e) = -\measuredangle(e,f)$, so the equality means that $2\measuredangle(e,f) = 0^\circ$ (mod $180^\circ$), that is, $\measuredangle(e,f) = 0^\circ$ or $90^\circ$. If $\measuredangle(e,f) \ne 0^\circ$ (that is, the lines intersect and are neither parallel nor equal), only $90^\circ$ remains, so they are perpendicular. Conversely, for perpendicular lines $\measuredangle(e,f) = 90^\circ = -90^\circ = \measuredangle(f,e)$, and this is not $0^\circ$. The fourth is false: &ldquo;halving&rdquo; gives information only mod $90^\circ$. For example, if $f \perp g$, then $\measuredangle(e,g) = \measuredangle(e,f) + 90^\circ$, and yet $2\measuredangle(e,f) = 2\measuredangle(e,g)$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="1">
+  <p>The point $P$ lies on the arc $CA$ of the circumcircle of the square $ABCD$ that contains $D$ (but $P$ is not $A$, $C$, or $D$), with $PA = 1$ and $PC = 7$. Find $PB$. (You may also enter it in radical form, e.g., <code>4*sqrt(2)</code>.)</p>
+  <div class="check" data-answer="4*sqrt(2)" data-tol="1e-3" data-label="$PB=$"></div>
+  <details class="hint"><p>To which four points should you apply Ptolemy’s theorem so that $PA$, $PB$, $PC$ appear in it?</p></details>
+  <details class="solution"><p>The order on the circle is $A, B, C, P$ ($P$ is on the arc from $C$ to $A$ through $D$), so $ABCP$ is a cyclic quadrilateral with diagonals $AC$ and $BP$. If the side of the square is $s$, then $AC = s\sqrt2$, and by Ptolemy’s theorem
+  $$\begin{gathered}AC\cdot BP = AB\cdot CP + BC\cdot AP, \ \text{that is,}\\ s\sqrt2\cdot PB = s\,(PC + PA).\end{gathered}$$
+  So $$PB = \frac{PA + PC}{\sqrt2} = \frac{8}{\sqrt2} = 4\sqrt2 \approx 5.657.$$ (Check: $AC$ is a diameter of the circle, so $\angle APC = 90^\circ$, and $AC^2 = 1 + 49 = 50$, that is, $s = 5$. Existence: a triangle with sides $1$, $7$, $5\sqrt2$ exists ($1 + 7 \gt 5\sqrt2$), and since $1^2 + 7^2 = (5\sqrt2)^2$, it is a right triangle by the converse of the Pythagorean theorem. If we place it on the hypotenuse $AC$ on $D$’s side so that $PA = 1$ and $PC = 7$, then by the converse of Thales’s theorem the right-angle vertex $P$ lies on the circle with diameter $AC$, on the arc containing $D$. So such a point $P$ really exists.)</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>An isosceles trapezoid has bases $a$ and $c$ and legs of length $b$. Prove that the length of a diagonal is $d = \sqrt{ac + b^2}$. How long is the diagonal if the bases are $10$ and $4$ units long and the legs are $5$ units long?</p>
+  <div class="check" data-answer="sqrt(65)" data-tol="1e-3" data-label="$d=$"></div>
+  <details class="solution"><p>An isosceles trapezoid is a cyclic quadrilateral. Call it $ABCD$ with $AB = a$, $CD = c$ (these are the bases, which are opposite sides), $BC = DA = b$, and both diagonals equal to $d$ (they are equal by symmetry). By Ptolemy’s theorem, $AC\cdot BD = AB\cdot CD + AD\cdot BC$, that is, $d^2 = ac + b^2$. In the numerical example, $d^2 = 10\cdot 4 + 5^2 = 65$, so $d = \sqrt{65} \approx 8.06$.</p>
+  <p>Check by another route: the height of the trapezoid is $\sqrt{5^2 - 3^2} = 4$, and the projection of the diagonal onto the longer base is $10 - 3 = 7$, so $d = \sqrt{7^2 + 4^2} = \sqrt{65}$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>The point $P$ lies on the arc $AB$ (the one containing no other vertices) of the circumcircle of the regular hexagon $ABCDEF$. Prove that
+  $$PD + PE = PA + PB + PC + PF.$$</p>
+  <details class="hint"><p>Find two equilateral triangles among the vertices of the hexagon!</p></details>
+  <details class="solution"><p>Triangles $ACE$ and $BDF$ are equilateral (each of their sides is a diagonal that &ldquo;skips one vertex&rdquo;), and both have the hexagon’s circle as their circumcircle. The point $P$ is on the arc $AB$, which is part of the arc $AC$ not containing $E$ ($B$ is an interior point of that arc). So van Schooten’s theorem for triangle $ACE$ gives $PE = PA + PC$. Likewise, the arc $AB$ is part of the arc from $B$ to $F$ through $A$, which does not contain $D$. So for triangle $BDF$, $PD = PB + PF$. Adding the two equations gives the claim.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Use Ptolemy’s theorem to prove that if $0^\circ \lt \beta \lt \alpha \lt 90^\circ$, then
+  $$\sin(\alpha-\beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta.$$
+  From this, derive $\cos(\alpha+\beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$ for $\alpha + \beta \lt 90^\circ$.</p>
+  <details class="hint"><p>Take a circle with diameter $AD = 1$, and choose the points $B$ and $C$ on the <em>same</em> side of the diameter so that $\angle DAB = \beta$ and $\angle DAC = \alpha$.</p></details>
+  <details class="solution"><p>Let $AD = 1$ be a diameter of the circle ($2R = 1$), and choose the points $B$, $C$ on the circle on one side of the diameter so that $\angle DAB = \beta$ and $\angle DAC = \alpha$. By Thales’s theorem, $\angle ABD = \angle ACD = 90^\circ$, so
+  $$\begin{aligned}AB &= \cos\beta, &\quad BD &= \sin\beta,\\ AC &= \cos\alpha, &\quad CD &= \sin\alpha.\end{aligned}$$
+  Since $\alpha \gt \beta$, the ray $AC$ is &ldquo;farther&rdquo; from $AD$, so the order on the semicircle is $A, C, B, D$. The chord $CB$ subtends the inscribed angle $\angle CAB = \alpha - \beta$ at $A$, so $CB = \sin(\alpha-\beta)$. The diagonals of the cyclic quadrilateral $ACBD$ are $AB$ and $CD$, and by Ptolemy’s theorem,
+  $$AB\cdot CD = AC\cdot BD + CB\cdot AD,$$
+  that is, $\cos\beta\sin\alpha = \cos\alpha\sin\beta + \sin(\alpha-\beta)$. Rearranging gives the claim.</p>
+  <p>For the cosine form, let $\gamma = 90^\circ - \beta$. Then $0^\circ \lt \alpha \lt \gamma \lt 90^\circ$, so the previous identity applies to the angles $\gamma$ and $\alpha$. By the cofunction identities, $\sin\gamma = \cos\beta$, $\cos\gamma = \sin\beta$, and $\cos(\alpha+\beta) = \sin(90^\circ - \alpha - \beta) = \sin(\gamma - \alpha)$. So
+  $$\begin{aligned}\cos(\alpha+\beta) &= \sin(\gamma-\alpha)\\ &= \sin\gamma\cos\alpha - \cos\gamma\sin\alpha\\ &= \cos\alpha\cos\beta - \sin\alpha\sin\beta.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="classic">
+  <p>A point $P$ inside the equilateral triangle $ABC$ satisfies $PA = 3$, $PB = 4$, $PC = 5$. Find the angle $APB$.</p>
+  <div class="check" data-answer="150" data-unit="°" data-label="$\angle APB=$"></div>
+  <details class="hint"><p>Rotate triangle $BPC$ about $B$ by $60^\circ$ so that $C$ goes to $A$ (the same idea as in the second proof of van Schooten’s theorem)!</p></details>
+  <details class="solution"><p>Rotate by $60^\circ$ about $B$ in the direction that takes $C$ to $A$, and let $P'$ be the image of $P$. The rotation preserves distances, so $BP' = BP = 4$ and $AP' = CP = 5$. Since $\angle PBP' = 60^\circ$ and $BP = BP'$, triangle $PBP'$ is equilateral: $PP' = 4$ and $\angle BPP' = 60^\circ$. Triangle $APP'$ has sides $3$, $4$, $5$, and $3^2 + 4^2 = 5^2$, so by the converse of the Pythagorean theorem, $\angle APP' = 90^\circ$.</p>
+  <p>The angle $APB$ is the sum or the difference of $\angle APP'$ and $\angle P'PB$, so it is $90^\circ + 60^\circ = 150^\circ$ or $90^\circ - 60^\circ = 30^\circ$. From an interior point of the triangle, the side $AB$ subtends a larger angle than from the vertex $C$ (the interior point lies inside the constant-angle arc), so $\angle APB \gt 60^\circ$. Hence $\angle APB = 150^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="auxiliary point">
+  <p>In triangle $ABC$, $\angle BAC = 60^\circ$; the angle bisectors from $B$ and from $C$ meet the opposite sides at $E$ and $F$, respectively, and the two angle bisectors meet at $I$. Prove that $IE = IF$ and $BF + CE = BC$.</p>
+  <details class="hint"><p>Choose a point $D$ on the side $BC$ with $BD = BF$, and prove that then $CD = CE$ as well!</p></details>
+  <details class="solution"><p><strong>The angle at $I$.</strong> $\angle IBC + \angle ICB = \frac12(\angle B + \angle C) = \frac12(180^\circ - 60^\circ) = 60^\circ$, so $\angle BIC = 120^\circ$. Hence $\angle BIF = 180^\circ - 120^\circ = 60^\circ$ (since $F$, $I$, $C$ are collinear), and by vertical angles $\angle CIE = 60^\circ$ as well.</p>
+  <p><strong>The auxiliary point.</strong> Choose the point $D$ on the segment $BC$ with $BD = BF$. (This is possible, since by the angle bisector theorem $BF : FA = BC : CA$, so $BF = BA\cdot BC/(BC + CA) \lt BC$.) In triangles $BFI$ and $BDI$, $BF = BD$, $BI$ is common, and $\angle FBI = \angle DBI$ (angle bisector). So the two triangles are congruent: $IF = ID$ and $\angle BID = \angle BIF = 60^\circ$. Therefore $\angle DIC = \angle BIC - \angle BID = 120^\circ - 60^\circ = 60^\circ$.</p>
+  <p>In triangles $CDI$ and $CEI$, $CI$ is common, $\angle DCI = \angle ECI$ (angle bisector), and $\angle DIC = 60^\circ = \angle EIC$. By the ASA congruence criterion, the two triangles are congruent, so $ID = IE$ and $CD = CE$.</p>
+  <p>Putting it together, $IE = ID = IF$, and $BC = BD + DC = BF + CE$.</p>
+  <p><em>Remark.</em> The equality $IE = IF$ can also be seen another way: $\angle FIE = \angle BIC = 120^\circ$ and $\angle FAE = 60^\circ$, so $AFIE$ is a cyclic quadrilateral. In it, $AI$ bisects the angle $FAE$ (the angle bisectors are concurrent), and equal inscribed angles subtend equal chords. The auxiliary-point approach, however, also yields the relation $BF + CE = BC$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="phantom point">
+  <p>The point $E$ lies on the side $BC$ and the point $F$ on the side $CD$ of the square $ABCD$ (neither is a vertex).</p>
+  <ol type="a">
+    <li>Prove that if $\angle EAF = 45^\circ$, then $BE + DF = EF$.</li>
+    <li>Prove the converse with the phantom point method: if $BE + DF = EF$, then $\angle EAF = 45^\circ$.</li>
+  </ol>
+  <details class="hint"><p>For part a), rotate triangle $ABE$ about $A$ by $90^\circ$ so that $B$ goes to $D$!</p></details>
+  <details class="hint"><p>For part b), take the point $F'$ on the side $CD$ with $\angle EAF' = 45^\circ$. Why can there not be two different points $X$ on the side $CD$ with $BE + DX = EX$?</p></details>
+  <details class="solution">
+  <figure class="svg small">
+    <svg viewBox="-52 14 312 256" role="img" aria-label="Square ABCD, E on side BC, F on side CD, angle EAF is 45 degrees. G is the image of E under the 90-degree rotation about A, on line CD beyond D.">
+      <line x1="-32.8" y1="40" x2="40" y2="40" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <polygon points="40,240 -32.8,40 133.3,40" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <polygon points="40,240 240,240 240,40 40,40" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="40,240 240,167.2 133.3,40" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.8"/>
+      <path d="M77.6,226.3 A40,40 0 0 0 56.9,203.7" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <g fill="currentColor">
+        <circle cx="240" cy="167.2" r="3"/><circle cx="133.3" cy="40" r="3"/><circle cx="-32.8" cy="40" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic">
+        <text x="24" y="258">A</text><text x="244" y="258">B</text><text x="244" y="34">C</text><text x="34" y="32">D</text>
+        <text x="246" y="172">E</text><text x="128" y="32">F</text><text x="-40" y="32">G</text>
+      </g>
+      <text x="80" y="206" font-size="14" fill="var(--orange)">45°</text>
+    </svg>
+    <figcaption>Part a): the rotation takes $E$ to the point $G$ of the line $CD$, and triangle $AGF$ (dashed) is congruent to triangle $AEF$.</figcaption>
+  </figure>
+  <p><strong>a)</strong> The $90^\circ$ rotation about $A$ that takes $B$ to $D$ takes the point $E$ to some point $G$. The rotation preserves distances and angles, so $AG = AE$, $DG = BE$, $\angle ADG = \angle ABE = 90^\circ$, and $\angle GAE = 90^\circ$. Since $\angle ADG = 90^\circ = \angle ADC$, $G$ lies on the line $CD$, on the side of $D$ opposite $C$ (the rotation takes the direction from $B$ toward $C$ to the direction from $D$ away from $C$). The rays from $A$ come in the order $AB$, $AE$, $AF$, $AD$, so $\angle BAE + \angle EAF + \angle FAD = 90^\circ$, and therefore
+  $$\begin{aligned}\angle GAF &= \angle GAD + \angle DAF\\ &= \angle BAE + \angle DAF\\ &= 90^\circ - \angle EAF\\ &= 45^\circ = \angle EAF.\end{aligned}$$
+  In triangles $AGF$ and $AEF$, $AG = AE$, $AF$ is common, and the included angles are equal, so the two triangles are congruent: $EF = GF$. Since $G$ and $F$ are on opposite sides of $D$, $GF = GD + DF = BE + DF$.</p>
+  <p><strong>b) The phantom point.</strong> Since $BE \lt AB$, the angle $\angle BAE$ is less than $45^\circ$, so $45^\circ \lt \angle BAE + 45^\circ \lt 90^\circ$. So the ray that makes a $45^\circ$ angle with $AE$, on the side toward $AD$, runs between the rays $AC$ and $AD$, and meets the side $CD$ at an interior point $F'$. For this point $\angle EAF' = 45^\circ$, so by part a), $BE + DF' = EF'$.</p>
+  <p><strong>Uniqueness.</strong> We show that there is at most one point $X$ on the side $CD$ with $BE + DX = EX$. Let $X$ and $Y$ be two such points, and suppose $DX \lt DY$. Then $CX \gt CY$, and in the right triangles $ECX$ and $ECY$, the Pythagorean theorem gives
+  $$\begin{aligned}EX^2 &= EC^2 + CX^2\\ &\gt EC^2 + CY^2 = EY^2,\end{aligned}$$
+  so $EX \gt EY$. On the other hand, $EX = BE + DX \lt BE + DY = EY$. This is a contradiction. Since $F$ and $F'$ are both such points, $F = F'$, so $\angle EAF = \angle EAF' = 45^\circ$.</p>
+  <p><em>Takeaway.</em> In part b), it is hard to compute an angle from the condition ($BE + DF = EF$). Instead, we chose the point for which the desired angle holds, got the condition for it from the direction already proved, and by uniqueness it is exactly $F$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>In the regular heptagon $A_1A_2\ldots A_7$, let $a = A_1A_2$, $b = A_1A_3$, $c = A_1A_4$. Prove that
+  $$\frac1a = \frac1b + \frac1c.$$</p>
+  <details class="hint"><p>In a regular heptagon, the distance between two vertices can only be one of the values $\{a, b, c\}$. Find four vertices for which all three lengths appear in Ptolemy’s theorem and every term is a product of two factors!</p></details>
+  <details class="solution"><p>The distance between two vertices depends only on how many sides separate them along the shorter path: $a$ for $1$ side, $b$ for $2$, and $c$ for $3$. (For example, $A_1A_5 = A_1A_4 = c$, because there are $3$ sides between $A_1$ and $A_5$ along the shorter path.) Consider the cyclic quadrilateral $A_1A_3A_4A_5$. Its sides are
+  $$\begin{aligned}A_1A_3 &= b, &\quad A_3A_4 &= a,\\ A_4A_5 &= a, &\quad A_5A_1 &= c,\end{aligned}$$
+  and its diagonals are $A_1A_4 = c$ and $A_3A_5 = b$. By Ptolemy’s theorem,
+  $$\begin{aligned}A_1A_4\cdot A_3A_5 &= A_1A_3\cdot A_4A_5\\ &\quad + A_3A_4\cdot A_5A_1,\end{aligned}$$
+  that is, $cb = ba + ac$. Dividing both sides by $abc$ gives $1/a = 1/c + 1/b$.</p>
+  <p><em>How do we find the quadrilateral?</em> We are looking for the form $ab + ac = bc$, so the quadrilateral needs two sides of length $a$, one opposite a side $b$ and the other opposite a side $c$. Two adjacent sides of length $a$ ($A_3A_4$, $A_4A_5$) together with the vertex $A_1$ give exactly this.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Pompeiu's theorem">
+  <p>$P$ is an arbitrary point in the plane of the equilateral triangle $ABC$. Prove that a triangle can always be constructed from the segments $PA$, $PB$, $PC$, unless $P$ lies on the circumcircle of the triangle! (If $P$ is on the circle, the &ldquo;triangle&rdquo; is degenerate.)</p>
+  <details class="hint"><p>Use Ptolemy’s inequality for the four points $P$, $B$, $A$, $C$!</p></details>
+  <details class="solution"><p>Let the side of the triangle be $s$. Writing Ptolemy’s inequality for the points $P$, $B$, $A$, $C$ (in this order) gives
+  $$\begin{gathered}PB\cdot AC + BA\cdot CP \ge PA\cdot BC,\ \text{that is,}\\ s\,(PB + PC) \ge s\cdot PA,\end{gathered}$$
+  so $PB + PC \ge PA$. Equality holds if and only if $P$, $B$, $A$, $C$ lie on a circle in this order around it, or lie on a line. They cannot lie on a line, since $A$, $B$, $C$ are not collinear. On the circle, the condition means that $P$ is on the arc $BC$ of the circumcircle not containing $A$. Likewise, $PA + PC \ge PB$ and $PA + PB \ge PC$, with equality only if $P$ is on the corresponding arc of the circumcircle.</p>
+  <p>So if $P$ is not on the circumcircle, all three triangle inequalities are strict, and a triangle can be constructed from the three segments. If $P$ is on the circle, then one of the equalities holds (van Schooten’s theorem), and the triangle is degenerate. If $P$ is a vertex, say $P = A$, then $PA = 0$ and $PB = PC = s$. This is a degenerate case too.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>The points $P$ and $Q$ lie on the circumcircle of triangle $ABC$. Prove that the angle between the Simson lines of $P$ and of $Q$ equals the inscribed angle subtending the chord $PQ$! What follows from this if $PQ$ is a diameter of the circle?</p>
+  <details class="hint"><p>Compute, with directed angles, the angle that the Simson line of $P$ makes with the line $CA$ (use the circle through $P$, $A_1$, $B_1$, $C$)!</p></details>
+  <details class="solution"><p>Let $s_P$ be the Simson line of $P$, and let $A_1$ and $B_1$ be the feet of the perpendiculars from $P$ to $BC$ and to $CA$, respectively (we may assume $P, Q \ne C$; otherwise we use another vertex in the role of $C$). Since $\measuredangle PA_1C = \measuredangle PB_1C = 90^\circ$, the points $P$, $A_1$, $B_1$, $C$ are concyclic. Looking at the segment $A_1C$ from the points $B_1$ and $P$,
+  $$\begin{aligned}\measuredangle(s_P, CA) &= \measuredangle A_1B_1C\\ &= \measuredangle A_1PC = \measuredangle(PA_1, PC).\end{aligned}$$
+  Since $PA_1 \perp BC$,
+  $$\begin{aligned}\measuredangle(PA_1, PC) &= \measuredangle(PA_1, BC)\\ &\quad + \measuredangle(BC, PC)\\ &= 90^\circ + \measuredangle BCP.\end{aligned}$$
+  (The computation assumed that $P \ne B$, $A_1 \ne C$, and $B_1 \ne C$; otherwise the circle through $P$, $A_1$, $B_1$, $C$ degenerates. The resulting formula
+  $$\measuredangle(s_P, CA) = 90^\circ + \measuredangle BCP$$
+  is nevertheless true in these cases as well, as can be checked directly. If $P = B$, then $s_P$ is the altitude from $B$, so $\measuredangle(s_P, CA) = 90^\circ$, and $\measuredangle BCB = 0^\circ$. If $B_1 = C$, then $PC \perp CA$, $PA$ is a diameter, and $s_P = BC$; in this case $\measuredangle BCP = \measuredangle(CB, CA) + \measuredangle(CA, CP) = \measuredangle BCA + 90^\circ$, so the right side is $180^\circ + \measuredangle BCA = \measuredangle(BC, CA)$. If $A_1 = C$, then $PC \perp BC$, $PB$ is a diameter, and $s_P = CA$; in this case both sides are $0^\circ$.)</p>
+  <p>Likewise, $\measuredangle(s_Q, CA) = 90^\circ + \measuredangle BCQ$. Therefore
+  $$\begin{aligned}\measuredangle(s_P, s_Q) &= \measuredangle(s_P, CA) - \measuredangle(s_Q, CA)\\ &= \measuredangle BCP - \measuredangle BCQ\\ &= \measuredangle(CQ, CB) + \measuredangle(CB, CP)\\ &= \measuredangle QCP.\end{aligned}$$
+  The angle $\measuredangle QCP$ is exactly the inscribed angle subtending the chord $PQ$ from the point $C$ (as a directed angle; as an ordinary angle it is either the inscribed angle or its supplement, which is the same thing as an angle between two lines). So this is the angle between the two Simson lines.</p>
+  <p>If $PQ$ is a diameter, then by Thales’s theorem the inscribed angle is $90^\circ$: <strong>the Simson lines of diametrically opposite points are perpendicular to each other.</strong></p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 1995/5">
+  <p>In the convex hexagon $ABCDEF$, $AB = BC = CD$, $DE = EF = FA$, and $\angle BCD = \angle EFA = 60^\circ$. The points $G$ and $H$ lie inside the hexagon, and $\angle AGB = \angle DHE = 120^\circ$. Prove that
+  $$AG + GB + GH + DH + HE \ge CF.$$</p>
+  <details class="hint"><p>Triangles $BCD$ and $EFA$ are equilateral. Show that $BE$ is the perpendicular bisector of the segment $AD$, and reflect the points $C$ and $F$ across the line $BE$!</p></details>
+  <details class="hint"><p>Using van Schooten’s theorem, the sum $AG + GB$ can be replaced by a single segment.</p></details>
+  <details class="solution"><p><strong>1. Two equilateral triangles.</strong> In triangle $BCD$, $BC = CD$ and the included angle is $60^\circ$, so it is equilateral, and hence $BD = BC = AB$. Likewise, triangle $EFA$ is equilateral, and $AE = EF = DE$. So $BA = BD$ and $EA = ED$: both $B$ and $E$ are equidistant from $A$ and $D$, so the line $BE$ is the perpendicular bisector of the segment $AD$. So the reflection across $BE$ swaps $A$ and $D$ and fixes $B$ and $E$.</p>
+  <p><strong>2. Reflection.</strong> Let $C'$ and $F'$ be the reflections of $C$ and $F$, respectively, across the line $BE$. The reflection takes the equilateral triangle $BCD$ to triangle $BC'A$, so $ABC'$ is an equilateral triangle. The image of triangle $EFA$ is $EF'D$, so $DEF'$ is also equilateral. The reflection preserves distances, so $C'F' = CF$.</p>
+  <p><strong>3. Where is $C'$?</strong> In the convex hexagon, the diagonal $BD$ separates the vertex $C$ from the other vertices, so $C$ and $E$ lie on opposite sides of the line $BD$. The reflection takes the line $BD$ to the line $BA$ and fixes $E$, so $C'$ and $E$ lie on opposite sides of the line $BA$. Since $AB$ is a side of the convex hexagon, the interior of the hexagon (and hence $G$) lies on $E$’s side of the line $AB$. So $G$ and $C'$ lie on opposite sides of $AB$. Likewise, $H$ and $F'$ lie on opposite sides of $DE$.</p>
+  <p><strong>4. Van Schooten.</strong> Since $\angle AGB = 120^\circ = 180^\circ - \angle AC'B$, and $G$, $C'$ lie on opposite sides of $AB$, the point $G$ lies on the circumcircle of triangle $ABC'$ (just as in Case 2 of the directed-angle theorem on cyclic quadrilaterals: on the side opposite $C'$, $AB$ subtends an angle of $120^\circ$ exactly from the arc of this circle). So $G$ is on the arc $AB$ not containing $C'$ of the circumcircle of the equilateral triangle $ABC'$, and by van Schooten’s theorem, $GA + GB = GC'$. Likewise, $HD + HE = HF'$.</p>
+  <p><strong>5. Conclusion.</strong> Applying the triangle inequality twice (the broken line $C'$, $G$, $H$, $F'$ is at least as long as the segment joining its endpoints):
+  $$\begin{gathered}AG + GB + GH + DH + HE\\ = C'G + GH + HF' \ge C'F' = CF.\end{gathered}$$</p>
+  <p><em>Remark.</em> The $120^\circ$ condition is actually not needed at all. Ptolemy’s inequality (as in the Pompeiu problem) gives $GA + GB \ge GC'$ for <em>any</em> point $G$, and likewise $HD + HE \ge HF'$. The angle condition only guarantees equality there. This is common in competition problems: part of the hypothesis only singles out the equality case.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Ptolemy’s theorem:</strong> in the cyclic quadrilateral $ABCD$, $AC\cdot BD = AB\cdot CD + AD\cdot BC$ (product of the diagonals = sum of the products of the opposite sides). Proof: an auxiliary point $K$ on the diagonal $BD$ with $\angle BAK = \angle CAD$; two pairs of similar triangles.</li>
+    <li><strong>Ptolemy’s inequality:</strong> for any four points, $AB\cdot CD + AD\cdot BC \ge AC\cdot BD$, with equality only if $A, B, C, D$ lie on a circle in this order around it, or on a line in such a way that the pair $A$, $C$ separates the pair $B$, $D$. The converse of the theorem follows from this.</li>
+    <li><strong>The circumcircle of an equilateral triangle:</strong> for the points of the arc $BC$ not containing $A$, $PA = PB + PC$. This can be proved with Ptolemy or with a $60^\circ$ rotation (cutting off a piece).</li>
+    <li><strong>Trigonometric form:</strong> chords have the form $2R\sin(\text{inscribed angle})$, so in a cyclic quadrilateral with a diameter, Ptolemy’s theorem yields the angle addition formula for sine.</li>
+    <li><strong>Simson line:</strong> $P$ lies on the circumcircle if and only if the feet of the perpendiculars from $P$ to the sidelines are collinear. Tool: the Thales circles coming from the right angles.</li>
+    <li><strong>Directed angles (mod $180^\circ$):</strong> angles between lines, measured in the positive direction of rotation. $A, B, C, D$ concyclic $\iff \measuredangle ACB = \measuredangle ADB$. This way the proof does not depend on the figure. Never halve them, and the order of the letters matters.</li>
+    <li><strong>Phantom point method:</strong> construct a point with the desired property, show that it satisfies the given conditions, and by uniqueness it coincides with the given point. Uniqueness must always be justified.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

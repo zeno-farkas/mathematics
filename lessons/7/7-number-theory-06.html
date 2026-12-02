@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Existence of Prime Divisors: Zsigmondy's Theorem and Its Relatives</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-06">
+<main class="lesson">
+
+<h1>Existence of Prime Divisors: Zsigmondy's Theorem and Its Relatives</h1>
+<p class="lead">In the sequence of numbers $a^n - b^n$, almost every term brings along a prime divisor that divides none of the earlier terms. This is Zsigmondy's theorem. In this lesson we state the theorem precisely, together with its exceptions, prove it in an elementary way for prime power exponents using orders and LTE, and learn how to use it (or how to do without it) to solve exponential Diophantine equations, divisibility problems, and problems about the existence of prime divisors.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's write down the prime factorizations of the numbers $2^n - 1$. The last column of the table below lists the prime divisors that divide none of the earlier terms of the sequence.</p>
+
+<table class="compact">
+  <tr><th>$n$</th><th>$2^n - 1$</th><th>new prime divisor</th></tr>
+  <tr><td>$1$</td><td>$1$</td><td>–</td></tr>
+  <tr><td>$2$</td><td>$3$</td><td>$3$</td></tr>
+  <tr><td>$3$</td><td>$7$</td><td>$7$</td></tr>
+  <tr><td>$4$</td><td>$3\cdot5$</td><td>$5$</td></tr>
+  <tr><td>$5$</td><td>$31$</td><td>$31$</td></tr>
+  <tr><td>$6$</td><td>$3^2\cdot7$</td><td><strong>–</strong></td></tr>
+  <tr><td>$7$</td><td>$127$</td><td>$127$</td></tr>
+  <tr><td>$8$</td><td>$3\cdot5\cdot17$</td><td>$17$</td></tr>
+  <tr><td>$9$</td><td>$7\cdot73$</td><td>$73$</td></tr>
+  <tr><td>$10$</td><td>$3\cdot11\cdot31$</td><td>$11$</td></tr>
+  <tr><td>$11$</td><td>$23\cdot 89$</td><td>$23,\ 89$</td></tr>
+  <tr><td>$12$</td><td>$3^2\cdot5\cdot7\cdot13$</td><td>$13$</td></tr>
+  <tr><td>$13$</td><td>$8191$</td><td>$8191$</td></tr>
+  <tr><td>$14$</td><td>$3\cdot43\cdot127$</td><td>$43$</td></tr>
+  <tr><td>$15$</td><td>$7\cdot31\cdot151$</td><td>$151$</td></tr>
+  <tr><td>$16$</td><td>$3\cdot5\cdot17\cdot257$</td><td>$257$</td></tr>
+  <tr><td>$17$</td><td>$131{,}071$</td><td>$131{,}071$</td></tr>
+  <tr><td>$18$</td><td>$3^3\cdot7\cdot19\cdot73$</td><td>$19$</td></tr>
+  <tr><td>$19$</td><td>$524{,}287$</td><td>$524{,}287$</td></tr>
+  <tr><td>$20$</td><td>$3\cdot5^2\cdot11\cdot31\cdot41$</td><td>$41$</td></tr>
+</table>
+
+<p>Two things stand out. First, every row except $n = 1$ and $n = 6$ brings a new prime. The prime divisors of $63 = 3^2\cdot 7$ are “old”: $3$ already divided $2^2 - 1$, and $7$ divided $2^3 - 1$. Second, the new primes all leave remainder $1$ when divided by $n$: $13 \equiv 1 \pmod{12}$, $73 \equiv 1 \pmod 9$, $41 \equiv 1 \pmod{20}$, $43 \equiv 1 \pmod{14}$. This is no accident. The first observation is the content of Zsigmondy's theorem; the second follows from what we learned about orders.</p>
+<p>Why does this matter in competitions? Because many problems hinge on this very question: <em>does $a^n - b^n$ have a prime divisor that we do not know in advance?</em> For example:</p>
+<ul>
+  <li>What are the solutions of the equation $2^n + 1 = x^k$? (If the only prime divisor of $x^k - 1$ is $2$, then there is no “new” prime.)</li>
+  <li>When does $a^m + 1$ divide $(a + 1)^n$? (Then every prime divisor of $a^m + 1$ divides $a + 1$.)</li>
+  <li>Is there an $n$ with exactly $2000$ prime divisors such that $n \mid 2^n + 1$? (Each step needs a new prime divisor.)</li>
+</ul>
+
+<h2>What We Build On</h2>
+<div class="box note" data-title="review: orders and LTE">
+  <p><strong>Order</strong> (<a href="7-number-theory-01.html">Orders and Primitive Roots</a>). If $p$ is a prime and $p \nmid c$, then the <em>order</em> of $c$ modulo $p$, $\operatorname{ord}_p(c)$, is the smallest $d \ge 1$ such that $c^d \equiv 1 \pmod p$. Its basic property:
+  $$c^k \equiv 1 \pmod p \iff \operatorname{ord}_p(c) \mid k.$$
+  Since $c^{p-1} \equiv 1$ by Fermat's little theorem, $\operatorname{ord}_p(c) \mid p - 1$.</p>
+  <p><strong>LTE</strong> (<a href="7-number-theory-04.html">The Lifting the Exponent Lemma (LTE)</a>). Let $p$ be a prime with $p \nmid ab$.</p>
+  <ul>
+    <li>If $p$ is odd and $p \mid a - b$, then $v_p(a^n - b^n) = v_p(a - b) + v_p(n)$.</li>
+    <li>If $p$ is odd, $p \mid a + b$, and $n$ is odd, then $v_p(a^n + b^n) = v_p(a + b) + v_p(n)$.</li>
+    <li>$p = 2$ (so $a$ and $b$ are odd): if $n$ is even, then
+    $$\begin{aligned}v_2(a^n - b^n) &= v_2(a - b) + v_2(a + b)\\ &\quad + v_2(n) - 1.\end{aligned}$$
+    For odd $n$, $v_2(a^n - b^n) = v_2(a - b)$.</li>
+  </ul>
+  <p><strong>Schur's theorem</strong> (<a href="7-algebra-06.html">Integer Polynomials and Irreducibility</a>): every nonconstant polynomial with integer coefficients has infinitely many prime divisors.</p>
+</div>
+
+<h2>Primitive Prime Divisors</h2>
+<p>From now on we always assume that $a \gt b \ge 1$ are <strong>relatively prime</strong> integers. (If $\gcd(a,\,b) = g \gt 1$, then $a^n - b^n = g^n\bigl(a'^n - b'^n\bigr)$, and the prime divisors of $g$ divide every term, so distinguishing “old” and “new” primes makes no sense. So we always factor out $g^n$ first.)</p>
+
+<div class="box def" data-title="primitive prime divisor">
+  <p>A prime $p$ is a <strong>primitive prime divisor</strong> of the number $a^n - b^n$ if
+  $$p \mid a^n - b^n,\quad\text{but}\quad p \nmid a^k - b^k\ \ (1 \le k \lt n).$$
+  In short: $p$ first appears in the sequence $a^1 - b^1,\ a^2 - b^2,\ \ldots$ at the $n$th term.</p>
+</div>
+
+<p>The definition imposes $n - 1$ conditions. Using orders, we can turn them into a single condition. If $p \mid a^n - b^n$ and $p \mid b$, then $p \mid a$ would hold as well, which is impossible since $\gcd(a,\,b) = 1$. So $p \nmid b$, and therefore $b$ has an inverse $b'$ modulo $p$ ($bb' \equiv 1$). Let $c = ab'$. Then
+$$a^k - b^k \equiv b^k\bigl(c^k - 1\bigr) \pmod p,$$
+and since $p \nmid b^k$, we get $p \mid a^k - b^k \iff c^k \equiv 1 \iff \operatorname{ord}_p(c) \mid k$.</p>
+
+<div class="box lemma" data-title="primitive prime divisor = order exactly $n$">
+  <p>Let $p$ be a prime with $p \mid a^n - b^n$, and let $c \equiv ab' \pmod p$ as above. Then
+  $$p \text{ is a primitive prime divisor} \iff \operatorname{ord}_p(c) = n.$$
+  In particular, for $b = 1$: $p$ is a primitive prime divisor of $a^n - 1$ $\iff \operatorname{ord}_p(a) = n$.</p>
+</div>
+<div class="box proof">
+  <p>By the above, $p \mid a^k - b^k$ if and only if $d = \operatorname{ord}_p(c)$ divides $k$. By hypothesis, $d \mid n$. If $d = n$, then $d \nmid k$ for $1 \le k \lt n$, so $p$ is primitive. If $d \lt n$, then the index $k = d$ shows that $p$ is not primitive.</p>
+</div>
+
+<div class="box cor" data-title="properties of primitive prime divisors">
+  <p>Let $p$ be a primitive prime divisor of $a^n - b^n$.</p>
+  <ol>
+    <li>$p \equiv 1 \pmod n$, since $n = \operatorname{ord}_p(c) \mid p - 1$. Hence $p \ge n + 1$ and $p \nmid n$.</li>
+    <li>If $n$ is odd and $n \gt 1$, then $p \equiv 1 \pmod{2n}$. (Indeed, $p \ge n + 1 \ge 3$ is odd, so $2 \mid p - 1$; also $n \mid p - 1$, hence $2n \mid p - 1$.)</li>
+    <li>Primitive prime divisors belonging to different exponents $n$ are different: a prime has only one order.</li>
+    <li>It is enough to check <em>few</em> values of $k$: $p$ is primitive if and only if $p \nmid a^{n/r} - b^{n/r}$ for every prime $r \mid n$. (If $d \lt n$ and $d \mid n$, then $n/d$ has a prime divisor $r$, and then $d \mid n/r$.)</li>
+  </ol>
+</div>
+
+<p>In the figure below, each row corresponds to a prime $p$ and each column to an exponent $n$. A dot means that $p \mid a^n - 1$. In each row, the dots sit exactly at the multiples of the order, and the red dot (the first one) sits at the order itself, where $p$ appears as a primitive prime divisor.</p>
+
+<figure class="geo" data-bbox="-2.2,17.8,21.4,-2.4" data-hint="Drag the sliders to choose the base a and the highlighted column n.">
+  <script type="text/geo">
+    const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
+    const NMAX = 20;
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const memo = {};
+    const ord = (a, p) => {
+      const key = a + ',' + p;
+      if (key in memo) return memo[key];
+      let r = 0;
+      if (a % p !== 0) { let x = a % p, k = 1; while (x !== 1) { x = (x * a) % p; k++; } r = k; }
+      memo[key] = r; return r;
+    };
+    const opt = {snapWidth: 1, withLabel: false, withTicks: false, size: narrow ? 6 : 8,
+      baseline: {strokeColor: C.muted, strokeWidth: 2}, highline: {strokeColor: C.blue, strokeWidth: 4}};
+    const sa = b.create('slider', [[0.4, 16.6], [7.4, 16.6], [2, 2, 12]], opt);
+    const sn = b.create('slider', [[11.6, 16.6], [18.2, 16.6], [1, 12, NMAX]], opt);
+    const A = () => Math.round(sa.Value()), Nn = () => Math.round(sn.Value());
+    b.create('text', [8.0, 16.6, () => 'a = ' + A()], {fontSize: fs + 1, anchorY: 'middle', fixed: true});
+    b.create('text', [18.8, 16.6, () => 'n = ' + Nn()], {fontSize: fs + 1, anchorY: 'middle', fixed: true});
+    const inv = {visible: false, fixed: true, withLabel: false};
+    const q1 = b.create('point', [() => Nn() - 0.45, -0.6], inv), q2 = b.create('point', [() => Nn() + 0.45, -0.6], inv);
+    const q3 = b.create('point', [() => Nn() + 0.45, 13.6], inv), q4 = b.create('point', [() => Nn() - 0.45, 13.6], inv);
+    b.create('polygon', [q1, q2, q3, q4], {fillColor: C.yellow, fillOpacity: 0.28, borders: {visible: false}, vertices: {visible: false}, fixed: true, highlight: false, hasInnerPoints: false});
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      b.create('text', [-0.45, i, String(p)], {anchorX: 'right', anchorY: 'middle', fontSize: fs, fixed: true,
+        strokeColor: () => (A() % p === 0 ? C.gray : C.fg)});
+      for (let n = 1; n <= NMAX; n++) {
+        const first = () => ord(A(), p) === n;
+        b.create('point', [n, i], {name: '', fixed: true, highlight: false, showInfobox: false, withLabel: false,
+          size: () => (first() ? (narrow ? 3.5 : 4.5) : (narrow ? 1.8 : 2.5)),
+          fillColor: () => (first() ? C.red : C.blue), strokeColor: () => (first() ? C.red : C.blue),
+          visible: () => { const d = ord(A(), p); return d > 0 && n % d === 0; }});
+      }
+    }
+    for (let n = 1; n <= NMAX; n++) {
+      if (narrow && n % 2 === 0 && n !== NMAX) continue;
+      b.create('text', [n, -1.15, String(n)], {anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, fixed: true, strokeColor: C.muted});
+    }
+    b.create('text', [-1.6, 14.5, 'p'], {fontSize: fs, fixed: true, anchorY: 'middle', cssStyle: 'font-style: italic'});
+    b.create('text', [20.6, -1.15, 'n'], {fontSize: fs, fixed: true, anchorY: 'middle', cssStyle: 'font-style: italic'});
+    b.create('text', [0.4, 14.8, () => {
+      const a = A(), n = Nn();
+      const div = P.filter((p) => { const d = ord(a, p); return d > 0 && n % d === 0; });
+      const nw = div.filter((p) => ord(a, p) === n);
+      return (div.length ? 'divisors: ' + div.join(', ') : 'no divisor in the table') + ';  new: ' + (nw.length ? nw.join(', ') : '–');
+    }], {fontSize: fs, fixed: true, anchorY: 'middle'});
+  </script>
+  <figcaption>The divisibilities $p \mid a^n - 1$ ($p \le 43$, $n \le 20$). Red dot: $n = \operatorname{ord}_p(a)$, where $p$ appears for the first time. The yellow band is the selected column $n$; the top of the board shows the corresponding divisors and, among them, the “new” (primitive) primes. Try $a = 2$, $n = 6$: column $6$ has no red dot, and there is no primitive prime divisor outside the table either. Gray prime label: $p \mid a$, in which case $p$ divides none of the numbers $a^n - 1$.</figcaption>
+</figure>
+
+<p>The figure also carries a warning: the table shows only small primes. If a column has no red dot, there may still be a primitive prime divisor above $43$ (for example, for $a = 2$ the primitive prime divisor is $73$ when $n = 9$ and $8191$ when $n = 13$, and both lie outside the table). The theorem guarantees that there is one <em>somewhere</em>.</p>
+
+<h2>Zsigmondy's Theorem</h2>
+<div class="box thm" data-title="Zsigmondy's theorem (1892)">
+  <p>Let $a \gt b \ge 1$ be relatively prime integers and $n \ge 1$. The number $a^n - b^n$ has a primitive prime divisor, except in the following cases:</p>
+  <ol>
+    <li>$n = 1$ and $a - b = 1$ (then $a - b = 1$ has no prime divisor);</li>
+    <li>$n = 2$ and $a + b$ is a power of $2$;</li>
+    <li>$n = 6$, $a = 2$, $b = 1$ (then $2^6 - 1 = 63 = 3^2\cdot 7$).</li>
+  </ol>
+</div>
+
+<p>The exceptions are easy to check. In case 2, $a$ and $b$ are odd (their sum is even, and they are relatively prime), so the prime divisors of $a^2 - b^2 = (a - b)(a + b)$ are $2$, which already divides $a - b$, and the prime divisors of $a - b$. None of them is new. For example, $3^2 - 1 = 8$, $5^2 - 3^2 = 16$, $7^2 - 1 = 48 = 2^4\cdot3$. The case $a = 2$, $b = 1$, $n = 6$ is the only “sporadic” exception. It is worth remembering, because competition problems are often built on exactly this case.</p>
+
+<div class="box cor" data-title="the sum version">
+  <p>Let $a \gt b \ge 1$ be relatively prime and $n \ge 2$. The number $a^n + b^n$ has a prime divisor that divides none of the numbers $a^k + b^k$ with $1 \le k \lt n$, except in the case $a = 2$, $b = 1$, $n = 3$ ($2^3 + 1 = 9$, and $3 \mid 2^1 + 1$).</p>
+</div>
+<div class="box proof">
+  <p>Apply the theorem to the number $a^{2n} - b^{2n}$. Since $2n \ge 4$, exception 2 does not occur, and exception 3 occurs only when $2n = 6$, $a = 2$, $b = 1$. Otherwise there is a primitive prime divisor $p$. In the factorization
+  $$a^{2n} - b^{2n} = (a^n - b^n)(a^n + b^n)$$
+  we have $p \nmid a^n - b^n$ (since $n \lt 2n$), so $p \mid a^n + b^n$. If $p \mid a^k + b^k$ for some $k \lt n$, then $p \mid a^{2k} - b^{2k}$ with $2k \lt 2n$, contradicting primitivity.</p>
+</div>
+
+<div class="box thm" data-title="Bang's theorem (1886)">
+  <p>If $a \ge 2$ and $n \ge 2$, then $a^n - 1$ has a primitive prime divisor, except when $n = 2$ and $a + 1$ is a power of $2$, or $a = 2$ and $n = 6$.</p>
+</div>
+<p>This is the special case $b = 1$ of Zsigmondy's theorem. Historically, it came first. Most competition problems need exactly this version.</p>
+
+<div class="box history">
+  <p>The case $b = 1$ was proved by the Danish mathematician A. S. Bang in 1886. The general theorem was published by the Austrian mathematician Karl Zsigmondy in 1892. (The family was of Hungarian origin; his brother, Richard Zsigmondy, received the Nobel Prize in Chemistry in 1925.) The theorem was later rediscovered by several people, for example by G. D. Birkhoff and H. S. Vandiver in 1904. A similar theorem holds for the Fibonacci numbers: in 1913, R. D. Carmichael showed that $F_n$ always has a primitive prime divisor except for $n = 1, 2, 6, 12$ ($F_{12} = 144 = 2^4\cdot 3^2$). For general Lucas sequences, Yu. Bilu, G. Hanrot, and P. M. Voutier proved in 2001 that there is always a primitive prime divisor when $n \gt 30$.</p>
+</div>
+
+<h2>An Elementary Proof for Prime Power Exponents</h2>
+<p>The proof of the general theorem is long (we sketch it in the “Going further” section at the end of the lesson). But if the exponent is a prime or a prime power (and in competition problems this is often the case), then orders and LTE do the job in a few lines. It is worth practicing this proof until you can write it out in a contest paper instead of citing the theorem.</p>
+
+<div class="box thm" data-title="Zsigmondy for prime power exponents">
+  <p>Let $a \gt b \ge 1$ be relatively prime integers, $q$ a prime, $k \ge 1$, and $n = q^k$. The number $a^n - b^n$ has a primitive prime divisor, except when $n = 2$ and $a + b$ is a power of $2$.</p>
+</div>
+
+<p><strong>The idea.</strong> Split off the “old” part: $a^{q^k} - b^{q^k}$ is divisible by $a^{q^{k-1}} - b^{q^{k-1}}$. Among the prime divisors of the quotient, those that do not divide the old part are automatically primitive. And if every prime divisor also divides the old part, then these primes fall into a very small set (only $q$ is possible). Moreover, LTE tells us that $q$ appears exactly to the first power. So the quotient could only be $q$, but it is too large for that.</p>
+
+<div class="box proof">
+  <p>Let $A = a^{q^{k-1}}$, $B = b^{q^{k-1}}$. Then $A \gt B \ge 1$, $\gcd(A,\,B) = 1$, and
+  $$a^n - b^n = A^q - B^q = (A - B)\cdot N,$$
+  $$N = A^{q-1} + A^{q-2}B + \ldots + AB^{q-2} + B^{q-1}.$$
+  $N$ is a sum of $q$ terms, each at least $1$, and the first term is $A^{q-1} \ge A \ge 2$. Hence $N \ge q + 1$.</p>
+
+  <p><strong>Step 1: if $p \mid N$ but $p \nmid A - B$, then $p$ is primitive.</strong> In this case $p \mid a^n - b^n$. By property 4 of primitive prime divisors, it is enough to show that $p \nmid a^{n/r} - b^{n/r}$ for the only prime divisor $r = q$ of $n$. But $a^{n/q} - b^{n/q} = A - B$, which $p$ does not divide by assumption.</p>
+
+  <p><strong>Step 2: suppose every prime divisor of $N$ divides $A - B$.</strong> Let $p \mid N$ be a prime (one exists, since $N \gt 1$). Then $A \equiv B \pmod p$, and $p \nmid B$ (otherwise $p \mid A$ would hold too). So
+  all $q$ terms of $N$ are congruent to $B^{q-1}$, that is,
+  $$N \equiv qB^{q-1} \pmod p,$$
+  and since $p \mid N$, we get $p \mid q$, that is, $p = q$. So the only prime divisor of $N$ is $q$, $N = q^s$ ($s \ge 1$), and $q \mid A - B$.</p>
+  <ul>
+    <li><em>If $q$ is odd:</em> by LTE, $v_q(A^q - B^q) = v_q(A - B) + 1$, so $v_q(N) = 1$. Hence $N = q$, contradicting the bound $N \ge q + 1$.</li>
+    <li><em>If $q = 2$ and $k \ge 2$:</em> $N = A + B$, where $A = \bigl(a^{2^{k-2}}\bigr)^2$ and $B = \bigl(b^{2^{k-2}}\bigr)^2$ are perfect squares. Since $2 \mid A - B$ and $\gcd(A,\,B) = 1$, both are odd. Odd squares leave remainder $1$ when divided by $4$, so $A + B \equiv 2 \pmod 4$. Among the powers of $2$, this is possible only for $2$ itself, but $A + B \ge 4 + 1 = 5$. Contradiction.</li>
+    <li><em>If $q = 2$ and $k = 1$:</em> $n = 2$, $N = a + b$, and $a + b$ is a power of $2$. This is exactly the exceptional case.</li>
+  </ul>
+  <p>So unless we are in the exceptional case, the situation of Step 2 is impossible. Hence $N$ has a prime divisor that does not divide $A - B$, and by Step 1 it is primitive.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Where did we use orders, and where LTE?</strong> Orders were needed in Step 1: thanks to them, it suffices to check a single “old” number ($a^{n/q} - b^{n/q}$) instead of all the numbers $a^m - b^m$ ($m \lt n$). LTE was needed in Step 2: it tells us that $q$ divides $N$ only to the first power. Without it we would only know that $N$ is a power of $q$, and that would not lead to a contradiction.</p>
+  <p>The proof also shows why the same argument does not work for every exponent. If $n = 6$, then $n$ has two prime divisors, so there are two “old” parts ($a^3 - b^3$ and $a^2 - b^2$), and after splitting them off, the remaining factor can be very small. For $2^6 - 1 = 63$ this factor is
+  $$\frac{(2^6 - 1)(2 - 1)}{(2^3 - 1)(2^2 - 1)} = \frac{63}{21} = 3,$$
+  which is exactly the largest prime divisor of $6$. That is why there is no new prime.</p>
+</div>
+
+<h2>When May You Cite It?</h2>
+<p>Zsigmondy's theorem is a well-known published result, so in principle it can be cited just like Fermat's little theorem. In practice, several things require care.</p>
+<ul>
+  <li><strong>The problem must not be the theorem itself.</strong> If the problem essentially asks for a special case of Zsigmondy's theorem (for example, “prove that $2^n + 1$ has a prime divisor that does not divide $2^k + 1$ for any $k \lt n$”), then merely citing the theorem is not a solution. Graders rightly consider the problem unsolved in that case.</li>
+  <li><strong>Competition practice varies.</strong> At the International Mathematical Olympiad (IMO), scoring is decided by the coordinators. The general experience is that a well-known theorem may be cited if it is stated precisely, but a short solution resting on big, “overpowered” theorems is risky. At Hungarian competitions (OKTV, the Hungarian National Secondary School Academic Competition; the Kürschák competition, Hungary's oldest math competition; and KöMaL, the Hungarian <em>Mathematical and Physical Journal for Secondary Schools</em>), a complete elementary solution is the safe route.</li>
+  <li><strong>If you cite it, do so precisely.</strong> State which version you are using (difference or sum, $b = 1$ or general). Check and write down the hypotheses ($a \gt b \ge 1$, $\gcd(a,\,b) = 1$), and <em>examine the exceptions separately</em>. They are often exactly the solutions of the problem.</li>
+  <li><strong>Prefer an elementary proof.</strong> If you only need a prime or prime power exponent, the proof above takes half a page. Often even that is not needed: LTE and a size bound get you there directly (see the worked examples). In such cases Zsigmondy's theorem serves as a <em>compass</em>: it shows what is true and where to look for the contradiction. The written solution, however, is elementary.</li>
+</ul>
+
+<div class="box method" data-title="the steps of the Zsigmondy method">
+  <ol>
+    <li><strong>Normal form.</strong> Bring the expression to the form $a^n - b^n$ or $a^n + b^n$ with $a \gt b \ge 1$ and $\gcd(a,\,b) = 1$ (factor out the common divisor; for a negative base, switch to the sum form).</li>
+    <li><strong>Restricting the primes.</strong> Find out what we know about the prime divisors: they all divide a fixed number (for example, $a + 1$), they all divide a smaller term, or they all equal a given prime.</li>
+    <li><strong>The new prime.</strong> Take the primitive prime divisor $p$ belonging to the appropriate exponent, and show that it cannot lie in the restricted set (because it does not divide the smaller terms).</li>
+    <li><strong>The exceptions.</strong> Go through the cases $n = 1$, $n = 2$ ($a + b = 2^s$), and $(2, 1, 6)$. This is where the solutions come from.</li>
+    <li><strong>Elementary version.</strong> If possible, replace Step 3 with a size bound using LTE or with the proof for prime power exponents.</li>
+  </ol>
+</div>
+
+<h2>Application: Exponential Diophantine Equations</h2>
+
+<div class="box example" data-title="$2^n + 1 = x^k$">
+  <p><strong>Problem.</strong> Solve the equation $2^n + 1 = x^k$ in positive integers, where $k \ge 2$.</p>
+  <p><strong>How could we come up with this?</strong> Rewritten, the equation says $x^k - 1 = 2^n$: the <em>only</em> prime divisor of $x^k - 1$ is $2$. By Zsigmondy's theorem, however, $x^k - 1$ has a new prime divisor that does not divide $x - 1$, whereas $2$ does divide $x - 1$ (since $x$ is odd). This is possible only in an exceptional case.</p>
+  <p><strong>Solution via Bang's theorem.</strong> $x$ is odd and $x^k = 2^n + 1 \ge 3$, so $x \ge 3$. If $(x, k)$ is not exceptional, then $x^k - 1$ has a primitive prime divisor $p$. Since $p \mid 2^n$, we get $p = 2$. But $2 \mid x - 1$, and since $k \ge 2$, this contradicts primitivity. So $(x, k)$ is exceptional. Since $x \ge 3$, the case $(2, 6)$ is ruled out, so $k = 2$ and $x + 1$ is a power of $2$. Then $(x - 1)(x + 1) = 2^n$, so $x - 1$ is also a power of $2$. The only two powers of $2$ that differ by $2$ are $2$ and $4$, so $x = 3$ and $2^n = 8$.</p>
+  <p><strong>Elementary solution (LTE and a size bound).</strong> $x \ge 3$ is odd and $x^k - 1 = 2^n$, that is, $v_2(x^k - 1) = n$ and $x^k - 1 = 2^{v_2(x^k - 1)}$.</p>
+  <ul>
+    <li>If $k$ is odd: $v_2(x^k - 1) = v_2(x - 1)$, so $x^k - 1 = 2^{v_2(x-1)} \le x - 1$. But since $k \ge 3$, $x^k - 1 \gt x - 1$. Contradiction.</li>
+    <li>If $k$ is even: by LTE for $p = 2$,
+    $$\begin{aligned}x^k - 1 &= 2^{v_2(x-1) + v_2(x+1) + v_2(k) - 1}\\ &\le (x - 1)(x + 1)\cdot\tfrac k2.\end{aligned}$$
+    Since $k \ge 2$ is even, $x^k - 1 = (x^2 - 1)(x^{k-2} + x^{k-4} + \ldots + 1)$; the second factor has $k/2$ terms, each at least $1$. By the bound, $x^{k-2} + \ldots + x^2 + 1 \le k/2$, which holds only if every term equals $1$, that is, $k = 2$. Then $(x - 1)(x + 1) = 2^n$, both factors are powers of $2$, and they differ by $2$, so $x - 1 = 2$, $x = 3$, $n = 3$.</li>
+  </ul>
+  <p><strong>Result.</strong> The only solution is $n = 3$, $x = 3$, $k = 2$: $2^3 + 1 = 3^2$.</p>
+  <p><em>What should we watch out for?</em> The solution came from the exceptional case. Anyone who cites Zsigmondy's theorem without its exceptions arrives at the wrong answer “no solution.” With LTE for $p = 2$, don't forget the $-1$ term and the split into even and odd cases.</p>
+</div>
+
+<div class="box example" data-title="ISL 2000 N4">
+  <p><strong>Problem.</strong> Find all triples $(a, m, n)$ of positive integers with $a \ge 2$, $m \ge 2$, and $a^m + 1 \mid (a + 1)^n$.</p>
+  <p><strong>Reformulation.</strong> The condition means that every prime divisor of $a^m + 1$ divides $a + 1$. (If this holds, then the divisibility also holds for all sufficiently large $n$. If not, then it holds for no $n$.)</p>
+  <p><strong>Solution via Zsigmondy's theorem.</strong> Consider the number $a^{2m} - 1$. Since $2m \ge 4$, the exponent is neither $1$ nor $2$. If $(a, 2m) \ne (2, 6)$, then there is a primitive prime divisor $p$. Since $p \nmid a^m - 1$, we have $p \mid a^m + 1$. Since $p \nmid a^2 - 1 = (a - 1)(a + 1)$, we have $p \nmid a + 1$. This contradicts the condition. Hence $a = 2$, $m = 3$, and $9 \mid 3^n \iff n \ge 2$.</p>
+  <p><strong>Elementary solution.</strong> Let $p$ be any prime divisor of $a^m + 1$. Then $p \mid a + 1$, that is, $a \equiv -1 \pmod p$.</p>
+  <ul>
+    <li><em>If $m$ is even:</em> $a^m + 1 \equiv 1 + 1 = 2 \pmod p$, so $p = 2$. Hence $a^m + 1$ is a power of $2$. Then $a$ is odd and $a^m$ is an odd square, so $a^m + 1 \equiv 2 \pmod 4$. It follows that $a^m + 1 = 2$, which is impossible since $a \ge 2$.</li>
+    <li><em>If $m$ is odd:</em> for every odd prime $p \mid a^m + 1$ we have $p \mid a + 1$, and by the sum form of LTE, $v_p(a^m + 1) = v_p(a + 1) + v_p(m)$. As for $2$: if $a$ is odd, then
+    $$\frac{a^m + 1}{a + 1} = a^{m-1} - a^{m-2} + \ldots - a + 1$$
+    is a signed sum of $m$ odd numbers, hence odd. So $v_2(a^m + 1) = v_2(a + 1)$. To sum up: in the integer $\frac{a^m + 1}{a + 1}$, the exponent of every prime $p$ is at most $v_p(m)$, that is,
+    $$\frac{a^m + 1}{a + 1} \;\Big|\; m, \qquad\text{so}\qquad \frac{a^m + 1}{a + 1} \le m.$$</li>
+  </ul>
+  <p><strong>Size bound.</strong> Pairing up the terms,
+  $$\begin{aligned}\frac{a^m + 1}{a + 1} &= (a - 1)\,S + 1,\\ S &= a^{m-2} + a^{m-4} + \ldots + a,\end{aligned}$$
+  and since $S \ge a^{m-2}$ and $a - 1 \ge 1$,
+  $$\frac{a^m + 1}{a + 1} \ge a^{m-2} + 1 \ge 2^{m-2} + 1.$$
+  If $m \ge 5$, then $2^{m-2} + 1 \gt m$, by induction: for $m = 5$ we have $9 \gt 5$, and if $2^{m-2} + 1 \gt m$, then
+  $$\begin{aligned}2^{m-1} + 1 &= 2\bigl(2^{m-2} + 1\bigr) - 1\\ &\gt 2m - 1 \ge m + 1.\end{aligned}$$
+  In that case $\frac{a^m + 1}{a + 1} \gt m$, a contradiction. That leaves $m = 3$: $a^2 - a + 1 \le 3$, which gives $a \le 2$, that is, $a = 2$.</p>
+  <p><strong>Result.</strong> $(a, m, n) = (2, 3, n)$ with $n \ge 2$. (Indeed, $2^3 + 1 = 9$ and $9 \mid 3^n \iff n \ge 2$.)</p>
+  <p><em>What should we watch out for?</em> Here, too, the solution comes from the sporadic exception: $2^6 - 1 = 63$ has no primitive prime divisor, which is why every prime divisor of $2^3 + 1 = 9$ (namely $3$) divides $2 + 1$. The two solutions follow the same path: the LTE version is really an elementary proof of the sum version of Zsigmondy's theorem for $a^m + 1$ in the case where every prime divisor divides $a + 1$.</p>
+</div>
+
+<h2>Growth of Prime Divisors in Sequences</h2>
+<p>Zsigmondy's theorem says that (almost) every term of the sequence $u_n = a^n - b^n$ brings a new prime. This also yields bounds on the <em>number</em> and the <em>size</em> of the prime divisors.</p>
+
+<div class="box cor" data-title="the number and size of prime divisors">
+  <p>Let $a \gt b \ge 1$ be relatively prime and $n \ge 1$. Let $\omega(m)$ denote the number of distinct prime divisors of $m$, $P(m)$ its largest prime divisor, and $\tau(n)$ the number of divisors of $n$.</p>
+  <ol>
+    <li>$\omega(a^n - b^n) \ge \tau(n) - 1$, except when $a = 2$, $b = 1$, and $6 \mid n$. In that case $\omega(2^n - 1) \ge \tau(n) - 2$.</li>
+    <li>If $n \ge 3$, then $P(a^n - b^n) \ge n + 1$. If $n \ge 3$ is odd, then $P(a^n - b^n) \ge 2n + 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> For every divisor $d \mid n$ we have $a^d - b^d \mid a^n - b^n$. Let $S_d$ denote the set of primitive prime divisors of $a^d - b^d$. These sets are pairwise disjoint (their elements have order $d$), and they all consist of prime divisors of $a^n - b^n$. By the theorem, $S_d$ is empty in only three cases: $d = 1$ and $a - b = 1$; $d = 2$ and $a + b = 2^s$; $d = 6$ and $(a, b) = (2, 1)$. The first two cannot hold simultaneously, because if $a - b = 1$, then $a + b = 2b + 1 \ge 3$ is odd. And if $(a, b) = (2, 1)$, then $a + b = 3$, so $S_2 \ne \emptyset$, and only $S_1$ and (if $6 \mid n$) $S_6$ are empty. So in general at most one $S_d$ is empty, and in the case $(2, 1)$, $6 \mid n$ at most two are, which gives the bounds.</p>
+  <p><strong>2.</strong> If $n \ge 3$ and we are not in the case $(2, 1, 6)$, then a primitive prime divisor $p$ satisfies $p \equiv 1 \pmod n$, so $p \ge n + 1$. For odd $n$, $p \equiv 1 \pmod{2n}$, so $p \ge 2n + 1$. In the exceptional case, $P(63) = 7 = 6 + 1$, so the claim holds there too.</p>
+</div>
+
+<p>The bound can be sharp: $2^{11} - 1 = 23\cdot 89$ with $23 = 2\cdot 11 + 1$, and $2^4 - 1 = 15$ with $5 = 4 + 1$. The point of the corollary: <strong>$P(a^n - b^n)$ grows at least linearly</strong>, so the prime divisors of all the terms of the sequence together form an infinite set. This is yet another proof that there are infinitely many primes.</p>
+
+<div class="box note" data-title="an elementary counterpart: the Fermat numbers">
+  <p>The phenomenon “every term brings a new prime” can often be achieved in an elementary way, if the terms are <em>pairwise relatively prime</em>. The classic example is the sequence of Fermat numbers $F_k = 2^{2^k} + 1$. If $j \lt k$, then
+  $$F_k - 2 = 2^{2^k} - 1 = F_0F_1\cdots F_{k-1},$$
+  so $F_j \mid F_k - 2$ and $\gcd(F_j,\,F_k) \mid 2$. Since both are odd, they are relatively prime. So every Fermat number brings a new prime, and for every prime divisor $p$ of $F_k$ we have $\operatorname{ord}_p(2) = 2^{k+1}$ (because $2^{2^k} \equiv -1$, but $2^{2^{k+1}} \equiv 1$). These primes therefore leave remainder $1$ when divided by $2^{k+1}$.</p>
+</div>
+
+<p>Behind the property “every term brings a new prime” there is also a simpler structure: the sequence $a^n - b^n$ is a <em>strong divisibility sequence</em>. This can often be used in an elementary solution instead of Zsigmondy's theorem.</p>
+
+<div class="box lemma" data-title="strong divisibility">
+  <p>If $\gcd(a,\,b) = 1$ and $u_n = a^n - b^n$, then for all $k, l \ge 1$,
+  $$\gcd(u_k,\,u_l) = u_{\gcd(k,\,l)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $u_0 = 0$. If $k \gt l$, then
+  $$u_k = a^{k-l}\,u_l + b^l\,u_{k-l}.$$
+  If $t$ is a common divisor of $u_l$ and $u_k$, then $t \mid b^lu_{k-l}$. Since $t \mid a^l - b^l$, we have $\gcd(t,\,b) = 1$ (a common prime divisor would also divide $a$). Hence $t \mid u_{k-l}$. Conversely, by the identity, a common divisor of $u_l$ and $u_{k-l}$ also divides $u_k$. So $\gcd(u_k,\,u_l) = \gcd(u_{k-l},\,u_l)$: the subtractive Euclidean algorithm runs on the indices, stopping at $\gcd(k,\,l)$ and $0$, and $\gcd(u_d,\,u_0) = u_d$.</p>
+</div>
+
+<div class="box example" data-title="no geometric triple in the sequence $3^n - 2^n$">
+  <p><strong>Problem</strong> (classic). Prove that the sequence $a_n = 3^n - 2^n$ ($n \ge 1$) has no three distinct terms that form a geometric sequence in some order.</p>
+  <p><strong>Setup.</strong> The sequence is strictly increasing, since $a_{n+1} - a_n = 2\cdot 3^n - 2^n \gt 0$. Three positive numbers form a geometric sequence in some order if and only if the square of the middle one equals the product of the other two. So we must rule out
+  $$a_m\,a_k = a_l^2,\qquad 1 \le m \lt l \lt k.$$</p>
+  <p><strong>How could we come up with this?</strong> The term $a_k$ with the largest index brings a new prime, which cannot appear on the right-hand side, since that side is made up only of prime divisors of $a_l$.</p>
+  <p><strong>First solution (Zsigmondy).</strong> $\gcd(3,\,2) = 1$, $3 \gt 2$. The exceptions: $n = 1$ (since $3 - 2 = 1$); $n = 2$ is not an exception, because $3 + 2 = 5$ is not a power of $2$; and the case $(2, 1, 6)$ does not occur either. Since $k \ge 3$, $a_k$ has a primitive prime divisor $p$. Then $p \mid a_m a_k = a_l^2$, so $p \mid a_l$ with $l \lt k$. This contradicts primitivity.</p>
+  <p><strong>Second solution (elementary).</strong> Let $d = \gcd(k,\,l)$ and $g = \gcd(a_k,\,a_l)$. By strong divisibility, $g = a_d$. Write $a_k = gu$, $a_l = gw$ with $\gcd(u,\,w) = 1$. The equation gives $g u\,a_m = g^2w^2$, that is, $u\,a_m = g\,w^2$. So $u \mid gw^2$, and since $\gcd(u,\,w) = 1$, we get $u \mid g$. Hence
+  $$a_k = gu \le g^2 = a_d^2.$$
+  Since $d$ is a proper divisor of $k$ ($d \le l \lt k$), we have $d \le j = \lfloor k/2 \rfloor$, and by monotonicity $a_d \le a_j$ and $a_{2j} \le a_k$. Finally,
+  $$a_j^2 = 9^j - 2\cdot 6^j + 4^j \lt 9^j - 4^j = a_{2j},$$
+  because $2\cdot 4^j \lt 2\cdot 6^j$. Putting it together, $a_k \le a_d^2 \le a_j^2 \lt a_{2j} \le a_k$, a contradiction.</p>
+  <p><em>What should we watch out for?</em> In the first solution you must write down which exception occurs for the sequence $3^n - 2^n$ (only $n = 1$), and that it does no harm because $k \ge 3$. The second solution is a “weak but elementary” substitute for Zsigmondy's theorem: strong divisibility plus a size bound. The same idea works for every sequence $a^n - b^n$.</p>
+</div>
+
+<div class="box note" data-title="a new prime in a construction: IMO 2000/5">
+  <p>In the lesson <a href="7-number-theory-04.html">The Lifting the Exponent Lemma (LTE)</a>, we solved IMO 2000/5: there is an $n$ with exactly $2000$ prime divisors such that $n \mid 2^n + 1$. The key step was a prime $p$ that divides $2^{2n} - 2^n + 1$ but not $2^n + 1$. In the language of Zsigmondy's theorem, such a prime is, for example, any primitive prime divisor of $2^{6n} - 1$. Its order is $6n$, so it divides $2^{3n} + 1 = (2^n + 1)(2^{2n} - 2^n + 1)$ (since $6n \nmid 3n$), but it does not divide $2^n + 1$, because that number is a divisor of $2^{2n} - 1$ and $6n \nmid 2n$. (The converse is false: such a prime need not be primitive.) So the theorem would have shown that such a prime certainly exists. In the solution, however, we proved it by hand, with LTE and a $\gcd$ computation, exactly the way it is worth doing in a competition.</p>
+</div>
+
+<details class="more"><summary>Going further: how fast does the largest prime divisor grow?</summary>
+  <p>By the bound above, $P(2^n - 1) \ge n + 1$. Much more is true: in 2013, C. L. Stewart proved that $P(2^n - 1)/n \to \infty$, and he even gave a much stronger, explicit lower bound. The proof uses deep tools from the theory of transcendental numbers. At the same time, we still do not know whether there are infinitely many Mersenne primes (primes of the form $2^q - 1$).</p>
+</details>
+
+<h2>Prime Divisors of Polynomial Values, Revisited</h2>
+<p>By Schur's theorem, a nonconstant polynomial with integer coefficients has infinitely many prime divisors, but the theorem does not tell us <em>which</em> primes they are. Using orders, we can determine them exactly for an important family of polynomials. For this, let's recall the cyclotomic polynomials from the “Going further” section of the lesson <a href="7-algebra-04.html">Roots of Unity and Their Applications</a>.</p>
+
+<div class="box note" data-title="reminder: cyclotomic polynomials">
+  <p>If $\varepsilon$ is a primitive $n$th root of unity, then the $n$th cyclotomic polynomial is
+  $$\Phi_n(x) = \prod_{\substack{1 \le k \le n\\ \gcd(k,\,n) = 1}}\bigl(x - \varepsilon^k\bigr),$$
+  and
+  $$x^n - 1 = \prod_{d \mid n}\Phi_d(x).$$
+  $\Phi_n$ has integer coefficients, leading coefficient $1$, and degree $\varphi(n)$. (The coefficients are integers by strong induction: $\Phi_n = (x^n - 1) \big/ \prod_{d \mid n,\ d \lt n}\Phi_d$, and the quotient of polynomial long division by a polynomial with integer coefficients and leading coefficient $1$ has integer coefficients.) For example, $\Phi_p(x) = 1 + x + \ldots + x^{p-1}$ ($p$ prime), $\Phi_4 = x^2 + 1$, $\Phi_6 = x^2 - x + 1$, $\Phi_8 = x^4 + 1$.</p>
+  <p>The factorization implies: if $d \mid n$ and $d \lt n$, then
+  $$\frac{x^n - 1}{x^d - 1} = \prod_{e \mid n,\ e \nmid d}\Phi_e(x),$$
+  and $\Phi_n$ appears in this product. Hence $\Phi_n(x)$ divides the polynomial $1 + x^d + x^{2d} + \ldots + x^{n-d}$, and for an integer $a$, $\Phi_n(a)$ divides its value.</p>
+</div>
+
+<div class="box lemma" data-title="prime divisors of $\Phi_n(a)$">
+  <p>Let $a$ be an integer, $n \ge 1$, and let $p$ be a prime with $p \mid \Phi_n(a)$ but $p \nmid n$. Then $\operatorname{ord}_p(a) = n$, and therefore $p \equiv 1 \pmod n$.</p>
+</div>
+<div class="box proof">
+  <p>Since $\Phi_n(a) \mid a^n - 1$, we have $p \mid a^n - 1$, so $p \nmid a$. Let $d = \operatorname{ord}_p(a)$; then $d \mid n$. Suppose that $d \lt n$. By the reminder,
+  $$p \mid \Phi_n(a) \mid 1 + a^d + a^{2d} + \ldots + a^{n-d}.$$
+  Here $a^d \equiv 1 \pmod p$, so the right-hand side is congruent to a sum of $\frac nd$ ones: $p \mid \frac nd$, and therefore $p \mid n$. This is a contradiction, so $d = n$. Finally, $n = d \mid p - 1$.</p>
+</div>
+
+<div class="box thm" data-title="there are infinitely many primes $p \equiv 1 \pmod n$">
+  <p>For every integer $n \ge 1$, there are infinitely many primes $p$ with $p \equiv 1 \pmod n$.</p>
+</div>
+<div class="box proof">
+  <p>By Schur's theorem, the nonconstant polynomial $\Phi_n$ has infinitely many prime divisors. Only finitely many of them divide $n$. By the lemma, all the others leave remainder $1$ when divided by $n$.</p>
+</div>
+
+<p>The converse is also true: if $p \equiv 1 \pmod n$, then $p$ is a prime divisor of $\Phi_n$. Indeed, if $g$ is a primitive root modulo $p$, then $a = g^{(p-1)/n}$ has order $n$. So $p \mid a^n - 1 = \prod_{d \mid n}\Phi_d(a)$, hence $p$ divides some $\Phi_d(a)$. Since $p \gt n \ge d$, we have $p \nmid d$, and then by the lemma $\operatorname{ord}_p(a) = d$, that is, $d = n$. <strong>So the prime divisors of $\Phi_n$ are exactly the primes $p \equiv 1 \pmod n$, plus possibly a few primes dividing $n$.</strong> For example, the odd prime divisors of $x^2 + 1$ are the primes of the form $4k + 1$, the odd prime divisors of $x^4 + 1$ are those of the form $8k + 1$, and the prime divisors of $x^2 + x + 1$ are $3$ and the primes of the form $3k + 1$.</p>
+
+<p>For a prime $n = q$, we already saw this in the <a href="7-number-theory-01.html">lesson on orders</a> (the prime divisors of $\Phi_q(a) = 1 + a + \ldots + a^{q-1}$ are $q$ and the primes that leave remainder $1$ when divided by $q$); the problem ISL 2006 N5 there (from the IMO Shortlist) is also built on this. Now, with the cyclotomic polynomial $\Phi_n$, we have obtained the same for arbitrary $n$.</p>
+
+<p>The connection with Zsigmondy's theorem: if $p \nmid n$, then $p \mid \Phi_n(a)$ means exactly that $p$ is a primitive prime divisor of $a^n - 1$. So Zsigmondy's theorem states that $\Phi_n(a)$ (apart from the exceptions) has a prime divisor that does not divide $n$.</p>
+
+<div class="box example" data-title="IMO 2003/6">
+  <p><strong>Problem.</strong> Let $p$ be a prime. Prove that there exists a prime $q$ such that for no integer $n$ does $q$ divide the number $n^p - p$.</p>
+  <p><strong>How could we come up with this?</strong> We need a $q$ for which $p$ is not a $p$th power modulo $q$. If $q \not\equiv 1 \pmod p$, then the map $x \mapsto x^p$ modulo $q$ is a bijection, so every residue is a $p$th power; such a $q$ does not work. It is natural to look for a $q$ for which the order of $p$ is itself $p$: these are the prime divisors of $\Phi_p(p) = 1 + p + \ldots + p^{p-1}$. They are all $\equiv 1 \pmod p$, but $p$th powers require “even more”: it turns out that the condition $q \not\equiv 1 \pmod{p^2}$ suffices.</p>
+  <p><strong>Step 1: choosing $q$.</strong> Let
+  $$N = 1 + p + p^2 + \ldots + p^{p-1} = \frac{p^p - 1}{p - 1}.$$
+  Modulo $p^2$, the terms divisible by $p^2$ vanish: $N \equiv 1 + p \pmod{p^2}$. If every prime divisor of $N$ left remainder $1$ when divided by $p^2$, then so would their product $N$: $N \equiv 1 \pmod{p^2}$, but $1 + p \not\equiv 1$. Hence there is a prime $q \mid N$ with $p^2 \nmid q - 1$. Since $N \equiv 1 \pmod p$, we have $q \ne p$.</p>
+  <p><strong>Step 2: $q$ works.</strong> Suppose, for contradiction, that $q \mid n^p - p$ for some $n$. If $q \mid n$, then $q \mid p$, which is impossible since $q \ne p$. So $q \nmid n$. Since $q \mid N \mid p^p - 1$,
+  $$n^{p^2} = (n^p)^p \equiv p^p \equiv 1 \pmod q.$$
+  So $d = \operatorname{ord}_q(n)$ divides $p^2$ and (by Fermat's little theorem) also $q - 1$. Since $p^2 \nmid q - 1$, $d$ can only be $1$ or $p$, so $d \mid p$ and $n^p \equiv 1 \pmod q$. It follows that $p \equiv n^p \equiv 1 \pmod q$. But then
+  $$N \equiv \underbrace{1 + 1 + \ldots + 1}_{p} = p \pmod q,$$
+  and since $q \mid N$, we get $q \mid p$. Contradiction. So $q$ divides $n^p - p$ for no $n$.</p>
+  <p><strong>Connection to this lesson.</strong> $N = \Phi_p(p)$, and by the lemma every prime divisor $q \ne p$ of it has order $\operatorname{ord}_q(p) = p$; that is, $q$ is a primitive prime divisor of $p^p - 1$, and $q \equiv 1 \pmod p$. The solution hinges on the fact that among these primitive primes there is one that is <em>not</em> $\equiv 1 \pmod{p^2}$. A simple remainder computation gave us this.</p>
+  <p><em>What should we watch out for?</em> The case $q \mid n$ must be handled separately before talking about orders. At the step “$d \mid p^2$ and $d \mid q - 1$, so $d \mid p$” you must state that $d \ne p^2$ because $p^2 \nmid q - 1$. A small case: for $p = 3$, $N = 13$, $13 \not\equiv 1 \pmod 9$, and indeed the cubes modulo $13$ are only $0, 1, 5, 8, 12$; $3$ is not among them.</p>
+</div>
+
+<details class="more"><summary>Going further: an outline of the proof of Bang's theorem</summary>
+  <p>By refining the previous lemma, the case $b = 1$ can be handled in general. Let $a \ge 2$, $n \ge 3$, and suppose that $a^n - 1$ has no primitive prime divisor.</p>
+  <p><strong>Step 1.</strong> For every prime divisor $p$ of $\Phi_n(a)$ we have $p \mid n$ (otherwise, by the lemma, $p$ would be primitive). Let $d = \operatorname{ord}_p(a) \lt n$. The proof of the lemma gives $p \mid \frac nd$. If $\frac nd$ had a prime divisor $r \ne p$, then $d \mid m$ for $m = \frac nr$, and the same computation would give $p \mid \frac nm = r$. Contradiction. So $n = d\cdot p^j$ ($j \ge 1$), and since $d \mid p - 1$, $p$ is the <em>largest</em> prime divisor of $n$. Hence $\Phi_n(a)$ has at most one prime divisor: the largest prime divisor of $n$.</p>
+  <p><strong>Step 2.</strong> By LTE, $p^2 \nmid \Phi_n(a)$. If $p$ is odd, then $p \mid a^d - 1 \mid a^{n/p} - 1$, and
+  $$v_p\Bigl(\frac{a^n - 1}{a^{n/p} - 1}\Bigr) = v_p(n) - v_p\bigl(\tfrac np\bigr) = 1,$$
+  and $\Phi_n(a)$ divides this quotient. If $p = 2$, then $n$ is a power of $2$, and we have already dealt with that case. Hence $\Phi_n(a) \in \{1, p\}$.</p>
+  <p><strong>Step 3: a size bound.</strong> $\Phi_n(a) = \prod\abs{a - \varepsilon^k}$, and for every root of unity $\varepsilon^k \ne 1$ we have $\abs{a - \varepsilon^k} \gt a - 1$. Hence $\Phi_n(a) \gt (a - 1)^{\varphi(n)}$. If $a \ge 3$, this is at least $2^{\varphi(n)} \ge 2^{p-1} \ge p$ (because $p \mid n$ implies $p - 1 \mid \varphi(n)$). Contradiction. The case $a = 2$ requires a finer bound on the factors $\abs{2 - \varepsilon^k}$. This gives a contradiction for every $n \ge 3$ except $n = 6$, where indeed $\Phi_6(2) = 3 = p$.</p>
+  <p>The general case ($b \gt 1$) goes the same way, using the homogeneous polynomial $\Phi_n(a, b) = b^{\varphi(n)}\Phi_n(a/b)$.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Bases that are not relatively prime.</strong> $6^n - 2^n = 2^n(3^n - 1)$: here the theorem must be applied to the number $3^n - 1$. If you do not factor out the common divisor, the notion of “primitive” is meaningless ($2$ divides every term).</li>
+    <li><strong>Leaving out the exceptions.</strong> The case $n = 2$ ($a + b = 2^s$), $2^6 - 1$, and, in the sum version, $2^3 + 1$. These are the typical solutions of the problems. Anyone who forgets them rules out the correct answer.</li>
+    <li><strong>Negative base.</strong> We stated the theorem for $a \gt b \ge 1$. For odd $n$, $a^n - (-b)^n$ is $a^n + b^n$, and then the sum version is needed. For even $n$, the expression is $a^n - b^n$.</li>
+    <li><strong>“Does not divide $a - b$” is not the same as primitive.</strong> Primitivity requires $p \nmid a^k - b^k$ for every $k \lt n$ (or the equivalent $\operatorname{ord} = n$). For example, for $2^4 - 1 = 15$, the prime $3$ does not divide $2 - 1 = 1$, yet it is not primitive, because $3 \mid 2^2 - 1$. The primitive prime divisor is $5$ ($\operatorname{ord}_5(2) = 4$).</li>
+    <li><strong>A primitive prime need not be large.</strong> Only $p \equiv 1 \pmod n$ is guaranteed, so $p \ge n + 1$. It is not true that $p \gt a$ or $p \gt a^{n/2}$, and the exponent of a primitive prime can also be greater than $1$.</li>
+    <li><strong>Overinterpreting Schur's theorem.</strong> Infinitely many prime divisors does not mean that every prime divides some value of the polynomial. The values of $x^4 + 1$ are never divisible by $3$, $5$, or $7$.</li>
+    <li><strong>Citing instead of solving.</strong> If the problem is essentially a special case of Zsigmondy's theorem, citing the theorem is not a solution. In that case you must write out the proof for prime power exponents or an argument using LTE.</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it up?">
+  <ol>
+    <li><strong>State the theorem precisely.</strong> “By Zsigmondy's theorem, if $a \gt b \ge 1$ are relatively prime, then $a^n - b^n$ has a primitive prime divisor, except when …”, with all three exceptions. For the sum version, with the exception $2^3 + 1$.</li>
+    <li><strong>Check the hypotheses for the specific numbers.</strong> Write down what $a$, $b$, and $n$ are, why they are relatively prime, and why the case is not exceptional (or handle it separately).</li>
+    <li><strong>Using primitivity.</strong> State for which $k \lt n$ you use $p \nmid a^k - b^k$, and why the contradiction follows from it.</li>
+    <li><strong>In an argument with orders,</strong> write down that $p \nmid a$ (or $p \nmid b$) before talking about the order, and that the order divides the exponent.</li>
+    <li><strong>With LTE,</strong> list the hypotheses ($p$ odd, $p \mid a - b$, $p \nmid ab$; for the sum, $n$ odd; for $p = 2$, $n$ even and the $-1$ term).</li>
+    <li><strong>The size bound</strong> must be complete: if “$N \le m$, but $N$ grows faster,” then compute the small cases and give an induction or a direct bound for the large ones.</li>
+    <li><strong>At the end, check</strong> the solutions you found by substitution.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>$2^{12} - 1 = 4095 = 3^2\cdot5\cdot7\cdot13$. Which is its primitive prime divisor?</p>
+  <div class="check" data-answer="13" data-label="$p =$"></div>
+  <details class="hint"><p>Compute the order of $2$ modulo $3$, $5$, $7$, and $13$.</p></details>
+  <details class="solution"><p>The primitive prime divisor is the one for which $\operatorname{ord}_p(2) = 12$. $\operatorname{ord}_3(2) = 2$ ($4 \equiv 1$), $\operatorname{ord}_5(2) = 4$ ($16 \equiv 1$), $\operatorname{ord}_7(2) = 3$ ($8 \equiv 1$). Modulo $13$, the powers of $2$ are $2, 4, 8, 3, 6, 12, \ldots$, so $2^6 \equiv -1$, $2^{12} \equiv 1$, and the order divides $12$ but divides neither $6$ nor $4$: $2^4 = 16 \equiv 3 \ne 1$. Hence $\operatorname{ord}_{13}(2) = 12$, and the primitive prime divisor is $13$. (Consistently, $13 \equiv 1 \pmod{12}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>For which triples $(a, b, n)$ does the number $a^n - b^n$ have <em>no</em> primitive prime divisor? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$(2, 1, 6)$</li>
+    <li data-correct>$(5, 3, 2)$</li>
+    <li>$(4, 1, 2)$</li>
+    <li>$(2, 1, 3)$</li>
+    <li data-correct>$(8, 7, 1)$</li>
+    <li>$(3, 2, 6)$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$(2, 1, 6)$: $63 = 3^2\cdot7$, the sporadic exception.</li>
+    <li>$(5, 3, 2)$: $5 + 3 = 8 = 2^3$, an exception; indeed $25 - 9 = 16$, and $2 \mid 5 - 3$.</li>
+    <li>$(4, 1, 2)$: $4 + 1 = 5$ is not a power of $2$; $15 = 3\cdot 5$, and $5$ is primitive ($5 \nmid 3$).</li>
+    <li>$(2, 1, 3)$: $7$ is prime and $7 \nmid 1$, so it is primitive.</li>
+    <li>$(8, 7, 1)$: $8 - 7 = 1$ has no prime divisor, an exception.</li>
+    <li>$(3, 2, 6)$: $729 - 64 = 665 = 5\cdot7\cdot19$. Here $5 \mid 3^2 - 2^2$ and $19 \mid 3^3 - 2^3$, but $7$ is primitive: the numbers $3^k - 2^k$ for $k = 1, \ldots, 5$ are $1, 5, 19, 65, 211$, and $7$ divides none of them.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>$2^{10} + 1 = 1025 = 5^2\cdot 41$. Which of its prime divisors divides none of the numbers $2^k + 1$ with $1 \le k \lt 10$? If this prime is $p$, what is $\operatorname{ord}_p(2)$?</p>
+  <div class="check" data-answer="41" data-label="the prime:"></div>
+  <div class="check" data-answer="20" data-label="the order:"></div>
+  <details class="solution"><p>$5$ divides $2^2 + 1$, so it is not new. For $41$: $2^{10} = 1024 = 24\cdot 41 + 40$, so $2^{10} \equiv -1 \pmod{41}$ and $2^{20} \equiv 1$. The order divides $20$, but it does not divide $10$ (since $2^{10} \equiv -1 \ne 1$), and it does not divide $4$ ($2^4 = 16 \ne 1$). Hence $\operatorname{ord}_{41}(2) = 20$. If $41 \mid 2^k + 1$, then $41 \mid 2^{2k} - 1$, so $20 \mid 2k$, $10 \mid k$, and therefore $k \ge 10$. So $41$ is the new prime: it is a primitive prime divisor of $2^{20} - 1$, as the proof of the sum version shows.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="proof">
+  <p>Prove in an elementary way (without Zsigmondy's theorem) that $2^{2^k} - 1$ has at least $k$ distinct prime divisors ($k \ge 1$). What does Zsigmondy's theorem say about this?</p>
+  <details class="hint"><p>Factor repeatedly using $x^2 - 1 = (x - 1)(x + 1)$.</p></details>
+  <details class="solution"><p>Let $F_j = 2^{2^j} + 1$. Applying the identity $x^2 - 1 = (x - 1)(x + 1)$ repeatedly (by induction on $k$),
+  $$\begin{aligned}2^{2^k} - 1 &= (2^{2^{k-1}} - 1)\,F_{k-1}\\ &= \ldots = F_0F_1\cdots F_{k-1}.\end{aligned}$$
+  If $j \lt i \le k - 1$, then the same identity for $i$ gives $F_i - 2 = 2^{2^i} - 1 = F_0\cdots F_{i-1}$, so $F_j \mid F_i - 2$. Hence $\gcd(F_j,\,F_i) \mid 2$, and since both are odd, they are relatively prime. Each of the $k$ pairwise relatively prime factors greater than $1$ has its own prime divisor, and these are distinct. So there are at least $k$ distinct prime divisors.</p>
+  <p>By Zsigmondy's theorem, each of the divisors $d = 2, 4, \ldots, 2^k$ yields a primitive prime divisor ($d = 2$ is not an exception either, because $2 + 1 = 3$ is not a power of $2$), which again gives $k$ primes. Here the elementary proof gives the same result, and the exponent $2^k$ is a prime power, so the lesson's theorem for prime power exponents would also suffice.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>By Zsigmondy's theorem, at least how many distinct prime divisors does the number $2^{60} - 1$ have? (Give the lower bound that can be read off from the theorem.)</p>
+  <div class="check" data-answer="10"></div>
+  <details class="hint"><p>Every divisor $d \mid 60$ has a primitive prime divisor belonging to it, except for two divisors.</p></details>
+  <details class="solution"><p>The number of divisors of $60$ is $\tau(60) = 3\cdot2\cdot2 = 12$. For every $d \mid 60$ we have $2^d - 1 \mid 2^{60} - 1$, and the primitive prime divisors of $2^d - 1$ are different for different $d$. There is no primitive prime divisor for $d = 1$ ($2 - 1 = 1$) and $d = 6$. ($d = 2$ is not exceptional, because $2 + 1 = 3$ is not a power of $2$.) Hence there are at least $12 - 2 = 10$ distinct prime divisors.</p>
+  <p>In fact, $2^{60} - 1 = 3^2\cdot5^2\cdot7\cdot11\cdot13\cdot31\cdot41\cdot61\cdot151\cdot331\cdot1321$, so there are $11$ prime divisors: the exponent $d = 60$ has two primitive prime divisors ($61$ and $1321$, both $\equiv 1 \pmod{60}$).</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="classic">
+  <p>Find all positive integers $n$ for which $2^n + 1$ is a power of $3$. Solve it in an elementary way (with LTE), and also check the answer using the sum version of Zsigmondy's theorem.</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="$n\in$"></div>
+  <details class="hint"><p>For even $n$, look at the remainder modulo $3$. For odd $n$, $v_3(2^n + 1) = 1 + v_3(n)$.</p></details>
+  <details class="solution"><p><strong>Elementary solution.</strong> Let $2^n + 1 = 3^k$, $k \ge 1$. If $n$ is even, then $2^n = 4^{n/2} \equiv 1 \pmod 3$, so $2^n + 1 \equiv 2 \pmod 3$, a contradiction. So $n$ is odd. Then $3 \mid 2 + 1$, and by the sum form of LTE,
+  $$\begin{aligned}k = v_3(2^n + 1) &= v_3(2 + 1) + v_3(n)\\ &= 1 + v_3(n).\end{aligned}$$
+  Hence $3^{k-1} \mid n$, so $3^{k-1} \le n$, and
+  $$2^n + 1 = 3^k = 3\cdot 3^{k-1} \le 3n.$$
+  If $n \ge 4$, then $2^n + 1 \gt 3n$ (by induction: for $n = 4$, $17 \gt 12$, and in the step $n \to n + 1$ the left-hand side increases by $2^n \ge 16$, the right-hand side by $3$). So $n \le 3$, and $n$ is odd: $n = 1$ ($3 = 3^1$) and $n = 3$ ($9 = 3^2$) both work.</p>
+  <p><strong>Via Zsigmondy.</strong> If $n \ge 2$ and $n \ne 3$, then $2^n + 1$ has a prime divisor that does not divide $2^1 + 1 = 3$, so it is not $3$. So only $n = 1$ and $n = 3$ are possible, and both work.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Prove that every odd prime divisor of the polynomial $x^4 + 1$ is of the form $8k + 1$, and deduce from this that there are infinitely many primes of the form $8k + 1$.</p>
+  <details class="solution"><p>Let $p$ be an odd prime with $p \mid a^4 + 1$ for some integer $a$. Then $p \nmid a$ (otherwise $p \mid 1$), and $a^4 \equiv -1 \pmod p$, so $a^8 \equiv 1$. The order divides $8$ but does not divide $4$ (because $a^4 \equiv -1 \not\equiv 1$, since $p \ne 2$). Hence $\operatorname{ord}_p(a) = 8$ and $8 \mid p - 1$.</p>
+  <p>By Schur's theorem, $x^4 + 1$ has infinitely many prime divisors. Among them only $2$ is even (for example, $2 \mid 1^4 + 1$). All the others are of the form $8k + 1$, so there are infinitely many such primes.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="proof">
+  <p>Let $q$ be an odd prime and $a \ge 2$ an integer. Prove in an elementary way that the number
+  $$N = \frac{a^q + 1}{a + 1}$$
+  has a prime divisor $p$ with $p \equiv 1 \pmod{2q}$, except in the case $a = 2$, $q = 3$.</p>
+  <details class="hint"><p>Follow the proof for prime power exponents: if $p \mid N$ and $p \mid a + 1$, then $N \equiv q \pmod p$. If $p \nmid a + 1$, what is $\operatorname{ord}_p(a)$?</p></details>
+  <details class="solution"><p>$N = a^{q-1} - a^{q-2} + \ldots - a + 1$ is an integer, and it is odd: if $a$ is even, every term except the last is even; if $a$ is odd, it is a signed sum of $q$ odd numbers. So every prime divisor of $N$ is odd.</p>
+  <p><strong>Step 1: if $p \mid N$ and $p \nmid a + 1$, then $p \equiv 1 \pmod{2q}$.</strong> Since $p \mid a^q + 1$, we have $p \nmid a$, $a^q \equiv -1$, and $a^{2q} \equiv 1 \pmod p$. So $\operatorname{ord}_p(a)$ divides $2q$ but does not divide $q$ ($a^q \equiv -1 \ne 1$, because $p$ is odd). Hence the order is $2$ or $2q$. If it were $2$, then $p \mid a^2 - 1 = (a - 1)(a + 1)$. In the case $p \mid a - 1$ we would get $a^q + 1 \equiv 2$, which is impossible; the case $p \mid a + 1$ is excluded by assumption. So the order is $2q$, and $2q \mid p - 1$.</p>
+  <p><strong>Step 2: suppose every prime divisor of $N$ divides $a + 1$.</strong> Let $p \mid N$. Then $a \equiv -1 \pmod p$, and
+  $$\begin{aligned}N &= \sum_{i=0}^{q-1}(-a)^{i}\\ &\equiv \sum_{i=0}^{q-1}1 = q \pmod p,\end{aligned}$$
+  so $p = q$, and $N$ is a power of $q$. By the sum form of LTE ($q \mid a + 1$, $q$ odd), $v_q(a^q + 1) = v_q(a + 1) + 1$, so $v_q(N) = 1$, that is, $N = q$.</p>
+  <p><strong>Step 3: a size bound.</strong> Since $a \ge 2$, we have $a + 1 \le \frac32 a$, so
+  $$N = \frac{a^q + 1}{a + 1} \gt \frac{a^q}{\frac32 a} = \frac23a^{q-1} \ge \frac{2^q}{3}.$$
+  If $q \ge 5$, then $\frac{2^q}{3} \gt q$, by induction: for $q = 5$, $\frac{32}{3} \gt 5$, and if $\frac{2^q}{3} \gt q$, then $\frac{2^{q+1}}{3} \gt 2q \ge q + 1$. If $q = 3$, then $N = a^2 - a + 1$, which is at least $7 \gt 3$ for $a \ge 3$. So $N = q$ is possible only for $a = 2$, $q = 3$ ($N = 3$). In every other case the situation of Step 2 is impossible, so there is a $p \mid N$ with $p \nmid a + 1$, and by Step 1, $p \equiv 1 \pmod{2q}$.</p>
+  <p><em>Remark.</em> This is the sum version of Zsigmondy's theorem for a prime exponent: $p$ is a primitive prime divisor of $a^{2q} - 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="ISL 2002 N3">
+  <p>Let $p_1, \ldots, p_n$ be distinct primes greater than $3$. Prove that the number $2^{p_1p_2\cdots p_n} + 1$ has at least $4^n$ positive divisors. Give one solution using Zsigmondy's theorem and one elementary solution.</p>
+  <details class="hint"><p>Via Zsigmondy: for every divisor $d$ of $P = p_1\cdots p_n$, find a prime $q$ with $\operatorname{ord}_q(2) = 2d$. It divides $2^d + 1$.</p></details>
+  <details class="hint"><p>Elementary: induction on $n$. If $M \mid N$ and $M^2 \lt N$, then $\tau(N) \ge 2\tau(M)$, because $d$ and $N/d$ are different divisors. What is $\gcd\bigl(2^a + 1,\ 2^q + 1\bigr)$ if $q \nmid a$ and both $a$ and $q$ are odd?</p></details>
+  <details class="solution">
+  <p>Let $P = p_1p_2\cdots p_n$ (an odd number) and $N = 2^P + 1$. Let $\tau(m)$ denote the number of positive divisors of $m$.</p>
+  <p><strong>Solution via Zsigmondy's theorem.</strong> $P$ has $2^n$ divisors. For every divisor $d \mid P$, consider the number $2^{2d} - 1$. This is not an exceptional case: for $2d = 2$, $2 + 1 = 3$ is not a power of $2$, and $2d = 6$ is impossible because $3 \nmid P$. Let $q_d$ be a primitive prime divisor of $2^{2d} - 1$; then $\operatorname{ord}_{q_d}(2) = 2d$. In the factorization $2^{2d} - 1 = (2^d - 1)(2^d + 1)$ we have $q_d \nmid 2^d - 1$, so $q_d \mid 2^d + 1$. Since $P/d$ is odd, $2^d + 1 \mid 2^P + 1$ (because $y + 1 \mid y^{P/d} + 1$), so $q_d \mid N$. The primes $q_d$ are pairwise distinct, because their orders are different.</p>
+  <p>So $N$ has at least $2^n$ distinct prime divisors, and hence at least $2^{2^n}$ divisors (the product of any subset of the prime divisors is a divisor). Finally, $2^n \ge 2n$ for every $n \ge 1$ (equality for $n = 1$, and if $2^n \ge 2n$, then $2^{n+1} \ge 4n \ge 2(n + 1)$), so $2^{2^n} \ge 2^{2n} = 4^n$.</p>
+  <p><strong>Elementary solution.</strong> Two lemmas.</p>
+  <ul>
+    <li>(i) If $q \gt 3$ is a prime, then $v_3(2^q + 1) = 1$. Indeed, $3 \mid 2 + 1$ and $q$ is odd, so by the sum form of LTE, $v_3(2^q + 1) = v_3(3) + v_3(q) = 1$.</li>
+    <li>(ii) If $M \mid N$ and $M^2 \lt N$, then $\tau(N) \ge 2\tau(M)$. Indeed, every divisor $d$ of $M$ is also a divisor of $N$, and $d \le M \lt \sqrt N$, so $N/d \gt \sqrt N$. So the numbers $d$ and the numbers of the form $N/d$ give $2\tau(M)$ distinct divisors.</li>
+  </ul>
+  <p>We now proceed by induction on $n$.</p>
+  <p><em>$n = 1$:</em> $2^{p_1} + 1 = 3m$, where $3 \nmid m$ by (i), and $m \ge \frac{33}{3} = 11$. Since $\gcd(3,\,m) = 1$ and $m \gt 1$, the number of divisors is at least $\tau(3)\cdot\tau(m) \ge 2\cdot 2 = 4$.</p>
+  <p><em>$n - 1 \to n$ ($n \ge 2$):</em> let $a = p_1\cdots p_{n-1}$, $q = p_n$, and $x = 2^a$. Then $N = x^q + 1$, and by the inductive hypothesis $\tau(x + 1) \ge 4^{n-1}$. Let $m = \frac{2^q + 1}{3}$; by (i), $3 \nmid m$, and $m \ge 11$.</p>
+  <ul>
+    <li><em>Divisibility.</em> $x + 1 \mid x^q + 1 = N$, because $q$ is odd, and $2^q + 1 \mid N$, because $a$ is odd. Hence $m \mid N$ as well.</li>
+    <li><em>Relative primality.</em> If a prime $r$ divides both $x + 1$ and $m$, then $r$ is odd, and $2^a \equiv -1$ and $2^q \equiv -1 \pmod r$. So $\operatorname{ord}_r(2)$ divides $2a$ and $2q$, hence also $\gcd(2a,\,2q) = 2$ (because $q \nmid a$). It follows that $r \mid 2^2 - 1 = 3$, but $3 \nmid m$. Contradiction, so $\gcd(x + 1,\,m) = 1$.</li>
+    <li><em>Size.</em> Let $M = (x + 1)\,m$; by the above, $M \mid N$ and $\tau(M) = \tau(x + 1)\,\tau(m) \ge 2\cdot 4^{n-1}$. Since $x \ge 2^5$, we have $x + 1 \lt 2x$, and $m \lt 2^q$, so $M^2 \lt 4x^2\cdot 4^q = x^2\cdot 2^{2q+2}$. On the other hand, $N \gt x^q = x^2\cdot x^{q-2} \ge x^2\cdot 2^{5q-10}$, and $5q - 10 \ge 2q + 2$ because $q \ge 5$. Hence $M^2 \lt N$.</li>
+  </ul>
+  <p>By (ii), $\tau(N) \ge 2\tau(M) \ge 4\cdot 4^{n-1} = 4^n$.</p>
+  <p><em>Remark.</em> Zsigmondy's theorem gives a much stronger bound ($2^{2^n}$ divisors). In each step, the elementary solution splits off only one “new” factor that is relatively prime to the old part; this is the elementary version of the Zsigmondy method.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="classic">
+  <p>Find all quadruples $(a, n, p, m)$, where $a \ge 2$, $n \ge 2$, $m \ge 1$ are integers, $p$ is a prime, and
+  $$a^n - 1 = p^m.$$</p>
+  <details class="hint"><p>If $a \ge 3$, then $a - 1$ has a prime divisor, and it can only be $p$. In the case $a = 2$, look at the remainder modulo $4$.</p></details>
+  <details class="solution"><p><strong>Case 1: $a \ge 3$.</strong> The number $a - 1 \ge 2$ has a prime divisor, and since $a - 1 \mid a^n - 1 = p^m$, it can only be $p$: $p \mid a - 1$. If $a^n - 1$ had a primitive prime divisor $r$, then $r \nmid a - 1$ (since $n \ge 2$), so $r \ne p$, but $r \mid p^m$. Contradiction. So $(a, n)$ is exceptional. Since $a \ge 3$, this can only be $n = 2$ with $a + 1 = 2^s$. Then $2$ is a prime divisor of $p^m = (a - 1)(a + 1)$, so $p = 2$, and $a - 1$ is also a power of $2$. Two powers of $2$ that differ by $2$: $2$ and $4$, so $a = 3$: $3^2 - 1 = 8 = 2^3$.</p>
+  <p><strong>Case 2: $a = 2$.</strong> $2^n - 1 = p^m$ with $p$ odd. Since $n \ge 2$, $2^n - 1 \equiv 3 \pmod 4$. If $m$ were even, $p^m$ would be an odd square, $\equiv 1 \pmod 4$, a contradiction. So $m$ is odd. If $m \ge 3$:
+  $$\begin{aligned}2^n &= p^m + 1\\ &= (p + 1)\bigl(p^{m-1} - p^{m-2} + \ldots + 1\bigr),\end{aligned}$$
+  where the second factor is a signed sum of $m$ odd numbers, hence odd, and greater than $1$ (because $p^m + 1 \gt p + 1$). An odd number greater than $1$ is not a divisor of $2^n$, a contradiction. Hence $m = 1$: $2^n - 1 = p$ is a prime (a Mersenne prime). Then $n$ is necessarily prime, because $d \mid n$ implies $2^d - 1 \mid 2^n - 1$.</p>
+  <p><strong>Result.</strong> $(a, n, p, m) = (3, 2, 2, 3)$, and $(2, n, 2^n - 1, 1)$ whenever $2^n - 1$ is prime (then $n$ is prime; for example, $n = 2, 3, 5, 7, 13$).</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="ISL 1997/14">
+  <p>Let $a \ge 2$ and $m \lt n$ be positive integers, and suppose that $a^m - 1$ and $a^n - 1$ have the same prime divisors. Prove that then $m = 1$, $n = 2$, and $a + 1$ is a power of $2$. Show that this case really occurs.</p>
+  <details class="solution"><p>Since $m \ge 1$ and $m \lt n$, we have $n \ge 2$. If $a^n - 1$ had a primitive prime divisor $r$, then $r \nmid a^m - 1$ (since $m \lt n$), yet $r$ is a prime divisor of $a^n - 1$, contradicting the hypothesis. So $(a, n)$ is one of the exceptions of Zsigmondy's theorem ($b = 1$).</p>
+  <ul>
+    <li><em>$a = 2$, $n = 6$:</em> the prime divisors of $63$ are $\{3, 7\}$. For $m = 1, \ldots, 5$, the prime divisors of $2^m - 1 = 1, 3, 7, 15, 31$ are $\emptyset$, $\{3\}$, $\{7\}$, $\{3, 5\}$, $\{31\}$. None of them is $\{3, 7\}$. This case does not occur.</li>
+    <li><em>$n = 2$ and $a + 1 = 2^s$:</em> then $m = 1$.</li>
+  </ul>
+  <p>Conversely, if $a + 1 = 2^s$ ($s \ge 2$), then $a$ is odd, and the prime divisors of $a^2 - 1 = (a - 1)(a + 1)$ are the prime divisors of $a - 1$ and $2$. Since $a - 1$ is even, $2$ is also a prime divisor of $a - 1$, so the two sets are equal. For example, $a = 3$: $2$ and $8$; $a = 7$: $6 = 2\cdot3$ and $48 = 2^4\cdot3$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>Prove that if $3^n - 2^n$ is a power of a prime (with a positive exponent), then $n$ is prime. Give two solutions: one using Zsigmondy's theorem and one elementary solution (with LTE).</p>
+  <details class="hint"><p>If $n = de$ ($d, e \ge 2$), then $3^d - 2^d \mid 3^n - 2^n$. Which prime divides $3^d - 2^d$, and what is its exponent in $3^n - 2^n$ according to LTE?</p></details>
+  <details class="solution"><p>Let $a_n = 3^n - 2^n = p^m$, $m \ge 1$. Since $a_1 = 1$, we have $n \ge 2$. Suppose, for contradiction, that $n = de$ with $d, e \ge 2$.</p>
+  <p><strong>Via Zsigmondy.</strong> For the pair $(3, 2)$, only the exception $n = 1$ occurs ($3 + 2 = 5$ is not a power of $2$). So both $a_d$ and $a_n$ have primitive prime divisors, $p_d$ and $p_n$. These are different (their orders are $d$ and $n$, respectively), and both divide $a_n$ (since $a_d \mid a_n$). But a prime power has only one prime divisor. Contradiction.</p>
+  <p><strong>Elementary.</strong> Let $A = 3^d$, $B = 2^d$; then $a_n = A^e - B^e$ and $A - B = a_d \ge a_2 = 5$. Since $a_d \mid a_n = p^m$, we have $p \mid a_d = A - B$, and $p \ne 2, 3$ ($a_d$ is divisible by neither $2$ nor $3$). By LTE ($p$ odd, $p \mid A - B$, $p \nmid AB$),
+  $$m = v_p(A^e - B^e) = v_p(A - B) + v_p(e).$$
+  Since $a_d$ is also a power of $p$, $a_d = p^{v_p(A - B)}$, so
+  $$a_n = p^m = a_d\cdot p^{v_p(e)} \le a_d\cdot e.$$
+  On the other hand,
+  $$\begin{aligned}a_n &= a_d\bigl(A^{e-1} + A^{e-2}B + \ldots + B^{e-1}\bigr)\\ &\gt a_d\cdot A^{e-1} \ge a_d\cdot 9^{e-1} \gt a_d\cdot e,\end{aligned}$$
+  since $9^{e-1} \gt e$ for $e \ge 2$. Contradiction. Hence $n$ is prime.</p>
+  <p><em>Remark.</em> The converse is false: $3^7 - 2^7 = 2059 = 29\cdot 71$, even though $7$ is prime. Whether $3^n - 2^n$ is prime for infinitely many $n$ is still unknown.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>A prime $p$ is a <strong>primitive prime divisor</strong> of $a^n - b^n$ ($\gcd(a,\,b) = 1$) if it divides this number but none of the numbers $a^k - b^k$ ($k \lt n$). This means exactly that $\operatorname{ord}_p(ab') = n$. Hence $p \equiv 1 \pmod n$, and different values of $n$ have different primitive primes.</li>
+    <li><strong>Zsigmondy's theorem:</strong> for relatively prime $a \gt b \ge 1$, $a^n - b^n$ has a primitive prime divisor, except for: $n = 1$, $a - b = 1$; $n = 2$, $a + b = 2^s$; $2^6 - 1$. In the sum version, the only exception is $2^3 + 1$. The case $b = 1$ is <strong>Bang's theorem</strong>.</li>
+    <li><strong>For prime power exponents</strong> there is an elementary proof: $a^{q^k} - b^{q^k} = (A - B)N$; the prime divisors of $N$ that do not divide $A - B$ are primitive, the others can only be $q$, and by LTE $v_q(N) = 1$, but $N \gt q$.</li>
+    <li><strong>Citing it:</strong> with a precise statement, checking the hypotheses, and handling the exceptions. If the problem is itself a special case of the theorem, an elementary proof is required. LTE plus a size bound often gets you there directly.</li>
+    <li><strong>Sequences:</strong> $\omega(a^n - b^n) \ge \tau(n) - 1$ (or $-2$), $P(a^n - b^n) \ge n + 1$, and $2n + 1$ for odd $n$. The sequence $a^n - b^n$ is a strong divisibility sequence: $\gcd(u_k,\,u_l) = u_{\gcd(k,\,l)}$; the existence of a new prime rules out multiplicative relations among the terms (no geometric triple) and is the key to constructions (IMO 2000/5).</li>
+    <li><strong>Polynomial values:</strong> if $p \mid \Phi_n(a)$ and $p \nmid n$, then $\operatorname{ord}_p(a) = n$. Together with Schur's theorem: there are infinitely many primes $p \equiv 1 \pmod n$. Knowing the prime divisors of $\Phi_n$ solves problems about power residues and Diophantine equations (IMO 2003/6).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Steps with Graphs</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-combinatorics-03">
+<main class="lesson">
+
+<h1>First Steps with Graphs</h1>
+<p class="lead">Who knows whom in a class, roads between villages, games in a league—in all of these situations the only thing that matters is what is connected to what. In this lesson you will get to know graphs and the degrees of their vertices, and you will prove the first theorem of graph theory: the sum of the degrees is always twice the number of edges. This shows that many things are impossible. We will count the edges of a complete graph, and finally we will experiment: when can a figure be drawn in one stroke?</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let’s look at three questions that, at first glance, have nothing in common.</p>
+<ul>
+  <li><strong>Acquaintances.</strong> In a group of seven friends, is it possible that everyone knows exactly three of the others? (Knowing someone goes both ways: if Anna knows Ben, then Ben also knows Anna.)</li>
+  <li><strong>Games.</strong> In a soccer league with $8$ teams, every two teams play each other exactly once. How many games need to be scheduled?</li>
+  <li><strong>Drawing.</strong> Can you draw the little house below in one stroke, that is, without lifting your pencil and without tracing any line twice? And what about the square with two diagonals next to it?</li>
+</ul>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 170" role="img" aria-label="On the left, a little house: a square with two diagonals and a roof. On the right, a square with two diagonals and no roof.">
+    <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <polygon points="30,150 120,150 120,75 30,75"/>
+      <line x1="30" y1="150" x2="120" y2="75"/><line x1="120" y1="150" x2="30" y2="75"/>
+      <polyline points="30,75 75,25 120,75"/>
+      <polygon points="180,150 270,150 270,60 180,60"/>
+      <line x1="180" y1="150" x2="270" y2="60"/><line x1="270" y1="150" x2="180" y2="60"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="30" cy="150" r="4"/><circle cx="120" cy="150" r="4"/><circle cx="120" cy="75" r="4"/><circle cx="30" cy="75" r="4"/><circle cx="75" cy="25" r="4"/>
+      <circle cx="180" cy="150" r="4"/><circle cx="270" cy="150" r="4"/><circle cx="270" cy="60" r="4"/><circle cx="180" cy="60" r="4"/>
+    </g>
+  </svg>
+  <figcaption>Which one can be drawn in one stroke? Try it on a piece of paper!</figcaption>
+</figure>
+
+<p>In all three questions there are <em>things</em> (people, teams, the corner points of the drawing) and <em>connections</em> between them (knowing each other, a game, a line). Where the things are, how big they are, or what color they are does not matter at all—the only thing that matters is <strong>what is connected to what</strong>. Mathematicians invented the <strong>graph</strong> to describe situations like these. By the end of the lesson you will be able to answer all three questions, and for the first one you will even give a short argument that requires no trial and error at all.</p>
+
+<h2>What Is a Graph?</h2>
+
+<div class="box def" data-title="graph, vertex, edge">
+  <p>A <strong>graph</strong> consists of finitely many points and of lines connecting certain pairs of these points. The points are the <strong>vertices</strong> of the graph, and the connecting lines are its <strong>edges</strong>. We agree that</p>
+  <ul>
+    <li>every edge connects two <em>different</em> vertices (no edge leaves a vertex and returns to the same vertex), and</li>
+    <li>there is <em>at most one</em> edge between two vertices.</li>
+  </ul>
+  <p>If two vertices are connected by an edge, the two vertices are <strong>adjacent</strong> (they are neighbors of each other). The edge connecting vertices $A$ and $B$ is denoted by $AB$; $AB$ and $BA$ mean the same edge. Vertices $A$ and $B$ are the two <strong>endpoints</strong> of edge $AB$.</p>
+</div>
+
+<p>We usually draw a graph: we mark the vertices with dots and the edges with lines. But be careful: the graph is not the drawing itself! A graph is determined by <strong>what its vertices are and which pairs of vertices are connected</strong>. The same graph can be drawn in many different ways: the vertices can go anywhere, and the edges can be straight or curved, short or long.</p>
+
+<div class="box example" data-title="villages and roads">
+  <p>There are five villages in a region: Appleton ($A$), Beechwood ($B$), Cedarville ($C$), Dogwood ($D$), and Elmwood ($E$). Winding dirt roads connect some of the villages, and the roads never branch. On the map, it looks like this:</p>
+  <figure class="svg">
+    <svg viewBox="0 0 470 196" role="img" aria-label="On the left, a map with five villages, winding roads, and a lake; on the right, the same situation as a graph with straight edges.">
+      <ellipse cx="68" cy="92" rx="24" ry="17" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="1.5"/>
+      <text x="68" y="98" text-anchor="middle" font-size="17" fill="var(--blue)">lake</text>
+      <g fill="none" stroke="var(--brown)" stroke-width="3" stroke-linecap="round">
+        <path d="M30,40 C60,10 95,45 125,28"/>
+        <path d="M30,40 C10,90 40,120 62,155"/>
+        <path d="M125,28 C140,70 90,130 62,155"/>
+        <path d="M125,28 C165,60 140,110 172,145"/>
+        <path d="M62,155 C100,185 140,130 172,145"/>
+        <path d="M172,145 C210,130 175,85 205,60"/>
+      </g>
+      <g fill="var(--fg-muted)" stroke="currentColor" stroke-width="1.2">
+        <rect x="23" y="33" width="14" height="14"/><rect x="118" y="21" width="14" height="14"/><rect x="55" y="148" width="14" height="14"/><rect x="165" y="138" width="14" height="14"/><rect x="198" y="53" width="14" height="14"/>
+      </g>
+      <g font-size="22" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="13" y="30">A</text><text x="142" y="19">B</text><text x="44" y="187">C</text><text x="190" y="176">D</text><text x="219" y="46">E</text>
+      </g>
+      <path d="M232,105 L254,105" stroke="var(--fg-muted)" stroke-width="2.5" fill="none"/>
+      <path d="M248,99 L256,105 L248,111" stroke="var(--fg-muted)" stroke-width="2.5" fill="none"/>
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="290" y1="40" x2="380" y2="40"/><line x1="290" y1="40" x2="290" y2="150"/><line x1="380" y1="40" x2="290" y2="150"/>
+        <line x1="380" y1="40" x2="380" y2="150"/><line x1="290" y1="150" x2="380" y2="150"/><line x1="380" y1="150" x2="450" y2="95"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="290" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="290" cy="150" r="6"/><circle cx="380" cy="150" r="6"/><circle cx="450" cy="95" r="6"/>
+      </g>
+      <g font-size="22" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="274" y="34">A</text><text x="396" y="34">B</text><text x="274" y="176">C</text><text x="396" y="176">D</text><text x="458" y="80">E</text>
+      </g>
+    </svg>
+    <figcaption>The map and the graph made from it. The lake, the lengths of the roads, and their bends have disappeared from the graph—all that is left is which village is connected to which.</figcaption>
+  </figure>
+  <p>The vertices of the graph are the villages, and its edges are the roads: $AB$, $AC$, $BC$, $BD$, $CD$, $DE$. That is six edges. If we ask whether you can get from Appleton to Elmwood, or which village has the most roads leaving it, the graph gives the answer just as well as the map—only much more clearly.</p>
+</div>
+
+<p>A graph can be a <strong>model</strong> of many different situations. Some examples:</p>
+<table>
+  <thead><tr><th>situation</th><th>vertices</th><th>edges</th></tr></thead>
+  <tbody>
+    <tr><td>acquaintances</td><td>people</td><td>two people know each other</td></tr>
+    <tr><td>road network</td><td>towns</td><td>a direct road between them</td></tr>
+    <tr><td>league</td><td>teams</td><td>a game already played</td></tr>
+    <tr><td>handshakes</td><td>people</td><td>they shook hands</td></tr>
+    <tr><td>polygon</td><td>vertices</td><td>sides (and, if we like, diagonals)</td></tr>
+  </tbody>
+</table>
+<p>In the lesson <a href="../2/2-combinatorics-03.html">Parity Arguments</a>, you already met a graph at the birthday party with the handshakes—we just didn’t call it that yet: the people were the vertices, and the handshakes were the edges.</p>
+
+<h3>Same graph, different drawing</h3>
+<p>The figure below shows the graph of the little house from the introduction: five vertices, $A$, $B$, $C$, $D$, $E$, and eight edges: $AB$, $BC$, $CD$, $DA$, $AC$, $BD$, $EA$, $EB$. In the drawing, edges $AC$ and $BD$ cross each other. Drag the vertices! The edges follow the vertices, so the graph stays the same; only its drawing changes.</p>
+
+<figure class="geo" data-bbox="-4.5,4.4,4.5,-3.8" data-hint="Drag the blue vertices! Can you arrange them so that no edge crossings are left?">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const start = {A: [-2, 1.3], B: [2, 1.3], C: [2, -2.3], D: [-2, -2.3], E: [0, 3.2]};
+    const off = {A: [-22, 14], B: [10, 14], C: [10, -12], D: [-22, -12], E: [10, 12]};
+    const P = {};
+    for (const k in start) {
+      P[k] = b.create('point', start[k], {name: k, size: narrow ? 6 : 7, showInfobox: false,
+        label: {offset: off[k], fontSize: fs + 2, cssStyle: 'font-style:italic'}});
+      P[k].on('drag', () => {
+        const x = Math.max(-4.2, Math.min(4.2, P[k].X())), y = Math.max(-2.7, Math.min(4.1, P[k].Y()));
+        if (x !== P[k].X() || y !== P[k].Y()) P[k].moveTo([x, y]);
+      });
+    }
+    const edges = [['A','B'], ['B','C'], ['C','D'], ['D','A'], ['A','C'], ['B','D'], ['E','A'], ['E','B']];
+    for (const [u, v] of edges) b.create('segment', [P[u], P[v]], {strokeColor: C.fg, strokeWidth: 2.5, fixed: true, highlight: false});
+    // a proper crossing of two edges (a shared endpoint does not count)
+    const cr = (p, q, r, s) => {
+      const d = (a, c, e) => (c.X() - a.X()) * (e.Y() - a.Y()) - (c.Y() - a.Y()) * (e.X() - a.X());
+      const d1 = d(p, q, r), d2 = d(p, q, s), d3 = d(r, s, p), d4 = d(r, s, q);
+      return d1 * d2 < 0 && d3 * d4 < 0;
+    };
+    const crossings = () => {
+      let c = 0;
+      for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+        const [a, bb] = edges[i], [c2, d2] = edges[j];
+        if (a === c2 || a === d2 || bb === c2 || bb === d2) continue;
+        if (cr(P[a], P[bb], P[c2], P[d2])) c++;
+      }
+      return c;
+    };
+    b.create('text', [-4.3, -3.35, () => {
+      const c = crossings();
+      return c ? 'Edge crossings in the drawing: ' + c : 'No edge crossings!';
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: fs, strokeColor: () => (crossings() ? C.fg : C.green)});
+  </script>
+  <figcaption>The graph of the little house. No matter where you drag the vertices, the same eight pairs of vertices stay connected.</figcaption>
+</figure>
+
+<div class="box warn" data-title="a crossing is not a vertex">
+  <p>If two edges cross each other in a drawing, the crossing point is <strong>not</strong> a vertex. The two diagonals of the house intersect in the middle of the drawing, yet no new vertex appears there: the graph still has five vertices. (You can try it in the figure: if you drag vertex $D$ inside the triangle formed by vertices $A$, $B$, $C$, the crossing disappears—yet the graph is the same.)</p>
+</div>
+
+<h2>Degree and Degree Sequence</h2>
+<p>In a road network, an important question is how many roads leave a town; in a group of people, how many people someone knows. In a graph, this number gets its own name.</p>
+
+<div class="box def" data-title="degree">
+  <p>The <strong>degree</strong> of a vertex $A$ of a graph is the number of edges leaving $A$, that is, the number of edges that have $A$ as one of their endpoints. It is denoted by $d(A)$. Since there is at most one edge between two vertices, $d(A)$ is also the number of neighbors of $A$.</p>
+  <p>A vertex of degree $0$, which no edge leaves, is called an <strong>isolated</strong> vertex. A vertex has <strong>even degree</strong> if its degree is even, and <strong>odd degree</strong> if its degree is odd.</p>
+</div>
+
+<div class="box def" data-title="degree sequence">
+  <p>The <strong>degree sequence</strong> of a graph is the list of the degrees of its vertices, usually in decreasing order. The degree sequence has as many terms as the graph has vertices.</p>
+</div>
+
+<p>In the graph of the villages: $d(A) = 2$ (its neighbors are $B$ and $C$), $d(B) = 3$ ($A$, $C$, $D$), $d(C) = 3$ ($A$, $B$, $D$), $d(D) = 3$ ($B$, $C$, $E$), and $d(E) = 1$ (only $D$). So the degree sequence is $(3, 3, 3, 2, 1)$. In the graph of the house, $d(A) = d(B) = 4$, $d(C) = d(D) = 3$, and $d(E) = 2$; the degree sequence is $(4, 4, 3, 3, 2)$.</p>
+
+<div class="box note">
+  <p>In a graph with $n$ vertices, the degree of every vertex is at least $0$ and at most $n - 1$: a vertex can be adjacent at most to all the <em>other</em> vertices, and there are $n-1$ of those. So a graph with $5$ vertices cannot have a vertex of degree $5$.</p>
+</div>
+
+<div class="box example" data-title="acquaintances in a table">
+  <p><strong>Problem.</strong> Among five friends—Anna, Blake, Celia, Dennis, and Emily—Anna knows Blake, Celia, and Emily; Blake knows Celia; Dennis knows Celia and Emily. There are no other acquaintances. Draw the graph and give its degree sequence.</p>
+  <p><strong>Solution.</strong> The vertices are the initials of the friends, and the edges are $AB$, $AC$, $AE$, $BC$, $DC$, $DE$, for a total of $6$ edges. Now, for each friend, we have to count how many edges he or she is an endpoint of. <em>Careful</em>: it is not enough to look only at the acquaintances listed after that person’s name in the text! For example, Blake’s acquaintances are Anna and Celia, even though only Celia appears after “Blake knows…” in the text.</p>
+  <table>
+    <thead><tr><th>vertex</th><th>its neighbors</th><th>its degree</th></tr></thead>
+    <tbody>
+      <tr><td>$A$ (Anna)</td><td>$B, C, E$</td><td>$3$</td></tr>
+      <tr><td>$B$ (Blake)</td><td>$A, C$</td><td>$2$</td></tr>
+      <tr><td>$C$ (Celia)</td><td>$A, B, D$</td><td>$3$</td></tr>
+      <tr><td>$D$ (Dennis)</td><td>$C, E$</td><td>$2$</td></tr>
+      <tr><td>$E$ (Emily)</td><td>$A, D$</td><td>$2$</td></tr>
+    </tbody>
+  </table>
+  <p>The degree sequence is $(3, 3, 2, 2, 2)$. Notice: the sum of the degrees is $3 + 2 + 3 + 2 + 2 = 12$, and the number of edges is $6$. Is it a coincidence that the sum is exactly twice the number of edges?</p>
+</div>
+
+<h2>The Handshake Lemma</h2>
+<p>Let’s examine the graphs we have seen so far! In the graph of the villages, the sum of the degrees is $3 + 3 + 3 + 2 + 1 = 12$, and there are $6$ edges. In the house, it is $4 + 4 + 3 + 3 + 2 = 16$, and there are $8$ edges. In the graph of the five friends, it is $12$ and $6$. In all three cases, the sum of the degrees is twice the number of edges. Is this always so? Experiment yourself: draw edges in the figure below and watch the numbers!</p>
+
+<figure class="geo" data-bbox="-4.6,4.5,4.6,-5.5" data-hint="Click two vertices one after the other: you connect them, or you delete the edge between them. Use the slider to set the number of vertices.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const NMAX = 8, R = 2.25, cy = 0.45;
+    const names = 'ABCDEFGH'.split('');
+    const s = b.create('slider', [[narrow ? -3.2 : -2.0, -3.25], [narrow ? 0.6 : 2.4, -3.25], [2, 6, NMAX]], {name: 'vertices', snapWidth: 1, digits: 0,
+      label: {fontSize: fs}});
+    const n = () => Math.round(s.Value());
+    const E = Array.from({length: NMAX}, () => Array(NMAX).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / n();
+    const px = (i, r = R) => r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const deg = (i) => { let d = 0; for (let j = 0; j < n(); j++) if (j !== i && E[i][j]) d++; return d; };
+    const P = [], seg = [];
+    for (let i = 0; i < NMAX; i++) {
+      seg[i] = [];
+      P[i] = b.create('point', [() => px(i), () => py(i)], {...T, name: '', size: narrow ? 9 : 11, showInfobox: false});
+    }
+    for (let i = 0; i < NMAX; i++) for (let j = i + 1; j < NMAX; j++)
+      seg[i][j] = b.create('segment', [P[i], P[j]], {...T, strokeColor: C.fg, strokeWidth: 2.5, visible: false});
+    const L = [];
+    for (let i = 0; i < NMAX; i++) {
+      L[i] = b.create('text', [() => px(i, R + 0.62), () => py(i, R + 0.62), () => names[i] + ': ' + deg(i)],
+        {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:600',
+         strokeColor: () => (deg(i) % 2 ? C.red : C.blue)});
+    }
+    let sel = -1;
+    const edgesCount = () => { let m = 0; for (let i = 0; i < n(); i++) for (let j = i + 1; j < n(); j++) if (E[i][j]) m++; return m; };
+    const refresh = () => {
+      for (let i = 0; i < NMAX; i++) for (let j = 0; j < NMAX; j++) if (i >= n() || j >= n()) E[i][j] = false;
+      if (sel >= n()) sel = -1;
+      for (let i = 0; i < NMAX; i++) {
+        for (let j = i + 1; j < NMAX; j++) seg[i][j].setAttribute({visible: E[i][j]});
+        const c = deg(i) % 2 ? C.red : C.blue;
+        P[i].setAttribute({visible: i < n(), fillColor: c, strokeColor: i === sel ? C.orange : c, strokeWidth: i === sel ? 5 : 1});
+        L[i].setAttribute({visible: i < n()});
+      }
+      b.update();
+    };
+    for (let i = 0; i < NMAX; i++) P[i].on('down', () => {
+      if (i >= n()) return;
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    s.on('drag', refresh); s.on('up', refresh);
+    const setAll = (v) => { for (let i = 0; i < NMAX; i++) for (let j = 0; j < NMAX; j++) E[i][j] = v && i !== j; sel = -1; refresh(); };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, 4.0, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-4.45, 'Clear', () => setAll(false));
+    btn(narrow ? 1.25 : 2.2, 'Complete graph', () => setAll(true));
+    const sum = () => { let t = 0; for (let i = 0; i < n(); i++) t += deg(i); return t; };
+    const odd = () => { let k = 0; for (let i = 0; i < n(); i++) if (deg(i) % 2) k++; return k; };
+    b.create('text', [-4.45, -3.95, () => 'Number of edges: ' + edgesCount()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-4.45, -4.5, () => 'Sum of the degrees: ' + sum() + ' = 2 × ' + edgesCount()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-4.45, -5.05, () => 'Odd-degree vertices: ' + odd()], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+    for (const [i, j] of [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>Graph drawing tool. Next to each vertex is its degree: <span style="color:var(--blue)">blue</span> means a vertex of even degree, <span style="color:var(--red)">red</span> a vertex of odd degree. The “Complete graph” button connects every vertex with every other vertex, and “Clear” deletes all the edges.</figcaption>
+</figure>
+
+<p>No matter how you draw the edges, the second line always shows a true equation. Now we will prove it—it is not enough that it holds in many examples; we want to know that it holds in <em>every</em> graph.</p>
+
+<div class="box thm" data-title="handshake lemma">
+  <p>In every graph, the sum of the degrees of the vertices is twice the number of edges. If the vertices of the graph are $A_1, A_2, \ldots, A_n$ and it has $e$ edges, then
+  $$d(A_1) + d(A_2) + \ldots + d(A_n) = 2e.$$
+  Consequently, the sum of the degrees is always <strong>even</strong>.</p>
+</div>
+
+<p>The idea of the proof: let’s count something <em>in two ways</em>! If we count the same thing in two different ways, without mistakes, the two results must agree. We use this principle often: the sum of all the numbers in a table can be computed row by row and also column by column, and both give the same result.</p>
+<p>What should we count? Every edge has two ends. Let’s put a small mark at both ends of every edge, right next to the vertex. We call these marks <strong>edge ends</strong>.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 195" role="img" aria-label="A graph with four vertices and five edges; a small dot at both ends of every edge marks the edge ends.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="60" y1="45" x2="240" y2="45"/><line x1="60" y1="45" x2="90" y2="160"/><line x1="240" y1="45" x2="90" y2="160"/>
+      <line x1="240" y1="45" x2="250" y2="160"/><line x1="90" y1="160" x2="250" y2="160"/>
+    </g>
+    <g fill="var(--fg-muted)">
+      <circle cx="60" cy="45" r="7"/><circle cx="240" cy="45" r="7"/><circle cx="90" cy="160" r="7"/><circle cx="250" cy="160" r="7"/>
+    </g>
+    <g fill="var(--red)">
+      <circle cx="84" cy="45" r="4.5"/><circle cx="216" cy="45" r="4.5"/><circle cx="66.1" cy="68.2" r="4.5"/><circle cx="83.9" cy="136.8" r="4.5"/><circle cx="221" cy="59.6" r="4.5"/><circle cx="109" cy="145.4" r="4.5"/><circle cx="242.1" cy="68.9" r="4.5"/><circle cx="247.9" cy="136.1" r="4.5"/><circle cx="114" cy="160" r="4.5"/><circle cx="226" cy="160" r="4.5"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="44" y="38">A</text><text x="258" y="38">B</text><text x="74" y="182">C</text><text x="268" y="182">D</text>
+    </g>
+  </svg>
+  <figcaption>Every edge has two edge ends (<span style="color:var(--red)">red</span> dots). Next to each vertex there are as many edge ends as its degree.</figcaption>
+</figure>
+
+<p>For the graph in the figure (with edges $AB$, $AC$, $BC$, $BD$, $CD$), we can also record the edge ends in a table: the rows are the vertices, the columns are the edges, and we put a ✓ wherever the vertex is an endpoint of the edge—that is, wherever there is an edge end.</p>
+<table>
+  <thead><tr><th></th><th>$AB$</th><th>$AC$</th><th>$BC$</th><th>$BD$</th><th>$CD$</th><th>total</th></tr></thead>
+  <tbody>
+    <tr><th>$A$</th><td>✓</td><td>✓</td><td></td><td></td><td></td><td>$2$</td></tr>
+    <tr><th>$B$</th><td>✓</td><td></td><td>✓</td><td>✓</td><td></td><td>$3$</td></tr>
+    <tr><th>$C$</th><td></td><td>✓</td><td>✓</td><td></td><td>✓</td><td>$3$</td></tr>
+    <tr><th>$D$</th><td></td><td></td><td></td><td>✓</td><td>✓</td><td>$2$</td></tr>
+    <tr><th>total</th><td>$2$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$10$</td></tr>
+  </tbody>
+</table>
+<p>The last column (the row sums) contains exactly the degrees: $d(A) = 2$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$. Adding these gives $2 + 3 + 3 + 2 = 10$. Adding column by column, every column contains $2$, because every edge has two endpoints: $5 \times 2 = 10$. Both sums count all the check marks in the same table, so they are equal.</p>
+
+<div class="box proof">
+  <p>Take any graph with vertices $A_1, A_2, \ldots, A_n$ and $e$ edges. Let’s count all the edge ends in two ways!</p>
+  <p><strong>1. Vertex by vertex.</strong> Next to vertex $A_1$ there are as many edge ends as there are edges leaving it, that is, $d(A_1)$. Likewise, there are $d(A_2)$ edge ends next to $A_2$, …, and $d(A_n)$ edge ends next to $A_n$. Every edge end is next to exactly one vertex (the endpoint it belongs to), so in this way we have counted every edge end exactly once. The number of edge ends is
+  $$d(A_1) + d(A_2) + \ldots + d(A_n).$$</p>
+  <p><strong>2. Edge by edge.</strong> Every edge has exactly two ends—this follows from the fact that every edge connects two <em>different</em> vertices. So the $e$ edges have $2 \cdot e$ edge ends in total, and in this way, too, we have counted every edge end exactly once.</p>
+  <p><strong>3. Comparison.</strong> We counted the same quantity, the number of edge ends, in two ways, so the two results are equal:
+  $$d(A_1) + d(A_2) + \ldots + d(A_n) = 2e.$$
+  The right-hand side is twice an integer, so it is even. Therefore the sum of the degrees is even, too.</p>
+</div>
+
+<div class="box note">
+  <p>The theorem gets its name from the fact that it can also be stated with handshakes: <em>if everyone at a gathering says how many people they shook hands with, and we add up these numbers, we get twice the number of handshakes</em>—since every handshake involves two people, and both of them report it. The word “lemma” means a helper theorem: a simple statement that is used in many other proofs.</p>
+  <p>Another proof, using the reasoning of the parity lesson: draw the edges one at a time. At the start, with no edges, every degree is $0$, and their sum is $0 = 2 \times 0$. Each new edge increases the degrees of two vertices by $1$, and so it increases the sum of the degrees by $2$—while the number of edges increases by $1$. So the equation remains true after every step.</p>
+</div>
+
+<div class="box example" data-title="the number of edges from the degrees">
+  <p><strong>Problem.</strong> The degree sequence of a graph is $(4, 3, 3, 2, 2, 1, 1)$. How many edges does it have?</p>
+  <p><strong>Solution.</strong> The sum of the degrees is $4 + 3 + 3 + 2 + 2 + 1 + 1 = 16$. By the handshake lemma, this is twice the number of edges: $2e = 16$, so $e = 8$.</p>
+  <p><strong>Why is this useful?</strong> We didn’t even have to draw the graph—in fact, we don’t even know exactly what it looks like. Still, the number of edges is definitely $8$, whichever graph with this degree sequence we are talking about.</p>
+</div>
+
+<h2>The Number of Odd-Degree Vertices Is Even</h2>
+<p>In the graph drawing tool, you may also have noticed something about the third line: the number of odd-degree (red) vertices is always $0$, $2$, $4$, $6$, or $8$, never odd. In the lesson <a href="../2/2-combinatorics-03.html">Parity Arguments</a>, we already proved this with handshakes. Now the handshake lemma gives us a shorter proof.</p>
+
+<div class="box cor" data-title="odd-degree vertices">
+  <p>In every graph, the number of odd-degree vertices is even.</p>
+</div>
+
+<div class="box proof">
+  <p>Split the vertices into two groups: those of even degree and those of odd degree. Let $P$ denote the sum of the degrees of the even-degree vertices, and $Q$ the sum of the degrees of the odd-degree vertices. Then the sum of all the degrees is $P + Q$.</p>
+  <ul>
+    <li>$P$ is even, because a sum of even numbers is even.</li>
+    <li>$P + Q$ is even by the handshake lemma.</li>
+    <li>Therefore $Q$ is even, too. Indeed, if $Q$ were odd, then $P + Q$ would be the sum of an even number and an odd number, which is odd—a contradiction.</li>
+  </ul>
+  <p>So $Q$, the sum of the odd degrees, is even. We know from the parity lesson that if we add up an odd number of odd numbers, the sum is odd. Since $Q$ is even, it cannot have an odd number of terms. In other words, the number of odd-degree vertices is even.</p>
+</div>
+
+<div class="box example" data-title="seven friends, three acquaintances each">
+  <p><strong>Question.</strong> Is it possible that in a group of seven people, everyone knows exactly three of the others?</p>
+  <p><strong>Solution.</strong> Let’s make the acquaintance graph: $7$ vertices, and two vertices are adjacent if the two people know each other. If everyone knew exactly three others, every vertex would have degree $3$, so all $7$ vertices would have odd degree. The number $7$ is odd, but by the corollary the number of odd-degree vertices is even. This is a contradiction, so it is <strong>not possible</strong>.</p>
+  <p><strong>Another way, with the lemma:</strong> the sum of the degrees would be $7 \times 3 = 21$, which is odd. The number of acquaintances would be $21 \div 2 = 10.5$—but there is no such thing as half an acquaintance.</p>
+  <p><strong>What should we watch out for?</strong> We did not have to try a single arrangement. The argument rules out <em>every</em> imaginable network of acquaintances at once. Deciding this for certain by trial and error by hand would have been practically hopeless: a graph with seven vertices has $21$ pairs of vertices, and each of them may or may not be connected—by the multiplication principle, that is $2^{21} = 2{,}097{,}152$ possibilities.</p>
+</div>
+
+<div class="box note">
+  <p>If the group has <em>six</em> people, parity does not rule out that everyone knows three others ($6 \times 3 = 18$ is even), and it really can happen: let them sit in a circle, and let everyone know their two neighbors and the person sitting directly opposite. Then there are $18 \div 2 = 9$ acquaintances. Try it in the graph drawing tool!</p>
+</div>
+
+<div class="box warn" data-title="an even sum is not enough">
+  <p>The theorem can only rule things out: if the sum of the degrees is odd, then there is definitely no such graph. But if the sum is even, that does not yet mean that such a graph exists! For example, the sum of the sequence $(3, 3, 1, 1)$ is $8$, which is even. Still, no such graph exists: with four vertices, each of the two vertices of degree $3$ is adjacent to all the other vertices, so each of the two “degree-1” vertices would be adjacent to both vertices of degree $3$—that is, their degree would be at least $2$, not $1$.</p>
+</div>
+
+<div class="box example" data-title="drawing a graph with given degrees">
+  <p><strong>Problem.</strong> Is there a graph whose degree sequence is $(3, 3, 2, 2, 2)$? If so, how many edges does it have?</p>
+  <p><strong>Solution.</strong> The sum of the degrees is $12$, which is even, so parity does not rule it out. If there is such a graph, it has $12 \div 2 = 6$ edges. Let’s try to build one! Let the vertices be $A$, $B$ (these have degree $3$) and $C$, $D$, $E$ (these have degree $2$).</p>
+  <ul>
+    <li>Connect the two “big” vertices: $AB$. Each of them still needs two more edges.</li>
+    <li>Connect $A$ with $C$ and $D$, and $B$ with $C$ and $E$: $AC$, $AD$, $BC$, $BE$. Now $d(A) = d(B) = 3$, and $d(C) = 2$ is done.</li>
+    <li>$D$ and $E$ each still need one more edge: connect them, $DE$.</li>
+  </ul>
+  <p>The edges are $AB$, $AC$, $AD$, $BC$, $BE$, $DE$—indeed $6$ edges, and the degrees are $3, 3, 2, 2, 2$. <strong>Check</strong>, vertex by vertex: $A$: $B, C, D$; $B$: $A, C, E$; $C$: $A, B$; $D$: $A, E$; $E$: $B, D$. ✓ (If we swap the names of vertices $B$ and $C$, and also of $D$ and $E$, we get exactly the graph of the five friends: $AB$, $AC$, $AE$, $BC$, $CD$, $DE$.)</p>
+</div>
+
+<h2>The Complete Graph</h2>
+<p>In a league where everyone plays everyone else—this is called a <strong>round robin</strong>—any two vertices of the graph of the games are adjacent. Such a graph has its own name.</p>
+
+<div class="box def" data-title="complete graph">
+  <p>In the <strong>complete graph</strong> on $n$ vertices, any two (different) vertices are connected by an edge. It is denoted by $K_n$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 140" role="img" aria-label="Drawings of the complete graphs on 3, 4, 5, and 6 vertices, with 3, 6, 10, and 15 edges.">
+    <g stroke="currentColor" stroke-width="1.6"><line x1="52.5" y1="20" x2="85.4" y2="77"/><line x1="52.5" y1="20" x2="19.6" y2="77"/><line x1="85.4" y1="77" x2="19.6" y2="77"/></g>
+    <g fill="var(--accent)"><circle cx="52.5" cy="20" r="4.5"/><circle cx="85.4" cy="77" r="4.5"/><circle cx="19.6" cy="77" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="184.4" y1="31.1" x2="184.4" y2="84.9"/><line x1="184.4" y1="31.1" x2="130.6" y2="84.9"/><line x1="184.4" y1="31.1" x2="130.6" y2="31.1"/><line x1="184.4" y1="84.9" x2="130.6" y2="84.9"/><line x1="184.4" y1="84.9" x2="130.6" y2="31.1"/><line x1="130.6" y1="84.9" x2="130.6" y2="31.1"/></g>
+    <g fill="var(--accent)"><circle cx="184.4" cy="31.1" r="4.5"/><circle cx="184.4" cy="84.9" r="4.5"/><circle cx="130.6" cy="84.9" r="4.5"/><circle cx="130.6" cy="31.1" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="262.5" y1="20" x2="298.6" y2="46.3"/><line x1="262.5" y1="20" x2="284.8" y2="88.7"/><line x1="262.5" y1="20" x2="240.2" y2="88.7"/><line x1="262.5" y1="20" x2="226.4" y2="46.3"/><line x1="298.6" y1="46.3" x2="284.8" y2="88.7"/><line x1="298.6" y1="46.3" x2="240.2" y2="88.7"/><line x1="298.6" y1="46.3" x2="226.4" y2="46.3"/><line x1="284.8" y1="88.7" x2="240.2" y2="88.7"/><line x1="284.8" y1="88.7" x2="226.4" y2="46.3"/><line x1="240.2" y1="88.7" x2="226.4" y2="46.3"/></g>
+    <g fill="var(--accent)"><circle cx="262.5" cy="20" r="4.5"/><circle cx="298.6" cy="46.3" r="4.5"/><circle cx="284.8" cy="88.7" r="4.5"/><circle cx="240.2" cy="88.7" r="4.5"/><circle cx="226.4" cy="46.3" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="367.5" y1="20" x2="400.4" y2="39"/><line x1="367.5" y1="20" x2="400.4" y2="77"/><line x1="367.5" y1="20" x2="367.5" y2="96"/><line x1="367.5" y1="20" x2="334.6" y2="77"/><line x1="367.5" y1="20" x2="334.6" y2="39"/><line x1="400.4" y1="39" x2="400.4" y2="77"/><line x1="400.4" y1="39" x2="367.5" y2="96"/><line x1="400.4" y1="39" x2="334.6" y2="77"/><line x1="400.4" y1="39" x2="334.6" y2="39"/><line x1="400.4" y1="77" x2="367.5" y2="96"/><line x1="400.4" y1="77" x2="334.6" y2="77"/><line x1="400.4" y1="77" x2="334.6" y2="39"/><line x1="367.5" y1="96" x2="334.6" y2="77"/><line x1="367.5" y1="96" x2="334.6" y2="39"/><line x1="334.6" y1="77" x2="334.6" y2="39"/></g>
+    <g fill="var(--accent)"><circle cx="367.5" cy="20" r="4.5"/><circle cx="400.4" cy="39" r="4.5"/><circle cx="400.4" cy="77" r="4.5"/><circle cx="367.5" cy="96" r="4.5"/><circle cx="334.6" cy="77" r="4.5"/><circle cx="334.6" cy="39" r="4.5"/></g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="52.5" y="126"><tspan font-style="italic">K</tspan>₃: 3 edges</text>
+      <text x="157.5" y="126"><tspan font-style="italic">K</tspan>₄: 6 edges</text>
+      <text x="262.5" y="126"><tspan font-style="italic">K</tspan>₅: 10 edges</text>
+      <text x="367.5" y="126"><tspan font-style="italic">K</tspan>₆: 15 edges</text>
+    </g>
+  </svg>
+  <figcaption>Complete graphs. If we place the vertices at the vertices of a regular polygon, the edges are the sides and the diagonals of the polygon.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the number of edges of a complete graph">
+  <p>The complete graph on $n$ vertices has
+  $$\frac{n(n-1)}{2}$$
+  edges.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>First proof (with the handshake lemma).</strong> In $K_n$, every vertex is adjacent to all the other ${n - 1}$ vertices, so every vertex has degree $n - 1$. So the sum of the degrees is $n$ copies of $(n-1)$, that is, $n(n-1)$. By the handshake lemma, this is twice the number of edges: $2e = n(n-1)$, that is, $e = \dfrac{n(n-1)}{2}$.</p>
+  <p><strong>Second proof (by counting pairs).</strong> The edges of $K_n$ are exactly the pairs of vertices: every pair of vertices has one edge, and every edge connects one pair of vertices. In the lesson <a href="3-combinatorics-02.html">Selections</a> we saw that there are ${n(n-1)/2}$ ways to choose two out of $n$ elements: we can choose the first in $n$ ways and the second in $(n-1)$ ways, but then we get every pair twice (both $AB$ and $BA$), so we divide by $2$.</p>
+</div>
+
+<div class="box note">
+  <p>The two proofs actually use the same “counting twice”: in the product ${n(n-1)}$, every edge appears twice, once at each of its endpoints. Incidentally, this also shows that ${n(n-1)}$ is always even. (You can also see this directly: of two consecutive integers, one is always even.)</p>
+  <p>In the lesson <a href="3-geometry-02.html">Angles and Diagonals of Polygons</a>, we computed that a convex $n$-gon has ${n(n-3)/2}$ diagonals. If we place the vertices of $K_n$ at the vertices of a convex $n$-gon, the edges are the $n$ sides of the polygon and its diagonals. This also agrees with the degrees: from every vertex of the polygon, $2$ sides and $n - 3$ diagonals start, for a total of $2 + (n - 3) = n - 1$ lines—exactly the degree of every vertex of $K_n$. With numbers, for example for $n = 6$:
+  $$6 + \frac{6 \times 3}{2} = 6 + 9 = 15 = \frac{6 \times 5}{2}.$$</p>
+</div>
+
+<div class="box cor" data-title="at most how many edges?">
+  <p>Every graph with $n$ vertices has at most ${n(n-1)/2}$ edges, and only the complete graph has exactly this many edges.</p>
+</div>
+<div class="box proof">
+  <p>There is at most one edge between two vertices, so in a graph with $n$ vertices, each edge corresponds to its own pair of vertices, different for different edges. There are ${n(n-1)/2}$ pairs of vertices, so there cannot be more edges than that. If there are exactly that many edges, then every pair of vertices is connected—and that is exactly the complete graph.</p>
+</div>
+
+<div class="box example" data-title="round robin">
+  <p><strong>Problem.</strong> In the league from the introduction, there are $8$ teams, and every team plays every other team once. a) How many games will there be? b) How many games does one team play?</p>
+  <p><strong>Solution.</strong> The graph of the games is $K_8$: the vertices are the teams, and the edges are the games.</p>
+  <p>a) The number of edges is $\dfrac{8 \times 7}{2} = 28$, so $28$ games have to be scheduled.</p>
+  <p>b) A team plays the other $7$ teams: every vertex of $K_8$ has degree $7$. Check with the lemma: $8 \times 7 = 56 = 2 \times 28$. ✓</p>
+  <p><strong>Common mistake:</strong> “$8$ teams, each plays $7$ games, that makes $8 \times 7 = 56$ games.” Here we counted every game twice: once for each of the two teams.</p>
+</div>
+
+<h2>Figures That Can Be Drawn in One Stroke</h2>
+<p>Let’s go back to the drawings from the introduction. A figure can be drawn <strong>in one stroke</strong> if, after putting the pencil down once and never lifting it, we can trace every line of the figure so that <strong>we go along every line exactly once</strong>. Meanwhile we may pass through the vertices (the points marked with dots; we cannot turn at a place where two lines cross) any number of times. (If we were allowed to turn at a crossing as well, that point would be a vertex of degree 4, and this does not change the number of odd-degree vertices.) In the language of graphs: we have to traverse every edge of the graph exactly once, so that after going along an edge, we always continue along an edge not yet traversed at the vertex we have just arrived at.</p>
+<p>Experiment! Choose a figure, click a vertex (that is where you start), and then always click a neighboring vertex that an untraversed edge leads to. The traversed edges turn blue and get their order numbers.</p>
+
+<figure class="geo" data-bbox="-4.4,4.9,4.4,-4.7" data-hint="Click a vertex to start, then always click a neighboring vertex. You can choose a figure at the top.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.4, u = 8.8 / W;
+    const pent = [0, 1, 2, 3, 4].map((i) => [2.55 * Math.cos(Math.PI / 2 + 2 * Math.PI * i / 5), 0.25 + 2.55 * Math.sin(Math.PI / 2 + 2 * Math.PI * i / 5)]);
+    const K5 = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) K5.push([i, j]);
+    const shapes = [
+      {label: 'House', N: 'ABCDE', V: [[-1.8, 1.2], [1.8, 1.2], [1.8, -2.3], [-1.8, -2.3], [0, 3.1]],
+       E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3], [4, 0], [4, 1]]},
+      {label: 'Square', N: 'ABCD', V: [[-2, 1.9], [2, 1.9], [2, -2.1], [-2, -2.1]],
+       E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]]},
+      {label: 'Pentagon', N: 'ABCDE', V: pent, E: K5},
+      {label: 'Window', N: 'ABCDEFGHI', V: [[-2, 2.1], [0, 2.1], [2, 2.1], [-2, 0], [0, 0], [2, 0], [-2, -2.1], [0, -2.1], [2, -2.1]],
+       E: [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8]]},
+    ];
+    let sh = shapes[0], used = [], dir = [], order = [], cur = -1, first = -1, showDeg = false, msg = '';
+    let objs = [];
+    const deg = (i) => sh.E.filter(([p, q]) => p === i || q === i).length;
+    const free = (i) => sh.E.some(([p, q], k) => !used[k] && (p === i || q === i));
+    const VP = () => objs.filter((o) => o.elType === 'point');
+    const paint = () => {
+      sh._seg.forEach((sg, k) => sg.setAttribute({strokeColor: used[k] ? C.blue : C.gray, strokeWidth: used[k] ? 4.5 : 2.5, dash: used[k] ? 0 : 2}));
+      sh._pt.forEach((p, i) => p.setAttribute({fillColor: i === cur ? C.orange : C.fg, strokeColor: i === cur ? C.orange : C.fg, size: i === cur ? (narrow ? 9 : 10) : (narrow ? 6 : 7)}));
+      b.update();
+    };
+    const click = (i) => {
+      if (order.length === sh.E.length) return;
+      if (cur === -1) { cur = first = i; msg = 'Keep going: click a neighbor!'; paint(); return; }
+      const k = sh.E.findIndex(([p, q], k2) => !used[k2] && ((p === cur && q === i) || (q === cur && p === i)));
+      if (k < 0) { msg = 'No unused edge leads there.'; b.update(); return; }
+      used[k] = true; dir[k] = cur; order.push(k); cur = i;
+      if (order.length === sh.E.length) msg = 'Done! You drew it in one stroke.';
+      else if (!free(cur)) msg = 'You’re stuck. Start over!';
+      else msg = 'Keep going: click a neighbor!';
+      paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; used = s.E.map(() => false); dir = s.E.map(() => -1); order = []; cur = first = -1;
+      msg = 'Click a vertex: that is where you start.';
+      sh._pt = s.V.map((v, i) => b.create('point', v, {...T, name: '', size: narrow ? 6 : 7, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      sh._seg = s.E.map(([p, q]) => b.create('segment', [sh._pt[p], sh._pt[q]], {...T, strokeColor: C.gray, strokeWidth: 2.5, dash: 2}));
+      objs.push(...sh._pt, ...sh._seg);
+      s.E.forEach(([p, q], k) => {
+        const pos = (t) => { const a = dir[k] === q ? q : p, c = a === p ? q : p; return s.V[a][t] + 0.36 * (s.V[c][t] - s.V[a][t]); };
+        const dx = s.V[q][0] - s.V[p][0], dy = s.V[q][1] - s.V[p][1], len = Math.hypot(dx, dy), ox = -dy / len * 0.28, oy = dx / len * 0.28;
+        objs.push(b.create('text', [() => pos(0) + ox, () => pos(1) + oy, () => (used[k] ? String(order.indexOf(k) + 1) : '')],
+          {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.blue, cssStyle: 'font-weight:700;pointer-events:none'}));
+      });
+      const cx = s.V.reduce((a, v) => a + v[0], 0) / s.V.length, cy = s.V.reduce((a, v) => a + v[1], 0) / s.V.length;
+      s.V.forEach((v, i) => {
+        let lx = v[0] - cx, ly = v[1] - cy, l = Math.hypot(lx, ly);
+        if (l < 0.01) { lx = 0.7; ly = 0.7; l = 1; }
+        const ux = lx / l, uy = ly / l, side = ux > 0.3 ? 'left' : (ux < -0.3 ? 'right' : 'middle');
+        objs.push(b.create('text', [v[0] + ux * 0.38, v[1] + uy * 0.42, () => s.N[i] + (showDeg ? ' (' + deg(i) + ')' : '')],
+          {...T, anchorX: side, anchorY: 'middle', fontSize: fs, cssStyle: 'font-style:italic;pointer-events:none',
+           strokeColor: () => (showDeg && deg(i) % 2 ? C.red : C.fg)}));
+      });
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12;
+    const mk = (label, fn, y) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      x += ((e.rendNodeButton.offsetWidth || label.length * 9 + 26) + 8) * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s), 4.45));
+    x = xmin + 0.12;
+    mk('Restart', () => build(sh), -3.3);
+    mk('Degrees', () => { showDeg = !showDeg; b.update(); }, -3.3);
+    b.create('text', [xmin + 0.15, -3.95, () => msg], {...T, anchorY: 'middle', fontSize: fs,
+      strokeColor: () => (order.length === sh.E.length ? C.green : msg.startsWith('You’re stuck') || msg.startsWith('No unused') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => 'Edges traced: ' + order.length + ' / ' + sh.E.length +
+      (order.length === sh.E.length ? '  (' + sh.N[first] + ' → ' + sh.N[cur] + ')' : '')], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Drawing in one stroke. The “Degrees” button writes the degree next to each vertex (the odd ones in red), and the “Restart” button starts the current figure over.</figcaption>
+</figure>
+
+<p>Once you have experimented enough, turn on the degrees and fill in the table below in your head. This is what we get:</p>
+<table>
+  <thead><tr><th>figure</th><th>odd-degree vertices</th><th>in one stroke?</th></tr></thead>
+  <tbody>
+    <tr><td>House</td><td>$2$ (the two bottom corners: $C$, $D$)</td><td>yes, but only starting from $C$ or $D$</td></tr>
+    <tr><td>Square with two diagonals</td><td>$4$ (all four vertices)</td><td>doesn’t work</td></tr>
+    <tr><td>Pentagon with diagonals</td><td>$0$</td><td>yes, from anywhere, and we get back to where we started</td></tr>
+    <tr><td>Window</td><td>$4$ (the midpoints of the sides)</td><td>doesn’t work</td></tr>
+  </tbody>
+</table>
+
+<p>It looks as if the number of odd-degree vertices decides. We can understand why, at least intuitively.</p>
+
+<div class="box method" data-title="why do odd-degree vertices matter?">
+  <p>Imagine that we have managed to draw the figure in one stroke. Look at a vertex that is <em>not</em> the starting point and <em>not</em> the endpoint. Each time the pencil arrives here along an edge, it immediately leaves along another edge (since the drawing does not end here). So the edges of this vertex form pairs: “in–out,” “in–out,” … Since we traverse every edge exactly once, all the edges of the vertex end up in such pairs, so its <strong>degree is even</strong>.</p>
+  <p>So an odd-degree vertex can only be the starting point or the endpoint. Two things follow from this:</p>
+  <ul>
+    <li>If a figure has <strong>more than two</strong> odd-degree vertices, then it <strong>cannot</strong> be drawn in one stroke.</li>
+    <li>If it has <strong>exactly two</strong> odd-degree vertices and we manage to draw it in one stroke, then both of them must be the starting point or the endpoint: we have to start from one of them, and we finish at the other.</li>
+  </ul>
+  <p>Exactly one (or three) odd-degree vertices cannot even occur: the corollary about odd-degree vertices rules this out.</p>
+  <p>And if <strong>every vertex has even degree</strong>, the drawing ends where it started. Indeed, if it ended somewhere else, then at the starting point, after the first “out,” only “in–out” pairs would follow, so the degree of the starting point would be odd.</p>
+</div>
+
+<div class="box example" data-title="the house in one stroke">
+  <p>In the graph of the house, $C$ and $D$ are the two odd-degree vertices, so we have to start from one of them. A good order:
+  $$\begin{gathered} C \to D \to A \to B \to C \\ \to A \to E \to B \to D. \end{gathered}$$
+  Let’s check: the traversed edges are $CD$, $DA$, $AB$, $BC$, $CA$, $AE$, $EB$, $BD$—that is all $8$ edges, and each appears exactly once. ✓ But if we started, for example, from vertex $A$, we would definitely get stuck: the degree of $A$ is even, so at least one of the odd-degree vertices $C$ and $D$ would be neither the starting point nor the endpoint.</p>
+  <p>Fun fact: starting from vertex $C$, there are exactly $44$ different ways to draw the house, and starting from $D$ there are also $44$ ways.</p>
+</div>
+
+<div class="box warn">
+  <p>The argument above only shows when a figure <strong>cannot</strong> be drawn in one stroke. That it <em>always</em> works in the other cases—when the figure is all in one piece and has at most two odd-degree vertices—is a harder theorem, which we will prove only later. Until then, if you claim that a figure can be drawn in one stroke, give a specific order!</p>
+</div>
+
+<div class="box history">
+  <p>The birth of graph theory is linked to a walk. The Prussian city of Königsberg (today Kaliningrad) was divided into four parts by the Pregel River, and these parts were connected by seven bridges. The people of the city racked their brains over whether it was possible to take a walk that crosses every bridge exactly once. In 1736, the Swiss mathematician Leonhard Euler showed that it is not possible. If we regard the parts of the city as vertices and the bridges as edges (here there can be more than one edge between two vertices, because some pairs of city parts were connected by more than one bridge), then $5$, $3$, $3$, and $3$ bridges led from the four parts of the city—all four odd. Euler’s argument was essentially the same as the one above: with four odd-degree vertices, such a walk is impossible.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>An edge crossing as a vertex.</strong> In a drawing, the point where two edges cross is not a vertex, and it does not become one just because the lines intersect there.</li>
+    <li><strong>Forgetting the factor of two.</strong> The sum of the degrees is not the number of edges but <em>twice</em> that number. If each of $10$ people reports $3$ handshakes, that is $10 \times 3 \div 2 = 15$ handshakes, not $30$.</li>
+    <li><strong>An even sum does not prove existence.</strong> Parity can only rule things out; if you claim that a graph exists, draw (or describe) a specific one.</li>
+    <li><strong>Complete graph: not ${n(n-1)}$, and not ${n(n-3)/2}$.</strong> ${n(n-1)}$ counts every edge twice; ${n(n-3)/2}$ is only the number of diagonals of the polygon, without the sides.</li>
+    <li><strong>Drawing in one stroke: the wrong starting point.</strong> If a figure has two odd-degree vertices and you get stuck starting from an even-degree vertex, that does not mean the figure cannot be drawn—start from one of the odd-degree vertices!</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>The graph below has $7$ vertices. a) What is the degree of vertex $D$? b) What is the sum of the degrees? c) How many edges does the graph have?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 330 200" role="img" aria-label="A graph with seven vertices, A through G; G is an isolated vertex, and edges AD and BC cross each other.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="40" y1="40" x2="160" y2="30"/><line x1="40" y1="40" x2="100" y2="120"/><line x1="40" y1="40" x2="220" y2="130"/>
+        <line x1="160" y1="30" x2="100" y2="120"/><line x1="160" y1="30" x2="220" y2="130"/><line x1="160" y1="30" x2="290" y2="60"/>
+        <line x1="100" y1="120" x2="220" y2="130"/><line x1="100" y1="120" x2="160" y2="180"/>
+        <line x1="220" y1="130" x2="290" y2="60"/><line x1="220" y1="130" x2="160" y2="180"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="40" cy="40" r="6"/><circle cx="160" cy="30" r="6"/><circle cx="100" cy="120" r="6"/><circle cx="220" cy="130" r="6"/><circle cx="290" cy="60" r="6"/><circle cx="160" cy="180" r="6"/><circle cx="290" cy="165" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="24" y="36">A</text><text x="164" y="18">B</text><text x="82" y="130">C</text><text x="238" y="146">D</text><text x="306" y="56">E</text><text x="140" y="190">F</text><text x="306" y="171">G</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="check" data-answer="5" data-label="a) $d(D) =$"></div>
+  <div class="check" data-answer="20" data-label="b)"></div>
+  <div class="check" data-answer="10" data-label="c)" data-unit="edges"></div>
+  <details class="hint"><p>For $D$, look at how many lines leave it! The point where edges $AD$ and $BC$ cross is not a vertex.</p></details>
+  <details class="solution"><p>a) The neighbors of $D$ are $A$, $B$, $C$, $E$, $F$, so $d(D) = 5$.</p>
+  <p>b) The degrees: <span class="nowrap">$d(A) = 3$ ($B, C, D$),</span> <span class="nowrap">$d(B) = 4$ ($A, C, D, E$),</span> <span class="nowrap">$d(C) = 4$ ($A, B, D, F$),</span> <span class="nowrap">$d(D) = 5$,</span> <span class="nowrap">$d(E) = 2$ ($B, D$),</span> <span class="nowrap">$d(F) = 2$ ($C, D$),</span> <span class="nowrap">$d(G) = 0$</span> ($G$ is an isolated vertex). Their sum is $3 + 4 + 4 + 5 + 2 + 2 + 0 = 20$. The degree sequence is $(5, 4, 4, 3, 2, 2, 0)$.</p>
+  <p>c) By the handshake lemma, $2e = 20$, so $e = 10$. Counting them directly gives the same: $AB$, $AC$, $AD$, $BC$, $BD$, $BE$, $CD$, $CF$, $DE$, $DF$. (We do not count the crossing in the middle of the drawing as a vertex.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The degree sequence of a graph is $(5, 4, 4, 3, 2, 2)$. How many edges does it have?</p>
+  <div class="check" data-answer="10" data-unit="edges"></div>
+  <details class="solution"><p>The sum of the degrees is $5 + 4 + 4 + 3 + 2 + 2 = 20$. By the handshake lemma, this is twice the number of edges, so the graph has $20 \div 2 = 10$ edges.</p>
+  <p>(Such a graph really exists, for example: let $A$ be adjacent to every other vertex ($AB$, $AC$, $AD$, $AE$, $AF$), and add $BC$, $BD$, $BE$, $CD$, $CF$. Check the degrees!)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>a) There are $12$ teams in a round-robin league. How many games do they play in total? b) How many diagonals does a convex $12$-gon have?</p>
+  <div class="check" data-answer="66" data-label="a)" data-unit="games"></div>
+  <div class="check" data-answer="54" data-label="b)" data-unit="diagonals"></div>
+  <details class="solution"><p>a) The graph of the games is $K_{12}$, which has $\dfrac{12 \times 11}{2} = 66$ edges.</p>
+  <p>b) If we draw $K_{12}$ on the vertices of a convex $12$-gon, the edges are the $12$ sides and the diagonals. So the number of diagonals is $66 - 12 = 54$. (With the formula, too: $12 \times 9 \div 2 = 54$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which sequence <strong>cannot</strong> be the degree sequence of a graph? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$(2, 2, 2)$</li>
+    <li data-correct>$(3, 3, 2, 1)$</li>
+    <li>$(4, 1, 1, 1, 1)$</li>
+    <li data-correct>$(4, 4, 4, 4)$</li>
+    <li>$(5, 3, 3, 2, 2, 1)$</li>
+  </ul>
+  <details class="solution"><p>$(3, 3, 2, 1)$: the sum of the degrees is $9$, which is odd—impossible by the handshake lemma.</p>
+  <p>$(4, 4, 4, 4)$: the sum is $16$, which is even, but the graph has only $4$ vertices, so the degree of a vertex can be at most $3$. Impossible.</p>
+  <p>The others can be realized: $(2, 2, 2)$ is a triangle ($K_3$); $(4, 1, 1, 1, 1)$ is a “star”: a center vertex adjacent to the other four; $(5, 3, 3, 2, 2, 1)$ is, for example, the graph with edges $AB$, $AC$, $AD$, $AE$, $AF$, $BC$, $BD$, $CE$: $d(A) = 5$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$, $d(E) = 2$, $d(F) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="word problem">
+  <p>An island country has $15$ towns. a) Exactly $4$ roads leave each town, and every road connects two towns (the roads do not branch, and two towns are connected by at most one road). How many roads are there in the country? b) Is it possible that exactly $3$ roads leave each town? (Type yes or no.)</p>
+  <div class="check" data-answer="30" data-label="a)" data-unit="roads"></div>
+  <div class="check" data-type="text" data-answer="no" data-label="b)"></div>
+  <details class="solution"><p>a) Graph: the vertices are the towns, and the edges are the roads. The sum of the degrees is $15 \times 4 = 60$, which is twice the number of edges, so there are $60 \div 2 = 30$ roads.</p>
+  <p>b) No. In that case, all $15$ vertices would have odd degree, but the number of odd-degree vertices is always even, and $15$ is odd. (Another way: the sum of the degrees would be $15 \times 3 = 45$, which is odd.)</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>In a round-robin chess tournament, a total of $45$ games were played (every two contestants played each other exactly once). How many contestants took part in the tournament?</p>
+  <div class="check" data-answer="10" data-unit="contestants"></div>
+  <details class="hint"><p>Find the $n$ for which ${n(n-1)/2} = 45$, that is, ${n(n-1)} = 90$!</p></details>
+  <details class="solution"><p>If $n$ contestants took part, the graph of the games is $K_n$, which has ${n(n-1)/2}$ edges. So we need ${n(n-1)} = 90$: the product of two consecutive integers is $90$. Let’s try: $9 \times 8 = 72$, $10 \times 9 = 90$ ✓, $11 \times 10 = 110$. Since the product ${n(n-1)}$ keeps increasing as $n$ increases, there is no other solution. So $10$ contestants took part.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>In a class of $25$ students, everyone said how many friends they have in the class (friendship goes both ways). Is it possible that everyone reported $1$, $3$, or $5$ friends? (Type yes or no.)</p>
+  <div class="check" data-type="text" data-answer="no"></div>
+  <details class="solution"><p>It is not possible. Let’s make the friendship graph: the vertices are the students, and two vertices are adjacent if the two students are friends. If everyone reported $1$, $3$, or $5$ friends, then every vertex has odd degree, so all $25$ vertices have odd degree. But the number of odd-degree vertices is even, and $25$ is odd—a contradiction.</p>
+  <p>Notice: we did not need to know who reported how many friends, only that everyone reported an odd number.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Which figure can be drawn in one stroke? (There may be more than one correct answer.)</p>
+  <figure class="svg">
+    <svg viewBox="0 0 480 160" role="img" aria-label="Four figures: a) a triangle with an interior point connected to the vertices; b) two triangles with a common vertex; c) a square with one diagonal; d) a line drawing of a cube.">
+      <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round">
+        <polygon points="60,18 15,120 105,120"/><line x1="60" y1="85" x2="60" y2="18"/><line x1="60" y1="85" x2="15" y2="120"/><line x1="60" y1="85" x2="105" y2="120"/>
+        <polygon points="180,70 135,25 135,115"/><polygon points="180,70 225,25 225,115"/>
+        <polygon points="265,25 345,25 345,115 265,115"/><line x1="265" y1="25" x2="345" y2="115"/>
+        <polygon points="390,50 450,50 450,120 390,120"/><polygon points="410,25 470,25 470,95 410,95"/>
+        <line x1="390" y1="50" x2="410" y2="25"/><line x1="450" y1="50" x2="470" y2="25"/><line x1="450" y1="120" x2="470" y2="95"/><line x1="390" y1="120" x2="410" y2="95"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="60" cy="18" r="3.5"/><circle cx="15" cy="120" r="3.5"/><circle cx="105" cy="120" r="3.5"/><circle cx="60" cy="85" r="3.5"/>
+        <circle cx="180" cy="70" r="3.5"/><circle cx="135" cy="25" r="3.5"/><circle cx="135" cy="115" r="3.5"/><circle cx="225" cy="25" r="3.5"/><circle cx="225" cy="115" r="3.5"/>
+        <circle cx="265" cy="25" r="3.5"/><circle cx="345" cy="25" r="3.5"/><circle cx="345" cy="115" r="3.5"/><circle cx="265" cy="115" r="3.5"/>
+        <circle cx="390" cy="50" r="3.5"/><circle cx="450" cy="50" r="3.5"/><circle cx="450" cy="120" r="3.5"/><circle cx="390" cy="120" r="3.5"/>
+        <circle cx="410" cy="25" r="3.5"/><circle cx="470" cy="25" r="3.5"/><circle cx="470" cy="95" r="3.5"/><circle cx="410" cy="95" r="3.5"/>
+      </g>
+      <g font-size="21" fill="currentColor" text-anchor="middle">
+        <text x="60" y="152">a)</text><text x="180" y="152">b)</text><text x="305" y="152">c)</text><text x="430" y="152">d)</text>
+      </g>
+    </svg>
+  </figure>
+  <ul class="mc">
+    <li>a)</li>
+    <li data-correct>b)</li>
+    <li data-correct>c)</li>
+    <li>d)</li>
+  </ul>
+  <details class="hint"><p>Count the odd-degree vertices in each figure! If a figure can be drawn, give an order as well.</p></details>
+  <details class="solution"><p>a) All four vertices have degree $3$ (this is $K_4$, just drawn differently). There are four odd-degree vertices, so it <strong>cannot</strong> be drawn in one stroke.</p>
+  <p>b) The middle vertex has degree $4$, and the others have degree $2$: there is no odd-degree vertex. It can be drawn: starting from the middle, we go around the left triangle, get back to the middle, and then go around the right triangle.</p>
+  <p>c) The top left and bottom right vertices have degree $3$, and the other two have degree $2$: two odd-degree vertices. It can be drawn if we start from the top left: top left → top right → bottom right → bottom left → top left → (diagonal) → bottom right.</p>
+  <p>d) In the drawing of the cube, all $8$ vertices have degree $3$, so there are $8$ odd-degree vertices—it <strong>cannot</strong> be drawn in one stroke.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>A graph has $10$ edges, and every vertex has degree $4$. How many vertices does it have? Which well-known graph is this?</p>
+  <div class="check" data-answer="5" data-unit="vertices"></div>
+  <details class="solution"><p>If there are $n$ vertices, the sum of the degrees is $4n$, which by the lemma equals $2 \times 10 = 20$. So $4n = 20$ and $n = 5$.</p>
+  <p>In a graph with $5$ vertices, $4$ is the largest possible degree: every vertex is adjacent to all the others. So this is the complete graph $K_5$ (and indeed it has $5 \times 4 \div 2 = 10$ edges).</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Is it possible that in a group of seven people, everyone knows exactly $4$ of the others? If so, how many acquaintances (pairs of people who know each other) are there in the group?</p>
+  <div class="check" data-answer="14" data-unit="acquaintances"></div>
+  <details class="hint"><p>Seat the seven people around a round table! Whom should each person know?</p></details>
+  <details class="solution"><p>This time parity rules nothing out: the sum of the degrees is $7 \times 4 = 28$, which is even. But that does not yet prove that it is possible—let’s give a specific network of acquaintances!</p>
+  <p>Let the seven people sit around a round table, and let everyone know their two nearest neighbors on the right and their two nearest neighbors on the left. Then everyone knows exactly $4$ people. (This goes both ways: if $X$ is the first or second person to the right of $Y$, then $Y$ is the first or second person to the left of $X$. All four acquaintances are different people, because $7$ people sit at the table, so there are $6$ seats besides $X$’s.) So it is <strong>possible</strong>.</p>
+  <p>By the lemma, the number of acquaintances is $28 \div 2 = 14$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3">
+  <p>In a round-robin league of $8$ teams, $20$ games have been played so far. At least how many games has the team that has played the <em>most</em> games played at this point? (That is, what is the largest number for which we can be sure that some team has played at least that many games?)</p>
+  <div class="check" data-answer="5" data-unit="games"></div>
+  <details class="hint"><p>The sum of the degrees is $40$. What if every team had played at most $4$ games? And can you show a situation in which no team has played more than $5$?</p></details>
+  <details class="solution"><p><strong>At least 5.</strong> In the graph of the games played, the vertices are the teams and the edges are the games played; there are $20$ edges, so the sum of the degrees is $40$. If every team had played at most $4$ games, the sum of the degrees would be at most $8 \times 4 = 32$, which is less than $40$. So there is a team that has played at least $5$ games.</p>
+  <p><strong>More than that is not guaranteed.</strong> We show a possible situation in which every team has played exactly $5$ games. Imagine the $8$ teams placed around a circle, and let every team play every other team <em>except</em> its two neighbors. Then every team has played $7 - 2 = 5$ opponents, and the number of games is $8 \times 5 \div 2 = 20$. ✓ In this situation no team has played $6$ games, so the answer is exactly $5$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>What is the smallest number of strokes needed to draw a square together with its two diagonals? (A “stroke” is a piece of drawing done without lifting the pencil; every segment must be drawn exactly once, and the strokes start and end at vertices.)</p>
+  <div class="check" data-answer="2" data-unit="strokes"></div>
+  <details class="hint"><p>At most how many odd-degree vertices can one stroke “take care of”? Once you have the bound, give a good drawing as well!</p></details>
+  <details class="solution"><p>Let the vertices of the square be $A$ (top left), $B$ (top right), $C$ (bottom right), $D$ (bottom left); the edges are $AB$, $BC$, $CD$, $DA$, $AC$, $BD$, and all four vertices have degree $3$.</p>
+  <p><strong>One stroke is not enough.</strong> There are four odd-degree vertices, but a figure that can be drawn in one stroke can have at most two (the starting point and the endpoint).</p>
+  <p><strong>Two strokes are enough.</strong> First stroke: $A \to B \to C \to D \to A \to C$ (edges: $AB$, $BC$, $CD$, $DA$, $AC$). Second stroke: $B \to D$. This way we have drawn all $6$ edges exactly once. So the smallest number of strokes needed is $2$.</p>
+  <p>Remark: the same idea works in general. For each stroke, only the starting point and the endpoint can be vertices where the stroke uses an odd number of edges, so one stroke “takes care of” at most two odd-degree vertices. If a figure has $2k$ odd-degree vertices, at least $k$ strokes are needed.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>A graph with $6$ vertices has $13$ edges. Prove that every vertex has degree at least $3$.</p>
+  <details class="hint"><p>How many edges does the complete graph on $6$ vertices have? How many pairs of vertices are <em>not</em> connected?</p></details>
+  <details class="solution"><p>Six vertices form $6 \times 5 \div 2 = 15$ pairs of vertices. Since there are $13$ edges, and each edge corresponds to its own pair of vertices, exactly $15 - 13 = 2$ pairs of vertices are not connected.</p>
+  <p>Take any vertex $A$. If it were connected to every other vertex, its degree would be $5$. Every pair of vertices that contains $A$ but is not connected reduces this by $1$. There are at most $2$ such pairs (since there are only $2$ unconnected pairs in total). So $d(A) \ge 5 - 2 = 3$.</p>
+  <p>This bound cannot be improved: if the two missing edges are, for example, $AB$ and $AC$, then $d(A)$ is exactly $3$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Prove that every graph with at least $2$ vertices has two (different) vertices with the same degree. (In the language of people: in any group of at least two people, there are two people who know the same number of people in the group.)</p>
+  <details class="hint"><p>In a graph with $n$ vertices, what values can a degree take? Can there be a vertex of degree $0$ and a vertex of degree $n-1$ at the same time?</p></details>
+  <details class="solution"><p>Let the graph have $n \ge 2$ vertices. Suppose, for contradiction, that all $n$ vertices have different degrees, and let’s show that this leads to a contradiction.</p>
+  <p><strong>Step 1.</strong> Every degree is one of the numbers $0, 1, 2, \ldots, n-1$—these are $n$ possible values. If the $n$ vertices have $n$ different degrees and only $n$ values are possible, then each value is taken by exactly one vertex. So there is a vertex of degree $0$ (call it $X$) and a vertex of degree $n-1$ (call it $Y$). These are different, because $n - 1 \ne 0$.</p>
+  <p><strong>Step 2.</strong> $Y$ has degree $n - 1$, so $Y$ is adjacent to all the other vertices—including $X$. But then the degree of $X$ is at least $1$, not $0$. A contradiction.</p>
+  <p>So the degrees cannot all be different: there are two vertices with the same degree.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Graph:</strong> vertices and edges connecting certain pairs of vertices; an edge connects two different vertices, and there is at most one edge between two vertices. Only what is connected to what matters—not the shape of the drawing, and an edge crossing is not a vertex.</li>
+    <li><strong>Degree:</strong> $d(A)$ = the number of edges leaving $A$ (= the number of its neighbors). In a graph with $n$ vertices, $0 \le d(A) \le n-1$. The degree sequence is the list of the degrees in decreasing order.</li>
+    <li><strong>Handshake lemma:</strong> the sum of the degrees is twice the number of edges, because we count both ends of every edge (counting in two ways). Therefore the sum of the degrees is even.</li>
+    <li><strong>Corollary:</strong> the number of odd-degree vertices is even. So it is impossible for each of $7$ people to know exactly $3$ of the others. But an even sum does not yet guarantee that the graph exists.</li>
+    <li><strong>Complete graph:</strong> in $K_n$ any two vertices are adjacent; it has ${n(n-1)/2}$ edges (the games of a round robin, the sides and diagonals of a polygon together). No graph with $n$ vertices can have more edges than this.</li>
+    <li><strong>Drawing in one stroke:</strong> every vertex other than the starting point and the endpoint has even degree, because the pencil passes through it in “in–out” pairs. With more than two odd-degree vertices it cannot be done; with two odd-degree vertices, you have to start from one of them. (That it always works in the other cases is a later theorem.)</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

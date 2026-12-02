@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Recurrences</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-08">
+<main class="lesson">
+
+<h1>Linear Recurrences</h1>
+<p class="lead">The Fibonacci sequence, domino tilings, and the Tower of Hanoi all give sequences defined by recursion: each term can be computed from the previous ones. In this lesson you will learn how to get an <em>explicit formula</em> from such a recurrence, called a linear recurrence, with the help of a quadratic equation, the characteristic equation; the first result is Binet's formula for the Fibonacci numbers. Finally, we try out the method on competition problems: tilings, divisibility of Fibonacci numbers, and the floors of numbers like $(2+\sqrt3)^n$.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>The terms of the Fibonacci sequence are given by $F_0 = 0$, $F_1 = 1$, and $F_{n+2} = F_{n+1} + F_n$. If we want to know $F_{100}$, we have to carry out $99$ additions, and in the end we get
+$$F_{100} = 354{,}224{,}848{,}179{,}261{,}915{,}075.$$
+For an arithmetic or a geometric sequence, on the other hand, we can compute the $100$th term from a single formula, without the previous terms. Is there such a formula for the Fibonacci sequence as well?</p>
+<p>Let's start with a simpler sequence: $a_0 = 0$, $a_1 = 1$, and $a_{n+2} = 5a_{n+1} - 6a_n$. The first few terms are
+$$0,\ 1,\ 5,\ 19,\ 65,\ 211,\ 665,\ \ldots$$
+The powers of $3$, namely $1, 3, 9, 27, 81, 243, 729$, are clearly “close” to these. Subtract the terms from the powers of $3$: the differences are $1, 2, 4, 8, 16, 32, 64$, that is, the powers of $2$. So it seems that
+$$a_n = 3^n - 2^n.$$
+Why $2$ and $3$, of all numbers? And how could we figure this out if we didn't happen to notice it? The answer is surprisingly simple: $2$ and $3$ are the two roots of the equation $x^2 = 5x - 6$. The first half of the lesson unpacks this connection.</p>
+
+<div class="box history">
+  <p>Explicit formulas for recursively defined sequences began to be studied in the early $18$th century. In the $1720$s Abraham de Moivre developed a general method for handling such “recurrent series.” Daniel Bernoulli published the closed formula for the Fibonacci numbers in $1728$, and Euler also worked on it later. The French mathematician Jacques Binet rediscovered the formula in $1843$, and although he was not the first, the formula bears his name today.</p>
+</div>
+
+<h2>What Is a Linear Recurrence?</h2>
+
+<div class="box def" data-title="linear recurrence with constant coefficients">
+  <p>Let $p$ and $q \ne 0$ be given numbers. The sequence $(a_n)$ (with indices $n = 0, 1, 2, \ldots$) satisfies the <strong>second-order homogeneous linear recurrence with constant coefficients</strong> if for every integer $n \ge 0$
+  $$a_{n+2} = p\,a_{n+1} + q\,a_n.$$
+  More generally, we speak of a linear recurrence of order $k$ if every term is a sum of the previous $k$ terms with fixed coefficients (not depending on $n$): $a_{n+k} = c_1 a_{n+k-1} + c_2 a_{n+k-2} + \dots + c_k a_n$, where $c_k \ne 0$.</p>
+</div>
+<p>The word “linear” means that the previous terms appear only to the first power, multiplied by numbers. “With constant coefficients” means that $p$ and $q$ do not depend on $n$. And “homogeneous” means that there is no added term independent of the terms of the sequence. Some examples:</p>
+<ul>
+  <li>the Fibonacci sequence: $p = q = 1$;</li>
+  <li>every arithmetic sequence: $a_{n+2} - a_{n+1} = a_{n+1} - a_n$, that is, $a_{n+2} = 2a_{n+1} - a_n$, so $p = 2$, $q = -1$;</li>
+  <li>the rule $a_{n+1} = c\,a_n$ of a geometric sequence is a <em>first-order</em> linear recurrence;</li>
+  <li>the Tower of Hanoi recurrence $h_{n+1} = 2h_n + 1$ is linear but not homogeneous (because of the $+1$): this is the <em>nonhomogeneous</em> case, which we come to at the end of the lesson;</li>
+  <li>the recurrence $a_{n+1} = a_n^2 + 1$ is not linear, and $a_{n+1} = n \cdot a_n$ does not have constant coefficients.</li>
+</ul>
+<p>We start indexing at $0$, because this makes the formulas simplest. For the Fibonacci sequence this means adding the term $F_0 = 0$, which is consistent with the rule: $F_2 = F_1 + F_0$ gives $F_0 = 1 - 1 = 0$.</p>
+
+<p>The method rests on two simple observations.</p>
+
+<div class="box lemma" data-title="uniqueness">
+  <p>If the sequences $(a_n)$ and $(b_n)$ satisfy the same recurrence, and $a_0 = b_0$, $a_1 = b_1$, then $a_n = b_n$ for every $n$. In other words, the two initial values determine the sequence uniquely.</p>
+</div>
+<div class="box proof">
+  <p>By strong induction. For $n = 0$ and $n = 1$ the claim is the hypothesis. Let $m \ge 2$, and suppose that $a_k = b_k$ for every $k \lt m$. Then
+  $$\begin{aligned}a_m &= p\,a_{m-1} + q\,a_{m-2}\\ &= p\,b_{m-1} + q\,b_{m-2} = b_m.\end{aligned}$$
+  By the principle of strong induction, $a_n = b_n$ for every $n \ge 0$.</p>
+</div>
+
+<div class="box lemma" data-title="linear combinations">
+  <p>If the sequences $(u_n)$ and $(v_n)$ satisfy the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$, then for any numbers $A$ and $B$ the sequence $a_n = A u_n + B v_n$ satisfies it too.</p>
+</div>
+<div class="box proof">
+  <p>$p\,a_{n+1} + q\,a_n = A\left(p\,u_{n+1} + q\,u_n\right) + B\left(p\,v_{n+1} + q\,v_n\right) = A u_{n+2} + B v_{n+2} = a_{n+2}$.</p>
+</div>
+<p>Together, the two lemmas suggest a strategy. If we find two “basic solutions” $(u_n)$ and $(v_n)$, and we can choose the numbers $A$, $B$ so that $A u_n + B v_n$ starts with the two desired initial values, then by the second lemma this sequence satisfies the recurrence, and by the first it is identical to the sequence we are looking for. The question is: where do we get basic solutions from?</p>
+
+<h2>Looking for Geometric Sequences</h2>
+<p>The simplest sequence in which the ratio of consecutive terms is constant is the geometric sequence. So let's try to see whether there is a solution of the form $a_n = x^n$ ($x \ne 0$). Substituting gives
+$$x^{n+2} = p\,x^{n+1} + q\,x^n,$$
+and after dividing by $x^n \ne 0$, this holds for every $n$ if and only if
+$$x^2 = p\,x + q.$$
+For the Fibonacci sequence this is the equation $x^2 = x + 1$. The infinitely many conditions (one for each $n$) have turned into a single quadratic equation.</p>
+
+<div class="box def" data-title="characteristic equation">
+  <p>The <strong>characteristic equation</strong> of the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$ is
+  $$x^2 - p\,x - q = 0.$$
+  Its roots are the <strong>characteristic roots</strong> of the recurrence. The geometric sequence $(x^n)$ (with $x \ne 0$ fixed) satisfies the recurrence if and only if $x$ is a characteristic root. Since $q \ne 0$, $0$ is not a root.</p>
+</div>
+<p>By the quadratic formula, the roots are
+$$\alpha,\ \beta = \frac{p \pm \sqrt{D}}{2},\qquad D = p^2 + 4q.$$
+If $D \lt 0$, the roots exist among the complex numbers: $\alpha, \beta = \frac{p \pm i\sqrt{-D}}{2}$, and they are conjugates of each other. In both cases it follows directly that
+$$\alpha + \beta = p, \qquad \alpha\beta = \frac{p^2 - D}{4} = -q.$$
+We will also use this in reverse: if $\alpha$ and $\beta$ are given numbers, then since $(x - \alpha)(x - \beta) = x^2 - (\alpha + \beta)x + \alpha\beta$, both are roots of the equation $x^2 - (\alpha+\beta)x + \alpha\beta = 0$, so
+for any $A$, $B$ the sequence $a_n = A\alpha^n + B\beta^n$ satisfies the recurrence
+$$a_{n+2} = (\alpha + \beta)\,a_{n+1} - \alpha\beta\,a_n.$$
+</p>
+
+<div class="box thm" data-title="two distinct characteristic roots">
+  <p>If the characteristic equation of the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$ has two distinct (real or complex) roots $\alpha \ne \beta$, then every solution of the recurrence has the form
+  $$a_n = A\alpha^n + B\beta^n,$$
+  where the numbers $A$ and $B$ are uniquely determined by the initial values:
+  $$A = \frac{a_1 - \beta a_0}{\alpha - \beta},\qquad B = \frac{\alpha a_0 - a_1}{\alpha - \beta}.$$</p>
+</div>
+<div class="box proof">
+  <p>By the above, the sequences $\alpha^n$ and $\beta^n$ are solutions, so by the linear combination lemma every $A\alpha^n + B\beta^n$ is a solution too. Let $(a_n)$ be an arbitrary solution. We choose the numbers $A$, $B$ so that the sequences agree at the indices $n = 0$ and $n = 1$:
+  $$\begin{aligned} A + B &= a_0,\\ A\alpha + B\beta &= a_1.\end{aligned}$$
+  Subtracting $\beta$ times the first equation from the second gives $A(\alpha - \beta) = a_1 - \beta a_0$. Since $\alpha \ne \beta$, this determines $A$ uniquely, and then $B = a_0 - A$ is unique as well; rearranging gives the form stated in the theorem. Now the sequences $(a_n)$ and $(A\alpha^n + B\beta^n)$ satisfy the same recurrence, and their first two terms agree. Hence, by the uniqueness lemma, all their terms agree.</p>
+</div>
+<p>The proof uses only the four basic operations, so it carries over word for word to complex roots. In that case $A$ and $B$ may also be complex numbers, yet the terms of the sequence can still be real (this is the subject of the “Going further” section after the double root).</p>
+
+<div class="box example" data-title="the sequence from the introduction">
+  <p>$a_0 = 0$, $a_1 = 1$, $a_{n+2} = 5a_{n+1} - 6a_n$. The characteristic equation is $x^2 - 5x + 6 = 0$, that is, $(x - 2)(x - 3) = 0$, with roots $3$ and $2$. So $a_n = A \cdot 3^n + B \cdot 2^n$, and
+  $$A + B = 0,\qquad 3A + 2B = 1.$$
+  From this, $A = 1$, $B = -1$, that is, $a_n = 3^n - 2^n$. So the formula we conjectured in the introduction holds not just for the first seven terms but for every term, and we have now proved it. It's worth checking: $a_2 = 9 - 4 = 5$. ✓</p>
+</div>
+
+<div class="box method" data-title="an explicit formula from a linear recurrence">
+  <ol>
+    <li>Write down the characteristic equation: $x^2 - p\,x - q = 0$ (watch the signs!).</li>
+    <li>Solve it: two distinct roots ($\alpha$, $\beta$) or one double root ($r$, see below).</li>
+    <li>Write down the general form: $A\alpha^n + B\beta^n$ or $(A + Bn)\,r^n$, respectively.</li>
+    <li>The coefficients $A$, $B$ come from a system of two linear equations in two unknowns given by the two initial values.</li>
+    <li>Check the formula on a third term (e.g., on $a_2$); this way you can catch computational and indexing errors.</li>
+  </ol>
+</div>
+
+<p>In the figure below you can plot the first $15$ terms of the sequence for any coefficients $p$, $q$ and any initial values. The scale of the vertical axis adjusts automatically to the largest term (the labels show the actual values), and below the figure you see the characteristic roots and the corresponding explicit form.</p>
+
+<figure class="geo wide" data-bbox="-2.4,6.4,15.6,-9.3" data-hint="Drag the sliders, or pick an example with the buttons.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const N = 14;
+    const sp = b.create('slider', [[0.4, -7.2], [4.6, -7.2], [-2.5, 1, 2.5]], {name: 'p', snapWidth: 0.1, digits: 1});
+    const sq = b.create('slider', [[0.4, -8.5], [4.6, -8.5], [-2, 1, 2]], {name: 'q', snapWidth: 0.1, digits: 1});
+    const s0 = b.create('slider', [[8.2, -7.2], [11.8, -7.2], [-3, 0, 3]], {name: 'a₀', snapWidth: 0.5, digits: 1});
+    const s1 = b.create('slider', [[8.2, -8.5], [11.8, -8.5], [-3, 1, 3]], {name: 'a₁', snapWidth: 0.5, digits: 1});
+    const r1 = (v) => Math.round(v * 10) / 10;
+    let key = '', st = null;
+    const state = () => {
+      const p = r1(sp.Value()), q = r1(sq.Value()), a0 = s0.Value(), a1 = s1.Value();
+      const k = p + '|' + q + '|' + a0 + '|' + a1;
+      if (k === key) return st;
+      key = k;
+      const a = [a0, a1];
+      for (let n = 2; n <= N; n++) a.push(p * a[n - 1] + q * a[n - 2]);
+      const M = Math.max(...a.map(Math.abs));
+      let S = 1;
+      if (M > 1e-9) {
+        const e = Math.floor(Math.log10(M));
+        S = [1, 2, 5, 10].map((m) => m * Math.pow(10, e)).find((s) => s >= M * (1 - 1e-12));
+      }
+      st = {p, q, a0, a1, a, S};
+      return st;
+    };
+    const Y = (n) => 5 * state().a[n] / state().S;
+    const supd = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻'};
+    const minus = (s) => s.replace('-', '−');
+    const fmtS = (v) => {
+      if (Math.abs(v) < 1e-12) return '0';
+      const sg = v < 0 ? '−' : '';
+      const w = Math.abs(v);
+      const e = Math.floor(Math.log10(w) + 1e-9);
+      if (e >= 4) {
+        const m = Math.round(w / Math.pow(10, e) * 10) / 10;
+        return sg + (m === 1 ? '' : String(m) + '·') + '10' + String(e).split('').map((c) => supd[c]).join('');
+      }
+      return sg + String(Math.round(w * 1000) / 1000);
+    };
+    const fmt = (v, d = 3) => {
+      const P = Math.pow(10, d);
+      let t = Math.round(v * P) / P;
+      if (Math.abs(t) < 1e-12) t = 0;
+      if (Number.isInteger(t) && Math.abs(t) >= 10000) {
+        return minus(String(t).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+      }
+      return minus(String(t));
+    };
+    // axes and gridlines
+    b.create('segment', [[-0.3, 0], [N + 0.6, 0]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    b.create('segment', [[-0.3, -5.4], [-0.3, 5.6]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    [1, 0.5, -0.5, -1].forEach((f) => {
+      b.create('segment', [[-0.3, 5 * f], [N + 0.6, 5 * f]], {...fx, strokeColor: C.muted, strokeWidth: 1, dash: 2, strokeOpacity: 0.55});
+      b.create('text', [-0.45, 5 * f, () => fmtS(f * state().S)], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    });
+    b.create('text', [-0.45, 0, '0'], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    for (let n = 0; n <= N; n += 2) {
+      b.create('text', [n, -5.95, String(n)], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    b.create('text', [N + 0.75, -5.95, 'n'], {...fx, anchorX: 'left', anchorY: 'middle', fontSize: 13, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    // the terms of the sequence
+    for (let n = 0; n <= N; n++) {
+      b.create('segment', [[n, 0], [n, () => Y(n)]], {...fx, strokeColor: C.blue, strokeWidth: 2});
+      b.create('point', [n, () => Y(n)], {...fx, name: '', size: 3, fillColor: C.blue, strokeColor: C.blue});
+    }
+    // panel with the formula and the buttons
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.rk-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'rk-panel';
+      (fig.querySelector('.geo-hint') || b.containerObj).after(panel);
+    }
+    panel.innerHTML = '';
+    panel.style.cssText = 'margin:.6rem auto .2rem;max-width:40rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const presets = [
+      ['Fibonacci', 1, 1, 0, 1],
+      ['Tiling', 1, 2, 1, 1],
+      ['Arithmetic sequence', 2, -1, -3, -2],
+      ['Periodic', 1, -1, 1, 2],
+      ['Damped oscillation', 1, -0.6, 3, 0],
+    ];
+    presets.forEach(([lab, p, q, a0, a1]) => {
+      const e = document.createElement('button');
+      e.type = 'button';
+      e.className = 'btn';
+      e.style.cssText = 'padding:3px 10px;font-size:.9em;font-weight:600;';
+      e.textContent = lab;
+      e.addEventListener('click', () => { sp.setValue(p); sq.setValue(q); s0.setValue(a0); s1.setValue(a1); b.update(); });
+      btns.appendChild(e);
+    });
+    panel.appendChild(btns);
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.appendChild(info);
+    const X = '<i>x</i>', an = (s) => '<i>a</i><sub>' + s + '</sub>';
+    const charEq = (p, q) => {
+      let s = X + '<sup>2</sup>';
+      const t = (c, v) => {
+        if (Math.abs(c) < 1e-12) return '';
+        const a = Math.abs(c);
+        return (c < 0 ? ' − ' : ' + ') + (v && Math.abs(a - 1) < 1e-12 ? '' : fmt(a, 1)) + v;
+      };
+      return s + t(-p, X) + t(-q, '') + ' = 0';
+    };
+    const muted = (s) => '<span style="color:var(--fg-muted)">' + s + '</span>';
+    const nw = (s) => '<span style="white-space:nowrap">' + s + '</span>';
+    const render = () => {
+      const {p, q, a0, a1, a} = state();
+      const D = p * p + 4 * q;
+      let h = '<div>Characteristic equation: ' + nw(charEq(p, q) + ',') + ' ' + nw('<i>D</i> = <i>p</i><sup>2</sup> + 4<i>q</i> = ' + fmt(D, 2)) + '</div>';
+      if (Math.abs(q) < 1e-9) {
+        h += '<div>' + muted('<i>q</i> = 0: the recurrence is really first-order (' + an('n+2') + ' = <i>p</i>·' + an('n+1') + '), so the sequence is geometric from ' + an('1') + ' on. In this lesson we assume <i>q</i> ≠ 0.') + '</div>';
+      } else if (Math.abs(D) < 1e-9) {
+        const r = p / 2, A = a0, B = a1 / r - a0;
+        h += '<div>Double root: ' + nw('<i>r</i> = ' + fmt(r) + '.') + ' ' + nw(an('n') + ' = (<i>A</i> + <i>B</i>·<i>n</i>)·<i>r</i><sup><i>n</i></sup>,') + ' where ' + nw('<i>A</i> = ' + fmt(A) + ',') + ' ' + nw('<i>B</i> = ' + fmt(B) + '.') + '</div>';
+        if (Math.abs(r - 1) < 1e-9) h += '<div>' + muted('<i>r</i> = 1: the sequence is arithmetic with common difference <i>B</i>.') + '</div>';
+        else h += '<div>' + muted('Because of the term multiplied by <i>n</i>, the ratio of consecutive terms is not constant: the sequence is not geometric.') + '</div>';
+      } else if (D > 0) {
+        const w = Math.sqrt(D), al = (p + w) / 2, be = (p - w) / 2;
+        const A = (a1 - be * a0) / (al - be), B = (al * a0 - a1) / (al - be);
+        h += '<div>Two real roots: ' + nw('α ≈ ' + fmt(al) + ',') + ' ' + nw('β ≈ ' + fmt(be) + '.') + ' ' + nw(an('n') + ' = <i>A</i>·α<sup><i>n</i></sup> + <i>B</i>·β<sup><i>n</i></sup>,') + ' where ' + nw('<i>A</i> ≈ ' + fmt(A) + ',') + ' ' + nw('<i>B</i> ≈ ' + fmt(B) + '.') + '</div>';
+        let c;
+        if (Math.abs(Math.abs(al) - Math.abs(be)) < 1e-9) c = 'The two roots are opposites: the even-indexed terms and the odd-indexed terms each form a geometric sequence.';
+        else {
+          const big = Math.abs(al) > Math.abs(be) ? ['α', A] : ['β', B];
+          c = Math.abs(big[1]) < 1e-9 ? 'The coefficient of the root with the larger absolute value is 0: only the powers of the smaller root remain.' : 'For large <i>n</i>, the powers of the root with the larger absolute value (' + big[0] + ') dominate.';
+        }
+        h += '<div>' + muted(c) + '</div>';
+      } else {
+        const u = p / 2, v = Math.sqrt(-D) / 2, m = Math.sqrt(-q);
+        h += '<div>Complex roots: ' + nw('α, β ≈ ' + fmt(u) + ' ± ' + fmt(v) + '<i>i</i>,') + ' ' + nw('|α| = |β| = √(−<i>q</i>) ≈ ' + fmt(m) + '.') + '</div>';
+        let c;
+        if (m < 1 - 1e-9) c = '|α| &lt; 1: the terms oscillate, changing sign from time to time, and get smaller and smaller (damped oscillation).';
+        else if (m > 1 + 1e-9) c = '|α| &gt; 1: the terms oscillate, changing sign from time to time, and get larger and larger.';
+        else {
+          const per = {'1': 6, '0': 4, '-1': 3}[String(Math.round(p * 10) / 10)];
+          c = per ? '|α| = 1 and α<sup>' + per + '</sup> = 1: the sequence is periodic with period ' + per + '.' : '|α| = 1: the terms are bounded, but for this <i>p</i> the sequence is not periodic.';
+        }
+        h += '<div>' + muted(c) + '</div>';
+      }
+      h += '<div>' + an('0') + ', …, ' + an('9') + ': ' + a.slice(0, 10).map((v) => fmt(v, 2)).join('; ') + '</div>';
+      info.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>The first $15$ terms of the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$. Explore how the behavior of the sequence (growing, shrinking, changing sign, repeating) depends on the characteristic roots! The buttons set up a few typical cases.</figcaption>
+</figure>
+
+<h2>Binet's Formula</h2>
+<p>Let's apply the theorem to the Fibonacci sequence. The characteristic equation is $x^2 - x - 1 = 0$, with roots
+$$\begin{gathered}\varphi = \frac{1 + \sqrt5}{2} \approx 1.618,\\ \psi = \frac{1 - \sqrt5}{2} \approx -0.618.\end{gathered}$$
+($\varphi$ is the golden ratio.) For these, $\varphi + \psi = 1$, $\varphi\psi = -1$, and $\varphi - \psi = \sqrt5$. So $F_n = A\varphi^n + B\psi^n$, where
+$$A + B = F_0 = 0,\qquad A\varphi + B\psi = F_1 = 1.$$
+The first equation gives $B = -A$, and the second gives $A(\varphi - \psi) = 1$, that is, $A = \frac{1}{\sqrt5}$.</p>
+
+<div class="box thm" data-title="Binet's formula">
+  <p>For every integer $n \ge 0$,
+  $$\begin{aligned}F_n &= \frac{1}{\sqrt5}\left[\left(\frac{1+\sqrt5}{2}\right)^{\!n} - \left(\frac{1-\sqrt5}{2}\right)^{\!n}\,\right]\\ &= \frac{\varphi^n - \psi^n}{\sqrt5}.\end{aligned}$$</p>
+</div>
+
+<div class="box note" data-title="and why is it an integer?">
+  <p>At first glance it is surprising that a formula containing $\sqrt5$ gives an integer for every $n$. The explanation lies in the structure of the proof. The right-hand side satisfies the Fibonacci recurrence, and its two initial values are $0$ and $1$; by the uniqueness lemma, this determines the Fibonacci sequence, which consists of <em>integers</em>. So the fact that the formula gives an integer is “known” to the recurrence; the formula merely hides it.</p>
+  <p>Directly from the formula, we can see at least that $F_n$ is <em>rational</em>. By induction one can show that $(1 + \sqrt5)^n = x_n + y_n\sqrt5$ with integers $x_n$, $y_n$ (the inductive step: $(x_n + y_n\sqrt5)(1 + \sqrt5) = (x_n + 5y_n) + (x_n + y_n)\sqrt5$). The same computation gives $(1 - \sqrt5)^n = x_n - y_n\sqrt5$, so the rational parts cancel in the difference, and
+  $$F_n = \frac{2y_n\sqrt5}{2^n\sqrt5} = \frac{y_n}{2^{n-1}}.$$
+  What this does not show, however, is that $y_n$ is divisible by $2^{n-1}$. That, too, is something the recurrence tells us.</p>
+</div>
+
+<p>Here is a simple but powerful consequence of the formula: since $\abs{\psi} \lt 1$, the term $\psi^n$ quickly vanishes.</p>
+<div class="box cor" data-title="$F_n$ is the nearest integer">
+  <p>For every $n \ge 0$, $F_n$ is the integer nearest to the number $\dfrac{\varphi^n}{\sqrt5}$.</p>
+</div>
+<div class="box proof">
+  <p>By Binet's formula, $\abs{F_n - \frac{\varphi^n}{\sqrt5}} = \frac{\abs{\psi}^n}{\sqrt5} \le \frac{1}{\sqrt5} \lt \frac12$, because $\abs{\psi} \lt 1$ and $\sqrt5 \gt 2$. There is at most one integer at distance less than $\frac12$ from a given number, so that integer is $F_n$.</p>
+</div>
+<p>For example, $\frac{\varphi^{20}}{\sqrt5} \approx 6765.00003$, so $F_{20} = 6765$. The corollary also shows that $F_n$ is “roughly” a geometric sequence with common ratio $\varphi$: $F_n$ differs from the corresponding term of the geometric sequence $\frac{\varphi^n}{\sqrt5}$ by $\frac{\abs{\psi}^n}{\sqrt5}$, which gets smaller and smaller as $n$ grows. This is much more precise than the bound $\varphi^{n-2} \le F_n \le \varphi^{n-1}$ from the lesson on induction, which gives only the order of magnitude of the growth.</p>
+
+<div class="box example" data-title="an identity via Binet's formula">
+  <p><strong>Problem.</strong> Prove that $F_n^2 + F_{n+1}^2 = F_{2n+1}$ for every $n \ge 0$.</p>
+  <p><strong>How could we come up with this?</strong> A table ($1 + 1 = 2$, $1 + 4 = 5$, $4 + 9 = 13$, $9 + 25 = 34$) suggests the identity. Induction is awkward here, because the index on the right-hand side moves in steps of two. With Binet's formula, however, the problem is pure computation: we expand the powers and use $\varphi\psi = -1$.</p>
+  <p><strong>Solution.</strong> Since $(\varphi^n - \psi^n)^2 = \varphi^{2n} - 2(\varphi\psi)^n + \psi^{2n}$, we have
+  $$\begin{aligned}&5\left(F_n^2 + F_{n+1}^2\right)\\ &\quad= \varphi^{2n} + \psi^{2n} - 2(-1)^n\\ &\qquad + \varphi^{2n+2} + \psi^{2n+2} - 2(-1)^{n+1}\\ &\quad= \varphi^{2n}\left(1 + \varphi^2\right) + \psi^{2n}\left(1 + \psi^2\right),\end{aligned}$$
+  because the two signed terms cancel. Here $\varphi^2 = \varphi + 1$ gives $1 + \varphi^2 = 2 + \varphi = \frac{5 + \sqrt5}{2} = \sqrt5\,\varphi$, and similarly $1 + \psi^2 = 2 + \psi = \frac{5 - \sqrt5}{2} = -\sqrt5\,\psi$. Thus
+  $$\begin{aligned}F_n^2 + F_{n+1}^2 &= \frac{\sqrt5\left(\varphi^{2n+1} - \psi^{2n+1}\right)}{5}\\ &= \frac{\varphi^{2n+1} - \psi^{2n+1}}{\sqrt5} = F_{2n+1}.\end{aligned}$$</p>
+</div>
+
+<h2>A Double Root</h2>
+<p>What happens if $D = 0$? Consider the sequence $a_{n+2} = 4a_{n+1} - 4a_n$, $a_0 = 1$, $a_1 = 4$. The characteristic equation is $x^2 - 4x + 4 = (x - 2)^2 = 0$, with the single root $r = 2$. The only geometric solutions are the sequences $A \cdot 2^n$, but none of them works: $A = a_0 = 1$ would give $a_1 = 2 \ne 4$. We need a second basic solution.</p>
+<p>Let's compute! The terms are $1, 4, 12, 32, 80, 192, \ldots$ Divide them by $2^n$: $1, 2, 3, 4, 5, 6$. This is an arithmetic sequence, so we conjecture $a_n = (n + 1)\,2^n$. The next theorem shows that this is no accident.</p>
+
+<div class="box thm" data-title="a double characteristic root">
+  <p>If the characteristic equation of the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$ has a double root $r$ (that is, $p^2 + 4q = 0$ and $r = \frac p2$), then every solution of the recurrence has the form
+  $$a_n = (A + Bn)\,r^n,$$
+  where $A = a_0$ and $B = \frac{a_1}{r} - a_0$.</p>
+</div>
+<div class="box proof">
+  <p>Now $p = 2r$ and $q = -r^2$, and $r \ne 0$ because $q \ne 0$. So the recurrence is $a_{n+2} = 2r\,a_{n+1} - r^2 a_n$. Let $b_n = \frac{a_n}{r^n}$. Dividing the recurrence by $r^{n+2}$ gives
+  $$b_{n+2} = 2b_{n+1} - b_n,$$ that is, $$b_{n+2} - b_{n+1} = b_{n+1} - b_n.$$
+  So the difference of consecutive terms of $(b_n)$ is constant: $(b_n)$ is an arithmetic sequence, $b_n = b_0 + n(b_1 - b_0)$. Since $b_0 = a_0$ and $b_1 = \frac{a_1}{r}$, this gives
+  $$a_n = r^n b_n = \left(a_0 + n\left(\tfrac{a_1}{r} - a_0\right)\right) r^n.$$
+  Conversely, every sequence of the form $(A + Bn)r^n$ is a solution, because the computation above can be reversed: $(A + Bn)$ is an arithmetic sequence, so $r^n$ times it satisfies the recurrence.</p>
+</div>
+<p>In the example, $A = 1$ and $B = \frac42 - 1 = 1$, so indeed $a_n = (n + 1)\,2^n$.</p>
+
+<div class="box note" data-title="how could we come up with the solution $n r^n$?">
+  <p>If the two roots $\alpha$ and $\beta$ are distinct, then the sequence $\frac{\alpha^n - \beta^n}{\alpha - \beta}$ is also a solution (a linear combination of two geometric sequences). By the well-known factorization of $a^n - b^n$,
+  $$\frac{\alpha^n - \beta^n}{\alpha - \beta} = \alpha^{n-1} + \alpha^{n-2}\beta + \dots + \beta^{n-1}.$$
+  The right-hand side makes sense even when $\beta = \alpha = r$: then it is the sum of $n$ copies of $r^{n-1}$, that is, $n r^{n-1}$. So the limiting case of “two roots merging into one” yields the solution $n r^{n-1}$, and, multiplying it by $r$, the solution $n r^n$. This is only a heuristic, but the theorem above proves it.</p>
+</div>
+
+<details class="more"><summary>Going further: complex roots and periodic sequences</summary>
+  <p>Consider the recurrence $a_{n+2} = a_{n+1} - a_n$ with initial values $a_0 = 1$, $a_1 = 2$. The terms are
+  $$1,\ 2,\ 1,\ -1,\ -2,\ -1,\ 1,\ 2,\ 1,\ -1,\ \ldots$$
+  The sequence is periodic with period $6$. The characteristic equation is $x^2 - x + 1 = 0$, the discriminant is $D = -3$, and the roots are
+  $$\varepsilon = \frac{1 + i\sqrt3}{2},\qquad \bar\varepsilon = \frac{1 - i\sqrt3}{2}.$$
+  Since $\varepsilon^2 = \varepsilon - 1$, we get $\varepsilon^3 = \varepsilon^2 - \varepsilon = -1$, so $\varepsilon^6 = 1$, and likewise $\bar\varepsilon^{\,6} = 1$. By the theorem, $a_n = A\varepsilon^n + B\bar\varepsilon^{\,n}$, and since both sequences of powers repeat every six steps, so does the sequence. (This can also be seen directly from the recurrence: $a_{n+3} = a_{n+2} - a_{n+1} = (a_{n+1} - a_n) - a_{n+1} = -a_n$, so $a_{n+6} = a_n$.)</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="The powers of epsilon in the complex plane: six points on the unit circle, the vertices of a regular hexagon.">
+      <line x1="40" y1="115" x2="270" y2="115" stroke="var(--fg-muted)" stroke-width="1"/>
+      <line x1="150" y1="20" x2="150" y2="210" stroke="var(--fg-muted)" stroke-width="1"/>
+      <text x="274" y="119" font-size="13" fill="var(--fg-muted)">Re</text>
+      <text x="156" y="26" font-size="13" fill="var(--fg-muted)">Im</text>
+      <circle cx="150" cy="115" r="80" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <polygon points="230,115 190,45.7 110,45.7 70,115 110,184.3 190,184.3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <circle cx="230" cy="115" r="4.5" fill="var(--def)"/>
+      <circle cx="190" cy="45.7" r="4.5" fill="var(--def)"/>
+      <circle cx="110" cy="45.7" r="4.5" fill="var(--def)"/>
+      <circle cx="70" cy="115" r="4.5" fill="var(--def)"/>
+      <circle cx="110" cy="184.3" r="4.5" fill="var(--def)"/>
+      <circle cx="190" cy="184.3" r="4.5" fill="var(--def)"/>
+      <text x="238" y="109" font-size="15" fill="currentColor">1</text>
+      <text x="198" y="38" font-size="15" fill="currentColor" font-style="italic">ε</text>
+      <text x="102" y="38" font-size="15" fill="currentColor" font-style="italic" text-anchor="end">ε²</text>
+      <text x="62" y="108" font-size="15" fill="currentColor" text-anchor="end"><tspan font-style="italic">ε</tspan>³ = −1</text>
+      <text x="102" y="204" font-size="15" fill="currentColor" font-style="italic" text-anchor="end">ε⁴</text>
+      <text x="198" y="204" font-size="15" fill="currentColor" font-style="italic">ε⁵</text>
+    </svg>
+    <figcaption>The powers of the number $\varepsilon = \frac{1 + i\sqrt3}{2}$ in the complex plane: $\varepsilon^2 = \frac{-1 + i\sqrt3}{2}$, $\varepsilon^3 = -1$, $\varepsilon^4 = -\varepsilon$, $\varepsilon^5 = -\varepsilon^2$, $\varepsilon^6 = 1$. The six points are the vertices of a regular hexagon on the unit circle.</figcaption>
+  </figure>
+  <p>If the terms of the sequence are real, then $B = \bar A$ (take the complex conjugate of the formula in the theorem and use $\bar\alpha = \beta$), and $a_n = A\varepsilon^n + \overline{A\varepsilon^n}$ is indeed real: the imaginary parts cancel ($z + \bar z = 2\operatorname{Re} z$). Similarly, the sequences $a_{n+2} = -a_n$ (roots: $\pm i$, period $4$) and $a_{n+2} = -a_{n+1} - a_n$ (roots: $\frac{-1 \pm i\sqrt3}{2}$, whose cubes are $1$, period $3$) are periodic.</p>
+  <p>In general, for complex roots $\abs{\alpha}^2 = \alpha\bar\alpha = \alpha\beta = -q$. If $-q \lt 1$, the terms oscillate (changing sign from time to time) and get smaller and smaller; if $-q \gt 1$, they get larger and larger. In the case $-q = 1$ the sequence is bounded, and it is periodic if and only if some power of the root equals $1$. Deciding this requires the trigonometric form of complex numbers (<a href="../5/5-numbers-03.html">Trigonometric Form of Complex Numbers</a>). There it turns out that multiplying by the root is a rotation, and the sequence repeats when the angle of rotation is a rational multiple of the full angle.</p>
+</details>
+
+<details class="more"><summary>Going further: higher-order recurrences</summary>
+  <p>The characteristic equation of the recurrence $a_{n+k} = c_1 a_{n+k-1} + \dots + c_k a_n$ is $x^k - c_1x^{k-1} - \dots - c_k = 0$. If it has $k$ distinct roots $\alpha_1, \ldots, \alpha_k$, then every solution has the form $A_1\alpha_1^n + \dots + A_k\alpha_k^n$. A root $r$ of multiplicity $m$ contributes the basic solutions $r^n, nr^n, \ldots, n^{m-1}r^n$. The proof uses the same two lemmas, except that now the coefficients satisfy a system of linear equations in $k$ unknowns, and its unique solvability has to be proved separately. For example, the sequence $a_n = n^2 = n^2 \cdot 1^n$ satisfies the recurrence $a_{n+3} = 3a_{n+2} - 3a_{n+1} + a_n$, whose characteristic equation is $(x - 1)^3 = 0$; that is, $1$ is a triple root.</p>
+</details>
+
+<h2>Nonhomogeneous Recurrences</h2>
+<p>In the Tower of Hanoi problem, the minimum number of moves needed to transfer a tower of $n$ disks is given by $h_0 = 0$ and $h_{n+1} = 2h_n + 1$. Because of the $+1$ term, this is not a homogeneous recurrence, and geometric sequences do not solve it. There are three ways to reach the goal.</p>
+<ol>
+  <li><strong>Shifting.</strong> Let's look for a constant $K$ for which the sequence $h_n - K$ is already geometric. The condition $h_{n+1} - K = 2(h_n - K)$ is the same as $h_{n+1} = 2h_n - K$, so we need $K = -1$. Indeed, $h_{n+1} + 1 = 2(h_n + 1)$, so the sequence $h_n + 1$ is geometric with common ratio $2$ and first term $h_0 + 1 = 1$. Hence $h_n + 1 = 2^n$, that is, $h_n = 2^n - 1$. (The number $K = -1$ is the solution of the equation $K = 2K + 1$, the “fixed point” of the recurrence: the constant sequence $-1$ would satisfy the recurrence.)</li>
+  <li><strong>Taking differences.</strong> Write down the recurrence for $n$ and for $n + 1$, and subtract: $h_{n+2} - h_{n+1} = 2h_{n+1} - 2h_n$, that is, $h_{n+2} = 3h_{n+1} - 2h_n$. This is now homogeneous, with characteristic equation $x^2 - 3x + 2 = (x - 1)(x - 2) = 0$, so $h_n = A + B \cdot 2^n$. The conditions $h_0 = 0$ and $h_1 = 1$ give $A = -1$, $B = 1$.</li>
+  <li><strong>Unrolling.</strong> $h_n = 2h_{n-1} + 1 = 4h_{n-2} + 2 + 1 = \ldots = 2^{n-1} + \dots + 2 + 1 = 2^n - 1$, by the formula for the sum of a geometric sequence.</li>
+</ol>
+
+<div class="box thm" data-title="first-order nonhomogeneous recurrence">
+  <p>If $a_{n+1} = c\,a_n + d$ for every $n \ge 0$, where $c \ne 1$, then with the notation $K = \frac{d}{1 - c}$,
+  $$a_n = K + (a_0 - K)\,c^n.$$
+  If $c = 1$, then the sequence is arithmetic: $a_n = a_0 + nd$.</p>
+</div>
+<div class="box proof">
+  <p>$K$ satisfies $K = cK + d$. Subtracting this from the recurrence gives $a_{n+1} - K = c\,(a_n - K)$, so the sequence $a_n - K$ is geometric with common ratio $c$. Hence $a_n - K = (a_0 - K)c^n$.</p>
+</div>
+
+<p>In the second-order case (and in general), the same structure holds as for systems of linear equations: all solutions = one solution + all solutions of the homogeneous part.</p>
+
+<div class="box thm" data-title="the structure of the solutions of a nonhomogeneous recurrence">
+  <p>Consider the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n + f(n)$, where $f$ is a given function. If $(u_n)$ is one solution of it (a <strong>particular solution</strong>), then all solutions have the form $a_n = u_n + h_n$, where $(h_n)$ is an arbitrary solution of the homogeneous recurrence $h_{n+2} = p\,h_{n+1} + q\,h_n$.</p>
+</div>
+<div class="box proof">
+  <p>If both $(a_n)$ and $(u_n)$ are solutions, then subtracting the two equations eliminates $f(n)$: $h_n = a_n - u_n$ satisfies the homogeneous recurrence. Conversely, if $(h_n)$ is a solution of the homogeneous recurrence, then $u_n + h_n$ satisfies the nonhomogeneous one (add the two equations).</p>
+</div>
+
+<div class="box method" data-title="finding a particular solution">
+  <p>We look for a particular solution of a form similar to that of $f(n)$, with undetermined coefficients:</p>
+  <ul>
+    <li>$f(n) = d$ (constant): try the constant $u_n = K$;</li>
+    <li>$f(n) = dn + e$ (linear): try the sequence $u_n = Kn + L$;</li>
+    <li>$f(n) = d\cdot s^n$: try the sequence $u_n = K s^n$.</li>
+  </ul>
+  <p>We find the coefficients by substituting into the recurrence and comparing the two sides. If the trial fails because the trial form <em>itself solves the homogeneous part</em> (for example, we try a constant but $1$ is a characteristic root; or we try $Ks^n$ but $s$ is a characteristic root), then multiply the trial form by $n$; if this also solves the homogeneous part (in the case of a double root), then multiply once more, that is, by $n^2$. For example, in the recurrence $a_{n+2} = 2a_{n+1} - a_n + 1$ ($1$ is a double root), both the constant and the $Kn$ trial fail, but $u_n = \frac12 n^2$ works. Impose the initial conditions only at the end, on the <em>sum</em>!</p>
+</div>
+
+<div class="box example" data-title="$a_{n+1} = 2a_n + n$">
+  <p><strong>Problem.</strong> $a_0 = 0$ and $a_{n+1} = 2a_n + n$. Find an explicit formula.</p>
+  <p><strong>Solution.</strong> We look for a particular solution of the form $u_n = Kn + L$:
+  $$K(n + 1) + L = 2(Kn + L) + n.$$
+  This holds for every $n$ if and only if the coefficients of $n$ and the constant terms both agree: $K = 2K + 1$ and $K + L = 2L$. From this, $K = -1$, $L = -1$, so $u_n = -n - 1$. The solutions of the homogeneous part $h_{n+1} = 2h_n$ are the sequences $C \cdot 2^n$, so $a_n = C \cdot 2^n - n - 1$. The initial condition gives $0 = C - 1$, $C = 1$:
+  $$a_n = 2^n - n - 1.$$
+  Check: $a_1 = 0$, $a_2 = 1$, $a_3 = 4$, $a_4 = 11$, and $2^4 - 4 - 1 = 11$. ✓</p>
+  <p>Fun fact: $2^n - n - 1$ is exactly the number of subsets with at least two elements of an $n$-element set. The recurrence also has a combinatorial interpretation: among the subsets with at least two elements of an $(n + 1)$-element set, $a_n$ do not contain the new element, $a_n$ arise from an old “good” subset by adding the new element, and $n$ are pairs consisting of the new element and a single old element.</p>
+</div>
+
+<div class="box example" data-title="Fibonacci with an added constant">
+  <p><strong>Problem.</strong> $a_0 = a_1 = 0$ and $a_{n+2} = a_{n+1} + a_n + 1$. What is $a_n$?</p>
+  <p><strong>Solution.</strong> A constant particular solution: $K = K + K + 1$, that is, $K = -1$ (this works because $1$ is not a root of the equation $x^2 - x - 1 = 0$). So $b_n = a_n + 1$ satisfies the Fibonacci recurrence, and $b_0 = b_1 = 1 = F_1 = F_2$. By the uniqueness lemma, $b_n = F_{n+1}$, so
+  $$a_n = F_{n+1} - 1.$$
+  We did not even need Binet's formula here: it was enough to recognize the shifted sequence as a known sequence.</p>
+</div>
+
+<h2>Competition Problems: Worked Examples</h2>
+
+<div class="box example" data-title="tiling with dominoes and squares">
+  <p><strong>Problem.</strong> In how many ways can a $2 \times n$ rectangle be covered, without gaps or overlaps, by $1 \times 2$ dominoes (which may be placed horizontally or vertically) and $2 \times 2$ square tiles?</p>
+  <p><strong>The recurrence.</strong> Let $t_n$ denote the number of tilings. Look at the right end of the rectangle! There are three cases (shown in the figure): the rightmost column is covered by a vertical domino (the remaining $2 \times (n-1)$ rectangle can be tiled in $t_{n-1}$ ways); or two horizontal dominoes, or one square tile, cover the two rightmost columns (in both cases the rest is a $2 \times (n-2)$ rectangle). There is no other possibility: if the top right cell is covered by a horizontal domino, then the cell below it must also be covered by a horizontal domino, because a vertical domino does not fit there. So for $n \ge 3$,
+  $$t_n = t_{n-1} + 2t_{n-2},\qquad t_1 = 1,\ t_2 = 3.$$</p>
+  <figure class="svg">
+    <svg viewBox="0 0 330 250" role="img" aria-label="The three possibilities at the right end of the 2 × n rectangle: one vertical domino, two horizontal dominoes, or a 2 × 2 square.">
+      <rect x="20" y="12" width="140" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="90" y="45" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 1)</text>
+      <rect x="160" y="12" width="28" height="56" fill="var(--blue)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="45" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−1</tspan></text>
+      <rect x="20" y="96" width="112" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="76" y="129" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 2)</text>
+      <rect x="132" y="96" width="56" height="28" fill="var(--orange)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="132" y="124" width="56" height="28" fill="var(--orange)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="129" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−2</tspan></text>
+      <rect x="20" y="180" width="112" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="76" y="213" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 2)</text>
+      <rect x="132" y="180" width="56" height="56" fill="var(--green)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="213" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−2</tspan></text>
+    </svg>
+    <figcaption>The three possible coverings of the right end. The gray part can be tiled in any way; the number of tilings is shown on the right. In total, $t_n = t_{n-1} + 2t_{n-2}$.</figcaption>
+  </figure>
+  <p><strong>An explicit formula.</strong> It is convenient to introduce the value $t_0 = 1$ (the empty rectangle has one tiling, the “empty” one). This is consistent with the recurrence: $t_2 = t_1 + 2t_0 = 3$. The characteristic equation is $x^2 - x - 2 = (x - 2)(x + 1) = 0$, so $t_n = A \cdot 2^n + B\cdot(-1)^n$, where
+  $$A + B = 1,\qquad 2A - B = 1.$$
+  From this, $A = \frac23$, $B = \frac13$, so
+  $$t_n = \frac{2^{n+1} + (-1)^n}{3}.$$
+  Check: $t_3 = \frac{16 - 1}{3} = 5 = t_2 + 2t_1$. ✓ As a by-product, we have also shown that $2^{n+1} + (-1)^n$ is always divisible by $3$.</p>
+</div>
+
+<div class="box example" data-title="the addition formula for Fibonacci numbers, and divisibility">
+  <p><strong>Problem.</strong> Prove that for all integers $m \ge 1$ and $n \ge 0$,
+  $$F_{m+n} = F_{m-1}F_n + F_m F_{n+1},$$
+  and deduce from this that $F_m \mid F_{km}$ for every positive integer $k$.</p>
+  <p><strong>Idea.</strong> Fix $m$, and regard both sides as functions of $n$. The left-hand side, $u_n = F_{m+n}$, satisfies the Fibonacci recurrence (it is a shifted Fibonacci sequence). The right-hand side, $v_n = F_{m-1}F_n + F_m F_{n+1}$, is a linear combination of the sequences $(F_n)$ and $(F_{n+1})$ with the fixed coefficients $F_{m-1}$ and $F_m$, so by the linear combination lemma it satisfies the recurrence too. So it is enough to compare the first two terms!</p>
+  <p><strong>Solution.</strong> $n = 0$: $v_0 = F_{m-1} \cdot 0 + F_m \cdot 1 = F_m = u_0$. $n = 1$: $v_1 = F_{m-1} + F_m = F_{m+1} = u_1$. By the uniqueness lemma, $u_n = v_n$ for every $n$.</p>
+  <p>The divisibility follows by induction on $k$. For $k = 1$ it is obvious. If $F_m \mid F_{km}$, then the addition formula (with $n = km$) gives
+  $$F_{(k+1)m} = F_{m + km} = F_{m-1}F_{km} + F_m F_{km+1},$$
+  and here both terms are divisible by $F_m$. Hence $F_m \mid F_{(k+1)m}$.</p>
+  <p>For example, $F_3 = 2$, so every third Fibonacci number is even, and since $F_5 = 5$, every fifth one is divisible by $5$. (That no other Fibonacci number is divisible by $5$ is proved in one of the problems.)</p>
+</div>
+
+<div class="box example" data-title="the floor of $(2+\sqrt3)^n$ is odd">
+  <p>The <strong>floor</strong> of a real number $x$, written $\floor{x}$, is the greatest integer that is not greater than $x$.</p>
+  <p><strong>Problem</strong> (classic). Prove that $\floor{(2 + \sqrt3)^n}$ is odd for every positive integer $n$.</p>
+  <p><strong>How could we come up with this?</strong> The number $(2+\sqrt3)^n$ is “ugly” on its own, but together with its conjugate $(2-\sqrt3)^n$ it is nice: the numbers $2 \pm \sqrt3$ are the roots of the equation $x^2 - 4x + 1 = 0$ (their sum is $4$, their product is $4 - 3 = 1$). So the sum satisfies a recurrence. Moreover, the conjugate is small: $0 \lt 2 - \sqrt3 \lt 1$.</p>
+  <p><strong>Solution.</strong> Let $s_n = (2 + \sqrt3)^n + (2 - \sqrt3)^n$. By the recurrence built from the roots,
+  $$s_{n+2} = 4s_{n+1} - s_n,\qquad s_0 = 2,\ s_1 = 4.$$
+  From this, by induction, every $s_n$ is an integer, and in fact even: if $s_n$ and $s_{n+1}$ are even, then so is $s_{n+2} = 4s_{n+1} - s_n$. (The terms are $2, 4, 14, 52, 194, \ldots$)</p>
+  <p>Since $0 \lt 2 - \sqrt3 \lt 1$, for $n \ge 1$ we have $0 \lt (2 - \sqrt3)^n \lt 1$, so
+  $$s_n - 1 \lt (2 + \sqrt3)^n = s_n - (2 - \sqrt3)^n \lt s_n.$$
+  Therefore $\floor{(2 + \sqrt3)^n} = s_n - 1$, which is odd. (For example, $(2 + \sqrt3)^3 = 26 + 15\sqrt3 \approx 51.98$, and $s_3 - 1 = 51$.)</p>
+</div>
+
+<div class="box method" data-title="the conjugate trick">
+  <p>If you need to prove something about an irrational number of the form $\alpha^n$ (its floor, its last digits, its divisibility), look for a “partner” $\beta$ of $\alpha$ such that $\alpha + \beta$ and $\alpha\beta$ are integers. Then $s_n = \alpha^n + \beta^n$ satisfies a linear recurrence with integer coefficients and integer initial values, so it is an integer. If, in addition, $\abs{\beta} \lt 1$, then $\alpha^n$ is very close to the integer $s_n$, and the properties of $s_n$ (its remainders) can be read off from the recurrence by induction.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="signs in the characteristic equation">
+  <p>The recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$ goes with the equation $x^2 = px + q$, that is, $x^2 - px - q = 0$, <em>not</em> with $x^2 + px + q = 0$. So for $a_{n+2} = 5a_{n+1} - 6a_n$ it is $x^2 - 5x + 6 = 0$. If you are unsure, substitute the sequence $a_n = x^n$ and derive it that way.</p>
+</div>
+<div class="box warn" data-title="shifted indices">
+  <p>If the sequence starts with $a_1$, the coefficients $A$, $B$ will be different from those obtained when indexing from $a_0$. Either write down the system for the indices $n = 1, 2$ ($A\alpha + B\beta = a_1$, $A\alpha^2 + B\beta^2 = a_2$), or use the recurrence to compute the term $a_0$ backward. At the end, always check a third term!</p>
+</div>
+<div class="box warn" data-title="for a double root, $Ar^n + Br^n$ is not enough">
+  <p>For a double root, the form $A r^n + B r^n = (A + B)r^n$ really contains only one parameter, so in general it cannot match two initial values. Without the basic solution $n r^n$, the formula is wrong.</p>
+</div>
+<div class="box warn" data-title="nonhomogeneous recurrences: the order of steps">
+  <p>The initial conditions must be imposed on the <em>complete</em> solution, that is, on the sum of the particular solution and the homogeneous part. It is wrong to first fit the homogeneous part to the initial values and only then add the particular solution. And if the trial form (for example, a constant) solves the homogeneous part, we reach a contradiction ($K = K + 1$): in that case multiply by $n$, and for a double root, if necessary, by $n^2$. In the recurrence $a_{n+1} = a_n + 1$, for example, the constant trial does not work, but $u_n = n$ does.</p>
+</div>
+<div class="box warn" data-title="proof instead of a pattern">
+  <p>If a formula agrees with the first five terms, that is not yet a proof. But if we <em>prove</em> that the formula satisfies the (second-order) recurrence and agrees with the first <em>two</em> terms, then by the uniqueness lemma that is already a complete proof.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $a_0 = 1$, $a_1 = 4$, and $a_{n+2} = 5a_{n+1} - 6a_n$. Find an explicit formula for $a_n$, and compute $a_{10}$.</p>
+  <div class="check" data-answer="117074" data-label="$a_{10} =$"></div>
+  <details class="solution">
+    <p>The characteristic equation is $x^2 - 5x + 6 = 0$, with roots $3$ and $2$, so $a_n = A\cdot 3^n + B\cdot 2^n$. The initial values give $A + B = 1$, $3A + 2B = 4$, from which $A = 2$, $B = -1$:
+    $$a_n = 2\cdot 3^n - 2^n.$$
+    Check: $a_2 = 5 \cdot 4 - 6 = 14 = 18 - 4$. ✓ Finally, $a_{10} = 2 \cdot 59{,}049 - 1024 = 117{,}074$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Let $a_0 = 2$, $a_1 = 3$, and $a_{n+2} = 6a_{n+1} - 9a_n$. Find an explicit formula for $a_n$. What is $a_5$?</p>
+  <div class="check" data-answer="-729" data-label="$a_5 =$"></div>
+  <details class="solution">
+    <p>The characteristic equation is $x^2 - 6x + 9 = (x - 3)^2 = 0$, with a double root $r = 3$. So $a_n = (A + Bn)\,3^n$, where $A = a_0 = 2$ and $3(A + B) = a_1 = 3$, that is, $B = -1$:
+    $$a_n = (2 - n)\,3^n.$$
+    Check: $a_2 = 6 \cdot 3 - 9 \cdot 2 = 0 = (2 - 2)\cdot 9$. ✓ So $a_5 = -3 \cdot 243 = -729$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which sequences satisfy the recurrence $a_{n+2} = a_{n+1} + 6a_n$? (More than one answer may be correct.)</p>
+  <ul class="mc">
+    <li data-correct>$a_n = 3^n$</li>
+    <li data-correct>$a_n = (-2)^n$</li>
+    <li>$a_n = 2^n$</li>
+    <li data-correct>$a_n = 3^n + 5\cdot(-2)^n$</li>
+    <li>$a_n = n \cdot 3^n$</li>
+    <li>$a_n = 3^n + 1$</li>
+  </ul>
+  <details class="solution">
+    <p>The characteristic equation is $x^2 - x - 6 = (x - 3)(x + 2) = 0$, with roots $3$ and $-2$. By the theorem, the solutions are exactly the sequences $A\cdot 3^n + B\cdot(-2)^n$. The first ($A = 1$, $B = 0$), the second ($A = 0$, $B = 1$), and the fourth ($A = 1$, $B = 5$) are of this form. $2^n$ does not work, because $2$ is not a root ($4 \ne 2 + 6$). $n \cdot 3^n$ would be a solution only for a double root: for $n = 0$, $a_2 = 18$, but $a_1 + 6a_0 = 3$. $3^n + 1$ does not work either: $a_0 = 2$, $a_1 = 4$, $a_2 = 10$, but $a_1 + 6a_0 = 16 \ne 10$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Let $a_0 = 5$ and $a_{n+1} = 3a_n - 2$. Find an explicit formula for $a_n$. What is $a_6$?</p>
+  <div class="check" data-answer="2917" data-label="$a_6 =$"></div>
+  <details class="solution">
+    <p>The fixed point: $K = 3K - 2$, that is, $K = 1$. Then $a_{n+1} - 1 = 3(a_n - 1)$, so $a_n - 1 = 3^n(a_0 - 1) = 4\cdot 3^n$, and
+    $$a_n = 4 \cdot 3^n + 1.$$
+    Check: $a_1 = 13 = 3 \cdot 5 - 2$. ✓ So $a_6 = 4 \cdot 729 + 1 = 2917$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="tiling">
+  <p>A $1 \times n$ strip is covered with red $1 \times 1$ tiles, blue $1 \times 1$ tiles, and white $1 \times 2$ tiles. Let $c_n$ denote the number of tilings ($c_0 = 1$). Write down a recurrence for $c_n$, find an explicit formula, and compute $c_8$.</p>
+  <div class="check" data-answer="985" data-label="$c_8 =$"></div>
+  <details class="hint"><p>What can the rightmost tile be? The characteristic roots are $1 \pm \sqrt2$.</p></details>
+  <details class="solution">
+    <p>The rightmost tile is either a red or a blue $1 \times 1$ tile (the rest is a $1 \times (n-1)$ strip), or a $1 \times 2$ tile (the rest is a $1 \times (n-2)$ strip). So for $n \ge 2$,
+    $$c_n = 2c_{n-1} + c_{n-2},\qquad c_0 = 1,\ c_1 = 2.$$
+    The terms are $1, 2, 5, 12, 29, 70, 169, 408, 985$, so $c_8 = 985$.</p>
+    <p>The characteristic equation is $x^2 - 2x - 1 = 0$, with roots $1 \pm \sqrt2$. Substituting into the form $c_n = A(1 + \sqrt2)^n + B(1 - \sqrt2)^n$ gives $A + B = 1$ and $(A + B) + \sqrt2\,(A - B) = 2$, that is, $A - B = \frac{1}{\sqrt2}$. From this,
+    $$\begin{aligned}A &= \frac{2 + \sqrt2}{4} = \frac{1 + \sqrt2}{2\sqrt2},\\ B &= \frac{2 - \sqrt2}{4} = -\frac{1 - \sqrt2}{2\sqrt2},\end{aligned}$$
+    that is,
+    $$c_n = \frac{(1 + \sqrt2)^{n+1} - (1 - \sqrt2)^{n+1}}{2\sqrt2}.$$
+    Check: for $n = 1$, $\frac{(3 + 2\sqrt2) - (3 - 2\sqrt2)}{2\sqrt2} = 2$. ✓ (Shifted by one, these are the <em>Pell numbers</em>: $c_n = P_{n+1}$, where $P_0 = 0$, $P_1 = 1$, $P_{n+2} = 2P_{n+1} + P_n$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Let $a_0 = 0$ and $a_{n+1} = 3a_n + 2^n$. Find an explicit formula for $a_n$. What is $a_7$?</p>
+  <div class="check" data-answer="2059" data-label="$a_7 =$"></div>
+  <details class="hint"><p>Look for a particular solution of the form $K\cdot 2^n$ ($2$ is not a root of the characteristic equation $x = 3$ of the homogeneous part).</p></details>
+  <details class="solution">
+    <p>Substituting the trial $K \cdot 2^n$ gives $K \cdot 2^{n+1} = 3K\cdot 2^n + 2^n$; dividing by $2^n$, $2K = 3K + 1$, so $K = -1$. The solutions of the homogeneous part ($h_{n+1} = 3h_n$) are $C \cdot 3^n$, so $a_n = C\cdot 3^n - 2^n$. The condition $a_0 = 0$ gives $C = 1$:
+    $$a_n = 3^n - 2^n.$$
+    This is exactly the sequence from the introduction of the lesson! Indeed, $3^{n+1} - 2^{n+1} = 3(3^n - 2^n) + 2^n$, and $3^n - 2^n$ also satisfies the recurrence $a_{n+2} = 5a_{n+1} - 6a_n$. Finally, $a_7 = 2187 - 128 = 2059$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="classic">
+  <p>Prove that for every integer $n \ge 0$ the number $(3 + \sqrt5)^n + (3 - \sqrt5)^n$ is an integer divisible by $2^n$. Deduce that for $n \ge 1$ the smallest integer greater than $(3 + \sqrt5)^n$ is also divisible by $2^n$. What is this number for $n = 5$?</p>
+  <div class="check" data-answer="3936"></div>
+  <details class="hint"><p>The numbers $3 \pm \sqrt5$ have sum $6$ and product $4$. What recurrence does the sum $s_n$ satisfy?</p></details>
+  <details class="solution">
+    <p>The numbers $3 \pm \sqrt5$ are the roots of the equation $x^2 - 6x + 4 = 0$, so $s_n = (3 + \sqrt5)^n + (3 - \sqrt5)^n$ satisfies the recurrence
+    $$s_{n+2} = 6s_{n+1} - 4s_n,$$
+    where $s_0 = 2$ and $s_1 = 6$. Hence every $s_n$ is an integer. We prove $2^n \mid s_n$ by induction (with two base cases). $n = 0$: $1 \mid 2$. $n = 1$: $2 \mid 6$. If $2^n \mid s_n$ and $2^{n+1} \mid s_{n+1}$, then
+    $$s_{n+2} = 2\cdot 3\cdot s_{n+1} - 4 s_n,$$
+    where the first term is divisible by $2 \cdot 2^{n+1} = 2^{n+2}$ and the second by $4 \cdot 2^n = 2^{n+2}$. Hence $2^{n+2} \mid s_{n+2}$.</p>
+    <p>Since $2 \lt \sqrt5 \lt 3$, we have $0 \lt 3 - \sqrt5 \lt 1$, and for $n \ge 1$, $0 \lt (3 - \sqrt5)^n \lt 1$. So $s_n - 1 \lt (3 + \sqrt5)^n \lt s_n$; thus the smallest integer greater than $(3 + \sqrt5)^n$ is exactly $s_n$, which is divisible by $2^n$. The recurrence gives $s_2 = 28$, $s_3 = 144$, $s_4 = 752$, $s_5 = 3936 = 2^5 \cdot 123$. Indeed, $(3 + \sqrt5)^5 \approx 3935.74$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="divisibility">
+  <p>Prove that $5 \mid F_n$ if and only if $5 \mid n$.</p>
+  <details class="hint"><p>Use the addition formula with $m = 5$: express $F_{n+5}$ in terms of $F_n$ and $F_{n+1}$.</p></details>
+  <details class="solution">
+    <p>The addition formula for $m = 5$: $F_{n+5} = F_4F_n + F_5F_{n+1} = 3F_n + 5F_{n+1}$. So $F_{n+5} - 3F_n$ is divisible by $5$, hence $5 \mid F_{n+5}$ if and only if $5 \mid 3F_n$, and since $\gcd(3,\,5) = 1$, this holds if and only if $5 \mid F_n$.</p>
+    <p>So divisibility by $5$ depends only on the remainder of the index mod $5$ (as repeated application of the step $n \to n + 5$ shows). Among the numbers $F_0, F_1, F_2, F_3, F_4 = 0, 1, 1, 2, 3$, only $F_0$ is divisible by $5$. Hence $5 \mid F_n$ if and only if $n$ leaves the same remainder as $0$ when divided by $5$, that is, if and only if $5 \mid n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="Lucas numbers">
+  <p>The <em>Lucas numbers</em> are defined by $L_0 = 2$, $L_1 = 1$, $L_{n+2} = L_{n+1} + L_n$. Prove that $L_n = \varphi^n + \psi^n$, and use this to show that
+  $$F_{2n} = F_n L_n \quad\text{and}\quad L_n^2 - 5F_n^2 = 4(-1)^n.$$
+  What is $L_{10}$? (For checking: $F_{10} = 55$, $F_{20} = 6765$.)</p>
+  <div class="check" data-answer="123" data-label="$L_{10} =$"></div>
+  <details class="solution">
+    <p>The sequence $\varphi^n + \psi^n$ is the sum of two geometric solutions, so it satisfies the Fibonacci recurrence. Its initial values are $\varphi^0 + \psi^0 = 2$ and $\varphi + \psi = 1$, so by the uniqueness lemma it is identical to the sequence $(L_n)$.</p>
+    <p>By Binet's formula,
+    $$\begin{aligned}F_n L_n &= \frac{(\varphi^n - \psi^n)(\varphi^n + \psi^n)}{\sqrt5}\\ &= \frac{\varphi^{2n} - \psi^{2n}}{\sqrt5} = F_{2n},\end{aligned}$$
+    and
+    $$\begin{aligned}L_n^2 - 5F_n^2 &= (\varphi^n + \psi^n)^2 - (\varphi^n - \psi^n)^2\\ &= 4(\varphi\psi)^n = 4(-1)^n.\end{aligned}$$
+    The Lucas numbers are $2, 1, 3, 4, 7, 11, 18, 29, 47, 76, 123$, so $L_{10} = 123$. Indeed, $F_{10}L_{10} = 55 \cdot 123 = 6765 = F_{20}$, and $123^2 - 5 \cdot 55^2 = 15{,}129 - 15{,}125 = 4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="tiling, classic">
+  <p>In how many ways can a $3 \times 10$ rectangle be tiled with $1 \times 2$ dominoes? More generally, find a recurrence for the number $f_n$ of domino tilings of a $3 \times n$ rectangle.</p>
+  <div class="check" data-answer="571"></div>
+  <details class="hint"><p>For odd $n$, $f_n = 0$ (why?). Also introduce the number $g_n$ of tilings of the shape obtained from the $3 \times n$ rectangle by removing the top left corner cell, and write down two relations between $f_n$ and $g_n$.</p></details>
+  <details class="solution">
+    <p>If $n$ is odd, the number of cells, $3n$, is odd, so there is no tiling. Let $g_n$ be the number of tilings of the shape obtained from the $3 \times n$ rectangle by removing its top left corner cell. By reflection, the shape without the bottom left corner cell has the same number of tilings. Let $f_0 = 1$, $f_1 = 0$, $g_0 = 0$, $g_1 = 1$.</p>
+    <p><strong>$f_n$.</strong> Look at the leftmost column of the full rectangle! If its top two cells are covered by a vertical domino, then the bottom cell can only be covered by a horizontal domino, and what remains is a $3 \times (n-1)$ rectangle with its bottom left corner cell missing: $g_{n-1}$ possibilities. A vertical domino covering the bottom two cells is the mirror image of this: again $g_{n-1}$. If there is no vertical domino in the column, then three horizontal dominoes cover the first two columns: $f_{n-2}$ possibilities. So $f_n = f_{n-2} + 2g_{n-1}$.</p>
+    <p><strong>$g_n$.</strong> The top left corner is missing, so in the first column the middle and bottom cells are free. If they are covered by a vertical domino, the rest is a full $3 \times (n-1)$ rectangle: $f_{n-1}$. Otherwise each of them is covered by a horizontal domino, and then the top cell of the second column can only be covered by a horizontal domino reaching into the third column. What remains is a $3 \times (n-2)$ rectangle with its top left corner missing: $g_{n-2}$. So $g_n = f_{n-1} + g_{n-2}$. Both relations hold for $n \ge 2$ with the given values $f_0$, $f_1$, $g_0$, $g_1$ (for example, $f_2 = f_0 + 2g_1 = 3$ and $g_2 = f_1 + g_0 = 0$ are correct).</p>
+    <p><strong>Eliminating $g$.</strong> Let $n \ge 4$. The first relation gives $2g_{n-1} = f_n - f_{n-2}$, and likewise $2g_{n-3} = f_{n-2} - f_{n-4}$. Twice the second relation for $n-1$ gives $2g_{n-1} = 2f_{n-2} + 2g_{n-3}$, that is,
+    $$\begin{gathered}f_n - f_{n-2} = 2f_{n-2} + f_{n-2} - f_{n-4},\\ f_n = 4f_{n-2} - f_{n-4}.\end{gathered}$$
+    This holds for $n \ge 4$, so the sequence $\gamma_k = f_{2k}$ satisfies $\gamma_{k} = 4\gamma_{k-1} - \gamma_{k-2}$ for $k \ge 2$, where $\gamma_0 = 1$, $\gamma_1 = f_2 = 3$. The terms are $1, 3, 11, 41, 153, 571$, so the $3 \times 10$ rectangle has $\gamma_5 = 571$ tilings.</p>
+    <p>An explicit formula: the characteristic roots are $2 \pm \sqrt3$, and from the initial values,
+    $$\begin{aligned}f_{2k} = \tfrac16\big[&(3 + \sqrt3)(2 + \sqrt3)^k\\ &+ (3 - \sqrt3)(2 - \sqrt3)^k\big].\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="IMO 1981/3">
+  <p>Find the maximum value of $m^2 + n^2$, where $m$ and $n$ are among the numbers $1, 2, \ldots, 1981$ and
+  $$\left(n^2 - mn - m^2\right)^2 = 1.$$</p>
+  <div class="check" data-answer="3524578"></div>
+  <details class="hint"><p>Show that $n \ge m$, and that if $n \gt m$, then the pair $(n - m,\,m)$ is also a solution. Where does this “descent” lead?</p></details>
+  <details class="solution">
+    <p>Call a pair $(m,\,n)$ good if $m$, $n$ are positive integers and $n^2 - mn - m^2 = \pm 1$.</p>
+    <p><strong>1. In a good pair, $n \ge m$.</strong> If we had $n \lt m$, then, since $n - m \le -1$, $n^2 - mn - m^2 = n(n - m) - m^2 \le -n - m^2 \le -2$, which cannot be $\pm1$.</p>
+    <p><strong>2. Descent.</strong> If $n = m$, then $-m^2 = \pm1$, that is, $m = n = 1$. If $n \gt m$, let $m' = n - m \ge 1$, $n' = m$. Then
+    $$\begin{aligned}&n'^2 - n'm' - m'^2\\ &\quad= m^2 - m(n - m) - (n - m)^2\\ &\quad= -(n^2 - mn - m^2),\end{aligned}$$
+    so $(m',\,n')$ is also a good pair, and $m' + n' = n \lt m + n$. A sum of positive integers cannot decrease forever, so after finitely many steps we reach the case $n = m$, that is, the pair $(1,\,1)$.</p>
+    <p><strong>3. Working backward.</strong> The inverse of the step is $(m',\,n') \mapsto (n',\,m' + n')$, and the same computation shows that it takes good pairs to good pairs. Starting from $(1,\,1)$, we get the pairs $(1,\,1), (1,\,2), (2,\,3), (3,\,5), \ldots$: the good pairs are exactly the pairs $(F_k,\,F_{k+1})$ of consecutive Fibonacci numbers ($k \ge 1$).</p>
+    <p><strong>4. The maximum.</strong> The Fibonacci numbers go $\ldots, 610, 987, 1597, 2584$, and $2584 \gt 1981$. So the largest allowed pair is $(987,\,1597)$, and
+    $$\begin{aligned}m^2 + n^2 &= 987^2 + 1597^2\\ &= 974{,}169 + 2{,}550{,}409\\ &= 3{,}524{,}578.\end{aligned}$$
+    (By the identity in the worked example, this is $F_{16}^2 + F_{17}^2 = F_{33}$.) Remark: $n^2 - mn - m^2 = \pm 1$ is essentially Cassini's identity, so it is no surprise that Fibonacci numbers come out.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="strong divisibility">
+  <p>Prove that for all positive integers $m$, $n$ the following equality holds:
+  $$\gcd(F_m,\,F_n) = F_{\gcd(m,\,n)}.$$
+  What is $\gcd(F_{60},\,F_{84})$?</p>
+  <div class="check" data-answer="144"></div>
+  <details class="hint"><p>First show that $\gcd(F_n,\,F_{n+1}) = 1$. Then use the addition formula to show that for $m \gt n$, $\gcd(F_m,\,F_n) = \gcd(F_{m-n},\,F_n)$, and apply the Euclidean algorithm to the indices.</p></details>
+  <details class="solution">
+    <p><strong>1. Consecutive terms are relatively prime.</strong> Since $F_{n+1} = F_n + F_{n-1}$, we have $\gcd(F_{n+1},\,F_n) = \gcd(F_n,\,F_{n-1})$. Repeating this, $\gcd(F_{n+1},\,F_n) = \gcd(F_1,\,F_0) = \gcd(1,\,0) = 1$.</p>
+    <p><strong>2. A lemma.</strong> If $\gcd(a,\,c) = 1$, then $\gcd(ab,\,c) = \gcd(b,\,c)$. Indeed, every common divisor of $b$ and $c$ divides $ab$ and $c$. Conversely, if $d \mid ab$ and $d \mid c$, then $\gcd(d,\,a)$ divides $\gcd(c,\,a) = 1$, so $d$ and $a$ are relatively prime, and $d \mid ab$ gives $d \mid b$.</p>
+    <p><strong>3. Subtracting the indices.</strong> Let $m \gt n \ge 1$ and $r = m - n \ge 1$. By the addition formula (with $r$ and $n$ in the roles of $m$ and $n$), $F_m = F_{r+n} = F_{r-1}F_n + F_rF_{n+1}$. The first term is a multiple of $F_n$, so
+    $$\begin{aligned}\gcd(F_m,\,F_n) &= \gcd(F_rF_{n+1},\,F_n)\\ &= \gcd(F_r,\,F_n),\end{aligned}$$
+    where in the last step we used the lemma with $a = F_{n+1}$ (which by step 1 is relatively prime to $F_n$).</p>
+    <p><strong>4. The Euclidean algorithm.</strong> The step $(m,\,n) \mapsto (m - n,\,n)$ transforms the pair of indices according to the subtractive Euclidean algorithm, while the value of $\gcd(F_m,\,F_n)$ does not change. This algorithm reaches the pair $(d,\,d)$ in finitely many steps, where $d = \gcd(m,\,n)$. And then $\gcd(F_d,\,F_d) = F_d$. (More precisely: strong induction on $m + n$; if $m = n$, the claim is obvious, and otherwise we replace the larger index by the difference, which changes neither the gcd of the indices nor the gcd of the Fibonacci numbers.)</p>
+    <p>The numerical example: $\gcd(60,\,84) = 12$, so $\gcd(F_{60},\,F_{84}) = F_{12} = 144$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="classic">
+  <p>Prove that among the Fibonacci numbers $F_1, F_2, \ldots, F_{100{,}000{,}000}$ there is one that ends in $0000$.</p>
+  <details class="hint"><p>Consider the pairs formed by the remainders of consecutive terms when divided by $10{,}000$. How many different pairs can there be? And is the recurrence uniquely reversible?</p></details>
+  <details class="solution">
+    <p>Let $m = 10{,}000$, and let $r_n$ denote the remainder of $F_n$ when divided by $m$. There are at most $m^2 = 10^8$ different pairs $(r_n,\,r_{n+1})$. The indices $n = 0, 1, \ldots, 10^8$ give $10^8 + 1$ pairs, so by the pigeonhole principle two of them are equal: $(r_i,\,r_{i+1}) = (r_j,\,r_{j+1})$, where $0 \le i \lt j \le 10^8$.</p>
+    <p>The recurrence also works backward: $F_{n-1} = F_{n+1} - F_n$, so $r_{n-1}$ is uniquely determined by $r_n$ and $r_{n+1}$ (it is the remainder of the difference $r_{n+1} - r_n$ modulo $m$). Therefore, if $(r_i,\,r_{i+1}) = (r_j,\,r_{j+1})$ and $i \ge 1$, then $(r_{i-1},\,r_i) = (r_{j-1},\,r_j)$ also holds. Applying this $i$ times gives $(r_0,\,r_1) = (r_{j-i},\,r_{j-i+1})$; in particular, $r_{j-i} = r_0 = 0$. So $F_{j-i}$ is divisible by $10{,}000$, that is, it ends in $0000$, and $1 \le j - i \le 10^8$.</p>
+    <p>Remark: a computer check shows that the smallest such index is $7500$. The same argument works for any modulus $m$: the remainders of the Fibonacci sequence are purely periodic for every $m$, and for every positive integer $m$ there is an $F_n$ ($n \ge 1$) divisible by $m$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic">
+  <p>In the decimal expansion of the number $\left(\sqrt2 + \sqrt3\right)^{1980}$, which digit stands immediately before the decimal point, and which one immediately after it?</p>
+  <div class="check" data-answer="7" data-label="before the point:"></div>
+  <div class="check" data-answer="9" data-label="after the point:"></div>
+  <details class="hint"><p>$\left(\sqrt2 + \sqrt3\right)^2 = 5 + 2\sqrt6$. Use the conjugate trick with the numbers $5 \pm 2\sqrt6$, and study the last digit of the resulting sequence.</p></details>
+  <details class="solution">
+    <p>Since $\left(\sqrt2 + \sqrt3\right)^2 = 5 + 2\sqrt6$, the number in question is $(5 + 2\sqrt6)^{990}$. The numbers $5 \pm 2\sqrt6$ have sum $10$ and product $25 - 24 = 1$, so the sequence $s_k = (5 + 2\sqrt6)^k + (5 - 2\sqrt6)^k$ satisfies the recurrence
+    $$s_{k+2} = 10s_{k+1} - s_k,\qquad s_0 = 2,\ s_1 = 10.$$
+    Hence every $s_k$ is an integer.</p>
+    <p><strong>The conjugate is small.</strong> Since $2\sqrt6 \gt 4$, we have $5 + 2\sqrt6 \gt 9$, and
+    $$0 \lt 5 - 2\sqrt6 = \frac{1}{5 + 2\sqrt6} \lt \frac19.$$
+    Moreover, $9^{10} = 3{,}486{,}784{,}401 \gt 10^9$, so $9^{990} = (9^{10})^{99} \gt 10^{891}$, and
+    $$0 \lt (5 - 2\sqrt6)^{990} \lt 9^{-990} \lt 10^{-891}.$$
+    (Caution: the upper bound $\frac1{10}$ would not be true here, because $5 + 2\sqrt6 \approx 9.899 \lt 10$.) Therefore
+    $$\begin{aligned}&(5 + 2\sqrt6)^{990}\\ &\quad= s_{990} - (5 - 2\sqrt6)^{990}\\ &\quad= (s_{990} - 1) + 0.999\ldots9\ldots,\end{aligned}$$
+    where the fractional part is $1 - (5 - 2\sqrt6)^{990} \gt 1 - 10^{-891}$, so at least $891$ digits $9$ follow the decimal point. Thus the first digit after the decimal point is $9$, and the last digit before the decimal point is the last digit of $s_{990} - 1$.</p>
+    <p><strong>The last digit of $s_k$.</strong> From the recurrence, $s_{k+2} = 10s_{k+1} - s_k$, so $s_{k+2} + s_k$ is divisible by $10$: the last digit of $s_{k+2}$ is determined by the remainder of $-s_k$. After $s_0 = 2$ comes $s_2 = 98$ (last digit $8$); the last digit of $s_4$ is $2$, that of $s_6$ is $8$, and so on: the last digit of $s_{2j}$ is $2$ if $j$ is even and $8$ if $j$ is odd. Since $990 = 2 \cdot 495$ and $495$ is odd, the last digit of $s_{990}$ is $8$, so the last digit of $s_{990} - 1$ is $7$.</p>
+    <p>The answer: the digit before the decimal point is $7$, and the digit after it is $9$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>The solutions of the recurrence $a_{n+2} = p\,a_{n+1} + q\,a_n$ are uniquely determined by the two initial values, and a linear combination of solutions is again a solution.</li>
+    <li>The geometric sequence $x^n$ is a solution if and only if $x$ is a root of the <strong>characteristic equation</strong> $x^2 - px - q = 0$.</li>
+    <li><strong>Two distinct roots</strong> ($\alpha \ne \beta$, possibly complex): $a_n = A\alpha^n + B\beta^n$. <strong>A double root</strong> ($r$): $a_n = (A + Bn)\,r^n$. The coefficients $A$, $B$ come from the system of linear equations given by the initial values.</li>
+    <li><strong>Binet's formula:</strong> $F_n = \dfrac{\varphi^n - \psi^n}{\sqrt5}$, where $\varphi, \psi = \dfrac{1 \pm \sqrt5}{2}$. The recurrence guarantees that the formula takes integer values, and $F_n$ is the integer nearest to $\varphi^n/\sqrt5$.</li>
+    <li><strong>The nonhomogeneous case:</strong> all solutions = one particular solution + all solutions of the homogeneous part. For $a_{n+1} = c\,a_n + d$, the sequence shifted by the fixed point is geometric; multiply the trial form by $n$ if it itself solves the homogeneous part.</li>
+    <li>In reverse: $\alpha^n + \beta^n$ satisfies a recurrence with integer coefficients if $\alpha + \beta$ and $\alpha\beta$ are integers. This is the basis of the <strong>conjugate trick</strong> in problems about numbers like $(2 + \sqrt3)^n$.</li>
+    <li>For complex roots, the sequence oscillates. If the absolute value of the root is $1$ and some power of it equals $1$, the sequence is periodic.</li>
+    <li>Fibonacci divisibility: $F_{m+n} = F_{m-1}F_n + F_mF_{n+1}$, from which $F_m \mid F_{km}$ and $\gcd(F_m,\,F_n) = F_{\gcd(m,\,n)}$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

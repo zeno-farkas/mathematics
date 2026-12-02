@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pell's Equation</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-05">
+<main class="lesson">
+
+<h1>Pell's Equation</h1>
+<p class="lead">If $d$ is not a perfect square, the equation $x^2 - dy^2 = 1$ has infinitely many solutions, and all of them arise from a single “fundamental solution” by taking powers. In this lesson we build up this structure from multiplication of the numbers in $\Z[\sqrt d]$, prove the existence of a nontrivial solution using Dirichlet's approximation theorem, study the variants $x^2 - dy^2 = -1$ and $x^2 - dy^2 = k$, and finally reduce olympiad problems to Pell's equation.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>The numbers $1, 3, 6, 10, 15, \ldots$ are the <strong>triangular numbers</strong>: the $n$th one is $T_n = 1 + 2 + \dots + n = \frac{n(n+1)}{2}$ (the number of balls you can arrange in a triangle with $n$ rows). Is there a triangular number that is also a perfect square? The case $1 = 1^2$ is trivial, and a little searching also turns up $T_8 = 36 = 6^2$ and $T_{49} = 1225 = 35^2$. But are there more? Infinitely many? And if so, how can we find all of them?</p>
+<p>Multiply the equation $T_n = m^2$ by $8$ and add $1$:
+$$\begin{gathered}4n^2 + 4n + 1 = 8m^2 + 1,\\ \text{that is,}\quad (2n + 1)^2 - 2(2m)^2 = 1.\end{gathered}$$
+With the notation $x = 2n + 1$, $y = 2m$ we arrive at the equation
+$$x^2 - 2y^2 = 1.$$
+Trying small values of $y$ (when is $2y^2 + 1$ a perfect square?):</p>
+<table class="compact">
+  <tr><th>$y$</th><td>$2$</td><td>$12$</td><td>$70$</td><td>$408$</td></tr>
+  <tr><th>$x$</th><td>$3$</td><td>$17$</td><td>$99$</td><td>$577$</td></tr>
+  <tr><th>$(n,\, m)$</th><td>$(1,\,1)$</td><td>$(8,\,6)$</td><td>$(49,\,35)$</td><td>$(288,\,204)$</td></tr>
+</table>
+<p>Something striking is going on here. Let's compute $(3 + 2\sqrt2)^2$:
+$$(3 + 2\sqrt2)^2 = 9 + 12\sqrt2 + 8 = 17 + 12\sqrt2,$$
+and further, $(3 + 2\sqrt2)^3 = (17 + 12\sqrt2)(3 + 2\sqrt2) = 99 + 70\sqrt2$. So the solutions in the table can be read off from the powers of $3 + 2\sqrt2$! The main theorem of the lesson says that this is no coincidence, and that there are <em>no other</em> positive solutions at all. The key to the proof is a simple identity: the “norm” $a^2 - db^2$ of numbers of the form $a + b\sqrt d$ is multiplicative.</p>
+<p>Pell's equation is one of the most frequent hidden characters of olympiad number theory. Problems about perfect squares, triangular numbers, triangles with integer area, and sums of squares can often be brought to the form $X^2 - dY^2 = k$ after a few lines of rewriting — and from then on the structure theorem does the work for us.</p>
+
+<h2>Pell's Equation and First Observations</h2>
+<div class="box def" data-title="Pell's equation">
+  <p>Let $d$ be a positive integer that is <strong>not a perfect square</strong>. The equation
+  $$x^2 - dy^2 = 1,$$
+  where $x$ and $y$ are integer unknowns, is called <strong>Pell's equation</strong>. The pair $(x,\,y) = (\pm1,\,0)$ is the <strong>trivial solution</strong>; all other solutions are <strong>nontrivial</strong>. A solution is <strong>positive</strong> if $x \gt 0$ and $y \gt 0$.</p>
+</div>
+<p>Why must we exclude the case that $d$ is a perfect square? If $d = c^2$ ($c \ge 1$), then $x^2 - c^2y^2 = (x - cy)(x + cy) = 1$, and a product of two integers can equal $1$ only if both are $1$ or both are $-1$. Hence $cy = 0$, so there is only the trivial solution. If $d \lt 0$, then $x^2 + |d|y^2 = 1$ also has only finitely many solutions. So the interesting case really is when $d \gt 0$ and $d$ is not a perfect square.</p>
+<p>The signs of the solutions can be changed freely: if $(x,\,y)$ is a solution, then so is $(\pm x,\,\pm y)$. So it suffices to find the positive solutions. Among the positive solutions $x = \sqrt{1 + dy^2}$, so <strong>a larger $y$ goes with a larger $x$</strong>: we can order the positive solutions by $y$ (or, equivalently, by $x$).</p>
+
+<h3>The Irrationality of $\sqrt d$ and Unique Representation</h3>
+<p>The whole argument of the lesson relies on being able to read off $a$ and $b$ from a number of the form $a + b\sqrt d$. For this we need the following two simple statements.</p>
+<div class="box lemma" data-title="$\sqrt d$ is irrational">
+  <p>If the positive integer $d$ is not a perfect square, then $\sqrt d$ is irrational.</p>
+</div>
+<div class="box proof">
+  <p>Suppose that $\sqrt d = \frac pq$ with positive integers $p, q$. Then $dq^2 = p^2$. By the fundamental theorem of arithmetic, the exponent of every prime $r$ is even both in $p^2$ and in $q^2$, hence also in $d = \frac{p^2}{q^2}$ (the difference of the exponents is even, and it is nonnegative since $d$ is an integer). A positive integer is a perfect square exactly when all of its prime exponents are even — so $d$ is a perfect square, a contradiction.</p>
+</div>
+<div class="box lemma" data-title="unique representation">
+  <p>If $a, b, c, e$ are rational numbers, $d$ is not a perfect square, and $a + b\sqrt d = c + e\sqrt d$, then $a = c$ and $b = e$.</p>
+</div>
+<div class="box proof">
+  <p>If $b \ne e$, then $\sqrt d = \frac{a - c}{e - b}$ would be rational. Hence $b = e$, and then $a = c$ as well.</p>
+</div>
+<p>Let $\Z[\sqrt d]$ denote the set of real numbers of the form $a + b\sqrt d$, where $a, b$ are integers. The sum, difference, and product of two such numbers are again of this form:
+$$(a + b\sqrt d)(c + e\sqrt d) = (ac + dbe) + (ae + bc)\sqrt d.$$
+By unique representation, for every $\alpha \in \Z[\sqrt d]$ we may speak of “the” coefficients $a$ and $b$.</p>
+
+<h2>The Multiplicative Property: Multiplying Norms</h2>
+<div class="box def" data-title="conjugate and norm">
+  <p>The <strong>conjugate</strong> of the number $\alpha = a + b\sqrt d \in \Z[\sqrt d]$ is $\overline{\alpha} = a - b\sqrt d$, and its <strong>norm</strong> is
+  $$N(\alpha) = \alpha\,\overline{\alpha} = a^2 - db^2.$$</p>
+</div>
+<p>(The bar here is not complex conjugation: every number is real; we only flip the sign of $\sqrt d$.) In this language the equation $x^2 - dy^2 = 1$ reads: find the numbers $\alpha = x + y\sqrt d \in \Z[\sqrt d]$ with $N(\alpha) = 1$. The solution $(3,\,2)$ corresponds to the number $3 + 2\sqrt2$: $N(3 + 2\sqrt2) = 9 - 8 = 1$.</p>
+
+<div class="box thm" data-title="the norm is multiplicative">
+  <p>For all $\alpha, \beta \in \Z[\sqrt d]$,
+  $$\overline{\alpha\beta} = \overline{\alpha}\cdot\overline{\beta}\qquad\text{and}\qquad N(\alpha\beta) = N(\alpha)\,N(\beta).$$
+  Written out in full, this is <strong>Brahmagupta's identity</strong>:
+  $$\begin{aligned}
+  &(a^2 - db^2)(c^2 - de^2)\\
+  &\quad= (ac + dbe)^2 - d(ae + bc)^2.
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $\alpha = a + b\sqrt d$ and $\beta = c + e\sqrt d$. The product is $\alpha\beta = (ac + dbe) + (ae + bc)\sqrt d$. Carrying out the same computation with $-\sqrt d$ gives
+  $$\begin{aligned}\overline{\alpha}\cdot\overline{\beta} &= (a - b\sqrt d)(c - e\sqrt d)\\ &= (ac + dbe) - (ae + bc)\sqrt d,\end{aligned}$$
+  which is exactly $\overline{\alpha\beta}$. Therefore
+  $$\begin{aligned}N(\alpha\beta) &= \alpha\beta\cdot\overline{\alpha\beta} = (\alpha\overline{\alpha})(\beta\overline{\beta})\\ &= N(\alpha)N(\beta).\end{aligned}$$
+  (The identity can also be checked directly by expanding both sides; the proof above, however, shows <em>where it comes from</em>.)</p>
+</div>
+
+<p>The first important consequence of the lesson follows immediately.</p>
+<div class="box cor" data-title="new solutions from old ones">
+  <ul>
+    <li>If $N(\alpha) = N(\beta) = 1$, then $N(\alpha\beta) = 1$: the “product” of two solutions is also a solution.</li>
+    <li>If $N(\alpha) = 1$, then $\alpha\overline{\alpha} = 1$, so $\alpha^{-1} = \overline{\alpha}$ also lies in $\Z[\sqrt d]$, and its norm is $1$.</li>
+    <li>In general: if $N(\alpha) = k \ne 0$, $N(\varepsilon) = 1$, and $\varepsilon \gt 1$, then $N(\alpha\varepsilon^n) = k$ for every integer $n$, and these numbers are pairwise distinct (since $\alpha \ne 0$ and $\varepsilon^n$ is strictly increasing). So a single solution generates infinitely many.</li>
+  </ul>
+</div>
+<p>Concretely: if $(x_1,\,y_1)$ and $(u,\,v)$ are solutions of $x^2 - dy^2 = 1$, then
+$$(x_1u + dy_1v,\ \ x_1v + y_1u)$$
+is also a solution. “Multiplying” $(3,\,2)$ by itself gives $(9 + 8,\, 6 + 6) = (17,\,12)$ — we saw this in the introduction.</p>
+
+<p>Geometrically, the solutions are the lattice points on the curve $x^2 - dy^2 = 1$. This curve is a <strong>hyperbola</strong>: a curve with two branches that — like the graph of $\frac1x$ — hugs two lines, its asymptotes $y = \pm x/\sqrt d$. In coordinates, multiplication by $\varepsilon = x_1 + y_1\sqrt d$ is the map (transformation)
+$$(x,\,y) \mapsto (x_1x + dy_1y,\ \ y_1x + x_1y).$$
+It maps points of the hyperbola to points of the hyperbola and lattice points to lattice points — it “slides forward” along the hyperbola.</p>
+
+<figure class="geo" data-bbox="-3,15,21,-5" data-axis="true" data-hint="Change d with the slider, and drag the point P along the hyperbola.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const DS = [2, 3, 5, 6, 7, 8, 10, 11, 12, 15];
+    const FU = {2: [3, 2], 3: [2, 1], 5: [9, 4], 6: [5, 2], 7: [8, 3], 8: [3, 1], 10: [19, 6], 11: [10, 3], 12: [7, 2], 15: [4, 1]};
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
+    yt.generateLabelText = (t, z, v) => { const y = v ?? yt.getDistanceFromZero(z, t); return y > 9 ? '' : gen(t, z, v); };
+    const sd = b.create('slider', [[0.8, 13.8], [6.3, 13.8], [0, 0, 9]], {withLabel: false, snapWidth: 1});
+    const d = () => DS[Math.round(sd.Value())];
+    const x1 = () => FU[d()][0], y1 = () => FU[d()][1];
+    b.create('text', [7, 13.8, () => 'd = ' + d() + ',   fundamental solution: (' + x1() + ', ' + y1() + ')'],
+      Object.assign({fontSize: fs, anchorY: 'middle'}, T));
+    const hx = (t) => Math.cosh(t), hy = (t) => Math.sinh(t) / Math.sqrt(d());
+    const hyp = b.create('curve', [hx, hy, -4.2, 4.2], {strokeColor: C.blue, strokeWidth: 2.5, highlight: false});
+    b.create('curve', [(t) => -hx(t), hy, -2, 2], {strokeColor: C.blue, strokeWidth: 2, highlight: false});
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false};
+    b.create('functiongraph', [(x) => x / Math.sqrt(d())], dsh);
+    b.create('functiongraph', [(x) => -x / Math.sqrt(d())], dsh);
+    // the solutions: eps^k, k = -3..3
+    const sol = (k) => {
+      let x = 1, y = 0;
+      for (let i = 0; i < Math.abs(k); i++) { [x, y] = [x1() * x + d() * y1() * y, y1() * x + x1() * y]; }
+      return [x, k < 0 ? -y : y];
+    };
+    for (let k = -3; k <= 3; k++) {
+      b.create('point', [() => sol(k)[0], () => sol(k)[1]], {name: '', fixed: true, size: 4, strokeColor: C.red, fillColor: C.red, highlight: false, showInfobox: false});
+      if (k !== 0) b.create('text', [() => sol(k)[0] - 0.4, () => sol(k)[1] + (k < 0 ? -0.35 : 0.35), () => '(' + sol(k)[0] + ', ' + sol(k)[1] + ')'],
+        Object.assign({fontSize: fs - 1, strokeColor: C.red, anchorX: 'right', anchorY: k < 0 ? 'top' : 'bottom'}, T));
+    }
+    for (let k = -3; k <= 3; k++)
+      b.create('point', [() => -sol(k)[0], () => sol(k)[1]], {name: '', fixed: true, size: 2.5, strokeColor: C.red, fillColor: C.red, highlight: false, showInfobox: false});
+    const P = b.create('glider', [5, Math.sqrt(12), hyp], {name: 'P', size: 4, label: {offset: [-18, 10]}});
+    // when d changes, P is moved beyond ε (there the point P/ε falls between (1, 0) and ε)
+    let lastD = d();
+    b.on('update', () => {
+      if (d() === lastD) return;
+      lastD = d();
+      const l = Math.log(x1() + y1() * Math.sqrt(d())), t = Math.max(Math.min(1.3 * l, Math.acosh(18)), l + 0.06);
+      P.setPosition(JXG.COORDS_BY_USER, [hx(t), hy(t)]);
+      setTimeout(() => b.update(), 0);
+    });
+    const Q = b.create('point', [() => x1() * P.X() + d() * y1() * P.Y(), () => y1() * P.X() + x1() * P.Y()],
+      {name: 'P·ε', fixed: true, size: 4, strokeColor: C.orange, fillColor: C.orange, label: {strokeColor: C.orange, fontSize: fs, offset: [10, -12]}});
+    const R = b.create('point', [() => x1() * P.X() - d() * y1() * P.Y(), () => -y1() * P.X() + x1() * P.Y()],
+      {name: 'P/ε', fixed: true, size: 4, strokeColor: C.green, fillColor: C.green, label: {strokeColor: C.green, fontSize: fs, offset: [12, 6]}});
+    const f2 = (v) => v.toFixed(2);
+    b.create('text', [0.8, 12.4, () => 'P = (' + f2(P.X()) + ', ' + f2(P.Y()) + '),  x² − d·y² = ' + f2(P.X() ** 2 - d() * P.Y() ** 2)],
+      Object.assign({fontSize: fs, anchorY: 'middle'}, T));
+    b.create('text', [0.8, 11.2, () => 'P·ε = (' + f2(Q.X()) + ', ' + f2(Q.Y()) + '),  x² − d·y² = ' + f2(Q.X() ** 2 - d() * Q.Y() ** 2)],
+      Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.orange}, T));
+    b.create('text', [0.8, 10, () => 'P/ε = (' + f2(R.X()) + ', ' + f2(R.Y()) + '),  x² − d·y² = ' + f2(R.X() ** 2 - d() * R.Y() ** 2)],
+      Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.green}, T));
+  </script>
+  <figcaption>The hyperbola $x^2 - dy^2 = 1$ (blue) and its asymptotes (dashed). The larger red points are the solutions on the right branch: $(1,\,0)$ and the coefficients of $\varepsilon^{\pm1}, \varepsilon^{\pm2}, \ldots$, where $\varepsilon = x_1 + y_1\sqrt d$ (the large ones fall outside the figure); the smaller red points on the left branch are the solutions $-\varepsilon^n$, their mirror images. As you move $P$ along the hyperbola, the orange point $P\cdot\varepsilon$ and the green point $P/\varepsilon$ also stay on the hyperbola: the norm does not change (if a point falls outside the figure, the top lines show its coordinates). When $P$ is beyond $\varepsilon$ (as it is initially), the green point $P/\varepsilon$ steps back along the hyperbola toward $(1,\,0)$ — this will be the descent. (If you drag $P$ between $(1,\,0)$ and $\varepsilon$, then $P/\varepsilon$ ends up below $(1,\,0)$, at a negative $y$.) With the $d$ slider you can try other equations, too.</figcaption>
+</figure>
+
+<h2>Every Solution Is a Power of the Fundamental Solution</h2>
+<p>So multiplication manufactures solutions. The converse question is the harder one: does <em>every</em> solution arise this way? To answer it, we study the positive solutions according to their size as real numbers.</p>
+
+<div class="box lemma" data-title="when is a solution positive?">
+  <p>Let $\alpha = x + y\sqrt d$, where $x, y$ are integers and $N(\alpha) = \pm1$. Then
+  $$\alpha \gt 1 \iff x \gt 0 \text{ and } y \gt 0.$$</p>
+</div>
+<div class="box proof">
+  <p>If $x, y \ge 1$, then $\alpha \ge 1 + \sqrt d \gt 1$. Conversely, let $\alpha \gt 1$. Since $\alpha\overline{\alpha} = \pm1$, we have $\abs{\overline{\alpha}} = \frac{1}{\alpha} \lt 1$, that is, $-1 \lt \overline{\alpha} \lt 1$. Hence
+  $$\begin{aligned}
+  2x &= \alpha + \overline{\alpha} \gt 1 - 1 = 0,\\
+  2y\sqrt d &= \alpha - \overline{\alpha} \gt 1 - 1 = 0.
+  \end{aligned}$$
+  Therefore $x \gt 0$ and $y \gt 0$.</p>
+</div>
+<p>For a positive solution, $\alpha = x + y\sqrt d$ is clearly larger the larger $y$ is (since then $x$ is larger too). So the positive solutions come in the same order whether we sort them by $x$, by $y$, or by $\alpha$.</p>
+
+<div class="box def" data-title="fundamental solution">
+  <p>If the equation $x^2 - dy^2 = 1$ has a positive solution, then the positive solution with the smallest $y$ is the <strong>fundamental solution</strong>; it is denoted by $(x_1,\,y_1)$, and we write $\varepsilon = x_1 + y_1\sqrt d$. By the above, $\varepsilon$ is the smallest element of $\Z[\sqrt d]$ that is greater than $1$ and has norm $1$.</p>
+</div>
+<p>We prove in the next section that a positive solution always exists; for now, let's take it for granted. Finding the fundamental solution is simple in principle: go through $y = 1, 2, 3, \ldots$ in order; the first $y$ for which $dy^2 + 1$ is a perfect square gives it. For example, for $d = 2$, $y = 1$ does not work ($2 + 1 = 3$ is not a perfect square), but $y = 2$ does: $8 + 1 = 9 = 3^2$. So $\varepsilon = 3 + 2\sqrt2$.</p>
+
+<div class="box thm" data-title="the structure of the solutions of Pell's equation">
+  <p>Let $\varepsilon = x_1 + y_1\sqrt d$ be the fundamental solution, and for every integer $n \ge 0$ let
+  $$x_n + y_n\sqrt d = \varepsilon^n = (x_1 + y_1\sqrt d)^n.$$
+  Then the positive solutions of the equation $x^2 - dy^2 = 1$ are exactly the pairs $(x_n,\,y_n)$, $n \ge 1$. All integer solutions are given by
+  $$x + y\sqrt d = \pm\varepsilon^n,\qquad n \in \Z,$$
+  where $\varepsilon^{-n} = \overline{\varepsilon}^{\,n} = x_n - y_n\sqrt d$.</p>
+</div>
+<div class="box proof">
+  <p><strong>1. The powers are solutions.</strong> $N(\varepsilon^n) = N(\varepsilon)^n = 1$, and $\varepsilon^n \gt 1$ (for $n \ge 1$), so by the lemma $x_n, y_n \gt 0$. Hence these are positive solutions.</p>
+  <p><strong>2. There are no other positive solutions.</strong> Let $\alpha = x + y\sqrt d$ be any positive solution; then $\alpha \gt 1$. Since $\varepsilon \gt 1$, Bernoulli's inequality gives $\varepsilon^n \ge 1 + n(\varepsilon - 1)$, so $\varepsilon^n$ grows without bound. Therefore there is an $n \ge 0$ with
+  $$\varepsilon^n \le \alpha \lt \varepsilon^{n+1}.$$
+  Consider the number
+  $$\beta = \alpha\cdot\overline{\varepsilon}^{\,n} = \frac{\alpha}{\varepsilon^n}.$$
+  It lies in $\Z[\sqrt d]$ (as a product of two such numbers), its norm is $N(\alpha)N(\overline{\varepsilon})^n = 1$, and dividing the inequality above by $\varepsilon^n$ gives $1 \le \beta \lt \varepsilon$. If $\beta \gt 1$, then by the lemma $\beta$ would correspond to a positive solution <em>smaller</em> than the fundamental solution — a contradiction. Hence $\beta = 1$, that is, $\alpha = \varepsilon^n$, and $n \ge 1$ because $\alpha \gt 1$.</p>
+  <p><strong>3. All solutions.</strong> If $y = 0$, then $x = \pm1$, that is, $x + y\sqrt d = \pm\varepsilon^0$. If $x, y \ne 0$, then $(\abs{x},\,\abs{y})$ is a positive solution, so $\abs{x} + \abs{y}\sqrt d = \varepsilon^n$ for some $n \ge 1$. Depending on the four choices of signs, the number $x + y\sqrt d$ is $\varepsilon^n$, $\overline{\varepsilon}^{\,n} = \varepsilon^{-n}$, $-\varepsilon^{-n}$, or $-\varepsilon^n$. ($x = 0$ is impossible, since $-dy^2 = 1$ cannot hold.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 170" role="img" aria-label="A logarithmic scale: 1, epsilon, epsilon squared, epsilon cubed; the solution alpha divided by epsilon squared lands between 1 and epsilon">
+    <defs>
+      <marker id="p05-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      <marker id="p05-ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <line x1="20" y1="110" x2="520" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#p05-ax)"/>
+    <line x1="60" y1="110" x2="180" y2="110" stroke="var(--thm)" stroke-width="6" opacity="0.55"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="60" y1="102" x2="60" y2="118"/><line x1="180" y1="102" x2="180" y2="118"/>
+      <line x1="300" y1="102" x2="300" y2="118"/><line x1="420" y1="102" x2="420" y2="118"/>
+    </g>
+    <g font-size="19" fill="currentColor" text-anchor="middle">
+      <text x="60" y="138">1</text>
+      <text x="180" y="138" font-style="italic">ε</text>
+      <text x="300" y="138" font-style="italic">ε²</text>
+      <text x="420" y="138" font-style="italic">ε³</text>
+    </g>
+    <circle cx="360" cy="110" r="6" fill="var(--red)"/>
+    <text x="360" y="138" font-size="19" fill="var(--red)" text-anchor="middle" font-style="italic">α</text>
+    <circle cx="120" cy="110" r="6" fill="var(--green)"/>
+    <text x="120" y="138" font-size="19" fill="var(--green)" text-anchor="middle" font-style="italic">β</text>
+    <path d="M356,100 C 320,30 160,30 124,98" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#p05-ah)"/>
+    <text x="240" y="40" font-size="18" fill="var(--accent)" text-anchor="middle">divide by ε² (multiply by ε̄²)</text>
+    <text x="130" y="164" font-size="16" fill="var(--thm)" text-anchor="middle">no solution other than 1</text>
+  </svg>
+  <figcaption>The proof pictured on a logarithmic scale: $1, \varepsilon, \varepsilon^2, \ldots$ form an evenly spaced “grid.” A solution $\alpha$ falls between two consecutive powers; dividing by $\varepsilon^n$ moves it into the interval $\intco{1}{\varepsilon}$, which contains no solution other than $1$.</figcaption>
+</figure>
+
+<div class="box method" data-title="the descent step">
+  <p>The second step of the proof is really an <strong>infinite descent</strong>. If $\alpha \gt \varepsilon$ is a solution, then $\alpha\overline{\varepsilon} = \frac{\alpha}{\varepsilon}$ is also a solution, and $1 \lt \frac{\alpha}{\varepsilon} \lt \alpha$. In coordinates, the map
+  $$(x,\,y) \mapsto (x_1x - dy_1y,\ \ x_1y - y_1x)$$
+  gives a smaller positive solution. Positive integers cannot decrease forever, so after finitely many repetitions this step reaches the interval $\intoc{1}{\varepsilon}$, which contains only $\varepsilon$. This idea of getting “a smaller solution from a solution” also comes up frequently on its own in competition problems.</p>
+</div>
+
+<div class="box example" data-title="solving $x^2 - 2y^2 = 1$ completely">
+  <p><strong>Problem.</strong> Find all positive solutions of the equation $x^2 - 2y^2 = 1$.</p>
+  <p><strong>Solution.</strong> The fundamental solution: for $y = 1$, $2 + 1 = 3$ is not a perfect square; for $y = 2$, we get $9 = 3^2$. So $\varepsilon = 3 + 2\sqrt2$, and by the theorem the positive solutions are exactly the pairs obtained from
+  $$x_n + y_n\sqrt2 = (3 + 2\sqrt2)^n,\qquad n \ge 1,$$
+  namely $(3,\,2)$, $(17,\,12)$, $(99,\,70)$, $(577,\,408)$, $(3363,\,2378)$, …</p>
+  <p><strong>What should we watch out for?</strong> The point of the theorem is not that these are solutions (that follows at once from multiplying norms), but that there are <em>no others</em>. In an olympiad paper you may use this statement by citing the theorem — but only if you have found the fundamental solution <em>with proof</em>: you must write down that the smaller values of $y$ give no solution.</p>
+</div>
+
+<h2>A Recurrence for the Solutions</h2>
+<p>We don't have to compute the powers from scratch every time. Expanding the product $\varepsilon^{n+1} = \varepsilon^n\cdot\varepsilon$ and comparing coefficients (unique representation!):</p>
+<div class="box thm" data-title="first-order recurrence">
+  <p>$$\begin{aligned}
+  x_{n+1} &= x_1x_n + dy_1y_n,\\
+  y_{n+1} &= y_1x_n + x_1y_n,
+  \end{aligned}\qquad x_0 = 1,\ y_0 = 0.$$</p>
+</div>
+<p>Even more convenient is a recurrence in which $x$ and $y$ appear separately. The sum of $\varepsilon$ and $\overline{\varepsilon}$ is $2x_1$ and their product is $N(\varepsilon) = 1$, so both are roots of the equation
+$$t^2 - 2x_1t + 1 = 0.$$
+This is precisely the characteristic equation of a second-order linear recurrence.</p>
+<div class="box thm" data-title="second-order recurrence and explicit formula">
+  <p>For every $n \ge 0$,
+  $$\begin{aligned}x_{n+2} &= 2x_1x_{n+1} - x_n,\\ y_{n+2} &= 2x_1y_{n+1} - y_n,\end{aligned}$$
+  and
+  $$x_n = \frac{\varepsilon^n + \overline{\varepsilon}^{\,n}}{2},\qquad y_n = \frac{\varepsilon^n - \overline{\varepsilon}^{\,n}}{2\sqrt d}.$$</p>
+</div>
+<div class="box proof">
+  <p>Since $\varepsilon^2 = 2x_1\varepsilon - 1$, we have $\varepsilon^{n+2} = 2x_1\varepsilon^{n+1} - \varepsilon^n$, that is,
+  $$\begin{aligned}
+  &x_{n+2} + y_{n+2}\sqrt d\\
+  &= (2x_1x_{n+1} - x_n) + (2x_1y_{n+1} - y_n)\sqrt d.
+  \end{aligned}$$
+  Comparing coefficients gives the two recurrences. For the explicit formula: taking conjugates, $\overline{\varepsilon}^{\,n} = x_n - y_n\sqrt d$, and $x_n$ and $y_n$ can be expressed from the sum and the difference of the two equations.</p>
+</div>
+<p>For $d = 2$: $x_{n+2} = 6x_{n+1} - x_n$ and $y_{n+2} = 6y_{n+1} - y_n$. Indeed: $6\cdot 17 - 3 = 99$, $6\cdot 99 - 17 = 577$, and $6\cdot 12 - 2 = 70$, $6\cdot 70 - 12 = 408$. Since $0 \lt \overline{\varepsilon} \lt 1$, the explicit formula shows that for $n \ge 1$, $x_n$ is the integer nearest to $\frac{\varepsilon^n}{2}$ (the difference is $\frac{\overline{\varepsilon}^{\,n}}{2} \lt \frac12$) — the solutions grow <strong>exponentially</strong>, with ratio $\varepsilon$.</p>
+
+<div class="box note" data-title="remainders from the recurrence">
+  <p>The recurrence is also excellent for studying the remainders of the solutions: a recurrence with integer coefficients can be computed term by term modulo $m$, and the sequence of remainders is periodic. For example, for $d = 3$, $\varepsilon = 2 + \sqrt3$ we have $x_{n+1} = 2x_n + 3y_n$, $y_{n+1} = x_n + 2y_n$, so modulo $2$: $x_{n+1} \equiv y_n$, $y_{n+1} \equiv x_n$. Starting from $(x_0,\,y_0) = (1,\,0)$, the parities alternate between $(1,\,0)$ and $(0,\,1)$: <strong>$x_n$ is even exactly when $n$ is odd</strong>. We will use this in the USAMO (USA Mathematical Olympiad) problem.</p>
+</div>
+
+<h2>A Nontrivial Solution Always Exists</h2>
+<p>So far we have assumed that a positive solution exists. This is far from obvious: for $d = 13$ the fundamental solution is $(649,\,180)$, and for $d = 61$ it is $(1{,}766{,}319{,}049,\ 226{,}153{,}980)$ — hopeless by trial and error. Existence comes from Dirichlet's approximation theorem (see the lesson <a href="../6/6-combinatorics-03.html">The Pigeonhole Principle at the Competition Level</a>): for every irrational $\theta$ there are infinitely many fractions $\frac pq$ ($q \ge 1$) with $\left|\theta - \frac pq\right| \lt \frac{1}{q^2}$, that is, $\abs{q\theta - p} \lt \frac1q$.</p>
+
+<div class="box thm" data-title="Lagrange's theorem">
+  <p>If $d$ is a positive integer that is not a perfect square, then the equation $x^2 - dy^2 = 1$ has a positive solution.</p>
+</div>
+<p><strong>The idea.</strong> For good approximations $p - q\sqrt d$ is small, so $p^2 - dq^2 = (p - q\sqrt d)(p + q\sqrt d)$ is small as well: it is <em>bounded</em>. Hence there are infinitely many numbers $\gamma = p + q\sqrt d$ with the same norm $k$. The quotient of two such numbers has norm $1$ — we only need to make sure that the quotient lies in $\Z[\sqrt d]$. A second application of the pigeonhole principle takes care of that.</p>
+<div class="box proof">
+  <p><strong>1. Bounded norms.</strong> By Dirichlet's theorem there are infinitely many distinct pairs $(p,\,q)$ ($q \ge 1$) with $\abs{p - q\sqrt d} \lt \frac1q$. Then $p \gt q\sqrt d - 1 \gt 0$ and $p + q\sqrt d \lt 2q\sqrt d + \frac1q$, so
+  $$\begin{aligned}
+  \abs{p^2 - dq^2} &= \abs{p - q\sqrt d}\,(p + q\sqrt d)\\
+  &\lt \frac1q\left(2q\sqrt d + \frac1q\right) \le 2\sqrt d + 1.
+  \end{aligned}$$
+  Moreover, $p^2 - dq^2 \ne 0$, because $\sqrt d$ is irrational.</p>
+  <p><strong>2. One norm infinitely often.</strong> The values $p^2 - dq^2$ come from the finitely many nonzero integers in the interval $\intoo{-2\sqrt d - 1}{2\sqrt d + 1}$. By the infinite pigeonhole principle there is a $k \ne 0$ such that $p^2 - dq^2 = k$ for infinitely many pairs.</p>
+  <p><strong>3. Equal remainders.</strong> Sort these pairs into pigeonholes according to the pair of remainders $(p \bmod \abs{k},\ q \bmod \abs{k})$; there are at most $k^2$ pigeonholes. So there are two different pairs $(p_1,\,q_1) \ne (p_2,\,q_2)$ with
+  $$\begin{gathered}p_1^2 - dq_1^2 = p_2^2 - dq_2^2 = k,\\ p_1 \equiv p_2,\quad q_1 \equiv q_2 \pmod{k}.\end{gathered}$$</p>
+  <p><strong>4. The quotient.</strong> Let $\gamma_i = p_i + q_i\sqrt d$, and
+  $$\gamma_1\overline{\gamma_2} = A + B\sqrt d,\quad \begin{aligned} A &= p_1p_2 - dq_1q_2,\\ B &= p_2q_1 - p_1q_2.\end{aligned}$$
+  Modulo $k$ we may replace $p_2$ by $p_1$ and $q_2$ by $q_1$: $A \equiv p_1^2 - dq_1^2 = k \equiv 0$ and $B \equiv p_1q_1 - p_1q_1 = 0$. So $x = \frac Ak$ and $y = \frac Bk$ are integers, and
+  $$x^2 - dy^2 = \frac{N(\gamma_1)N(\overline{\gamma_2})}{k^2} = \frac{k\cdot k}{k^2} = 1.$$</p>
+  <p><strong>5. Nontrivial.</strong> Since $\gamma_2\overline{\gamma_2} = k$, we have $x + y\sqrt d = \frac{\gamma_1\overline{\gamma_2}}{k} = \frac{\gamma_1}{\gamma_2}$. If $y = 0$, then $x = \pm1$, that is, $\gamma_1 = \pm\gamma_2$, and by unique representation $(p_1,\,q_1) = \pm(p_2,\,q_2)$. The $q_i$ are positive, so only $+$ is possible, but the two pairs are different — a contradiction. Hence $y \ne 0$, and $(\abs{x},\,\abs{y})$ is a positive solution.</p>
+</div>
+<div class="box note">
+  <p>The proof gives <em>existence</em>, but not an efficient method: this is not how we would find the fundamental solution for $d = 61$. A fast procedure comes from the continued fraction of $\sqrt d$ (see “Going further” at the end of the lesson). Fortunately, in competition problems the fundamental solution is almost always small, or the problem even gives it.</p>
+</div>
+
+<div class="box history">
+  <p>The name of the equation rests on a mistake: Euler attributed it to the English mathematician John Pell, who in fact had little to do with it. The Indian mathematician Brahmagupta already knew the multiplication identity above in the 7th century and used it to “compose” new solutions from old ones; in the 12th century Bhāskara II gave a procedure with which he solved even the case $d = 61$. In Europe, Fermat posed the case $d = 61$ as a challenge to his English contemporaries in 1657. The general existence theorem (and with it the fact that every solution is a power of the fundamental solution) was proved by Lagrange in the late 1760s.</p>
+</div>
+
+<h2>Variants: $x^2 - dy^2 = -1$ and $x^2 - dy^2 = k$</h2>
+<h3>The Negative Pell Equation</h3>
+<p>The equation $x^2 - dy^2 = -1$ (the so-called <strong>negative Pell equation</strong>) is not always solvable, but when it is, its solutions fit neatly among the solutions of Pell's equation. For example, for $d = 2$ the norm of $1 + \sqrt2$ is $1 - 2 = -1$, and
+$$(1 + \sqrt2)^2 = 3 + 2\sqrt2 = \varepsilon.$$
+The powers of $1 + \sqrt2$ have norms $-1$ and $+1$ alternately: $1 + \sqrt2$, $3 + 2\sqrt2$, $7 + 5\sqrt2$, $17 + 12\sqrt2$, $41 + 29\sqrt2$, …</p>
+
+<div class="box thm" data-title="the structure of the numbers of norm $\pm1$">
+  <p>Let $\eta$ be the smallest element of $\Z[\sqrt d]$ that is greater than $1$ and has norm $1$ or $-1$. Then the numbers greater than $1$ with norm $\pm1$ are exactly the powers $\eta^n$ ($n \ge 1$). Consequently:</p>
+  <ul>
+    <li>if $N(\eta) = 1$, then $\eta = \varepsilon$, and the equation $x^2 - dy^2 = -1$ has <strong>no</strong> solutions;</li>
+    <li>if $N(\eta) = -1$, then $\varepsilon = \eta^2$; the positive solutions of $x^2 - dy^2 = -1$ come from the powers $\eta^{2k+1}$, and the positive solutions of $x^2 - dy^2 = 1$ from the powers $\eta^{2k}$ ($k \ge 0$ and $k \ge 1$, respectively).</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><strong>$\eta$ exists.</strong> The set of numbers greater than $1$ with norm $\pm1$ is nonempty ($\varepsilon$ belongs to it). By the lemma, every such number $a + b\sqrt d$ has $a, b \ge 1$; for those not greater than $\varepsilon$ we have $a \lt \varepsilon$ and $b \lt \varepsilon$, so there are only finitely many of them, and among them there is a smallest one.</p>
+  <p><strong>Descent.</strong> The same as for the main theorem. If $\alpha \gt 1$ and $N(\alpha) = \pm1$, choose $n \ge 0$ such that $\eta^n \le \alpha \lt \eta^{n+1}$. Since $\eta\overline{\eta} = \pm1$, we have $\eta^{-1} = \pm\overline{\eta} \in \Z[\sqrt d]$, so $\beta = \alpha\eta^{-n} \in \Z[\sqrt d]$, $N(\beta) = \pm1$, and $1 \le \beta \lt \eta$. By the minimality of $\eta$, $\beta = 1$, that is, $\alpha = \eta^n$.</p>
+  <p><strong>The two cases.</strong> $N(\eta^n) = N(\eta)^n$. If $N(\eta) = 1$, then every number greater than $1$ with norm $\pm1$ has norm $1$. In that case there is no number of norm $-1$ at all: if $a^2 - db^2 = -1$, then $b \ne 0$ (otherwise $a^2 = -1$) and $a \ne 0$ (otherwise $db^2 = 1$, that is, $d = 1$), so $\abs a + \abs b\sqrt d \gt 1$ would be a number of norm $-1$. If $N(\eta) = -1$, then $N(\eta^n) = (-1)^n$, the numbers of norm $+1$ are the powers with even exponents, the smallest of which is $\eta^2$, so $\varepsilon = \eta^2$.</p>
+</div>
+
+<div class="box method" data-title="the negative equation is decidable">
+  <p>The practical use of the theorem: <strong>the fundamental solution decides whether $x^2 - dy^2 = -1$ is solvable.</strong> If it is, then $\varepsilon = (a + b\sqrt d)^2 = (a^2 + db^2) + 2ab\sqrt d$ for suitable positive $a, b$, so we have to solve the system
+  $$a^2 + db^2 = x_1,\qquad 2ab = y_1$$
+  — finitely many cases. (In that case $N(a + b\sqrt d) = -1$ necessarily, since $1 \lt a + b\sqrt d \lt \varepsilon$.) If the system has no solution, the negative Pell equation is unsolvable.</p>
+</div>
+
+<p>Often a simple remainder argument already settles the question:</p>
+<div class="box lemma" data-title="simple obstructions">
+  <p>If $3 \mid d$, or $4 \mid d$, or $d \equiv 3 \pmod 4$, then $x^2 - dy^2 = -1$ has no solutions.</p>
+</div>
+<div class="box proof">
+  <p>If $3 \mid d$: $x^2 \equiv -1 \equiv 2 \pmod 3$, but a perfect square leaves remainder $0$ or $1$ when divided by $3$. If $4 \mid d$: $x^2 \equiv -1 \equiv 3 \pmod 4$, impossible. If $d \equiv 3 \pmod 4$: $x^2 - dy^2 \equiv x^2 + y^2 \pmod 4$, and the remainder of a sum of two squares is $0$, $1$, or $2$, never $3 \equiv -1$.</p>
+</div>
+<p>These conditions are not sufficient: for $d = 34$ none of the obstructions occurs, yet the negative equation has no solutions (see the problems).</p>
+
+<div class="box example" data-title="consecutive legs">
+  <p><strong>Problem.</strong> Which right triangles have integer sides and legs that are consecutive integers?</p>
+  <p><strong>Rewriting.</strong> $n^2 + (n + 1)^2 = c^2$, that is, $2n^2 + 2n + 1 = c^2$. Multiplying by two and completing the square: $(2n + 1)^2 + 1 = 2c^2$, that is,
+  $$(2n + 1)^2 - 2c^2 = -1.$$</p>
+  <p><strong>Solution.</strong> By the theorem, the positive solutions of $x^2 - 2y^2 = -1$ are $(1 + \sqrt2)^{2k+1}$, $k \ge 0$: $(1,\,1)$, $(7,\,5)$, $(41,\,29)$, $(239,\,169)$, $(1393,\,985)$, … Here $x$ is always odd (since $x^2 = 2y^2 - 1$), so $n = \frac{x - 1}{2}$ is an integer; $(1,\,1)$ gives the degenerate case $n = 0$. The triangles are
+  $$\begin{gathered}(3, 4, 5),\ (20, 21, 29),\ (119, 120, 169),\\ (696, 697, 985),\ \ldots\end{gathered}$$
+  Multiplication by $\eta^2 = \varepsilon$ takes one solution to the next: $(x,\,c) \mapsto (3x + 4c,\ 2x + 3c)$, which gives $n' = 3n + 2c + 1$, $c' = 4n + 3c + 2$ for $n$ and $c$ — so we have also obtained this classic “triangle-generating” formula.</p>
+</div>
+
+<h3>The General Equation $x^2 - dy^2 = k$</h3>
+<p>If $N(\beta) = k$, then $N(\beta\varepsilon^n) = k$ holds as well, so a single solution generates infinitely many. The solutions of the form $\beta\varepsilon^n$ ($n \in \Z$) form a <strong>class of solutions</strong>. Unlike in the case $k = \pm1$, there can be several classes here — but always only finitely many, and they can be found by a finite search.</p>
+
+<div class="box thm" data-title="the classes of solutions of $x^2 - dy^2 = k$">
+  <p>Let $k \ne 0$ be an integer and $\varepsilon = x_1 + y_1\sqrt d$ the fundamental solution. Every solution $\alpha = x + y\sqrt d$ of the equation $x^2 - dy^2 = k$ with $\alpha \gt 0$ can be written uniquely in the form $\alpha = \beta\varepsilon^n$, where $n \in \Z$ and $\beta$ is a solution with
+  $$\sqrt{\abs k} \le \beta \lt \sqrt{\abs k}\,\varepsilon.$$
+  If $\beta = u + v\sqrt d$ is such a solution, then for $k \gt 0$ we have $u \gt 0$ and $0 \le v \lt y_1\sqrt k$; for $k \lt 0$ we have $v \gt 0$ and $0 \le u \lt y_1\sqrt{d\abs k}$. So the possible values of $\beta$ (the representatives of the classes) can be found by a finite search.</p>
+</div>
+<div class="box proof">
+  <p>The intervals $\sqrt{\abs k}\,\varepsilon^n \le t \lt \sqrt{\abs k}\,\varepsilon^{n+1}$ ($n \in \Z$) cover the positive numbers without gaps and without overlapping. If $\alpha$ falls into the $n$th one, then $\beta = \alpha\overline{\varepsilon}^{\,n} = \alpha\varepsilon^{-n}$ is a solution and falls into the $0$th one; $n$ is unique.</p>
+  <p>Now $\overline{\beta} = \frac{k}{\beta}$, so $\abs{\overline{\beta}} = \frac{\abs k}{\beta} \in \intoc{\frac{\sqrt{\abs k}}{\varepsilon}}{\sqrt{\abs k}}$.</p>
+  <p><em>If $k \gt 0$:</em> $0 \lt \overline{\beta} \le \sqrt k \le \beta$, so $2u = \beta + \overline{\beta} \gt 0$ and $2v\sqrt d = \beta - \overline{\beta} \ge 0$. The function $t \mapsto t - \frac kt$ is increasing on the positive numbers, so
+  $$\begin{aligned}
+  2v\sqrt d &= \beta - \frac{k}{\beta} \lt \sqrt k\,\varepsilon - \frac{\sqrt k}{\varepsilon}\\
+  &= \sqrt k\,(\varepsilon - \overline{\varepsilon}) = \sqrt k\cdot 2y_1\sqrt d,
+  \end{aligned}$$
+  that is, $v \lt y_1\sqrt k$. (Here $\frac1\varepsilon = \overline{\varepsilon}$ and $\varepsilon - \overline{\varepsilon} = 2y_1\sqrt d$.)</p>
+  <p><em>If $k \lt 0$:</em> $\overline{\beta} = -\frac{\abs k}{\beta}$, and $-\sqrt{\abs k} \le \overline{\beta} \lt 0 \lt \sqrt{\abs k} \le \beta$. So $2v\sqrt d = \beta - \overline{\beta} \gt 0$ and $2u = \beta + \overline{\beta} \ge 0$. The function $t \mapsto t - \frac{\abs k}{t}$ is also increasing, so
+  $$2u = \beta - \frac{\abs k}{\beta} \lt \sqrt{\abs k}\,(\varepsilon - \overline{\varepsilon}) = 2y_1\sqrt{d\abs k}.$$</p>
+</div>
+<p>If $k \gt 0$, then in the solution $\beta\varepsilon^n$ we have $y \gt 0$ exactly when $\beta\varepsilon^n \gt \sqrt k$ (because $y \gt 0 \iff \alpha \gt \overline{\alpha} = \frac k\alpha$). So the <strong>positive solutions</strong> (together with the one with $y = 0$, if there is one) are $\beta\varepsilon^n$, $n \ge 0$, where $\beta$ runs over the class representatives. If $k \lt 0$, then $y \gt 0$ always holds (since $\alpha \gt 0 \gt \overline{\alpha}$), and $x \gt 0 \iff \alpha \gt -\overline{\alpha} = \frac{\abs k}{\alpha} \iff \alpha \gt \sqrt{\abs k}$; so in this case, too, the positive solutions are the numbers $\beta\varepsilon^n$, $n \ge 0$ — except that if $\beta = \sqrt{\abs k}$ (that is, $u = 0$), we drop the solution with $x = 0$ belonging to $n = 0$.</p>
+
+<div class="box example" data-title="$x^2 - 2y^2 = 7$">
+  <p><strong>Problem.</strong> Find all positive solutions of the equation $x^2 - 2y^2 = 7$.</p>
+  <p><strong>Finite search.</strong> $\varepsilon = 3 + 2\sqrt2$, $y_1 = 2$, and the bound is $v \lt 2\sqrt7 \approx 5.29$. The values of $7 + 2v^2$ for $v = 0, 1, \ldots, 5$ are $7, 9, 15, 25, 39, 57$; the perfect squares among them are $9 = 3^2$ ($v = 1$) and $25 = 5^2$ ($v = 3$). The candidates are $3 + \sqrt2 \approx 4.41$ and $5 + 3\sqrt2 \approx 9.24$; both lie in the interval $\intco{\sqrt7}{\sqrt7\,\varepsilon} \approx \intco{2.65}{15.42}$, so they represent two different classes.</p>
+  <p><strong>Result.</strong> The positive solutions are
+  $$\begin{aligned}x + y\sqrt2 &= (3 + \sqrt2)(3 + 2\sqrt2)^n\ \text{ or}\\ x + y\sqrt2 &= (5 + 3\sqrt2)(3 + 2\sqrt2)^n,\end{aligned}$$
+  $n \ge 0$. The first class: $(3,\,1)$, $(13,\,9)$, $(75,\,53)$, …; the second: $(5,\,3)$, $(27,\,19)$, $(157,\,111)$, …</p>
+  <p><strong>Remark.</strong> The two classes are conjugates of each other: $(3 - \sqrt2)\varepsilon = 5 + 3\sqrt2$. This is no coincidence: if $\beta$ is a solution, so is $\overline{\beta}$, and if $\overline{\beta}$ does not fall into the same class, we get a new class. The error “there is only one class, since $(3,\,1)$ is a solution” is the most common mistake in these problems.</p>
+</div>
+<div class="box note" data-title="proving unsolvability by a finite check">
+  <p>The theorem is also good for proving unsolvability. For example, for $x^2 - 2y^2 = 3$: the bound is $v \lt 2\sqrt3 \approx 3.46$, and $3 + 2v^2 \in \{3, 5, 11, 21\}$, none of which is a perfect square, so there is no solution. (Here a remainder argument also works: $x^2 - 2y^2$ modulo $8$ can only be $0, 1, 2, 4, 6, 7$.)</p>
+</div>
+
+<h2>Applications: Reducing Competition Problems to Pell's Equation</h2>
+<div class="box method" data-title="how do we recognize Pell's equation?">
+  <ol>
+    <li><strong>Two unknowns, both squared.</strong> If the problem leads to the form $f(n) = m^2$, where $f$ is quadratic, multiply by four times the leading coefficient and complete the square: $an^2 + bn + c = m^2$ becomes $(2an + b)^2 - 4am^2 = b^2 - 4ac$.</li>
+    <li><strong>Two perfect-square conditions at once.</strong> If $pn + q = a^2$ and $rn + s = b^2$, then eliminating $n$ gives $ra^2 - pb^2 = rq - ps$ — again a Pell-type equation (after multiplying by $r$ if necessary).</li>
+    <li><strong>Relatively prime factors.</strong> If $AB = 2m^2$ or $6m^2$ and $\gcd(A,\,B) = 1$, then $A$ and $B$ are “perfect squares, possibly with a small factor” — and the relation between the two forms is a Pell equation.</li>
+    <li><strong>Proving “infinitely many.”</strong> It suffices to find <em>one</em> solution and use multiplication by $\varepsilon^n$ — but you must check that the side conditions (parity, divisibility) are inherited by every new solution.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="square triangular numbers">
+  <p><strong>Problem</strong> (classic, Euler). Find all triangular numbers that are also perfect squares.</p>
+  <p><strong>Solution 1: directly from Pell's equation.</strong> By the introduction, $T_n = m^2 \iff (2n + 1)^2 - 2(2m)^2 = 1$. Conversely: in every positive solution of $x^2 - 2y^2 = 1$, $x$ is odd and $x^2 - 1 = 2y^2$; the square of an odd number leaves remainder $1$ when divided by $8$, so $8 \mid 2y^2$, $4 \mid y^2$, hence $y$ is even. Therefore $n = \frac{x - 1}{2}$ and $m = \frac y2$ are positive integers, and the correspondence is one-to-one. The result: $T_n = m^2$ exactly when
+  $$(2n + 1) + 2m\sqrt2 = (3 + 2\sqrt2)^k,\qquad k \ge 1.$$
+  The values of $m$ ($m_k = \frac{y_k}{2}$) are $1, 6, 35, 204, 1189, \ldots$, with the recurrence $m_{k+1} = 6m_k - m_{k-1}$; the square triangular numbers are $1, 36, 1225, 41{,}616, 1{,}413{,}721, \ldots$</p>
+  <p><strong>Solution 2: $n$ and $n + 1$.</strong> In the equation $n(n + 1) = 2m^2$ we have $\gcd(n,\,n + 1) = 1$. Write the even factor as $2E$ and the odd one as $O$. Then $EO = m^2$ and $\gcd(E,\,O) = 1$ (a common divisor would divide both $n$ and $n + 1$), so by the lemma on relatively prime factors, $E$ and $O$ are perfect squares. There are two cases:</p>
+  <ul>
+    <li>$n = a^2$, $n + 1 = 2b^2$: then $a^2 - 2b^2 = -1$, which is the <em>negative</em> Pell equation;</li>
+    <li>$n = 2b^2$, $n + 1 = a^2$: then $a^2 - 2b^2 = 1$, which is Pell's equation.</li>
+  </ul>
+  <p>In both cases $m = ab$. By the theorem on numbers of norm $\pm1$ (with $\eta = 1 + \sqrt2$), the positive solutions in the first case are the powers $(1 + \sqrt2)^k$ with odd exponents, and in the second case those with even exponents. So $a + b\sqrt2$ runs through <em>all</em> powers of $1 + \sqrt2$ with positive exponents, and the two cases alternate: $1 + \sqrt2$ gives $n = 1$ ($1$ and $2$), $3 + 2\sqrt2$ gives $n = 8$ ($8$ and $9$), $7 + 5\sqrt2$ gives $n = 49$ ($49$ and $50$), $17 + 12\sqrt2$ gives $n = 288$ ($288$ and $289$). Thus $m_k = a_kb_k$, where $a_k + b_k\sqrt2 = (1 + \sqrt2)^k$.</p>
+  <p><strong>The relation between consecutive square triangular numbers.</strong> Let $s_k = m_k^2$. From the explicit formula, $m_k = \frac{\varepsilon^k - \overline{\varepsilon}^{\,k}}{4\sqrt2}$, so
+  $$s_k = \frac{\varepsilon^{2k} + \overline{\varepsilon}^{\,2k} - 2}{32}.$$
+  The characteristic roots of the sequence $u_k = \varepsilon^{2k} + \overline{\varepsilon}^{\,2k}$ are $\varepsilon^2$ and $\overline{\varepsilon}^{\,2}$ (their sum is $34$ and their product is $1$), so $u_{k+1} = 34u_k - u_{k-1}$. Substituting $u_k = 32s_k + 2$,
+  $$s_{k+1} = 34s_k - s_{k-1} + 2.$$
+  Check: $34\cdot 36 - 1 + 2 = 1225$, and $34\cdot 1225 - 36 + 2 = 41{,}616$.</p>
+</div>
+
+<div class="box example" data-title="USAMO 1986/3">
+  <p><strong>Problem.</strong> What is the smallest integer $n \gt 1$ for which the quadratic mean (root mean square) of the first $n$ positive integers,
+  $$\sqrt{\frac{1^2 + 2^2 + \dots + n^2}{n}},$$
+  is an integer?</p>
+  <p><strong>Rewriting.</strong> The sum of squares is $\frac{n(n + 1)(2n + 1)}{6}$, so the condition is
+  $$(n + 1)(2n + 1) = 6m^2$$
+  for some positive integer $m$. Here $\gcd(n + 1,\, 2n + 1) = 1$, because $2(n + 1) - (2n + 1) = 1$.</p>
+  <p><strong>Case analysis.</strong> $2n + 1$ is odd, so $n + 1$ is even: $n + 1 = 2A$, and $A(2n + 1) = 3m^2$, where $\gcd(A,\, 2n + 1) = 1$. So $3$ divides exactly one of the two relatively prime factors (it cannot divide both).</p>
+  <ul>
+    <li>If $3 \mid A$: $A = 3A'$, $A'(2n + 1) = m^2$, and the factors are relatively prime, so $A' = s^2$, $2n + 1 = t^2$. Then $n + 1 = 6s^2$, and $t^2 = 2(n + 1) - 1 = 12s^2 - 1 \equiv 2 \pmod 3$ — impossible.</li>
+    <li>If $3 \mid 2n + 1$: $2n + 1 = 3B$, $AB = m^2$, so $A = s^2$, $B = t^2$, that is, $n + 1 = 2s^2$ and $2n + 1 = 3t^2$. Hence $3t^2 = 4s^2 - 1$, that is,
+    $$(2s)^2 - 3t^2 = 1.$$</li>
+  </ul>
+  <p><strong>The Pell equation.</strong> The fundamental solution of $x^2 - 3y^2 = 1$ is $(2,\,1)$, and the positive solutions are $(2 + \sqrt3)^k$: $(2,\,1)$, $(7,\,4)$, $(26,\,15)$, $(97,\,56)$, $(362,\,209)$, … We need an even $x = 2s$; by the parity analysis of the recurrence (see above), this happens exactly for odd $k$. $k = 1$: $s = 1$, $n = 2s^2 - 1 = 1$ — excluded by the problem. $k = 3$: $s = 13$, $t = 15$, $n = 2\cdot 169 - 1 = 337$.</p>
+  <p><strong>Check.</strong> $(338\cdot 675)/6 = 38{,}025 = 195^2$. The answer: $n = 337$.</p>
+  <p><strong>What should we watch out for?</strong> Even without Pell's equation you can find $337$ by trial and error — but the proof must also show that no $n$ with $1 \lt n \lt 337$ works. This is exactly what the structure theorem provides: the only even $x$ before $26$ is $2$.</p>
+</div>
+
+<div class="box example" data-title="Putnam 2000, A2">
+  <p><strong>Problem.</strong> Prove that there are infinitely many integers $n$ such that each of $n$, $n + 1$, and $n + 2$ can be written as the sum of the squares of two integers.</p>
+  <p><strong>How could we come up with this?</strong> Let the middle one be a perfect square, $n + 1 = x^2 = x^2 + 0^2$; then $n + 2 = x^2 + 1^2$ comes for free. We only need $n = x^2 - 1$ as a sum of two squares. The simplest attempt: $x^2 - 1 = y^2 + y^2 = 2y^2$ — this is Pell's equation!</p>
+  <p><strong>Solution.</strong> The equation $x^2 - 2y^2 = 1$ has infinitely many positive solutions ($(3 + 2\sqrt2)^k$, $k \ge 1$, and $x$ is strictly increasing in them). For each such solution, $n = x^2 - 1$ works:
+  $$\begin{aligned}n &= y^2 + y^2,\\ n + 1 &= x^2 + 0^2,\\ n + 2 &= x^2 + 1^2.\end{aligned}$$
+  For example: $8, 9, 10$; $288, 289, 290$; $9800, 9801, 9802$.</p>
+  <p><strong>Takeaway.</strong> In “infinitely many” problems, a cleverly chosen special form often leads to Pell's equation. Don't look for all solutions; look for an infinite family.</p>
+</div>
+
+<div class="box example" data-title="IMO 1981/3">
+  <p><strong>Problem.</strong> Determine the maximum value of $m^2 + n^2$, where $m$ and $n$ are elements of the set $\{1, 2, \ldots, 1981\}$ and
+  $$(n^2 - mn - m^2)^2 = 1.$$</p>
+  <p><strong>How could we come up with this?</strong> The condition is $f(m, n) = n^2 - mn - m^2 = \pm1$. Multiplying by four and completing the square gives $(2n - m)^2 - 5m^2 = \pm4$ — a Pell-type equation. Instead of searching for the classes, however, we carry out the <em>descent step</em> directly on the pairs $(m,\,n)$: we look for a transformation that preserves the value of $\abs{f(m, n)}$ but makes the solution smaller.</p>
+  <p><strong>Step 1: $n \ge m$.</strong> If $n \lt m$, then $mn \gt n^2$, so $f(m, n) \lt n^2 - n^2 - m^2 = -m^2 \le -1$, a contradiction. If $n = m$, then $f = -m^2 = \pm1$, that is, $m = n = 1$.</p>
+  <p><strong>Step 2: the descent.</strong> Expanding,
+  $$\begin{aligned}&f(n - m,\, m)\\ &\quad= m^2 - (n - m)m - (n - m)^2\\ &\quad= -(n^2 - mn - m^2) = -f(m, n).\end{aligned}$$
+  So if $(m,\,n)$ is a solution and $n \gt m$, then $(n - m,\,m)$ is also a solution in positive integers, and its sum, $n$, is smaller than $m + n$. A positive integer sum cannot decrease forever, and the step gets stuck only in the case $n = m$ — which by Step 1 is $(1,\,1)$. From every solution we reach $(1,\,1)$ in finitely many steps.</p>
+  <p><strong>Step 3: working backward.</strong> The inverse of the step is $(m,\,n) \mapsto (n,\,m + n)$, and it also takes solutions to solutions (the sign of $f$ flips at every step). So all positive solutions are
+  $$(1,\,1),\ (1,\,2),\ (2,\,3),\ (3,\,5),\ (5,\,8),\ \ldots,$$
+  that is, the pairs $(F_k,\,F_{k+1})$ of consecutive Fibonacci numbers ($F_1 = F_2 = 1$).</p>
+  <p><strong>The maximum.</strong> The Fibonacci numbers are $1,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ 3,\allowbreak\ 5,\allowbreak\ 8,\allowbreak\ 13,\allowbreak\ 21,\allowbreak\ 34,\allowbreak\ 55,\allowbreak\ 89,\allowbreak\ 144,\allowbreak\ 233,\allowbreak\ 377,\allowbreak\ 610,\allowbreak\ 987,\allowbreak\ 1597,\allowbreak\ 2584,\allowbreak\ \ldots$ The largest pair with both entries at most $1981$ is $(987,\,1597)$ (the next one already contains $2584 \gt 1981$), and since both entries of the pairs increase, this gives the maximum:
+  $$\begin{aligned}987^2 + 1597^2 &= 974{,}169 + 2{,}550{,}409\\ &= 3{,}524{,}578.\end{aligned}$$</p>
+  <p><strong>The connection with Pell's equation.</strong> With the notation $X = 2n - m$, $Y = m$ (so $X^2 - 5Y^2 = \pm4$), the new coordinates after the descent step are
+  $$X' = \frac{5Y - X}{2},\qquad Y' = \frac{X - Y}{2},$$
+  and a simple computation verifies that
+  $$\frac{X' + Y'\sqrt5}{2} = \frac{X + Y\sqrt5}{2}\cdot\frac{\sqrt5 - 1}{2}.$$
+  Since $(\sqrt5 - 1)(\sqrt5 + 1) = 4$, multiplying by $(\sqrt5 - 1)/2$ is the same as dividing by the number $(1 + \sqrt5)/2$. So the same thing happens as in the proof of the main theorem: we divide by a fixed number that takes solutions to solutions, until we reach the smallest solution — except that here the coefficients of the numbers may also be half-integers.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="checking the fundamental solution">
+  <p>The fundamental solution is the positive solution whose $y$ is the <em>smallest</em>. If you find a solution “by inspection,” you don't yet know whether it is the fundamental one: $(17,\,12)$ is also a solution of $x^2 - 2y^2 = 1$, but its powers give only every other solution. Always write down that the smaller values of $y$ don't work!</p>
+</div>
+<div class="box warn" data-title="several classes">
+  <p>For the equation $x^2 - dy^2 = k$ ($k \ne \pm1$) it is not enough to multiply one solution by the powers of $\varepsilon$: there may be several classes (for example, two for $x^2 - 2y^2 = 7$). The classes must be found by the bounded search, including the conjugates.</p>
+</div>
+<div class="box warn" data-title="the condition for unique representation">
+  <p>Comparing coefficients ($a + b\sqrt d = c + e\sqrt d \Rightarrow a = c,\ b = e$) is allowed only if $\sqrt d$ is irrational and $a, b, c, e$ are rational. For a perfect square $d$, or if the coefficients themselves are radical expressions, it is false.</p>
+</div>
+<div class="box warn" data-title="inheritance of side conditions">
+  <p>If substituting back requires $x$ to be odd, $y$ to be even, or $3 \mid x$, it is not enough to check this on the first few solutions: you must prove by induction (from the recurrence, modulo a suitable number) that it holds for <em>every</em> solution — or determine exactly which ones it holds for.</p>
+</div>
+<div class="box warn" data-title="confusing $\varepsilon$ and $\eta$">
+  <p>If the negative Pell equation is solvable, the smallest number of norm $\pm1$ is $\eta$, and $\varepsilon = \eta^2$. In the case $d = 2$ the term “fundamental solution” is sometimes also used for $(1,\,1)$; always make it clear which solution of which equation you are talking about.</p>
+</div>
+
+<div class="box method" data-title="how do we write it up for full credit?">
+  <ol>
+    <li><strong>Make the reduction an equivalence.</strong> If you reduce the original problem to $X^2 - dY^2 = k$, write down the way back as well: which $(X,\,Y)$ give a solution of the original problem (parity, divisibility, positivity).</li>
+    <li><strong>Justify the fundamental solution.</strong> “$y = 1, 2$ give no solution, for $y = 3$ we get $\ldots$” — one line, but without it the claim that the list is complete is not proved.</li>
+    <li><strong>Cite the structure theorem.</strong> The structure of the solutions of Pell's equation is a well-known theorem and may be cited without proof in a competition. The statement about the classes of $x^2 - dy^2 = k$, however, is safer to prove briefly (the descent step takes two lines).</li>
+    <li><strong>For “infinitely many,” show distinctness.</strong> State that the solutions obtained are distinct (for example, $x$ is strictly increasing).</li>
+    <li><strong>Check concretely.</strong> Substitute the final result (e.g., $n = 337$) back into the original problem — this also shows the grader that there is no error in the chain.</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Going further: continued fractions and prime divisors</summary>
+  <p>The fundamental solution can be computed efficiently from the <em>continued fraction</em> of $\sqrt d$: $\frac{x_1}{y_1}$ is always among the best rational approximations of $\sqrt d$ (for example, for $\sqrt2$ they are $\frac11, \frac32, \frac75, \frac{17}{12}, \ldots$ — the numbers of norm $\pm1$). This is how Euler and Lagrange computed even the large fundamental solutions.</p>
+  <p>We know more about the negative Pell equation, too: if $d$ has a prime divisor $p$ of the form $4k + 3$, then $x^2 \equiv -1 \pmod p$ would be necessary, which is impossible by Fermat's little theorem (see the level 6 lesson <a href="../6/6-number-theory-02.html">Fermat's Little Theorem and Wilson's Theorem</a> — it is not a prerequisite of this lesson). This generalizes the obstruction “$3 \mid d$” above.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Find the fundamental solution of the equation $x^2 - 7y^2 = 1$. Enter the value of $x_1$.</p>
+  <div class="check" data-answer="8" data-label="$x_1 =$"></div>
+  <details class="hint"><p>Try the values $y = 1, 2, 3, \ldots$ in turn: when is $7y^2 + 1$ a perfect square?</p></details>
+  <details class="solution">
+    <p>$y = 1$: $7 + 1 = 8$, not a perfect square. $y = 2$: $28 + 1 = 29$, not a perfect square. $y = 3$: $63 + 1 = 64 = 8^2$. Since the smallest $y$ that works is $3$, the fundamental solution is $(8,\,3)$, that is, $\varepsilon = 8 + 3\sqrt7$, and $x_1 = 8$.</p>
+    <p>The next solution, for example from the recurrence: $x_2 = 2\cdot 8\cdot 8 - 1 = 127$, $y_2 = 2\cdot 8\cdot 3 - 0 = 48$; check: $127^2 - 7\cdot 48^2 = 16{,}129 - 16{,}128 = 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The positive solutions of $x^2 - 2y^2 = 1$, in increasing order, are $(x_1,\,y_1) = (3,\,2)$, $(x_2,\,y_2) = (17,\,12)$, … What is $y_5$?</p>
+  <div class="check" data-answer="2378" data-label="$y_5 =$"></div>
+  <details class="solution">
+    <p>By the second-order recurrence, $y_{n+2} = 2x_1y_{n+1} - y_n = 6y_{n+1} - y_n$, with $y_0 = 0$, $y_1 = 2$. So
+    $$\begin{aligned}y_2 &= 12,\\ y_3 &= 6\cdot 12 - 2 = 70,\\ y_4 &= 6\cdot 70 - 12 = 408,\\ y_5 &= 6\cdot 408 - 70 = 2378.\end{aligned}$$
+    (The corresponding $x_5 = 3363$, and $3363^2 - 2\cdot 2378^2 = 11{,}309{,}769 - 11{,}309{,}768 = 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>For which values of $d$ is the equation $x^2 - dy^2 = -1$ solvable? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$d = 5$</li>
+    <li>$d = 7$</li>
+    <li data-correct>$d = 10$</li>
+    <li>$d = 12$</li>
+    <li data-correct>$d = 13$</li>
+    <li>$d = 15$</li>
+  </ul>
+  <details class="solution">
+    <p><strong>Solvable:</strong> $d = 5$: $2^2 - 5 = -1$; $d = 10$: $3^2 - 10 = -1$; $d = 13$: $18^2 - 13\cdot 5^2 = 324 - 325 = -1$.</p>
+    <p><strong>Unsolvable</strong> by the simple obstructions: $d = 7 \equiv 3 \pmod 4$ (then we would need $x^2 + y^2 \equiv 3 \pmod 4$); $d = 12$: $4 \mid d$ (and also $3 \mid d$); $d = 15$: $3 \mid d$ (and also $15 \equiv 3 \pmod 4$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>How many solutions $(x,\,y)$ of the equation $x^2 - 2y^2 = 7$ are there in which $x$ and $y$ are positive integers and $y \lt 100$?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Use the two classes from the worked example, and step forward with $\varepsilon = 3 + 2\sqrt2$: $(x,\,y) \mapsto (3x + 4y,\ 2x + 3y)$.</p></details>
+  <details class="solution">
+    <p>By the worked example, the positive solutions fall into two classes: $(3 + \sqrt2)\varepsilon^n$ and $(5 + 3\sqrt2)\varepsilon^n$, $n \ge 0$. In coordinates, multiplication by $\varepsilon$ is $(x,\,y) \mapsto (3x + 4y,\ 2x + 3y)$, which strictly increases $y$.</p>
+    <ul>
+      <li>First class: $(3,\,1) \to (13,\,9) \to (75,\,53) \to (437,\,309)$.</li>
+      <li>Second class: $(5,\,3) \to (27,\,19) \to (157,\,111)$.</li>
+    </ul>
+    <p>The solutions with $y$ below $100$: $(3,\,1)$, $(13,\,9)$, $(75,\,53)$, $(5,\,3)$, $(27,\,19)$ — $5$ in all. By the theorem there are no other positive solutions.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Let $x_n + y_n\sqrt d = \varepsilon^n$ be the $n$th positive solution of Pell's equation.</p>
+  <p>(a) Prove that $\gcd(x_n,\,y_n) = 1$.</p>
+  <p>(b) Prove that if $m \mid n$, then $y_m \mid y_n$.</p>
+  <details class="hint"><p>(b): $\varepsilon^{mk} = (x_m + y_m\sqrt d)^k$. Write down the recurrence for the coefficients of the powers $(x_m + y_m\sqrt d)^j = A_j + B_j\sqrt d$.</p></details>
+  <details class="solution">
+    <p>(a) If $g$ is a common divisor of $x_n$ and $y_n$, then $g^2 \mid x_n^2 - dy_n^2 = 1$, so $g = 1$.</p>
+    <p>(b) Let $n = mk$. Then $\varepsilon^n = (\varepsilon^m)^k = (x_m + y_m\sqrt d)^k$. Let $(x_m + y_m\sqrt d)^j = A_j + B_j\sqrt d$ ($A_j, B_j$ integers). We show by induction that $y_m \mid B_j$ for every $j \ge 1$. $j = 1$: $B_1 = y_m$. The inductive step:
+    $$\begin{aligned}
+    &A_{j+1} + B_{j+1}\sqrt d\\
+    &= (A_j + B_j\sqrt d)(x_m + y_m\sqrt d),
+    \end{aligned}$$
+    so by unique representation $B_{j+1} = A_jy_m + B_jx_m$, which is divisible by $y_m$ if $B_j$ is. Finally $y_n = B_k$ (again by unique representation), so $y_m \mid y_n$.</p>
+    <p>For example, for $d = 2$: $y_1 = 2 \mid y_n$ for every $n$, $y_2 = 12 \mid y_4 = 408 = 12\cdot 34$, and $y_3 = 70 \mid y_6 = 13{,}860 = 70\cdot 198$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="classic">
+  <p>The sequence with initial term $a_0 = 0$ is defined by the recurrence
+  $$a_{n+1} = 3a_n + \sqrt{8a_n^2 + 1}.$$
+  Prove that every term of the sequence is an integer, and that $a_{n+1} = 6a_n - a_{n-1}$ ($n \ge 1$).</p>
+  <details class="hint"><p>How is $\sqrt{8a_n^2 + 1}$ related to the equation $x^2 - 8y^2 = 1$? What does multiplication by $3 + \sqrt8$ do to a number $x + y\sqrt8$?</p></details>
+  <details class="solution">
+    <p>Consider the Pell equation $x^2 - 8y^2 = 1$ ($8$ is not a perfect square). Its fundamental solution is $(3,\,1)$ ($y = 1$: $8 + 1 = 9$). Let $x_n + y_n\sqrt8 = (3 + \sqrt8)^n$; then $(x_0,\,y_0) = (1,\,0)$ and
+    $$\begin{aligned}&(3 + \sqrt8)(x + y\sqrt8)\\ &= (3x + 8y) + (x + 3y)\sqrt8,\end{aligned}$$
+    that is, $x_{n+1} = 3x_n + 8y_n$, $y_{n+1} = x_n + 3y_n$.</p>
+    <p><strong>Claim:</strong> $a_n = y_n$ for every $n \ge 0$. $n = 0$: $a_0 = 0 = y_0$. If $a_n = y_n$, then $8a_n^2 + 1 = 8y_n^2 + 1 = x_n^2$, and $x_n \gt 0$, so $\sqrt{8a_n^2 + 1} = x_n$. Therefore
+    $$a_{n+1} = 3y_n + x_n = y_{n+1}.$$
+    Hence every $a_n$ is an integer. By the second-order recurrence, $y_{n+1} = 2x_1y_n - y_{n-1} = 6y_n - y_{n-1}$, which is exactly the required relation. (The terms: $0, 1, 6, 35, 204, 1189, \ldots$)</p>
+    <p><strong>Remark.</strong> The solutions of $x^2 - 8y^2 = 1$ are those solutions of $x^2 - 2Y^2 = 1$ in which $Y = 2y$ is even — so the sequence $a_n$ is the same as the sequence of square roots of the square triangular numbers.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>A positive integer is called <strong>powerful</strong> if $p^2$ divides it for every prime divisor $p$ of it. (For example, $1$, $8$, $9$, $72$ are powerful, but $12$ is not.) Prove that there are infinitely many $n$ such that both $n$ and $n + 1$ are powerful.</p>
+  <details class="hint"><p>Perfect squares are powerful. When is $8y^2$ powerful?</p></details>
+  <details class="solution">
+    <p>Every perfect square $x^2$ is powerful: if $p \mid x^2$, then $p \mid x$, so $p^2 \mid x^2$. The number $8y^2$ ($y \ge 1$) is also powerful: for the prime divisor $2$ we have $4 \mid 8y^2$; if $p$ is an odd prime and $p \mid 8y^2$, then $p \mid y$, so $p^2 \mid y^2$.</p>
+    <p>The Pell equation $x^2 - 8y^2 = 1$ ($8$ is not a perfect square) has infinitely many positive solutions: $(3 + \sqrt8)^k$, $k \ge 1$, and $y$ is strictly increasing in them. For each such solution, both $n = 8y^2$ and $n + 1 = x^2$ are powerful. The first few pairs: $(8,\,9)$, $(288,\,289)$, $(9800,\,9801)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic">
+  <p>Which triangles have sides that are three consecutive integers and an integer area? Give the middle side of the smallest such triangle all of whose sides are greater than $100$.</p>
+  <div class="check" data-answer="194"></div>
+  <details class="hint"><p>Let the sides be $n - 1$, $n$, $n + 1$. Place the triangle in a coordinate system: $B(0,\,0)$, $C(n,\,0)$, and let $A$ be the third vertex; compute the altitude from vertex $A$ to side $BC$ using the Pythagorean theorem.</p></details>
+  <details class="solution">
+    <p><strong>The area.</strong> The sides are $n - 1$, $n$, $n + 1$, where $n \ge 3$ (triangle inequality: $(n - 1) + n \gt n + 1$). Let $B(0,\,0)$, $C(n,\,0)$, $A(p,\,h)$, $h \gt 0$, $AB = n - 1$, $AC = n + 1$. Then $p^2 + h^2 = (n - 1)^2$ and $(p - n)^2 + h^2 = (n + 1)^2$. Subtracting: $-2pn + n^2 = 4n$, that is, $p = \frac{n - 4}{2}$. So
+    $$\begin{aligned}h^2 &= (n - 1)^2 - \frac{(n - 4)^2}{4}\\ &= \frac{3n^2 - 12}{4} = \frac{3(n^2 - 4)}{4},\end{aligned}$$
+    and the area is $T = \frac{nh}{2}$, that is, $16T^2 = 3n^2(n^2 - 4)$.</p>
+    <p><strong>$n$ is even.</strong> If $n$ is odd, the right side is odd and the left side is even — so for an integer $T$ we need $n = 2m$. Then $16T^2 = 3\cdot 4m^2(4m^2 - 4)$, that is, $T^2 = 3m^2(m^2 - 1)$. Hence $3(m^2 - 1) = \left(\frac Tm\right)^2$ is an integer that is the square of a rational number, so it is a perfect square (the square root of a positive integer that is not a perfect square is irrational): $3(m^2 - 1) = t^2$. Then $3 \mid t$, $t = 3k$, and
+    $$m^2 - 3k^2 = 1,\qquad T = mt = 3mk.$$
+    Conversely, every positive solution yields a triangle with integer area ($n = 2m \ge 4$).</p>
+    <p><strong>The solutions.</strong> The positive solutions of $x^2 - 3y^2 = 1$ are $(2,\,1)$, $(7,\,4)$, $(26,\,15)$, $(97,\,56)$, $(362,\,209)$, … (recurrence: $m_{j+1} = 4m_j - m_{j-1}$). The triangles:
+    $$\begin{aligned}
+    &(3, 4, 5), && T = 6;\\
+    &(13, 14, 15), && T = 84;\\
+    &(51, 52, 53), && T = 1170;\\
+    &(193, 194, 195), && T = 16{,}296;\ \ldots
+    \end{aligned}$$
+    The first one with all sides greater than $100$ is $(193, 194, 195)$; its middle side is $194$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="Slovenia 1998">
+  <p>Find all positive integers $n$ for which both $2n + 1$ and $3n + 1$ are perfect squares. Prove that every such $n$ is divisible by $40$. Enter the second smallest such $n$.</p>
+  <div class="check" data-answer="3960"></div>
+  <details class="hint"><p>Eliminating $n$ from $2n + 1 = a^2$, $3n + 1 = b^2$ gives $3a^2 - 2b^2 = 1$. Multiply by $3$: $(3a)^2 - 6b^2 = 3$. How many classes does the equation $X^2 - 6Y^2 = 3$ have?</p></details>
+  <details class="solution">
+    <p><strong>Rewriting.</strong> Let $2n + 1 = a^2$, $3n + 1 = b^2$ ($a, b \gt 0$). Then $3a^2 - 2b^2 = 3(2n + 1) - 2(3n + 1) = 1$. Conversely, if $3a^2 - 2b^2 = 1$ and $a$ is odd, then $n = \frac{a^2 - 1}{2}$ is an integer, and $3n + 1 = \frac{3a^2 - 1}{2} = b^2$. Multiplying by $3$ and writing $X = 3a$, $Y = b$:
+    $$X^2 - 6Y^2 = 3,\qquad 3 \mid X.$$</p>
+    <p><strong>The classes.</strong> The fundamental solution of $x^2 - 6y^2 = 1$ is $(5,\,2)$ ($y = 1$: $7$ is not a perfect square; $y = 2$: $25$), so $\varepsilon = 5 + 2\sqrt6$. By the theorem, the class representatives satisfy $0 \le v \lt 2\sqrt3 \approx 3.46$; the values of $3 + 6v^2$ are $3, 9, 27, 57$, of which only $v = 1$, $u = 3$ works. There is a single class, with representative $3 + \sqrt6$, so the positive solutions are
+    $$\begin{gathered}X_j + Y_j\sqrt6 = (3 + \sqrt6)(5 + 2\sqrt6)^j,\\ j \ge 0,\end{gathered}$$
+    with the recurrence $X_{j+1} = 5X_j + 12Y_j$, $Y_{j+1} = 2X_j + 5Y_j$: $(3,\,1)$, $(27,\,11)$, $(267,\,109)$, $(2643,\,1079)$, …</p>
+    <p><strong>Side conditions.</strong> Modulo $3$: $X_{j+1} \equiv 2X_j$, and $X_0 = 3$, so by induction $3 \mid X_j$ for every $j$. Modulo $2$: $X_{j+1} \equiv X_j$, so every $X_j$ is odd, hence $a = \frac{X_j}{3}$ is odd too. So every solution works; the values of $a$ are $1, 9, 89, 881, \ldots$, and $n = \frac{a^2 - 1}{2}$ gives $0$ (not positive), $40$, $3960$, $388{,}080$, … The second smallest positive $n$ is $3960$ (then $2n + 1 = 89^2$, $3n + 1 = 109^2$).</p>
+    <p><strong>$40 \mid n$.</strong> This can also be shown directly: $a$ is odd, so $a^2 \equiv 1 \pmod 8$, $8 \mid 2n$, hence $n$ is even, in fact $4 \mid n$. Then $3n + 1$ is odd, $b^2 \equiv 1 \pmod 8$, so $8 \mid 3n$, that is, $8 \mid n$. Modulo $5$: perfect squares leave remainders $0, 1, 4$, and $a^2 + b^2 = 5n + 2 \equiv 2 \pmod 5$. This is possible only if $a^2 \equiv b^2 \equiv 1$ ($0 + 2$ and $4 + 3$ cannot occur). Then $2n \equiv 0 \pmod 5$, so $5 \mid n$. Therefore $40 \mid n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="classic, proof">
+  <p>Prove that the equation $x^2 - 34y^2 = -1$ has no integer solutions, even though neither $3$ nor $4$ divides $34$, and $34 \not\equiv 3 \pmod 4$.</p>
+  <details class="hint"><p>Find the fundamental solution of $x^2 - 34y^2 = 1$, and use the structure theorem for the numbers of norm $\pm1$.</p></details>
+  <details class="solution">
+    <p><strong>The fundamental solution.</strong> The values of $34y^2 + 1$ for $y = 1, \ldots, 6$ are $35$, $137$, $307$, $545$, $851$, $1225$. The first five are not perfect squares ($5^2 \lt 35 \lt 6^2$, $11^2 \lt 137 \lt 12^2$, $17^2 \lt 307 \lt 18^2$, $23^2 \lt 545 \lt 24^2$, $29^2 \lt 851 \lt 30^2$), and the sixth is $35^2$. So $\varepsilon = 35 + 6\sqrt{34}$.</p>
+    <p><strong>The structure theorem.</strong> If the negative equation were solvable, then the smallest number $\eta = a + b\sqrt{34}$ greater than $1$ with norm $\pm1$ would have norm $-1$, $a, b \ge 1$, and $\eta^2 = \varepsilon$:
+    $$a^2 + 34b^2 = 35,\qquad 2ab = 6.$$
+    Since $ab = 3$, we have $(a,\,b) = (1,\,3)$ or $(3,\,1)$, but $1 + 306 \ne 35$ and $9 + 34 = 43 \ne 35$. This is a contradiction, so $\eta = \varepsilon$, and there is no number of norm $-1$.</p>
+    <p><strong>Remark.</strong> The congruence $x^2 \equiv -1$ modulo $34$ is solvable ($13^2 = 169 = 5\cdot 34 - 1$), so no argument modulo $34$, or modulo $2$ or $17$, can succeed. Here the structure of Pell's equation gives the only easy proof.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Let $m$ be a positive integer and $d = m^2 + 1$. Prove that the fundamental solution of $x^2 - dy^2 = 1$ is $(2m^2 + 1,\, 2m)$, and that $x^2 - dy^2 = -1$ is solvable.</p>
+  <details class="hint"><p>What is the norm of $m + \sqrt d$? Show that it is the smallest number greater than $1$ with norm $\pm1$.</p></details>
+  <details class="solution">
+    <p>First: $m^2 \lt d \lt (m + 1)^2$, so $d$ is not a perfect square, and $m \lt \sqrt d$.</p>
+    <p>The norm of $\eta_0 = m + \sqrt d$ is $m^2 - d = -1$, so the negative equation is solvable: $(m,\,1)$ is a solution.</p>
+    <p><strong>$\eta_0$ is the smallest.</strong> Let $\alpha = a + b\sqrt d \gt 1$ with $N(\alpha) = \pm1$; by the lemma, $a, b \ge 1$. If $b \ge 2$, then $\alpha \gt 2\sqrt d \gt m + \sqrt d = \eta_0$. If $b = 1$, then $a^2 = d \pm 1$, that is, $a^2 = m^2$ or $a^2 = m^2 + 2$. The latter is impossible, because $m^2 \lt m^2 + 2 \lt (m + 1)^2$ ($m \ge 1$). So $a = m$ and $\alpha = \eta_0$. Hence $\eta_0$ is the smallest number greater than $1$ with norm $\pm1$, and its norm is $-1$.</p>
+    <p>Then by the structure theorem
+    $$\begin{aligned}
+    \varepsilon = \eta_0^2 &= m^2 + 2m\sqrt d + d\\
+    &= (2m^2 + 1) + 2m\sqrt d,
+    \end{aligned}$$
+    that is, the fundamental solution is $(2m^2 + 1,\,2m)$. Check: $(2m^2 + 1)^2 - (m^2 + 1)\cdot 4m^2 = 4m^4 + 4m^2 + 1 - 4m^4 - 4m^2 = 1$. For example, for $m = 1, 2, 3$: $d = 2, 5, 10$, with fundamental solutions $(3,\,2)$, $(9,\,4)$, $(19,\,6)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="USAMO 1986/3, continued">
+  <p>As a continuation of USAMO 1986/3 (the worked example): what is the second smallest $n \gt 1$ for which
+  $$\sqrt{\frac{1^2 + 2^2 + \dots + n^2}{n}}$$
+  is an integer? Also prove that there are infinitely many such $n$.</p>
+  <div class="check" data-answer="65521"></div>
+  <details class="solution">
+    <p>By the worked example, the values of $n$ that work are exactly the numbers $n = 2s^2 - 1$ with $(2s)^2 - 3t^2 = 1$, that is, $x = 2s$ is the $x$ of a positive solution of $x^2 - 3y^2 = 1$ with $x$ even. (Conversely, such a solution gives $n + 1 = 2s^2$ and $2n + 1 = 4s^2 - 1 = 3t^2$, so $(n + 1)(2n + 1) = 6(st)^2$.)</p>
+    <p>The positive solutions are $x_k + y_k\sqrt3 = (2 + \sqrt3)^k$, and $x_k$ is even exactly for odd $k$. $x_1 = 2$ ($n = 1$, excluded), $x_3 = 26$ ($n = 337$), and $x_5$: by the recurrence $x_{k+2} = 4x_{k+1} - x_k$, $x_4 = 4\cdot 26 - 7 = 97$, $x_5 = 4\cdot 97 - 26 = 362$. Then $s = 181$, $n = 2\cdot 181^2 - 1 = 65{,}521$. (Check: $y_5 = 209$, $2n + 1 = 131{,}043 = 3\cdot 209^2$.)</p>
+    <p>There are infinitely many odd $k$, and $x_k$ is strictly increasing, so we get infinitely many different values of $n$ that work.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Pell's equation:</strong> $x^2 - dy^2 = 1$, where $d \gt 0$ is not a perfect square. In the language of $\Z[\sqrt d]$: $N(x + y\sqrt d) = (x + y\sqrt d)(x - y\sqrt d) = 1$. Since $\sqrt d$ is irrational, coefficients can be compared.</li>
+    <li><strong>Multiplying norms</strong> (Brahmagupta): $N(\alpha\beta) = N(\alpha)N(\beta)$. The product of solutions is a solution, and the inverse is the conjugate.</li>
+    <li><strong>Fundamental solution:</strong> the positive solution with the smallest $y$, $\varepsilon = x_1 + y_1\sqrt d$; to find it, try $y = 1, 2, \ldots$ until $dy^2 + 1$ is a perfect square.</li>
+    <li><strong>Structure theorem:</strong> the positive solutions are exactly $\varepsilon^n$ ($n \ge 1$), and all solutions are $\pm\varepsilon^n$ ($n \in \Z$). Proof by descent: $\alpha \mapsto \alpha/\varepsilon$ gives a smaller solution until we reach $\intco{1}{\varepsilon}$.</li>
+    <li><strong>Recurrence:</strong> $x_{n+1} = x_1x_n + dy_1y_n$, $y_{n+1} = y_1x_n + x_1y_n$; in second-order form, $x_{n+2} = 2x_1x_{n+1} - x_n$ (and likewise for $y$). Remainders and parity follow from the recurrence by induction.</li>
+    <li><strong>Existence</strong> (Lagrange): Dirichlet's approximation theorem gives infinitely many $p + q\sqrt d$ with bounded norm; the quotient of two of them with the same norm and the same remainders is a nontrivial solution.</li>
+    <li><strong>$x^2 - dy^2 = -1$:</strong> either it is unsolvable, or the smallest $\eta$ of norm $\pm1$ has norm $-1$ and $\varepsilon = \eta^2$. Obstructions: $3 \mid d$, $4 \mid d$, $d \equiv 3 \pmod 4$; the decisive test: is $\varepsilon = (a + b\sqrt d)^2$ solvable?</li>
+    <li><strong>$x^2 - dy^2 = k$:</strong> finitely many classes $\beta\varepsilon^n$; the representatives lie in the interval $\intco{\sqrt{\abs k}}{\sqrt{\abs k}\,\varepsilon}$, and for $k \gt 0$, $0 \le v \lt y_1\sqrt k$ — they can be found (or ruled out) by a finite search.</li>
+    <li><strong>Applications:</strong> completing the square, eliminating between two perfect-square conditions, relatively prime factors. Square triangular numbers: $(2n + 1) + 2m\sqrt2 = (3 + 2\sqrt2)^k$, and $s_{k+1} = 34s_k - s_{k-1} + 2$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

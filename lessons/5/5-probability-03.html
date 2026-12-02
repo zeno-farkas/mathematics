@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Variables and Expected Value</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-probability-03">
+<main class="lesson">
+
+<h1>Random Variables and Expected Value</h1>
+<p class="lead">Many random experiments have a number as their “end result”: the number rolled, the number of hits, the prize paid out. In this lesson we study these numbers that depend on chance, called random variables. We give their distributions, compute their expected values and standard deviations, and derive the expected value of the binomial distribution. Finally, we decide whether a game of chance is fair, and we see how an insurance company does its calculations.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>At a charity fair, the following game is offered: for $200$ forints you may roll a fair die once. A six pays $600$ forints, a five pays $300$ forints, and any other roll pays nothing. Is it worth playing?</p>
+<p>In a single game you may win or you may lose, so one roll cannot answer the question. Let’s think instead about what happens when many people play many times! In $600$ games a six comes up roughly $100$ times, a five roughly $100$ times, and some other number about $400$ times. The organizers then take in $600 \cdot 200 = 120{,}000$ forints and pay out about
+$$100 \cdot 600 + 100 \cdot 300 = 90{,}000 \text{ forints}.$$
+So on average each game pays out $150$ forints; in other words, the player loses $50$ forints per game on average.</p>
+<p>This “average per game” number is the star of the lesson: the <strong>expected value</strong>. Now we state precisely what it means, see why the computation above works, and also how far we can rely on it.</p>
+
+<h2>Random Variables</h2>
+<p>When you roll a fair die, the sample space is $\Omega = \{1,\ 2,\ 3,\ 4,\ 5,\ 6\}$, and the outcome itself is a number. But now let’s flip three coins one after another! This time the elements of the sample space are sequences of heads and tails (H for heads, T for tails):
+$$\Omega = \{\text{HHH},\ \text{HHT},\ \text{HTH},\ \text{THH},\ \text{HTT},\ \text{THT},\ \text{TTH},\ \text{TTT}\}.$$
+These are not numbers. But if we ask <em>how many heads</em> we got, then we assign a number to each outcome: $2$ to $\text{HTH}$, $0$ to $\text{TTT}$. This is a function whose domain is the sample space.</p>
+
+<div class="box def" data-title="random variable">
+  <p>Let $\Omega$ be the sample space of a random experiment. A <strong>random variable</strong> is any function $X$ that assigns a real number $X(\omega)$ to each outcome $\omega$ of $\Omega$:
+  $$X\colon \Omega \to \R.$$
+  If $x$ is a real number, then $\{X = x\}$ denotes the event that the value of $X$ is $x$:
+  $$\{X = x\} = \{\omega \in \Omega : X(\omega) = x\}.$$
+  Its probability is written simply as $\P(X = x)$. The events $\{X \le x\}$, $\{X \gt x\}$, etc., are defined in the same way.</p>
+</div>
+
+<p>Random variables are usually denoted by capital letters ($X$, $Y$, $Z$, $S$), and their values by lowercase letters ($x$, $x_i$, $k$).</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 272" role="img" aria-label="The eight outcomes of three coin flips, with arrows to the number of heads: 0, 1, 2, or 3">
+    <defs>
+      <marker id="vv-ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+      <marker id="vv-ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker>
+      <marker id="vv-ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/></marker>
+      <marker id="vv-ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <rect x="20" y="12" width="140" height="252" rx="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="38" y="38" font-size="18" fill="currentColor">Ω</text>
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-family="monospace">
+      <text x="104" y="44">TTT</text>
+      <text x="104" y="88">HTT</text><text x="104" y="110">THT</text><text x="104" y="132">TTH</text>
+      <text x="104" y="176">HHT</text><text x="104" y="198">HTH</text><text x="104" y="220">THH</text>
+      <text x="104" y="254">HHH</text>
+    </g>
+    <g stroke-width="1.6" fill="none">
+      <line x1="132" y1="39" x2="290" y2="39" stroke="var(--blue)" marker-end="url(#vv-ah-b)"/>
+      <line x1="132" y1="83" x2="290" y2="105" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="105" x2="290" y2="107" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="127" x2="290" y2="109" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="171" x2="290" y2="193" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="193" x2="290" y2="195" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="215" x2="290" y2="197" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="249" x2="290" y2="249" stroke="var(--red)" marker-end="url(#vv-ah-r)"/>
+    </g>
+    <line x1="300" y1="28" x2="300" y2="262" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="currentColor"><circle cx="300" cy="39" r="4"/><circle cx="300" cy="107" r="4"/><circle cx="300" cy="195" r="4"/><circle cx="300" cy="249" r="4"/></g>
+    <g font-size="16" fill="currentColor"><text x="312" y="44">0</text><text x="312" y="112">1</text><text x="312" y="200">2</text><text x="312" y="254">3</text></g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle"><text x="378" y="44">1/8</text><text x="378" y="112">3/8</text><text x="378" y="200">3/8</text><text x="378" y="254">1/8</text></g>
+    <text x="300" y="20" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">X</text>
+    <text x="378" y="20" font-size="14" fill="var(--fg-muted)" text-anchor="middle">probability</text>
+  </svg>
+  <figcaption>The random variable “number of heads” assigns a number to each outcome. The event $\{X = 1\}$ consists of the starting points of the three green arrows, so $\P(X = 1) = \frac38$.</figcaption>
+</figure>
+
+<div class="box note" data-title="a function, not a “variable”">
+  <p>The name is a bit misleading: $X$ is not a variable like the unknown in an equation; it is a function. The randomness lies in the outcome of the experiment. Once the outcome is known, $X(\omega)$ is a well-defined number. That is why we can say, intuitively, that a random variable is a <em>number that depends on chance</em>. In this lesson the sample space is always finite, so a random variable can take only finitely many values.</p>
+</div>
+
+<div class="box example" data-title="two dice, many random variables">
+  <p>Let’s roll a red die and a blue die! The sample space consists of the $36$ ordered pairs $(a,\,b)$, where $a$ is the roll of the red die and $b$ is the roll of the blue die. Many random variables can be defined on this same sample space, for example:</p>
+  <ul>
+    <li>$S$, the sum of the numbers rolled: $S\big((2,\,5)\big) = 7$;</li>
+    <li>$M$, the larger number rolled: $M\big((2,\,5)\big) = 5$;</li>
+    <li>$K$, the absolute value of the difference of the numbers rolled: $K\big((2,\,5)\big) = 3$.</li>
+  </ul>
+  <p>The event $\{S = 7\}$ consists of six outcomes: $(1,\,6)$, $(2,\,5)$, $(3,\,4)$, $(4,\,3)$, $(5,\,2)$, $(6,\,1)$. So $\P(S = 7) = \frac{6}{36} = \frac16$. The elements of the event $\{M \le 2\}$ are $(1,\,1)$, $(1,\,2)$, $(2,\,1)$, $(2,\,2)$, so $\P(M \le 2) = \frac{4}{36} = \frac19$.</p>
+</div>
+
+<h2>The Distribution</h2>
+<p>In practice we rarely care exactly which outcome gets which number. What matters is <em>which values</em> the random variable takes, and <em>with what probability</em>.</p>
+
+<div class="box def" data-title="distribution, distribution table">
+  <p>Let the (distinct) possible values of the random variable $X$ be $x_1, x_2, \dots, x_k$, and let $p_i = \P(X = x_i)$. The <strong>distribution</strong> of $X$ is the collection of the pairs $(x_i,\, p_i)$. Arranged in a table, this is the <strong>distribution table</strong>:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$x_i$</th><td>$x_1$</td><td>$x_2$</td><td>$\dots$</td><td>$x_k$</td></tr>
+      <tr><th>$p_i$</th><td>$p_1$</td><td>$p_2$</td><td>$\dots$</td><td>$p_k$</td></tr>
+    </tbody>
+  </table>
+  <p>We can also show the distribution in a bar graph: at the position $x_i$ we draw a bar of height $p_i$.</p>
+</div>
+
+<div class="box thm" data-title="the basic property of a distribution">
+  <p>In every distribution, $p_i \ge 0$ for all $i$, and
+  $$p_1 + p_2 + \dots + p_k = 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Each $p_i$ is the probability of an event, so it is nonnegative. The events $\{X = x_1\}, \dots, \{X = x_k\}$ are pairwise mutually exclusive, since $X$ is a function and assigns only one value to each outcome. Their union is $\Omega$, because every outcome is assigned some value, and that value is one of the $x_i$. The probability of a union of mutually exclusive events is the sum of their probabilities, so
+  $$p_1 + \dots + p_k = \P(\Omega) = 1.$$</p>
+</div>
+
+<p>This theorem is a good check: if the probabilities in a distribution you computed do not add up to $1$, you made a mistake somewhere. Conversely, if $x_1, \dots, x_k$ are distinct numbers and the numbers $p_i \ge 0$ add up to $1$, then—if the $p_i$ are rational—it is easy to build an experiment in which some random variable has exactly this distribution: just write the numbers on suitable sectors of a spinner divided into equal sectors. That is why problems often give only the distribution table.</p>
+
+<div class="box example" data-title="famous distributions in miniature">
+  <p><strong>Rolling a die.</strong> In the distribution of the number rolled, every value is equally likely:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$x_i$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+      <tr><th>$p_i$</th><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Three coins, the number of heads.</strong> Of the $8$ equally likely sequences, $\binom{3}{k}$ contain exactly $k$ heads (we have to choose the positions of the heads), so $\P(X = k) = \binom{3}{k}/8$:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$k$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td></tr>
+      <tr><th>$\P(X = k)$</th><td>$\frac18$</td><td>$\frac38$</td><td>$\frac38$</td><td>$\frac18$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>The sum of two dice.</strong> Among the $36$ equally likely pairs, the number of pairs with sum $s$ grows by one, from $1$ to $6$, as $s$ goes from $2$ to $7$, and then decreases symmetrically:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$s$</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+      <tr><th>$36\cdot p$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$5$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td></tr>
+    </tbody>
+  </table>
+  <p>Check: $1 + 2 + 3 + 4 + 5 + 6 + 5 + 4 + 3 + 2 + 1 = 36$, so the probabilities do add up to $1$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 480 248" role="img" aria-label="The distribution of the sum of two dice as a bar graph, with the balance point at 7 below it">
+    <line x1="16" y1="190" x2="464" y2="190" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="26" y="165" width="28" height="25"/>
+      <rect x="66" y="140" width="28" height="50"/>
+      <rect x="106" y="115" width="28" height="75"/>
+      <rect x="146" y="90" width="28" height="100"/>
+      <rect x="186" y="65" width="28" height="125"/>
+      <rect x="226" y="40" width="28" height="150"/>
+      <rect x="266" y="65" width="28" height="125"/>
+      <rect x="306" y="90" width="28" height="100"/>
+      <rect x="346" y="115" width="28" height="75"/>
+      <rect x="386" y="140" width="28" height="50"/>
+      <rect x="426" y="165" width="28" height="25"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="40" y="159">1/36</text><text x="80" y="134">2/36</text><text x="120" y="109">3/36</text><text x="160" y="84">4/36</text>
+      <text x="200" y="59">5/36</text><text x="240" y="34">6/36</text><text x="280" y="59">5/36</text><text x="320" y="84">4/36</text>
+      <text x="360" y="109">3/36</text><text x="400" y="134">2/36</text><text x="440" y="159">1/36</text>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="40" y="207">2</text><text x="80" y="207">3</text><text x="120" y="207">4</text><text x="160" y="207">5</text>
+      <text x="200" y="207">6</text><text x="240" y="207">7</text><text x="280" y="207">8</text><text x="320" y="207">9</text>
+      <text x="360" y="207">10</text><text x="400" y="207">11</text><text x="440" y="207">12</text>
+    </g>
+    <polygon points="240,214 229,234 251,234" fill="var(--red)"/>
+    <text x="260" y="231" font-size="15" fill="var(--red)">E(<tspan font-style="italic">S</tspan>) = 7</text>
+    <text x="16" y="20" font-size="14" fill="var(--fg-muted)">P(<tspan font-style="italic">S</tspan> = <tspan font-style="italic">s</tspan>)</text>
+  </svg>
+  <figcaption>The distribution of the sum of two dice. If we imagine the bars as weights on a weightless rod, the rod balances when supported at $7$: this will be the expected value.</figcaption>
+</figure>
+
+<p>In the previous lesson we met two important distributions. Now we can state them in the language of random variables as well.</p>
+<ul>
+  <li><strong>The binomial distribution.</strong> We repeat an experiment $n$ times, independently, and each time an event $A$ (a “success”) occurs with probability $p$. If $X$ is the number of successes, then
+  $$\P(X = k) = \binom{n}{k} p^k (1-p)^{n-k},$$
+  where $k = 0, 1, \dots, n$.
+  We say that $X$ has a <em>binomial distribution</em> with parameters $n$ and $p$. The number of heads on three coins is like this, with parameters $n = 3$ and $p = \frac12$. By the binomial theorem the probabilities do add up to $1$: $\big(p + (1-p)\big)^n = 1^n = 1$.</li>
+  <li><strong>The hypergeometric distribution.</strong> Out of $N$ objects, $K$ are marked. We draw $n$ objects without replacement, and $X$ is the number of marked objects drawn. Then
+  $$\P(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}.$$</li>
+</ul>
+
+<h2>Expected Value</h2>
+<h3>What can we expect in the long run?</h3>
+<p>Let’s roll a die a great many times, say $N$ times, and let $k_i$ be the number of rolls that came up $i$ ($i = 1, \dots, 6$). The average of the numbers rolled is
+$$\begin{aligned}&\frac{1\cdot k_1 + 2\cdot k_2 + \dots + 6\cdot k_6}{N} \\ &\quad = 1\cdot \frac{k_1}{N} + 2\cdot \frac{k_2}{N} + \dots + 6\cdot \frac{k_6}{N}.\end{aligned}$$
+The quotients $\frac{k_i}{N}$ are relative frequencies. We know that over many trials the relative frequencies settle down near the probabilities, here near $\frac16$. So for large $N$ the average will be close to this number:
+$$\begin{aligned}&1\cdot\frac16 + 2\cdot\frac16 + \dots + 6\cdot\frac16 \\ &\quad = \frac{21}{6} = 3.5.\end{aligned}$$
+The same idea works for any random variable $X$: if we observe the values of $X$ over many repetitions, their average is the sum of the products $x_i \cdot \frac{k_i}{N}$, and this is close to the sum of the products $x_i p_i$.</p>
+
+<div class="box def" data-title="expected value">
+  <p>If the possible values of the random variable $X$ are $x_1, \dots, x_k$ and $p_i = \P(X = x_i)$, then the <strong>expected value</strong> of $X$ is
+  $$\begin{aligned}\E(X) &= x_1 p_1 + x_2 p_2 + \dots + x_k p_k \\ &= \sum_{i=1}^{k} x_i p_i.\end{aligned}$$
+  In other words, the expected value is the weighted average of the values, where the weights are the probabilities.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.13,7.35,1.05,-1.25" data-keepaspect="false" data-ratio="1.45" data-hint="Use the buttons to choose how many rolls the figure shows. “New sequence” generates a new random sequence of rolls.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const MAX = 1000;
+    let seed = 20261128;
+    const rnd = () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    let avg = [];
+    const gen = () => { avg = []; let s = 0; for (let i = 1; i <= MAX; i++) { s += 1 + Math.floor(rnd() * 6); avg.push(s / i); } };
+    gen();
+    let N = 100;
+    const fmt = (x, d) => x.toFixed(d);
+    for (let y = 1; y <= 6; y++) {
+      b.create('segment', [[0, y], [1, y]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+      b.create('text', [-0.02, y, String(y)], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 0.75], [1, 0.75]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    for (let j = 0; j <= 4; j++) {
+      const tk = () => Math.round(N * j / 4), tx = () => tk() / N;
+      b.create('segment', [[tx, 0.65], [tx, 0.85]], {strokeColor: C.fg, strokeWidth: 1, ...T});
+      b.create('text', [tx, 0.35, () => String(tk())], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 3.5], [1, 3.5]], {strokeColor: C.orange, strokeWidth: 2, dash: 2, ...T});
+    b.create('text', [1, 3.8, 'E(X) = 3.5'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+    const cur = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 2, ...T});
+    cur.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let i = 1; i <= N; i++) { X.push(i / N); Y.push(avg[i - 1]); }
+      this.dataX = X; this.dataY = Y;
+    };
+    b.create('point', [1, () => avg[N - 1]], {name: '', size: 4, fixed: true, strokeColor: C.blue, fillColor: C.blue, highlight: false, showInfobox: false});
+    b.create('text', [0, 6.9, () => 'Average of ' + N + ' rolls: ' + fmt(avg[N - 1], 3) + '   (deviation from 3.5: ' + fmt(Math.abs(avg[N - 1] - 3.5), 3) + ')'],
+      {anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:600', ...T});
+    const unit = b.canvasWidth / 1.18;
+    let x = -0.11;
+    const mk = (label, fn) => {
+      const bt = b.create('button', [x, -0.62, label, () => { fn(); b.update(); }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      bt.rendNodeButton.className = 'btn';
+      bt.rendNodeButton.style.whiteSpace = 'nowrap';
+      const wpx = bt.rendNodeButton.offsetWidth || (label.length * fs * 0.62 + 30);
+      x += (wpx + (narrow ? 6 : 10)) / unit;
+    };
+    mk(narrow ? '10' : '10 rolls', () => { N = 10; });
+    mk(narrow ? '100' : '100 rolls', () => { N = 100; });
+    mk(narrow ? '1000' : '1000 rolls', () => { N = 1000; });
+    mk(narrow ? 'new sequence' : 'new sequence', () => { seed = Math.floor(Math.random() * 2147483647); gen(); });
+  </script>
+  <figcaption>The running average of a sequence of die rolls: the horizontal axis shows the number of the roll, and the vertical axis shows the average of the rolls so far. At first the average jumps around a lot; later it stays closer and closer to the orange line at $3.5$. Generate several new sequences, and compare the deviation after $10$ rolls with the deviation after $1000$ rolls!</figcaption>
+</figure>
+
+<div class="box note" data-title="the law of large numbers, intuitively">
+  <p>If an experiment is repeated many times independently, then the average of the observed values of a random variable $X$ will, with high probability, be close to $\E(X)$, and the more repetitions there are, the closer it gets. Stating this precisely and proving it goes beyond this lesson. What matters for us now is its intuitive content: <em>the expected value is the long-run average.</em></p>
+  <p>The law does not say that random deviations “even out.” The die has no memory: even after five sixes in a row, the probability of a six is $\frac16$. The average approaches the expected value because the earlier deviation gets spread over more and more rolls.</p>
+</div>
+
+<div class="box example" data-title="first expected values">
+  <p><strong>Rolling a die.</strong> $\E(X) = (1 + 2 + 3 + 4 + 5 + 6) \cdot \frac16 = 3.5$. So the expected value is not necessarily a possible value: we never roll a $3.5$. The word “expected” means that in the long run this is what we get on average.</p>
+  <p><strong>Three coins, the number of heads.</strong>
+  $$\begin{aligned}\E(X) &= 0\cdot\frac18 + 1\cdot\frac38 + 2\cdot\frac38 + 3\cdot\frac18 \\ &= \frac{12}{8} = 1.5.\end{aligned}$$
+  This makes sense: on average, half of the three flips are heads.</p>
+  <p><strong>The sum of two dice.</strong> From the table,
+  $$\begin{aligned}36\cdot\E(S) &= 2\cdot 1 + 3\cdot 2 + 4\cdot 3 + 5\cdot 4 \\ &\quad + 6\cdot 5 + 7\cdot 6 + 8\cdot 5 \\ &\quad + 9\cdot 4 + 10\cdot 3 + 11\cdot 2 \\ &\quad + 12\cdot 1 = 252,\end{aligned}$$
+  so $\E(S) = 252/36 = 7$. You can see this without any computation: the distribution is symmetric about $7$, because $\P(S = 7 + d) = \P(S = 7 - d)$, so the values above and below $7$ “balance” each other.</p>
+</div>
+
+<p>We can also compute the expected value at the level of individual outcomes. This is useful in proofs and in the classical model.</p>
+
+<div class="box thm" data-title="expected value outcome by outcome">
+  <p>If $\Omega = \{\omega_1,\ \omega_2,\ \dots,\ \omega_m\}$ is a finite sample space, then
+  $$\E(X) = \sum_{j=1}^{m} X(\omega_j)\cdot \P\big(\{\omega_j\}\big).$$</p>
+</div>
+<div class="box proof">
+  <p>Group the terms on the right-hand side according to which value $x_i$ the number $X(\omega_j)$ equals! The $\omega_j$ for which $X(\omega_j) = x_i$ are exactly the elements of the event $\{X = x_i\}$. In these terms we can factor out $X(\omega_j) = x_i$, and the remaining probabilities $\P(\{\omega_j\})$ add up to $\P(X = x_i) = p_i$, because the event consists of the pairwise mutually exclusive outcomes $\{\omega_j\}$. Every term goes into exactly one group, so the right-hand side equals $x_1 p_1 + \dots + x_k p_k = \E(X)$.</p>
+</div>
+
+<div class="box cor" data-title="in the classical model">
+  <p>If the $m$ elements of the sample space $\Omega$ are equally likely, then
+  $$\E(X) = \frac{X(\omega_1) + X(\omega_2) + \dots + X(\omega_m)}{m}.$$
+  So the expected value is the average of the values of $X$ over the whole sample space. For example, $\E(S)$ is the average of the $36$ numbers in the $6 \times 6$ addition table of two dice, which is $7$.</p>
+</div>
+
+<h2>Properties of Expected Value</h2>
+
+<div class="box thm" data-title="the basic properties of expected value">
+  <ol>
+    <li>If $X$ takes only a single value $c$, then $\E(X) = c$.</li>
+    <li>If the smallest value of $X$ is $m$ and its largest value is $M$, then $m \le \E(X) \le M$. In particular, if $X \ge 0$, then $\E(X) \ge 0$.</li>
+    <li>For any real numbers $a$, $b$,
+    $$\E(aX + b) = a\,\E(X) + b.$$</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> In this case $k = 1$ and $p_1 = 1$, so $\E(X) = c\cdot 1 = c$.</p>
+  <p><strong>2.</strong> For every $i$, $m \le x_i \le M$. Multiplying by $p_i \ge 0$ and adding up, we get
+  $$\begin{gathered}m(p_1 + \dots + p_k) \le \E(X), \\ \E(X) \le M(p_1 + \dots + p_k),\end{gathered}$$
+  and the sum in parentheses is $1$.</p>
+  <p><strong>3.</strong> If $a = 0$, then $aX + b$ is the constant $b$, and by part 1 its expected value is $b$. If $a \ne 0$, then the possible values of the random variable $aX + b$ are $ax_1 + b, \dots, ax_k + b$. These are distinct, since $ax_i + b = ax_j + b$ implies $x_i = x_j$. Moreover, $aX + b$ equals $ax_i + b$ exactly when $X = x_i$, so $\P(aX + b = ax_i + b) = p_i$. By the definition,
+  $$\begin{aligned}\E(aX + b) &= \sum_{i=1}^k (ax_i + b)\,p_i \\ &= a\sum_{i=1}^k x_i p_i + b\sum_{i=1}^k p_i \\ &= a\,\E(X) + b.\end{aligned}$$</p>
+</div>
+
+<p>By property 3, the expected value “moves along” with a change of units and with a shift. If the payout in a game is $K$ forints and the stake is $t$ forints, then the expected value of the net gain is $\E(K - t) = \E(K) - t$. If the expected value of a temperature is $20\ ^\circ\mathrm{C}$, then in degrees Fahrenheit ($F = 1.8\,C + 32$) the expected value is $1.8 \cdot 20 + 32 = 68\ ^\circ\mathrm{F}$. An important special case ($a = 1$, $b = -\E(X)$):
+$$\E\big(X - \E(X)\big) = 0,$$
+that is, the expected value of the deviation from the expected value is $0$. This is the same phenomenon as in statistics: the deviations from the mean add up to $0$.</p>
+
+<p>Often we need the expected value not of $X$ itself but of some quantity computed from it (for example, of $X^2$). If $g$ is a real function, then $g(X)$ is also a random variable: it assigns the number $g\big(X(\omega)\big)$ to the outcome $\omega$.</p>
+
+<div class="box lemma" data-title="expected value of a function">
+  <p>If the distribution of $X$ is $(x_i,\, p_i)$, $i = 1, \dots, k$, and $g$ is a real function, then
+  $$\E\big(g(X)\big) = \sum_{i=1}^{k} g(x_i)\,p_i.$$</p>
+</div>
+<div class="box proof">
+  <p>The difficulty is that some of the numbers $g(x_1), \dots, g(x_k)$ may be equal (for example, for $g(x) = x^2$ we have $g(-1) = g(1)$), so they are not necessarily <em>distinct</em> values. Let the distinct values of $Y = g(X)$ be $y_1, \dots, y_r$. The event $\{Y = y_j\}$ is the union of those events $\{X = x_i\}$ for which $g(x_i) = y_j$. These are pairwise mutually exclusive, so
+  $$\P(Y = y_j) = \sum_{i:\ g(x_i) = y_j} p_i.$$
+  Therefore
+  $$\begin{aligned}\E(Y) &= \sum_{j=1}^{r} y_j \sum_{i:\ g(x_i) = y_j} p_i \\ &= \sum_{j=1}^{r}\ \sum_{i:\ g(x_i) = y_j} g(x_i)\,p_i.\end{aligned}$$
+  Here every index $i$ appears for exactly one $j$ (the one with $y_j = g(x_i)$), so the double sum is exactly $\sum_{i=1}^k g(x_i)\,p_i$.</p>
+</div>
+
+<div class="box cor">
+  <p>If $g$ and $h$ are real functions and $c$ is a real number, then
+  $$\E\big(g(X) + h(X)\big) = \E\big(g(X)\big) + \E\big(h(X)\big),$$
+  $$\E\big(c\cdot g(X)\big) = c\cdot\E\big(g(X)\big).$$
+  (By the lemma, the two sides are $\sum (g(x_i) + h(x_i))p_i$ and $\sum c\,g(x_i)p_i$, respectively, and the sums can be split.)</p>
+</div>
+
+<div class="box warn" data-title="$\E\big(g(X)\big)$ is generally not $g\big(\E(X)\big)$">
+  <p>For a die roll, $\E(X) = 3.5$, but
+  $$\begin{aligned}\E(X^2) &= \frac{1 + 4 + 9 + 16 + 25 + 36}{6} \\ &= \frac{91}{6} \approx 15.17,\end{aligned}$$
+  which is not $3.5^2 = 12.25$. Likewise, $\E\!\left(\frac1X\right) = \frac{49}{120} \approx 0.41$, which is not $\frac{1}{3.5} \approx 0.29$. The expected value can be interchanged only with linear expressions of the form $aX + b$.</p>
+</div>
+
+<h2>Standard Deviation</h2>
+<p>Two games can have the same expected net gain and still be very different. In the first one ($A$) we certainly win $0$ forints. In the second one ($B$), on a coin flip, we win $10{,}000$ forints with probability $\frac12$ and lose the same amount with probability $\frac12$. The expected value is $0$ for both, but $B$ is much riskier: the result can land far from the expected value. In statistics we measured the spread of data with the standard deviation. We do the same with random variables, except that we use the expected value instead of the mean.</p>
+
+<div class="box def" data-title="variance, standard deviation">
+  <p>Let $\mu = \E(X)$. The <strong>variance</strong> of the random variable $X$ is the expected value of the squared deviation from the expected value:
+  $$\D^2(X) = \E\big((X - \mu)^2\big) = \sum_{i=1}^{k} (x_i - \mu)^2\, p_i,$$
+  and its <strong>standard deviation</strong> is the square root of this: $\D(X) = \sqrt{\D^2(X)}$.</p>
+  <p>The variance is a weighted sum of nonnegative numbers, so $\D^2(X) \ge 0$, and the square root exists. The standard deviation has the same unit as $X$.</p>
+  <p>In statistics we denoted the standard deviation of a data set by $\sigma$. For a random variable we use the notation $\D(X)$; the variance is also often written $\operatorname{Var}(X)$, and some books write $\operatorname{SD}(X)$ or $D(X)$ for the standard deviation.</p>
+</div>
+
+<p>The second equality follows from the lemma on the expected value of a function, with the function $g(x) = (x - \mu)^2$. The connection with statistics is the same as for the expected value: if we observe the values of $X$ over many repetitions, the relative frequencies are close to the $p_i$, so the standard deviation of the observed data will be close to $\D(X)$.</p>
+
+<div class="box thm" data-title="another form of the variance">
+  <p>$$\D^2(X) = \E(X^2) - \big(\E(X)\big)^2.$$
+  In words: the variance is the expected value of the square minus the square of the expected value.</p>
+</div>
+<div class="box proof">
+  <p>Let $\mu = \E(X)$. For every $i$, $(x_i - \mu)^2 = x_i^2 - 2\mu x_i + \mu^2$. Multiplying by $p_i$ and adding up, we get
+  $$\begin{aligned}\D^2(X) &= \sum x_i^2 p_i - 2\mu \sum x_i p_i \\ &\quad + \mu^2 \sum p_i \\ &= \E(X^2) - 2\mu\cdot\mu + \mu^2\cdot 1 \\ &= \E(X^2) - \mu^2.\end{aligned}$$
+  (By the lemma, the first sum is $\E(X^2)$.)</p>
+</div>
+
+<div class="box cor">
+  <p>For every random variable, $\E(X^2) \ge \big(\E(X)\big)^2$, since the difference is $\D^2(X) \ge 0$.</p>
+</div>
+
+<div class="box thm" data-title="properties of the standard deviation">
+  <ol>
+    <li>For any real numbers $a$, $b$, $\D(aX + b) = \abs{a}\cdot\D(X)$. In particular, a shift does not change the standard deviation, and $\D(-X) = \D(X)$.</li>
+    <li>$\D(X) = 0$ if and only if there is a number $c$ such that $\P(X = c) = 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Let $\mu = \E(X)$. Then $\E(aX + b) = a\mu + b$, and the deviation is $(aX + b) - (a\mu + b) = a(X - \mu)$. By the lemma (with the function $g(x) = a^2(x - \mu)^2$),
+  $$\begin{aligned}\D^2(aX + b) &= \sum_{i=1}^k a^2 (x_i - \mu)^2 p_i \\ &= a^2\,\D^2(X).\end{aligned}$$
+  Taking square roots, $\D(aX + b) = \sqrt{a^2}\cdot\D(X) = \abs{a}\cdot\D(X)$.</p>
+  <p><strong>2.</strong> If $\P(X = c) = 1$, then the other values have probability $0$, so $\mu = c$. In the sum for $\D^2(X)$, the term for the value $c$ is $(c - c)^2\cdot 1 = 0$, and in the other terms $p_i = 0$; that is, $\D^2(X) = 0$. Conversely, if $\D^2(X) = 0$, then the nonnegative terms $(x_i - \mu)^2 p_i$ are all $0$. So for every $i$, either $x_i = \mu$ or $p_i = 0$. Hence the probabilities of the values different from $\mu$ add up to $0$, and $\P(X = \mu) = 1$.</p>
+</div>
+
+<div class="box example" data-title="one die and a pair of dice">
+  <p><strong>One die.</strong> $\E(X) = \frac72$ and $\E(X^2) = \frac{91}{6}$, so
+  $$\D^2(X) = \frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12},$$
+  and $\D(X) = \sqrt{\frac{35}{12}} \approx 1.71$. So the number rolled “typically” differs from $3.5$ by about $1.7$.</p>
+  <p><strong>The sum of two dice.</strong> $\E(S) = 7$. The expected value of the squares, from the table:
+  $$\begin{aligned}36\cdot\E(S^2) &= 4\cdot 1 + 9\cdot 2 + 16\cdot 3 \\ &\quad + 25\cdot 4 + 36\cdot 5 + 49\cdot 6 \\ &\quad + 64\cdot 5 + 81\cdot 4 + 100\cdot 3 \\ &\quad + 121\cdot 2 + 144\cdot 1 = 1974,\end{aligned}$$
+  so $\E(S^2) = \frac{1974}{36} = \frac{329}{6}$. Hence $\D^2(S) = \frac{329}{6} - 49 = \frac{35}{6} \approx 5.83$, and $\D(S) \approx 2.42$.</p>
+  <p><strong>What should we watch out for?</strong> In the second form we subtract the <em>square</em> of the expected value, and at the end we must not forget to take the square root! Computing from the definition gives the same result, just with more fractions.</p>
+</div>
+
+<h2>The Expected Value and Standard Deviation of the Binomial Distribution</h2>
+<p>If we roll a die $600$ times, we “expect” $100$ sixes, that is, $600 \cdot \frac16$. We conjecture that the expected value of a random variable with a binomial distribution with parameters $n$ and $p$ is $np$. By the definition,
+$$\E(X) = \sum_{k=0}^{n} k\binom{n}{k}p^k(1-p)^{n-k},$$
+and this is the sum we have to compute. The key is a simple identity.</p>
+
+<div class="box lemma" data-title="the absorption identity">
+  <p>If $1 \le k \le n$ are integers, then
+  $$k\binom{n}{k} = n\binom{n-1}{k-1}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>By computation.</strong>
+  $$\begin{aligned}k\binom{n}{k} &= k\cdot\frac{n!}{k!\,(n-k)!} \\ &= \frac{n!}{(k-1)!\,(n-k)!} \\ &= n\cdot\frac{(n-1)!}{(k-1)!\,\big((n-1)-(k-1)\big)!} \\ &= n\binom{n-1}{k-1}.\end{aligned}$$</p>
+  <p><strong>Combinatorially.</strong> Let’s count in two ways the number of ways to choose, from $n$ people, a committee of $k$ members together with its chair! If we first choose the committee (in $\binom{n}{k}$ ways) and then the chair from among its members (in $k$ ways), we get $k\binom{n}{k}$ possibilities. If we first choose the chair (in $n$ ways) and then the other $k - 1$ members from the remaining $n - 1$ people, we get $n\binom{n-1}{k-1}$ possibilities. The two numbers count the same thing, so they are equal.</p>
+</div>
+
+<div class="box thm" data-title="the expected value of the binomial distribution">
+  <p>If $X$ has a binomial distribution with parameters $n$ and $p$, then
+  $$\E(X) = np.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $q = 1 - p$. The term of the sum for $k = 0$ is $0$, and in the other terms we apply the identity:
+  $$\begin{aligned}\E(X) &= \sum_{k=1}^{n} k\binom{n}{k}p^kq^{n-k} \\ &= \sum_{k=1}^{n} n\binom{n-1}{k-1}p^kq^{n-k} \\ &= np\sum_{k=1}^{n}\binom{n-1}{k-1}p^{k-1}q^{(n-1)-(k-1)}.\end{aligned}$$
+  Here we factored out one $n$ and one $p$. Now write $j$ in place of $k - 1$! As $k$ runs through the values $1, \dots, n$, $j$ runs through the values $0, \dots, n - 1$:
+  $$\begin{aligned}\E(X) &= np\sum_{j=0}^{n-1}\binom{n-1}{j}p^{j}q^{(n-1)-j} \\ &= np\,(p + q)^{n-1}.\end{aligned}$$
+  The last step is the binomial theorem. Since $p + q = 1$, we get $\E(X) = np$.</p>
+</div>
+
+<p>The result agrees with intuition: in $n$ trials, each succeeding with probability $p$, there are $np$ successes on average. (In a later lesson we will also see a shorter proof based on a different idea.) The standard deviation can be computed with the same method.</p>
+
+<div class="box thm" data-title="the standard deviation of the binomial distribution">
+  <p>If $X$ has a binomial distribution with parameters $n$ and $p$, then
+  $$\D^2(X) = np(1-p),$$
+  $$\D(X) = \sqrt{np(1-p)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $q = 1 - p$. If $n = 1$, then $X$ takes only the values $0$ and $1$, so $X^2 = X$, and $\D^2(X) = \E(X) - \E(X)^2 = p - p^2 = pq$. Now let $n \ge 2$. Applying the identity twice, for $2 \le k \le n$ we get
+  $$\begin{aligned}k(k-1)\binom{n}{k} &= n\,(k-1)\binom{n-1}{k-1} \\ &= n(n-1)\binom{n-2}{k-2}.\end{aligned}$$
+  First let’s compute the expected value of $X(X-1)$! The terms for $k = 0$ and $k = 1$ are $0$, so
+  $$\begin{aligned}&\E\big(X(X-1)\big) \\ &\quad= \sum_{k=2}^{n} n(n-1)\binom{n-2}{k-2}p^kq^{n-k} \\ &\quad= n(n-1)p^2\sum_{j=0}^{n-2}\binom{n-2}{j}p^jq^{(n-2)-j} \\ &\quad= n(n-1)p^2(p+q)^{n-2} \\ &\quad= n(n-1)p^2.\end{aligned}$$
+  Since $X^2 = X(X-1) + X$, the corollary of the lemma gives
+  $$\begin{aligned}\E(X^2) &= \E\big(X(X-1)\big) + \E(X) \\ &= n(n-1)p^2 + np.\end{aligned}$$
+  Finally,
+  $$\begin{aligned}\D^2(X) &= n(n-1)p^2 + np - (np)^2 \\ &= np - np^2 = np(1-p).\end{aligned}$$</p>
+</div>
+
+<p>For a fixed $n$, the standard deviation is largest at $p = \frac12$, because $p(1 - p) = \frac14 - \left(p - \frac12\right)^2 \le \frac14$. If $p$ is close to $0$ or to $1$, the outcome is nearly certain, so the spread is small. Try it in the figure!</p>
+
+<figure class="geo" data-bbox="-0.13,1.32,1.05,-0.58" data-keepaspect="false" data-ratio="1.4" data-hint="Drag the blue points of the n and p sliders!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const MAXN = 30;
+    const sn = b.create('slider', [[0.08, -0.33], [0.62, -0.33], [1, 10, MAXN]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fs}});
+    const sp = b.create('slider', [[0.08, -0.47], [0.62, -0.47], [0, 0.3, 1]], {name: 'p', snapWidth: 0.05, precision: 2, label: {fontSize: fs}});
+    const n = () => Math.round(sn.Value());
+    const p = () => Math.round(sp.Value() * 100) / 100;
+    const binom = (m, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (m - k + i) / i; return r; };
+    let key = '', probs = [], pmax = 1;
+    const sync = () => {
+      const kk = n() + '|' + p();
+      if (kk === key) return;
+      key = kk;
+      const N = n(), P = p();
+      probs = [];
+      for (let k = 0; k <= N; k++) probs.push(binom(N, k) * Math.pow(P, k) * Math.pow(1 - P, N - k));
+      const m = Math.max(...probs);
+      pmax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find((v) => v >= m - 1e-12) || 1;
+    };
+    const u = (k) => (k + 0.5) / (n() + 1);
+    const w = () => 0.36 / (n() + 1);
+    const fmt = (x, d) => x.toFixed(d);
+    for (let j = 1; j <= 4; j++) b.create('segment', [[0, j / 4], [1, j / 4]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+    for (const j of [0, 2, 4]) {
+      b.create('text', [-0.015, j / 4, () => { sync(); return j === 0 ? '0' : fmt(pmax * j / 4, 2); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    const pt = (fx, fy) => b.create('point', [fx, fy], {visible: false, withLabel: false});
+    for (let k = 0; k <= MAXN; k++) {
+      const on = () => k <= n();
+      const xl = () => (on() ? u(k) - w() : -5), xr = () => (on() ? u(k) + w() : -5);
+      const yt = () => { sync(); return on() ? probs[k] / pmax : 0; };
+      b.create('polygon', [pt(xl, 0), pt(xr, 0), pt(xr, yt), pt(xl, yt)], {
+        fillColor: C.blue, fillOpacity: 0.35, highlight: false, fixed: true,
+        vertices: {visible: false}, borders: {strokeColor: C.blue, strokeWidth: 1.5, highlight: false}
+      });
+      const step = () => { const N = n(); return narrow ? (N <= 10 ? 1 : N <= 20 ? 2 : 5) : (N <= 15 ? 1 : 5); };
+      b.create('text', [() => (on() ? u(k) : -5), -0.06, () => (on() && k % step() === 0 ? String(k) : '')], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 0], [1, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    const mu = () => n() * p();
+    const sd = () => Math.sqrt(n() * p() * (1 - p()));
+    const uE = () => (mu() + 0.5) / (n() + 1);
+    b.create('segment', [[uE, 0], [uE, 1.03]], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...T});
+    b.create('segment', [[() => (mu() - sd() + 0.5) / (n() + 1), -0.15], [() => (mu() + sd() + 0.5) / (n() + 1), -0.15]], {strokeColor: C.orange, strokeWidth: 5, ...T});
+    b.create('point', [uE, -0.15], {name: '', size: 4, fixed: true, strokeColor: C.red, fillColor: C.red, highlight: false, showInfobox: false});
+    b.create('text', [0, 1.25, () => 'E(X) = np = ' + fmt(mu(), 2)], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.14, () => 'σ(X) = √(np(1 − p)) ≈ ' + fmt(sd(), 2)], {anchorY: 'middle', fontSize: fs, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+  </script>
+  <figcaption>The bar graph of the binomial distribution (the vertical scale adjusts automatically). The red dashed line marks the expected value, $np$. This is the “center of mass” of the distribution. At the bottom, the orange segment is the interval $\intcc{\E(X) - \D(X)}{\E(X) + \D(X)}$. Notice how the standard deviation grows with $n$, and that for a fixed $n$ the distribution is widest at $p = 0.5$!</figcaption>
+</figure>
+
+<div class="box example" data-title="sixes on ten dice">
+  <p><strong>Problem.</strong> We roll ten fair dice. What are the expected value and the standard deviation of the number of sixes? In a game, the entry fee is $150$ forints, and each six pays $100$ forints. What are the expected value and the standard deviation of the player’s net gain?</p>
+  <p><strong>Solution.</strong> The dice land independently of each other, and each one is a six with probability $\frac16$. So the number $X$ of sixes has a binomial distribution with parameters $n = 10$ and $p = \frac16$:
+  $$\E(X) = 10\cdot\frac16 = \frac53 \approx 1.67,$$
+  $$\begin{aligned}\D(X) &= \sqrt{10\cdot\frac16\cdot\frac56} = \sqrt{\frac{50}{36}} \\ &= \frac{5\sqrt2}{6} \approx 1.18.\end{aligned}$$
+  The net gain is $G = 100X - 150$ forints. By the properties,
+  $$\E(G) = 100\cdot\frac53 - 150 = \frac{50}{3} \approx 16.67 \text{ forints},$$
+  $$\D(G) = 100\cdot\D(X) \approx 117.9 \text{ forints}.$$
+  The game favors the player: in the long run, the player wins about $16.7$ forints per game on average. The result of a single game, however, fluctuates much more than that.</p>
+  <p><strong>Why does this idea work?</strong> We did not have to write down the distribution of $G$. The expected value and standard deviation of $X$ were enough; the theorems about the form $aX + b$ did the rest.</p>
+</div>
+
+<h2>Games of Chance and Fair Games</h2>
+
+<div class="box def" data-title="net gain, fair game">
+  <p>In a game of chance, the player’s <strong>net gain</strong> is the random variable $G = K - t$, where $K$ is the payout and $t$ is the stake paid in. (If the player loses, $G$ is negative.) The game is <strong>fair</strong> if
+  $$\E(G) = 0.$$
+  If $\E(G) \lt 0$, the game is unfavorable to the player; if $\E(G) \gt 0$, it is favorable.</p>
+</div>
+
+<p>Since $\E(G) = \E(K) - t$, the game is fair exactly when the stake equals the expected value of the payout: $t = \E(K)$. This is also called the <em>fair stake</em> (or fair price). In a fair game, in the long run, the average net gain per game gets close to $0$: neither side wins anything per game on average.</p>
+
+<div class="box example" data-title="the dice game at the fair">
+  <p><strong>Problem.</strong> Is the game described in the introduction fair? With what stake would it be fair? If the stake stays at $200$ forints, how much should a six pay to make the game fair?</p>
+  <p><strong>Solution.</strong> The distribution of the payout:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$K$ (HUF)</th><td>$600$</td><td>$300$</td><td>$0$</td></tr>
+      <tr><th>probability</th><td>$\frac16$</td><td>$\frac16$</td><td>$\frac46$</td></tr>
+    </tbody>
+  </table>
+  <p>$\E(K) = (600 + 300)/6 = 150$ forints, so $\E(G) = 150 - 200 = -50$ forints. The game is not fair; it is unfavorable to the player. The fair stake would be $150$ forints.</p>
+  <p>If a six pays $x$ forints, then $\E(K) = (x + 300)/6$. This equals $200$ exactly when $x + 300 = 1200$, that is, $x = 900$ forints.</p>
+  <p><strong>Standard deviation.</strong> In the original game the values of $G$ are $400$, $100$, $-200$ (with probabilities $\frac16$, $\frac16$, $\frac46$):
+  $$\begin{aligned}\E(G^2) &= \frac{160{,}000 + 10{,}000 + 4\cdot 40{,}000}{6} \\ &= 55{,}000,\end{aligned}$$
+  $\D^2(G) = 55{,}000 - 2{,}500 = 52{,}500$, $\D(G) \approx 229$ forints. So in a single game the random fluctuation is much larger than the average loss of $50$ forints. That is why someone may “feel,” after a game or two, that they came out ahead. In the long run, however, the law of large numbers takes over: over many games the average loss per game will be close to $50$ forints (so in $100$ games the player loses roughly $5000$ forints).</p>
+</div>
+
+<div class="box example" data-title="roulette: same expected value, different risk">
+  <p><strong>Problem.</strong> A European roulette wheel has $37$ equally likely pockets: $0$ (green) and the numbers $1$–$36$, of which $18$ are red and $18$ are black. Compare the expected value and the standard deviation of the net gain for two bets of $1$ chip each!</p>
+  <ul>
+    <li>(a) We bet on red: if red comes up, we get $1$ chip in addition to our stake; otherwise we lose the stake.</li>
+    <li>(b) We bet on a single number: if it comes up, we get $35$ chips in addition to our stake; otherwise we lose the stake.</li>
+  </ul>
+  <p><strong>Solution.</strong> (a) $G_a = 1$ (with probability $\frac{18}{37}$) or $G_a = -1$ (with probability $\frac{19}{37}$):
+  $$\E(G_a) = \frac{18 - 19}{37} = -\frac{1}{37} \approx -0.027.$$
+  $G_a^2 = 1$ always, so $\D^2(G_a) = 1 - \frac{1}{37^2} \approx 0.9993$ and $\D(G_a) \approx 1.00$.</p>
+  <p>(b) $G_b = 35$ (with probability $\frac{1}{37}$) or $G_b = -1$ (with probability $\frac{36}{37}$):
+  $$\E(G_b) = \frac{35 - 36}{37} = -\frac{1}{37}.$$
+  $\E(G_b^2) = \frac{1225 + 36}{37} = \frac{1261}{37} \approx 34.08$, so $\D^2(G_b) \approx 34.08$ and $\D(G_b) \approx 5.84$.</p>
+  <p><strong>Interpretation.</strong> The house edge is the same for both bets: for every chip bet, on average $\frac{1}{37} \approx 2.7\%$ stays with the casino. The standard deviation of the single-number bet, however, is almost six times as large: it rarely wins, but when it does, it wins a lot. The expected value shows the long-run result; the standard deviation shows the risk.</p>
+</div>
+
+<div class="box example" data-title="a school lottery">
+  <p><strong>Problem.</strong> In a school lottery, $3$ of $20$ numbers are drawn. The player marks $3$ numbers on a $100$-forint ticket. Two matches pay $1000$ forints, and three matches pay $20{,}000$ forints. What is the expected value of the net gain?</p>
+  <p><strong>Solution.</strong> The number $X$ of matches has a hypergeometric distribution ($N = 20$, $K = 3$, $n = 3$). The total number of cases is $\binom{20}{3} = 1140$.
+  $$\P(X = 3) = \frac{1}{1140},$$
+  $$\P(X = 2) = \frac{\binom32\binom{17}{1}}{1140} = \frac{51}{1140}.$$
+  The expected value of the payout is
+  $$\begin{aligned}\E(K) &= \frac{20{,}000 + 51\cdot 1000}{1140} \\ &= \frac{71{,}000}{1140} \approx 62.28 \text{ forints},\end{aligned}$$
+  and that of the net gain is $\E(G) = \E(K) - 100 \approx -37.72$ forints. So in the long run the organizers keep about $37.7\%$ of the money paid in. For a charity this is perfectly fine, but from the player’s point of view the game is unfavorable.</p>
+</div>
+
+<div class="box example" data-title="should you guess on the test?">
+  <p><strong>Problem.</strong> On a test, each question has $4$ answer choices, exactly one of which is correct. A correct answer is worth $3$ points, a wrong answer costs $1$ point, and a question left blank is worth $0$ points. Is it worth guessing if (a) you know nothing about the question, (b) you can rule out one wrong answer for sure?</p>
+  <p><strong>Solution.</strong> (a) With a random guess, the score is $3$ with probability $\frac14$ and $-1$ with probability $\frac34$:
+  $$\E = 3\cdot\frac14 - 1\cdot\frac34 = 0.$$
+  So the scoring is designed precisely so that blind guessing is a fair game: in the long run it brings $0$ points per question on average.</p>
+  <p>(b) Guessing among the remaining $3$ answers,
+  $$\E = 3\cdot\frac13 - 1\cdot\frac23 = \frac13 \gt 0.$$
+  In this case it is worth guessing. If you can rule out two wrong answers, the expected value is $3\cdot\frac12 - \frac12 = 1$ point per question.</p>
+</div>
+
+<h2>Insurance</h2>
+<p>Insurance is also about a payout that depends on chance, except that here the “organizer” is the insurance company, and the “player” pays so as not to have to bear a possible large loss alone.</p>
+
+<div class="box example" data-title="homeowners insurance">
+  <p><strong>Problem.</strong> According to an insurance company’s experience, in one year a home suffers major damage (on average $2{,}000{,}000$ forints) with probability $0.002$, minor damage (on average $100{,}000$ forints) with probability $0.03$, and otherwise no damage. In the company’s simplified model, the claim payout $X$ takes these three values. The annual premium is $10{,}000$ forints. What is the company’s expected profit per policy? What is the standard deviation of the payout?</p>
+  <p><strong>Solution.</strong>
+  $$\begin{aligned}\E(X) &= 0.002\cdot 2{,}000{,}000 + 0.03\cdot 100{,}000 \\ &= 4000 + 3000 = 7000 \text{ forints}.\end{aligned}$$
+  The company’s expected profit per policy is $10{,}000 - 7000 = 3000$ forints (and this also has to cover its operating costs).
+  $$\begin{aligned}\E(X^2) &= 0.002\cdot(2\cdot 10^6)^2 + 0.03\cdot(10^5)^2 \\ &= 8\cdot 10^9 + 3\cdot 10^8 = 8.3\cdot 10^9,\end{aligned}$$
+  $\D^2(X) = 8.3\cdot 10^9 - 7000^2 = 8{,}251{,}000{,}000$, so $\D(X) \approx 90{,}800$ forints.</p>
+  <p><strong>Interpretation.</strong> From the point of view of a single household, the loss is very uncertain: the standard deviation is nearly $13$ times the expected value. The insurance company, however, has many tens of thousands of policies, and by the law of large numbers the average payout per policy will be close to $7000$ forints. So the company’s income can be planned reliably.</p>
+</div>
+
+<div class="box note" data-title="why buy insurance if the expected value is against us?">
+  <p>In the example above, the policyholder’s net gain is the random variable $X - 10{,}000$ (the compensation received minus the premium), whose expected value is $\E(X - 10{,}000) = \E(X) - 10{,}000 = -3000$ forints; so insurance is an “unfavorable game” for the policyholder. Still, it is reasonable to buy it: instead of an uncertain, possibly ruinous loss of $2$ million forints, we accept a certain, small expense. So in the decision it is not only the expected value that counts, but also the risk, which is measured by the standard deviation. This is also why many people play the lottery, a game with a negative expected value: in exchange for a small stake, they “buy” a chance at a big prize.</p>
+</div>
+
+<div class="box history">
+  <p>The idea of expected value was born from games of chance. In 1654, in their letters, Blaise Pascal and Pierre de Fermat discussed how the stakes should be divided fairly when a game is interrupted before it ends. Christiaan Huygens’s book <em>De ratiociniis in ludo aleae</em> (On Reasoning in Games of Chance), published in 1657, already used the “value” of a game, that is, the expected value, systematically. The first proof of the law of large numbers appeared in Jakob Bernoulli’s <em>Ars Conjectandi</em>, published in 1713, after his death.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="typical misconceptions">
+  <ul>
+    <li><strong>“The expected value is the most likely value.”</strong> No: for a die roll, $\E(X) = 3.5$, which is not even a possible value. The most likely value and the expected value are generally different.</li>
+    <li><strong>Forgetting the stake.</strong> Whether a game is fair depends on the expected value of the <em>net gain</em>, not of the payout. $\E(K) \gt 0$ does not yet mean that the game is favorable: $\E(K)$ must be compared with the stake.</li>
+    <li><strong>A wrong distribution.</strong> If the probabilities do not add up to $1$, a case has been left out or counted twice. Always check!</li>
+    <li><strong>$\E(X^2) = \E(X)^2$.</strong> This is false in general. The difference between the two is exactly the variance.</li>
+    <li><strong>Transforming the standard deviation.</strong> $\D(aX + b) = \abs{a}\D(X)$, not $a\D(X) + b$. A shift does not change the standard deviation, and $\D(-X) = \D(X) \ge 0$.</li>
+    <li><strong>Mixing up standard deviation and variance.</strong> The unit of $\D^2(X)$ is the square of the unit of $X$. Don’t forget to take the square root!</li>
+    <li><strong>“Three dice, each $\frac16$, so the chance is $\frac12$.”</strong> The probability that at least one of three dice shows a six is $1 - \left(\frac56\right)^3 = \frac{91}{216} \lt \frac12$. The <em>expected value</em> of the number of sixes, on the other hand, really is $3\cdot\frac16 = \frac12$. The two are not the same.</li>
+    <li><strong>The binomial formula in the wrong place.</strong> The formula $np$ applies to independent repetitions with the same probability. When drawing without replacement, the distribution is hypergeometric (although the formula for the expected value is similar; see the problems).</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>We roll a fair die. If the number rolled is prime, we get as many points as the number rolled; otherwise we get $0$ points. Write down the distribution of the score, and compute its expected value!</p>
+  <div class="check" data-answer="5/3" data-label="$\E(X) =$"></div>
+  <details class="solution">
+    <p>The primes on a die are $2$, $3$, and $5$. For a roll of $1$, $4$, or $6$ we get $0$ points. The distribution:</p>
+    <table class="compact"><tbody>
+      <tr><th>$x_i$</th><td>$0$</td><td>$2$</td><td>$3$</td><td>$5$</td></tr>
+      <tr><th>$p_i$</th><td>$\frac12$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td></tr>
+    </tbody></table>
+    <p>(Check: $\frac12 + 3\cdot\frac16 = 1$.) The expected value is
+    $$\begin{aligned}\E(X) &= 0\cdot\frac12 + \frac{2 + 3 + 5}{6} \\ &= \frac{10}{6} = \frac53 \approx 1.67.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The distribution of the random variable $X$ is:</p>
+  <table class="compact"><tbody>
+    <tr><th>$x_i$</th><td>$-1$</td><td>$0$</td><td>$2$</td><td>$5$</td></tr>
+    <tr><th>$p_i$</th><td>$0.2$</td><td>$p$</td><td>$0.3$</td><td>$0.1$</td></tr>
+  </tbody></table>
+  <p>What is $p$? Compute the expected value and the standard deviation of $X$!</p>
+  <div class="check" data-answer="0.4" data-label="$p =$"></div>
+  <div class="check" data-answer="0.9" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="sqrt(3.09)" data-tol="2e-3" data-label="$\D(X) \approx$"></div>
+  <details class="solution">
+    <p>The probabilities add up to $1$: $0.2 + p + 0.3 + 0.1 = 1$, so $p = 0.4$.</p>
+    <p>$\E(X) = -1\cdot 0.2 + 0 + 2\cdot 0.3 + 5\cdot 0.1 = -0.2 + 0.6 + 0.5 = 0.9$.</p>
+    <p>$\E(X^2) = 1\cdot 0.2 + 0 + 4\cdot 0.3 + 25\cdot 0.1 = 3.9$, so
+    $$\D^2(X) = 3.9 - 0.9^2 = 3.09,$$
+    $$\D(X) = \sqrt{3.09} \approx 1.76.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which of these tables can be the distribution table of a random variable? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>Values: $1$, $2$, $3$; probabilities: $0.5$, $0.3$, $0.3$.</li>
+    <li data-correct>Values: $0$, $1$, $2$; probabilities: $\frac12$, $\frac13$, $\frac16$.</li>
+    <li>Values: $-1$, $0$, $1$; probabilities: $0.6$, $-0.1$, $0.5$.</li>
+    <li data-correct>Values: $-2$, $4$, $8$; probabilities: $\frac14$, $\frac14$, $\frac12$.</li>
+  </ul>
+  <details class="solution">
+    <p>The probabilities are nonnegative and add up to $1$. In the first table the sum is $1.1$, and the third contains a negative number, so these cannot be distributions. The second ($\frac12 + \frac13 + \frac16 = 1$) and the fourth ($\frac14 + \frac14 + \frac12 = 1$) are fine. It is no problem that the values can be negative: the conditions apply only to the probabilities.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>We flip four fair coins. What are the expected value and the standard deviation of the number of heads?</p>
+  <div class="check" data-answer="2" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="1" data-label="$\D(X) =$"></div>
+  <details class="solution">
+    <p>The number $X$ of heads has a binomial distribution with parameters $n = 4$, $p = \frac12$. So $\E(X) = 4\cdot\frac12 = 2$, and $\D(X) = \sqrt{4\cdot\frac12\cdot\frac12} = 1$.</p>
+    <p><em>Check using the definition:</em> the distribution is $\frac{1}{16}, \frac{4}{16}, \frac{6}{16}, \frac{4}{16}, \frac{1}{16}$, so $\E(X^2) = (0 + 4 + 24 + 36 + 16)/16 = 5$, and $\D^2(X) = 5 - 4 = 1$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="1">
+  <p>The noon temperature of a city in July (measured in degrees Celsius) has expected value $25\ ^\circ\mathrm{C}$ and standard deviation $4\ ^\circ\mathrm{C}$. What are the expected value and the standard deviation in degrees Fahrenheit? (The conversion: $F = 1.8\,C + 32$.)</p>
+  <div class="check" data-answer="77" data-label="expected value:" data-unit="°F"></div>
+  <div class="check" data-answer="7.2" data-label="standard deviation:" data-unit="°F"></div>
+  <details class="solution">
+    <p>By the properties, $\E(1.8\,C + 32) = 1.8\cdot 25 + 32 = 77\ ^\circ\mathrm{F}$, and $\D(1.8\,C + 32) = 1.8\cdot 4 = 7.2\ ^\circ\mathrm{F}$. The shift by $+32$ does not change the standard deviation.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>We roll two fair dice. Let $K$ be the absolute value of the difference of the numbers rolled. Write down the distribution of $K$, and compute its expected value and variance!</p>
+  <div class="check" data-answer="35/18" data-label="$\E(K) =$"></div>
+  <div class="check" data-answer="665/324" data-tol="2e-3" data-label="$\D^2(K) =$"></div>
+  <details class="hint"><p>Make a $6 \times 6$ table, and count how many times each of $0, 1, \dots, 5$ appears in it!</p></details>
+  <details class="solution">
+    <p>Among the $36$ equally likely pairs, the number of pairs with $\abs{a - b} = d$ is $6$ for $d = 0$ (the diagonal), and $2(6 - d)$ for $d \ge 1$ (two off-diagonals, each with $6 - d$ entries). The distribution:</p>
+    <table class="compact"><tbody>
+      <tr><th>$d$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td></tr>
+      <tr><th>$36\cdot p$</th><td>$6$</td><td>$10$</td><td>$8$</td><td>$6$</td><td>$4$</td><td>$2$</td></tr>
+    </tbody></table>
+    <p>(Sum: $36$. ✓)
+    $$\begin{aligned}\E(K) &= \frac{0 + 10 + 16 + 18 + 16 + 10}{36} \\ &= \frac{70}{36} = \frac{35}{18} \approx 1.94,\end{aligned}$$
+    $$\begin{aligned}\E(K^2) &= \frac{0 + 10 + 32 + 54 + 64 + 50}{36} \\ &= \frac{210}{36} = \frac{35}{6}.\end{aligned}$$
+    So
+    $$\begin{aligned}\D^2(K) &= \frac{35}{6} - \frac{1225}{324} = \frac{1890 - 1225}{324} \\ &= \frac{665}{324} \approx 2.05,\end{aligned}$$
+    and $\D(K) \approx 1.43$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="word problem">
+  <p>A box contains $3$ red and $5$ white balls. The player pays $300$ forints and then draws two balls without replacement. If exactly one of them is red, the player gets the $300$ forints back. If both are red, the player gets $x$ forints; if neither is red, nothing. For what value of $x$ is the game fair?</p>
+  <div class="check" data-answer="1300" data-label="$x =$" data-unit="HUF"></div>
+  <details class="solution">
+    <p>The total number of cases is $\binom82 = 28$. Two red: $\binom32 = 3$ cases; exactly one red: $3\cdot 5 = 15$ cases; no red: $\binom52 = 10$ cases ($3 + 15 + 10 = 28$ ✓). The expected value of the payout is
+    $$\E(K) = x\cdot\frac{3}{28} + 300\cdot\frac{15}{28} = \frac{3x + 4500}{28}.$$
+    The game is fair if this equals the stake: $\frac{3x + 4500}{28} = 300$, that is, $3x + 4500 = 8400$, so $x = 1300$ forints.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>On a $20$-question test, each question has $4$ answer choices, exactly one of which is correct. A student guesses blindly on every question, independently of the others. A correct answer is worth $3$ points, and a wrong one costs $1$ point. Let $X$ be the number of correct answers and $Y$ the score. Find $\E(X)$, $\E(Y)$, and $\D(Y)$.</p>
+  <div class="check" data-answer="5" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="0" data-label="$\E(Y) =$"></div>
+  <div class="check" data-answer="sqrt(60)" data-tol="1e-3" data-label="$\D(Y) \approx$"></div>
+  <details class="solution">
+    <p>$X$ has a binomial distribution with parameters $n = 20$, $p = \frac14$: $\E(X) = 5$, $\D(X) = \sqrt{20\cdot\frac14\cdot\frac34} = \sqrt{\frac{15}{4}}$.</p>
+    <p>The number of wrong answers is $20 - X$, so $Y = 3X - (20 - X) = 4X - 20$. By the properties, $\E(Y) = 4\cdot 5 - 20 = 0$ and
+    $$\D(Y) = 4\cdot\sqrt{\frac{15}{4}} = 2\sqrt{15} = \sqrt{60} \approx 7.75.$$
+    Blind guessing is expected to earn $0$ points, but the score fluctuates considerably.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>On a multiple-choice test, each question has $n$ answer choices, exactly one of which is correct ($n \ge 2$). A correct answer is worth $1$ point, a wrong answer costs $c$ points, and a blank is worth $0$ points. (a) What should $c$ be for blind guessing to be a fair game? Give it for $n = 5$! (b) If, with this $c$, $n = 5$ and the student can rule out one wrong answer, what is the expected score from guessing?</p>
+  <div class="check" data-answer="1/4" data-label="(a) $c =$"></div>
+  <div class="check" data-answer="1/16" data-label="(b) expected score:"></div>
+  <details class="solution">
+    <p>(a) With a blind guess, the score is $1$ point with probability $\frac1n$ and $-c$ points with probability $\frac{n-1}{n}$:
+    $$\E = \frac1n - c\cdot\frac{n-1}{n} = 0 \iff c = \frac{1}{n-1}.$$
+    For $n = 5$, $c = \frac14$.</p>
+    <p>(b) Guessing among the remaining $4$ answers,
+    $$\E = \frac14\cdot 1 - \frac34\cdot\frac14 = \frac{4 - 3}{16} = \frac{1}{16} \gt 0.$$
+    In general, if $m$ wrong answers are ruled out, the expected value is $\frac{m}{(n - m)(n - 1)}$, which is positive for $m \ge 1$. If you know something, it is worth guessing.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="word problem">
+  <p>An insurance company offers insurance against bicycle theft. A bicycle is stolen within a year with probability $3\%$, and in that case the company pays $150{,}000$ forints. What should the annual premium be if the company wants its expected profit to be $20\%$ of the premium?</p>
+  <div class="check" data-answer="5625" data-unit="HUF"></div>
+  <details class="solution">
+    <p>The expected value of the payout is $0.03\cdot 150{,}000 = 4500$ forints. If the premium is $D$, then the expected profit is $D - 4500$, and this must equal $0.2D$:
+    $$\begin{gathered}D - 4500 = 0.2D \iff 0.8D = 4500 \\ \iff D = 5625 \text{ forints}.\end{gathered}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>In the game chuck-a-luck, the player bets $1$ chip on a number (from $1$ to $6$), and then three dice are rolled. If the number does not come up on any of the dice, the player loses the stake. If it comes up on $k$ dice ($k = 1, 2, 3$), the player gets the stake back and wins $k$ chips in addition. What is the expected value of the net gain? (Many people think the game is fair because “three dice, each $\frac16$.”)</p>
+  <div class="check" data-answer="-17/216" data-tol="1e-3"></div>
+  <details class="hint"><p>The number $X$ of times the chosen number comes up has a binomial distribution. The net gain is $X$ if $X \ge 1$, and $-1$ if $X = 0$.</p></details>
+  <details class="solution">
+    <p>$X$ has a binomial distribution with parameters $n = 3$, $p = \frac16$:
+    $$\P(X = 0) = \frac{125}{216},\ \ \P(X = 1) = \frac{75}{216},$$
+    $$\P(X = 2) = \frac{15}{216},\ \ \P(X = 3) = \frac{1}{216}.$$
+    The expected value of the net gain is
+    $$\begin{aligned}\E(G) &= \frac{-125 + 1\cdot 75 + 2\cdot 15 + 3\cdot 1}{216} \\ &= -\frac{17}{216} \approx -0.079.\end{aligned}$$
+    <em>More cleverly:</em> $G = X$, except in the case $X = 0$, when $G = -1 = X - 1$. More precisely: $G = g(X)$, where $g(x) = x - h(x)$, with $h(0) = 1$ and $h(x) = 0$ for $x \ge 1$. By the corollary of the lemma, $\E(G) = \E(X) - \E\big(h(X)\big)$, and $\E\big(h(X)\big) = 1\cdot\P(X = 0)$. So $\E(G) = \E(X) - \P(X = 0) = \frac12 - \frac{125}{216} = -\frac{17}{216}$. The “three dice, each $\frac16$” reasoning correctly gives the expected winnings ($\E(X) = \frac12$), but it forgets that if the number does not come up on any of the dice, we lose the whole stake. So the player loses about $7.9\%$ of every chip bet.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="word problem">
+  <p>Every morning a bakery delivers a certain kind of pastry to a coffee shop. The coffee shop buys each pastry for $150$ forints and sells it for $400$ forints; whatever is not sold by evening is thrown away. From experience, the daily demand (how many pastries customers would buy) is distributed as follows:</p>
+  <table class="compact"><tbody>
+    <tr><th>demand</th><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td></tr>
+    <tr><th>probability</th><td>$0.1$</td><td>$0.2$</td><td>$0.3$</td><td>$0.25$</td><td>$0.15$</td></tr>
+  </tbody></table>
+  <p>How many pastries should the coffee shop order each day to make the expected daily profit as large as possible? What is this expected profit?</p>
+  <div class="check" data-answer="23" data-label="order:" data-unit="pastries"></div>
+  <div class="check" data-answer="5350" data-label="expected profit:" data-unit="HUF"></div>
+  <details class="hint"><p>How much does the expected profit change if the coffee shop orders $s + 1$ pastries instead of $s$? The $(s + 1)$st pastry sells only if the demand is at least $s + 1$.</p></details>
+  <details class="solution">
+    <p>Clearly it is worth ordering a quantity between $20$ and $24$. If the coffee shop orders $s$ pastries and the demand is $D$, then the profit is $400\cdot\min(s,\,D) - 150s$, where $\min(s,\,D)$ is the smaller of $s$ and $D$ (since the coffee shop sells at most as many as it has and as many as customers ask for).</p>
+    <p><strong>Marginal profit.</strong> The $(s + 1)$st pastry costs $150$ forints, and it brings in $400$ forints of revenue exactly when $D \ge s + 1$. So the change in the expected profit is
+    $$400\cdot\P(D \ge s + 1) - 150.$$
+    This is positive if $\P(D \ge s + 1) \gt 0.375$. From the table, $\P(D \ge 21) = 0.9$, $\P(D \ge 22) = 0.7$, $\P(D \ge 23) = 0.4$, $\P(D \ge 24) = 0.15$. The $21$st, $22$nd, and $23$rd pastries are still worth it, but the $24$th is not, so the coffee shop should order $23$ pastries.</p>
+    <p><strong>The expected profit for $s = 23$.</strong> The revenue is $400\cdot\min(23,\,D)$. This is $400 D$ for $D = 20, 21, 22$, and $400\cdot 23$ for $D \ge 23$:
+    $$\begin{aligned}\E(\text{revenue}) &= 400\,(20\cdot 0.1 + 21\cdot 0.2 \\ &\qquad + 22\cdot 0.3 + 23\cdot 0.4) \\ &= 400\cdot 22 = 8800,\end{aligned}$$
+    so the expected profit is $8800 - 23\cdot 150 = 5350$ forints. (For comparison: for $s = 22$ it is $5340$ forints, and for $s = 24$ it is $5260$ forints.)</p>
+    <p><strong>Takeaway.</strong> The coffee shop should order neither the most likely demand ($22$) nor the expected demand ($\E(D) = 22.15$). The decision depends on how the profit on a pastry sold ($250$ forints) compares with the loss on a pastry thrown away ($150$ forints).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Let $\mu = \E(X)$, and let $c$ be any real number. Prove the following equality:
+  $$\E\big((X - c)^2\big) = \D^2(X) + (\mu - c)^2.$$
+  What does this tell us about the question of which number $c$ minimizes the “mean squared error” $\E\big((X - c)^2\big)$?</p>
+  <details class="hint"><p>Write $x - c$ in the form $(x - \mu) + (\mu - c)$, and square it!</p></details>
+  <details class="solution">
+    <p>For every real number $x$,
+    $$\begin{aligned}(x - c)^2 &= \big((x - \mu) + (\mu - c)\big)^2 \\ &= (x - \mu)^2 + 2(\mu - c)(x - \mu) \\ &\quad + (\mu - c)^2.\end{aligned}$$
+    Substitute the values $x_i$, multiply by $p_i$, and add up (by the lemma and its corollary):
+    $$\begin{aligned}&\E\big((X - c)^2\big) \\ &\quad= \D^2(X) + 2(\mu - c)\,\E(X - \mu) \\ &\qquad + (\mu - c)^2.\end{aligned}$$
+    Since $\E(X - \mu) = \E(X) - \mu = 0$, the middle term vanishes, and we are done.</p>
+    <p>The first term on the right-hand side does not depend on $c$, and the second is nonnegative and equals $0$ exactly when $c = \mu$. So the mean squared error is smallest when $c = \E(X)$, and then it equals $\D^2(X)$. If we have to “guess” a random number with a single number, and we measure the error by its square, then the expected value is the best guess. This is yet another meaning of the variance: the smallest possible mean squared error.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>(a) Let $X$ be a random variable whose values come from the numbers $0, 1, \dots, n$. Prove the following equality:
+  $$\E(X) = \sum_{k=1}^{n} \P(X \ge k).$$
+  (b) Use this to compute the expected value of the larger number in two die rolls!</p>
+  <div class="check" data-answer="161/36" data-label="(b)"></div>
+  <details class="hint"><p>(a) For each $k$, write $\P(X \ge k)$ as a sum of the probabilities $\P(X = j)$, and count how many times $\P(X = j)$ appears in the total sum! (b) When is the larger number less than $k$?</p></details>
+  <details class="solution">
+    <p>(a) Let $q_j = \P(X = j)$. Then $\P(X \ge k) = q_k + q_{k+1} + \dots + q_n$, because the events $\{X = j\}$ are pairwise mutually exclusive. Write these sums one below the other for $k = 1, \dots, n$:
+    $$\begin{aligned}\P(X \ge 1) &= q_1 + q_2 + \dots + q_n\\ \P(X \ge 2) &= \phantom{q_1 + {}} q_2 + \dots + q_n\\ &\ \ \vdots\\ \P(X \ge n) &= \phantom{q_1 + q_2 + \dots + {}} q_n\end{aligned}$$
+    The term $q_j$ appears exactly in the rows $k = 1, 2, \dots, j$, that is, $j$ times. So the sum is $1\cdot q_1 + 2\cdot q_2 + \dots + n\cdot q_n = \E(X)$ (the term $0\cdot q_0$ does not matter).</p>
+    <p>(b) Let $M$ be the larger number. $M \le k - 1$ exactly when both rolls are at most $k - 1$. That is $(k - 1)^2$ of the $36$ pairs. So $\P(M \ge k) = 1 - (k-1)^2/36$, and
+    $$\begin{aligned}\E(M) &= \sum_{k=1}^{6}\left(1 - \frac{(k-1)^2}{36}\right) \\ &= 6 - \frac{0 + 1 + 4 + 9 + 16 + 25}{36} \\ &= 6 - \frac{55}{36} = \frac{161}{36} \approx 4.47.\end{aligned}$$
+    <em>Check:</em> $\P(M = k) = \big(k^2 - (k-1)^2\big)/36 = (2k - 1)/36$, and $\sum_{k=1}^{6} k(2k - 1) = 1 + 6 + 15 + 28 + 45 + 66 = 161$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Out of $N$ objects, $K$ are marked. We draw $n$ objects without replacement ($n \le N$), and let $X$ be the number of marked objects drawn (hypergeometric distribution). Prove the following equality:
+  $$\E(X) = n\cdot\frac{K}{N}.$$
+  In the Hungarian lottery ($5$ numbers are drawn from $90$, and we mark $5$ numbers), what is the expected number of matches?</p>
+  <div class="check" data-answer="5/18" data-label="lottery:"></div>
+  <details class="hint"><p>Use the identity $k\binom{K}{k} = K\binom{K-1}{k-1}$, and then Vandermonde’s identity! At the end, the same identity also gives the quotient of $\binom{N-1}{n-1}$ and $\binom{N}{n}$.</p></details>
+  <details class="solution">
+    <p>We use the convention that $\binom{a}{b} = 0$ if $b \lt 0$ or $b \gt a$. Then every sum can be written from $k = 0$ to $n$. By the definition,
+    $$\binom{N}{n}\E(X) = \sum_{k=0}^{n} k\binom{K}{k}\binom{N-K}{n-k}.$$
+    If $K = 0$, then $X = 0$, and the statement is true. If $K \ge 1$, the term for $k = 0$ is $0$, and in the others $k\binom{K}{k} = K\binom{K-1}{k-1}$ (if $k \gt K$, both sides are $0$). Write $j$ in place of $k - 1$:
+    $$\begin{aligned}&\binom{N}{n}\E(X) \\ &\quad= K\sum_{j=0}^{n-1}\binom{K-1}{j}\binom{N-K}{(n-1)-j} \\ &\quad= K\binom{N-1}{n-1}.\end{aligned}$$
+    Here we used Vandermonde’s identity ($(K - 1) + (N - K) = N - 1$). Finally, by the absorption identity, $n\binom{N}{n} = N\binom{N-1}{n-1}$, that is, $\binom{N-1}{n-1} \Big/ \binom{N}{n} = \frac{n}{N}$. Therefore
+    $$\E(X) = K\cdot\frac{n}{N} = n\cdot\frac{K}{N}.$$
+    (If $n = 0$, then $X = 0$, and the statement is obvious.)</p>
+    <p>Interestingly, this is the same as the binomial $np$ with $p = \frac{K}{N}$, that is, with the proportion of marked objects. So the expected value does not depend on whether we put the objects back. The standard deviation, however, does.</p>
+    <p>The Hungarian lottery: $N = 90$, $K = 5$ (our numbers), $n = 5$ (the numbers drawn): $\E(X) = 5\cdot\frac{5}{90} = \frac{5}{18} \approx 0.28$ matches per ticket.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A <strong>random variable</strong> is a real-valued function defined on the sample space, that is, a number that depends on chance. Its <strong>distribution</strong> is the collection of pairs $(x_i,\, p_i = \P(X = x_i))$, where $p_i \ge 0$ and $\sum p_i = 1$.</li>
+    <li>The <strong>expected value</strong> is $\E(X) = \sum x_i p_i$, the average of the values weighted by their probabilities. By the law of large numbers (intuitively), it is the long-run average. It need not be a possible value.</li>
+    <li>Properties: $\E(aX + b) = a\E(X) + b$, $\min x_i \le \E(X) \le \max x_i$, and $\E\big(g(X)\big) = \sum g(x_i)p_i$. In general, however, $\E\big(g(X)\big) \ne g\big(\E(X)\big)$.</li>
+    <li>The <strong>variance</strong> is $\D^2(X) = \E\big((X - \E(X))^2\big) = \E(X^2) - \E(X)^2$, and the <strong>standard deviation</strong> is its square root. $\D(aX + b) = \abs{a}\D(X)$. The standard deviation measures the risk, the typical deviation from the expected value.</li>
+    <li>For the binomial distribution, $\E(X) = np$ and $\D(X) = \sqrt{np(1 - p)}$. The key to the proof is the identity $k\binom{n}{k} = n\binom{n-1}{k-1}$ together with the binomial theorem.</li>
+    <li>A game is <strong>fair</strong> if the expected value of the net gain is $0$, that is, if the stake equals the expected value of the payout. Games of chance and insurance favor the organizer. Insurance can still be reasonable, because it reduces risk.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

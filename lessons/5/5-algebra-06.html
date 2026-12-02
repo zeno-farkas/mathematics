@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polynomials</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-algebra-06">
+<main class="lesson">
+
+<h1>Polynomials</h1>
+<p class="lead">Polynomials can be divided by one another with a remainder, just like integers. In this lesson you will learn polynomial long division and the fast shortcut called synthetic division (Horner's method). We will prove the remainder theorem and the factor theorem and use them to solve cubic and quartic equations. Finally, we will prove by induction that a polynomial of degree $n$ has at most $n$ roots. It follows that if two polynomials take the same value at every real number, then all of their coefficients are equal.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We have a formula for solving quadratic equations. But what about the equation
+$$x^3 - 6x^2 + 11x - 6 = 0?$$
+There is a formula for cubic equations too (Italian mathematicians found it in the 16th century), but it is so complicated that it is almost never used in practice. Instead, we experiment. Substituting $x = 1$ gives $1 - 6 + 11 - 6 = 0$, so $1$ is a root. That was a lucky find, but how far does it get us? Have we found all the roots this way? And anyway, how many roots can a cubic equation have? Could it have four?</p>
+<p>By the end of the lesson we will give precise answers to all three questions. You will see that once you have found one root, the cubic equation can be reduced to a quadratic one. You will also see what all this has to do with the long division you learned in elementary school. Along the way we will answer questions that look hopeless at first sight, such as this one: what is the remainder when the polynomial $x^{100} + x + 1$ is divided by $x - 1$?</p>
+
+<h2>Review: Polynomials and When They Are Equal</h2>
+
+<div class="box note" data-title="what we already know about polynomials">
+  <p>A <strong>polynomial</strong> in the variable $x$ is an expression of the form
+  $$P(x) = a_n x^n + a_{n-1}x^{n-1} + \ldots + a_1 x + a_0,$$
+  where $n$ is a nonnegative integer and the <strong>coefficients</strong> $a_k$ are given real numbers. If $a_n \ne 0$, then the <strong>degree</strong> of the polynomial is $n$, its <strong>leading coefficient</strong> is $a_n$, and $a_0$ is the <strong>constant term</strong>. The polynomial $0$ is the zero polynomial; it has no degree. The degree of $P$ is also written $\deg P$.</p>
+  <ul>
+    <li>Adding or subtracting cannot increase the degree: the degree of $P \pm Q$ is at most the larger of the two degrees (if $P \pm Q$ is not the zero polynomial), and the leading terms may even cancel.</li>
+    <li>When multiplying, the degrees add: $\deg(P \cdot Q) = \deg P + \deg Q$, and the leading coefficient of the product is the product of the two leading coefficients. In particular, the product of two nonzero polynomials is never the zero polynomial.</li>
+  </ul>
+</div>
+
+<p>When do we consider two polynomials equal? $(x+1)^2$ and $x^2 + 2x + 1$ describe the same polynomial, just in different forms. Once both are written in standard form (terms ordered by decreasing powers), they match symbol for symbol. We make this the definition.</p>
+
+<div class="box def" data-title="equality of polynomials">
+  <p>Two polynomials are <strong>equal</strong> if, in standard form, they have the same coefficient for every power of $x$. That is,
+  $$\begin{gathered}a_n x^n + \ldots + a_1 x + a_0\\ \text{and}\\ b_n x^n + \ldots + b_1 x + b_0\end{gathered}$$
+  are equal if and only if $a_n = b_n$, …, $a_1 = b_1$, $a_0 = b_0$. (We pad the shorter polynomial with coefficients $0$ in place of the missing terms.)</p>
+</div>
+
+<p>If two polynomials are equal, then of course they have the same value at every $x$. In that case the equality $P(x) = Q(x)$ is an <em>identity</em>: it holds for every number. This must be distinguished from the <em>equation</em> $P(x) = Q(x)$ that holds only for certain values of $x$. For example, $x^2 = 2x - 1$ holds only for $x = 1$, so the polynomials $x^2$ and $2x - 1$ are not equal.</p>
+<p>Conversely: if two polynomials have the same value everywhere, must their coefficients be equal too? The answer is yes, but this is not at all obvious. We will prove it at the end of the lesson using the theorem on the number of roots. Until then we use the definition, and that alone already gives an effective method.</p>
+
+<div class="box method" data-title="comparing coefficients">
+  <p>If we are looking for a polynomial written in a form with unknown coefficients, we write both sides in standard form and set the coefficients of each power equal. This gives several equations for the unknown coefficients, from which the unknowns can be found one after another. (This is also called the <strong>method of undetermined coefficients</strong>.)</p>
+</div>
+
+<div class="box example" data-title="factoring by comparing coefficients">
+  <p>We know that the polynomial $2x^3 - 3x^2 - 3x + 2$ can be written in the form $(x - 2)(ax^2 + bx + c)$. Find $a$, $b$, and $c$.</p>
+  <p>Expand the product and collect terms by powers of $x$:
+  $$\begin{aligned}&(x - 2)(ax^2 + bx + c)\\ &= ax^3 + (b - 2a)x^2 + (c - 2b)x - 2c.\end{aligned}$$
+  This must equal the polynomial $2x^3 - 3x^2 - 3x + 2$, so power by power:
+  $$\begin{aligned} x^3:&\quad a = 2,\\ x^2:&\quad b - 2a = -3,\\ x^1:&\quad c - 2b = -3,\\ x^0:&\quad -2c = 2.\end{aligned}$$
+  The first three equations give, in turn, $a = 2$, $b = 1$, $c = -1$. The fourth equation is a check: $-2\cdot(-1) = 2$ ✓. So
+  $$2x^3 - 3x^2 - 3x + 2 = (x - 2)(2x^2 + x - 1).$$
+  The second factor is quadratic; by the quadratic formula its roots are $\frac12$ and $-1$. Using the factored form, it splits further as $2x^2 + x - 1 = (2x - 1)(x + 1)$. So we have the complete factorization $(x - 2)(2x - 1)(x + 1)$.</p>
+  <p><em>What should we watch out for?</em> We have four equations but only three unknowns. The fourth equation is not “superfluous”: if it failed, that would mean the polynomial <strong>cannot</strong> be written in this form. For example, for the polynomial $2x^3 - 3x^2 - 3x + 5$ the fourth equation would be $-2c = 5$, which contradicts $c = -1$. So this polynomial is not divisible by $x - 2$. What is “left over” in such a case is the subject of the next section.</p>
+</div>
+
+<h2>Polynomial Long Division</h2>
+
+<p>In division with remainder for integers, $a = q\cdot b + r$ with $0 \le r \lt b$: the remainder is “smaller” than the divisor. For example, $47 = 6\cdot 7 + 5$. For polynomials, “smaller” means <strong>of lower degree</strong>. The procedure follows the long division of numbers exactly: we always start with the largest place value, that is, with the highest-degree term.</p>
+
+<div class="box example" data-title="polynomial long division">
+  <p>Divide the polynomial $2x^3 - 3x^2 + 4x - 5$ by the polynomial $x^2 + x - 1$.
+  $$(2x^3 - 3x^2 + 4x - 5) / (x^2 + x - 1)$$
+  The steps:</p>
+  <ol>
+    <li>Divide the leading term of the dividend by the leading term of the divisor: $2x^3 / x^2 = 2x$. This is the first term of the quotient.</li>
+    <li>Multiply the divisor by $2x$: $2x^3 + 2x^2 - 2x$, and subtract this from the dividend. The difference is $-5x^2 + 6x - 5$. The leading term disappeared precisely because that is how we chose the term of the quotient.</li>
+    <li>Repeat the same with the difference: $-5x^2 / x^2 = -5$ is the next term of the quotient. Subtract the polynomial $-5(x^2 + x - 1) = -5x^2 - 5x + 5$. This leaves $11x - 10$.</li>
+    <li>The degree of $11x - 10$ ($1$) is now less than the degree of the divisor ($2$), so we stop dividing: this is the <strong>remainder</strong>.</li>
+  </ol>
+  <p>Written out (with terms of the same degree lined up in columns):
+  $$\begin{array}{rrrr}
+  2x^3 & -\,3x^2 & +\,4x & -\,5\\
+  -\,(2x^3 & +\,2x^2 & -\,2x) & \\ \hline
+   & -5x^2 & +\,6x & -\,5\\
+   & -\,(-5x^2 & -\,5x & +\,5)\\ \hline
+   & & 11x & -\,10
+  \end{array}$$
+  The quotient is $2x - 5$ and the remainder is $11x - 10$; that is,
+  $$\begin{aligned}&2x^3 - 3x^2 + 4x - 5\\ &= (x^2 + x - 1)(2x - 5) + (11x - 10).\end{aligned}$$
+  <em>Check</em> with $x = 1$: the left side is $2 - 3 + 4 - 5 = -2$, and the right side is $1\cdot(-3) + 1 = -2$ ✓.</p>
+</div>
+
+<div class="box thm" data-title="the division algorithm for polynomials">
+  <p>Let $A$ be any polynomial, and let $B$ be a polynomial other than the zero polynomial. Then there is exactly one pair of polynomials $Q$ and $R$ such that
+  $$A = B\cdot Q + R,$$
+  where $R$ is either the zero polynomial or $\deg R \lt \deg B$. Here $Q$ is the <strong>quotient</strong> and $R$ is the <strong>remainder</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Existence.</strong> Let $\deg B = m$, and let $b \ne 0$ be the leading coefficient of $B$. If $m = 0$, then $B = b$ is a nonzero number, and $A = b \cdot \left(\frac1b A\right) + 0$ works. So let $m \ge 1$. We prove by induction that the following statement $S(n)$ holds for every integer $n \ge m - 1$:</p>
+  <p><em>$S(n)$: every polynomial that is the zero polynomial or has degree at most $n$ can be written in the form $BQ + R$ with an $R$ of the required kind.</em></p>
+  <p><em>Base case, $n = m - 1$:</em> if $A$ is zero or has degree at most $m - 1$, then $Q = 0$ and $R = A$ work.</p>
+  <p><em>Inductive step:</em> suppose $S(n)$ holds for some $n \ge m - 1$, and let $A$ have degree at most $n + 1$. If $A$ has degree at most $n$, we are done by $S(n)$. If $\deg A = n + 1$ and the leading coefficient of $A$ is $a$, consider the polynomial
+  $$A_1 = A - \frac{a}{b}\,x^{\,n+1-m}\cdot B.$$
+  (Here $n + 1 - m \ge 0$, so $x^{n+1-m}$ really is a polynomial.) The product being subtracted has degree $(n + 1 - m) + m = n + 1$ and leading coefficient $\frac{a}{b}\cdot b = a$. So its leading term is $ax^{n+1}$, the same as that of $A$, and the leading term cancels in the subtraction. Therefore $A_1$ is the zero polynomial or has degree at most $n$. By the inductive hypothesis, $A_1 = BQ_1 + R$ for a suitable $Q_1$ and an $R$ of the required kind, and so
+  $$A = B\cdot\left(Q_1 + \frac{a}{b}x^{\,n+1-m}\right) + R.$$
+  This is exactly $S(n+1)$. The inductive step is a single step of polynomial long division: the next term of the quotient is $\frac{a}{b}x^{n+1-m}$.</p>
+  <p><strong>Uniqueness.</strong> Suppose that $BQ_1 + R_1 = BQ_2 + R_2$, where $R_1$ and $R_2$ are each zero or of degree less than $m$. Then
+  $$B\cdot(Q_1 - Q_2) = R_2 - R_1.$$
+  If $Q_1 \ne Q_2$, then the left side is the product of two nonzero polynomials, so its degree is at least $\deg B = m$. The right side, however, is zero or has degree less than $m$. This is a contradiction. So $Q_1 = Q_2$, and then $R_2 - R_1 = 0$, that is, $R_1 = R_2$ as well.</p>
+</div>
+
+<div class="box note">
+  <p>If $\deg A \ge \deg B$, then by the rule for the degree of a product, $\deg Q = \deg A - \deg B$. The proof also shows that if $A$ and $B$ have integer coefficients and the leading coefficient of $B$ is $1$ (or $-1$), then $Q$ and $R$ also have integer coefficients, since in that case $\frac{a}{b}$ is an integer at every step.</p>
+</div>
+
+<div class="box def" data-title="divisor of a polynomial">
+  <p>If the remainder when $A$ is divided by $B$ is the zero polynomial, that is, $A = B\cdot Q$ for some polynomial $Q$, then we say that $A$ is <strong>divisible</strong> by $B$, or that $B$ is a <strong>divisor</strong> of $A$. Notation: $B \mid A$.</p>
+</div>
+
+<p>The most important case is when the divisor is linear, of the form $x - a$. Then the degree of the remainder is less than $1$, so the remainder is a number (possibly $0$).</p>
+
+<div class="box example" data-title="dividing by a linear polynomial">
+  <p>Divide the polynomial $x^3 - 4x^2 + 2x + 5$ by $x - 3$.
+  $$\begin{array}{rrrr}
+  x^3 & -\,4x^2 & +\,2x & +\,5\\
+  -\,(x^3 & -\,3x^2) & & \\ \hline
+   & -x^2 & +\,2x & +\,5\\
+   & -\,(-x^2 & +\,3x) & \\ \hline
+   & & -x & +\,5\\
+   & & -\,(-x & +\,3)\\ \hline
+   & & & 2
+  \end{array}$$
+  The quotient is $x^2 - x - 1$ and the remainder is $2$. So $x^3 - 4x^2 + 2x + 5 = (x - 3)(x^2 - x - 1) + 2$. Notice: if we substitute $x = 3$ here, the first term becomes $0$, and the value of the polynomial is exactly the remainder. Indeed, $27 - 36 + 6 + 5 = 2$. This is no coincidence.</p>
+</div>
+
+<h2>The Remainder Theorem and the Factor Theorem</h2>
+
+<div class="box thm" data-title="remainder theorem">
+  <p>When the polynomial $P$ is divided by the polynomial $x - a$, the remainder is $P(a)$.</p>
+</div>
+
+<div class="box proof">
+  <p>By the division algorithm, $P(x) = (x - a)\cdot Q(x) + R$, where $R$ is the zero polynomial or has degree zero, so in either case it is a number $r$. Two equal polynomials have the same value everywhere, so in particular at $x = a$:
+  $$\begin{aligned}P(a) &= (a - a)\cdot Q(a) + r\\ &= 0 \cdot Q(a) + r = r.\end{aligned}$$</p>
+</div>
+
+<p>The remainder theorem is useful in both directions. On the one hand, we can get the remainder without dividing, with a single substitution. On the other hand, the value $P(a)$ can be computed as the remainder of a division, and this will be very convenient in synthetic division.</p>
+
+<div class="box def" data-title="root of a polynomial">
+  <p>The number $a$ is a <strong>root</strong> (or <strong>zero</strong>) of the polynomial $P$ if $P(a) = 0$. In other words, the roots of $P$ are the solutions of the equation $P(x) = 0$.</p>
+</div>
+
+<div class="box thm" data-title="factor theorem">
+  <p>The number $a$ is a root of the polynomial $P$ if and only if $P$ is divisible by $x - a$, that is, if and only if there is a polynomial $Q$ such that
+  $$P(x) = (x - a)\cdot Q(x).$$
+  If $P$ has degree $n \ge 1$, then $Q$ has degree $n - 1$, and $Q$ has the same leading coefficient as $P$.</p>
+</div>
+
+<div class="box proof">
+  <p>($\Rightarrow$) If $P(a) = 0$, then by the remainder theorem the remainder on division by $x - a$ is $0$, so $P(x) = (x - a)\cdot Q(x)$.</p>
+  <p>($\Leftarrow$) If $P(x) = (x - a)\cdot Q(x)$, then substituting $x = a$ gives $P(a) = 0\cdot Q(a) = 0$.</p>
+  <p>The degree and the leading coefficient follow from the rule for the degree of a product: $\deg P = 1 + \deg Q$, and the leading coefficient is $1\cdot(\text{the leading coefficient of } Q)$.</p>
+</div>
+
+<p>Just as with quadratic equations, the linear polynomial $x - a$ is called a <strong>root factor</strong>. Writing $P(x) = (x - a)Q(x)$ is called <strong>factoring out the root factor</strong>. Its great advantage is that, by the zero product property (“a product is zero if and only if one of its factors is zero”), the equation $P(x) = 0$ splits into two simpler equations: $x = a$ or $Q(x) = 0$, where $Q$ has degree one less.</p>
+
+<details class="more"><summary>A second proof, without division</summary>
+  <p>The remainder theorem also follows directly from factoring $a^n - b^n$. Let $P(x) = a_n x^n + \ldots + a_1 x + a_0$. Then
+  $$\begin{aligned}P(x) - P(a) &= a_n(x^n - a^n) + \ldots\\ &\quad + a_2(x^2 - a^2) + a_1(x - a),\end{aligned}$$
+  since the constant terms cancel. For every $k \ge 1$,
+  $$\begin{aligned}x^k - a^k = (x - a)\big(&x^{k-1} + x^{k-2}a + \ldots\\ &+ xa^{k-2} + a^{k-1}\big),\end{aligned}$$
+  so $x - a$ can be factored out of every term on the right side: $P(x) - P(a) = (x - a)\cdot Q(x)$. Hence $P(x) = (x - a)Q(x) + P(a)$, so the remainder is $P(a)$. This proof reveals something more. If the coefficients of $P$ and the number $a$ are integers, then the coefficients of $Q$ are integers too, and if $b$ is also an integer, then $P(b) - P(a)$ is divisible by $b - a$. We will use this in one of the problems.</p>
+</details>
+
+<p>In the figure below you can watch the remainder theorem “live.” The graph of the polynomial $P(x) = x^3 - 3x^2 - x + 3$ consists of the points $(x,\,P(x))$ whose second coordinate is the value of the polynomial. So the roots of the polynomial are exactly the first coordinates of the points where the graph meets the $x$-axis.</p>
+
+<figure class="geo" data-bbox="-2.4,7.1,4.6,-12.7" data-keepaspect="false" data-ratio="0.82" data-hint="Drag the blue slider (it moves in steps of 0.5). Find the values of a for which the remainder is 0.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const P = (x) => ((x - 3) * x - 1) * x + 3;
+    const num = (v) => { const s = String(Math.round(v * 1000) / 1000).replace('.', '.'); return s; };
+    const term = (c, mon, first) => {
+      if (Math.abs(c) < 1e-12) return '';
+      const s = c < 0 ? '-' : (first ? '' : '+');
+      const m = Math.abs(c);
+      const cs = (mon && Math.abs(m - 1) < 1e-12) ? '' : num(m);
+      return s + cs + mon;
+    };
+    // axes
+    b.create('arrow', [[-2.3, 0], [4.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -6.8], [0, 6.9]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -2; k <= 4; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.18], [k, 0.18]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      // at the roots, shift the label away from the graph
+      const dx = (k === -1 || k === 3) ? 0.1 : (k === 1 ? -0.1 : 0);
+      const ax = dx > 0 ? 'left' : (dx < 0 ? 'right' : 'middle');
+      b.create('text', [k + dx, -0.75, String(k).replace('-', '−')], {...fx, anchorX: ax, anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    for (const k of [-6, -4, -2, 2, 4, 6]) {
+      b.create('segment', [[-0.06, k], [0.06, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.12, k, String(k).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    b.create('text', [4.35, 0.6, 'x'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('text', [0.22, 6.6, 'y'], {...fx, anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('functiongraph', [P, -1.55, 3.55], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    // slider: the first coordinate of the slider point is a itself
+    b.create('text', [-2.25, -7.9, 'a:'], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.fg, cssStyle: 'font-style:italic'});
+    const s = b.create('slider', [[-1.5, -7.9], [3.5, -7.9], [-1.5, 0.5, 3.5]], {name: '', withLabel: false, snapWidth: 0.5, withTicks: false, size: 6});
+    const a = () => s.Value();
+    const r = () => P(a());
+    const zero = () => Math.abs(r()) < 1e-9;
+    b.create('segment', [[() => a(), -7.9], [() => a(), () => Math.min(0, r())]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[() => a(), 0], [() => a(), () => r()]], {...fx, strokeColor: C.orange, strokeWidth: 4});
+    b.create('point', [() => a(), 0], {...fx, name: '', withLabel: false, size: 3, fillColor: C.fg, strokeColor: C.fg});
+    b.create('point', [() => a(), () => r()], {...fx, name: '', withLabel: false, size: 4,
+      fillColor: () => zero() ? C.green : C.red, strokeColor: () => zero() ? C.green : C.red});
+    const fac = () => 'x' + (a() === 0 ? '' : (a() > 0 ? '-' : '+') + num(Math.abs(a())));
+    const q = () => { const b1 = a() - 3, b0 = a() * b1 - 1; return 'x^2' + term(b1, 'x', false) + term(b0, '', false); };
+    const row = {...fx, useKatex: true, anchorY: 'middle', fontSize: 15};
+    b.create('text', [-2.25, -9.25, () => '\\text{quotient: } q(x) = ' + q()], {...row, strokeColor: C.fg});
+    b.create('text', [-2.25, -10.55, () => '\\text{remainder: } r = P(' + num(a()) + ') = ' + num(r())], {...row, strokeColor: C.orange});
+    b.create('text', [-2.25, -11.85, () => zero()
+      ? '\\text{the remainder is } 0\\text{: } ' + fac() + '\\text{ is a root factor}'
+      : 'P(x) = (' + fac() + ')\\cdot q(x) + r'], {...row, strokeColor: () => zero() ? C.green : C.fg});
+  </script>
+  <figcaption>The graph of $P(x) = x^3 - 3x^2 - x + 3$ (blue). At the point $a$ chosen with the slider, the signed length of the orange segment is $P(a)$. This is the remainder on division by $x - a$. Where the graph crosses the $x$-axis ($a = -1$, $1$, $3$), the remainder is $0$, and $x - a$ is a root factor.</figcaption>
+</figure>
+
+<div class="box example" data-title="the remainder without dividing">
+  <p>What is the remainder when the polynomial $x^{100} + x + 1$ is divided by $x - 1$? And by $x + 1$?</p>
+  <p>By the remainder theorem, the remainder on division by $x - 1$ is $P(1) = 1 + 1 + 1 = 3$. Since $x + 1 = x - (-1)$, the remainder of the second division is $P(-1) = (-1)^{100} + (-1) + 1 = 1$. (What should we watch out for? The root factor $x + 1$ belongs to $-1$, not to $+1$!)</p>
+</div>
+
+<div class="box example" data-title="finding a parameter from divisibility">
+  <p>Find the value of the real parameter $p$ for which the polynomial $x^3 + px^2 - 4x + 12$ is divisible by $x - 2$. Then solve the equation $x^3 + px^2 - 4x + 12 = 0$.</p>
+  <p>By the factor theorem, divisibility means that $P(2) = 0$:
+  $$\begin{aligned}8 + 4p - 8 + 12 &= 0\\ 4p &= -12\\ p &= -3.\end{aligned}$$
+  Then $P(x) = x^3 - 3x^2 - 4x + 12$. Factor out the root factor $x - 2$ (by division or by grouping):
+  $$\begin{aligned}&x^3 - 3x^2 - 4x + 12\\ &= x^2(x - 3) - 4(x - 3)\\ &= (x - 3)(x^2 - 4)\\ &= (x - 3)(x - 2)(x + 2).\end{aligned}$$
+  So the solutions of the equation are $x = 2$, $x = 3$, and $x = -2$.</p>
+</div>
+
+<p>The idea of the remainder theorem also works for divisors of higher degree. If the divisor is quadratic, then the remainder is at most linear, that is, of the form $cx + d$. To find the two unknowns, we need two equations.</p>
+
+<div class="box example" data-title="the remainder on division by a quadratic">
+  <p>What is the remainder when the polynomial $x^{10}$ is divided by the polynomial $x^2 - 3x + 2$?</p>
+  <p>Carrying out the division would be tedious. Instead, notice that $x^2 - 3x + 2 = (x - 1)(x - 2)$. By the division algorithm,
+  $$x^{10} = (x - 1)(x - 2)\cdot Q(x) + cx + d$$
+  for a suitable polynomial $Q$ and numbers $c$, $d$. This is an equality of polynomials, so it holds for every $x$. Substitute the numbers at which the first term vanishes:
+  $$\begin{aligned} x = 1:&\quad 1 = c + d,\\ x = 2:&\quad 1024 = 2c + d.\end{aligned}$$
+  Subtracting the two equations gives $c = 1023$, and then $d = 1 - 1023 = -1022$. So the remainder is $1023x - 1022$.</p>
+  <p><em>Why does this idea work?</em> We never had to compute the quotient $Q$ at all. We only used the fact that at the roots, the term containing $Q$ is multiplied by $0$.</p>
+</div>
+
+<h2>Solving a Cubic Equation from a Guessed Root</h2>
+
+<p>By the factor theorem, if we know one root of a cubic equation, then after factoring out the root factor, what is left is quadratic, and for that we have the quadratic formula. The only question is: how do we find a root? For an equation with integer coefficients, trying values is not blind guessing. Integer roots can only come from among the divisors of the constant term.</p>
+
+<div class="box thm" data-title="integer roots and the constant term">
+  <p>Let $P(x) = a_n x^n + \ldots + a_1 x + a_0$ be a polynomial with integer coefficients, and let $a_0 \ne 0$. If the integer $r$ is a root of $P$, then $r$ is a divisor of $a_0$.</p>
+</div>
+
+<div class="box proof">
+  <p>Rearranging the condition $P(r) = 0$ gives
+  $$\begin{aligned}a_0 &= -\left(a_n r^n + \ldots + a_2 r^2 + a_1 r\right)\\ &= -r\left(a_n r^{n-1} + \ldots + a_2 r + a_1\right).\end{aligned}$$
+  The parentheses contain a sum of products of integers, so they equal some integer $k$, and $a_0 = r\cdot(-k)$. This means exactly that $r \mid a_0$. (Since $a_0 \ne 0$, it also follows that $r \ne 0$.)</p>
+</div>
+
+<div class="box note">
+  <p>If $a_0 = 0$, then $x = 0$ is a root, and $x$ can be factored out: $P(x) = x\cdot(a_n x^{n-1} + \ldots + a_1)$. The theorem can then be applied again to the second factor.</p>
+</div>
+
+<div class="box method" data-title="solving a cubic (or higher-degree) equation">
+  <ol>
+    <li>Rearrange the equation into the form $P(x) = 0$ with integer coefficients. (If it contains fractions, multiply by the common denominator.)</li>
+    <li>List the positive and negative divisors of the constant term: only these can be integer roots.</li>
+    <li>Substitute them (starting with the ones of small absolute value) until you find a root.</li>
+    <li>Factor out the root factor (by division, by grouping, or by comparing coefficients). This gives an equation of degree one less.</li>
+    <li>Apply the quadratic formula to the quadratic factor.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the equation from the introduction, and a pair of irrational roots">
+  <p>a) For the equation $x^3 - 6x^2 + 11x - 6 = 0$ we already know that $x = 1$ is a root. Dividing by $x - 1$ gives the quotient $x^2 - 5x + 6$, so
+  $$x^3 - 6x^2 + 11x - 6 = (x - 1)(x^2 - 5x + 6).$$
+  The roots of the second factor are $2$ and $3$. The solutions are $1$, $2$, $3$. These three roots are <em>all</em> of them, since a product can be $0$ only if one of its factors is $0$.</p>
+  <p>b) Solve: $x^3 - 3x^2 - 2x + 4 = 0$.</p>
+  <p>Integer roots can only come from among the divisors of $4$: $\pm1$, $\pm2$, $\pm4$. Since $P(1) = 1 - 3 - 2 + 4 = 0$, $1$ is a root. Divide by $x - 1$:
+  $$\begin{array}{rrrr}
+  x^3 & -\,3x^2 & -\,2x & +\,4\\
+  -\,(x^3 & -\,x^2) & & \\ \hline
+   & -2x^2 & -\,2x & +\,4\\
+   & -\,(-2x^2 & +\,2x) & \\ \hline
+   & & -4x & +\,4\\
+   & & -\,(-4x & +\,4)\\ \hline
+   & & & 0
+  \end{array}$$
+  So $x^3 - 3x^2 - 2x + 4 = (x - 1)(x^2 - 2x - 4)$. For the second factor the discriminant is $D = 4 + 16 = 20$, so
+  $$x_{2,3} = \frac{2 \pm \sqrt{20}}{2} = 1 \pm \sqrt5.$$
+  The solutions are $1$, $1 + \sqrt5$, $1 - \sqrt5$. Of the divisors of the constant term, only $1$ is a root. We would never have found the other two roots by trial, but after factoring out the root factor they came out easily.</p>
+</div>
+
+<div class="box example" data-title="a root need not be an integer">
+  <p>Solve: $2x^3 - x^2 - 7x + 6 = 0$.</p>
+  <p>We try the divisors of $6$: $P(1) = 2 - 1 - 7 + 6 = 0$. By comparing coefficients ($2x^3 - x^2 - 7x + 6 = (x - 1)(ax^2 + bx + c)$, which gives $a = 2$, $b - a = -1$, $c - b = -7$) we get
+  $$2x^3 - x^2 - 7x + 6 = (x - 1)(2x^2 + x - 6).$$
+  The roots of the second factor are $\frac{-1 \pm \sqrt{1 + 48}}{4} = \frac{-1 \pm 7}{4}$, that is, $\frac32$ and $-2$. The solutions are $1$, $-2$, and $\frac32$.</p>
+  <p><em>Takeaway:</em> the theorem is only about <strong>integer</strong> roots. $\frac32$ is not a divisor of $6$, yet it is a root. If the leading coefficient is not $\pm1$, fractional roots can also occur.</p>
+</div>
+
+<div class="box warn" data-title="not every equation is this friendly">
+  <p>The only possible integer roots of the equation $x^3 - 3x + 1 = 0$ are $\pm1$, but $P(1) = -1$ and $P(-1) = 3$. So it has no integer root, and our method does not work here. Yet the equation has three real roots (the graph crosses the $x$-axis three times); they are just all irrational. In matura problems (the matura is the Hungarian school-leaving exam), cubic equations are usually chosen so that they have a root you can “guess.” If you cannot find one, first check whether you have made a computational mistake.</p>
+</div>
+
+<h2>Synthetic Division (Horner's Method)</h2>
+
+<p>Division by $x - c$ can be done much more quickly if we compute with the coefficients only. Let's see how the coefficients of the quotient are related to those of the dividend. Divide the polynomial $P(x) = a_3x^3 + a_2x^2 + a_1x + a_0$ by $x - c$. The quotient is $Q(x) = b_2x^2 + b_1x + b_0$, and the remainder is the number $r$:
+$$\begin{aligned}&a_3x^3 + a_2x^2 + a_1x + a_0\\ &= (x - c)(b_2x^2 + b_1x + b_0) + r\\ &= b_2x^3 + (b_1 - cb_2)x^2\\ &\quad + (b_0 - cb_1)x + (r - cb_0).\end{aligned}$$
+Comparing coefficients gives $a_3 = b_2$, $a_2 = b_1 - cb_2$, $a_1 = b_0 - cb_1$, $a_0 = r - cb_0$. Rearranging:
+$$\begin{aligned} b_2 &= a_3,\\ b_1 &= a_2 + c\cdot b_2,\\ b_0 &= a_1 + c\cdot b_1,\\ r &= a_0 + c\cdot b_0.\end{aligned}$$
+So the first coefficient of the quotient is the leading coefficient. Each further number is obtained by multiplying the previous one by $c$ and adding the next coefficient. The last number obtained this way is the remainder. The same computation works for any degree: $b_{n-1} = a_n$, then $b_{k-1} = a_k + c\cdot b_k$, and finally $r = a_0 + c\cdot b_0$.</p>
+
+<div class="box def" data-title="synthetic division">
+  <p><strong>Synthetic division</strong> by $x - c$ (also called Horner's scheme or Horner's table) is a two-row table. The top row contains the coefficients of $P$ in order of decreasing powers, <strong>with $0$ written in place of any missing term</strong>. We write $c$ at the start of the bottom row, and then, from left to right:</p>
+  <ul>
+    <li>we “bring down” the first coefficient unchanged;</li>
+    <li>in each further cell we write $c$ times the previous bottom number plus the coefficient above the cell.</li>
+  </ul>
+  <p>The last number in the bottom row is the remainder, that is, $P(c)$. The numbers before it are the coefficients of the quotient (the quotient has degree one less than $P$).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 238" role="img" aria-label="Synthetic division for the polynomial 2x to the fourth minus 5x cubed plus 7x minus 3 with c = 2: top row 2, −5, 0, 7, −3; middle row the multiples by c, 4, −2, −4, 6; bottom row 2, −1, −2, 3 and the remainder 3">
+    <defs>
+      <marker id="hornerArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/>
+      </marker>
+      <marker id="hornerDown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/>
+      </marker>
+    </defs>
+    <g font-size="17" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="120" y="22"><tspan font-style="italic">x</tspan>⁴</text><text x="200" y="22"><tspan font-style="italic">x</tspan>³</text><text x="280" y="22"><tspan font-style="italic">x</tspan>²</text><text x="360" y="22"><tspan font-style="italic">x</tspan></text><text x="440" y="22">const.</text>
+    </g>
+    <line x1="70" y1="35" x2="70" y2="205" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="78" y1="140" x2="490" y2="140" stroke="currentColor" stroke-width="1.5"/>
+    <g font-size="20" fill="currentColor" text-anchor="middle">
+      <text x="120" y="62">2</text><text x="200" y="62">−5</text><text x="280" y="62">0</text><text x="360" y="62">7</text><text x="440" y="62">−3</text>
+    </g>
+    <text x="90" y="126" font-size="22" fill="var(--fg-muted)" text-anchor="middle">+</text>
+    <g font-size="18" fill="var(--blue)" text-anchor="middle">
+      <text x="200" y="124">4</text><text x="280" y="124">−2</text><text x="360" y="124">−4</text><text x="440" y="124">6</text>
+    </g>
+    <text x="36" y="182" font-size="19" fill="currentColor" text-anchor="middle"><tspan font-style="italic">c</tspan> = 2</text>
+    <g font-size="20" fill="var(--green)" text-anchor="middle" font-weight="bold">
+      <text x="120" y="182">2</text><text x="200" y="182">−1</text><text x="280" y="182">−2</text><text x="360" y="182">3</text>
+    </g>
+    <rect x="418" y="158" width="44" height="34" rx="6" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="440" y="182" font-size="20" fill="var(--red)" text-anchor="middle" font-weight="bold">3</text>
+    <line x1="120" y1="72" x2="120" y2="160" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#hornerDown)"/>
+    <g stroke="var(--orange)" stroke-width="1.6" fill="none" marker-end="url(#hornerArrow)">
+      <line x1="132" y1="166" x2="186" y2="128"/>
+      <line x1="214" y1="166" x2="266" y2="128"/>
+      <line x1="294" y1="166" x2="346" y2="128"/>
+      <line x1="372" y1="166" x2="426" y2="128"/>
+    </g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="240" y="228">coefficients of the quotient</text>
+      <text x="440" y="228">remainder</text>
+    </g>
+    <line x1="110" y1="206" x2="370" y2="206" stroke="var(--green)" stroke-width="1.2"/>
+  </svg>
+  <figcaption>Dividing the polynomial $2x^4 - 5x^3 + 7x - 3$ by $x - 2$. The missing $x^2$ term is replaced by $0$. Each orange arrow means: multiply the number in the bottom row by $c = 2$ and write the result in the next column. Then add down each column. The green numbers in the bottom row are the coefficients of the quotient, and the circled number is the remainder.</figcaption>
+</figure>
+
+<p>In practice we compute the middle row mentally and write down only the two-row table:</p>
+
+<table class="compact">
+  <thead><tr><th></th><th>$2$</th><th>$-5$</th><th>$0$</th><th>$7$</th><th>$-3$</th></tr></thead>
+  <tbody><tr><th>$2$</th><td>$2$</td><td>$-1$</td><td>$-2$</td><td>$3$</td><td>$\boxed{3}$</td></tr></tbody>
+</table>
+
+<p>So the result is
+$$\begin{aligned}&2x^4 - 5x^3 + 7x - 3\\ &= (x - 2)(2x^3 - x^2 - 2x + 3) + 3,\end{aligned}$$
+and $P(2) = 3$. (Check: $32 - 40 + 14 - 3 = 3$&nbsp;✓.)</p>
+
+<div class="box note" data-title="synthetic division as fast substitution">
+  <p>The steps of the table actually evaluate a regrouped form of the polynomial. For a cubic polynomial:
+  $$\begin{aligned}&a_3c^3 + a_2c^2 + a_1c + a_0\\ &= \big((a_3 c + a_2)c + a_1\big)c + a_0.\end{aligned}$$
+  Computing the left side takes many multiplications (raising to a power is multiplication too), while the right side takes only $3$ multiplications and $3$ additions. For a polynomial of degree $n$, this is $n$ multiplications and $n$ additions. That is why synthetic division is also the most efficient way to evaluate a polynomial. Computer programs evaluate polynomials this way, too.</p>
+</div>
+
+<div class="box example" data-title="synthetic division with a negative $c$">
+  <p>Divide the polynomial $x^4 - 3x^2 + 5x + 8$ by $x + 2$.</p>
+  <p>Since $x + 2 = x - (-2)$, we put $c = -2$ at the left edge of the table, and $0$ in place of the missing $x^3$ term:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$0$</th><th>$-3$</th><th>$5$</th><th>$8$</th></tr></thead>
+    <tbody><tr><th>$-2$</th><td>$1$</td><td>$-2$</td><td>$1$</td><td>$3$</td><td>$\boxed{2}$</td></tr></tbody>
+  </table>
+  <p>The computation: $1$; $(-2)\cdot 1 + 0 = -2$; $(-2)\cdot(-2) - 3 = 1$; $(-2)\cdot 1 + 5 = 3$; $(-2)\cdot 3 + 8 = 2$. So
+  $$\begin{aligned}&x^4 - 3x^2 + 5x + 8\\ &= (x + 2)(x^3 - 2x^2 + x + 3) + 2.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="a quartic equation by repeated synthetic division">
+  <p>Solve: $x^4 - 2x^3 - 3x^2 + 4x + 4 = 0$.</p>
+  <p>Integer roots can only come from among the divisors of $4$: $\pm1$, $\pm2$, $\pm4$. Let's try $2$, and if it is a root, continue with the resulting quotient in the same table. Each new row starts from the quotient coefficients of the previous row:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$-2$</th><th>$-3$</th><th>$4$</th><th>$4$</th></tr></thead>
+    <tbody>
+      <tr><th>$2$</th><td>$1$</td><td>$0$</td><td>$-3$</td><td>$-2$</td><td>$\boxed{0}$</td></tr>
+      <tr><th>$2$</th><td>$1$</td><td>$2$</td><td>$1$</td><td>$\boxed{0}$</td><td></td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$1$</td><td>$\boxed{0}$</td><td></td><td></td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$\boxed{0}$</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p>By the first row, $P(x) = (x - 2)(x^3 - 3x - 2)$. By the second row, $2$ is also a root of the quotient: $x^3 - 3x - 2 = (x - 2)(x^2 + 2x + 1)$. The third and fourth rows factor out $-1$ twice. Thus
+  $$\begin{aligned}&x^4 - 2x^3 - 3x^2 + 4x + 4\\ &= (x - 2)^2(x + 1)^2.\end{aligned}$$
+  The solutions of the equation are $2$ and $-1$, and both are <strong>double roots</strong>. (We could also have seen the factorization $x^2 + 2x + 1 = (x + 1)^2$ from the special products.)</p>
+</div>
+
+<div class="box warn" data-title="the two most common synthetic division mistakes">
+  <ul>
+    <li><strong>Leaving out a missing term.</strong> The coefficients of $x^4 - 3x^2 + 5x + 8$ are $1, 0, -3, 5, 8$, not $1, -3, 5, 8$. Without the $0$, the table would divide a completely different (cubic) polynomial.</li>
+    <li><strong>The wrong sign of $c$.</strong> When dividing by $x + 2$, $c = -2$, not $2$. Remember that the root factor has the form $x - c$, and $c$ is the number at which the root factor is $0$.</li>
+  </ul>
+</div>
+
+<h2>A Polynomial of Degree $n$ Has at Most $n$ Roots</h2>
+
+<p>A linear polynomial $ax + b$ ($a \ne 0$) has exactly one root. A quadratic has $0$, $1$, or $2$, depending on the sign of the discriminant. In our cubic examples we found at most $3$ roots. The factor theorem shows that this is a general law: every root found “uses up” one degree.</p>
+
+<div class="box thm" data-title="the number of roots">
+  <p>If the polynomial $P$ is not the zero polynomial and has degree $n$, then $P$ has at most $n$ distinct roots.</p>
+</div>
+
+<div class="box proof">
+  <p>We use induction on the degree.</p>
+  <p><em>Base case, $n = 0$:</em> a polynomial of degree zero is a nonzero number $a_0$. Its value is $a_0 \ne 0$ everywhere, so it has no roots, that is, at most $0$ roots.</p>
+  <p><em>Inductive step:</em> suppose that every polynomial of degree $n$ has at most $n$ roots. Let $P$ be a polynomial of degree $n + 1$. If $P$ has no root, we are done. If it has a root $a$, then by the factor theorem
+  $$P(x) = (x - a)\cdot Q(x),$$
+  where $Q$ has degree $n$. Let $b \ne a$ be any other root of $P$. Then
+  $$0 = P(b) = (b - a)\cdot Q(b),$$
+  and since $b - a \ne 0$, we must have $Q(b) = 0$. So every root of $P$ other than $a$ is also a root of $Q$. By the inductive hypothesis, $Q$ has at most $n$ roots, so besides $a$, $P$ can have at most $n$ other roots. That is at most $n + 1$ roots in all.</p>
+  <p>By the principle of induction, the statement holds for every $n \ge 0$.</p>
+</div>
+
+<div class="box warn">
+  <p>Every number is a root of the zero polynomial, which is why it had to be excluded from the theorem. This is not nitpicking: we will make use of exactly this distinction when proving the corollaries.</p>
+</div>
+
+<p>In the figure below you can set the coefficients of any cubic polynomial with leading coefficient $1$. No matter what you try, the graph meets the $x$-axis at most three times.</p>
+
+<figure class="geo" data-bbox="-5,9.4,5,-10.6" data-keepaspect="false" data-ratio="0.82" data-hint="Drag the three sliders (they move in steps of 0.5). Try, for example, the setting b = 0, c = −3, d = 2.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const num = (v) => String(Math.round(v * 100) / 100).replace('.', '.');
+    const term = (c, mon) => {
+      if (Math.abs(c) < 1e-12) return '';
+      const m = Math.abs(c);
+      return (c < 0 ? '-' : '+') + ((mon && Math.abs(m - 1) < 1e-12) ? '' : num(m)) + mon;
+    };
+    const YM = 6.8;
+    b.create('arrow', [[-4.9, 0], [4.9, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -YM], [0, YM + 0.2]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -4; k <= 4; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.15], [k, 0.15]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [k, -0.65, String(k).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    for (const k of [-6, -4, -2, 2, 4, 6]) {
+      b.create('segment', [[-0.08, k], [0.08, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.15, k, String(k).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    const opt = {snapWidth: 0.5, withTicks: false, size: 6, label: {fontSize: 14}};
+    const sb = b.create('slider', [[-4.4, -7.7], [0.6, -7.7], [-3, 0, 3]], {...opt, name: 'b'});
+    const sc = b.create('slider', [[-4.4, -8.75], [0.6, -8.75], [-6, -3, 3]], {...opt, name: 'c'});
+    const sd = b.create('slider', [[-4.4, -9.8], [0.6, -9.8], [-6, 1, 6]], {...opt, name: 'd'});
+    const B = () => sb.Value(), Cc = () => sc.Value(), D = () => sd.Value();
+    const P = (x) => ((x + B()) * x + Cc()) * x + D();
+    const dP = (x) => (3 * x + 2 * B()) * x + Cc();
+    const curve = b.create('curve', [[], []], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    curve.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -5; x <= 5.0001; x += 0.01) {
+        const y = P(x);
+        this.dataX.push(x); this.dataY.push(Math.abs(y) <= YM ? y : NaN);
+      }
+    };
+    const roots = () => {
+      const disc = 4 * B() * B() - 12 * Cc();
+      let cut = [-50, 50];
+      if (disc > 0) { const q = Math.sqrt(disc); cut = [-50, (-2 * B() - q) / 6, (-2 * B() + q) / 6, 50]; }
+      const out = [];
+      const add = (x) => { if (!out.some((y) => Math.abs(y - x) < 1e-6)) out.push(x); };
+      for (let i = 0; i + 1 < cut.length; i++) {
+        let l = cut[i], r = cut[i + 1];
+        const pl = P(l), pr = P(r);
+        if (Math.abs(pl) < 1e-7) add(l);
+        if (Math.abs(pr) < 1e-7) add(r);
+        if (pl * pr < 0) {
+          for (let k = 0; k < 200; k++) { const m = (l + r) / 2; if (P(l) * P(m) <= 0) r = m; else l = m; }
+          add((l + r) / 2);
+        }
+      }
+      return out.sort((u, v) => u - v);
+    };
+    for (let i = 0; i < 3; i++) {
+      b.create('point', [() => { const r = roots(); return i < r.length ? r[i] : NaN; }, 0],
+        {...fx, name: '', withLabel: false, size: 4, fillColor: C.red, strokeColor: C.red,
+         visible: () => i < roots().length});
+    }
+    b.create('text', [-4.85, 8.55, () => 'P(x) = x^3' + term(B(), 'x^2') + term(Cc(), 'x') + term(D(), '')],
+      {...fx, useKatex: true, anchorY: 'middle', fontSize: 15, strokeColor: C.blue});
+    b.create('text', [-4.85, 7.45, () => {
+      const r = roots();
+      const dbl = r.filter((x) => Math.abs(dP(x)) < 1e-6).length;
+      const tri = r.filter((x) => Math.abs(dP(x)) < 1e-6 && Math.abs(6 * x + 2 * B()) < 1e-3).length;
+      let s = 'distinct real roots: ' + r.length;
+      if (tri) s += ' (triple)'; else if (dbl) s += ' (one double)';
+      return s;
+    }], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.red});
+  </script>
+  <figcaption>The graph of the polynomial $x^3 + bx^2 + cx + d$ and its real roots (red points). The number of roots is never more than $3$ (that there is always at least one is a later theorem, mentioned in the “Going further” section). At a double root the graph only touches the axis (for example, for $b = 0$, $c = -3$, $d = 2$: $x^3 - 3x + 2 = (x - 1)^2(x + 2)$).</figcaption>
+</figure>
+
+<p>The theorem has three important corollaries. The first generalizes the factored form of a quadratic.</p>
+
+<div class="box cor" data-title="factored form">
+  <p>If the polynomial $P$ of degree $n$ ($n \ge 1$) with leading coefficient $a_n$ has $n$ distinct roots $x_1, x_2, \ldots, x_n$, then
+  $$P(x) = a_n(x - x_1)(x - x_2)\cdots(x - x_n).$$</p>
+</div>
+
+<div class="box proof">
+  <p>We show by induction that for every $k = 1, 2, \ldots, n$ we have $P(x) = (x - x_1)\cdots(x - x_k)\cdot Q_k(x)$, where $Q_k$ is a polynomial of degree $n - k$ with leading coefficient $a_n$. For $k = 1$ this is the factor theorem. If we already know it for some $k \lt n$, substitute the root $x_{k+1}$:
+  $$\begin{aligned}0 &= P(x_{k+1})\\ &= (x_{k+1} - x_1)\cdots(x_{k+1} - x_k)\cdot Q_k(x_{k+1}).\end{aligned}$$
+  The roots are distinct, so none of the first $k$ factors is $0$, and therefore $Q_k(x_{k+1}) = 0$. By the factor theorem, $Q_k(x) = (x - x_{k+1})Q_{k+1}(x)$, where $Q_{k+1}$ has degree $n - k - 1$ and leading coefficient $a_n$. This is the statement for $k + 1$. Finally, for $k = n$, $Q_n$ has degree zero and leading coefficient $a_n$, that is, $Q_n = a_n$.</p>
+</div>
+
+<p>The second corollary answers the question left open at the beginning of the lesson: whether two polynomials are equal can also be decided from their values.</p>
+
+<div class="box cor" data-title="equality of polynomials from their values">
+  <p>If $P$ and $Q$ are polynomials of degree at most $n$ (or one of them is the zero polynomial), and their values agree at $n + 1$ distinct points, then $P = Q$, that is, all of their coefficients are equal. In particular, if two polynomials have the same value at every real number, then their coefficients are equal, respectively.</p>
+</div>
+
+<div class="box proof">
+  <p>Consider the polynomial $D = P - Q$. It is the zero polynomial or has degree at most $n$. By hypothesis, $D$ has at least $n + 1$ distinct roots (the points where $P$ and $Q$ agree). If $D$ were not the zero polynomial, then by the theorem it could have at most $n$ roots. This is a contradiction. So $D$ is the zero polynomial, all of its coefficients are $0$, and hence the coefficients of $P$ and $Q$ are equal, respectively. The “in particular” part follows, since there are infinitely many real numbers, and so certainly $n + 1$ distinct ones.</p>
+</div>
+
+<div class="box note">
+  <p>This is why we may compare coefficients even when all we know is that an equation holds <em>for every $x$</em>. If an expression $ax^2 + bx + c$ is $0$ for every real $x$, then $a = b = c = 0$. Another form of the corollary: a polynomial of degree at most $n$ is uniquely determined by its values at $n + 1$ points. For example, a polynomial of degree at most $1$ is uniquely determined by its values at two points, and a polynomial of degree at most $2$ by its values at three points.</p>
+</div>
+
+<div class="box example" data-title="when a polynomial “repeats itself”">
+  <p>Prove that if the polynomial $P$ satisfies $P(x + 1) = P(x)$ for every real $x$, then $P$ is constant.</p>
+  <p>By the condition, $P(0) = P(1) = P(2) = P(3) = \ldots$, that is, $P$ takes the same value $s = P(0)$ at every nonnegative integer. So the polynomial $R(x) = P(x) - s$ has infinitely many roots: $0, 1, 2, \ldots$. A nonzero polynomial can have only finitely many roots, no more than its degree. Therefore $R$ is the zero polynomial, that is, $P(x) = s$ for every $x$.</p>
+  <p><em>Why does this idea work?</em> It would be hard to do anything directly with a general polynomial. Instead, we introduced an auxiliary polynomial that has “too many” roots. This trick comes up again in many competition problems.</p>
+</div>
+
+<p>The third corollary is about multiple roots. In the quartic example, both $2$ and $-1$ were double roots.</p>
+
+<div class="box def" data-title="multiple root">
+  <p>The number $a$ is a <strong>root of multiplicity $k$</strong> of the polynomial $P$ ($k \ge 1$) if $P$ is divisible by $(x - a)^k$ but not by $(x - a)^{k+1}$.</p>
+</div>
+
+<p>To compute with multiple roots, we need a simple but important rule: we may also “cancel” polynomials.</p>
+
+<div class="box lemma" data-title="cancellation of polynomials">
+  <p>If $U$ is not the zero polynomial and $U\cdot V = U\cdot W$, then $V = W$.</p>
+</div>
+
+<div class="box proof">
+  <p>Rearranging gives $U\cdot(V - W) = 0$. If we had $V \ne W$, the left side would be the product of two nonzero polynomials, and that is never the zero polynomial. So $V - W = 0$, that is, $V = W$.</p>
+</div>
+
+<p>It follows that the definition of a root of multiplicity $k$ can also be stated like this: <strong>$a$ is a root of multiplicity $k$ of $P$ if and only if $P(x) = (x - a)^k Q(x)$ for a polynomial $Q$ with $Q(a) \ne 0$.</strong> Indeed:</p>
+<ul>
+  <li>if $P = (x - a)^k Q$ and $Q(a) = 0$, then by the factor theorem $Q = (x - a)Q_1$, so $P = (x - a)^{k+1}Q_1$ is divisible by $(x - a)^{k+1}$;</li>
+  <li>if both $P = (x - a)^k Q$ and $P = (x - a)^{k+1}T$ hold, then $(x - a)^k\cdot Q = (x - a)^k\cdot\big((x - a)T\big)$, and canceling $(x - a)^k$ gives $Q = (x - a)T$, so $Q(a) = 0$.</li>
+</ul>
+<p>Every root of a nonzero polynomial has such a multiplicity $k$: we keep factoring out the root factor until the quotient is no longer $0$ at $a$. This process ends, because each time we factor out, the degree drops by one.</p>
+
+<div class="box cor" data-title="the number of roots counted with multiplicity">
+  <p>A polynomial of degree $n$ has at most $n$ roots even if every root is counted as many times as its multiplicity.</p>
+</div>
+
+<div class="box proof">
+  <p>Induction on the degree. For short, we call the number of roots of a polynomial counted with multiplicity (the sum of the multiplicities) its <em>root count</em>.</p>
+  <p><em>Base case, $n = 0$:</em> a nonzero constant polynomial has no roots; its root count is $0$.</p>
+  <p><em>Inductive step:</em> suppose that every polynomial of degree $n$ has root count at most $n$, and let $P$ be a polynomial of degree $n + 1$. If $P$ has no root, we are done. If it has a root $a$, then $P(x) = (x - a)Q(x)$, where $Q$ has degree $n$. We show that the root count of $Q$ is exactly one less than that of $P$.</p>
+  <ul>
+    <li><em>The multiplicity of the root $a$ drops by one.</em> Let $a$ be a root of multiplicity $k$ of $P$: $P = (x - a)^k Q_0$, where $Q_0(a) \ne 0$. Then $(x - a)\cdot Q = (x - a)\cdot (x - a)^{k-1}Q_0$, and canceling $x - a$ gives $Q = (x - a)^{k-1}Q_0$. If $k \ge 2$, this means that $a$ is a root of multiplicity $k - 1$ of $Q$; if $k = 1$, then $Q = Q_0$, and $a$ is not a root of $Q$.</li>
+    <li><em>The multiplicities of the other roots do not change.</em> Let $b \ne a$ be a root of multiplicity $j$ of $P$: $P = (x - b)^j T$, where $T(b) \ne 0$. At $x = a$ we get $0 = P(a) = (a - b)^j\, T(a)$, and $(a - b)^j \ne 0$, so $T(a) = 0$, and therefore $T = (x - a)T_1$. Then $(x - a)\cdot Q = (x - a)\cdot (x - b)^j T_1$, and canceling gives $Q = (x - b)^j T_1$. Finally, since $T(b) = (b - a)T_1(b) \ne 0$, we have $T_1(b) \ne 0$, so $b$ is a root of $Q$ of multiplicity exactly $j$ as well.</li>
+    <li>Conversely, every root of $Q$ is also a root of $P$, since $P = (x - a)Q$.</li>
+  </ul>
+  <p>So the root count of $P$ is $1$ greater than the root count of $Q$. By the inductive hypothesis, the root count of $Q$ is at most $n$, so that of $P$ is at most $n + 1$. By the principle of induction, the statement holds for every $n \ge 0$.</p>
+</div>
+
+<details class="more"><summary>Going further: When are there exactly $n$ roots? Rational roots</summary>
+  <p>Over the real numbers, a polynomial of degree $n$ can have fewer roots: $x^2 + 1$ has none at all. Over the complex numbers, the <strong>fundamental theorem of algebra</strong> holds (its proof goes far beyond the high school curriculum): there, every polynomial of degree at least $1$ has a root, and therefore a polynomial of degree $n$ has <em>exactly</em> $n$ roots, counted with multiplicity. It is also true (but this needs the concept of continuity) that every polynomial of odd degree with real coefficients has at least one real root.</p>
+  <p>The theorem on integer roots can be extended to fractions. If the fraction $\frac{p}{q}$ in lowest terms is a root of the polynomial $P$ with integer coefficients, then $p \mid a_0$ and $q \mid a_n$. (Multiplying the equation $P\left(\frac pq\right) = 0$ by $q^n$ shows that $p$ divides the product $a_0q^n$, but $p$ and $q$ are relatively prime, so $p$ divides $a_0$; similarly, $q \mid a_n p^n$, so $q \mid a_n$.) Accordingly, the root $\frac32$ of the polynomial $2x^3 - x^2 - 7x + 6$ is the quotient of a divisor of $6$ and a divisor of $2$.</p>
+</details>
+
+<div class="box history">
+  <p>The formula for solving cubic equations was found at the beginning of the 16th century by Scipione del Ferro and later, independently, by Niccolò Tartaglia, and it was published by Gerolamo Cardano in 1545. A formula for quartic equations was given by Cardano's student Lodovico Ferrari. For equations of degree five and higher, however, there is no general formula built from the four basic operations and root extractions. This was proved by Paolo Ruffini (1799, with an incomplete proof) and then fully by Niels Henrik Abel (1824). Ruffini's name is attached to the division scheme that also bears his name, Ruffini's rule (1804), which William George Horner used in 1819 to approximate the roots of polynomials. Essentially the same procedure had already been described by the Chinese mathematician Qin Jiushao in 1247.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn">
+  <ul>
+    <li><strong>“Dividing” the equation by $x$.</strong> Dividing the equation $x^3 = 4x$ by $x$ gives $x^2 = 4$, and the root $x = 0$ is lost. Correctly: $x^3 - 4x = x(x - 2)(x + 2) = 0$, and the solutions are $0$, $2$, $-2$. You may divide by a root factor only if you have recorded the root separately.</li>
+    <li><strong>Not every divisor of the constant term is a root.</strong> The theorem only gives possible candidates, and you must check them one by one. Conversely, if none of the candidates is a root, that only means there is no <em>integer</em> root.</li>
+    <li><strong>The degree of the remainder.</strong> For a quadratic divisor, the remainder has the form $cx + d$, not a single number. If you look for the remainder as a number, you will usually run into a contradiction.</li>
+    <li><strong>Agreement at a few points is not equality of polynomials.</strong> Two quadratic polynomials that agree at two points may still be different. Equality follows from the values only if the number of points is greater than the degree.</li>
+    <li><strong>The sign in the root factor.</strong> The root $x = -3$ goes with the root factor $x + 3$.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>What is the remainder when the polynomial $x^3 + 2x^2 - 5x + 1$ is divided by $x - 2$? Compute it with the remainder theorem, and check it with polynomial long division too.</p>
+  <div class="check" data-answer="7" data-label="remainder:"></div>
+  <details class="solution"><p>By the remainder theorem, the remainder is $P(2) = 8 + 8 - 10 + 1 = 7$. With polynomial long division:
+  $$\begin{array}{rrrr}
+  x^3 & +\,2x^2 & -\,5x & +\,1\\
+  -\,(x^3 & -\,2x^2) & & \\ \hline
+   & 4x^2 & -\,5x & +\,1\\
+   & -\,(4x^2 & -\,8x) & \\ \hline
+   & & 3x & +\,1\\
+   & & -\,(3x & -\,6)\\ \hline
+   & & & 7
+  \end{array}$$
+  The quotient is $x^2 + 4x + 3$ and the remainder is $7$; that is, $x^3 + 2x^2 - 5x + 1 = (x - 2)(x^2 + 4x + 3) + 7$. The two methods give the same result.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Use synthetic division to divide the polynomial $3x^4 - 2x^2 + x - 7$ by $x + 2$. Write down the quotient. What is the remainder?</p>
+  <div class="check" data-answer="31" data-label="remainder:"></div>
+  <details class="hint"><p>There are two traps: the missing $x^3$ term is replaced by $0$, and $c = -2$.</p></details>
+  <details class="solution"><p>The coefficients are $3, 0, -2, 1, -7$, and $c = -2$:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$3$</th><th>$0$</th><th>$-2$</th><th>$1$</th><th>$-7$</th></tr></thead>
+    <tbody><tr><th>$-2$</th><td>$3$</td><td>$-6$</td><td>$10$</td><td>$-19$</td><td>$\boxed{31}$</td></tr></tbody>
+  </table>
+  <p>Computation: $3$; $(-2)\cdot 3 + 0 = -6$; $(-2)(-6) - 2 = 10$; $(-2)\cdot 10 + 1 = -19$; $(-2)(-19) - 7 = 31$. The quotient is $3x^3 - 6x^2 + 10x - 19$, and the remainder is $31$. Check: $P(-2) = 48 - 8 - 2 - 7 = 31$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which of the following are root factors of the polynomial $x^3 + 2x^2 - 5x - 6$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$x - 1$</li>
+    <li data-correct>$x + 1$</li>
+    <li data-correct>$x - 2$</li>
+    <li>$x + 2$</li>
+    <li data-correct>$x + 3$</li>
+  </ul>
+  <details class="solution"><p>$x - c$ is a root factor if and only if $P(c) = 0$. Let's compute: $P(1) = 1 + 2 - 5 - 6 = -8$; $P(-1) = -1 + 2 + 5 - 6 = 0$; $P(2) = 8 + 8 - 10 - 6 = 0$; $P(-2) = -8 + 8 + 10 - 6 = 4$; $P(-3) = -27 + 18 + 15 - 6 = 0$. So $x + 1$, $x - 2$, and $x + 3$ are root factors, and these three roots are all the roots of the cubic polynomial: $x^3 + 2x^2 - 5x - 6 = (x + 1)(x - 2)(x + 3)$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Find the real parameter $p$ for which the polynomial $x^3 + px^2 + 3x - 10$ is divisible by $x - 2$. With this $p$, how many real solutions does the equation $x^3 + px^2 + 3x - 10 = 0$ have?</p>
+  <div class="check" data-answer="-1" data-label="$p=$"></div>
+  <div class="check" data-answer="1" data-label="number of real solutions:"></div>
+  <details class="solution"><p>Divisibility $\iff$ $P(2) = 0$: $8 + 4p + 6 - 10 = 0$, that is, $4p = -4$, $p = -1$. Then, by synthetic division ($c = 2$, coefficients $1, -1, 3, -10$), the bottom row is $1, 1, 5, 0$, so
+  $$\begin{aligned}&x^3 - x^2 + 3x - 10\\ &= (x - 2)(x^2 + x + 5).\end{aligned}$$
+  The discriminant of the second factor is $1 - 20 = -19 \lt 0$, so it has no real root. The equation has exactly one real solution: $x = 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Solve over the real numbers: $x^3 - 2x^2 - 5x + 6 = 0$. (Separate the solutions with semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;-2;3"></div>
+  <details class="solution"><p>The candidates for integer roots are the divisors of $6$: $\pm1, \pm2, \pm3, \pm6$. $P(1) = 1 - 2 - 5 + 6 = 0$, so $1$ is a root. Synthetic division with $c = 1$ gives the bottom row $1, -1, -6, 0$, so
+  $$\begin{aligned}&x^3 - 2x^2 - 5x + 6\\ &= (x - 1)(x^2 - x - 6).\end{aligned}$$
+  The roots of $x^2 - x - 6 = 0$ are $\frac{1 \pm 5}{2}$, that is, $3$ and $-2$. The solutions are $1$, $3$, $-2$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Solve over the real numbers: $2x^3 + 3x^2 - 8x + 3 = 0$. (Separate with semicolons; you can enter a fraction as <code>1/2</code>.)</p>
+  <div class="check" data-type="set" data-answer="1;1/2;-3"></div>
+  <details class="hint"><p>There is a root among the divisors of $3$ (start with $1$). One root of the quadratic factor you get after factoring out is not an integer.</p></details>
+  <details class="solution"><p>Candidates: $\pm1$, $\pm3$. $P(1) = 2 + 3 - 8 + 3 = 0$. Synthetic division with $c = 1$: coefficients $2, 3, -8, 3$, bottom row $2, 5, -3, 0$. So
+  $$\begin{aligned}&2x^3 + 3x^2 - 8x + 3\\ &= (x - 1)(2x^2 + 5x - 3).\end{aligned}$$
+  The roots of $2x^2 + 5x - 3 = 0$ are $\frac{-5 \pm \sqrt{25 + 24}}{4} = \frac{-5 \pm 7}{4}$, that is, $\frac12$ and $-3$. The solutions are $1$, $\frac12$, $-3$. (Notice that $-3$ was among the candidates, but $\frac12$ was not.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="word problem">
+  <p>The edges of a rectangular prism are $x$, $x + 1$, and $x + 2$ cm long, where $x$ is a positive real number, and its volume is $210$&nbsp;cm³. How long is its shortest edge? Show that there is no other solution (not even a non-integer $x$).</p>
+  <div class="check" data-answer="5" data-unit="cm"></div>
+  <details class="solution"><p>Let the shortest edge be $x$ cm. Then $x(x + 1)(x + 2) = 210$, that is,
+  $$x^3 + 3x^2 + 2x - 210 = 0.$$
+  First we look for a root. Integer roots can only come from among the divisors of $210$, and there are many of them, but we can estimate: $x^3 \lt x(x+1)(x+2) = 210$, so $x \lt 6$, and $(x + 2)^3 \gt 210$, so for an integer $x$ we have $x + 2 \ge 6$, that is, $x \ge 4$. (The estimate only serves to find a candidate; uniqueness is proved below for every real $x$.) Trying: $4\cdot5\cdot6 = 120$, $5\cdot 6\cdot 7 = 210$ ✓. So $x = 5$ is a root, and synthetic division (coefficients $1, 3, 2, -210$, $c = 5$) gives the bottom row $1, 8, 42, 0$:
+  $$\begin{aligned}&x^3 + 3x^2 + 2x - 210\\ &= (x - 5)(x^2 + 8x + 42).\end{aligned}$$
+  The discriminant of the second factor is $64 - 168 \lt 0$, so it has no real root. Hence $x = 5$ is the only real solution of the equation, so there is no non-integer solution either: the shortest edge is $5$ cm (the edges are $5$, $6$, and $7$ cm).</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Find the real numbers $a$ and $b$ for which the polynomial $x^3 + ax^2 + bx - 6$ is divisible by both $x - 1$ and $x + 2$. What is the third root of the polynomial then?</p>
+  <div class="check" data-answer="4" data-label="$a=$"></div>
+  <div class="check" data-answer="1" data-label="$b=$"></div>
+  <div class="check" data-answer="-3" data-label="third root:"></div>
+  <details class="solution"><p>By the factor theorem, $P(1) = 0$ and $P(-2) = 0$:
+  $$\begin{aligned} P(1) = 1 + a + b - 6 &= 0,\\ P(-2) = -8 + 4a - 2b - 6 &= 0.\end{aligned}$$
+  Rearranging gives $a + b = 5$ and $4a - 2b = 14$, that is, $2a - b = 7$.
+  Adding gives $3a = 12$, so $a = 4$ and $b = 1$. The polynomial is $P(x) = x^3 + 4x^2 + x - 6$. By the factor theorem, $P(x) = (x - 1)Q(x)$, where $Q$ is quadratic with leading coefficient $1$. Since $0 = P(-2) = (-3)\cdot Q(-2)$, we get $Q(-2) = 0$, so, again by the factor theorem, $Q(x) = (x + 2)(x - x_3)$ for some number $x_3$. So $x^3 + 4x^2 + x - 6 = (x - 1)(x + 2)(x - x_3)$. Comparing the constant terms, $(-1)\cdot 2\cdot(-x_3) = 2x_3 = -6$, so $x_3 = -3$. Check: $P(-3) = -27 + 36 - 3 - 6 = 0$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Solve over the real numbers: $x^4 - 5x^3 + 5x^2 + 5x - 6 = 0$. (Separate with semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;-1;2;3"></div>
+  <details class="solution"><p>Candidates: the divisors of $6$. $P(1) = 1 - 5 + 5 + 5 - 6 = 0$ and $P(-1) = 1 + 5 + 5 - 5 - 6 = 0$. By repeated synthetic division:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$-5$</th><th>$5$</th><th>$5$</th><th>$-6$</th></tr></thead>
+    <tbody>
+      <tr><th>$1$</th><td>$1$</td><td>$-4$</td><td>$1$</td><td>$6$</td><td>$\boxed{0}$</td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$-5$</td><td>$6$</td><td>$\boxed{0}$</td><td></td></tr>
+    </tbody>
+  </table>
+  <p>So $P(x) = (x - 1)(x + 1)(x^2 - 5x + 6)$, and the roots of the last factor are $2$ and $3$. The solutions are $-1$, $1$, $2$, $3$. A polynomial of degree four can have at most $4$ roots, so there are no others.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>The polynomial $P$ of degree at most $2$ satisfies $P(0) = 1$, $P(1) = 2$, and $P(2) = 7$. What is $P(3)$? Why is there only one such polynomial?</p>
+  <div class="check" data-answer="16" data-label="$P(3)=$"></div>
+  <details class="solution"><p>Let $P(x) = ax^2 + bx + c$. The conditions give $c = 1$, $a + b + c = 2$, and $4a + 2b + c = 7$, that is, $a + b = 1$ and $2a + b = 3$. Hence $a = 2$, $b = -1$, so $P(x) = 2x^2 - x + 1$, and $P(3) = 18 - 3 + 1 = 16$.</p>
+  <p>Uniqueness: if $\tilde P$ also has degree at most $2$ and takes the same values at these three points, then $P$ and $\tilde P$ agree at three distinct points. By the corollary proved in the lesson ($n = 2$, $n + 1 = 3$ points), $\tilde P = P$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2">
+  <p>When the polynomial $P$ is divided by $x - 1$, the remainder is $3$, and when it is divided by $x - 2$, the remainder is $5$. What is the remainder when $P$ is divided by $(x - 1)(x - 2)$?</p>
+  <ul class="mc">
+    <li>$8$</li>
+    <li>$15$</li>
+    <li data-correct>$2x + 1$</li>
+    <li>$3x + 5$</li>
+    <li>it cannot be determined from the given conditions</li>
+  </ul>
+  <details class="solution"><p>By the remainder theorem, $P(1) = 3$ and $P(2) = 5$. Since the divisor is quadratic, the remainder has the form $cx + d$:
+  $$P(x) = (x - 1)(x - 2)Q(x) + cx + d.$$
+  Substituting $x = 1$ and $x = 2$ gives $c + d = 3$ and $2c + d = 5$, so $c = 2$, $d = 1$. The remainder is $2x + 1$. Notice that the remainder is uniquely determined, even though we know almost nothing about $P$ itself.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>What is the remainder when the polynomial $x^{101} + 2x^{50} + 3$ is divided by $x^2 - 1$?</p>
+  <ul class="mc">
+    <li>$6$</li>
+    <li>$4$</li>
+    <li>$x + 3$</li>
+    <li data-correct>$x + 5$</li>
+    <li>$2x + 4$</li>
+  </ul>
+  <details class="hint"><p>$x^2 - 1 = (x - 1)(x + 1)$. At which two points does the term containing the quotient vanish?</p></details>
+  <details class="solution"><p>Let $x^{101} + 2x^{50} + 3 = (x - 1)(x + 1)Q(x) + cx + d$. At $x = 1$: $1 + 2 + 3 = 6 = c + d$. At $x = -1$: $(-1)^{101} + 2(-1)^{50} + 3 = -1 + 2 + 3 = 4 = -c + d$. Adding gives $2d = 10$, $d = 5$, and $c = 1$. The remainder is $x + 5$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>The cubic polynomial $P$ has leading coefficient $1$, and $P(1) = 1$, $P(2) = 2$, $P(3) = 3$. What is $P(4)$?</p>
+  <div class="check" data-answer="10" data-label="$P(4)=$"></div>
+  <details class="hint"><p>Consider the polynomial $R(x) = P(x) - x$. What are its roots, its degree, and its leading coefficient?</p></details>
+  <details class="solution"><p>The polynomial $R(x) = P(x) - x$ is cubic with leading coefficient $1$ (the $-x$ does not change the leading term), and $R(1) = R(2) = R(3) = 0$. By the corollary on the factored form,
+  $$R(x) = (x - 1)(x - 2)(x - 3).$$
+  So $P(x) = (x - 1)(x - 2)(x - 3) + x$, and $P(4) = 3\cdot2\cdot1 + 4 = 10$.</p>
+  <p><em>Remark:</em> anyone who guesses $P(4) = 4$ is overlooking the fact that the polynomial $P(x) = x$ is not cubic. Without knowing the leading coefficient, $P(4)$ could not be determined: $P(x) = k(x-1)(x-2)(x-3) + x$ is cubic for every $k \ne 0$ and satisfies all three conditions.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Find all values of the real parameter $k$ for which the equation $x^3 - 3x + k = 0$ has a double root. (Separate with semicolons.)</p>
+  <div class="check" data-type="set" data-answer="2;-2"></div>
+  <details class="hint"><p>If $a$ is a double root, then $x^3 - 3x + k = (x - a)^2(x - s)$. Expand and compare coefficients.</p></details>
+  <details class="solution"><p>If $a$ is a double root, then $(x - a)^2$ divides the polynomial, and the quotient is linear with leading coefficient $1$: $x^3 - 3x + k = (x - a)^2(x - s)$. Expanding:
+  $$\begin{aligned}&(x^2 - 2ax + a^2)(x - s)\\ &= x^3 - (2a + s)x^2 + (a^2 + 2as)x - a^2s.\end{aligned}$$
+  Comparing coefficients:
+  $$\begin{aligned} x^2:&\quad 2a + s = 0,\\ x^1:&\quad a^2 + 2as = -3,\\ x^0:&\quad -a^2s = k.\end{aligned}$$
+  The first gives $s = -2a$. Substituting this into the second gives $a^2 - 4a^2 = -3a^2 = -3$, so $a = 1$ or $a = -1$.</p>
+  <ul>
+    <li>$a = 1$: $s = -2$, $k = -1\cdot(-2) = 2$. Indeed, $x^3 - 3x + 2 = (x - 1)^2(x + 2)$.</li>
+    <li>$a = -1$: $s = 2$, $k = -1\cdot 2 = -2$. Indeed, $x^3 - 3x - 2 = (x + 1)^2(x - 2)$.</li>
+  </ul>
+  <p>In both cases $s \ne a$, so in $(x - a)^2(x - s)$ the second factor is not $0$ at $a$, and the root has multiplicity exactly two. The values we are looking for are $k = 2$ and $k = -2$. (You can also see this in the second interactive figure by setting the $x^2$ coefficient to $0$, the $x$ coefficient to $-3$, and the constant to $\pm 2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>a) Let $P$ be a polynomial with integer coefficients, and let $a$ and $b$ be distinct integers. Prove that $P(a) - P(b)$ is divisible by $a - b$.</p>
+  <p>b) Prove that if $P$ is a polynomial with integer coefficients such that $P(0)$ and $P(1)$ are both odd, then $P$ has no integer root.</p>
+  <details class="hint"><p>a) Write out $P(a) - P(b)$ term by term, and use the factorization of $a^k - b^k$. b) If $r$ were an integer root, apply part a) to the pair $(r,\,0)$ or to the pair $(r,\,1)$, depending on whether $r$ is even or odd.</p></details>
+  <details class="solution"><p>a) Let $P(x) = c_n x^n + \ldots + c_1 x + c_0$ with integer coefficients $c_i$. Then
+  $$\begin{aligned}&P(a) - P(b)\\ &= c_n(a^n - b^n) + \ldots + c_1(a - b).\end{aligned}$$
+  For every $k \ge 1$, $a^k - b^k = (a - b)(a^{k-1} + a^{k-2}b + \ldots + b^{k-1})$, and the second factor is an integer. So every term, and therefore the sum as well, is an integer multiple of $a - b$.</p>
+  <p>b) Suppose, for contradiction, that $P(r) = 0$ for the integer $r$. Since $P(0)$ and $P(1)$ are odd, neither of them is $0$, so $r \ne 0$ and $r \ne 1$. Thus part a) can be applied to the pairs $(r,\,0)$ and $(r,\,1)$.</p>
+  <ul>
+    <li>If $r$ is even, then by part a), $r - 0 = r$ divides $P(r) - P(0) = -P(0)$. A multiple of an even number can only be even, so $-P(0)$, and hence $P(0)$, would be even; but $P(0)$ is odd. Contradiction.</li>
+    <li>If $r$ is odd, then $r - 1$ is even, and it divides $P(r) - P(1) = -P(1)$. So $-P(1)$ is a multiple of the even number $r - 1$ and would be even; but $P(1)$ is odd. Contradiction.</li>
+  </ul>
+  <p>So $P$ has no integer root. (For example, for the polynomial $x^3 - 3x + 1$, $P(0) = 1$ and $P(1) = -1$ are odd, so it has no integer root. We already saw this by trial in the lesson.)</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Prove that there is no polynomial $P$ such that $P(x) = |x|$ for every real $x$.</p>
+  <details class="hint"><p>What do you know about the roots of the polynomial $P(x) - x$?</p></details>
+  <details class="solution"><p>Suppose, for contradiction, that such a $P$ exists. For every positive $x$, $P(x) = |x| = x$, so every positive number is a root of the polynomial $R(x) = P(x) - x$; that is, it has infinitely many roots. A nonzero polynomial has at most as many roots as its degree, so $R$ is the zero polynomial, that is, $P(x) = x$ for every $x$. But then $P(-1) = -1$, whereas $\abs{-1} = 1$. This is a contradiction, so there is no such polynomial.</p>
+  <p><em>Takeaway:</em> if a polynomial agrees with another one (here, with $x$) at infinitely many points, then it agrees with it everywhere. So a polynomial cannot “switch formulas” the way $|x|$ does at $0$.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>Two polynomials are <strong>equal</strong> if they have the same coefficient for every power of $x$. This is the basis of <strong>comparing coefficients</strong>.</li>
+    <li><strong>Division with remainder:</strong> for any polynomials $A$ and $B \ne 0$ there are unique polynomials $Q$ and $R$ such that $A = BQ + R$, where $R = 0$ or $\deg R \lt \deg B$. Polynomial long division follows the pattern of long division of numbers, starting with the leading terms.</li>
+    <li><strong>Remainder theorem:</strong> when $P$ is divided by $x - a$, the remainder is $P(a)$. <strong>Factor theorem:</strong> $P(a) = 0 \iff P(x) = (x - a)Q(x)$, where $Q$ has degree one less.</li>
+    <li>An <strong>integer root of a polynomial with integer coefficients divides the constant term</strong>. For a cubic equation, we find a root among the candidates, factor out the root factor, and solve the quadratic quotient with the quadratic formula.</li>
+    <li><strong>Synthetic division</strong> (Horner's method) divides by $x - c$ using only the coefficients: bring down, then “multiply by $c$, add.” The last number is the remainder, that is, $P(c)$. Write $0$ in place of any missing term!</li>
+    <li>A polynomial of degree $n$ has <strong>at most $n$ roots</strong> (even when counted with multiplicity). We proved this by induction, factoring out a root factor.</li>
+    <li>Corollary: if two polynomials of degree at most $n$ agree at $n + 1$ points, then they are equal. So in a polynomial identity that holds for every $x$, the coefficients are equal too.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

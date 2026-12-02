@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roots of Unity and Their Applications</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-04">
+<main class="lesson">
+
+<h1>Roots of Unity and Their Applications</h1>
+<p class="lead">The $n$ complex solutions of the equation $x^n = 1$ form the vertices of a regular polygon. This small, highly symmetric set of numbers is the key to a surprising number of competition problems. We study the structure of the roots of unity, their sums and their products, and then use them to filter out binomial sums, evaluate trigonometric products, and solve tiling and partition problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider three questions. At first glance they have nothing to do with one another.</p>
+<ol>
+  <li>What is the sum $\binom{100}{0} + \binom{100}{3} + \binom{100}{6} + \ldots + \binom{100}{99}$, that is, the sum of every third number in row $100$ of Pascal's triangle?</li>
+  <li>What is the exact value of the product $\sin\frac{\pi}{7}\cdot\sin\frac{2\pi}{7}\cdot\sin\frac{3\pi}{7}$?</li>
+  <li>(IMO 1995/6) Let $p$ be an odd prime. How many $p$-element subsets of $\{1, 2, \ldots, 2p\}$ have an element sum divisible by $p$?</li>
+</ol>
+<p>The answers are $\frac{2^{100} - 1}{3}$, $\frac{\sqrt7}{8}$, and $2 + \frac{1}{p}\bigl(\binom{2p}{p} - 2\bigr)$. Each one takes only a few lines of computation if you know the <strong>roots of unity</strong> well. The common reason is two simple facts. If $\varepsilon^n = 1$, then we can compute with the exponents of $\varepsilon$ as with remainders modulo $n$. And if $\varepsilon \ne 1$, then $1 + \varepsilon + \ldots + \varepsilon^{n-1} = 0$, and this sum “cancels&rdquo; everything that is not divisible by $n$.</p>
+<p>The first question generalizes an old friend. From the binomial theorem we got $\binom{n}{0} + \binom{n}{2} + \ldots$ by adding the expansions of $(1+1)^n$ and $(1-1)^n$. Here $-1$ is precisely a <em>second</em> root of unity. To filter out every third term, we need the third roots of unity.</p>
+
+<h2>What We Build On</h2>
+<p>From the lesson <a href="../5/5-numbers-03.html">Trigonometric Form of Complex Numbers</a> we use the following. When we multiply, the absolute values multiply and the arguments add. De Moivre's formula holds: $(\cos\varphi + i\sin\varphi)^m = \cos m\varphi + i\sin m\varphi$. The trigonometric form is unique: $\cos\alpha + i\sin\alpha = \cos\beta + i\sin\beta$ if and only if $\alpha - \beta$ is an integer multiple of $2\pi$. Finally, the equation $z^n = 1$ has exactly $n$ solutions, the <strong>$n$th roots of unity</strong>:
+$$\varepsilon_k = \cos\frac{2k\pi}{n} + i\sin\frac{2k\pi}{n},$$
+where $k = 0,\allowbreak\ 1,\allowbreak\ \ldots,\allowbreak\ n-1$. These are the vertices of the regular $n$-gon inscribed in the unit circle with one vertex at $1$; $\abs{\varepsilon_k} = 1$ and $\bar\varepsilon_k = \frac{1}{\varepsilon_k}$. (In this lesson angles are given in radians: $2\pi = 360^\circ$.)</p>
+<p>From the lesson <a href="../6/6-algebra-02.html">Roots and Coefficients of Polynomials</a>: the factor theorem and Vieta's formulas also hold for polynomials with complex coefficients. If a polynomial with integer coefficients is divided by a monic polynomial with integer coefficients, the quotient also has integer coefficients. A number $a$ is a root of $P$ of multiplicity at least two if and only if $P(a) = P'(a) = 0$. We also use <a href="../4/4-combinatorics-02.html">the binomial theorem</a> and <a href="../6/6-combinatorics-05.html">coloring arguments for tilings</a>. And from number theory: if $a \mid bc$ and $\gcd(a,\,b) = 1$, then $a \mid c$.</p>
+
+<h2>The Structure of the Roots of Unity</h2>
+
+<p>Fix an integer $n \ge 1$ and let
+$$\varepsilon = \varepsilon_1 = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}.$$
+By de Moivre's formula $\varepsilon^k = \varepsilon_k$, so every $n$th root of unity is a power of $\varepsilon$. We denote the set of $n$th roots of unity by $E_n$. The non-real third roots of unity are traditionally denoted by $\omega$:
+$$\omega = -\frac12 + \frac{\sqrt3}{2}\,i,\qquad \omega^2 = \bar\omega = -\frac12 - \frac{\sqrt3}{2}\,i,$$
+and $1 + \omega + \omega^2 = 0$, $\omega^3 = 1$. The fourth roots of unity are $1, i, -1, -i$.</p>
+
+<div class="box thm" data-title="the structure of the roots of unity">
+  <p>Let $n \ge 1$ and $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$.</p>
+  <ol>
+    <li>$E_n = \{1,\ \varepsilon,\ \varepsilon^2,\ \ldots,\ \varepsilon^{n-1}\}$, and these are $n$ distinct numbers.</li>
+    <li>For any integers $a, b$, $\varepsilon^a = \varepsilon^b \iff a \equiv b \pmod n$.</li>
+    <li>$1 \in E_n$; the product of two $n$th roots of unity is again an $n$th root of unity; the reciprocal of $z \in E_n$ is $\bar z = z^{n-1}$, which is also in $E_n$.</li>
+    <li>If $z \in E_n$, then the map $w \mapsto zw$ is a bijection from $E_n$ to itself.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. This is the theorem on taking roots.</p>
+  <p>2. For negative exponents too, $\varepsilon^{a-b} = \cos\frac{2(a-b)\pi}{n} + i\sin\frac{2(a-b)\pi}{n}$ (de Moivre's formula also holds for negative exponents). Hence $\varepsilon^a = \varepsilon^b \iff \varepsilon^{a-b} = 1 \iff$ the angle $\frac{2(a-b)\pi}{n}$ is an integer multiple of $2\pi$ $\iff n \mid a - b$.</p>
+  <p>3. $(zw)^n = z^n w^n = 1$. If $z^n = 1$, then $\abs{z} = 1$, so $z\bar z = \abs{z}^2 = 1$. Moreover, $z\cdot z^{n-1} = z^n = 1$, and $(z^{n-1})^n = (z^n)^{n-1} = 1$.</p>
+  <p>4. By part 3, $zw \in E_n$. If $zw = zw'$, then dividing by $z \ne 0$ gives $w = w'$, so the map is injective. An injective map from a finite set to itself is a bijection.</p>
+</div>
+
+<p>Part 2 is the most important: <strong>the exponents of $\varepsilon$ are residue classes modulo $n$</strong>. If $z = \varepsilon^a$ and $w = \varepsilon^b$, then $zw = \varepsilon^{a+b}$. So multiplying roots of unity amounts to adding exponents modulo $n$. In this language, part 4 says that adding a fixed $a$ permutes the residues. Geometrically: multiplication by $z$ is a rotation that maps the regular $n$-gon onto itself.</p>
+
+<div class="box note" data-title="the word “group&rdquo;">
+  <p>A set together with an operation is called a <strong>group</strong> if the operation does not lead out of the set, is associative, has an identity element, and every element has an inverse in the set. By the theorem above, $E_n$ is a group under multiplication. The residue classes modulo $n$ also form a group under addition. The correspondence $k \bmod n \;\mapsto\; \varepsilon^k$ “identifies&rdquo; the two: addition turns into multiplication. A group in which every element is a power of a single element is called a <strong>cyclic group</strong>. We mention these words only for orientation; we will not need them in this lesson.</p>
+</div>
+
+<h3>The Order and Primitive Roots of Unity</h3>
+
+<p>The number $i$ is a fourth root of unity, and its powers return to $1$ only at the fourth step. The number $-1$ is also a fourth root of unity, but already its square is $1$. The following definition captures this difference.</p>
+
+<div class="box def" data-title="order, primitive root of unity">
+  <p>If $z$ is a root of unity (that is, $z^n = 1$ for some $n \ge 1$), then the <strong>order</strong> of $z$ is the smallest positive integer $d$ with $z^d = 1$. Notation: $\operatorname{ord}(z)$.</p>
+  <p>The number $z$ is a <strong>primitive $n$th root of unity</strong> if its order is exactly $n$.</p>
+</div>
+
+<p>For example, $\operatorname{ord}(1) = 1$, $\operatorname{ord}(-1) = 2$, $\operatorname{ord}(\omega) = 3$, $\operatorname{ord}(i) = 4$. The primitive fourth roots of unity are $i$ and $-i$. The number $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ is always a primitive $n$th root of unity, because $1, \varepsilon, \ldots, \varepsilon^{n-1}$ are distinct.</p>
+
+<div class="box lemma" data-title="the order and the powers">
+  <p>Let $z$ be a root of unity and $d = \operatorname{ord}(z)$. Then for every integer $m$,
+  $$z^m = 1 \iff d \mid m.$$
+  Hence $z^a = z^b \iff a \equiv b \pmod d$. The numbers $1, z, \ldots, z^{d-1}$ are distinct, and they are exactly the $d$th roots of unity.</p>
+</div>
+<div class="box proof">
+  <p>Divide $m$ by $d$ with remainder: $m = qd + r$, $0 \le r \lt d$. Then $z^m = (z^d)^q z^r = z^r$. If $z^m = 1$, then $z^r = 1$, and by the minimality of $d$ we get $r = 0$, that is, $d \mid m$. Conversely, if $d \mid m$, then $z^m = (z^d)^{m/d} = 1$.</p>
+  <p>The second statement follows from the first with $m = a - b$. By it, $z^a \ne z^b$ for $0 \le a \lt b \le d-1$, so the numbers $1, z, \ldots, z^{d-1}$ are distinct. The $d$th power of each of them is $1$, and there are exactly $d$ $d$th roots of unity, so these are all the $d$th roots of unity.</p>
+</div>
+
+<p>It follows at once that the order of an $n$th root of unity always divides $n$ (since $z^n = 1$). It also follows that <strong>$\eta$ is a primitive $n$th root of unity if and only if its powers $1, \eta, \ldots, \eta^{n-1}$ give all the $n$th roots of unity.</strong> So everything we have proved about $\varepsilon$ holds for any primitive $\eta$ as well: $E_n = \{1, \eta, \ldots, \eta^{n-1}\}$ and $\eta^a = \eta^b \iff a \equiv b \pmod n$. We will often exploit this in competition problems: an identity proved for one primitive root of unity holds for every other primitive root of unity, provided the proof used only primitivity.</p>
+
+<div class="box thm" data-title="the order of the powers">
+  <p>If $\eta$ is a primitive $n$th root of unity and $k$ is an integer, then
+  $$\operatorname{ord}(\eta^k) = \frac{n}{\gcd(k,\,n)}.$$
+  In particular, $\eta^k$ is a primitive $n$th root of unity if and only if $\gcd(k,\,n) = 1$.</p>
+</div>
+<div class="box proof">
+  <p>Let $g = \gcd(k,\,n)$, $n = gn'$, $k = gk'$. Then $\gcd(k',\,n') = 1$. By the lemma (applied to $\eta$, whose order is $n$),
+  $$\begin{aligned}(\eta^k)^m = 1 &\iff n \mid km\\ &\iff gn' \mid gk'm\\ &\iff n' \mid k'm.\end{aligned}$$
+  Since $\gcd(n',\,k') = 1$, the last condition is equivalent to $n' \mid m$. The smallest such positive $m$ is $n'$, so $\operatorname{ord}(\eta^k) = n' = \frac{n}{g}$. The order is $n$ if and only if $g = 1$.</p>
+</div>
+
+<div class="box def" data-title="Euler's totient function $\varphi$">
+  <p>$\varphi(n)$ is the number of integers $k$ with $1 \le k \le n$ and $\gcd(k,\,n) = 1$.</p>
+</div>
+
+<p>By the theorem, there are exactly $\varphi(n)$ primitive $n$th roots of unity. If $p$ is prime, then $\varphi(p) = p - 1$: <em>every $p$th root of unity other than $1$ is primitive</em>. We will use this fact many times.</p>
+
+<div class="box example" data-title="the orders of the $12$th roots of unity">
+  <p>Let $\varepsilon = \cos\frac{\pi}{6} + i\sin\frac{\pi}{6}$; this is a primitive $12$th root of unity. By the theorem, the order of $\varepsilon^k$ is $12 / \gcd(k,\,12)$:</p>
+  <table class="compact">
+    <tr><th>$k$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td></tr>
+    <tr><th>$\gcd$</th><td>$12$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>order</th><td>$1$</td><td>$12$</td><td>$6$</td><td>$4$</td><td>$3$</td><td>$12$</td><td>$2$</td><td>$12$</td><td>$3$</td><td>$4$</td><td>$6$</td><td>$12$</td></tr>
+  </table>
+  <p>The primitive $12$th roots of unity are $\varepsilon, \varepsilon^5, \varepsilon^7, \varepsilon^{11}$, so $\varphi(12) = 4$. The order of $\varepsilon^4$ and of $\varepsilon^8$ is $3$: these are $\omega$ and $\omega^2$. The order of $\varepsilon^3 = i$ and of $\varepsilon^9 = -i$ is $4$.</p>
+  <p>Let's count how many elements have each order: $1$ element has order $1$, $1$ has order $2$, $2$ have order $3$, $2$ have order $4$, $2$ have order $6$, and $4$ have order $12$. The orders are exactly the divisors of $12$. The number of elements of order $d$ is $\varphi(d)$, because these are exactly the primitive $d$th roots of unity. Hence
+  $$\begin{aligned}&\varphi(1) + \varphi(2) + \varphi(3)\\ &\quad+ \varphi(4) + \varphi(6) + \varphi(12) = 12.\end{aligned}$$
+  The same argument works for every $n$. Every $n$th root of unity has an order, which divides $n$, and for every $d \mid n$ the primitive $d$th roots of unity are all $n$th roots of unity. Thus $\sum_{d \mid n}\varphi(d) = n$.</p>
+</div>
+
+<figure class="geo" data-bbox="-1.45,1.45,3.55,-1.45" data-hint="Set n and k with the sliders. The blue polygonal path connects the points 1, εᵏ, ε²ᵏ, …">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15, ls = narrow ? 10 : 13;
+    const gcd = (a, c) => c === 0 ? a : gcd(c, a % c);
+    b.create('segment', [[-1.3, 0], [1.3, 0]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('segment', [[0, -1.3], [0, 1.3]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('circle', [[0, 0], 1], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    const sn = b.create('slider', [[1.5, 1.2], [2.75, 1.2], [2, 12, 16]], {name: 'n', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const sk = b.create('slider', [[1.5, 0.85], [2.75, 0.85], [1, 8, 15]], {name: 'k', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const N = () => Math.round(sn.Value()), K = () => Math.round(sk.Value());
+    const ang = (j) => 2 * Math.PI * (j % N()) / N();
+    const path = b.create('curve', [[0], [0]], {...fx, strokeColor: C.blue, strokeWidth: 2.2});
+    path.updateDataArray = function () {
+      const n = N(), k = K(), d = n / gcd(k, n);
+      this.dataX = []; this.dataY = [];
+      for (let t = 0; t <= d; t++) { const a = 2 * Math.PI * ((t * k) % n) / n; this.dataX.push(Math.cos(a)); this.dataY.push(Math.sin(a)); }
+    };
+    for (let j = 0; j < 16; j++) {
+      const prim = () => gcd(j % N(), N()) === 1;
+      b.create('point', [() => Math.cos(ang(j)), () => Math.sin(ang(j))], {...fx, name: '', size: 4,
+        strokeColor: () => prim() ? C.red : C.gray, fillColor: () => prim() ? C.red : C.gray});
+      b.create('text', [() => 1.2 * Math.cos(ang(j)), () => 1.2 * Math.sin(ang(j)), () => j < N() ? String(j) : ''],
+        {...fx, fontSize: ls, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    const g = () => gcd(K(), N());
+    b.create('text', [1.5, 0.35, () => '\\gcd(k,\\,n) = ' + g()], {...fx, useKatex: true, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [1.5, -0.05, () => '\\operatorname{ord}(\\varepsilon^k) = ' + N() + '/' + g() + ' = ' + (N() / g())],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+    b.create('text', [1.5, -0.45, () => g() === 1 ? '\\varepsilon^k\\ \\text{primitive}' : '\\varepsilon^k\\ \\text{not primitive}'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => g() === 1 ? C.red : C.muted});
+    b.create('text', [1.5, -0.9, () => '\\varphi(n) = ' + Array.from({length: N()}, (_, j) => j).filter(j => gcd(j, N()) === 1).length],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>The $n$th roots of unity, numbered by the exponent $j$ ($\varepsilon^j$). The red points are the primitive roots of unity; there are $\varphi(n)$ of them. The blue path steps around through the powers of $\varepsilon^k$: $1 \to \varepsilon^k \to \varepsilon^{2k} \to \ldots$, and it returns to $1$ after exactly $\operatorname{ord}(\varepsilon^k)$ steps. If $\gcd(k,\,n) = 1$, it visits every vertex (a regular “star polygon&rdquo;); otherwise it traces only a smaller regular polygon.</figcaption>
+</figure>
+
+<h2>Sums of Roots of Unity</h2>
+
+<p>The center of a regular polygon is the centroid of its vertices. So the sum of the vectors pointing to the vertices is $0$. In the language of roots of unity, this geometric fact is our most important tool.</p>
+
+<div class="box thm" data-title="the sum of the roots of unity">
+  <p>Let $n \ge 1$ and $z^n = 1$. Then
+  $$1 + z + z^2 + \ldots + z^{n-1} = \begin{cases} n, & \text{if } z = 1,\\ 0, & \text{if } z \ne 1.\end{cases}$$</p>
+</div>
+<div class="box proof">
+  <p>If $z = 1$, we are adding $n$ ones. If $z \ne 1$, then by the formula for the sum of a geometric sequence (whose proof, $(z - 1)(1 + z + \ldots + z^{n-1}) = z^n - 1$, only uses expanding parentheses, so it is valid for complex numbers as well),
+  $$1 + z + \ldots + z^{n-1} = \frac{z^n - 1}{z - 1} = \frac{0}{z - 1} = 0.$$</p>
+</div>
+<div class="box proof" data-title="second proof: symmetry">
+  <p>Let $n \ge 2$, and let $S = \sum_{w \in E_n} w$ be the sum of all $n$th roots of unity. By part 4 of the structure theorem, multiplication by $\varepsilon$ only permutes the elements of $E_n$, so $\varepsilon S = S$. Hence $(\varepsilon - 1)S = 0$, and since $\varepsilon \ne 1$, $S = 0$. (Geometrically: the rotation by the angle $\frac{2\pi}{n}$ leaves the polygon, and hence also the vector sum, unchanged, and only the zero vector has this property.) If $z$ is primitive, then the sum in the theorem is exactly $S$. If the order of $z$ is $d \lt n$, $d \gt 1$, then the sum contains $\frac nd$ copies of the sum of the $d$th roots of unity, which is also $0$.</p>
+</div>
+
+<p>We usually use the theorem in the following form. This is the most frequently used formula in the lesson.</p>
+
+<div class="box cor" data-title="the filter lemma">
+  <p>Let $\eta$ be a primitive $n$th root of unity and $m$ an integer. Then
+  $$\sum_{k=0}^{n-1} \eta^{km} = \begin{cases} n, & \text{if } n \mid m,\\ 0, & \text{if } n \nmid m.\end{cases}$$
+  Equivalently: $\sum_{w \in E_n} w^m$ equals $n$ if $n \mid m$, and $0$ otherwise.</p>
+</div>
+<div class="box proof">
+  <p>Apply the theorem to the number $z = \eta^m$: $z^n = (\eta^n)^m = 1$, and $z = 1 \iff n \mid m$, because the order of $\eta$ is $n$.</p>
+</div>
+
+<p>Taking real and imaginary parts, the lemma also yields trigonometric sums. If $n \nmid m$, then
+$$\sum_{k=0}^{n-1}\cos\frac{2km\pi}{n} = 0,\qquad \sum_{k=0}^{n-1}\sin\frac{2km\pi}{n} = 0.$$</p>
+
+<div class="box example" data-title="the exact value of $\cos 72^\circ$">
+  <p>Let $n = 5$. The real part of the equation $1 + \varepsilon + \varepsilon^2 + \varepsilon^3 + \varepsilon^4 = 0$ is
+  $$1 + \cos\tfrac{2\pi}{5} + \cos\tfrac{4\pi}{5} + \cos\tfrac{6\pi}{5} + \cos\tfrac{8\pi}{5} = 0.$$
+  Here $\cos\frac{8\pi}{5} = \cos\frac{2\pi}{5}$ and $\cos\frac{6\pi}{5} = \cos\frac{4\pi}{5}$ (conjugate pairs). If $c = \cos\frac{2\pi}{5}$, then $\cos\frac{4\pi}{5} = 2c^2 - 1$, and
+  $$1 + 2c + 2(2c^2 - 1) = 0,$$ that is, $$4c^2 + 2c - 1 = 0.$$
+  Since $c \gt 0$, we need the positive root: $c = \cos 72^\circ = \frac{\sqrt5 - 1}{4}$.</p>
+  <p><em>Why does this work?</em> This is exactly the number needed to construct the regular pentagon. The sum of the roots of unity gave us a quadratic equation for it almost at a glance.</p>
+</div>
+
+<div class="box example" data-title="a sum of powers">
+  <p>Compute the sum $\sum_{k=0}^{n-1}\cos^2\frac{2k\pi}{n}$ for $n \ge 3$.</p>
+  <p>If $z = \varepsilon^k$, then $\bar z = z^{-1}$, and $\cos\frac{2k\pi}{n} = \frac{z + z^{-1}}{2}$. Therefore
+  $$\cos^2\frac{2k\pi}{n} = \frac{z^2 + 2 + z^{-2}}{4} = \frac{\varepsilon^{2k} + 2 + \varepsilon^{-2k}}{4}.$$
+  Now sum over $k$. By the filter lemma, $\sum_k \varepsilon^{2k} = \sum_k\varepsilon^{-2k} = 0$, because $n \nmid \pm 2$ (this is where we use $n \ge 3$). The required sum is $\frac{2n}{4} = \frac n2$.</p>
+  <p><em>Method:</em> the substitution $\cos\theta = \frac{z + z^{-1}}{2}$, $\sin\theta = \frac{z - z^{-1}}{2i}$ (with $z = \cos\theta + i\sin\theta$) turns powers of trigonometric functions into sums of powers of roots of unity. The filter lemma then evaluates these term by term.</p>
+</div>
+
+<h2>The Roots of Unity Filter</h2>
+
+<p>Let $f(x) = a_0 + a_1x + a_2x^2 + \ldots + a_Nx^N$ be a polynomial. $f(1) = a_0 + a_1 + \ldots + a_N$ is the sum of the coefficients, and $f(-1) = a_0 - a_1 + a_2 - \ldots$ is the alternating sum. Their average keeps only the coefficients with even index:
+$$\frac{f(1) + f(-1)}{2} = a_0 + a_2 + a_4 + \ldots$$
+The numbers $\pm 1$ are the two second roots of unity. With a primitive $n$th root of unity $\eta$, the same idea filters out the coefficients whose index is divisible by $n$.</p>
+
+<div class="box thm" data-title="roots of unity filter">
+  <p>Let $f(x) = \sum_{j=0}^{N} a_jx^j$ be a polynomial with complex coefficients, $n \ge 1$, $\eta$ a primitive $n$th root of unity, and $r$ an integer. Then
+  $$\sum_{\substack{0 \le j \le N\\ j \equiv r \ (\mathrm{mod}\ n)}} a_j \;=\; \frac1n\sum_{k=0}^{n-1}\eta^{-kr}f(\eta^k).$$
+  In particular, for $r = 0$: $a_0 + a_n + a_{2n} + \ldots = \frac1n\bigl(f(1) + f(\eta) + \ldots + f(\eta^{n-1})\bigr)$.</p>
+</div>
+<div class="box proof">
+  <p>Substitute $f$ and interchange the order of the two (finite) summations:
+  $$\begin{aligned}\frac1n\sum_{k=0}^{n-1}\eta^{-kr}f(\eta^k) &= \frac1n\sum_{k=0}^{n-1}\sum_{j=0}^{N}a_j\eta^{k(j-r)}\\ &= \sum_{j=0}^{N} a_j\cdot\frac1n\sum_{k=0}^{n-1}\eta^{k(j-r)}.\end{aligned}$$
+  By the filter lemma, the inner sum is $n$ if $n \mid j - r$, and $0$ otherwise. So exactly the $a_j$ with index $j \equiv r \pmod n$ survive, each with coefficient $1$.</p>
+</div>
+
+<p>In the case $r \ne 0$, the factor $\eta^{-kr}$ “rotates back&rdquo; the terms with index $j \equiv r$. So these get multiplied by $\eta^{k(j-r)} = 1$, while the others cancel one another. The filter therefore works like a sieve: a symmetric averaging over $n$ points that lets only one residue class through.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 250" role="img" aria-label="1, omega, and omega squared on the unit circle; 1 + omega by the parallelogram rule, equal to minus omega squared">
+    <line x1="20" y1="125" x2="285" y2="125" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="130" y1="235" x2="130" y2="12" stroke="var(--fg-muted)" stroke-width="1"/>
+    <circle cx="130" cy="125" r="90" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <path d="M 152 125 A 22 22 0 0 0 141 105.95" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <text x="156" y="113" font-size="13" fill="currentColor">60°</text>
+    <line x1="220" y1="125" x2="175" y2="47.06" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="85" y1="47.06" x2="175" y2="47.06" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="220" y1="125" x2="175" y2="202.94" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="85" y1="202.94" x2="175" y2="202.94" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="130" y1="125" x2="220" y2="125" stroke="var(--blue)" stroke-width="2.4"/>
+    <line x1="130" y1="125" x2="85" y2="47.06" stroke="var(--red)" stroke-width="2.4"/>
+    <line x1="130" y1="125" x2="85" y2="202.94" stroke="var(--green)" stroke-width="2.4"/>
+    <line x1="130" y1="125" x2="175" y2="47.06" stroke="var(--purple)" stroke-width="2.6"/>
+    <line x1="130" y1="125" x2="175" y2="202.94" stroke="var(--orange)" stroke-width="2.6"/>
+    <circle cx="220" cy="125" r="4" fill="var(--blue)"/>
+    <circle cx="85" cy="47.06" r="4" fill="var(--red)"/>
+    <circle cx="85" cy="202.94" r="4" fill="var(--green)"/>
+    <circle cx="175" cy="47.06" r="4" fill="var(--purple)"/>
+    <circle cx="175" cy="202.94" r="4" fill="var(--orange)"/>
+    <text x="227" y="141" font-size="16" fill="var(--blue)">1</text>
+    <text x="62" y="42" font-size="16" fill="var(--red)" font-style="italic">ω</text>
+    <text x="56" y="222" font-size="16" fill="var(--green)"><tspan font-style="italic">ω</tspan>²</text>
+    <text x="181" y="38" font-size="14" fill="var(--purple)">1 + <tspan font-style="italic">ω</tspan> = −<tspan font-style="italic">ω</tspan>²</text>
+    <text x="181" y="224" font-size="14" fill="var(--orange)">1 + <tspan font-style="italic">ω</tspan>² = −<tspan font-style="italic">ω</tspan></text>
+  </svg>
+  <figcaption>By the parallelogram rule, $1 + \omega$ also lies on the unit circle, at the angle $60^\circ$: $1 + \omega = -\omega^2 = \cos\frac{\pi}{3} + i\sin\frac{\pi}{3}$. Its mirror image is $1 + \omega^2 = -\omega = \cos\frac{\pi}{3} - i\sin\frac{\pi}{3}$. This is a rearrangement of $1 + \omega + \omega^2 = 0$.</figcaption>
+</figure>
+
+<div class="box example" data-title="every third binomial coefficient">
+  <p>Let $n \ge 0$ and $r \in \{0, 1, 2\}$. Compute the sum
+  $$S_r = \sum_{j \equiv r\ (\mathrm{mod}\ 3)}\binom{n}{j}.$$
+  </p>
+  <p><strong>The polynomial.</strong> By the binomial theorem, $f(x) = (1 + x)^n = \sum_j \binom nj x^j$. Filter with the primitive third root of unity $\omega$:
+  $$\begin{aligned}S_r = \frac13\Bigl(2^n &+ \omega^{-r}(1 + \omega)^n\\ &+ \omega^{-2r}(1 + \omega^2)^n\Bigr).\end{aligned}$$</p>
+  <p><strong>The values.</strong> By the figure, $1 + \omega = \cos\frac\pi3 + i\sin\frac\pi3$, and $\omega^{-r} = \cos\frac{-2r\pi}{3} + i\sin\frac{-2r\pi}{3}$. By de Moivre's formula and the rule for multiplication,
+  $$\begin{aligned}\omega^{-r}(1 + \omega)^n &= \cos\frac{(n - 2r)\pi}{3}\\ &\quad+ i\sin\frac{(n - 2r)\pi}{3}.\end{aligned}$$
+  The third term is its conjugate, because $\omega^2 = \bar\omega$, $1 + \omega^2 = \overline{1 + \omega}$, and conjugation commutes with the operations. The sum of a number and its conjugate is twice its real part, so
+  $$S_r = \frac{2^n + 2\cos\frac{(n - 2r)\pi}{3}}{3}.$$</p>
+  <p><strong>Check.</strong> $n = 4$: $S_0 = \binom40 + \binom43 = 5$, and the formula gives $\frac{16 + 2\cos\frac{4\pi}{3}}{3} = \frac{16 - 1}{3} = 5$. ✓ $S_2 = \binom42 = 6$, and the formula gives $\frac{16 + 2\cos 0}{3} = 6$. ✓</p>
+  <p><strong>The opening question:</strong> $n = 100$, $r = 0$. Here $\frac{100\pi}{3} = 16\cdot 2\pi + \frac{4\pi}{3}$, whose cosine is $-\frac12$, so the required sum is $\frac{2^{100} - 1}{3}$.</p>
+</div>
+
+<p>Notice that the cosine can only be $\pm1$ or $\pm\frac12$. So the numbers $S_0, S_1, S_2$ are all very close to $\frac{2^n}{3}$. The filter not only gives an exact value; it also shows how “evenly&rdquo; the coefficients are distributed among the residue classes. The main term always comes from $f(1)$; the other values $f(\eta^k)$ form the error term.</p>
+
+<div class="box example" data-title="every fourth binomial coefficient">
+  <p>For $n \ge 1$, to get the sum $\binom n0 + \binom n4 + \binom n8 + \ldots$ we filter with the fourth roots of unity ($\eta = i$):
+  $$\frac14\Bigl(2^n + (1 + i)^n + (1 - 1)^n + (1 - i)^n\Bigr).$$
+  Here $(1-1)^n = 0$, because $n \ge 1$. Moreover, $1 + i = \sqrt2\bigl(\cos\frac\pi4 + i\sin\frac\pi4\bigr)$, and $1 - i$ is its conjugate. Therefore
+  $$\sum_{j \equiv 0\ (4)}\binom nj = 2^{n-2} + 2^{\frac{n-2}{2}}\cos\frac{n\pi}{4}.$$
+  For example, $n = 8$: $1 + 70 + 1 = 72$, and $2^6 + 2^3\cos 2\pi = 72$. ✓</p>
+  <p><em>What should we watch out for?</em> For $n = 0$ we have $(1 - 1)^0 = 0^0 = 1$ (the empty product). In that case the formula is not valid, and this case must always be handled separately.</p>
+</div>
+
+<div class="box method" data-title="the filtering recipe">
+  <ol>
+    <li><strong>Generating polynomial.</strong> Write the quantity you want as a sum of certain coefficients of a suitable polynomial $f$: $\sum_{j \equiv r} a_j$. Often $f$ is a product whose expansion lists exactly the objects to be counted (see the worked competition problems).</li>
+    <li><strong>Filtering.</strong> Write down $\frac1n\sum_k \eta^{-kr}f(\eta^k)$. The $k = 0$ term, $f(1)$, is the “main term.&rdquo;</li>
+    <li><strong>The values $f(\eta^k)$.</strong> Use the structure: conjugate pairs, $1 + \omega = -\omega^2$, products of the type $\prod(1 - \eta^k) = n$ (see below), and the fact that $\eta^k$ is also primitive if $\gcd(k,\,n) = 1$.</li>
+    <li><strong>Real form.</strong> Combine conjugate pairs into $2\,\mathrm{Re}$. The result is real (in fact an integer), which is worth using as a check.</li>
+    <li><strong>Test on small cases</strong>, and handle the exceptional cases ($n = 0$, $0^0$, $\eta^k = -1$) separately.</li>
+  </ol>
+</div>
+
+<h2>The Factorization of $x^n - 1$ and Products</h2>
+
+<p>So far we have worked with <em>sums</em> of roots of unity. For products we need the factored form of the polynomial $x^n - 1$.</p>
+
+<div class="box thm" data-title="the factored form of $x^n - 1$">
+  <p>If $n \ge 1$ and $\eta$ is a primitive $n$th root of unity, then
+  $$\begin{aligned}x^n - 1 &= \prod_{k=0}^{n-1}(x - \eta^k)\\ &= (x - 1)(x - \eta)\cdots(x - \eta^{n-1}).\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>The numbers $1, \eta, \ldots, \eta^{n-1}$ are distinct, and each is a root of the polynomial $x^n - 1$. Applying the factor theorem repeatedly (each time to the quotient, of which the remaining numbers are still roots), we get $x^n - 1 = \prod_{k}(x - \eta^k)\cdot Q(x)$. Here both sides have degree $n$ and are monic, so $Q = 1$.</p>
+</div>
+
+<p>A whole series of useful identities follows from this theorem.</p>
+
+<div class="box cor" data-title="consequences">
+  <ol>
+    <li>If $n \ge 2$, then $$1 + x + \ldots + x^{n-1} = \prod_{k=1}^{n-1}(x - \eta^k).$$</li>
+    <li>If $n \ge 2$, then $$\prod_{k=1}^{n-1}(1 - \eta^k) = n.$$</li>
+    <li>(Vieta) The elementary symmetric polynomials of the $n$th roots of unity: $\sigma_1 = \sigma_2 = \ldots = \sigma_{n-1} = 0$, and their product is $\sigma_n = (-1)^{n+1}$.</li>
+    <li>For any complex numbers $t, y$, $$\prod_{k=0}^{n-1}(t - \eta^ky) = t^n - y^n.$$ In particular,
+    $$\prod_{k=0}^{n-1}(1 + \eta^k) = 1 - (-1)^n,$$
+    which is $2$ for odd $n$ and $0$ for even $n$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. $x^n - 1 = (x - 1)(1 + x + \ldots + x^{n-1})$, and by the theorem $x^n - 1 = (x - 1)\prod_{k=1}^{n-1}(x - \eta^k)$. The two right-hand sides are equal for every $x$, so the second factors are equal at every $x \ne 1$. Two polynomials that agree at infinitely many points are identical.</p>
+  <p>2. Substitute $x = 1$ into identity 1: the left side is a sum of $n$ ones.</p>
+  <p>3. The coefficients of $x^n - 1$: the coefficients of $x^{n-1}, \ldots, x^1$ are $0$, and the constant term is $-1$. By Vieta's formulas, $\sigma_j = (-1)^j\cdot(\text{the coefficient of }x^{n-j})$, so $\sigma_n = (-1)^n\cdot(-1) = (-1)^{n+1}$.</p>
+  <p>4. If $y = 0$, both sides equal $t^n$. If $y \ne 0$, substitute $x = \frac ty$ into the theorem and multiply by $y^n$: $y^n\prod_k\bigl(\frac ty - \eta^k\bigr) = \prod_k(t - \eta^ky)$. The special case is $t = 1$, $y = -1$.</p>
+</div>
+
+<p>Part 2 is a surprising fact: the product of the vectors $1 - \eta^k$, pointing from the other vertices of the regular polygon to the vertex $1$, is an integer, namely $n$. We discuss its geometric meaning in the next section. First let us look at a general method.</p>
+
+<div class="box method" data-title="computing $\prod_k g(\eta^k)$">
+  <p>If $g$ is a polynomial, the product of the values $g(\eta^k)$ can be computed from the roots of $g$. If $g(x) = c\prod_{j=1}^{m}(x - r_j)$, then by Consequence 4, $\prod_k(\eta^k - r) = (-1)^n\prod_k(r - \eta^k) = (-1)^n(r^n - 1)$, so
+  $$\prod_{k=0}^{n-1}g(\eta^k) = c^n\prod_{j=1}^{m}(-1)^n\bigl(r_j^n - 1\bigr).$$
+  So the product depends only on the $n$th powers of the roots. This is useful because the $n$th powers are often simpler, for example roots of unity.</p>
+</div>
+
+<div class="box example" data-title="$\prod_k(1 + \eta^k + \eta^{2k})$">
+  <p>Let $\eta$ be a primitive $n$th root of unity. Compute the product $P = \prod_{k=0}^{n-1}(1 + \eta^k + \eta^{2k})$.</p>
+  <p>Here $g(x) = x^2 + x + 1 = (x - \omega)(x - \omega^2)$, $c = 1$, and the product of the two factors $(-1)^n$ is $1$:
+  $$P = (\omega^n - 1)(\omega^{2n} - 1).$$
+  If $3 \mid n$, then $\omega^n = 1$ and $P = 0$. (Indeed: in that case one of the $\eta^k$ equals $\omega$, and the factor there is $0$.) If $3 \nmid n$, then $\{\omega^n, \omega^{2n}\} = \{\omega, \omega^2\}$, and
+  $$P = (\omega - 1)(\omega^2 - 1) = \prod_{k=1}^{2}(1 - \omega^k) = 3$$
+  by Consequence 2 with $n = 3$. So $P = 3$ if $3 \nmid n$, and $P = 0$ if $3 \mid n$.</p>
+</div>
+
+<details class="more"><summary>Going further: cyclotomic polynomials</summary>
+  <p>Let us group the linear factors of $x^n - 1$ according to the order of the roots. The $n$th <strong>cyclotomic polynomial</strong> is the product of the linear factors belonging to the primitive $n$th roots of unity:
+  $$\Phi_n(x) = \prod_{\substack{1 \le k \le n\\ \gcd(k,\,n) = 1}}\bigl(x - \varepsilon^k\bigr),$$
+  where $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$.
+  Its degree is $\varphi(n)$. Every $n$th root of unity is a primitive $d$th root of unity for exactly one $d \mid n$ (namely its order), so
+  $$x^n - 1 = \prod_{d \mid n}\Phi_d(x).$$
+  Comparing degrees, we recover the relation $\sum_{d\mid n}\varphi(d) = n$. The first few:
+  $$\begin{gathered}\Phi_1 = x - 1,\quad \Phi_2 = x + 1,\\ \Phi_3 = x^2 + x + 1,\quad \Phi_4 = x^2 + 1,\\ \Phi_6 = x^2 - x + 1,\quad \Phi_8 = x^4 + 1,\\ \Phi_{12} = x^4 - x^2 + 1.\end{gathered}$$
+  If $p$ is prime, then $\Phi_p = 1 + x + \ldots + x^{p-1}$.</p>
+  <p><strong>The coefficients of $\Phi_n$ are integers.</strong> We prove this by strong induction on $n$. $\Phi_1 = x - 1$. If the claim holds for every $d \lt n$, then $\Phi_n = (x^n - 1) \big/ \prod_{d \mid n,\ d \lt n}\Phi_d$. Here the divisor is monic with integer coefficients, so the quotient of polynomial long division also has integer coefficients, and the remainder is $0$.</p>
+  <p>For a long while the coefficients are $0$, $1$, or $-1$, but not always: $-2$ occurs in $\Phi_{105}$ (as the coefficient of $x^7$ and of $x^{41}$). A deeper theorem says that $\Phi_n$ cannot be written as a product of two polynomials of lower degree with rational coefficients (for prime $n$ we prove this in the lesson on irreducibility). It follows, for example, that if $c_0 + c_1\eta + \ldots + c_{p-1}\eta^{p-1} = 0$ with rational $c_j$ and a primitive $p$th root of unity ($p$ prime), then $c_0 = c_1 = \ldots = c_{p-1}$. We do not use this in this lesson. Instead we apply the filter, which gives the same information by elementary means.</p>
+</details>
+
+<h2>Trigonometric Products</h2>
+
+<p>The identity $\prod_{k=1}^{n-1}(1 - \eta^k) = n$ is about complex numbers. Taking absolute values, we obtain a real, trigonometric identity. For this we need to compute the distances $\abs{1 - \varepsilon^k}$.</p>
+
+<div class="box lemma" data-title="the length of a chord">
+  <p>If $0 \lt \theta \lt 2\pi$, then $\abs{1 - (\cos\theta + i\sin\theta)} = 2\sin\frac\theta2$. In particular, for $1 \le k \le n-1$,
+  $$\abs{1 - \varepsilon^k} = 2\sin\frac{k\pi}{n}.$$</p>
+</div>
+<div class="box proof">
+  <p>$\abs{(1 - \cos\theta) - i\sin\theta}^2 = 1 - 2\cos\theta + \cos^2\theta + \sin^2\theta = 2 - 2\cos\theta = 4\sin^2\frac\theta2$ by the half-angle formula. Since $0 \lt \frac\theta2 \lt \pi$, $\sin\frac\theta2$ is positive, so the square root is exactly $2\sin\frac\theta2$. (Geometrically: in the unit circle, the chord subtending the central angle $\theta$ has length $2\sin\frac\theta2$.)</p>
+</div>
+
+<div class="box thm" data-title="the product of sines">
+  <p>For every integer $n \ge 2$,
+  $$\prod_{k=1}^{n-1}\sin\frac{k\pi}{n} = \frac{n}{2^{n-1}}.$$</p>
+</div>
+<div class="box proof">
+  <p>Take the absolute value of the equation $\prod_{k=1}^{n-1}(1 - \varepsilon^k) = n$. The absolute value of a product is the product of the absolute values, so by the lemma
+  $$\prod_{k=1}^{n-1}2\sin\frac{k\pi}{n} = n.$$
+  On the left side, a factor of $2^{n-1}$ comes out.</p>
+</div>
+
+<p>Geometrically: <strong>the product of the lengths of the $n - 1$ chords drawn from one vertex of a regular $n$-gon inscribed in the unit circle is $n$.</strong> Even more is true. By Consequence 4 (with $t = z$, $y = 1$), for every complex number $z$,
+$$\prod_{k=0}^{n-1}\abs{z - \varepsilon^k} = \abs{z^n - 1}.$$
+This means that multiplying the distances from an arbitrary point $P$ to the vertices gives $\abs{z^n - 1}$, where $z$ is the complex number corresponding to $P$. If $P$ is on the circle, this is at most $2$. If $P$ tends to one of the vertices, the product tends to $0$, but the product of the other $n - 1$ factors tends to $n$.</p>
+
+<figure class="geo" data-bbox="-1.85,1.6,3.65,-1.6" data-hint="Drag the point P and set the value of n.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 11 : 15;
+    b.create('segment', [[-1.75, 0], [1.75, 0]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('segment', [[0, -1.5], [0, 1.5]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('circle', [[0, 0], 1], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    const sn = b.create('slider', [[1.95, 1.3], [3.05, 1.3], [2, 6, 12]], {name: 'n', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const N = () => Math.round(sn.Value());
+    const P = b.create('point', [1.35, 0.75], {name: 'P', size: 5, color: C.blue, label: {offset: [8, 10], fontSize: fs, strokeColor: C.blue}});
+    P.on('drag', () => {
+      let x = Math.max(-1.75, Math.min(1.75, P.X())), y = Math.max(-1.5, Math.min(1.5, P.Y()));
+      if (x !== P.X() || y !== P.Y()) P.moveTo([x, y]);
+    });
+    const vx = (j) => Math.cos(2 * Math.PI * (j % N()) / N()), vy = (j) => Math.sin(2 * Math.PI * (j % N()) / N());
+    for (let j = 0; j < 12; j++) {
+      const V = b.create('point', [() => vx(j), () => vy(j)], {...fx, name: '', size: 3.5, color: j === 0 ? C.red : C.purple, visible: () => j < N()});
+      b.create('segment', [P, V], {...fx, strokeColor: C.orange, strokeWidth: 1.4, visible: () => j < N()});
+    }
+    b.create('text', [1.04, -0.16, '1'], {...fx, fontSize: fs, strokeColor: C.red});
+    const prod = () => { let p = 1; for (let j = 0; j < N(); j++) p *= Math.hypot(P.X() - vx(j), P.Y() - vy(j)); return p; };
+    const zn = () => { const r = Math.hypot(P.X(), P.Y()), a = Math.atan2(P.Y(), P.X()), n = N();
+      return Math.hypot(Math.pow(r, n) * Math.cos(n * a) - 1, Math.pow(r, n) * Math.sin(n * a)); };
+    const d = (x) => (x < 1000 ? x.toFixed(3) : x.toFixed(0)).replace('.', '.');
+    b.create('text', [1.95, 0.7, () => '\\textstyle\\prod |P - \\varepsilon^j| \\approx ' + d(prod())],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.orange});
+    b.create('text', [1.95, 0.25, () => '|z^n - 1| \\approx ' + d(zn())],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+    b.create('text', [1.95, -0.3, () => '|z| \\approx ' + d(Math.hypot(P.X(), P.Y()))],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.muted});
+    b.create('text', [1.95, -0.85, () => '\\textstyle\\prod_{j=1}^{n-1}|1 - \\varepsilon^j| = ' + N()],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Multiplying the distances from the point $P$ (the complex number $z$) to the vertices of the regular $n$-gon always gives $\abs{z^n - 1}$. Move $P$ onto the circle: there the product is at most $2$, and it equals $2$ exactly at the midpoints of the arcs between the vertices. As $P$ approaches the red vertex $1$, the product of the other $n - 1$ distances tends to $n$.</figcaption>
+</figure>
+
+<p>For odd $n$ the factors can be paired up, because $\sin\frac{k\pi}{n} = \sin\frac{(n-k)\pi}{n}$. This gives the “halved&rdquo; products.</p>
+
+<div class="box cor" data-title="odd $n$">
+  <p>Let $n = 2m + 1$. Then
+  $$\prod_{k=1}^{m}\sin\frac{k\pi}{n} = \frac{\sqrt n}{2^m},\qquad \prod_{k=1}^{m}\cos\frac{k\pi}{n} = \frac{1}{2^m}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Sine.</strong> The factors with indices $k$ and $n - k$ are equal, and for $1 \le k \le m$ we have $m + 1 \le n - k \le 2m$. So the product in the theorem is $\bigl(\prod_{k=1}^m\sin\frac{k\pi}{n}\bigr)^2 = \frac{n}{2^{2m}}$. The factors are positive, so taking the square root gives the positive root.</p>
+  <p><strong>Cosine.</strong> By the double-angle formula, $\sin\frac{2k\pi}{n} = 2\sin\frac{k\pi}{n}\cos\frac{k\pi}{n}$, so
+  $$\prod_{k=1}^m\sin\frac{2k\pi}{n} = 2^m\prod_{k=1}^m\sin\frac{k\pi}{n}\cdot\prod_{k=1}^m\cos\frac{k\pi}{n}.$$
+  We show that the left side equals the product $\prod_{k=1}^m\sin\frac{k\pi}{n}$. If $2k \le m$, the factor $\sin\frac{2k\pi}{n}$ is the term with index $2k$. If $2k \gt m$, then $\sin\frac{2k\pi}{n} = \sin\frac{(n - 2k)\pi}{n}$, and $1 \le n - 2k \le m$. The map $k \mapsto 2k$ or $k \mapsto n - 2k$, respectively, sends the set $\{1, \ldots, m\}$ into itself. It is also injective: the values of the first kind are even, those of the second kind are odd ($n$ is odd), and within each kind they are distinct. So it is a bijection, and the two products contain the same factors. Canceling (the sines are positive): $2^m\prod\cos\frac{k\pi}{n} = 1$.</p>
+</div>
+
+<div class="box example" data-title="the second opening question">
+  <p>$n = 7$, $m = 3$:
+  $$\begin{gathered}\sin\frac{\pi}{7}\sin\frac{2\pi}{7}\sin\frac{3\pi}{7} = \frac{\sqrt7}{8},\\ \cos\frac{\pi}{7}\cos\frac{2\pi}{7}\cos\frac{3\pi}{7} = \frac18.\end{gathered}$$
+  Dividing the two gives $\tan\frac{\pi}{7}\tan\frac{2\pi}{7}\tan\frac{3\pi}{7} = \sqrt7$.</p>
+</div>
+
+<div class="box example" data-title="$\sin 1^\circ\cdot\sin 2^\circ\cdots\sin 89^\circ$">
+  <p>The theorem for $n = 180$ (and $\frac{\pi}{180} = 1^\circ$): $\prod_{k=1}^{179}\sin k^\circ = \frac{180}{2^{179}}$. The factors with indices $k$ and $180 - k$ are equal, and the middle one is $\sin 90^\circ = 1$. Therefore
+  $$\Bigl(\prod_{k=1}^{89}\sin k^\circ\Bigr)^2 = \frac{180}{2^{179}} = \frac{360}{2^{180}},$$
+  so (positive factors!)
+  $$\prod_{k=1}^{89}\sin k^\circ = \frac{\sqrt{360}}{2^{90}} = \frac{6\sqrt{10}}{2^{90}}.$$</p>
+</div>
+
+<h2>Colorings and Tilings with Roots of Unity</h2>
+
+<p>In the lesson <a href="../6/6-combinatorics-05.html">Colorings and Tilings</a>, on a board colored diagonally with $k$ colors, every $1 \times k$ tile covered exactly one square of each color. For specific boards (for example the $10 \times 10$ board) we then had to compare the number of squares of each color. Roots of unity turn this counting into algebra. Instead of colors, we write <strong>weights</strong> on the squares: the weight of the square $(x,\,y)$ is $\eta^{x+y}$, where $\eta$ is a primitive $k$th root of unity. Then instead of “one square of each color&rdquo; we get that <em>every tile has weight $0$</em>. And the weight of the board becomes a product, from which we can read off immediately when it is $0$.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 258 250" role="img" aria-label="6-by-6 board; the square (x, y) contains i to the power x + y; two highlighted 1-by-4 strips, each covering the weights 1, i, −1, −i">
+    <g font-size="12" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="57" y="28">0</text>
+      <text x="91" y="28">1</text>
+      <text x="125" y="28">2</text>
+      <text x="159" y="28">3</text>
+      <text x="193" y="28">4</text>
+      <text x="227" y="28">5</text>
+      <text x="28" y="57">0</text>
+      <text x="28" y="91">1</text>
+      <text x="28" y="125">2</text>
+      <text x="28" y="159">3</text>
+      <text x="28" y="193">4</text>
+      <text x="28" y="227">5</text>
+      <text x="142" y="14" font-style="italic" font-size="13">x</text>
+      <text x="12" y="142" font-style="italic" font-size="13">y</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="0.8">
+      <rect x="40" y="36" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="74" y="36" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="108" y="36" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="142" y="36" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="176" y="36" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="210" y="36" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="40" y="70" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="74" y="70" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="108" y="70" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="142" y="70" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="176" y="70" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="210" y="70" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="40" y="104" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="74" y="104" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="108" y="104" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="142" y="104" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="176" y="104" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="210" y="104" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="40" y="138" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="74" y="138" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="108" y="138" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="142" y="138" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="176" y="138" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="210" y="138" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="40" y="172" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="74" y="172" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="108" y="172" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="142" y="172" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="176" y="172" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="210" y="172" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="40" y="206" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="74" y="206" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+      <rect x="108" y="206" width="34" height="34" fill="var(--orange)" fill-opacity="0.2"/>
+      <rect x="142" y="206" width="34" height="34" fill="var(--red)" fill-opacity="0.2"/>
+      <rect x="176" y="206" width="34" height="34" fill="var(--blue)" fill-opacity="0.2"/>
+      <rect x="210" y="206" width="34" height="34" fill="var(--green)" fill-opacity="0.2"/>
+    </g>
+    <g font-size="13" text-anchor="middle" fill="currentColor">
+      <text x="57" y="57.5">1</text>
+      <text x="91" y="57.5"><tspan font-style="italic">i</tspan></text>
+      <text x="125" y="57.5">−1</text>
+      <text x="159" y="57.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="193" y="57.5">1</text>
+      <text x="227" y="57.5"><tspan font-style="italic">i</tspan></text>
+      <text x="57" y="91.5"><tspan font-style="italic">i</tspan></text>
+      <text x="91" y="91.5">−1</text>
+      <text x="125" y="91.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="159" y="91.5">1</text>
+      <text x="193" y="91.5"><tspan font-style="italic">i</tspan></text>
+      <text x="227" y="91.5">−1</text>
+      <text x="57" y="125.5">−1</text>
+      <text x="91" y="125.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="125" y="125.5">1</text>
+      <text x="159" y="125.5"><tspan font-style="italic">i</tspan></text>
+      <text x="193" y="125.5">−1</text>
+      <text x="227" y="125.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="57" y="159.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="91" y="159.5">1</text>
+      <text x="125" y="159.5"><tspan font-style="italic">i</tspan></text>
+      <text x="159" y="159.5">−1</text>
+      <text x="193" y="159.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="227" y="159.5">1</text>
+      <text x="57" y="193.5">1</text>
+      <text x="91" y="193.5"><tspan font-style="italic">i</tspan></text>
+      <text x="125" y="193.5">−1</text>
+      <text x="159" y="193.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="193" y="193.5">1</text>
+      <text x="227" y="193.5"><tspan font-style="italic">i</tspan></text>
+      <text x="57" y="227.5"><tspan font-style="italic">i</tspan></text>
+      <text x="91" y="227.5">−1</text>
+      <text x="125" y="227.5">−<tspan font-style="italic">i</tspan></text>
+      <text x="159" y="227.5">1</text>
+      <text x="193" y="227.5"><tspan font-style="italic">i</tspan></text>
+      <text x="227" y="227.5">−1</text>
+    </g>
+    <rect x="76" y="72" width="132" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <rect x="212" y="106" width="30" height="132" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+  </svg>
+
+  <figcaption>The weight of the square $(x,\,y)$ of the $6 \times 6$ board is $i^{x+y}$ ($k = 4$, $\eta = i$). Wherever we place a $1 \times 4$ strip, horizontally or vertically, its weights are $1, i, -1, -i$ up to a factor $i^s$, so their sum is $0$. The weight of the board, however, is $(1 + i + \ldots + i^5)^2 = (1 + i)^2 = 2i \ne 0$, so the board cannot be tiled with such strips.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Klarner's theorem via roots of unity">
+  <p>Let $k \ge 1$. An $m \times n$ board can be tiled with $1 \times k$ strips (which may be placed both horizontally and vertically) if and only if $k \mid m$ or $k \mid n$.</p>
+</div>
+<div class="box proof">
+  <p>If $k \mid m$ or $k \mid n$, the board can obviously be cut into strips. The case $k = 1$ is trivial, so let $k \ge 2$ and suppose a tiling exists. Label the squares $(x,\,y)$, where $0 \le x \lt m$, $0 \le y \lt n$. Let $\eta$ be a primitive $k$th root of unity, and let the weight of the square $(x,\,y)$ be $\eta^{x+y}$.</p>
+  <p><strong>A strip has weight $0$.</strong> A horizontal strip covers the squares $(a,\,b), (a+1,\,b), \ldots, (a+k-1,\,b)$, and its total weight is
+  $$\eta^{a+b}(1 + \eta + \ldots + \eta^{k-1}) = 0,$$
+  because $\eta \ne 1$. The same holds for vertical strips.</p>
+  <p><strong>The weight of the board is a product.</strong> Expanding the parentheses,
+  $$\begin{aligned}W &= \sum_{x=0}^{m-1}\sum_{y=0}^{n-1}\eta^{x+y}\\ &= \Bigl(\sum_{x=0}^{m-1}\eta^x\Bigr)\Bigl(\sum_{y=0}^{n-1}\eta^y\Bigr)\\ &= \frac{(\eta^m - 1)(\eta^n - 1)}{(\eta - 1)^2}.\end{aligned}$$</p>
+  <p><strong>Comparison.</strong> The tiling covers every square exactly once, so $W$ is the sum of the weights of the strips, that is, $W = 0$. Hence $\eta^m = 1$ or $\eta^n = 1$. Since the order of $\eta$ is $k$, this means that $k \mid m$ or $k \mid n$.</p>
+</div>
+
+<div class="box note" data-title="why is this better than coloring?">
+  <p>If we label each square with its color, $(x + y) \bmod k$, then the weight is $\eta^{\text{color}}$. In the previous lesson, diagonal coloring worked for specific boards (for example the $10 \times 10$ board) by comparing the counts of the colors. There we obtained the general $m \times n$ case from the theorem on rectangles with integer sides (a direct coloring proof required carefully counting the colors of the leftover corner). Weighting with roots of unity unites the two ideas: the weight of the board factors into a product (just as $D(R) = \lambda(I)\cdot\lambda(J)$ there), and primitivity decides in a single step when it is $0$. In the proof <strong>it is essential that $\eta$ be primitive</strong>: if, for example, we took $\eta = -1$ with $k = 4$, we would only get the conclusion $2 \mid m$ or $2 \mid n$.</p>
+</div>
+
+<div class="box method" data-title="weighting with roots of unity">
+  <ol>
+    <li>Assign weights of the form $\alpha^x\beta^y$ to the squares (points, numbers). The weight of a tile is then the product of a “translation&rdquo; factor ($\alpha^a\beta^b$) and a polynomial value computed from the shape of the tile.</li>
+    <li>Choose $\alpha$ and $\beta$ so that the polynomial of every allowed tile is $0$. This is where roots of unity come in: $1 + \alpha + \ldots + \alpha^{k-1} = 0 \iff \alpha$ is a $k$th root of unity other than $1$.</li>
+    <li>The weight of the large shape usually factors into a product (a product of geometric sums). Show that it is not $0$, or read off when it is $0$.</li>
+  </ol>
+  <p>The same works for partitions of sets of integers. There the “squares&rdquo; are the integers, and the weight of the number $m$ is $x^m$. The next example shows this.</p>
+</div>
+
+<div class="box example" data-title="partitions into arithmetic sequences (a conjecture of Erdős, the Mirsky–Newman theorem)">
+  <p>The set of positive integers has been partitioned into $s \ge 2$ pairwise disjoint infinite arithmetic sequences:
+  $$A_j = \{a_j,\ a_j + d_j,\ a_j + 2d_j,\ \ldots\}$$
+  ($j = 1, \ldots, s$), where $a_j \ge 1$ and $d_j \ge 1$ are integers. Prove that the largest common difference occurs for at least two of the sequences.</p>
+  <p><strong>Idea.</strong> We write the partition as a polynomial identity and then substitute a suitable root of unity. If the maximum $d_s$ occurred only once, then a primitive $d_s$th root of unity would make every term vanish except one.</p>
+  <p><strong>Setup.</strong> If some $d_j$ were $1$, then $A_j$ would contain all integers not less than $a_j$, and the other sequences could not be infinite. So every $d_j \ge 2$. Suppose, for contradiction, that $d_1, \ldots, d_{s-1} \lt d_s = d$. Let $L$ be the least common multiple of $d_1, \ldots, d_s$, and let $N_0 = \max_j a_j$.</p>
+  <p><strong>A window.</strong> Consider the “window&rdquo; $I = \{N_0, N_0 + 1, \ldots, N_0 + L - 1\}$. Since $a_j \le N_0$, the sequence $A_j$ contains exactly those numbers of $I$ that leave the same remainder as $a_j$ when divided by $d_j$. In a block of $L$ consecutive integers there are $\frac{L}{d_j}$ such numbers, spaced $d_j$ apart. If $b_j$ is the smallest of them, then because of the partition
+  $$\begin{aligned}\sum_{t \in I}x^t = \sum_{j=1}^{s}x^{b_j}\bigl(1 &+ x^{d_j} + x^{2d_j}\\ &+ \ldots + x^{L - d_j}\bigr).\end{aligned}$$
+  This is a polynomial identity, because every element of $I$ appears exactly once as an exponent on the right side.</p>
+  <p><strong>Substitution.</strong> Let $\zeta$ be a primitive $d$th root of unity. Since $d \mid L$, $\zeta^L = 1$.</p>
+  <ul>
+    <li>The left side is $\zeta^{N_0}(1 + \zeta + \ldots + \zeta^{L-1}) = 0$, because $\zeta \ne 1$ ($d \ge 2$) and $\zeta$ is an $L$th root of unity.</li>
+    <li>If $j \lt s$, then $q = \zeta^{d_j} \ne 1$, because $0 \lt d_j \lt d = \operatorname{ord}(\zeta)$. But $q^{L/d_j} = \zeta^L = 1$, so by the theorem the factor in parentheses, $1 + q + \ldots + q^{L/d_j - 1}$, is $0$.</li>
+    <li>In the term $j = s$ we have $\zeta^{d} = 1$, and the factor in parentheses equals $\frac Ld$.</li>
+  </ul>
+  <p>So the identity gives $0 = \zeta^{b_s}\cdot\frac{L}{d}$, which is impossible, since $\abs{\zeta^{b_s}} = 1$. This contradiction proves the claim. $\blacksquare$</p>
+  <p><em>Remark.</em> If two sequences both have common difference $d$, then in place of the term $j = s$ we have $\frac Ld(\zeta^{b} + \zeta^{b'})$, and this can be $0$. An example is the partition into the even and the odd numbers.</p>
+</div>
+
+<h2>Worked Competition Problems</h2>
+
+<p>In the next two problems, the roots of unity filter is applied to a generating polynomial in the form of a <em>product</em>. The product is evaluated with the identity $\prod(t - \eta^k y) = t^n - y^n$.</p>
+
+<div class="box example" data-title="subset sums by divisibility (classic)">
+  <p>How many subsets of $\{1, 2, \ldots, 2000\}$ (including the empty set) have an element sum divisible by $5$?</p>
+  <p><strong>Generating polynomial.</strong> Let
+  $$F(x) = \prod_{j=1}^{2000}(1 + x^j) = \sum_{A}x^{s(A)},$$
+  where $A$ runs over all subsets and $s(A)$ is the sum of the elements. (When we expand the product, from each factor we choose either $1$ or $x^j$. This means exactly that $j$ is not in $A$ or is in $A$, respectively.) So the coefficient of $x^t$ is the number of subsets with sum $s(A) = t$, and we want the sum of the coefficients with index $t$ such that $5 \mid t$.</p>
+  <p><strong>Filtering.</strong> If $\varepsilon$ is a primitive fifth root of unity, the number we want is $\frac15\sum_{k=0}^{4}F(\varepsilon^k)$. Here $F(1) = 2^{2000}$.</p>
+  <p><strong>The values $F(\eta)$.</strong> Let $\eta = \varepsilon^k$, $1 \le k \le 4$. Since $5$ is prime, $\eta$ is also primitive. The value $\eta^j$ depends only on the remainder $j \bmod 5$, and from $1$ to $2000$ every remainder occurs exactly $400$ times. Hence
+  $$F(\eta) = \Bigl(\prod_{r=0}^{4}(1 + \eta^r)\Bigr)^{400} = 2^{400},$$
+  because by Consequence 4, $\prod_r(1 + \eta^r) = 2$ for odd $n$.</p>
+  <p><strong>Result.</strong>
+  $$\frac{2^{2000} + 4\cdot 2^{400}}{5}.$$
+  (Check on a smaller case: for the set $\{1, \ldots, 20\}$ the same method gives $\frac{2^{20} + 4\cdot 2^4}{5} = 209{,}728$, and a computer count confirms this.)</p>
+</div>
+
+<div class="box example" data-title="IMO 1995/6">
+  <p>Let $p$ be an odd prime. Find the number of $p$-element subsets $A$ of $\{1, 2, \ldots, 2p\}$ such that $p \mid s(A)$.</p>
+  <p><strong>How could we come up with this?</strong> Now we have two conditions: the number of elements must be $p$, and the sum must be divisible by $p$. We could extend the product of the previous example with a second variable ($\prod(1 + yx^j)$). It is more clever to let the exponent of the variable $t$ count the elements and let the root of unity track the remainder.</p>
+  <p><strong>Step 1: two expansions of one product.</strong> Let $\eta$ be any primitive $p$th root of unity, and let
+  $$G(t) = \prod_{j=1}^{2p}(t - \eta^j).$$
+  Since $\eta$ is primitive, $\eta^1, \ldots, \eta^p$ are all the $p$th roots of unity, and $\eta^{p+j} = \eta^j$. So by the theorem,
+  $$G(t) = (t^p - 1)^2 = t^{2p} - 2t^p + 1.$$
+  On the other hand, when we expand the product, from each factor we choose either $t$ or $-\eta^j$. If we take the $-\eta^j$ exactly from the factors whose index $j$ is in the set $A$, the resulting term is $(-1)^{\abs A}\eta^{s(A)}t^{2p - \abs A}$. So the coefficient of $t^p$ is
+  $$\sum_{\abs A = p}(-1)^p\eta^{s(A)} = -\sum_{\abs A = p}\eta^{s(A)}$$
+  (since $p$ is odd). Comparing the two expansions, for every primitive $\eta$,
+  $$\sum_{\abs A = p}\eta^{s(A)} = 2.$$</p>
+  <p><strong>Step 2: filtering.</strong> Let $H(x) = \sum_{\abs A = p}x^{s(A)}$. This is a polynomial, and the number we want is the sum of the coefficients of the terms whose exponent of $x$ is divisible by $p$. If $\varepsilon$ is a primitive $p$th root of unity, then by the filter this equals
+  $$\frac1p\sum_{k=0}^{p-1}H(\varepsilon^k).$$
+  Here $H(1) = \binom{2p}{p}$. If $1 \le k \le p - 1$, then $\varepsilon^k$ is also primitive (since $p$ is prime), so by Step 1, $H(\varepsilon^k) = 2$.</p>
+  <p><strong>Result.</strong>
+  $$\frac{1}{p}\Bigl(\binom{2p}{p} + 2(p - 1)\Bigr) = 2 + \frac{1}{p}\Bigl(\binom{2p}{p} - 2\Bigr).$$
+  For example, $p = 3$: $\frac{20 + 4}{3} = 8$. (By direct count: $\{1, \ldots, 6\}$ indeed has $8$ three-element subsets with sum divisible by $3$.)</p>
+  <p><em>What should we watch out for?</em> A common mistake is to conclude from the equation $\sum_r N_r\eta^r = 2$ (where $N_r$ is the number of sets with $s(A) \equiv r$) right away that “$N_0 = 2$ and all other $N_r = 0$.&rdquo; This is false, since $1 + \eta + \ldots + \eta^{p-1} = 0$ is also a nontrivial relation. The right way is to write the equation for <em>every</em> primitive root of unity and then filter.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>$1 + z + \ldots + z^{n-1} = 0$ holds only if $z^n = 1$ and $z \ne 1$.</strong> Do not forget the term $z = 1$ (the $k = 0$ term of the filter, the main term).</li>
+    <li><strong>A root of unity that is not primitive.</strong> In the filter lemma, $\eta$ must be primitive. If its order is $d \lt n$, then $\sum_k\eta^{km}$ already equals $n$ whenever $d \mid m$, and the filter lets the wrong residue classes through. Likewise, in the tiling argument primitivity is needed so that $\eta^m = 1$ implies $k \mid m$.</li>
+    <li><strong>The factor $\eta^{-kr}$ and the factor $\frac1n$.</strong> For the residue class $r \ne 0$, without that factor we would get the terms with remainder $0$. Without $\frac1n$ we would get $n$ times the answer.</li>
+    <li><strong>$0^0$.</strong> If some $1 + \eta^k = 0$ (that is, $\eta^k = -1$), then $(1 + \eta^k)^n = 0$, but only for $n \ge 1$. The case $n = 0$ must be handled separately.</li>
+    <li><strong>The chord formula.</strong> $\abs{1 - \varepsilon^k} = 2\sin\frac{k\pi}{n}$ (not $2\sin\frac{2k\pi}{n}$), and only for $1 \le k \le n - 1$. The $k = 0$ factor is $0$, so in the product of sines $k$ runs from $1$ to $n - 1$.</li>
+    <li><strong>The sign of the square root.</strong> For the “halved&rdquo; products we may take the positive square root only because every factor is positive. This must be stated in the write-up.</li>
+    <li><strong>“The coefficients are all zero.&rdquo;</strong> The equation $c_0 + c_1\eta + \ldots + c_{n-1}\eta^{n-1} = 0$ does not imply that the $c_j$ are zero (see $1 + \eta + \ldots + \eta^{n-1} = 0$). In such cases you must either filter or cite an irreducibility theorem.</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it down?">
+  <ol>
+    <li><strong>Notation.</strong> State precisely what the root of unity is: “let $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$; this is a primitive $n$th root of unity.&rdquo; If you also use one of its powers, justify that it is primitive as well ($\gcd(k,\,n) = 1$, or $n$ is prime).</li>
+    <li><strong>Stating the lemma you use.</strong> Write down the filter lemma or the factorization $x^n - 1 = \prod(x - \varepsilon^k)$ so that it is clear which hypothesis (primitivity, $z \ne 1$) you are using.</li>
+    <li><strong>Interpreting the generating polynomial.</strong> If you expand a product, say which objects the terms correspond to, and why each appears exactly once.</li>
+    <li><strong>Interchanging the summations.</strong> For finite sums this is always allowed, but write out the double sum, because the grader looks for this step.</li>
+    <li><strong>The real form of the final result</strong>, and a check on a small case. If the result must be an integer but this is not obvious from the formula, show it in one sentence.</li>
+    <li><strong>The exceptional cases:</strong> $n = 0$, $k = 0$, $z = 1$, a factor that may be $0$.</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>“Cyclotomy&rdquo; (Latin <em>cyclotomia</em>, from the Greek for “circle cutting&rdquo;) means dividing the circle into equal parts, that is, constructing regular polygons. In 1796, at the age of eighteen, Carl Friedrich Gauss discovered that the regular $17$-gon can be constructed with compass and straightedge. To do this, he grouped the $17$th roots of unity into cleverly chosen sums that are, one after another, roots of quadratic equations. He published the result in 1801 in his book <em>Disquisitiones Arithmeticae</em>. Since then, roots of unity have been a common language of number theory, algebra, and combinatorics. In combinatorics the roots of unity filter is learned together with generating functions. The theorem on partitions into arithmetic sequences was conjectured by Paul Erdős and proved by Leon Mirsky and Donald J. Newman. The proof above is a simplified, polynomial version of their idea.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $\varepsilon = \cos\frac{2\pi}{20} + i\sin\frac{2\pi}{20}$. For how many of the numbers $k = 0, 1, \ldots, 19$ is the order of $\varepsilon^k$ exactly $10$?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>$\operatorname{ord}(\varepsilon^k) = 20 / \gcd(k,\,20)$.</p></details>
+  <details class="solution"><p>The order is $10$ if $\gcd(k,\,20) = 2$. Then $k = 2m$ ($0 \le m \le 9$), and $\gcd(2m,\,20) = 2\gcd(m,\,10) = 2$, that is, $\gcd(m,\,10) = 1$: $m \in \{1, 3, 7, 9\}$. So $k \in \{2, 6, 14, 18\}$, $4$ in all, which is $\varphi(10)$. This is no coincidence: the elements of order $10$ are exactly the primitive $10$th roots of unity, and these are all $20$th roots of unity. In general, if $d \mid n$, then exactly $\varphi(d)$ of the $n$th roots of unity have order $d$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Let $\varepsilon$ be a primitive seventh root of unity. What is the sum $\sum_{k=0}^{6}(1 + \varepsilon^k)^7$?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="hint"><p>Expand with the binomial theorem and interchange the summations.</p></details>
+  <details class="solution"><p>By the binomial theorem,
+  $$\sum_{k=0}^{6}(1 + \varepsilon^k)^7 = \sum_{j=0}^{7}\binom7j\sum_{k=0}^{6}\varepsilon^{kj}.$$
+  By the filter lemma, the inner sum is $7$ if $7 \mid j$, that is, $j = 0$ or $j = 7$, and $0$ otherwise. The result is $7\bigl(\binom70 + \binom77\bigr) = 14$. In general, $\sum_{k=0}^{n-1}(1 + \varepsilon^k)^n = 2n$ for every primitive $n$th root of unity.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="IMO 1963/5">
+  <p>Prove that $\cos\frac{\pi}{7} - \cos\frac{2\pi}{7} + \cos\frac{3\pi}{7} = \frac12$.</p>
+  <details class="hint"><p>Rewrite the sum in terms of the numbers $\cos\frac{2\pi}{7}, \cos\frac{4\pi}{7}, \cos\frac{6\pi}{7}$.</p></details>
+  <details class="solution"><p>Let $c_j = \cos\frac{j\pi}{7}$. Since $\cos(\pi - \alpha) = -\cos\alpha$, we have $c_1 = -c_6$ and $c_3 = -c_4$. So the left side is $-(c_2 + c_4 + c_6)$.</p>
+  <p>The real part of the sum of the seventh roots of unity is $0$: $1 + \sum_{k=1}^{6}\cos\frac{2k\pi}{7} = 0$. Here $\cos\frac{2k\pi}{7} = \cos\frac{2(7 - k)\pi}{7}$, so the terms $k$ and $7 - k$ can be paired: $1 + 2(c_2 + c_4 + c_6) = 0$. Hence $c_2 + c_4 + c_6 = -\frac12$, and the left side is $\frac12$. $\blacksquare$</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>Compute the sum $\binom{20}{1} + \binom{20}{5} + \binom{20}{9} + \binom{20}{13} + \binom{20}{17}$. Give a general formula for the sum $\sum_{j \equiv 1\ (4)}\binom nj$ ($n \ge 1$).</p>
+  <div class="check" data-answer="262144"></div>
+  <details class="hint"><p>Filter with the fourth roots of unity, with $r = 1$. Watch out for the factor $i^{-1} = -i$.</p></details>
+  <details class="solution"><p>The filter with $\eta = i$ and $f(x) = (1 + x)^n$:
+  $$\begin{aligned}S &= \tfrac14\Bigl(2^n + i^{-1}(1 + i)^n\\ &\qquad + i^{-2}\cdot 0^n + i^{-3}(1 - i)^n\Bigr).\end{aligned}$$
+  Here $0^n = 0$ ($n \ge 1$), $i^{-1} = -i$, $i^{-3} = i$. Since $(1 + i)^n = 2^{n/2}\bigl(\cos\frac{n\pi}{4} + i\sin\frac{n\pi}{4}\bigr)$ and $(1 - i)^n$ is its conjugate, the two terms together give
+  $$\begin{aligned}&-i\bigl((1 + i)^n - (1 - i)^n\bigr)\\ &\quad= -i\cdot 2^{n/2}\cdot 2i\sin\frac{n\pi}{4}\\ &\quad= 2^{\frac n2 + 1}\sin\frac{n\pi}{4}.\end{aligned}$$
+  Therefore
+  $$\sum_{j \equiv 1\ (4)}\binom nj = 2^{n-2} + 2^{\frac{n-2}{2}}\sin\frac{n\pi}{4}.$$
+  If $n = 20$, then $\sin 5\pi = 0$, so the sum is $2^{18} = 262{,}144$. Check: $20 + 15{,}504 + 167{,}960 + 77{,}520 + 1140 = 262{,}144$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $S_r = \sum_{j \equiv r\ (3)}\binom nj$ ($r = 0, 1, 2$). Prove that for every $n \ge 0$, two of the numbers $S_0, S_1, S_2$ are equal and the third differs from them by $1$. Which is the “odd one out&rdquo; for $n = 2026$?</p>
+  <ul class="mc">
+    <li>$S_0$, and it is $1$ greater than the other two</li>
+    <li>$S_0$, and it is $1$ less than the other two</li>
+    <li>$S_2$, and it is $1$ less than the other two</li>
+    <li data-correct>$S_2$, and it is $1$ greater than the other two</li>
+  </ul>
+  <details class="solution"><p>By the worked example, $S_r = \frac13\bigl(2^n + 2\cos\frac{(n - 2r)\pi}{3}\bigr)$. The three angles $\frac{n\pi}{3}$, $\frac{(n-2)\pi}{3}$, and $\frac{(n-4)\pi}{3}$ are $\frac{2\pi}{3}$ apart, and each is an integer multiple of $\frac\pi3$. So their cosines are either $\{1, -\frac12, -\frac12\}$ or $\{-1, \frac12, \frac12\}$ (the first coordinates of the vertices of an equilateral triangle with one vertex at $\pm1$). The values of $2\cos$ are therefore $\{2, -1, -1\}$ or $\{-2, 1, 1\}$. Two are equal and the third differs by $3$; dividing by $3$ gives the difference of $1$.</p>
+  <p>$n = 2026$: $2026 = 6\cdot 337 + 4$. Then $\cos\frac{4\pi}{3} = -\frac12$ ($r = 0$), $\cos\frac{2\pi}{3} = -\frac12$ ($r = 1$), and $\cos 0 = 1$ ($r = 2$). This is the first type: $S_2 = \frac{2^{2026} + 2}{3}$, $S_0 = S_1 = \frac{2^{2026} - 1}{3}$. So $S_2$ is the odd one out, and it is $1$ greater than the other two: $S_2 - S_0 = \frac{2 - (-1)}{3} = 1$.</p></details>
+</div>
+
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Compute the product $\tan\frac{\pi}{7}\cdot\tan\frac{2\pi}{7}\cdot\tan\frac{3\pi}{7}$, and in general the product $\prod_{k=1}^{m}\tan\frac{k\pi}{2m+1}$.</p>
+  <div class="check" data-answer="sqrt(7)" data-tol="1e-4"></div>
+  <details class="solution"><p>Let $n = 2m + 1$. For the indices $k = 1, \ldots, m$ we have $0 \lt \frac{k\pi}{n} \lt \frac\pi2$, so every cosine is positive and the tangents are defined. By the corollary for odd $n$,
+  $$\begin{aligned}\prod_{k=1}^{m}\tan\frac{k\pi}{n} &= \frac{\prod_k\sin\frac{k\pi}{n}}{\prod_k\cos\frac{k\pi}{n}}\\ &= \frac{\sqrt n/2^m}{1/2^m} = \sqrt{2m+1}.\end{aligned}$$
+  If $m = 3$, the result is $\sqrt7 \approx 2.6458$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>How many subsets of $\{1, 2, \ldots, 10\}$ (including the empty set) have an element sum divisible by $4$?</p>
+  <div class="check" data-answer="256"></div>
+  <details class="hint"><p>Filter the polynomial $F(x) = \prod_{j=1}^{10}(1 + x^j)$ with the fourth roots of unity. Look at which factor becomes $0$.</p></details>
+  <details class="solution"><p>As in the worked example, the number we want is $\frac14\bigl(F(1) + F(i) + F(-1) + F(-i)\bigr)$, where $F(x) = \prod_{j=1}^{10}(1 + x^j)$. Here $F(1) = 2^{10}$. In $F(i)$ the factor $j = 2$ is $1 + i^2 = 0$, and likewise in $F(-i)$ it is $1 + (-i)^2 = 0$. In $F(-1)$ the factor $j = 1$ is $1 + (-1) = 0$. So the number we want is exactly $\frac{2^{10}}{4} = 256$.</p>
+  <p><em>Second solution.</em> The result shows that the subset sums are distributed <em>exactly</em> evenly among the $4$ residue classes. There is also a direct reason for this. Fix a set $B \subseteq \{3, \ldots, 10\}$, and let its sum be $s$. The sets $B$, $B \cup \{1\}$, $B \cup \{2\}$, $B \cup \{1, 2\}$ have sums $s, s+1, s+2, s+3$, and exactly one of these is divisible by $4$. So the number of good sets equals the number of sets $B$, which is $2^8 = 256$. (The same argument gives $2^{n-2}$ for every $n \ge 2$. The example with $5$ has no such simple structure; there the “error term&rdquo; of the filter, $4\cdot 2^{400}$, is not zero.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic, proof">
+  <p>Every interior angle of a convex hexagon is $120^\circ$, and its sides, in order, are $a_1, a_2, \ldots, a_6$. Prove that
+  $$a_1 - a_4 = a_5 - a_2 = a_3 - a_6.$$</p>
+  <details class="hint"><p>Walk around the hexagon. At each vertex you turn by $60^\circ$. Write the side vectors as complex numbers using a primitive sixth root of unity.</p></details>
+  <details class="solution"><p>Place the hexagon in the complex plane so that the first side points in the direction of the positive real axis, and traverse it counterclockwise. At each vertex the direction of travel turns by $180^\circ - 120^\circ = 60^\circ$. If $\zeta = \cos\frac\pi3 + i\sin\frac\pi3$, then the $j$th side vector is $a_j\zeta^{j-1}$, and the hexagon closes up:
+  $$\begin{aligned}&a_1 + a_2\zeta + a_3\zeta^2\\ &\quad+ a_4\zeta^3 + a_5\zeta^4 + a_6\zeta^5 = 0.\end{aligned}$$
+  Here $\zeta^3 = -1$, so
+  $$\begin{aligned}&(a_1 - a_4) + (a_2 - a_5)\zeta\\ &\quad+ (a_3 - a_6)\zeta^2 = 0.\end{aligned}$$
+  $\zeta$ is a primitive sixth root of unity and a root of the polynomial $x^3 + 1 = (x + 1)(x^2 - x + 1)$, but $\zeta \ne -1$. Hence $\zeta^2 - \zeta + 1 = 0$, that is, $\zeta^2 = \zeta - 1$. Substituting this:
+  $$\begin{aligned}&\bigl(a_1 - a_4 - a_3 + a_6\bigr)\\ &\quad+ \bigl(a_2 - a_5 + a_3 - a_6\bigr)\zeta = 0.\end{aligned}$$
+  The expressions in parentheses are real, and the imaginary part of $\zeta$ is not $0$. The imaginary part shows that the second expression is $0$, and then the real part shows that the first one is too. Hence $a_1 - a_4 = a_3 - a_6$ and $a_3 - a_6 = a_5 - a_2$. $\blacksquare$</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="classic, proof">
+  <p><strong>a)</strong> For which integers $n \ge 1$ is the polynomial $x^{2n} + x^n + 1$ divisible by the polynomial $x^2 + x + 1$?<br>
+  <strong>b)</strong> Prove that $x^{44} + x^{33} + x^{22} + x^{11} + 1$ is divisible by the polynomial $x^4 + x^3 + x^2 + x + 1$.</p>
+  <details class="hint"><p>A polynomial $D$ that has as many distinct roots as its degree divides $P$ if and only if every root of $D$ is also a root of $P$. What are the roots of $D$?</p></details>
+  <details class="solution"><p><strong>The principle.</strong> If the polynomial $D$ has degree $m$ and $m$ distinct roots $r_1, \ldots, r_m$, each of which is also a root of $P$, then by repeated application of the factor theorem $P = (x - r_1)\cdots(x - r_m)\,Q$, and $D$ is a constant multiple of $(x - r_1)\cdots(x - r_m)$. If $D$ is monic with integer coefficients, then the quotient also has integer coefficients. Conversely, if $D \mid P$, then the roots of $D$ are also roots of $P$.</p>
+  <p><strong>a)</strong> $x^2 + x + 1 = (x - \omega)(x - \omega^2)$; its roots are the primitive third roots of unity. Since $\omega^n$ depends only on the remainder $n \bmod 3$:</p>
+  <ul>
+    <li>if $3 \mid n$: $\omega^{2n} + \omega^n + 1 = 3 \ne 0$;</li>
+    <li>if $n \equiv 1$: $\omega^2 + \omega + 1 = 0$;</li>
+    <li>if $n \equiv 2$: $\omega^4 + \omega^2 + 1 = \omega + \omega^2 + 1 = 0$.</li>
+  </ul>
+  <p>The root $\omega^2$ gives the same result, because $\omega^2$ is also a primitive third root of unity (or by conjugation). So the answer is: the polynomial is divisible if and only if $3 \nmid n$.</p>
+  <p><strong>b)</strong> $x^4 + x^3 + x^2 + x + 1 = \frac{x^5 - 1}{x - 1}$; its roots are the four primitive fifth roots of unity, $\eta \ne 1$, $\eta^5 = 1$. These are distinct. Since $11 \equiv 1 \pmod 5$, $\eta^{11k} = \eta^k$, so
+  $$\begin{aligned}&\eta^{44} + \eta^{33} + \eta^{22} + \eta^{11} + 1\\ &\quad= \eta^4 + \eta^3 + \eta^2 + \eta + 1 = 0.\end{aligned}$$
+  By the principle, the divisibility holds. $\blacksquare$</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="classic">
+  <p>The circumcircle of the regular polygon $A_0A_1\ldots A_{n-1}$ ($n \ge 3$) has radius $1$, and $P$ is an arbitrary point of this circle. Prove that $\sum_k PA_k^2 = 2n$ and $\sum_k PA_k^4 = 6n$, regardless of the position of $P$. What is the sum $\sum_k PA_k^4$ for $n = 5$?</p>
+  <div class="check" data-answer="30"></div>
+  <details class="hint"><p>$\abs{u}^2 = u\bar u$, and if $\abs w = 1$, then $\bar w = w^{-1}$.</p></details>
+  <details class="solution"><p>Let the circle be the unit circle, $A_k = \varepsilon^k$ (where $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$), and $P = z$, $\abs z = 1$. Let $w_k = \bar z\varepsilon^k$; then $\abs{w_k} = 1$, and
+  $$\begin{aligned}PA_k^2 &= \abs{z - \varepsilon^k}^2\\ &= (z - \varepsilon^k)(\bar z - \bar\varepsilon^k)\\ &= 2 - w_k - \bar w_k.\end{aligned}$$
+  By the filter lemma, $\sum_k w_k = \bar z\sum_k\varepsilon^k = 0$, and $\sum_k\bar w_k = \overline{\sum_k w_k} = 0$. Hence $\sum_k PA_k^2 = 2n$.</p>
+  <p>For the fourth power, square this and use $w_k\bar w_k = 1$:
+  $$\begin{aligned}PA_k^4 &= (2 - w_k - \bar w_k)^2\\ &= 6 - 4w_k - 4\bar w_k + w_k^2 + \bar w_k^2.\end{aligned}$$
+  Here $\sum_k w_k^2 = \bar z^2\sum_k\varepsilon^{2k} = 0$, because $n \nmid 2$ (this is where we need $n \ge 3$). Its conjugate is also $0$, so $\sum_k PA_k^4 = 6n$. For $n = 5$ this is $30$.</p>
+  <p><em>Remark.</em> For $n = 2$ the second statement is false: if $P = A_0$, then $\sum PA_k^4 = 0 + 2^4 = 16 \ne 12$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="USAMO 1976/5, proof">
+  <p>The polynomials $P$, $Q$, $R$, $S$ satisfy
+  $$\begin{aligned}&P(x^5) + xQ(x^5) + x^2R(x^5)\\ &\quad= (x^4 + x^3 + x^2 + x + 1)\,S(x).\end{aligned}$$
+  Prove that $x - 1$ is a factor of $P(x)$.</p>
+  <details class="hint"><p>Substitute the four primitive fifth roots of unity. What can you say about the polynomial $g(x) = P(1) + Q(1)\,x + R(1)\,x^2$?</p></details>
+  <details class="solution"><p><strong>How could we come up with this?</strong> If $x$ is a fifth root of unity, then $x^5 = 1$, so the values $P(x^5)$, $Q(x^5)$, $R(x^5)$ simplify to $P(1)$, $Q(1)$, $R(1)$ all at once. And the right side vanishes exactly at the fifth roots of unity.</p>
+  <p><strong>Substitution.</strong> Let $\varepsilon$ be a primitive fifth root of unity. By Consequence 1 (with $n = 5$), $x^4 + x^3 + x^2 + x + 1 = \prod_{k=1}^{4}(x - \varepsilon^k)$, so its roots are the distinct numbers $\varepsilon, \varepsilon^2, \varepsilon^3, \varepsilon^4$. Substitute $x = \varepsilon^k$ ($1 \le k \le 4$). The right side is $0$, and $(\varepsilon^k)^5 = 1$, so
+  $$P(1) + \varepsilon^kQ(1) + \varepsilon^{2k}R(1) = 0.$$
+  Let $a = P(1)$, $b = Q(1)$, $c = R(1)$, and $g(x) = a + bx + cx^2$. The previous equation says that $g(\varepsilon^k) = 0$ for all $1 \le k \le 4$.</p>
+  <p><strong>Finishing by filtering.</strong> Apply the filter theorem to the polynomial $g$ with $n = 5$ and $\eta = \varepsilon$. At most three coefficients of $g$ are nonzero: $a$, $b$, and $c$ (the coefficients of $x^0$, $x^1$, $x^2$). So exactly one coefficient falls into each of the residue classes $r = 0, 1, 2$:
+  $$\begin{aligned}a &= \frac15\sum_{k=0}^{4}g(\varepsilon^k),\\ b &= \frac15\sum_{k=0}^{4}\varepsilon^{-k}g(\varepsilon^k),\\ c &= \frac15\sum_{k=0}^{4}\varepsilon^{-2k}g(\varepsilon^k).\end{aligned}$$
+  The terms with $k \ge 1$ are all zero, and the $k = 0$ term is $g(1) = a + b + c$ in all three. Hence $a = b = c = \frac{a + b + c}{5}$. From this, $a = \frac{3a}{5}$, that is, $a = 0$, and so $b = c = 0$ as well.</p>
+  <p><strong>Finishing by degree.</strong> The same thing, more briefly: if $g$ is not the zero polynomial, then it has degree at most two, and so it has at most two roots. But it has four distinct roots. Hence $g = 0$, that is, $a = b = c = 0$.</p>
+  <p>Either way $P(1) = 0$, so by the factor theorem $x - 1 \mid P(x)$. $\blacksquare$</p>
+  <p><em>Remark.</em> It turned out that $Q(1) = R(1) = 0$ as well. The generalization is proved the same way: if $n \ge 2$ and $\sum_{j=0}^{n-2}x^jP_j(x^n)$ is divisible by the polynomial $1 + x + \ldots + x^{n-1}$, then $P_j(1) = 0$ for every $j$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic, proof">
+  <p>Let $n \ge 2$ be an integer and $f(x) = (x + 1)^n - x^n - 1$. Prove that $f$ is divisible by $(x^2 + x + 1)^2$ if and only if $n \equiv 1 \pmod 6$.</p>
+  <details class="hint"><p>Double root: $f(\omega) = f'(\omega) = 0$. Use $1 + \omega = -\omega^2$ and the fact that $-\omega$ is a primitive sixth root of unity.</p></details>
+  <details class="solution"><p><strong>Reduction.</strong> $(x^2 + x + 1)^2 = (x - \omega)^2(x - \bar\omega)^2$, and $\omega \ne \bar\omega$. By the fundamental theorem of algebra, the factored form of $f$ shows that $(x^2 + x + 1)^2 \mid f$ if and only if both $\omega$ and $\bar\omega$ are roots of $f$ of multiplicity at least two. (The quotient then has integer coefficients, because the divisor is monic with integer coefficients.) Since $f$ has real coefficients, $f(\bar\omega) = \overline{f(\omega)}$ and $f'(\bar\omega) = \overline{f'(\omega)}$. So the condition can be written as: $f(\omega) = 0$ and $f'(\omega) = 0$.</p>
+  <p><strong>The derivative.</strong> $f'(x) = n(x + 1)^{n-1} - nx^{n-1}$. Since $1 + \omega = -\omega^2$,
+  $$f'(\omega) = n\bigl((-\omega^2)^{n-1} - \omega^{n-1}\bigr).$$
+  This is $0$ if and only if $(-\omega^2)^{n-1} = \omega^{n-1}$. Dividing by $\omega^{n-1} \ne 0$: $(-\omega)^{n-1} = 1$. Here $-\omega = \frac12 - \frac{\sqrt3}{2}i = \cos\frac{-\pi}{3} + i\sin\frac{-\pi}{3}$, whose order is $6$. So by the lemma on the order, $f'(\omega) = 0 \iff 6 \mid n - 1$.</p>
+  <p><strong>The value.</strong> If $n \equiv 1 \pmod 6$, then $n$ is odd, $\omega^n = \omega$, $\omega^{2n} = \omega^2$, so
+  $$\begin{aligned}f(\omega) &= (-\omega^2)^n - \omega^n - 1\\ &= -\omega^2 - \omega - 1 = 0.\end{aligned}$$
+  Hence $f(\omega) = f'(\omega) = 0 \iff n \equiv 1 \pmod 6$. $\blacksquare$</p>
+  <p><em>Remark.</em> Computing the value $f(\omega) = (-1)^n\omega^{2n} - \omega^n - 1$ in the six cases according to $n \bmod 6$ also shows that $x^2 + x + 1 \mid f \iff n \equiv \pm 1 \pmod 6$. For example, for $n = 7$, $f(x) = 7x(x + 1)(x^2 + x + 1)^2$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>Prove that for every integer $n \ge 2$,
+  $$\sum_{k=1}^{n-1}\frac{1}{\sin^2\frac{k\pi}{n}} = \frac{n^2 - 1}{3}.$$
+  What is the sum for $n = 7$?</p>
+  <div class="check" data-answer="16"></div>
+  <details class="hint"><p>Let $w_k = \frac{1}{1 - \varepsilon^k}$. Show that $\frac{1}{\abs{1 - \varepsilon^k}^2} = w_k - w_k^2$, and find a polynomial whose roots are the $w_k$.</p></details>
+  <details class="solution"><p><strong>1. Rewriting.</strong> Let $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$, and for $1 \le k \le n - 1$ let $u = \varepsilon^k$, $w_k = \frac{1}{1 - u}$. Since $\bar u = \frac1u$,
+  $$\frac{1}{1 - \bar u} = \frac{u}{u - 1} = 1 - \frac{1}{1 - u} = 1 - w_k,$$
+  so $\frac{1}{\abs{1 - u}^2} = \frac{1}{(1 - u)(1 - \bar u)} = w_k(1 - w_k)$. By the chord formula, the left side is $\frac{1}{4\sin^2(k\pi/n)}$. So the required sum is $4\bigl(\sum_k w_k - \sum_k w_k^2\bigr)$.</p>
+  <p><strong>2. The polynomial of the $w_k$.</strong> If $w = \frac{1}{1 - u}$, then $u = \frac{w - 1}{w}$, and $u^n = 1$ means that $(w - 1)^n = w^n$. So the $w_k$ are roots of the polynomial
+  $$\begin{aligned}R(w) &= w^n - (w - 1)^n\\ &= nw^{n-1} - \tbinom n2 w^{n-2}\\ &\quad+ \tbinom n3 w^{n-3} - \ldots\end{aligned}$$
+  This polynomial has degree $n - 1$, and $w_1, \ldots, w_{n-1}$ are $n - 1$ distinct numbers (different $u$ give different $w$). So they are all the roots of $R$.</p>
+  <p><strong>3. Vieta.</strong>
+  $$\begin{aligned}\sigma_1 &= \sum_k w_k = \frac{\binom n2}{n} = \frac{n-1}{2},\\ \sigma_2 &= \sum_{k \lt l}w_kw_l = \frac{\binom n3}{n} = \frac{(n-1)(n-2)}{6}.\end{aligned}$$
+  Hence
+  $$\begin{aligned}\sum_k w_k^2 &= \sigma_1^2 - 2\sigma_2\\ &= \frac{(n-1)^2}{4} - \frac{(n-1)(n-2)}{3}\\ &= \frac{(n-1)(5 - n)}{12}.\end{aligned}$$</p>
+  <p><strong>4. Summing up.</strong>
+  $$\begin{aligned}\sum_{k=1}^{n-1}\frac{1}{\sin^2\frac{k\pi}{n}} &= 4\sum_k w_k - 4\sum_k w_k^2\\ &= 2(n-1) - \frac{(n-1)(5-n)}{3}\\ &= \frac{(n-1)(n+1)}{3}.\end{aligned}$$
+  (For $n = 2$ we have $\binom23 = 0$, and the computation is still valid.) If $n = 7$: $\frac{48}{3} = 16$. $\blacksquare$</p>
+  <p><em>By-product:</em> $\sum_{k=1}^{n-1}\frac{1}{1 - \varepsilon^k} = \frac{n-1}{2}$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="de Bruijn, proof">
+  <p>An $a \times b \times c$ rectangular box (with positive integer edges) has been filled without gaps or overlaps with $1 \times 1 \times k$ bricks. The bricks are parallel to the edges but may point in any direction. Prove that $k$ divides at least one of the numbers $a$, $b$, $c$.</p>
+  <details class="hint"><p>Let the weight of the unit cube $(x,\,y,\,z)$ be $\eta^{x+y+z}$.</p></details>
+  <details class="solution"><p>The case $k = 1$ is trivial, so let $k \ge 2$, and let $\eta$ be a primitive $k$th root of unity. The unit cubes are $(x,\,y,\,z)$, where $0 \le x \lt a$, $0 \le y \lt b$, $0 \le z \lt c$. Let the weight of the cube $(x,\,y,\,z)$ be $\eta^{x+y+z}$.</p>
+  <p>A brick covers $k$ consecutive cubes in the direction of one of the axes, so the sum of its weights is $\eta^{s}(1 + \eta + \ldots + \eta^{k-1}) = 0$ (where $s$ is the coordinate sum of the first cube of the brick). So the weight of the box is $0$. On the other hand, the weight of the box factors into a product:
+  $$\begin{aligned}&\Bigl(\sum_{x=0}^{a-1}\eta^x\Bigr)\Bigl(\sum_{y=0}^{b-1}\eta^y\Bigr)\Bigl(\sum_{z=0}^{c-1}\eta^z\Bigr)\\ &\quad= \frac{(\eta^a - 1)(\eta^b - 1)(\eta^c - 1)}{(\eta - 1)^3}.\end{aligned}$$
+  This is $0$ if and only if $\eta^a = 1$, $\eta^b = 1$, or $\eta^c = 1$. Since the order of $\eta$ is $k$, this means that $k \mid a$, $k \mid b$, or $k \mid c$. $\blacksquare$</p>
+  <p><em>Remark.</em> The theorem is due to N. G. de Bruijn. The same proof works in any dimension.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>The $n$th roots of unity are $E_n = \{1, \varepsilon, \ldots, \varepsilon^{n-1}\}$, where $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$. We have $\varepsilon^a = \varepsilon^b \iff a \equiv b \pmod n$: multiplication is addition of exponents modulo $n$. Multiplication by $z \in E_n$ permutes $E_n$.</li>
+    <li>$\operatorname{ord}(z)$ is the smallest $d \ge 1$ with $z^d = 1$. Then $z^m = 1 \iff d \mid m$. If $\eta$ is primitive, then $\operatorname{ord}(\eta^k) = \frac{n}{\gcd(k,\,n)}$, so there are $\varphi(n)$ primitive $n$th roots of unity. For prime $n$, every $z \ne 1$ is primitive.</li>
+    <li><strong>Sum:</strong> if $z^n = 1$ and $z \ne 1$, then $1 + z + \ldots + z^{n-1} = 0$. <strong>Filter lemma:</strong> $\sum_{k=0}^{n-1}\eta^{km} = n$ if $n \mid m$, and $0$ otherwise.</li>
+    <li><strong>Filter:</strong> $\sum_{j \equiv r\ (n)}a_j = \frac1n\sum_k\eta^{-kr}f(\eta^k)$. The main term is $f(1)$. For example, $\sum_{j \equiv r\ (3)}\binom nj = \frac13\bigl(2^n + 2\cos\frac{(n-2r)\pi}{3}\bigr)$.</li>
+    <li><strong>Factorization:</strong> $x^n - 1 = \prod_k(x - \eta^k)$. From this, $\prod_{k=1}^{n-1}(1 - \eta^k) = n$, $\prod_k(t - \eta^ky) = t^n - y^n$, and $\prod_k g(\eta^k)$ can be computed from the $n$th powers of the roots of $g$.</li>
+    <li><strong>Sines:</strong> $\abs{1 - \varepsilon^k} = 2\sin\frac{k\pi}{n}$, so $\prod_{k=1}^{n-1}\sin\frac{k\pi}{n} = \frac{n}{2^{n-1}}$. For odd $n = 2m+1$, $\prod_{k=1}^m\sin\frac{k\pi}{n} = \frac{\sqrt n}{2^m}$ and $\prod_{k=1}^m\cos\frac{k\pi}{n} = \frac{1}{2^m}$.</li>
+    <li><strong>Tilings and partitions:</strong> with the weights $\eta^{x+y}$, every $1 \times k$ tile has weight $0$, and the weight of the board is a product. This yields the theorems of Klarner and de Bruijn, as well as the theorem on partitions into arithmetic sequences.</li>
+    <li>The equation $\sum c_r\eta^r = 0$ does not imply $c_r = 0$. Write it down for every primitive root of unity, and filter!</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

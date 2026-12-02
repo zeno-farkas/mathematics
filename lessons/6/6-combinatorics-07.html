@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Counting</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-07">
+<main class="lesson">
+
+<h1>Double Counting</h1>
+<p class="lead">If we count the same quantity in two different ways, the two results must agree. This self-evident observation is one of the strongest weapons of competition combinatorics: it yields identities and, when one side can only be bounded, sharp inequalities. In this lesson we learn the main faces of the method: row sums and column sums of tables, degrees, clubs and their members, monochromatic triangles, and finally bounds combined with the Cauchy–Schwarz inequality.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider three questions that at first glance have nothing in common.</p>
+<ol>
+  <li><strong>The committee.</strong> A committee held $40$ meetings in one year. Exactly $10$ members attended each meeting, and any two members sat together at no more than one meeting. Prove that the committee has at least $61$ members.</li>
+  <li><strong>The party.</strong> At a party of $6$ people, any two people either know each other or do not. Call a group of three people <em>homogeneous</em> if the three either all know each other or all are mutual strangers. How many homogeneous triples are there <em>for sure</em>?</li>
+  <li><strong>The deck of cards.</strong> We write down all $n!$ orderings of a deck of $n$ cards numbered $1$ through $n$. On average, how many cards are in their own position (the $k$th card in the $k$th position)?</li>
+</ol>
+<p>All three questions can be solved by finding a suitable set — pairs of members sitting together at a meeting, “bichromatic angles,” (ordering, card in its own position) pairs — and writing down its number of elements in <em>two ways</em>. The answers: the committee has at least $61$ members; there are at least $2$ homogeneous triples; on average exactly $1$ card, no matter how large $n$ is. By the end of the lesson we will have proved all three.</p>
+
+<h2>The Basic Idea: Row Sums and Column Sums</h2>
+<p>Imagine a table with a number in each cell. We can compute the sum of all the numbers row by row (first add up each row, then add the row sums) and also column by column. The two results are the same, since we added the same numbers, just grouped differently. In combinatorics the cells of the table usually contain $0$ or $1$: a $1$ if the row and the column are “related,” a $0$ if they are not.</p>
+
+<div class="box def" data-title="double counting">
+  <p>Let $A$ and $B$ be two finite sets, and let $S \subseteq A \times B$ be some set of pairs $(a,\,b)$ (the “related” pairs). For an element $a \in A$, let $r(a)$ denote the number of elements $b \in B$ with $(a,\,b) \in S$, and for an element $b \in B$, let $o(b)$ denote the number of elements $a \in A$ with $(a,\,b) \in S$. <strong>Double counting</strong> is the method of computing $|S|$ once grouped by the elements of $A$ and once grouped by the elements of $B$.</p>
+</div>
+
+<div class="box thm" data-title="the double counting principle">
+  <p>With the notation above,
+  $$\sum_{a \in A} r(a) \;=\; |S| \;=\; \sum_{b \in B} o(b).$$
+  In the language of tables: if the rows of a $0$–$1$ table correspond to the elements of $A$ and its columns to the elements of $B$, and the cell $(a,\,b)$ contains $1$ exactly when $(a,\,b) \in S$, then the sum of the row sums equals the sum of the column sums.</p>
+</div>
+<div class="box proof">
+  <p>Split $S$ into disjoint parts according to which element of $A$ is the first entry of a pair. The number of pairs starting with $a$ is $r(a)$, and every pair lands in exactly one part, so by the addition principle $|S| = \sum_{a \in A} r(a)$. Grouping by the second entry in the same way gives the other equality.</p>
+</div>
+
+<p>The principle is trivial — its power lies in <em>what</em> we choose as $S$. A first, simple application:</p>
+
+<div class="box example" data-title="positive rows, negative columns">
+  <p><strong>Question.</strong> Can real numbers be written in the cells of a $5 \times 5$ table so that every row sum is positive and every column sum is negative?</p>
+  <p><strong>Solution.</strong> No. Let $\Sigma$ denote the sum of the $25$ numbers. Adding row by row, $\Sigma$ is a sum of five positive numbers, so $\Sigma \gt 0$. Adding column by column, it is a sum of five negative numbers, so $\Sigma \lt 0$. Contradiction.</p>
+  <p><strong>What should we watch out for?</strong> This is not even a $0$–$1$ table: the principle works for arbitrary numbers, because it uses only the associativity and commutativity of addition.</p>
+</div>
+
+<h3>A number-theoretic table: the number of divisors</h3>
+<p>Let $t(k)$ denote the number of positive divisors of the positive integer $k$: $t(1) = 1$, $t(2) = 2$, $t(6) = 4$, $t(12) = 6$. What is the sum $t(1) + t(2) + \dots + t(n)$? The individual terms jump around erratically ($2$ for primes, large for numbers with many divisors), yet their sum is easy to handle.</p>
+<p>Let's make a table: the rows correspond to the possible divisors $d = 1, 2, \ldots, n$, the columns to the numbers $k = 1, 2, \ldots, n$, and we put a mark in cell $(d,\,k)$ if $d \mid k$. The case $n = 6$:</p>
+
+<table class="compact">
+  <thead><tr><th>$d \backslash k$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>row sum</th></tr></thead>
+  <tbody>
+    <tr><th>$1$</th><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>$6$</td></tr>
+    <tr><th>$2$</th><td></td><td>●</td><td></td><td>●</td><td></td><td>●</td><td>$3$</td></tr>
+    <tr><th>$3$</th><td></td><td></td><td>●</td><td></td><td></td><td>●</td><td>$2$</td></tr>
+    <tr><th>$4$</th><td></td><td></td><td></td><td>●</td><td></td><td></td><td>$1$</td></tr>
+    <tr><th>$5$</th><td></td><td></td><td></td><td></td><td>●</td><td></td><td>$1$</td></tr>
+    <tr><th>$6$</th><td></td><td></td><td></td><td></td><td></td><td>●</td><td>$1$</td></tr>
+    <tr><th>column sum</th><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$2$</td><td>$4$</td><td>$14$</td></tr>
+  </tbody>
+</table>
+
+<p>The column of $k$ contains exactly $t(k)$ marks. The row of $d$ contains as many marks as there are multiples of $d$ between $1$ and $n$. For this we introduce the <strong>floor</strong> notation: for a real number $x$, $\floor{x}$ is the greatest integer not greater than $x$ (e.g., $\floor{6/4} = 1$, $\floor{7} = 7$). The multiples of $d$ that lie between $1$ and $n$ are $d, 2d, \ldots, qd$, where $q$ is the greatest integer with $qd \le n$, that is, $q = \floor{n/d}$.</p>
+
+<div class="box thm" data-title="the sum of the numbers of divisors">
+  <p>For every positive integer $n$,
+  $$\begin{gathered}t(1) + t(2) + \dots + t(n) ={}\\ \floor{\tfrac{n}{1}} + \floor{\tfrac{n}{2}} + \dots + \floor{\tfrac{n}{n}}.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $S$ be the set of pairs $(d,\,k)$ with $1 \le d, k \le n$ and $d \mid k$. Grouping by $k$ gives $|S| = \sum_k t(k)$; grouping by $d$ gives $|S| = \sum_d \floor{n/d}$.</p>
+</div>
+
+<div class="box example" data-title="$n = 12$">
+  <p>Left side: $t(1), \ldots, t(12)$ are $1, 2, 2, 3, 2, 4, 2, 4, 3, 4, 2, 6$, respectively; their sum is $35$.</p>
+  <p>Right side: the values of $\floor{12/d}$ for $d = 1, \ldots, 12$ are $12, 6, 4, 3, 2, 2, 1, 1, 1, 1, 1, 1$; their sum is also $35$.</p>
+  <p><strong>Why does this work?</strong> The right side is easy to estimate: since $n/d - 1 \lt \floor{n/d} \le n/d$, we get
+  $$\begin{gathered}n\Bigl(1 + \tfrac12 + \dots + \tfrac1n\Bigr) - n \lt \sum_{k=1}^{n} t(k),\\ \sum_{k=1}^{n} t(k) \le n\Bigl(1 + \tfrac12 + \dots + \tfrac1n\Bigr).\end{gathered}$$
+  So on average a number not greater than $n$ has “about $1 + \frac12 + \dots + \frac1n$” divisors — something we would never have seen by examining the terms one by one.</p>
+</div>
+
+<div class="box method" data-title="how could we come up with this?">
+  <ol>
+    <li><strong>Look for the pairs!</strong> If the terms of a sum are “counts” of something (number of divisors, number of acquaintances, number of members), then the sum is the size of a set of pairs: (number, divisor of it), (person, acquaintance), (club, member).</li>
+    <li><strong>Reverse the grouping!</strong> Count the same pairs according to the <em>other</em> entry of the pair. Often one side is hard and the other is easy.</li>
+    <li><strong>If you need a bound rather than an equality:</strong> bound the same quantity from above in one grouping and from below in the other. This gives the desired inequality.</li>
+  </ol>
+</div>
+
+<h2>Degrees and Edges: The Handshake Lemma</h2>
+<p>We now restate the very first theorem of graph theory, which we saw in the lesson <a href="../3/3-combinatorics-03.html">First Steps with Graphs</a>, as a pure example of double counting. In a graph $G$, the degree of a vertex $v$ is $d(v)$, the set of vertices is $V$, and the number of edges is $e$.</p>
+
+<div class="box thm" data-title="handshake lemma">
+  <p>In every finite graph,
+  $$\sum_{v \in V} d(v) = 2e.$$
+  Consequently, the number of vertices of odd degree is even.</p>
+</div>
+<div class="box proof">
+  <p>Count the <strong>incident pairs</strong> $(v,\,f)$, where $v$ is a vertex, $f$ is an edge, and $v$ is an endpoint of $f$. Grouping by vertices, the vertex $v$ belongs to $d(v)$ pairs, which gives $\sum d(v)$. Grouping by edges, every edge has exactly two endpoints, which gives $2e$.</p>
+  <p>The second claim: the sum of the even degrees is even, and the total sum is also even, so the sum of the odd degrees is even as well. But a sum of an odd number of odd numbers would be odd.</p>
+</div>
+
+<p>Counting incident pairs such as (vertex, edge), (person, club), (point, line) is called <strong>counting incidences</strong>. The same idea works in many situations: in the relation between the faces and edges of a solid, or in the wins and losses of a round-robin tournament. In graphs we often also need the following, less well-known identity.</p>
+
+<div class="box lemma" data-title="sum of squared degrees">
+  <p>In every finite graph,
+  $$\sum_{uv \text{ edge}} \bigl(d(u) + d(v)\bigr) = \sum_{v \in V} d(v)^2.$$
+  (On the left, for each edge we add the degrees of its two endpoints once.)</p>
+</div>
+<div class="box proof">
+  <p>On the left, the degree of the vertex $v$ appears as a term as many times as the number of edges having $v$ as an endpoint, that is, $d(v)$ times. So the contribution of the vertex $v$ is $d(v) \cdot d(v) = d(v)^2$; summing over the vertices gives the right side.</p>
+</div>
+
+<div class="box example" data-title="cherries">
+  <p>A <strong>cherry</strong> is a pair of edges that meet at a common vertex: $xv$ and $vy$ with $x \ne y$ (a path with two edges, middle vertex $v$, end vertices $x$ and $y$). How many cherries does a graph have?</p>
+  <p>Group by the middle vertex: at the vertex $v$ we must choose two of the $d(v)$ edges, so the number of cherries is
+  $$\sum_{v \in V} \binom{d(v)}{2}.$$
+  If instead we group the cherries by their two <em>end</em> vertices, then for each pair of vertices $\{x, y\}$ we must count how many common neighbors they have. Hence
+  $$\begin{gathered}\sum_{v \in V} \binom{d(v)}{2} ={}\\ \sum_{\{x,\,y\}} \bigl(\text{number of common neighbors of $x$ and $y$}\bigr).\end{gathered}$$
+  The same structure — $\sum \binom{r_i}{2}$ bounded from below by the Cauchy–Schwarz inequality, the number of common elements bounded from above by the hypothesis of the problem — returns in the club problems and at the end of the lesson; we will meet its graph version (the number of edges of $C_4$-free graphs) at level 7.</p>
+</div>
+
+<h2>Clubs and Members: The Incidence Matrix</h2>
+<p>A school has $n$ students and $m$ clubs; every club is a subset of the students. Denote the students by $x_1, \ldots, x_n$ and the clubs by $A_1, \ldots, A_m$. In competition problems about families of sets, this “student–club” picture is almost always the one worth drawing.</p>
+
+<div class="box def" data-title="incidence matrix">
+  <p>The <strong>incidence matrix</strong> of the family of sets $A_1, \ldots, A_m \subseteq \{x_1,\ \ldots,\ x_n\}$ is the $0$–$1$ table with $n$ rows and $m$ columns whose entry in the $i$th row and $j$th column is $1$ if $x_i \in A_j$ and $0$ if $x_i \notin A_j$.</p>
+  <p>The $i$th row sum is the <strong>degree</strong> $r_i$ of the student $x_i$: the number of clubs the student belongs to. The $j$th column sum is the size of the club, $|A_j|$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 190" role="img" aria-label="Five students (a, b, c, d, e) and four clubs (K1–K4): a line joins each student to every club the student belongs to">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="40" y1="40" x2="85" y2="150"/><line x1="40" y1="40" x2="295" y2="150"/>
+      <line x1="115" y1="40" x2="85" y2="150"/><line x1="115" y1="40" x2="155" y2="150"/>
+      <line x1="190" y1="40" x2="85" y2="150"/><line x1="190" y1="40" x2="155" y2="150"/><line x1="190" y1="40" x2="225" y2="150"/>
+      <line x1="265" y1="40" x2="155" y2="150"/><line x1="265" y1="40" x2="295" y2="150"/>
+      <line x1="340" y1="40" x2="225" y2="150"/><line x1="340" y1="40" x2="295" y2="150"/>
+    </g>
+    <g fill="var(--def)">
+      <circle cx="40" cy="40" r="7"/><circle cx="115" cy="40" r="7"/><circle cx="190" cy="40" r="7"/><circle cx="265" cy="40" r="7"/><circle cx="340" cy="40" r="7"/>
+    </g>
+    <g fill="var(--example)">
+      <rect x="75" y="143" width="20" height="14" rx="3"/><rect x="145" y="143" width="20" height="14" rx="3"/><rect x="215" y="143" width="20" height="14" rx="3"/><rect x="285" y="143" width="20" height="14" rx="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="40" y="22">a</text><text x="115" y="22">b</text><text x="190" y="22">c</text><text x="265" y="22">d</text><text x="340" y="22">e</text>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="85" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">1</tspan></text>
+      <text x="155" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">2</tspan></text>
+      <text x="225" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">3</tspan></text>
+      <text x="295" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">4</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Five students and four clubs: $K_1 = \{a,\ b,\ c\}$, $K_2 = \{b,\ c,\ d\}$, $K_3 = \{c,\ e\}$, $K_4 = \{a,\ d,\ e\}$. Each line is an incident (student, club) pair, that is, a $1$ in the table below.</figcaption>
+</figure>
+
+<table class="compact">
+  <thead><tr><th></th><th>$K_1$</th><th>$K_2$</th><th>$K_3$</th><th>$K_4$</th><th>$r_i$</th><th>$\binom{r_i}{2}$</th></tr></thead>
+  <tbody>
+    <tr><th>$a$</th><td>$1$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$b$</th><td>$1$</td><td>$1$</td><td>$0$</td><td>$0$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$c$</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$0$</td><td>$3$</td><td>$3$</td></tr>
+    <tr><th>$d$</th><td>$0$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$e$</th><td>$0$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$\lvert K_j\rvert$</th><td>$3$</td><td>$3$</td><td>$2$</td><td>$3$</td><td>$11$</td><td>$7$</td></tr>
+  </tbody>
+</table>
+
+<p>The number of $1$s in the table, counted in two ways: $2 + 2 + 3 + 2 + 2 = 11 = 3 + 3 + 2 + 3$. The rightmost column shows how many <em>pairs of clubs</em> a student belongs to: if $c$ is a member of three clubs, then $c$ is a common member of any two of them. Adding up the common members of the pairs of clubs: $|K_1 \cap K_2| = 2$ ($b$ and $c$), and each of the other five pairs of clubs has one common member, for a total of $2 + 5 = 7$ — the same as the sum of the rightmost column. This is no coincidence.</p>
+
+<div class="box thm" data-title="two identities of the incidence matrix">
+  <p>If in the family of sets $A_1, \ldots, A_m$ the degree of the element $x_i$ is $r_i$, then
+  $$\text{(1)}\qquad \sum_{i=1}^{n} r_i = \sum_{j=1}^{m} |A_j|,$$
+  $$\text{(2)}\qquad \sum_{i=1}^{n} \binom{r_i}{2} = \sum_{1 \le j \lt l \le m} |A_j \cap A_l|.$$</p>
+</div>
+<div class="box proof">
+  <p>(1): both sides equal the number of $1$s in the incidence matrix (the row sums and the column sums, respectively).</p>
+  <p>(2): count the triples $\bigl(x_i,\ \{A_j, A_l\}\bigr)$ with $j \ne l$ and $x_i$ an element of both sets. For a fixed $x_i$, we must choose two of the $r_i$ sets containing it: $\binom{r_i}{2}$ possibilities. For a fixed pair of sets $\{A_j, A_l\}$, $x_i$ can be any element of the intersection: $|A_j \cap A_l|$ possibilities.</p>
+</div>
+
+<div class="box note" data-title="duality">
+  <p>In the table the roles of the rows and the columns can be swapped. Look at the <em>pairs of students</em>: a pair of students $\{x, y\}$ sits together in as many clubs as there are clubs containing both of them, and in the $j$th club $\binom{|A_j|}{2}$ pairs of students sit together. Hence
+  $$\begin{gathered}\sum_{j=1}^{m} \binom{|A_j|}{2} ={}\\ \sum_{\{x,\,y\}} \Bigl(\begin{array}{c}\text{number of clubs}\\ \text{containing both $x$ and $y$}\end{array}\Bigr).\end{gathered}$$
+  Identity (2) and this equality are the two directions of the same idea: the same table, viewed once “from the side” and once “from above.”</p>
+</div>
+
+<div class="box example" data-title="the committee — the first question of the introduction">
+  <p><strong>Problem.</strong> A committee held $40$ meetings, $10$ members attended each meeting, and any two members sat together at no more than one meeting. Prove that the committee has at least $61$ members.</p>
+  <p><strong>Idea.</strong> What should we count? The condition is about <em>pairs of members</em>, so it is worth counting the (meeting, pair of members sitting together there) pairs.</p>
+  <p><strong>Solution.</strong> Let $n$ be the number of members. At each meeting $\binom{10}{2} = 45$ pairs of members sit together, so the number of (meeting, pair sitting together there) pairs is $40 \cdot 45 = 1800$. On the other hand, every pair of members sat together at no more than one meeting, so this number is at most the total number of pairs of members: $1800 \le \binom{n}{2}$, that is, $n(n-1) \ge 3600$. Since $60 \cdot 59 = 3540 \lt 3600$ and $n(n-1)$ increases as $n$ increases, $n \ge 61$.</p>
+  <p><strong>What should we watch out for?</strong> The bound only says that there certainly cannot be fewer than $61$ members — not that $61$ members are enough. In fact they are not: if we also examine the members one by one, it turns out that at least $64$ members are needed (see the <a href="#bizottsag-64">problem about the committee</a> among the Problems). So for an “at least how many?” question, a bound gives only a lower bound; a complete answer would also need a construction.</p>
+</div>
+
+<p>The same idea in general:</p>
+
+<div class="box thm" data-title="at most one common element">
+  <p>If $A_1, \ldots, A_m$ are $k$-element subsets ($k \ge 2$) of an $n$-element set such that any two of them have at most one common element, then
+  $$m \le \frac{n(n-1)}{k(k-1)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Two distinct elements can appear together in at most one $A_j$, since if they were together in two sets, those two sets would have two common elements. So every term on the right side of the duality identity is at most $1$, hence
+  $$m\binom{k}{2} = \sum_{j=1}^{m} \binom{|A_j|}{2} \le \binom{n}{2},$$
+  and rearranging gives the claim.</p>
+</div>
+
+<div class="box example" data-title="equality: the Fano plane">
+  <p>Let $n = 7$, $k = 3$; by the theorem, $m \le \frac{7 \cdot 6}{3 \cdot 2} = 7$. And seven such triples do exist:
+  $$\begin{gathered}\{1, 2, 3\},\ \{1, 4, 5\},\ \{1, 6, 7\},\ \{2, 4, 6\},\\ \{2, 5, 7\},\ \{3, 4, 7\},\ \{3, 5, 6\}.\end{gathered}$$
+  Any two triples have exactly one common element, and any two numbers appear together in exactly one triple (each of the $21$ pairs once). In the figure the triples are the straight segments and the circle.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 240 215" role="img" aria-label="The Fano plane: a triangle with its vertices, the midpoints of its sides, its centroid, and the circle through the midpoints; seven points, seven lines">
+      <g fill="none" stroke="var(--fg-muted)" stroke-width="2">
+        <polygon points="120,22 22,192 218,192"/>
+        <line x1="120" y1="22" x2="120" y2="192"/>
+        <line x1="22" y1="192" x2="169" y2="107"/>
+        <line x1="218" y1="192" x2="71" y2="107"/>
+        <circle cx="120" cy="135.3" r="56.7" stroke="var(--def)"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="120" cy="135.3" r="5"/>
+        <circle cx="120" cy="192" r="5"/><circle cx="169" cy="107" r="5"/><circle cx="71" cy="107" r="5"/>
+        <circle cx="120" cy="22" r="5"/><circle cx="22" cy="192" r="5"/><circle cx="218" cy="192" r="5"/>
+      </g>
+      <g font-size="15" fill="currentColor" text-anchor="middle">
+        <text x="131" y="157">1</text>
+        <text x="120" y="210">2</text>
+        <text x="138" y="22">3</text>
+        <text x="183" y="103">4</text>
+        <text x="22" y="211">5</text>
+        <text x="57" y="103">6</text>
+        <text x="218" y="211">7</text>
+      </g>
+    </svg>
+    <figcaption>The Fano plane: $7$ points and $7$ “lines” (six segments and the circle), each containing $3$ points.</figcaption>
+  </figure>
+</div>
+
+<h2>Averaging and Bounds</h2>
+<p>Double counting gives the exact value of a sum. Dividing the sum by the number of terms gives the <em>average</em> — and from the average, existence statements follow.</p>
+
+<div class="box lemma" data-title="averaging principle">
+  <p>If $m$ real numbers have sum $\Sigma$, then at least one of them is at least $\Sigma/m$, and at least one of them is at most $\Sigma/m$. If the numbers are integers, then at least one of them is at least $\ceil{\Sigma/m}$ (where $\ceil{x}$ is the least integer not less than $x$).</p>
+</div>
+<div class="box proof">
+  <p>If every number were less than $\Sigma/m$, their sum would be less than $m \cdot \Sigma/m = \Sigma$ — a contradiction. The other claim follows in the same way. For integers, an integer that is at least $\Sigma/m$ is at least $\ceil{\Sigma/m}$.</p>
+</div>
+
+<div class="box example" data-title="two clubs with many common members">
+  <p><strong>Problem.</strong> A group of $16$ students has $8$ clubs; each club has exactly $6$ members, and every student belongs to exactly $3$ clubs. Prove that there are two clubs with at least $2$ common members.</p>
+  <p><strong>Solution.</strong> (The data are consistent: $16 \cdot 3 = 48 = 8 \cdot 6$.) By identity (2) of the incidence matrix, the total number of common members over all pairs of clubs is
+  $$\sum_{j \lt l} |A_j \cap A_l| = \sum_{i=1}^{16} \binom{3}{2} = 16 \cdot 3 = 48.$$
+  There are $\binom{8}{2} = 28$ pairs of clubs, so the average number of common members is $48/28 \gt 1$. By the averaging principle, some pair has at least $\ceil{48/28} = 2$ common members.</p>
+  <p><strong>What if not everyone belongs to exactly $3$ clubs?</strong> Then we can only bound $\sum \binom{r_i}{2}$ — we will do this at the end of the lesson with the Cauchy–Schwarz inequality.</p>
+</div>
+
+<div class="box example" data-title="fixed points (IMO 1987/1)">
+  <p><strong>Problem.</strong> A permutation of the set $\{1,\ 2,\ \ldots,\ n\}$ is a bijection $\pi$ from the set to itself; the element $k$ is a <strong>fixed point</strong> if $\pi(k) = k$. Let $p_n(k)$ denote the number of permutations with exactly $k$ fixed points. Prove that
+  $$\sum_{k=0}^{n} k \cdot p_n(k) = n!.$$</p>
+  <p><strong>Idea.</strong> On the left, each permutation is counted as many times as it has fixed points. So this is the number of pairs $(\pi,\ i)$ where $i$ is a fixed point of $\pi$ — let's group by $i$!</p>
+  <p><strong>Solution.</strong> Let $S$ be the set of pairs $(\pi,\ i)$ with $\pi(i) = i$.</p>
+  <ul>
+    <li><em>By permutations:</em> each permutation with exactly $k$ fixed points appears in $k$ pairs, so $|S| = \sum_k k \cdot p_n(k)$.</li>
+    <li><em>By elements:</em> for a fixed $i$, the good permutations are those that leave $i$ in place and permute the other $n - 1$ elements arbitrarily: there are $(n-1)!$ of them. So $|S| = n \cdot (n-1)! = n!$.</li>
+  </ul>
+  <p>This also answers the third question of the introduction: since there are $n!$ permutations, the average number of fixed points is $n!/n! = 1$.</p>
+</div>
+
+<div class="box example" data-title="the judges (IMO 1998/2)">
+  <p><strong>Problem.</strong> In a competition there are $a$ contestants and $b$ judges, where $b \ge 3$ is an odd integer. Each judge rates each contestant as either “pass” or “fail.” Suppose that any two judges give the same rating to at most $k$ contestants. Prove that
+  $$\frac{k}{a} \ge \frac{b-1}{2b}.$$</p>
+  <p><strong>How could we come up with this?</strong> The condition is about <em>pairs</em> of judges and how often they agree. So let's count the triples $\bigl(\text{contestant},\ \{\text{judge}_1, \text{judge}_2\}\bigr)$ in which the two judges gave the contestant the same rating! Grouped by pairs of judges it is easy to bound from above (at most $k$ each), and grouped by contestants, from below.</p>
+  <p><strong>Solution.</strong> Let $N$ be the number of such triples.</p>
+  <p><em>Upper bound (by pairs of judges).</em> There are $\binom{b}{2}$ pairs of judges, and each agrees on at most $k$ contestants:
+  $$N \le k\binom{b}{2} = \frac{k\,b(b-1)}{2}.$$</p>
+  <p><em>Lower bound (by contestants).</em> If $x$ judges rated a contestant “pass” and $b - x$ rated the contestant “fail,” then the number of pairs of judges who agree about this contestant is
+  $$\binom{x}{2} + \binom{b-x}{2} = \frac{x^2 + (b-x)^2 - b}{2}.$$
+  Completing the square, $x^2 + (b-x)^2 = 2\bigl(x - \tfrac{b}{2}\bigr)^2 + \tfrac{b^2}{2}$. Since $b$ is odd and $x$ is an integer, $\bigl|x - \tfrac b2\bigr| \ge \tfrac12$, so $x^2 + (b-x)^2 \ge \tfrac12 + \tfrac{b^2}{2}$, and
+  $$\binom{x}{2} + \binom{b-x}{2} \ge \frac{b^2 - 2b + 1}{4} = \frac{(b-1)^2}{4}.$$
+  This holds for every contestant, so $$N \ge \frac{a(b-1)^2}{4}.$$</p>
+  <p><em>Comparison.</em>
+  $$\frac{a(b-1)^2}{4} \le N \le \frac{k\,b(b-1)}{2}.$$
+  Dividing by the positive number $a\,b(b-1)/2$:$$\frac{b-1}{2b} \le \frac{k}{a}.$$</p>
+  <p><strong>What should we watch out for?</strong> The key step is that we used the integrality of $x$: it cannot be exactly $b/2$. For real $x$ the lower bound would only be $\frac{b^2 - 2b}{4}$, which is weaker and does not give the desired statement.</p>
+</div>
+
+<div class="box method" data-title="integer smoothing">
+  <p>We often need to minimize the sum $f(x_1) + \dots + f(x_n)$, where $f(x) = \binom{x}{2} = x(x-1)/2$, the $x_i$ are nonnegative integers, and their sum is fixed. If two values differ by at least $2$, say $x_i \ge x_j + 2$, then the change $x_i \to x_i - 1$, $x_j \to x_j + 1$ does not change the sum, but decreases the sum of the $f$-values by $(x_i - 1) - x_j \ge 1$, because
+  $$f(x) - f(x-1) = x - 1.$$
+  So the minimum is attained when the values $x_i$ differ from each other by at most $1$. In the judges problem, for $x$ and $b - x$, this means exactly $\{x, b - x\} = \{(b-1)/2,\ (b+1)/2\}$.</p>
+</div>
+
+<h2>Monochromatic Triangles in the Complete Graph</h2>
+<p>Let's return to the second question of the introduction! We regard the $6$ people as the vertices of the complete graph $K_6$ and color every edge: <span style="color: var(--red)">red</span> if the two people know each other, <span style="color: var(--blue)">blue</span> if they do not. A homogeneous triple corresponds to a <strong>monochromatic triangle</strong>: three vertices such that the three edges between them all have the same color. How many monochromatic triangles are there for sure?</p>
+<p>Counting monochromatic triangles directly is hard. The trick: we count the <em>non</em>-monochromatic triangles, with the help of an auxiliary notion.</p>
+
+<div class="box def" data-title="bichromatic angle">
+  <p>In a $2$-colored complete graph, a <strong>bichromatic angle</strong> is a pair of edges starting from a common vertex such that one edge is red and the other is blue. Each bichromatic angle, together with the other endpoints of its two edges, determines a triangle.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 165" role="img" aria-label="On the left, a monochromatic red triangle with no bichromatic angle. On the right, a triangle with two red edges and one blue edge, which has two bichromatic angles, at the two endpoints of the blue edge">
+    <g stroke-width="3.5" fill="none">
+      <line x1="40" y1="135" x2="160" y2="135" stroke="var(--red)"/>
+      <line x1="40" y1="135" x2="100" y2="30" stroke="var(--red)"/>
+      <line x1="160" y1="135" x2="100" y2="30" stroke="var(--red)"/>
+      <line x1="240" y1="135" x2="360" y2="135" stroke="var(--blue)" stroke-dasharray="9 6"/>
+      <line x1="240" y1="135" x2="300" y2="30" stroke="var(--red)"/>
+      <line x1="360" y1="135" x2="300" y2="30" stroke="var(--red)"/>
+    </g>
+    <g fill="var(--yellow)" fill-opacity="0.55" stroke="var(--orange)" stroke-width="1.5">
+      <path d="M 240 135 L 268 135 A 28 28 0 0 0 254 110.8 Z"/>
+      <path d="M 360 135 L 332 135 A 28 28 0 0 1 346 110.8 Z"/>
+    </g>
+    <g fill="currentColor"><circle cx="40" cy="135" r="5"/><circle cx="160" cy="135" r="5"/><circle cx="100" cy="30" r="5"/>
+      <circle cx="240" cy="135" r="5"/><circle cx="360" cy="135" r="5"/><circle cx="300" cy="30" r="5"/></g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="100" y="158">monochromatic: 0</text>
+      <text x="300" y="158">not monochromatic: 2</text>
+    </g>
+  </svg>
+  <figcaption>The numbers show the number of bichromatic angles. A monochromatic triangle has no bichromatic angle; every other triangle has exactly two (the highlighted angles). Blue edges are drawn as dashed lines.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="bichromatic angles and triangles">
+  <p>A monochromatic triangle has $0$ bichromatic angles, and every non-monochromatic triangle has exactly $2$. So if $s$ is the number of bichromatic angles in a $2$-coloring of $K_n$, then the number of non-monochromatic triangles is $s/2$, and the number of monochromatic ones is
+  $$\binom{n}{3} - \frac{s}{2}.$$</p>
+</div>
+<div class="box proof">
+  <p>In a non-monochromatic triangle, one color occurs twice and the other once. At the common vertex of the two edges of the same color, the angle is monochromatic; at the two endpoints of the third edge, the angle is bichromatic. A monochromatic triangle obviously has no bichromatic angle.</p>
+  <p>Now count the (triangle, bichromatic angle of it) pairs! By triangles we get $2 \cdot (\text{number of non-monochromatic triangles})$, and by angles we get $s$, since every bichromatic angle belongs to exactly one triangle. There are $\binom{n}{3}$ triangles in total.</p>
+</div>
+
+<p>Now, the bichromatic angles are easy to count <em>vertex by vertex</em>: if $p(v)$ red edges and $k(v)$ blue edges start from the vertex $v$, then the number of bichromatic angles with vertex $v$ is $p(v)\,k(v)$, where $p(v) + k(v) = n - 1$. The product of two numbers with a fixed sum is largest when the two numbers are as close to each other as possible (by AM–GM, or for integers by the smoothing above).</p>
+
+<div class="box thm" data-title="Goodman's theorem, 1959">
+  <p>In every $2$-coloring of the edges of $K_n$, the number of monochromatic triangles is at least
+  $$\binom{n}{3} - \frac{n}{2}\floor{\frac{(n-1)^2}{4}} \;\ge\; \frac{n(n-1)(n-5)}{24}.$$</p>
+</div>
+<div class="box proof">
+  <p>If $p(v) + k(v) = n - 1$, then by the AM–GM inequality $p(v)k(v) \le \frac{(n-1)^2}{4}$, and since the left side is an integer, $p(v)k(v) \le \floor{\frac{(n-1)^2}{4}}$. Summing over the vertices, $s \le n\floor{\frac{(n-1)^2}{4}}$, and the lemma gives the first bound. For the second inequality we drop the floor (this only weakens the bound):
+  $$\begin{aligned}&\binom{n}{3} - \frac{n(n-1)^2}{8} ={}\\ &= \frac{n(n-1)\bigl(4(n-2) - 3(n-1)\bigr)}{24}\\ &= \frac{n(n-1)(n-5)}{24}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="the party — the second question of the introduction">
+  <p>For $n = 6$ every vertex has degree $5$, so $p(v)k(v) \le 3 \cdot 2 = 6$, and $s \le 6 \cdot 6 = 36$. The number of non-monochromatic triangles is at most $18$, and the number of monochromatic ones is at least $\binom{6}{3} - 18 = 20 - 18 = 2$.</p>
+  <p>The bound is sharp: color red the edges of the two “alternating” triples $\{1, 3, 5\}$ and $\{2, 4, 6\}$, and color the other nine edges blue! Then there are exactly two monochromatic triangles (the two red ones), and there is no blue triangle, because every blue edge joins an odd-numbered vertex to an even-numbered one, while among any three vertices there are always two of the same parity. This coloring is the starting position of the figure below.</p>
+  <p>Incidentally, the result $2 \gt 0$ also shows that among $6$ people there is <em>always</em> a homogeneous triple — this is the famous “party problem” (a Ramsey-type statement), of which we have now seen a stronger, quantitative version.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.45,2.45,2.45,-3.35" data-hint="Click (tap) an edge: its color switches from red to blue, or the other way around. The shaded triangles are the monochromatic ones.">
+  <script type="text/geo">
+    const n = 6, R = 1.45;
+    const fs = b.canvasWidth < 450 ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const ang = i => Math.PI / 2 - 2 * Math.PI * i / n;
+    const P = [];
+    for (let i = 0; i < n; i++) {
+      P.push(b.create('point', [R * Math.cos(ang(i)), R * Math.sin(ang(i))], Object.assign({name: '', withLabel: false, size: 4, strokeColor: C.fg, fillColor: C.fg, layer: 9}, T)));
+    }
+    const red = [];
+    for (let i = 0; i < n; i++) { red.push([]); for (let j = 0; j < n; j++) red[i].push(false); }
+    const E = [];
+    const start = () => { for (const e of E) { const v = (e.j - e.i) % 2 === 0; red[e.i][e.j] = red[e.j][e.i] = v; } };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) E.push({i, j});
+    start();
+    const tris = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      const pg = b.create('polygon', [P[i], P[j], P[k]], Object.assign({fillOpacity: 0.16, fillColor: C.red, borders: {visible: false}, visible: false, hasInnerPoints: false}, T));
+      tris.push({i, j, k, pg});
+    }
+    for (const e of E) {
+      e.seg = b.create('segment', [P[e.i], P[e.j]], Object.assign({strokeWidth: 4}, T));
+    }
+    const pk = v => { let p = 0; for (let w = 0; w < n; w++) if (w !== v && red[v][w]) p++; return [p, n - 1 - p]; };
+    const stats = () => {
+      let mr = 0, mb = 0, s = 0;
+      for (const t of tris) { const a = red[t.i][t.j], c = red[t.i][t.k], d = red[t.j][t.k]; if (a === c && c === d) { if (a) mr++; else mb++; } }
+      for (let v = 0; v < n; v++) { const [p, k] = pk(v); s += p * k; }
+      return {mr, mb, s};
+    };
+    const paint = () => {
+      for (const e of E) { const r = red[e.i][e.j]; e.seg.setAttribute({strokeColor: r ? C.red : C.blue, dash: r ? 0 : 2}); }
+      for (const t of tris) {
+        const a = red[t.i][t.j], c = red[t.i][t.k], d = red[t.j][t.k];
+        const mono = a === c && c === d;
+        t.pg.setAttribute({visible: mono, fillColor: a ? C.red : C.blue});
+      }
+      b.update();
+    };
+    for (let v = 0; v < n; v++) {
+      const c = Math.cos(ang(v)), s = Math.sin(ang(v));
+      b.create('text', [1.72 * c, 1.72 * s, String(v + 1)], Object.assign({fontSize: fs + 1, anchorX: 'middle', anchorY: 'middle', strokeColor: C.fg}, T));
+      const side = Math.abs(c) > 0.1;
+      const x = side ? R * c + 0.62 * Math.sign(c) : 0.5;
+      const y = R * s;
+      b.create('text', [x, y, () => { const [p, k] = pk(v); return p + '·' + k; }], Object.assign({fontSize: fs - 1, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, T));
+    }
+    b.create('text', [-2.3, -1.95, () => { const t = stats(); return 'monochromatic triangles: ' + (t.mr + t.mb) + ' (red ' + t.mr + ', blue ' + t.mb + ')'; }], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-2.3, -2.35, () => 'bichromatic angles: s = ' + stats().s], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-2.3, -2.75, () => { const s = stats().s; return 'check: 20 − s/2 = 20 − ' + s / 2 + ' = ' + (20 - s / 2); }], Object.assign({fontSize: fs, strokeColor: C.muted}, T));
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -3.12, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.15, 'Start position', () => { start(); paint(); });
+    btn(1.15, 'Random', () => { for (const e of E) { const v = Math.random() < 0.5; red[e.i][e.j] = red[e.j][e.i] = v; } paint(); });
+    const dseg = (x, y, e) => {
+      const ax = P[e.i].X(), ay = P[e.i].Y(), bx = P[e.j].X(), by = P[e.j].Y();
+      const dx = bx - ax, dy = by - ay;
+      let t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    };
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      const x = c[0], y = c[1];
+      if (y < -1.7) return;
+      let best = null, bd = 0.16;
+      for (const e of E) { const d = dseg(x, y, e); if (d < bd) { bd = d; best = e; } }
+      if (best) { red[best.i][best.j] = red[best.j][best.i] = !red[best.i][best.j]; paint(); }
+    });
+    paint();
+  </script>
+  <figcaption>A $2$-coloring of $K_6$. Click the edges and try to get fewer than $2$ monochromatic triangles — you won’t succeed. Next to each vertex is the product $p \cdot k$ (red degree · blue degree); these add up to the number of bichromatic angles, $s$, and there are always $20 - s/2$ monochromatic triangles.</figcaption>
+</figure>
+
+<div class="box warn" data-title="each non-monochromatic triangle was counted twice">
+  <p>The most common mistake in this argument is to take the number of bichromatic angles to be equal to the number of non-monochromatic triangles. Each such triangle contains <em>two</em> bichromatic angles, so we must divide by $2$. General rule: before double counting, always make clear how many times the grouping counts each object.</p>
+</div>
+
+<h2>Bounds via the Cauchy–Schwarz Inequality</h2>
+<p>In the bounds so far we restricted the degrees <em>one by one</em>. Often, however, we know only the sum of the degrees (from double counting!), and we would need the sum of their squares. This is exactly what the Cauchy–Schwarz inequality provides (see the lesson <a href="6-algebra-05.html">The Cauchy–Schwarz Inequality</a>): applying it to the sequences $x_1, \ldots, x_n$ and $1, \ldots, 1$, we get
+$$(x_1 + x_2 + \dots + x_n)^2 \le n\,(x_1^2 + x_2^2 + \dots + x_n^2),$$
+with equality if and only if $x_1 = \dots = x_n$.</p>
+
+<div class="box cor" data-title="a lower bound for the number of pairs">
+  <p>If $r_1, \ldots, r_n$ are real numbers with $r_1 + \dots + r_n = R$, then
+  $$\sum_{i=1}^{n} \binom{r_i}{2} \ge \frac{R(R-n)}{2n},$$
+  where $\binom{r}{2}$ here denotes the expression $\frac{r(r-1)}{2}$. Equality holds if and only if every $r_i = R/n$.</p>
+</div>
+<div class="box proof">
+  <p>$\sum \binom{r_i}{2} = \frac12\bigl(\sum r_i^2 - \sum r_i\bigr) \ge \frac12\bigl(\frac{R^2}{n} - R\bigr) = \frac{R(R-n)}{2n}$.</p>
+</div>
+
+<p>Intuitively: if the average of the values $r_i$ is $\bar r = R/n$, then the right side is $n \cdot \frac{\bar r(\bar r - 1)}{2}$, so the number of pairs is at least as large as if every $r_i$ were equal to the average. An uneven distribution only <em>increases</em> the number of pairs.</p>
+
+<div class="box example" data-title="clubs with uneven membership">
+  <p><strong>Problem.</strong> A group of $16$ students has $8$ clubs, each with exactly $6$ members, but each student may belong to any number of clubs. Is it still true that there are two clubs with at least $2$ common members?</p>
+  <p><strong>Solution.</strong> Yes. The sum of the students’ degrees is $R = 8 \cdot 6 = 48$, so by the corollary
+  $$\sum_{j \lt l} |A_j \cap A_l| = \sum_{i=1}^{16} \binom{r_i}{2} \ge \frac{48 \cdot 32}{2 \cdot 16} = 48.$$
+  So the average number of common members over the $28$ pairs of clubs is at least $48/28 \gt 1$, and by the averaging principle there are two clubs with at least $2$ common members.</p>
+</div>
+
+<div class="box example" data-title="many edges — many triangles">
+  <p><strong>Problem.</strong> Prove that in a graph with $n$ vertices and $e$ edges, the number of triangles $T$ is at least
+  $$\frac{e\,(4e - n^2)}{3n}.$$
+  (This classic bound says something only if $4e \gt n^2$.)</p>
+  <p><strong>Idea.</strong> We count the triangles edge by edge: the third vertex of a triangle built on an edge $uv$ is a common neighbor of $u$ and $v$. Every triangle is counted at each of its three edges, so
+  $$\begin{gathered}3T ={}\\ \sum_{uv \text{ edge}} \bigl(\text{number of common neighbors of $u$ and $v$}\bigr).\end{gathered}$$</p>
+  <p><strong>Solution.</strong> Let $N(u)$ denote the set of neighbors of $u$. By inclusion–exclusion,
+  $$\begin{aligned}&|N(u) \cap N(v)| ={}\\ &= d(u) + d(v) - |N(u) \cup N(v)|\\ &\ge d(u) + d(v) - n,\end{aligned}$$
+  since the union has at most $n$ elements. Summing over the edges and using the lemma on the sum of squared degrees, then the Cauchy–Schwarz inequality ($\sum d(v) = 2e$):
+  $$\begin{aligned}3T &\ge \sum_{uv \text{ edge}} \bigl(d(u) + d(v)\bigr) - e\,n\\ &= \sum_{v} d(v)^2 - e\,n\\ &\ge \frac{(2e)^2}{n} - e\,n = \frac{e\,(4e - n^2)}{n}.\end{aligned}$$
+  Dividing by three gives the claim.</p>
+  <p><strong>Check.</strong> For the complete graph $K_n$ we have $e = \frac{n(n-1)}{2}$, and the formula gives $\frac{n(n-1)(n-2)}{6} = \binom{n}{3}$ — it really has that many triangles, so the bound is sharp here. A numerical example: a graph with $10$ vertices and $30$ edges has at least $\frac{30 \cdot 20}{30} = 20$ triangles.</p>
+  <p><strong>Remark.</strong> The case $T = 0$, that is, the number of edges of triangle-free graphs, leads to a famous theorem, which we study at level 7 in the lesson on extremal graph theory.</p>
+</div>
+
+<div class="box method" data-title="the recipe">
+  <ol>
+    <li>Count <strong>pairs</strong> (cherries, common members, agreeing pairs of judges) in two ways.</li>
+    <li>One side has the form $\sum \binom{r_i}{2}$, where $\sum r_i$ is known from another double count: bound it <strong>from below</strong> by Cauchy–Schwarz (or, for integer values, by smoothing).</li>
+    <li>The other side is bounded <strong>from above</strong> by the hypothesis of the problem (at most $k$ common elements, at most one common meeting, …).</li>
+    <li>Compare the two, and check when equality holds: this often also gives a clue for the construction.</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Going further: Sperner-type arguments (in detail at level 7)</summary>
+  <p>Let $H = \{1,\ 2,\ \ldots,\ n\}$, and let $\mathcal{F}$ be a family of subsets of $H$ in which no set is a subset of another (such a family is called an <em>antichain</em>). At most how many sets can $\mathcal{F}$ contain? In 1928 Emanuel Sperner proved that it can contain at most $\binom{n}{\floor{n/2}}$ — the number of sets in the “middle layer.” The following proof (Lubell’s idea) is pure double counting.</p>
+  <p>Call a sequence of sets $\emptyset = C_0 \subset C_1 \subset \dots \subset C_n = H$ with $|C_i| = i$ a <em>maximal chain</em>. A maximal chain corresponds to a permutation (the order in which the elements are added), so there are $n!$ maximal chains. Exactly $k!\,(n-k)!$ maximal chains pass through a fixed $k$-element set $X$: first the elements of $X$ are added in some order, then the others.</p>
+  <p>Count the pairs $(X,\ \text{chain})$ where $X \in \mathcal{F}$ and the chain passes through $X$. A maximal chain passes through at most one set of $\mathcal{F}$, since of any two members of the chain, one is a subset of the other. Hence
+  $$\sum_{X \in \mathcal{F}} |X|!\,(n-|X|)! \le n!,$$
+  that is, dividing by $n!$,
+  $$\sum_{X \in \mathcal{F}} \frac{1}{\binom{n}{|X|}} \le 1.$$
+  Since every $\binom{n}{k} \le \binom{n}{\floor{n/2}}$, the left side is at least $|\mathcal{F}| / \binom{n}{\floor{n/2}}$, and therefore $|\mathcal{F}| \le \binom{n}{\floor{n/2}}$. (The inequality $\binom{n}{k} \le \binom{n}{\floor{n/2}}$ follows from the formula for binomial coefficients: $\binom{n}{k+1} \big/ \binom{n}{k} = \frac{n-k}{k+1}$, which is at least $1$ exactly when $k \le \frac{n-1}{2}$. So the row increases up to its middle and decreases after that.)</p>
+</details>
+
+<div class="box history">
+  <p>The method of bichromatic angles was published by A. W. Goodman in 1959 in a paper titled “On Sets of Acquaintances and Strangers at Any Party.” Emanuel Sperner (1905–1980) was a German mathematician; Lubell’s proof of his theorem dates from 1966 and is now a textbook example of double counting. The judges problem was Problem 2 of the 1998 International Mathematical Olympiad, held in Taipei.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="who is counted how many times?">
+  <p>A triangle is “counted” by its three edges, and a non-monochromatic triangle by its two bichromatic angles. A cherry is counted separately by each of its two end vertices: if we sum over the end vertices one at a time, every cherry appears twice, but if we sum over the pairs of vertices $\{x, y\}$ (as in the cherry example), it appears only once. If an object occurs several times in the grouping, the resulting sum must be divided by the appropriate number. Always write down exactly what the elements of the set $S$ are!</p>
+</div>
+<div class="box warn" data-title="ordered or unordered pair?">
+  <p>The sum $\sum_{j \ne l} |A_j \cap A_l|$ (over ordered pairs) is twice the sum $\sum_{j \lt l} |A_j \cap A_l|$. In identity (2) of the incidence matrix, the left side is $\binom{r_i}{2}$, which counts unordered pairs — so the right side must also be summed over unordered pairs.</p>
+</div>
+<div class="box warn" data-title="the average is not guaranteed to everyone">
+  <p>The averaging principle yields only <em>existence</em>: there is a term at least as large as the average. If the average number of common members is $1.7$, it does not follow that <em>every</em> pair of clubs has a common member.</p>
+</div>
+<div class="box warn" data-title="rounding with integers">
+  <p>For integer quantities it pays to round the bounds ($p\,k \le \floor{(n-1)^2/4}$, $\ceil{\Sigma/m}$); otherwise we get a weaker result. In the judges problem the solution hinged on exactly this. Conversely, do not automatically regard a bound valid for real numbers (e.g., $\frac{n(n-1)(n-5)}{24}$) as sharp.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>In a group of $9$ people, is it possible that everyone shook hands with exactly $5$ other people?</p>
+  <ul class="mc">
+    <li>Yes, for example if everyone shakes hands with their “neighbors” around a circle.</li>
+    <li data-correct>No, because the number of handshakes would not be an integer.</li>
+    <li>Only if someone may also shake hands with themselves.</li>
+  </ul>
+  <details class="solution"><p>If everyone took part in $5$ handshakes, the sum of the degrees would be $9 \cdot 5 = 45$. By the handshake lemma this is twice the number of handshakes, hence even — a contradiction. (Alternatively: there would be $9$ vertices of odd degree, an odd number of them.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>In a $0$–$1$ table, every row contains exactly $3$ ones and every column contains exactly $5$ ones. The table has $16$ rows and columns in total. How many rows does it have?</p>
+  <div class="check" data-answer="10" data-unit="rows"></div>
+  <details class="solution"><p>Let $s$ be the number of rows and $o$ the number of columns. Counting the $1$s by rows gives $3s$, and by columns $5o$, so $3s = 5o$. Since $s + o = 16$, we have $o = 16 - s$, and $3s = 80 - 5s$, that is, $s = 10$, $o = 6$. (Such a table exists, too: in the $10 \times 6$ table, put $1$s in the first three columns of the odd-numbered rows and in the last three columns of the even-numbered rows. Then every row contains $3$ ones and every column $5$ ones.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The surface of a soccer ball is sewn together from $12$ regular pentagons and $20$ regular hexagons. Every seam (edge) separates exactly two faces, and exactly three faces meet at every vertex. How many edges and how many vertices does the ball have?</p>
+  <div class="check" data-answer="90" data-label="edges:"></div>
+  <div class="check" data-answer="60" data-label="vertices:"></div>
+  <details class="solution"><p>Count the (face, edge of it) pairs: by faces, $12 \cdot 5 + 20 \cdot 6 = 180$; by edges, $2e$, since every edge belongs to two faces. So $e = 90$.</p>
+  <p>The number of (face, vertex of it) pairs is also $180$ by faces (a polygon has as many vertices as sides), and $3c$ by vertices, where $c$ is the number of vertices. So $c = 60$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="classic">
+  <p>The numbers $1, 2, \ldots, 10$ are placed around a circle in some order. Prove that there are three consecutive numbers whose sum is at least $17$.</p>
+  <details class="hint"><p>How many “consecutive triples” are there, and how many times does each number appear in them altogether?</p></details>
+  <details class="solution"><p>Around the circle there are $10$ consecutive triples (one starting at each position). Every number appears in exactly $3$ triples (as the first, middle, and last term). So the sum of the $10$ triple sums is $3 \cdot (1 + 2 + \dots + 10) = 3 \cdot 55 = 165$. By the averaging principle, some triple has sum at least $165/10 = 16.5$, and since the sum is an integer, at least $17$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>How many ordered pairs $(a,\,b)$ are there in which $a$ and $b$ are positive integers, $a, b \le 20$, and $a \mid b$?</p>
+  <div class="check" data-answer="66" data-unit="pairs"></div>
+  <details class="hint"><p>For a fixed $a$, how many good $b$ are there? Or the other way around: for a fixed $b$, how many good $a$?</p></details>
+  <details class="solution"><p>By the theorem on the sum of the numbers of divisors, the desired number is $\sum_{a=1}^{20} \floor{20/a}$. The terms for $a = 1, \ldots, 20$:
+  $$\begin{gathered}20 + 10 + 6 + 5 + 4 + 3 + 2 + 2 + 2 + 2\\ {}+ 10 \cdot 1 = 66.\end{gathered}$$
+  (The last ten terms belong to the values $a = 11, \ldots, 20$.) As a check, the other side: $t(1) + \dots + t(20) = 66$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="OKTV 1996, Category II, final">
+  <p>Write down every subset of the set $H = \{1,\ 2,\ 3,\ 4,\ 5\}$; for each of them, write every subset of it on a separate red slip (if the same set comes up several times, keep every copy). Next, write every subset of the set on each red slip on a separate white slip, and finally write every subset of the set on each white slip on a separate green slip. How many green slips will there be?</p>
+  <div class="check" data-answer="3125" data-unit="slips"></div>
+  <details class="hint"><p>By its “history,” a green slip is a chain of sets $Z \subseteq F \subseteq P \subseteq G \subseteq H$, where $G$ is the starting subset, $P$ is the set on the red slip, $F$ the set on the white slip, and $Z$ the set on the green slip. Count the chains not set by set, but <em>element by element</em>!</p></details>
+  <details class="solution"><p>Every green slip determines a unique quadruple $(G,\ P,\ F,\ Z)$: the subset $G \subseteq H$ we started from, and the sets $P \subseteq G$ on the red slip, $F \subseteq P$ on the white slip, and $Z \subseteq F$ on the green slip. Conversely, every chain $Z \subseteq F \subseteq P \subseteq G \subseteq H$ corresponds to exactly one green slip. So the number of green slips is the number of chains.</p>
+  <p>Counting in the order in which the slips were created would give a nested sum: by $G$, then within that by $P$, and so on. Instead, let's group by the elements! To specify a chain, it suffices to decide, for each element $x \in H$, which members of the chain contain it. Since the chain is nested, there are only five ways: $x \in Z$; or $x \in F \setminus Z$; or $x \in P \setminus F$; or $x \in G \setminus P$; or $x \notin G$. We can decide this independently for the five elements, and every sequence of decisions gives exactly one chain. By the multiplication principle, the number of chains is $5^5 = 3125$.</p>
+  <p><strong>Remark.</strong> In the same way, starting from an $n$-element $H$ and “taking subsets” $k$ times, we get $(k+1)^n$ slips. The case $k = 1$ is the well-known $2^n$ (the number of subsets).</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>An <strong>inversion</strong> of a permutation is a pair of positions $i \lt j$ with $\pi(i) \gt \pi(j)$. What is the sum of the numbers of inversions of all permutations of the set $\{1,\ 2,\ 3,\ 4,\ 5\}$? Generalize to $n$ elements!</p>
+  <div class="check" data-answer="600"></div>
+  <details class="hint"><p>Count the pairs $(\pi,\ \{i, j\})$, grouping by the pair of positions! For a fixed pair of positions, in what fraction of the permutations is the order “wrong”?</p></details>
+  <details class="solution"><p>Count the pairs $(\pi,\ \{i, j\})$ with $i \lt j$ and $\pi(i) \gt \pi(j)$. Grouping by permutations, this is exactly the sum in question.</p>
+  <p>By pairs of positions: fix a pair of positions $i \lt j$. If in a permutation we swap the values in the $i$th and $j$th positions, we get another permutation; this swap is its own inverse, so it is a bijection between the permutations with $\pi(i) \gt \pi(j)$ and those with $\pi(i) \lt \pi(j)$. So the pair $\{i, j\}$ is an inversion in exactly half of the permutations: in $n!/2$ permutations.</p>
+  <p>Since there are $\binom{n}{2}$ pairs of positions, the sum is $$\binom{n}{2} \cdot \frac{n!}{2} = \frac{n!\,n(n-1)}{4}.$$ For $n = 5$ this is $10 \cdot 60 = 600$. (So on average a permutation has $n(n-1)/4$ inversions.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>In a round-robin table tennis tournament, $n$ players take part; everyone plays everyone else exactly once, and there are no draws. The $i$th player had $w_i$ wins and $l_i$ losses. Prove that
+  $$w_1^2 + w_2^2 + \dots + w_n^2 = l_1^2 + l_2^2 + \dots + l_n^2.$$</p>
+  <details class="hint"><p>What is $w_i + l_i$? And what does double counting say about the relation between $\sum w_i$ and $\sum l_i$?</p></details>
+  <details class="solution"><p>Every game has exactly one winner and one loser. Counting the (game, its winner) pairs by players gives $\sum w_i$, and by games gives $\binom{n}{2}$; in the same way, $\sum l_i = \binom{n}{2}$. Therefore $\sum w_i = \sum l_i$.</p>
+  <p>Everyone played $n - 1$ games, so $w_i + l_i = n - 1$. Hence
+  $$\begin{aligned}&\sum w_i^2 - \sum l_i^2 ={}\\ &= \sum (w_i - l_i)(w_i + l_i)\\ &= (n-1)\Bigl(\sum w_i - \sum l_i\Bigr) = 0.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>A class of $30$ students has $10$ clubs, each with exactly $12$ members (a student may belong to any number of clubs, even none). Prove that there are two clubs with at least $4$ common members.</p>
+  <details class="hint"><p>Use identity (2) of the incidence matrix and the lower bound obtained from the Cauchy–Schwarz inequality!</p></details>
+  <details class="solution"><p>The sum of the students’ degrees is $R = 10 \cdot 12 = 120$. By identity (2) of the incidence matrix and the corollary of the Cauchy–Schwarz inequality,
+  $$\begin{aligned}\sum_{j \lt l} |A_j \cap A_l| &= \sum_{i=1}^{30} \binom{r_i}{2}\\ &\ge \frac{120 \cdot 90}{2 \cdot 30} = 180.\end{aligned}$$
+  There are $\binom{10}{2} = 45$ pairs of clubs, so the average number of common members is at least $180/45 = 4$. By the averaging principle, there are two clubs with at least $4$ common members.</p>
+  <p><strong>Remark.</strong> For equality, every student would have to belong to exactly $4$ clubs, and every pair of clubs would have to have exactly $4$ common members.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof" id="bizottsag-64">
+  <p>The committee from the introduction held $40$ meetings, exactly $10$ members attended each meeting, and any two members sat together at no more than one meeting. In the worked example we showed that it has at least $61$ members. Show that in fact it has at least $64$ members.</p>
+  <details class="hint"><p>If a member attended $r$ meetings, how many <em>different</em> fellow members did this member sit with in total? What is the total number of attendances, $r_1 + r_2 + \dots + r_n$?</p></details>
+  <details class="solution"><p>Let $n$ be the number of members, and suppose the $i$th member attended $r_i$ meetings. At a meeting, $9$ other members sat with the member. The same fellow member could not be present at two different meetings of this member, since then the two of them would have sat together at two meetings. So the $i$th member sat with $9r_i$ different fellow members in total, all from among the other $n - 1$ members: $9r_i \le n - 1$. Since $r_i$ is an integer,
+  $$r_i \le \floor{\frac{n-1}{9}}.$$</p>
+  <p>On the other hand, counting the (member, meeting) attendance pairs in two ways (identity (1) of the incidence matrix) gives $r_1 + \dots + r_n = 40 \cdot 10 = 400$. Comparing:
+  $$400 = \sum_{i=1}^{n} r_i \le n \floor{\frac{n-1}{9}}.$$
+  If $n \le 63$, then $\floor{(n-1)/9} \le \floor{62/9} = 6$, and the right side is at most $63 \cdot 6 = 378 \lt 400$ — a contradiction. Therefore $n \ge 64$.</p>
+  <p><strong>Why did the bound improve?</strong> With $61$ members, a member would attend $400/61 \approx 6.56$ meetings on average, but the integer values $r_i$ are at most $6$ because of the condition $9r_i \le 60$. Counting the pairs “smoothed out” this floor effect. (Whether $64$ members are enough is not decided by this bound either — that would require a construction.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="Goodman">
+  <p>Prove that in every $2$-coloring of the edges of the complete graph $K_7$ there are at least $4$ monochromatic triangles.</p>
+  <details class="hint"><p>$6$ edges start from each vertex. At most how many bichromatic angles can there be at a vertex? And what do you know about the parity of $s$?</p></details>
+  <details class="solution"><p>At every vertex $p + k = 6$, so $p\,k \le 3 \cdot 3 = 9$, and the number of bichromatic angles is $s \le 7 \cdot 9 = 63$. By the lemma, $s$ is twice the number of non-monochromatic triangles, hence even, so $s \le 62$. The number of non-monochromatic triangles is at most $31$, and the number of monochromatic ones is at least $\binom{7}{3} - 31 = 35 - 31 = 4$.</p>
+  <p><strong>Remark.</strong> The value $4$ can actually be attained. Number the vertices $1$ through $7$, and let $ij$ denote the edge joining vertices $i$ and $j$. Color the following ten edges red: $15$, $16$, $17$, $24$, $26$, $27$, $34$, $35$, $36$, $45$; the other $11$ edges are blue. The red degrees are $3, 3, 3, 3, 3, 3, 2$, respectively, so $s = 6 \cdot (3 \cdot 3) + 2 \cdot 4 = 62$, and by the lemma the number of monochromatic triangles is exactly $35 - 31 = 4$. We do not even have to find the monochromatic triangles one by one — this, too, is a benefit of double counting.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="in the style of IMO 1998/2">
+  <p>In a competition, each of $7$ judges gives every contestant one of two ratings: “advance” or “eliminate.” Any two judges give the same rating to at most $9$ contestants. At most how many contestants can there be?</p>
+  <div class="check" data-answer="21" data-unit="contestants"></div>
+  <details class="hint"><p>Follow the solution of the judges problem ($b = 7$, $k = 9$). For the construction, think of the Fano plane!</p></details>
+  <details class="solution"><p><strong>Upper bound.</strong> Counted by pairs of judges, the number of (contestant, agreeing pair of judges) triples is at most $9 \cdot \binom{7}{2} = 189$. For a contestant whom $x$ judges advance, $\binom{x}{2} + \binom{7-x}{2}$ pairs of judges agree; for integer $x$ the minimum of this is $3 + 6 = 9$, attained at $x \in \{3, 4\}$. So if $a$ is the number of contestants, then $9a \le 189$, that is, $a \le 21$. (The same follows from the formula of the IMO problem: $a \le \frac{2b}{b-1}k = \frac{14}{6} \cdot 9 = 21$.)</p>
+  <p><strong>Construction.</strong> Number the judges $1$ through $7$ and take the seven triples of the Fano plane. Assign to each triple three contestants who are advanced by exactly the judges of that triple; this gives $21$ contestants. Fix a pair of judges $\{i, j\}$. Of the seven triples, exactly one contains both of them (both judges advance the contestants assigned to it), and $7 - 3 - 3 + 1 = 2$ contain neither of them (both judges eliminate these contestants) — by inclusion–exclusion: $i$ and $j$ are each contained in $3$ triples, and $1$ of these contains both. Each of the remaining four triples contains exactly one of the two judges, and there their ratings differ. So the two judges agree on the contestants of $1 + 2 = 3$ triples, that is, on $3 \cdot 3 = 9$ contestants. The condition holds, so the answer is $21$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Kendall–Babington Smith, 1940">
+  <p>In a round-robin tournament with $7$ players (everyone plays everyone else exactly once, and there are no draws), a set of three players is called a <strong>cyclic triple</strong> if each of the three won one game against the other two ($A$ beat $B$, $B$ beat $C$, and $C$ beat $A$). At most how many cyclic triples can there be?</p>
+  <div class="check" data-answer="14" data-unit="triples"></div>
+  <details class="hint"><p>A triple is <em>not</em> cyclic exactly when it contains a player who beat the other two. How many such triples belong to the $i$th player?</p></details>
+  <details class="solution"><p>If a triple is not cyclic, then the wins of the three games within the triple are not evenly distributed, so someone won twice: that player beat the other two. A triple contains at most one such player (two players cannot each have beaten the other). If the $i$th player had $w_i$ wins, then there are $\binom{w_i}{2}$ triples in which this player beat the other two. Counting the (triple, player in it who beat everyone else in it) pairs in two ways, the number of non-cyclic triples is $\sum \binom{w_i}{2}$, and the number of cyclic triples is
+  $$\binom{7}{3} - \sum_{i=1}^{7}\binom{w_i}{2}.$$
+  The total number of wins is $\sum w_i = \binom{7}{2} = 21$ (one win per game), so by the corollary of the Cauchy–Schwarz inequality, $\sum \binom{w_i}{2} \ge \frac{21 \cdot 14}{2 \cdot 7} = 21$. So the number of cyclic triples is at most $35 - 21 = 14$.</p>
+  <p>Equality holds if everyone wins $3$ times. Such a tournament exists: seat the players in a circle, numbered $1$ through $7$, and let each player beat the next three players clockwise (after $7$ comes $1$). Then $w_i = 3$ for everyone, and there are exactly $14$ cyclic triples.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 1987/1, continued">
+  <p>The notation $p_n(k)$ is the quantity from the example on fixed points. Prove that for $n \ge 2$,
+  $$\sum_{k=0}^{n} k^2\, p_n(k) = 2 \cdot n!.$$
+  What is this sum for $n = 5$?</p>
+  <div class="check" data-answer="240"></div>
+  <details class="hint"><p>Write $k^2$ in the form $k(k-1) + k$! What does the sum $\sum k(k-1)\,p_n(k)$ count?</p></details>
+  <details class="solution"><p>Since $k^2 = k(k-1) + k$ and $\sum k\,p_n(k) = n!$ (IMO 1987/1), it suffices to show that $\sum k(k-1)\,p_n(k) = n!$.</p>
+  <p>Count the triples $(\pi,\ i,\ j)$ with $i \ne j$ (an ordered pair) where both $i$ and $j$ are fixed points of $\pi$. A permutation with exactly $k$ fixed points has $k(k-1)$ such ordered pairs, so the number of triples is $\sum k(k-1)\,p_n(k)$. On the other hand, the ordered pair $(i,\,j)$ can be chosen in $n(n-1)$ ways, and for each there are $(n-2)!$ permutations that leave both $i$ and $j$ in place (the other $n - 2$ elements in any order). So the number of triples is $n(n-1)(n-2)! = n!$.</p>
+  <p>Altogether $\sum k^2 p_n(k) = n! + n! = 2 \cdot n!$; for $n = 5$ this is $240$. (The condition $n \ge 2$ is needed: for $n = 1$ there is no pair $i \ne j$, so $\sum k(k-1)\,p_1(k) = 0 \ne 1!$, and the sum is $1$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Double counting:</strong> the size of a set of pairs $S \subseteq A \times B$ is the same whether counted by rows or by columns: $\sum_a r(a) = |S| = \sum_b o(b)$.</li>
+    <li><strong>Incidences:</strong> (vertex, edge) pairs give the handshake lemma ($\sum d(v) = 2e$), (face, edge) pairs give the number of edges of solids, and (student, club) pairs give $\sum r_i = \sum |A_j|$.</li>
+    <li><strong>Pairs in two ways:</strong> $\sum \binom{r_i}{2} = \sum_{j \lt l} |A_j \cap A_l|$; in a graph the number of cherries is $\sum \binom{d(v)}{2}$, and $\sum_{uv} (d(u) + d(v)) = \sum d(v)^2$.</li>
+    <li><strong>Triangles:</strong> a triangle is counted by its three edges, and a non-monochromatic triangle by its two bichromatic angles. Consequently, every $2$-coloring of $K_n$ has at least $\binom n3 - \frac n2\floor{\frac{(n-1)^2}{4}}$ monochromatic triangles ($2$ in $K_6$).</li>
+    <li><strong>Averaging:</strong> knowing the sum, some term is at least the average — this is how an exact count becomes an existence statement.</li>
+    <li><strong>Bounds:</strong> bound one side from above (using the hypothesis) and the other from below (Cauchy–Schwarz: $\sum r_i^2 \ge R^2/n$, where $R = \sum r_i$, or smoothing for integers). Always check when the bound is sharp.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

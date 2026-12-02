@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Majorization and Karamata's Inequality</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-functions-01">
+<main class="lesson">
+
+<h1>Majorization and Karamata's Inequality</h1>
+<p class="lead">Jensen's inequality compares a sequence of numbers with its own mean. Karamata's inequality compares two arbitrary sequences when one of them is “more spread out” than the other; this is measured by majorization. We prove the theorem, obtain Jensen's inequality as a special case, and build three olympiad techniques on it: trigonometric bounds, the maximum of a convex function at the boundary of the domain, and pushing the variables apart.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let $A$, $B$, $C$ be the angles of a triangle in radians, so $A+B+C=\pi$. The sine function is concave on the interval $\intcc{0}{\pi}$, so by Jensen's inequality
+$$\sin A+\sin B+\sin C\le 3\sin\frac{\pi}{3}=\frac{3\sqrt3}{2}\approx 2.598,$$
+with equality only for the equilateral triangle. Now let's ask further questions.</p>
+<ul>
+  <li>How large can the sum be if the triangle is <strong>not acute</strong>, that is, if it has an angle of at least $\frac\pi2$? The equilateral triangle is no longer allowed, so Jensen's bound is not sharp.</li>
+  <li>How <strong>small</strong> can the sum be in an acute triangle?</li>
+</ul>
+<p>A conjecture is easy to make. In the first question the isosceles right triangle is the “most balanced” admissible triangle, so the maximum should be $1+\sqrt2\approx 2.414$. In the second, the degenerate “triangle” $\left(\frac\pi2,\frac\pi2,0\right)$ is the “most spread out,” so the sum should be greater than $2$. But what exactly does it mean for one triple of numbers to be more balanced than another? Which triple is more balanced, $(100^\circ, 50^\circ, 30^\circ)$ or $(95^\circ, 70^\circ, 15^\circ)$? Jensen's inequality does not answer this, because it compares every sequence only with the constant sequence.</p>
+<p>The answer is given by <strong>majorization</strong>. The inequality that comes from it, Karamata's inequality, holds for every convex function at once. So a single argument handles problems where Jensen is not enough: constrained extrema, maxima attained at the boundary of the domain, and bounds in which the variables are confined to a given interval.</p>
+
+<h2>Majorization</h2>
+<p>We already introduced majorization with Muirhead's inequality, to compare exponents. Now we will use it to compare the arguments of functions, so we review the definition and its most important properties once more, and we add some new ones.</p>
+
+<div class="box def" data-title="majorization">
+  <p>Let $x=(x_1,\dots,x_n)$ and $y=(y_1,\dots,y_n)$ be two sequences of $n$ real numbers, both <strong>sorted in decreasing order</strong>: $x_1\ge x_2\ge\dots\ge x_n$ and $y_1\ge\dots\ge y_n$. Let
+  $$X_k=x_1+\dots+x_k,\qquad Y_k=y_1+\dots+y_k$$
+  denote the partial sums. We say that $x$ <strong>majorizes</strong> $y$ (written $x\succ y$ or $y\prec x$) if
+  $$\begin{gathered}X_k\ge Y_k\quad(k=1,\dots,n-1),\\ \text{and}\quad X_n=Y_n.\end{gathered}$$
+  For unsorted sequences we apply the definition to the sequences sorted in decreasing order.</p>
+</div>
+
+<p>In words: the two sequences have the same sum, but for every $k$ the $k$ largest elements of $x$ add up to at least as much as the $k$ largest elements of $y$. Since the sums are equal, this is equivalent to saying that the $n-k$ smallest elements of $x$ add up to <em>at most</em> as much as the $n-k$ smallest elements of $y$. So in the sequence $x$ the large elements are larger and the small elements are smaller: in the terminology of the Muirhead lesson, $x$ is <em>more spread out</em> and $y$ is <em>more balanced</em>.</p>
+
+<div class="box example" data-title="checking majorization">
+  <p><strong>a)</strong> $(5,3,1)\succ(4,4,1)$, because $5\ge4$, $5+3\ge4+4$, and both sums are $9$.</p>
+  <p><strong>b)</strong> Neither of $(5,2,2)$ and $(4,4,1)$ majorizes the other: $5\gt4$, but $5+2\lt4+4$. The two angle triples from the introduction behave the same way: $100\gt95$, but $100+50\lt95+70$. So majorization does not compare every pair of sequences. It is a partial order: reflexive, transitive (the partial sum inequalities add up), and if $x\succ y$ and $y\succ x$, then $x$ and $y$ consist of the same numbers.</p>
+  <p><strong>c)</strong> For two terms: if $p+q=r+s$, then $(p,q)\succ(r,s)$ if and only if $\max(p,q)\ge\max(r,s)$. Since $\max(p,q)=\frac{p+q+\abs{p-q}}{2}$, this means that $\abs{p-q}\ge\abs{r-s}$: among pairs with the same sum, the one with the larger difference majorizes the other.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 250" role="img" aria-label="Graph of the partial sums: the polyline of the partial sums of the sequence x = (6, 3, 2, 1) runs everywhere above that of the sequence y = (4, 3, 3, 2), and both run above the line 3k; at the endpoint all three equal 12">
+    <line x1="40" y1="210" x2="335" y2="210" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="40" y1="210" x2="40" y2="18" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g stroke="var(--border)" stroke-width="1">
+      <line x1="40" y1="150" x2="330" y2="150"/><line x1="40" y1="90" x2="330" y2="90"/><line x1="40" y1="30" x2="330" y2="30"/>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="110" y="228">1</text><text x="180" y="228">2</text><text x="250" y="228">3</text><text x="320" y="228">4</text>
+      <text x="345" y="214" font-style="italic">k</text>
+      <text x="28" y="154">4</text><text x="28" y="94">8</text><text x="26" y="34">12</text>
+    </g>
+    <polyline points="40,210 320,30" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline points="40,210 110,150 180,105 250,60 320,30" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <polyline points="40,210 110,120 180,75 250,45 320,30" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <g fill="var(--blue)"><circle cx="110" cy="120" r="3.5"/><circle cx="180" cy="75" r="3.5"/><circle cx="250" cy="45" r="3.5"/></g>
+    <g fill="var(--orange)"><circle cx="110" cy="150" r="3.5"/><circle cx="180" cy="105" r="3.5"/><circle cx="250" cy="60" r="3.5"/></g>
+    <circle cx="320" cy="30" r="4" fill="currentColor"/>
+    <g font-size="14">
+      <text x="196" y="150" fill="var(--blue)"><tspan font-style="italic">X</tspan><tspan font-size="10" dy="4" font-style="italic">k</tspan><tspan dy="-4">: </tspan><tspan font-style="italic">x</tspan><tspan> = (6, 3, 2, 1)</tspan></text>
+      <text x="196" y="172" fill="var(--orange)"><tspan font-style="italic">Y</tspan><tspan font-size="10" dy="4" font-style="italic">k</tspan><tspan dy="-4">: </tspan><tspan font-style="italic">y</tspan><tspan> = (4, 3, 3, 2)</tspan></text>
+      <text x="196" y="194" fill="var(--fg-muted)">3<tspan font-style="italic">k</tspan>: (3, 3, 3, 3)</text>
+    </g>
+  </svg>
+  <figcaption>The polyline through the points $(k,\,X_k)$ (blue) never goes below the one through the points $(k,\,Y_k)$ (orange), and at the end the two meet: $(6,3,2,1)\succ(4,3,3,2)$. The dashed line shows the partial sums of the constant sequence $(3,3,3,3)$; both sequences majorize it.</figcaption>
+</figure>
+
+<p>The same majorizations are needed again and again in the problems. The following lemma collects them.</p>
+
+<div class="box lemma" data-title="standard majorizations">
+  <p>Let $x=(x_1,\dots,x_n)$ with $x_1\ge\dots\ge x_n$, and let $S=x_1+\dots+x_n$.</p>
+  <ol>
+    <li><strong>The mean.</strong> With $m=\frac Sn$, we have $x\succ(m,m,\dots,m)$.</li>
+    <li><strong>The extreme sequence.</strong> If every $x_i$ lies in the interval $\intcc{a}{b}$, then $x\prec z$, where $z$ is the decreasing sequence with sum $S$ whose first few terms equal $b$, whose last few terms equal $a$, and which has at most one term strictly between $a$ and $b$:
+    $$z=(b,\dots,b,\,r,\,a,\dots,a),\qquad a\le r\lt b.$$</li>
+    <li><strong>A given maximum.</strong> If $n\ge2$, $x_1\ge t$, and $u=\frac{S-t}{n-1}\le t$, then $x\succ(t,u,u,\dots,u)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Let $1\le k\lt n$. The sequence is decreasing, so the mean of the first $k$ terms is at least $x_k$, and the mean of the remaining $n-k$ terms is at most $x_k$:
+  $$\frac{X_k}{k}\ge x_k\ge\frac{S-X_k}{n-k}.$$
+  Hence $S-X_k\le\frac{(n-k)X_k}{k}$, i.e., $S\le\frac{n}{k}X_k$, that is, $X_k\ge k\cdot\frac Sn=km$. This is exactly the $k$th partial sum of the constant sequence.</p>
+  <p><strong>2.</strong> The sequence $z$ exists because $na\le S\le nb$: let $p$ be the largest integer with $pb+(n-p)a\le S$. If $p=n$, then $z=(b,\dots,b)$; otherwise $r=S-pb-(n-p-1)a$, and by the choice of $p$ we have $a\le r\lt b$. We show that for every $k$
+  $$Z_k=\min\big(kb,\ S-(n-k)a\big).$$
+  If $k\le p$, then $Z_k=kb$, and each of the remaining $n-k$ terms is at least $a$, so $S-(n-k)a\ge Z_k$. If $k\gt p$, then the last $n-k$ terms of $z$ all equal $a$, so $Z_k=S-(n-k)a$, and since every term of $z$ is at most $b$, we get $kb\ge Z_k$. On the other hand, $X_k\le kb$ because every $x_i\le b$, and $X_k=S-(x_{k+1}+\dots+x_n)\le S-(n-k)a$ because every $x_i\ge a$. Therefore $X_k\le Z_k$ for every $k$, and $X_n=Z_n=S$.</p>
+  <p><strong>3.</strong> For the first partial sum we have $x_1\ge t$. If $2\le k\le n$, then the numbers $x_2,\dots,x_n$ are in decreasing order with sum $S-x_1$, so, as in the proof of part 1, the largest $k-1$ of them add up to at least $\frac{k-1}{n-1}(S-x_1)$. Therefore
+  $$\begin{aligned}
+  X_k&\ge x_1+\frac{k-1}{n-1}(S-x_1)\\
+  &=\frac{n-k}{n-1}\,x_1+\frac{k-1}{n-1}\,S\\
+  &\ge\frac{n-k}{n-1}\,t+\frac{k-1}{n-1}\,S\\
+  &=t+(k-1)u,
+  \end{aligned}$$
+  since $n-k\ge0$. The right-hand side is exactly the $k$th partial sum of the sequence $(t,u,\dots,u)$, and this sequence is decreasing because $u\le t$.</p>
+</div>
+
+<p>Intuitively, part 2 says: if the variables are confined to an interval and their sum is fixed, then in the “most spread out” position the variables are pushed as far as possible toward the two ends of the interval. This will be the key to extrema at the boundary of the domain.</p>
+
+<h2>Karamata's Inequality</h2>
+
+<div class="box thm" data-title="Karamata's inequality">
+  <p>Let $f$ be convex on the interval $I$, and let $x_1,\dots,x_n$, $y_1,\dots,y_n$ be elements of $I$. If $(x_1,\dots,x_n)\succ(y_1,\dots,y_n)$, then
+  $$f(x_1)+\dots+f(x_n)\ \ge\ f(y_1)+\dots+f(y_n).$$
+  If $f$ is strictly convex, equality holds if and only if the two sequences consist of the same numbers (they coincide when sorted in decreasing order). For concave $f$ the inequality is reversed.</p>
+</div>
+
+<p>The key to the proof is the slope of chords. For $u\ne v$, let
+$$s(u,v)=\frac{f(u)-f(v)}{u-v}$$
+denote the slope of the chord joining the points $\big(u,\,f(u)\big)$ and $\big(v,\,f(v)\big)$ of the graph; clearly $s(u,v)=s(v,u)$. In the lesson <a href="../6/6-functions-01.html">Convex Functions and Jensen's Inequality</a> we saw the <em>three chord lemma</em>: for convex $f$ and $p\lt q\lt w$ we have $s(p,q)\le s(p,w)\le s(q,w)$, with strict inequalities for strictly convex $f$.</p>
+
+<div class="box lemma" data-title="monotonicity of chord slopes">
+  <p>Let $f$ be convex on the interval $I$.</p>
+  <ol>
+    <li>For every fixed $c\in I$, the function $t\mapsto s(c,t)$ is increasing on the set $I\setminus\{c\}$.</li>
+    <li>If $u\ge u'$, $v\ge v'$, $u\ne v$, and $u'\ne v'$, then $s(u,v)\ge s(u',v')$.</li>
+  </ol>
+  <p>If $f$ is strictly convex, then the function in part 1 is strictly increasing, and in part 2 strict inequality holds whenever $(u,v)\ne(u',v')$.</p>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Let $t_1\lt t_2$, both different from $c$. There are three cases, and each one is the three chord lemma.</p>
+  <ul>
+    <li>$c\lt t_1\lt t_2$: by the first inequality, $s(c,t_1)\le s(c,t_2)$.</li>
+    <li>$t_1\lt c\lt t_2$: $s(t_1,c)\le s(t_1,t_2)\le s(c,t_2)$, so $s(c,t_1)\le s(c,t_2)$.</li>
+    <li>$t_1\lt t_2\lt c$: by the second inequality, $s(t_1,c)\le s(t_2,c)$.</li>
+  </ul>
+  <p>For strictly convex $f$ all three estimates are strict.</p>
+  <p><strong>2.</strong> If $u'\ne v$, then applying part 1 twice (in the first step we fix the second variable and use the symmetry) gives
+  $$s(u,v)\ge s(u',v)\ge s(u',v').$$
+  If $u'=v$, we go the other way: $s(u,v)\ge s(u,v')\ge s(u',v')$. This also makes sense, because $u\ne v'$: if $u=v'$, then $u\ge u'=v\ge v'=u$ would give $u=v$, a contradiction. For strictly convex $f$ and $(u,v)\ne(u',v')$, we have $u\gt u'$ or $v\gt v'$, and the corresponding step is strict.</p>
+</div>
+
+<div class="box proof" data-title="proof of Karamata's inequality">
+  <p>The sum of the function values does not depend on the order of the terms, so we may assume that both sequences are decreasing. Let $d_i=x_i-y_i$ and $D_k=X_k-Y_k=d_1+\dots+d_k$; by hypothesis $D_k\ge0$ and $D_n=0$.</p>
+  <p><strong>Removing equal terms.</strong> If $x_i=y_i$ for some $i$, remove the $i$th term from both sequences. The difference we want to estimate, $\sum f(x_i)-\sum f(y_i)$, does not change, the sequences stay decreasing, and since the removed $d_i$ is zero, the remaining differences of partial sums are the same numbers $D_k$ as before. So the majorization also holds for the new sequences. If every term is removed, the two sequences are identical, and equality holds. Otherwise $m$ terms remain, and, keeping the notation, we may assume that $x_i\ne y_i$ for every $i\le m$.</p>
+  <p><strong>Rewriting with chord slopes.</strong> Let $c_i=s(x_i,y_i)$. Then $f(x_i)-f(y_i)=c_i\,d_i$, and since $x_i\ge x_{i+1}$ and $y_i\ge y_{i+1}$, part 2 of the lemma gives
+  $$c_1\ge c_2\ge\dots\ge c_m.$$</p>
+  <p><strong>Abel summation</strong> (see the lesson <a href="../6/6-algebra-06.html">The Rearrangement and Chebyshev Inequalities</a>). The partial sums of the numbers $d_i$ are the numbers $D_k$, so
+  $$\begin{aligned}
+  &\sum_{i=1}^m\big(f(x_i)-f(y_i)\big)\\
+  &=\sum_{i=1}^m c_i\,d_i\\
+  &=\sum_{k=1}^{m-1}(c_k-c_{k+1})\,D_k+c_m D_m.
+  \end{aligned}$$
+  Here $c_k-c_{k+1}\ge0$, $D_k\ge0$, and $D_m=D_n=0$, so the sum is nonnegative.</p>
+  <p><strong>Equality for strictly convex $f$.</strong> Suppose that $m\ge1$ terms remain after the removal. Since $d_1=D_1\ge0$ and $d_1\ne0$, we have $x_1\gt y_1$. Let $k$ be the largest index such that $x_1=\dots=x_k$ and $y_1=\dots=y_k$. Then $D_k=k(x_1-y_1)\gt0$, so $k\ne m$ (since $D_m=0$). Hence $(x_k,y_k)\ne(x_{k+1},y_{k+1})$, and by the strict version of the lemma $c_k\gt c_{k+1}$. So the $k$th term of the Abel form is positive, and therefore the sum is positive too. Equality is possible only if every term was removed, that is, if the two sorted sequences are identical. For concave $f$, apply the theorem to $-f$.</p>
+</div>
+
+<p>At one essential point the proof goes beyond the proof of Jensen's inequality. Majorization is about partial sums, and Abel summation brings out exactly the partial sums; all we need from convexity is that the slopes of the corresponding chords decrease. You can see these three chords in the figure below.</p>
+
+<figure class="geo" data-bbox="-0.7,5.6,6.7,-1.3" data-axis="true" data-hint="Drag the blue (x) and orange (y) points along the x-axis; the figure computes the third y-value so that the two sums are equal.">
+  <script type="text/geo">
+    const f = (t) => 0.2 * (t - 0.5) * (t - 0.5) + 0.3;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    b.create('functiongraph', [f, -0.7, 6.7], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false, fixed: true});
+    const host = b.create('segment', [[0, 0], [6, 0]], {visible: false});
+    b.defaultAxes.x.defaultTicks.setAttribute({drawLabels: false});
+    const lab = (P, nm, col, yy) => b.create('text', [() => P.X(), yy, nm], {strokeColor: col, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false});
+    const gl = (x0, col, nm, yy) => { const G = b.create('glider', [x0, 0, host], {name: '', withLabel: false, size: 4, strokeColor: col, fillColor: col}); lab(G, nm, col, yy); return G; };
+    const X = [gl(5, C.blue, 'x', -0.68), gl(2.5, C.blue, 'x', -0.68), gl(0.5, C.blue, 'x', -0.68)];
+    const Y1 = gl(4, C.orange, 'y', -0.32), Y2 = gl(3, C.orange, 'y', -0.32);
+    const sum = () => X[0].X() + X[1].X() + X[2].X();
+    const Y3 = b.create('point', [() => sum() - Y1.X() - Y2.X(), 0], {name: 'y', fixed: true, size: 4, strokeColor: C.orange, fillColor: C.bg, strokeWidth: 2, withLabel: false});
+    lab(Y3, 'y', C.orange, -0.32);
+    const Ys = [Y1, Y2, Y3];
+    const xs = () => X.map((p) => p.X()).sort((p, q) => q - p);
+    const ys = () => Ys.map((p) => p.X()).sort((p, q) => q - p);
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false, fixed: true};
+    for (const P of X.concat(Ys)) {
+      const G = b.create('point', [() => P.X(), () => f(P.X())], {name: '', fixed: true, size: 2.5, strokeColor: Ys.includes(P) ? C.orange : C.blue, fillColor: Ys.includes(P) ? C.orange : C.blue, highlight: false});
+      b.create('segment', [P, G], dsh);
+    }
+    const cols = [C.red, C.green, C.purple];
+    for (let i = 0; i < 3; i++) {
+      const A = b.create('point', [() => xs()[i], () => f(xs()[i])], {visible: false});
+      const B = b.create('point', [() => ys()[i], () => f(ys()[i])], {visible: false});
+      b.create('segment', [A, B], {strokeColor: cols[i], strokeWidth: 3.5, highlight: false, fixed: true});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.kar-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'kar-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.6;font-variant-numeric:tabular-nums;';
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      const x = xs(), y = ys();
+      const Xp = [x[0], x[0] + x[1]], Yp = [y[0], y[0] + y[1]];
+      const ok = Xp[0] >= Yp[0] - 1e-9 && Xp[1] >= Yp[1] - 1e-9;
+      const rel = (p, q) => (p >= q - 1e-9 ? '≥' : col(C.red, '&lt;'));
+      let h = '<div>' + col(C.blue, '<i>x</i> = (' + x.map(fmt).join(', ') + ')') + ', &nbsp;' + col(C.orange, '<i>y</i> = (' + y.map(fmt).join(', ') + ')') + '</div>';
+      const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>';
+      h += '<div>' + nw('<i>X</i><sub>1</sub> = ' + fmt(Xp[0]) + ' ' + rel(Xp[0], Yp[0]) + ' ' + fmt(Yp[0]) + ' = <i>Y</i><sub>1</sub>,') + ' ' + nw('<i>X</i><sub>2</sub> = ' + fmt(Xp[1]) + ' ' + rel(Xp[1], Yp[1]) + ' ' + fmt(Yp[1]) + ' = <i>Y</i><sub>2</sub>,') + ' ' + nw('<i>X</i><sub>3</sub> = <i>Y</i><sub>3</sub> = ' + fmt(sum())) + '</div>';
+      h += '<div>' + (ok ? col(C.green, '<i>x</i> majorizes <i>y</i>.') : col(C.red, 'Now <i>x</i> does not majorize <i>y</i>.')) + '</div>';
+      const Fx = x.reduce((s, t) => s + f(t), 0), Fy = y.reduce((s, t) => s + f(t), 0);
+      h += '<div>Σ<i>f</i>(<i>x<sub>i</sub></i>) = ' + fmt(Fx) + ' ' + (Fx >= Fy - 1e-9 ? '≥' : '&lt;') + ' ' + fmt(Fy) + ' = Σ<i>f</i>(<i>y<sub>i</sub></i>)</div>';
+      const c = [0, 1, 2].map((i) => (Math.abs(x[i] - y[i]) < 1e-6 ? null : (f(x[i]) - f(y[i])) / (x[i] - y[i])));
+      h += '<div>Chord slopes: ' + c.map((v, i) => '<span style="white-space:nowrap">' + col(cols[i], '<i>c</i><sub>' + (i + 1) + '</sub> = ' + (v === null ? '–' : fmt(v))) + '</span>').join(', ') + '</div>';
+      if (y[2] < -0.7 || y[0] > 6.7) h += '<div style="color:' + C.muted + '">The third <i>y</i>-value is outside the figure.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>The convex function $f(t)=0.2(t-0.5)^2+0.3$. The colored segments are the chords for the pairs of terms of the two sequences sorted in decreasing order: red for the pair $(x_1, y_1)$, green for $(x_2, y_2)$, and purple for $(x_3, y_3)$. Their slopes always decrease. Try it: as long as $x\succ y$, we have $\sum f(x_i)\ge\sum f(y_i)$. But if you pull the $y$ points apart, the majorization can be reversed, and the inequality along with it.</figcaption>
+</figure>
+
+<h3>Jensen's inequality as a special case</h3>
+<div class="box cor" data-title="Jensen's inequality">
+  <p>If $f$ is convex on the interval $I$ and $x_1,\dots,x_n\in I$, then
+  $$f(x_1)+\dots+f(x_n)\ge n\,f\!\left(\frac{x_1+\dots+x_n}{n}\right).$$</p>
+</div>
+<div class="box proof">
+  <p>By part 1 of the standard majorizations, $(x_1,\dots,x_n)\succ(m,\dots,m)$, where $m$ is the mean, and $m\in I$. Apply Karamata's inequality.</p>
+</div>
+<p>So Karamata's inequality gives more than Jensen's exactly when the comparison sequence is not constant. In such cases the conditions (one angle is at least $\frac\pi2$, the variables lie in an interval, etc.) rule out the constant sequence, and instead we get a comparison sequence from part 2 or part 3 of the standard majorizations.</p>
+
+<h3>Weak majorization</h3>
+<p>What happens if, instead of the sums being equal, we only have $X_n\ge Y_n$? This is called <strong>weak majorization</strong> (written $x\succ_w y$). For a convex $f$ the inequality is then false in general: $f(t)=-t$ is convex and $(2,2)\succ_w(1,1)$, but $-4\lt-2$. For an increasing $f$, however, it does hold.</p>
+<div class="box thm" data-title="Tomić–Weyl inequality">
+  <p>Let $f$ be convex and increasing on the interval $I$, let $x_1\ge\dots\ge x_n$ and $y_1\ge\dots\ge y_n$ be elements of $I$, and suppose that $X_k\ge Y_k$ for every $k=1,\dots,n$. Then $\sum f(x_i)\ge\sum f(y_i)$.</p>
+</div>
+<div class="box proof">
+  <p>The proof of Karamata's inequality can be repeated word for word, with a single difference: the last term of the Abel form, $c_m D_m$, is no longer zero; instead, $D_m\ge0$. The chords of an increasing function have nonnegative slopes, so $c_m\ge0$, and this term is nonnegative as well.</p>
+</div>
+
+<h3>The converse: why majorization?</h3>
+<p>One might suspect that majorization is just a convenient sufficient condition. In fact, it is exactly the right condition.</p>
+<div class="box thm" data-title="Hardy–Littlewood–Pólya">
+  <p>If the real sequences $x$ and $y$ satisfy $\sum f(x_i)\ge\sum f(y_i)$ for <em>every</em> function $f$ that is convex on $\R$, then $x\succ y$.</p>
+</div>
+<div class="box proof">
+  <p>Sort both sequences in decreasing order. The functions $f(t)=t$ and $f(t)=-t$ are both convex, so $X_n\ge Y_n$ and $-X_n\ge-Y_n$, i.e., $X_n=Y_n$. Let $1\le k\lt n$, and consider the function
+  $$f(t)=\max(t-x_k,\ 0)=\frac{(t-x_k)+\abs{t-x_k}}{2};$$
+  it is half the sum of a linear function and a convex function, so it is convex. For the sequence $x$ we have $f(x_i)=x_i-x_k$ if $i\le k$, and $f(x_i)=0$ if $i\gt k$, because then $x_i\le x_k$. So $\sum f(x_i)=X_k-kx_k$. For the sequence $y$, since $f(t)\ge0$ and $f(t)\ge t-x_k$,
+  $$\begin{aligned}
+  \sum_{i=1}^n f(y_i)&\ge\sum_{i=1}^k f(y_i)\\
+  &\ge\sum_{i=1}^k(y_i-x_k)=Y_k-kx_k.
+  \end{aligned}$$
+  So the hypothesis gives $X_k-kx_k\ge Y_k-kx_k$, i.e., $X_k\ge Y_k$.</p>
+</div>
+
+<h3>Connection with Muirhead's inequality</h3>
+<p>Muirhead's inequality uses the same ordering, only for exponents: a more spread-out exponent sequence gives a larger symmetric sum. For two variables it follows directly from Karamata's inequality. (We proved the general case in the lesson <a href="7-algebra-02.html">The Schur and Muirhead Inequalities</a> using balancing steps; we come back to these in the part on pushing the variables apart.)</p>
+<div class="box cor" data-title="Muirhead for two variables">
+  <p>If $a_1\ge a_2$, $b_1\ge b_2$, $(a_1,a_2)\succ(b_1,b_2)$, and $x, y\gt0$, then
+  $$\begin{gathered}
+  x^{a_1}y^{a_2}+x^{a_2}y^{a_1}\\
+  \ge\ x^{b_1}y^{b_2}+x^{b_2}y^{b_1}.
+  \end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $u=\ln x$ and $v=\ln y$. The left-hand side is $e^\alpha+e^\beta$ and the right-hand side is $e^\gamma+e^\delta$, where
+  $$\begin{aligned}
+  \alpha&=a_1u+a_2v,&\quad \beta&=a_2u+a_1v,\\
+  \gamma&=b_1u+b_2v,&\quad \delta&=b_2u+b_1v.
+  \end{aligned}$$
+  Here $\alpha+\beta=(a_1+a_2)(u+v)=\gamma+\delta$, and moreover $\abs{\alpha-\beta}=(a_1-a_2)\abs{u-v}\ge(b_1-b_2)\abs{u-v}=\abs{\gamma-\delta}$, because $a_1-a_2\ge b_1-b_2\ge0$. By what we said about two-term sequences, $(\alpha,\beta)\succ(\gamma,\delta)$, and the function $e^t$ is convex.</p>
+</div>
+
+<h3>Popoviciu's inequality</h3>
+<p>The real power of Karamata's inequality shows when we compare long sequences whose relationship is not obvious. A nice example is the following theorem, which we only state here; its proof is among the problems.</p>
+<div class="box thm" data-title="Popoviciu's inequality">
+  <p>If $f$ is convex on the interval $I$ and $x, y, z\in I$, then
+  $$\begin{aligned}
+  &f(x)+f(y)+f(z)+3f\!\left(\frac{x+y+z}{3}\right)\\
+  &\ge 2f\!\left(\frac{x+y}{2}\right)+2f\!\left(\frac{y+z}{2}\right)\\
+  &\quad+2f\!\left(\frac{z+x}{2}\right).
+  \end{aligned}$$</p>
+</div>
+<p>Both sides are sums of six function values (on the left, $3f(\cdot)$ counts as three equal terms), and the two six-term argument sequences have the same sum, $2(x+y+z)$. The key to the proof is that the six-tuple on the left majorizes the one on the right; checking this takes a little case analysis.</p>
+
+<div class="box history">
+  <p>The concept of majorization was introduced by Issai Schur in 1923. The theorem was proved by G. H. Hardy, J. E. Littlewood, and George Pólya in 1929 and, independently of them, by the Serbian mathematician Jovan Karamata (1902–1967) in 1932. Karamata was a professor in Belgrade; in analysis his name also lives on in the theory of regularly varying functions. The competition math literature knows the inequality by his name. The Romanian mathematician Tiberiu Popoviciu published the inequality named after him in 1965.</p>
+</div>
+
+<h3>Two worked examples</h3>
+<div class="box example" data-title="the majorization $(2a,2b,2c)\succ(a+b,a+c,b+c)$">
+  <p><strong>Problem.</strong> Prove that for positive $a$, $b$, $c$
+  $$\frac{1}{a+b}+\frac{1}{b+c}+\frac{1}{c+a}\le\frac{1}{2a}+\frac{1}{2b}+\frac{1}{2c}.$$</p>
+  <p><strong>Solution.</strong> Both sides are symmetric, so we may assume that $a\ge b\ge c$. Then both sequences are decreasing:
+  $$2a\ge2b\ge2c,\qquad a+b\ge a+c\ge b+c.$$
+  The partial sums: $2a\ge a+b$, because $a\ge b$; $2a+2b\ge(a+b)+(a+c)$, because $b\ge c$; finally, both sums equal $2(a+b+c)$. Therefore $(2a,2b,2c)\succ(a+b,a+c,b+c)$. The function $f(t)=\frac1t$ is strictly convex on the interval $\intoo{0}{\infty}$ ($f''(t)=\frac{2}{t^3}\gt0$), so Karamata's inequality gives exactly the claim. Equality holds if and only if the two triples are the same, i.e., $2a=a+b$ and $2b=a+c$, which happens when $a=b=c$.</p>
+  <p><strong>What should we watch out for?</strong> The same majorization works for <em>every</em> convex function. Choosing $f(t)=t^k$ ($k\ge1$, $t\gt0$), for example, gives $2^k(a^k+b^k+c^k)\ge(a+b)^k+(b+c)^k+(c+a)^k$. So it pays to check the majorization once, in general, and only then choose a function.</p>
+</div>
+
+<div class="box example" data-title="sides of a triangle — a classic competition problem">
+  <p><strong>Problem.</strong> Let $a$, $b$, $c$ be the sides of a triangle. Prove that
+  $$\begin{gathered}
+  \sqrt{a+b-c}+\sqrt{a-b+c}+\sqrt{-a+b+c}\\
+  \le\sqrt a+\sqrt b+\sqrt c.
+  \end{gathered}$$</p>
+  <p><strong>How could we come up with this?</strong> Each side has three arguments, and their sums are the same: $a+b+c$. This suggests that there may be a majorization between the two triples of arguments. The square root function is concave, so we need to show that the triple on the left is the <em>more spread out</em> one.</p>
+  <p><strong>Solution.</strong> We may assume that $a\ge b\ge c$. By the triangle inequality, all three expressions under the radicals are positive. The triple on the left, in decreasing order, is
+  $$a+b-c\ \ge\ a-b+c\ \ge\ -a+b+c,$$
+  because $b\ge c$ and $a\ge b$. The partial sums: $a+b-c\ge a$ (because $b\ge c$), $(a+b-c)+(a-b+c)=2a\ge a+b$, and both sums equal $a+b+c$. Therefore
+  $$\begin{gathered}(a+b-c,\ a-b+c,\ -a+b+c)\\ \succ\ (a,b,c).\end{gathered}$$
+  The function $\sqrt t$ is concave on the interval $\intco{0}{\infty}$, so the reversed form of Karamata's inequality gives the claim. The square root function is strictly concave, so equality holds only if the two triples are identical: $a+b-c=a$ and $a-b+c=b$, i.e., $a=b=c$.</p>
+</div>
+
+<h2>Application: Trigonometric Inequalities</h2>
+<p>Inequalities about the angles of a triangle are natural territory for the Karamata method. The sum of the angles is fixed ($\pi$), $\sin$ is concave on $\intcc{0}{\pi}$, and the conditions (acute, obtuse, all angles at least $30^\circ$, etc.) all confine the angles to an interval. Now we return to the questions from the introduction.</p>
+
+<div class="box example" data-title="the two questions from the introduction">
+  <p><strong>Claim.</strong> Let $A$, $B$, $C$ be the angles of a triangle.</p>
+  <ol>
+    <li>If the triangle is not acute, then $\sin A+\sin B+\sin C\le1+\sqrt2$, with equality only for the isosceles right triangle.</li>
+    <li>If the triangle is acute, then $\sin A+\sin B+\sin C\gt2$.</li>
+  </ol>
+  <p><strong>Solution.</strong> We may assume that $A\ge B\ge C$. The function $\sin$ is strictly concave on the interval $\intcc{0}{\pi}$ ($\sin''t=-\sin t\lt0$ at the interior points).</p>
+  <p><strong>1.</strong> Now $A\ge\frac\pi2$. We apply part 3 of the standard majorizations with $n=3$, $S=\pi$, $t=\frac\pi2$: $u=\frac{\pi-\pi/2}{2}=\frac\pi4\le t$, so
+  $$(A,B,C)\succ\left(\tfrac\pi2,\tfrac\pi4,\tfrac\pi4\right).$$
+  For a concave function Karamata's inequality is reversed:
+  $$\begin{aligned}&\sin A+\sin B+\sin C\\ &\le 1+\tfrac{\sqrt2}{2}+\tfrac{\sqrt2}{2}=1+\sqrt2.\end{aligned}$$
+  Equality holds only if $(A,B,C)=\left(\frac\pi2,\frac\pi4,\frac\pi4\right)$.</p>
+  <p><strong>2.</strong> Now all three angles lie in the interval $\intcc{0}{\frac\pi2}$, and their sum is $\pi$. In part 2 of the standard majorizations we have $a=0$, $b=\frac\pi2$, $S=\pi$; here $p=2$ and $r=0$, so
+  $$(A,B,C)\prec\left(\tfrac\pi2,\tfrac\pi2,0\right).$$
+  Since $\sin$ is concave, this gives $\sin A+\sin B+\sin C\ge1+1+0=2$. Equality cannot hold, because $(A,B,C)$ is not the triple $\left(\frac\pi2,\frac\pi2,0\right)$: $C\gt0$.</p>
+  <p><strong>What should we watch out for?</strong> The majorizations in the two parts go in opposite directions. For an upper bound (with a concave function) we need a comparison sequence that is majorized by every admissible sequence, that is, the “most balanced” admissible sequence. For a lower bound we need one that majorizes every admissible sequence, that is, the “most spread out” one. In part 2 this sequence is a degenerate triangle, so the bound cannot be attained, only approached.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.25,1.55,3.45,-0.42" data-hint="Drag the angles A and B along the horizontal axis; the angle C = π − A − B (orange) is determined by them.">
+  <script type="text/geo">
+    const P = Math.PI;
+    const deg = (v) => (v * 180 / P).toFixed(1);
+    const fmt = (v) => v.toFixed(3);
+    b.create('segment', [[-0.15, 0], [3.35, 0]], {strokeColor: C.muted, strokeWidth: 1.2, fixed: true, highlight: false});
+    b.create('segment', [[0, -0.05], [0, 1.4]], {strokeColor: C.muted, strokeWidth: 1.2, fixed: true, highlight: false});
+    b.create('segment', [[0, 1], [P, 1]], {strokeColor: C.grid, strokeWidth: 1, dash: 2, fixed: true, highlight: false});
+    b.create('text', [-0.17, 1, '1'], {fontSize: 13, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', fixed: true});
+    const ticks = [[P / 4, '\\dfrac{\\pi}{4}'], [P / 2, '\\dfrac{\\pi}{2}'], [3 * P / 4, '\\dfrac{3\\pi}{4}'], [P, '\\pi']];
+    for (const [t, l] of ticks) {
+      b.create('segment', [[t, -0.04], [t, 0.04]], {strokeColor: C.muted, strokeWidth: 1.2, fixed: true, highlight: false});
+      b.create('text', [t, -0.24, l], {useKatex: true, fontSize: 16, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', fixed: true});
+    }
+    b.create('functiongraph', [(t) => Math.sin(t), 0, P], {strokeColor: C.fg, strokeWidth: 2.5, fixed: true, highlight: false});
+    const host = b.create('segment', [[0.01, 0], [P - 0.01, 0]], {visible: false});
+    const A = b.create('glider', [1.9, 0, host], {name: 'A', size: 4, label: {offset: [6, 10]}});
+    const B = b.create('glider', [0.85, 0, host], {name: 'B', size: 4, label: {offset: [6, 10]}});
+    const Cv = () => P - A.X() - B.X();
+    const Cp = b.create('point', [() => Math.max(0, Cv()), 0], {name: 'C', fixed: true, size: 4, strokeColor: C.orange, fillColor: C.orange, label: {offset: [6, 10], strokeColor: C.orange}, visible: () => Cv() > 0});
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false, fixed: true};
+    for (const [Q, c] of [[A, C.blue], [B, C.blue], [Cp, C.orange]]) {
+      const G = b.create('point', [() => Q.X(), () => Math.sin(Q.X())], {name: '', fixed: true, size: 3, strokeColor: c, fillColor: c, highlight: false, visible: () => Cv() > 0});
+      b.create('segment', [Q, G], Object.assign({visible: () => Cv() > 0}, dsh));
+    }
+    const ref = () => {
+      const m = Math.max(A.X(), B.X(), Cv());
+      return m >= P / 2 - 1e-9 ? [P / 2, P / 4, P / 4] : [P / 2, P / 2, 0];
+    };
+    for (let i = 0; i < 3; i++) {
+      b.create('point', [() => ref()[i], () => Math.sin(ref()[i])], {name: '', fixed: true, size: 5, strokeColor: C.green, fillColor: C.bg, strokeWidth: 2, highlight: false, visible: () => Cv() > 0});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.kar-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'kar-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.6;font-variant-numeric:tabular-nums;';
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      const a = A.X(), bb = B.X(), c = Cv();
+      if (c <= 0) { panel.innerHTML = '<div>' + col(C.red, '<i>A</i> + <i>B</i> ≥ 180°: there is no such triangle.') + '</div>'; return; }
+      const s = Math.sin(a) + Math.sin(bb) + Math.sin(c);
+      let h = '<div><i>A</i> = ' + deg(a) + '°, &nbsp;<i>B</i> = ' + deg(bb) + '°, &nbsp;' + col(C.orange, '<i>C</i> = ' + deg(c) + '°') + '</div>';
+      h += '<div>sin <i>A</i> + sin <i>B</i> + sin <i>C</i> = ' + fmt(s) + '</div>';
+      if (Math.max(a, bb, c) >= P / 2 - 1e-9) h += '<div>Not acute: (<i>A</i>, <i>B</i>, <i>C</i>) majorizes the triple ' + col(C.green, '(90°, 45°, 45°)') + ', so the sum is ≤ 1 + √2 ≈ 2.414.</div>';
+      else h += '<div>Acute: ' + col(C.green, '(90°, 90°, 0°)') + ' majorizes the triple (<i>A</i>, <i>B</i>, <i>C</i>), so the sum is &gt; 2; by Jensen, it is ≤ 2.598.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>On the sine curve: the points for the three angles of the triangle and, marked with green circles, the points of the comparison triple. For a triangle that is not acute (a right or obtuse triangle), the green triple is the “most balanced” admissible triple; for an acute triangle, it is the “most spread out” one.</figcaption>
+</figure>
+
+<div class="box method" data-title="how do we find the comparison sequence?">
+  <ol>
+    <li><strong>What are we bounding, and in which direction?</strong> Write the expression in the form $\sum f(x_i)$, and decide whether $f$ is convex or concave on the interval where the variables can lie. For the maximum of a convex $f$ and for the minimum of a concave $f$ we need a sequence that majorizes every admissible sequence. For the minimum of a convex $f$ and for the maximum of a concave $f$ we need one that is majorized by every admissible sequence.</li>
+    <li><strong>Guess the extreme position.</strong> Most often it comes from one of the standard majorizations: the mean (Jensen), the extreme sequence (the variables at the ends of the interval, with at most one exception), or the sequence with a given maximum.</li>
+    <li><strong>Check the majorization.</strong> Sort both sequences in decreasing order and write down all the partial sum inequalities. In a competition solution this step cannot be skipped.</li>
+    <li><strong>Equality case.</strong> For a strictly convex (concave) $f$, equality holds only if the two sorted sequences are identical.</li>
+  </ol>
+</div>
+
+<h2>Maximum of a Convex Function at the Boundary of the Domain</h2>
+<p>In the lesson on Jensen's inequality we saw that if $f$ is convex on the interval $\intcc{a}{b}$, then $f(z)\le\max\big(f(a),f(b)\big)$ for every $z\in\intcc{a}{b}$. So a convex function attains its maximum at one of the endpoints of the closed interval. This observation extends to several variables, and it is a surprisingly strong competition weapon.</p>
+
+<div class="box thm" data-title="maximum at a vertex of the box">
+  <p>Let $F$ be a function of $n$ variables defined on the set $\intcc{a_1}{b_1}\times\dots\times\intcc{a_n}{b_n}$, and suppose that it is <strong>convex in each variable</strong>: if we fix all the other variables arbitrarily, we get a convex function of any single variable. Then for every point $(x_1,\dots,x_n)$
+  $$F(x_1,\dots,x_n)\le\max F(v_1,\dots,v_n),$$
+  where the maximum is taken over the $2^n$ “vertices”: $v_i\in\{a_i,b_i\}$. So $F$ attains its largest value at one of the vertices.</p>
+</div>
+<div class="box proof">
+  <p>Fix the values of $x_2,\dots,x_n$. The function $g(t)=F(t,x_2,\dots,x_n)$ is convex on the interval $\intcc{a_1}{b_1}$, so $g(x_1)\le\max\big(g(a_1),g(b_1)\big)$. Let $v_1$ be the endpoint where the maximum is attained; then $F(x_1,x_2,\dots,x_n)\le F(v_1,x_2,\dots,x_n)$. Now fix $v_1,x_3,\dots,x_n$ and, in the same way, replace $x_2$ with an endpoint $v_2\in\{a_2,b_2\}$, and so on. At each step the value of $F$ does not decrease, and after $n$ steps we reach a vertex.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Two typical misunderstandings.</strong> (1) The theorem is about the <em>maximum</em>; the minimum need not be at a vertex at all (the minimum of $x^2$ on $\intcc{-1}{1}$ is in the interior). (2) Convexity in each variable is a much weaker condition than joint convexity, and that is exactly why it is useful. For example, $F(x,y)=xy$ is linear in each of its variables, so it is convex (and also concave) in each variable, even though as a function of two variables it is neither convex nor concave. (By joint convexity we mean that restricting the function to the segment between any two points gives a convex function. On the segment between the points $(1,\,-1)$ and $(-1,\,1)$, that is, at the points $(s,\,-s)$, the function $xy$ equals $-s^2$, so it is not convex; on the segment between $(1,\,1)$ and $(-1,\,-1)$ it equals $s^2$, so it is not concave.) For such expressions, “of degree one in each variable,” the theorem always applies.</p>
+</div>
+
+<p>If the sum of the variables is also fixed, the extreme sequence from part 2 of the standard majorizations takes the place of the vertices:</p>
+<div class="box cor" data-title="fixed sum, bounded variables">
+  <p>Let $f$ be convex on the interval $\intcc{a}{b}$, let $x_1,\dots,x_n\in\intcc{a}{b}$, and let $x_1+\dots+x_n=S$. Then $\sum f(x_i)\le\sum f(z_i)$, where $z$ is the extreme sequence from part 2 of the standard majorizations (at most one of its terms lies strictly between $a$ and $b$; the others equal $a$ or $b$). That is, for $p\lt n$
+  $$\begin{aligned}\sum_{i=1}^n f(x_i)&\le p\,f(b)+f(r)\\ &\quad+(n-p-1)\,f(a),\end{aligned}$$
+  and for $p=n$, $\sum f(x_i)\le n\,f(b)$. So the largest value is attained at the extreme sequence (for strictly convex $f$, only there, up to the order of the terms). For concave $f$ the same sequence gives the smallest value.</p>
+</div>
+<p>The proof: the extreme sequence majorizes $(x_1,\dots,x_n)$, so we can apply Karamata's inequality.</p>
+
+<div class="box example" data-title="USAMO 1980/5">
+  <p><strong>Problem.</strong> Prove that if $a, b, c\in\intcc{0}{1}$, then
+  $$\begin{gathered}
+  \frac{a}{b+c+1}+\frac{b}{c+a+1}+\frac{c}{a+b+1}\\
+  +(1-a)(1-b)(1-c)\ \le\ 1.
+  \end{gathered}$$</p>
+  <p><strong>How could we come up with this?</strong> The expression is symmetric, but it is not a polynomial: because of the denominators, the usual tools are clumsy. Let's try the “extreme” values: for $a=b=c=0$ we get $1$, and for $a=b=c=1$ we get $\frac13\cdot3=1$. This is suspicious, and the suspicion is that the maximum is attained at the vertices of the cube.</p>
+  <p><strong>Solution.</strong> Let $F(a,b,c)$ denote the left-hand side. Fix the values of $b$ and $c$, and view $F$ as a function of $a$ on the interval $\intcc{0}{1}$. The first term, $\frac{a}{b+c+1}$, is linear in $a$. The second term is $b\cdot\frac{1}{a+c+1}$; for $k\gt0$ the function $t\mapsto\frac{1}{t+k}$ is convex on $\intco{0}{\infty}$ (its second derivative is $\frac{2}{(t+k)^3}\gt0$), and $b\ge0$, so this term is convex in $a$. The same holds for the third term. The last term is linear in $a$. A sum of convex functions is convex, so $F$ is convex in $a$. The expression is symmetric, so $F$ is convex in each variable, and by the theorem it suffices to check the $8$ vertices of the cube. By symmetry, all that matters is how many of the variables equal $1$:</p>
+  <ul>
+    <li>none: $0+0+0+1=1$;</li>
+    <li>one, e.g., $a=1$: $\frac11+0+0+0=1$;</li>
+    <li>two, e.g., $a=b=1$: $\frac12+\frac12+0+0=1$;</li>
+    <li>all three: $\frac13+\frac13+\frac13+0=1$.</li>
+  </ul>
+  <p>So the maximum is $1$, which proves the claim.</p>
+  <p><strong>Why does this idea work?</strong> The theorem reduced a three-variable optimization problem to eight substitutions. It needed neither homogenization nor a clever estimate, only the fact that every term “behaves well” in each single variable.</p>
+</div>
+
+<h2>Constrained Extrema: Pushing the Variables Apart</h2>
+<p>We often have to bound an expression that is not of the form $\sum f(x_i)$, so Karamata's inequality does not apply directly. The idea behind it, however, does: we push the variables “together” or “apart” step by step, so that the condition (for example, the fixed sum) is preserved and the value of the expression changes in the desired direction. In the literature this method is known as <em>smoothing</em> or <em>mixing variables</em>.</p>
+
+<div class="box lemma" data-title="the two-variable step">
+  <p>Let $f$ be convex, let $u+v=u'+v'$, and suppose that both $u'$ and $v'$ lie between $u$ and $v$. Then $f(u)+f(v)\ge f(u')+f(v')$. If we push two variables closer together (keeping their sum), $\sum f(x_i)$ does not increase; if we push them apart, it does not decrease.</p>
+</div>
+<p>This is the case $n=2$ of Karamata's inequality, since $\max(u',v')\le\max(u,v)$ gives $(u,v)\succ(u',v')$. But it also follows directly from the definition of convexity: if $u'$ lies between $u$ and $v$, then $u'=\lambda u+(1-\lambda)v$ for some number $\lambda\in\intcc{0}{1}$, and then $v'=u+v-u'=(1-\lambda)u+\lambda v$. By the definition,
+$$\begin{aligned}f(u')&\le\lambda f(u)+(1-\lambda)f(v),\\ f(v')&\le(1-\lambda)f(u)+\lambda f(v),\end{aligned}$$
+and adding the two gives $f(u')+f(v')\le f(u)+f(v)$.</p>
+
+<div class="box proof" data-title="second proof of Karamata's inequality">
+  <p>In the lesson <a href="7-algebra-02.html">The Schur and Muirhead Inequalities</a> we showed that if $x\succ y$ (both decreasing), then $y$ can be obtained from $x$ by at most $n-1$ <em>balancing steps</em>. In such a step we move an amount $\varepsilon$ from a larger element to a smaller one without making them change places: we replace the pair $x_i\gt x_j$ with the pair $x_i-\varepsilon$, $x_j+\varepsilon$, where $0\lt\varepsilon\lt x_i-x_j$. The sum of the two new numbers equals the old sum, and both lie between $x_j$ and $x_i$, so they stay in the interval $I$. So the step pushes two terms together, and by the two-variable step above, $\sum f$ does not increase. Going step by step, we get $\sum f(x_i)\ge\sum f(y_i)$.</p>
+  <p>This proof also shows why the same ordering lies behind Muirhead's theorem: there each balancing step was handled by a weighted AM–GM inequality, and here by the definition of convexity written for two points.</p>
+</div>
+
+<div class="box method" data-title="the smoothing method">
+  <ol>
+    <li><strong>The step.</strong> Choose a simple operation that preserves the condition: replace two variables by their arithmetic mean, push a variable to $0$ or to an end of the interval and add the “excess” to another variable, etc.</li>
+    <li><strong>Monotonicity.</strong> Prove that the step does not make the value of the expression worse (when looking for a maximum, it does not decrease it; when looking for a minimum, it does not increase it). Usually we fix the other variables and make a one- or two-variable estimate. Often this holds only under a certain ordering; then the first step is the appropriate assumption (for example, “let $z$ be the smallest”).</li>
+    <li><strong>Termination.</strong> Make sure that after finitely many steps we reach a position where the problem has only one variable left (all variables equal, $n-1$ variables equal, or one variable equal to $0$). An infinite process would require a limit argument; at a competition it is better to avoid that.</li>
+    <li><strong>The remaining problem.</strong> Finish off the one-variable inequality by completing the square, factoring, or analyzing the function.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="finite smoothing: another proof of Jensen's inequality">
+  <p>Let $f$ be convex, and let $m$ be the mean of $x_1,\dots,x_n$. If they are not all equal to $m$, then there are $x_i\gt m$ and $x_j\lt m$. Replace the pair $(x_i,x_j)$ with the pair $(m,\ x_i+x_j-m)$. The sum does not change, and both new numbers lie between $x_j$ and $x_i$, because $x_i-m\gt0$ and $m-x_j\gt0$. By the two-variable step, $\sum f$ did not increase. Meanwhile at least one more variable has become equal to $m$, and we never touch the variables equal to $m$ again. After at most $n-1$ steps every variable equals $m$, so $\sum f(x_i)\ge n\,f(m)$.</p>
+  <p><strong>What should we watch out for?</strong> The naive procedure “always replace the two extreme values by their mean” does not necessarily end after finitely many steps: starting from the triple $(3,0,0)$, for example, the terms never all become $1$. (The deviations from the mean are $(2,-1,-1)$ at first, and after each step they have the form $s,\,s,\,-2s$ for some number $s\ne0$, up to order: the two extremes, $s$ and $-2s$, are both replaced by $-\frac s2$.) The step chosen here sets one variable to its final value each time, so the process is finite.</p>
+</div>
+
+<div class="box example" data-title="IMO 1984/1">
+  <p><strong>Problem.</strong> Let $x, y, z\ge0$ with $x+y+z=1$. Prove that
+  $$0\le xy+yz+zx-2xyz\le\frac{7}{27}.$$</p>
+  <p><strong>How could we come up with this?</strong> The equality case of the upper bound is clearly $x=y=z=\frac13$: then $\frac{3}{9}-\frac{2}{27}=\frac{7}{27}$. If we replace two variables, $x$ and $y$, by their arithmetic mean, then $x+y$ does not change and $xy$ increases. The expression can be written in the form
+  $$F=z(x+y)+xy\,(1-2z),$$
+  so for fixed $z$ it is a linear function of $xy$, and it increases with $xy$ if $1-2z\gt0$. So pushing together increases $F$ if the variable that is left out is small.</p>
+  <p><strong>Solution.</strong> The expression is symmetric, so we may assume that $z$ is the smallest variable; then $z\le\frac13$, so $1-2z\gt0$.</p>
+  <p><em>Lower bound.</em> Both terms of $F=z(x+y)+xy(1-2z)$ are nonnegative, so $F\ge0$. (Equality holds, e.g., for $x=1$, $y=z=0$.)</p>
+  <p><em>Upper bound.</em> Since $x+y=1-z$, the AM–GM inequality gives $xy\le\frac{(1-z)^2}{4}$, and $1-2z\gt0$, so
+  $$\begin{aligned}
+  F&\le z(1-z)+\frac{(1-z)^2(1-2z)}{4}\\
+  &=\frac{1+z^2-2z^3}{4}.
+  \end{aligned}$$
+  This is the value $F\big(\frac{1-z}{2},\frac{1-z}{2},z\big)$, that is, the position after pushing together. Only one variable is left:
+  $$\begin{aligned}&\frac{7}{27}-\frac{1+z^2-2z^3}{4}\\ &=\frac{54z^3-27z^2+1}{108}\\ &=\frac{(3z-1)^2(6z+1)}{108}\ge0.\end{aligned}$$
+  (The numerator has a double root at $z=\frac13$, so it is divisible by $(3z-1)^2$; the quotient is $6z+1$.) Equality holds only for $z=\frac13$ and $x=y$, that is, for $x=y=z=\frac13$.</p>
+  <p><strong>What should we watch out for?</strong> The step “we may assume that $z$ is the smallest” is not decoration: without it, $1-2z$ could be negative, and then pushing together would decrease $F$. In grading, full credit depends on exactly such sign checks.</p>
+</div>
+
+<div class="box example" data-title="Canada 1999/5 — pushing toward the boundary of the domain">
+  <p><strong>Problem.</strong> Let $x, y, z\ge0$ with $x+y+z=1$. Prove that $x^2y+y^2z+z^2x\le\frac{4}{27}$, and determine when equality holds.</p>
+  <p><strong>How could we come up with this?</strong> At $x=y=z=\frac13$ the value is only $\frac{3}{27}=\frac19$, so the maximum is <em>not</em> in the middle. If $z=0$, the expression is $x^2y$, and with $x+y=1$ its maximum, by the AM–GM inequality, is at $x=\frac23$, $y=\frac13$: $\frac49\cdot\frac13=\frac{4}{27}$. The conjecture: the smallest variable should be pushed to $0$. So here we do not push together; we push apart.</p>
+  <p><strong>Solution.</strong> Let $F(x,y,z)=x^2y+y^2z+z^2x$. The expression is cyclic: $F(x,y,z)=F(y,z,x)=F(z,x,y)$. By a cyclic shift we can move the middle one (in size) of the three variables to the second position, so we may assume that $y$ lies between $x$ and $z$. Then
+  $$\begin{aligned}
+  &y(x+z)^2-\big(F(x,y,z)+xyz\big)\\
+  &=xyz+yz^2-y^2z-z^2x\\
+  &=z\,(x-y)(y-z)\ \ge\ 0,
+  \end{aligned}$$
+  because $z\ge0$, and $x-y$ and $y-z$ have the same sign (or are zero). Therefore
+  $$\begin{aligned}F(x,y,z)&\le F(x,y,z)+xyz\\ &\le y(x+z)^2=F(x+z,\,y,\,0).\end{aligned}$$
+  This is the pushing apart: we pushed the variable $z$ to $0$ and added its value to $x$. Finally, by the AM–GM inequality,
+  $$\begin{aligned}
+  y(x+z)^2&=4\cdot y\cdot\frac{x+z}{2}\cdot\frac{x+z}{2}\\
+  &\le4\left(\frac{y+(x+z)}{3}\right)^3=\frac{4}{27}.
+  \end{aligned}$$
+  For equality we need $xyz=0$, $z(x-y)(y-z)=0$, and $y=\frac{x+z}{2}$. If $z=0$, then $y=\frac x2$, so $x=\frac23$, $y=\frac13$. If $z\gt0$, then $xyz=0$ gives $x=0$ or $y=0$. The case $y=0$ is impossible, because then $x+z=2y=0$. If $x=0$, then $y=\frac z2$, and $z(x-y)(y-z)=z\cdot\frac z2\cdot\frac z2\gt0$, a contradiction. So equality holds (in the notation before the cyclic shift) for the triple $\left(\frac23,\frac13,0\right)$ and its cyclic permutations.</p>
+</div>
+
+<details class="more"><summary>Going further: the equal variable ($n-1$ EV) principle</summary>
+  <p>In many symmetric inequalities the extreme position is not the one where all the variables are equal, but one where $n-1$ variables are equal (or one variable is $0$). One reason for this is easy to see for three variables. Fix the sum $p=a+b+c$ and the value $q=ab+bc+ca$ of the nonnegative variables $a$, $b$, $c$, and ask which values $r=abc$ can take. The three numbers are the roots of the equation $t^3-pt^2+qt-r=0$, that is, the horizontal line $y=r$ meets the graph of the function $P(t)=t^3-pt^2+qt$ at these points. If they are not all equal, $P$ has a local maximum at some $t_1$ and a local minimum at some $t_2\gt t_1$. There are three intersection points (counted with multiplicity) if and only if $P(t_2)\le r\le P(t_1)$. For negative $t$ we have $P(t)\lt0$, so the nonnegativity of the roots means $r\ge0$. At the endpoints of the interval of possible values of $r$, the line is tangent to the graph: for $r=P(t_1)$ there is a double root at $t_1$, so the two smaller variables are equal; for $r=P(t_2)$ the two larger ones are equal; for $r=0$ one variable is $0$.</p>
+  <p>It follows, for example, that for fixed $a+b+c$ and $a^2+b^2+c^2$, the expression $a^3+b^3+c^3=p^3-3pq+3r$ attains its extrema at a position where two variables are equal or one variable is $0$. For general $n$, Vasile Cîrtoaje's “equal variable” theorem gives a similar statement for many expressions of the form $\sum f(x_i)$, with $\sum x_i$ and $\sum x_i^2$ fixed. A discussion of the exact conditions is beyond the scope of this lesson. At a competition the principle mainly helps you find the conjecture: it is worth examining positions of the form $(a,a,\dots,a,b)$.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Checking without sorting.</strong> The partial sums must be written for the sequences sorted in decreasing order. For the sequences $(1,5)$ and $(3,3)$, the “unsorted” first partial sums give $1\lt3$, yet $(5,1)\succ(3,3)$.</li>
+    <li><strong>Forgetting the equal sums.</strong> If only $X_n\ge Y_n$ holds, Karamata's inequality cannot be applied; then you need the Tomić–Weyl form, but it holds only for <em>increasing</em> convex functions.</li>
+    <li><strong>The wrong interval.</strong> Convexity must be checked on an interval that contains <em>every</em> term of the sequences. The function $t^3$ is convex only on $\intco{0}{\infty}$: $(0,-2)\succ(-1,-1)$, yet $0+(-8)\lt(-1)+(-1)$. On $\intcc{0}{\pi}$, $\cos$ is neither convex nor concave.</li>
+    <li><strong>The reversed direction.</strong> For a concave function the inequality is reversed. For an upper bound with a concave $f$, we need a sequence that is majorized by every admissible sequence, not the other way around.</li>
+    <li><strong>The minimum at a vertex.</strong> Convexity in each variable pushes the maximum to a vertex, but not the minimum.</li>
+    <li><strong>Incomplete smoothing.</strong> You must show that the step does not leave the domain, that it preserves the condition, that it changes the expression in the right direction (and under which ordering), and that the process terminates.</li>
+    <li><strong>The equality case.</strong> The conclusion “equality only if the sequences are equal” requires <em>strict</em> convexity; it fails for functions with linear pieces (e.g., $\abs{t}$).</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="what should we write down?">
+  <ol>
+    <li><strong>The assumption.</strong> “The expression is symmetric, so we may assume that $a\ge b\ge c$.” For a cyclic expression only a cyclic shift is allowed; write down what you assume and why you are allowed to.</li>
+    <li><strong>The function and the interval.</strong> Name $f$, give an interval that contains every argument involved, and justify convexity (e.g., $f''\gt0$ at the interior points).</li>
+    <li><strong>The two sequences.</strong> Write both in decreasing order, and justify the ordering.</li>
+    <li><strong>The partial sums.</strong> For every $k$, write down the inequality and its justification, and for the last one the equality. This is the backbone of the solution: if even one is missing, the grader is right to deduct points.</li>
+    <li><strong>The name of the theorem.</strong> “By Karamata's inequality, …” Karamata's inequality counts as a known theorem and can be cited without proof (with the exact hypotheses: convexity on the interval, sorted sequences, partial sums). Popoviciu's inequality and the Tomić–Weyl inequality are less well known: it is worth reducing them to Karamata's inequality in a few lines (Popoviciu: the six-term majorization proved in the problems; Tomić–Weyl: the Abel form from the proof of Karamata's inequality, with the sign of the last term), just as for parts 2 and 3 of the standard majorizations.</li>
+    <li><strong>Equality case.</strong> If the problem asks for it, derive it from strict convexity, and check that the equality case is admissible.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which sequences majorize the sequence $(4,3,2,1)$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$(5,3,1,1)$</li>
+    <li data-correct>$(4,4,2,0)$</li>
+    <li>$(3,3,3,1)$</li>
+    <li data-correct>$(1,2,3,4)$</li>
+    <li>$(5,2,1,1)$</li>
+    <li>$(4,2,2,2)$</li>
+  </ul>
+  <details class="solution"><p>The partial sums of $(4,3,2,1)$ are $4, 7, 9, 10$.</p>
+  <ul>
+    <li>$(5,3,1,1)$: $5, 8, 9, 10$ — each is at least as large, and the total sums are equal: <strong>yes</strong>.</li>
+    <li>$(4,4,2,0)$: $4, 8, 10, 10$: <strong>yes</strong>.</li>
+    <li>$(3,3,3,1)$: already $3\lt4$: no.</li>
+    <li>$(1,2,3,4)$: sorted, it is $(4,3,2,1)$, the same sequence, and every sequence majorizes itself: <strong>yes</strong>.</li>
+    <li>$(5,2,1,1)$: the sum is $9\ne10$: no.</li>
+    <li>$(4,2,2,2)$: $4, 6$, and $6\lt7$: no.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>We know that $(0,-2)\succ(-1,-1)$. Which conclusions are correct?</p>
+  <ul class="mc">
+    <li>Since $t^3$ is convex, $0^3+(-2)^3\ge(-1)^3+(-1)^3$.</li>
+    <li data-correct>Since $t^2$ is convex on $\R$, $0^2+(-2)^2\ge(-1)^2+(-1)^2$.</li>
+    <li data-correct>Since $e^t$ is convex on $\R$, $e^0+e^{-2}\ge e^{-1}+e^{-1}$.</li>
+    <li>Since $\abs{t}$ is convex, $\abs0+\abs{-2}\gt\abs{-1}+\abs{-1}$.</li>
+  </ul>
+  <details class="solution"><p>The first one is wrong: $t^3$ is convex only on $\intco{0}{\infty}$, and it is concave on the negative numbers. The conclusion is even false: $-8\lt-2$. The second and the third are correct applications of Karamata's inequality ($4\ge2$ and $1+e^{-2}\approx1.135\ge2e^{-1}\approx0.736$). In the fourth, $\abs{t}$ is convex, so $\ge$ is true, but the strict inequality is not: both sides equal $2$. The function $\abs t$ is not strictly convex, and it is linear on $\intoc{-\infty}{0}$, so equality holds here.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The numbers $a$, $b$, $c$ lie in the interval $\intcc{0}{2}$, and $a+b+c=3$. What is the largest value of $a^3+b^3+c^3$?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>Which triple has at most one number strictly between $0$ and $2$?</p></details>
+  <details class="solution"><p>The function $t^3$ is convex on $\intcc{0}{2}$ ($6t\ge0$). By part 2 of the standard majorizations ($a=0$, $b=2$, $S=3$, so $p=1$, $r=1$), every admissible triple is majorized by $(2,1,0)$. By Karamata's inequality, $a^3+b^3+c^3\le8+1+0=9$, and this value is attained at the triple $(2,1,0)$. The largest value is $9$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Every angle of a triangle is at least $30^\circ$. What is the smallest possible value of $\sin A+\sin B+\sin C$? (You can enter it in exact form, e.g., as <code>1+sqrt(3)/2</code>.)</p>
+  <div class="check" data-answer="1+sqrt(3)/2"></div>
+  <details class="hint"><p>If two angles are at least $\frac\pi6$, how large can the third one be?</p></details>
+  <details class="solution"><p>Every angle is at least $\frac\pi6$, so each is at most $\pi-2\cdot\frac\pi6=\frac{2\pi}{3}$. So the angles lie in the interval $\intcc{\frac\pi6}{\frac{2\pi}3}$, and their sum is $\pi$. The extreme sequence ($p=1$, $r=\pi-\frac{2\pi}{3}-\frac{\pi}{6}=\frac\pi6$) is the triple $\left(\frac{2\pi}3,\frac\pi6,\frac\pi6\right)$, and it majorizes every admissible triple. Since $\sin$ is concave on $\intcc{0}{\pi}$,
+  $$\begin{aligned}&\sin A+\sin B+\sin C\\ &\ge\frac{\sqrt3}{2}+\frac12+\frac12=1+\frac{\sqrt3}2\approx1.866.\end{aligned}$$
+  This value is attained by the triangle with angles $120^\circ, 30^\circ, 30^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="classic">
+  <p>Let $n\ge3$, and let $x_1,\dots,x_n\in\intcc{0}{1}$. The indices are taken cyclically ($x_{n+1}=x_1$). Prove that
+  $$\sum_{i=1}^n x_i-\sum_{i=1}^n x_ix_{i+1}\le\floor{\frac n2}.$$
+  What is the largest value of the left-hand side for $n=7$?</p>
+  <div class="check" data-answer="3" data-label="For $n=7$, the maximum is:"></div>
+  <details class="hint"><p>How does the expression depend on a single variable if we fix all the others?</p></details>
+  <details class="solution"><p>A fixed $x_j$ appears in at most the following terms: $x_j$, $x_{j-1}x_j$, $x_jx_{j+1}$ (for $n\ge3$ these are different terms). If we fix the other variables, the expression is linear in $x_j$, hence convex. By the theorem, it attains its maximum at a vertex, where every $x_i\in\{0,1\}$.</p>
+  <p>Then $\sum x_i$ is the number of ones, and $\sum x_ix_{i+1}$ is the number of adjacent $1$–$1$ pairs around the cycle. If every $x_i=1$, the value is $n-n=0$. Otherwise the ones form some maximal blocks around the cycle, and a block of length $L$ contains $L$ ones and $L-1$ adjacent pairs, so it contributes $1$. So the value is the number of blocks. Consecutive blocks are separated by at least one $0$, so with $k$ blocks there are at least $k$ ones and at least $k$ zeros, i.e., $2k\le n$ and $k\le\floor{n/2}$. The bound is attained: $1,0,1,0,\dots$ (for odd $n$, with one extra $0$ at the end). So for $n=7$ the maximum is $3$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Let $a$, $b$, $c$ be the sides of a triangle. Use Karamata's inequality to prove that
+  $$(a+b-c)(a-b+c)(-a+b+c)\le abc,$$
+  and determine when equality holds.</p>
+  <details class="hint"><p>Take the logarithm of both sides. We already proved the majorization you need in one of the worked examples.</p></details>
+  <details class="solution"><p>All three factors are positive by the triangle inequality, so both sides are positive, and the claim is equivalent to
+  $$\begin{aligned}
+  &\ln(a+b-c)+\ln(a-b+c)\\
+  &\quad+\ln(-a+b+c)\\
+  &\le\ln a+\ln b+\ln c.
+  \end{aligned}$$
+  We may assume that $a\ge b\ge c$. In the worked example we proved that $(a+b-c,\,a-b+c,\,-a+b+c)\succ(a,b,c)$ (including the ordering). The function $\ln$ is strictly concave on $\intoo{0}{\infty}$ ($\ln''t=-\frac1{t^2}\lt0$), so the reversed form of Karamata's inequality gives exactly this. Equality holds if and only if the two sorted triples are identical: $a+b-c=a$, $a-b+c=b$, $-a+b+c=c$, i.e., $b=c$ and $a=b$. So equality holds only for an equilateral triangle.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>A hexagon inscribed in a circle of radius $1$ contains the center of the circle (in its interior) and has a side of length at least $\sqrt2$. What is the largest possible perimeter of the hexagon? Give your answer to three decimal places.</p>
+  <div class="check" data-answer="5.95412" data-tol="2e-4"></div>
+  <details class="hint"><p>If the central angle of a side is $\theta$, the side has length $2\sin\frac\theta2$. Write the perimeter in terms of the half-angles, whose sum is $\pi$.</p></details>
+  <details class="solution"><p>Join the center to the vertices. Since the center lies in the interior of the hexagon, the six isosceles triangles fill the hexagon without gaps or overlaps, and the central angles add up to $2\pi$; each of them is less than $\pi$. A chord with central angle $\theta$ has length $2\sin\frac\theta2$ (the legs have length $1$, and the perpendicular bisector of the base splits the triangle into two right triangles). Let $\alpha_i=\frac{\theta_i}2\in\intoo{0}{\frac\pi2}$ be the half-angles; their sum is $\pi$, and the perimeter is $2\sum\sin\alpha_i$. A side of length at least $\sqrt2$ means that $\sin\alpha_1\ge\frac{\sqrt2}{2}$, i.e., $\alpha_1\ge\frac\pi4$.</p>
+  <p>We apply part 3 of the standard majorizations with $n=6$, $S=\pi$, $t=\frac\pi4$: $u=\frac{\pi-\pi/4}{5}=\frac{3\pi}{20}\le\frac\pi4$. (The largest half-angle is at least $\alpha_1\ge\frac\pi4$.) Therefore
+  $$(\alpha_1,\dots,\alpha_6)\succ\left(\tfrac\pi4,\tfrac{3\pi}{20},\dots,\tfrac{3\pi}{20}\right).$$
+  Since $\sin$ is concave, the perimeter is at most
+  $$\begin{aligned}2\left(\sin\frac\pi4+5\sin\frac{3\pi}{20}\right)&=\sqrt2+10\sin27^\circ\\ &\approx5.954.\end{aligned}$$
+  This is attained with one central angle of $90^\circ$ and five central angles of $54^\circ$. (For comparison: the regular hexagon has perimeter $6$, but each of its sides is $1\lt\sqrt2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic">
+  <p>Prove that if $x, y, z\in\intcc{0}{1}$, then
+  $$x^2+y^2+z^2\le x^2y+y^2z+z^2x+1.$$</p>
+  <details class="hint"><p>Consider the difference as a function of $x$: what is the coefficient of $x^2$?</p></details>
+  <details class="solution"><p>Let $F(x,y,z)=x^2+y^2+z^2-x^2y-y^2z-z^2x-1$; we need to show that $F\le0$. Arranged in powers of $x$,
+  $$\begin{aligned}F&=(1-y)\,x^2-z^2\,x\\ &\quad+(y^2+z^2-y^2z-1).\end{aligned}$$
+  Since $1-y\ge0$, this is a convex (quadratic or linear) function of $x$. Similarly, $F$ is convex in $y$ (the coefficient of $y^2$ is $1-z\ge0$) and in $z$ ($1-x\ge0$). A function that is convex in each variable attains its maximum at one of the vertices of the cube, where $x, y, z\in\{0,1\}$. There $x^2=x$, etc., so
+  $$\begin{aligned}
+  F&=x+y+z-xy-yz-zx-1\\
+  &=-(1-x)(1-y)(1-z)-xyz\\
+  &\le 0,
+  \end{aligned}$$
+  because $0\le x,y,z\le1$. (The second equality can be checked by expanding the product.) So $F\le0$ at every point of the cube.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="classic">
+  <p>Let $x, y, z\ge0$ with $x+y+z=1$. Prove that
+  $$x^3+y^3+z^3+6xyz\ge\frac14,$$
+  and determine when equality holds.</p>
+  <details class="hint"><p>For fixed $z$ and $x+y=s$, express the left-hand side in terms of $xy$. Which variable is it worth fixing?</p></details>
+  <details class="solution"><p>We may assume that $z$ is the smallest, so $z\le\frac13$. Let $s=x+y=1-z$. Since $x^3+y^3=s^3-3xys$,
+  $$\begin{aligned}F&=x^3+y^3+z^3+6xyz\\ &=s^3+z^3+xy\,(6z-3s).\end{aligned}$$
+  Here $6z-3s=6z-3(1-z)=9z-3\le0$, so for fixed $z$, $F$ is a decreasing function of $xy$, and it is smallest when $xy$ is largest, that is, when $x=y=\frac s2$ (pushing together). Then, substituting $s=1-z$,
+  $$\begin{aligned}
+  F&\ge\frac{s^3}{4}+z^3+\frac{3zs^2}{2},\\
+  4F-1&\ge(1-z)^3+4z^3\\
+  &\quad+6z(1-z)^2-1\\
+  &=3z\,(3z^2-3z+1).
+  \end{aligned}$$
+  The discriminant of $3z^2-3z+1$ is $9-12\lt0$, so this factor is always positive, and since $z\ge0$, we get $4F-1\ge0$. Equality holds only for $z=0$ and $x=y=\frac12$, that is, for the triple $\left(\frac12,\frac12,0\right)$ and its permutations. (In the middle, at $x=y=z=\frac13$, the value is $\frac13$; here, too, the minimum is at the boundary of the domain.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="Popoviciu, 1965">
+  <p>Prove Popoviciu's inequality using Karamata's inequality.</p>
+  <details class="hint"><p>Let $x\ge y\ge z$ and $m=\frac{x+y+z}3$. The six-tuple on the left is $x, y, z, m, m, m$; the one on the right is $a, a, b, b, c, c$, where $a=\frac{x+y}2\ge b=\frac{x+z}2\ge c=\frac{y+z}2$. How the six-tuple on the left is sorted depends on whether $y\ge m$ or $y\le m$.</p></details>
+  <details class="solution"><p>We may assume that $x\ge y\ge z$. Let $m=\frac{x+y+z}3$, $a=\frac{x+y}2$, $b=\frac{x+z}2$, $c=\frac{y+z}2$; then $a\ge b\ge c$, and all of them lie in the interval $I$. We show that
+  $$(x,y,z,m,m,m)\succ(a,a,b,b,c,c).$$
+  Both six-tuples have sum $2(x+y+z)$. We always have $x\ge m\ge z$. The condition $y\ge m$ is equivalent to $2y\ge x+z$, which in turn is equivalent to $b\le m$.</p>
+  <p><strong>Case 1: $y\ge m$.</strong> The sorted left side is $x, y, m, m, m, z$. The partial sums:</p>
+  <ul>
+    <li>$k=1$: $x\ge a$, because $x\ge y$;</li>
+    <li>$k=2$: $x+y=2a$;</li>
+    <li>$k=3$: $x+y+m\ge2a+b$, because $m\ge b$;</li>
+    <li>$k=4$: $x+y+2m\ge2a+2b$, for the same reason;</li>
+    <li>$k=5$: $x+y+3m=2a+2b+2c-z\ge2a+2b+c$, because $c\ge z$ (since $y\ge z$).</li>
+  </ul>
+  <p><strong>Case 2: $y\le m$.</strong> The sorted left side is $x, m, m, m, y, z$.</p>
+  <ul>
+    <li>$k=1$: $x\ge a$;</li>
+    <li>$k=2$: $x+m\ge x+y=2a$, because $m\ge y$;</li>
+    <li>$k=3$: $x+2m\ge2a+b$. Multiplying by six and rearranging, this becomes $x+z\ge2y$, which is the condition of this case;</li>
+    <li>$k=4$: $x+3m=2x+y+z=2a+2b$;</li>
+    <li>$k=5$: $x+3m+y\ge2a+2b+c$, i.e., $y\ge c$, which holds because $y\ge z$.</li>
+  </ul>
+  <p>The majorization holds in both cases. So by Karamata's inequality
+  $$\begin{gathered}f(x)+f(y)+f(z)+3f(m)\\ \ge2f(a)+2f(b)+2f(c),\end{gathered}$$
+  which is exactly what we had to prove.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Use Popoviciu's inequality to prove that for positive $x$, $y$, $z$
+  $$\begin{gathered}(x+y)^2(y+z)^2(z+x)^2\\ \ge\frac{64}{27}\,xyz\,(x+y+z)^3.\end{gathered}$$</p>
+  <details class="hint"><p>Which convex function turns the product into a sum?</p></details>
+  <details class="solution"><p>Apply Popoviciu's inequality to the function $f(t)=-\ln t$, which is convex on $\intoo{0}{\infty}$ ($f''(t)=\frac1{t^2}\gt0$). With $m=\frac{x+y+z}3$:
+  $$\begin{gathered}
+  -\ln x-\ln y-\ln z-3\ln m\\
+  \ge-2\ln\frac{x+y}2-2\ln\frac{y+z}2-2\ln\frac{z+x}2.
+  \end{gathered}$$
+  Multiplying by $-1$ and using the laws of logarithms,
+  $$\begin{aligned}&\ln\big(xyz\,m^3\big)\\ &\le\ln\left(\frac{(x+y)(y+z)(z+x)}{8}\right)^{\!2}.\end{aligned}$$
+  The function $\ln$ is strictly increasing, so
+  $$\begin{gathered}xyz\cdot\frac{(x+y+z)^3}{27}\\ \le\frac{(x+y)^2(y+z)^2(z+x)^2}{64}.\end{gathered}$$
+  Multiplying by $64$ gives exactly the claim.</p>
+  <p><strong>Equality case.</strong> We may assume that $x\ge y\ge z$. In the previous problem we derived Popoviciu's inequality from Karamata's inequality, and $-\ln$ is strictly convex, so equality holds if and only if the two sorted six-tuples are identical. Matching the largest terms gives $x=\frac{x+y}2$, i.e., $x=y$; matching the smallest ones (on the left, $z$ is the smallest in both cases) gives $z=\frac{y+z}2$, i.e., $y=z$. So equality can hold only for $x=y=z$, and there it does indeed hold.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Let $a_1\ge a_2\ge\dots\ge a_n\gt0$ and $b_1\ge b_2\ge\dots\ge b_n\gt0$ be such that
+  $$a_1a_2\cdots a_k\ge b_1b_2\cdots b_k\quad(k=1,\dots,n-1),$$
+  and $a_1a_2\cdots a_n=b_1b_2\cdots b_n$. Prove that $a_1+\dots+a_n\ge b_1+\dots+b_n$. Does the claim remain true if the last condition is also only an inequality $\ge$?</p>
+  <details class="hint"><p>Write the condition in terms of the numbers $\ln a_i$ and $\ln b_i$.</p></details>
+  <details class="solution"><p>Let $x_i=\ln a_i$ and $y_i=\ln b_i$. The function $\ln$ is strictly increasing, so these sequences are also decreasing, and by the product rule for logarithms the condition means that
+  $$x_1+\dots+x_k\ge y_1+\dots+y_k\quad(k\lt n),$$
+  with equality for $k=n$, that is, $x\succ y$. The function $e^t$ is convex on $\R$, so by Karamata's inequality $\sum e^{x_i}\ge\sum e^{y_i}$, that is, $\sum a_i\ge\sum b_i$.</p>
+  <p>If the last condition is also only $\ge$, then $x\succ_w y$ (weak majorization). The function $e^t$ is convex <em>and</em> increasing, so by the Tomić–Weyl inequality the claim remains true in this case as well.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="classic">
+  <p>Let $a_1\ge a_2\ge\dots\ge a_n\gt0$ be numbers such that for every $k=1,\dots,n$
+  $$a_1+a_2+\dots+a_k\le1+\frac12+\dots+\frac1k.$$
+  Prove that
+  $$a_1^2+a_2^2+\dots+a_n^2\le1+\frac14+\dots+\frac1{n^2}.$$</p>
+  <details class="hint"><p>The condition is a weak majorization. Which sequence majorizes which, and which function should you choose?</p></details>
+  <details class="solution"><p>Let $x=\left(1,\frac12,\dots,\frac1n\right)$ and $y=(a_1,\dots,a_n)$. Both sequences are decreasing, and by hypothesis $X_k\ge Y_k$ for every $k=1,\dots,n$, so $x\succ_w y$. The function $f(t)=t^2$ is convex and increasing on the interval $\intco{0}{\infty}$, and the terms of both sequences lie in this interval. By the Tomić–Weyl inequality,
+  $$\begin{aligned}\sum_{k=1}^n\frac1{k^2}&=\sum f(x_k)\\ &\ge\sum f(a_k)=\sum_{k=1}^n a_k^2.\end{aligned}$$
+  <strong>Remark.</strong> Monotonicity is essential here, because the hypothesis gives only an inequality for the last partial sum as well. The function $t^2$ is increasing only on $\intco{0}{\infty}$, which is why we used the fact that the terms are positive. For the sequence $a_k=\frac1k$ equality holds, so the bound is sharp.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 1999/2">
+  <p>Let $n\ge2$ be a fixed integer. Find the smallest number $C$ such that for all $x_1,\dots,x_n\ge0$
+  $$\sum_{1\le i\lt j\le n}x_ix_j\,(x_i^2+x_j^2)\le C\left(\sum_{i=1}^n x_i\right)^{\!4}.$$
+  For this $C$, when does equality hold?</p>
+  <div class="check" data-answer="1/8" data-label="$C=$"></div>
+  <details class="hint"><p>Let $S=\sum x_i$. Write the left-hand side in the form $\sum g(x_i)$, where $S$ also appears in the function $g$. Is $g$ convex on $\intcc{0}{S}$?</p></details>
+  <details class="hint"><p>What happens to the left-hand side if we replace the two smallest positive variables, $a$ and $b$, by $a+b$ and $0$?</p></details>
+  <details class="solution"><p><strong>Rewriting.</strong> Let $S=x_1+\dots+x_n$. If $S=0$, every variable is $0$, and both sides are $0$; from now on, $S\gt0$. The left-hand side is $L=\sum_{i\ne j}x_i^3x_j$, so
+  $$\begin{gathered}L=\sum_{i=1}^n x_i^3\,(S-x_i)=\sum_{i=1}^n g(x_i),\\ g(t)=St^3-t^4.\end{gathered}$$
+  So for fixed $S$ we need an upper bound for an expression of the form $\sum g(x_i)$. Karamata's inequality cannot be applied directly, because $g''(t)=6t\,(S-2t)$ changes sign: $g$ is convex on $\intcc{0}{\frac S2}$ and concave on $\intcc{\frac S2}{S}$. So we use the smoothing method.</p>
+  <p><strong>The step.</strong> Suppose that at least three variables are positive, and let $a$ and $b$ be the two smallest positive variables. Replace them by $a+b$ and $0$: the variables stay nonnegative, and their sum stays $S$. Since $(a+b)^3-a^3-b^3=3ab(a+b)$ and $(a+b)^4-a^4-b^4=ab\,(4a^2+6ab+4b^2)$, the change in the left-hand side is
+  $$\begin{aligned}
+  &g(a+b)+g(0)-g(a)-g(b)\\
+  &=3abS(a+b)-ab\,(4a^2+6ab+4b^2)\\
+  &=ab\big[(a+b)\big(3S-4(a+b)\big)+2ab\big].
+  \end{aligned}$$
+  The positive variables add up to $S$, and there are at least three of them, so the two smallest add up to at most two-thirds of the total: $a+b\le\frac23S$. Hence $3S-4(a+b)\ge\frac S3\gt0$, and the change is positive: the step strictly increases $L$.</p>
+  <p><strong>Termination.</strong> Each step decreases the number of positive variables by one, so after at most $n-2$ steps at most two positive variables remain. Since $L$ did not decrease along the way, it suffices to examine this position. The variables equal to $0$ contribute nothing ($g(0)=0$), so if the two remaining variables are $x, y\ge0$ with $x+y=S$, and $q=xy$, then
+  $$\begin{aligned}
+  L&=xy\,(x^2+y^2)=q\,(S^2-2q)\\
+  &=\tfrac12\cdot 2q\cdot(S^2-2q)\\
+  &\le\tfrac12\left(\frac{2q+(S^2-2q)}{2}\right)^{\!2}=\frac{S^4}{8}
+  \end{aligned}$$
+  by the AM–GM inequality for the two nonnegative factors ($2q\le\frac{S^2}2$). So we always have $L\le\frac18S^4$, and $C=\frac18$ works. No smaller $C$ works: for $x_1=x_2=1$ and all the others $0$, we get $L=2=\frac18\cdot2^4$.</p>
+  <p><strong>Equality case.</strong> If at least three variables are positive, the first step strictly increases $L$, so $L\lt\frac{S^4}8$. If only one is positive, $L=0\lt\frac{S^4}8$. If exactly two are positive, equality in the AM–GM inequality requires $2q=S^2-2q$, i.e., $xy=\frac{S^2}4$, that is, $x=y$. So equality holds if and only if two variables are equal and the rest are $0$ (or all of them are $0$). The smallest constant is $C=\frac18$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Majorization:</strong> after sorting in decreasing order, $X_k\ge Y_k$ ($k\lt n$) and $X_n=Y_n$. Intuitively: $x$ is more spread out than $y$. Standard cases: the mean, the extreme sequence (the variables at the ends of the interval, with at most one exception), and the sequence with a given maximum.</li>
+    <li><strong>Karamata:</strong> if $f$ is convex and $x\succ y$, then $\sum f(x_i)\ge\sum f(y_i)$; for concave $f$, the reverse. For strictly convex $f$, equality holds only for identical sequences. Proof: the chord slopes decrease, and Abel summation brings out the partial sums; or: a sequence of balancing steps, each of which pushes two variables together.</li>
+    <li><strong>Jensen's inequality</strong> is the special case $x\succ(m,\dots,m)$; Muirhead for two variables is Karamata applied to $e^t$. The condition is sharp: if the inequality holds for every convex $f$, then $x\succ y$ (Hardy–Littlewood–Pólya). For weak majorization we need an increasing convex $f$ (Tomić–Weyl).</li>
+    <li><strong>Popoviciu:</strong> $f(x)+f(y)+f(z)+3f(m)\ge2\sum f\left(\frac{x+y}2\right)$, a six-term application of Karamata.</li>
+    <li><strong>The boundary of the domain:</strong> a function that is convex in each variable attains its maximum at one of the vertices of the box; with a fixed sum, at the extreme sequence.</li>
+    <li><strong>Smoothing:</strong> using steps that preserve the condition (pushing together or pushing apart), we reduce the number of variables; at each step we must check the domain, monotonicity, and termination. The extreme position can be in the middle (IMO 1984/1) or at the boundary of the domain (Canada 1999/5, IMO 1999/2).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

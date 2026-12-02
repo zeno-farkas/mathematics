@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infinite Geometric Series</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-09">
+<main class="lesson">
+
+<h1>Infinite Geometric Series</h1>
+<p class="lead">What does it mean to add infinitely many numbers? In this lesson we define the sum of an infinite series precisely as the limit of its partial sums, and we prove that an infinite geometric series converges with sum $\frac{a_1}{1-q}$ when $|q| \lt 1$ and diverges when $|q| \ge 1$. Then we apply the formula to repeating decimals, to Zeno's paradox, and to the areas of nested figures.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>You are standing in the middle of a room, $1$&nbsp;meter from the door. First you walk half the distance, then half of what is left, then half of what remains after that, and so on. How many meters do you walk in all? The steps are
+$$\frac12,\quad \frac14,\quad \frac18,\quad \frac1{16},\quad \ldots$$
+meters long, and these numbers never run out. Still, we feel that the “total distance walked” cannot be more than $1$&nbsp;meter, and that it gets closer and closer to $1$. In the figure below, a square of area $1$ is cut up the same way: each time, we color half of the part that is still left.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 300" role="img" aria-label="A unit square in which one half, one fourth, one eighth, one sixteenth, and so on of the area are colored one after another; the rectangles spiral toward the bottom right corner.">
+    <g stroke="currentColor" stroke-width="1.5">
+      <rect x="22" y="22" width="128" height="256" fill="var(--blue)" fill-opacity="0.28"/>
+      <rect x="150" y="22" width="128" height="128" fill="var(--orange)" fill-opacity="0.28"/>
+      <rect x="150" y="150" width="64" height="128" fill="var(--blue)" fill-opacity="0.28"/>
+      <rect x="214" y="150" width="64" height="64" fill="var(--orange)" fill-opacity="0.28"/>
+      <rect x="214" y="214" width="32" height="64" fill="var(--blue)" fill-opacity="0.28"/>
+      <rect x="246" y="214" width="32" height="32" fill="var(--orange)" fill-opacity="0.28"/>
+      <rect x="246" y="246" width="16" height="32" fill="var(--blue)" fill-opacity="0.28"/>
+      <rect x="262" y="246" width="16" height="16" fill="var(--orange)" fill-opacity="0.28"/>
+      <rect x="262" y="262" width="8" height="16" fill="var(--blue)" fill-opacity="0.28"/>
+      <rect x="270" y="262" width="8" height="8" fill="var(--orange)" fill-opacity="0.28"/>
+    </g>
+    <rect x="22" y="22" width="256" height="256" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="86" y="156" font-size="22">1/2</text>
+      <text x="214" y="92" font-size="20">1/4</text>
+      <text x="182" y="219" font-size="16">1/8</text>
+      <text x="246" y="187" font-size="13">1/16</text>
+      <text x="230" y="250" font-size="9">1/32</text>
+    </g>
+  </svg>
+  <figcaption>The whole square has area $1$. The successive rectangles have areas $\frac12, \frac14, \frac18, \ldots$—each one is half of the part that is still empty. No matter how many pieces we color, the covered area is less than $1$, but the uncovered part becomes arbitrarily small.</figcaption>
+</figure>
+
+<p>Let's write down the sum of the first $n$ steps and how much is still missing to reach $1$:</p>
+<table class="compact">
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$10$</td></tr></thead>
+  <tbody>
+    <tr><th>sum</th><td>$\frac12$</td><td>$\frac34$</td><td>$\frac78$</td><td>$\frac{15}{16}$</td><td>$\frac{31}{32}$</td><td>$\frac{1023}{1024}$</td></tr>
+    <tr><th>missing</th><td>$\frac12$</td><td>$\frac14$</td><td>$\frac18$</td><td>$\frac1{16}$</td><td>$\frac1{32}$</td><td>$\frac1{1024}$</td></tr>
+  </tbody>
+</table>
+<p>By the formula for the sum of a geometric sequence (or simply from the table), the sum of the first $n$ terms is $1 - \frac1{2^n}$. By what we learned in the lesson “Limits of Sequences,” this sequence tends to $1$. It is in this sense that we will say
+$$\frac12 + \frac14 + \frac18 + \frac1{16} + \ldots = 1.$$
+So the equation does not mean that “we have carried out infinitely many additions”; it means that the limit of the sequence of finite sums is $1$. The first task of this lesson is to turn this idea into a precise definition.</p>
+
+<h2>Infinite Series and Their Sums</h2>
+<div class="box def" data-title="infinite series, partial sum, convergence">
+  <p>Let $(a_n)$ be a sequence of real numbers. The expression
+  $$a_1 + a_2 + a_3 + \ldots = \sum_{n=1}^{\infty} a_n$$
+  is called an <strong>infinite series</strong>, and the numbers $a_n$ are the <strong>terms</strong> of the series. The <strong>$n$th partial sum</strong> of the series is the sum of its first $n$ terms:
+  $$S_n = a_1 + a_2 + \ldots + a_n = \sum_{k=1}^{n} a_k.$$
+  If the sequence of partial sums $(S_n)$ converges and its limit is $S$, then the series is called <strong>convergent</strong>, and $S$ is called the <strong>sum</strong> of the series:
+  $$\sum_{n=1}^{\infty} a_n = S \quad\iff\quad \lim_{n\to\infty} S_n = S.$$
+  If the sequence $(S_n)$ does not converge, the series is <strong>divergent</strong>; in that case the series has no sum.</p>
+</div>
+<p>So an infinite series really involves two sequences: the sequence of terms $(a_n)$ and the sequence of partial sums $(S_n)$. Convergence is a property of the <em>second</em> sequence. The symbol $\sum\limits_{n=1}^{\infty} a_n$ is used in two senses: it denotes the series itself (whether it converges or not), and, for a convergent series, also its sum. The indexing of a series may also start at $0$ or at some other integer; what matters is that the partial sums add up the first few terms.</p>
+
+<div class="box example" data-title="three kinds of behavior">
+  <p><strong>a)</strong> $\frac12 + \frac14 + \frac18 + \ldots$: $S_n = 1 - \frac1{2^n} \to 1$, so the series converges and its sum is $1$.</p>
+  <p><strong>b)</strong> $1 + 1 + 1 + \ldots$: $S_n = n$, and this sequence tends to $+\infty$. The series diverges. In this case we also say that the series <em>diverges to $+\infty$</em>, and we write briefly $\sum 1 = +\infty$—but this is not a “sum,” since $+\infty$ is not a real number.</p>
+  <p><strong>c)</strong> $1 - 1 + 1 - 1 + \ldots$: the partial sums are $1, 0, 1, 0, \ldots$ This sequence does not converge (it alternates between two different values), and it tends neither to $+\infty$ nor to $-\infty$. The series diverges.</p>
+</div>
+
+<h3>A necessary condition</h3>
+<p>If the partial sums approach a finite number $S$, then consecutive partial sums differ less and less—and their difference is exactly the current term. This gives a simple but very useful necessary condition.</p>
+<div class="box thm" data-title="a necessary condition for convergence">
+  <p>If the series $\sum\limits_{n=1}^{\infty} a_n$ converges, then $\lim\limits_{n\to\infty} a_n = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Let the sum of the series be $S$, that is, $S_n \to S$. Then the sequence $(S_{n-1})$ ($n \ge 2$), shifted by one, also tends to $S$, since it contains the same terms, just one place later. Since $a_n = S_n - S_{n-1}$, the theorem on the limit of a difference gives
+  $$\lim_{n\to\infty} a_n = \lim_{n\to\infty} S_n - \lim_{n\to\infty} S_{n-1} = S - S = 0.$$</p>
+</div>
+<p>The contrapositive of this theorem is one of the most common tools for proving divergence: <strong>if the terms do not tend to $0$, the series certainly diverges.</strong> For example, the divergence of the series $\sum 1$ and $\sum (-1)^{n+1}$ is immediately clear.</p>
+
+<div class="box warn" data-title="the condition is not sufficient">
+  <p>From $a_n \to 0$ it does <em>not</em> follow that the series converges. The best-known counterexample is the harmonic series.</p>
+</div>
+<div class="box thm" data-title="the harmonic series diverges">
+  <p>The terms of the series $\displaystyle 1 + \frac12 + \frac13 + \frac14 + \ldots = \sum_{n=1}^{\infty} \frac1n$ tend to $0$, yet the series diverges: its partial sums tend to $+\infty$.</p>
+</div>
+<div class="box proof">
+  <p>Group the terms so that each group runs from the $(2^{j-1}+1)$st term to the $2^j$th term:
+  $$\begin{aligned} &1 + \frac12 + \Big(\frac13 + \frac14\Big) + \Big(\frac15 + \ldots + \frac18\Big) \\ &+ \Big(\frac19 + \ldots + \frac1{16}\Big) + \ldots \end{aligned}$$
+  The $j$th group contains $2^{j-1}$ terms, and each of them is at least as large as the last term of the group, $\frac1{2^j}$. Therefore each group has a value of at least $2^{j-1}\cdot \frac1{2^j} = \frac12$. (The first group, $j = 1$, consists of a single term, $\frac12$.) So after the first term and $k$ complete groups,
+  $$S_{2^k} \ge 1 + k\cdot\frac12 = 1 + \frac k2.$$
+  The terms are positive, so $(S_n)$ is strictly increasing. Let $K$ be any number, and choose $k$ so that $1 + \frac k2 \gt K$. Then $S_n \ge S_{2^k} \gt K$ for every $n \ge 2^k$. This is exactly what $S_n \to +\infty$ means.</p>
+</div>
+<div class="box history">
+  <p>This grouping proof of the divergence of the harmonic series was written down by the French scholar Nicole Oresme in the middle of the 14th century. The series grows very slowly: even the sum of the first million terms is only about $14.4$. So you could not detect the divergence by “testing” it on a computer—it takes a proof.</p>
+</div>
+
+<h3>Operations with convergent series</h3>
+<p>Since the sum of a series is the limit of a sequence, the rules for operations with limits carry over to series.</p>
+<div class="box thm" data-title="sum and scalar multiple of convergent series">
+  <p>If $\sum\limits_{n=1}^{\infty} a_n = A$ and $\sum\limits_{n=1}^{\infty} b_n = B$ are convergent series and $c$ is a real number, then the series $\sum (a_n + b_n)$ and $\sum c\,a_n$ also converge, and
+  $$\sum_{n=1}^{\infty} (a_n + b_n) = A + B, \qquad \sum_{n=1}^{\infty} c\,a_n = c\,A.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $A_n$ and $B_n$ denote the $n$th partial sums of the two series. In finite sums the terms can be regrouped and a common factor can be factored out, so the $n$th partial sums of the two new series are $A_n + B_n$ and $c\,A_n$, respectively. By the theorems on the limit of a sum and of a constant multiple, these tend to $A + B$ and $cA$, respectively.</p>
+</div>
+<div class="box note">
+  <p>Similarly, removing or adding <em>finitely many</em> terms does not affect convergence: if $\sum\limits_{n=1}^{\infty} a_n$ converges, then so does the “tail” $\sum\limits_{n=m+1}^{\infty} a_n$, and their sums differ by the finite sum $a_1 + \ldots + a_m$ (the partial sums of the two series differ by this same amount). Arbitrarily rearranging or regrouping infinitely many terms, however, is dangerous—we will come back to this under Common Mistakes.</p>
+</div>
+
+<h2>The Infinite Geometric Series</h2>
+<p>In the lesson “Geometric Sequences and Financial Math” we saw that if $(a_n)$ is a geometric sequence with first term $a_1 \ne 0$ and common ratio $q$, that is, $a_n = a_1 q^{n-1}$, then the sum of the first $n$ terms is
+$$\begin{gathered} S_n = a_1 \cdot \frac{q^n - 1}{q - 1}, \quad \text{if } q \ne 1, \\ S_n = n\,a_1, \quad \text{if } q = 1. \end{gathered}$$
+The series $\sum\limits_{n=1}^{\infty} a_1 q^{n-1} = a_1 + a_1 q + a_1 q^2 + \ldots$ is called an <strong>infinite geometric series</strong>. By the sum formula, the behavior of the series depends on what happens to the power $q^n$ as $n$ grows. Let's settle this first.</p>
+
+<div class="box lemma" data-title="reminder: the limit of the sequence $q^n$">
+  <p><strong>a)</strong> If $|q| \lt 1$, then $\lim\limits_{n\to\infty} q^n = 0$.<br>
+  <strong>b)</strong> If $|q| \gt 1$, then $\lim\limits_{n\to\infty} |q|^n = +\infty$.</p>
+</div>
+<p>We proved this in the lesson <a href="5-functions-08.html">Limits of Sequences</a>; since the whole argument of this lesson rests on it, let's recall the main idea of the proof.</p>
+<div class="box proof">
+  <p><strong>a)</strong> If $q = 0$, the statement is obvious. If $0 \lt |q| \lt 1$, then $\frac1{|q|} = 1 + h$ for some number $h \gt 0$, and by Bernoulli's inequality $(1+h)^n \ge 1 + nh \gt nh$, so
+  $$|q^n - 0| = |q|^n = \frac1{(1+h)^n} \lt \frac1{nh}.$$
+  Given $\varepsilon \gt 0$, for $n \gt \frac1{h\varepsilon}$ we have $\frac1{nh} \lt \varepsilon$, so $|q^n - 0| \lt \varepsilon$: any integer $N \ge \frac{1}{h\varepsilon}$ works as the threshold index.</p>
+  <p><strong>b)</strong> If $|q| \gt 1$, then $|q| = 1 + h$ for some number $h \gt 0$, and $|q|^n \ge 1 + nh \gt nh$. Given $K$, for $n \gt \frac{K}{h}$ we have $|q|^n \gt K$.</p>
+</div>
+
+<div class="box thm" data-title="the sum of an infinite geometric series">
+  <p>Let $a_1 \ne 0$. The infinite geometric series $a_1 + a_1q + a_1q^2 + \ldots$ converges if and only if $|q| \lt 1$, and in that case
+  $$\sum_{n=1}^{\infty} a_1 q^{n-1} = \frac{a_1}{1-q}.$$
+  If $|q| \ge 1$, the series diverges.</p>
+</div>
+<div class="box proof">
+  <p><strong>Convergence for $|q| \lt 1$.</strong> In this case $q \ne 1$, so the sum formula (with the numerator and denominator multiplied by $-1$) can be written as
+  $$S_n = a_1\cdot\frac{1 - q^n}{1 - q} = \frac{a_1}{1-q} - \frac{a_1}{1-q}\cdot q^n.$$
+  By the lemma, $q^n \to 0$, so by the rules for operations with limits,
+  $$\lim_{n\to\infty} S_n = \frac{a_1}{1-q} - \frac{a_1}{1-q}\cdot 0 = \frac{a_1}{1-q}.$$</p>
+  <p><strong>Divergence for $|q| \ge 1$.</strong> In this case $|a_n| = |a_1|\cdot|q|^{n-1} \ge |a_1| \gt 0$ for every $n$. But the terms of a sequence tending to $0$ eventually have absolute value less than $|a_1|$ (this is the definition of the limit with the choice $\varepsilon = |a_1|$). So $a_n \not\to 0$, and by the necessary condition the series diverges.</p>
+</div>
+
+<p>In the divergent cases it is also worth looking at <em>how</em> the partial sums behave (let $a_1 \gt 0$ for now; for negative $a_1$ every sign is reversed):</p>
+<ul>
+  <li>$q = 1$: $S_n = n\,a_1 \to +\infty$.</li>
+  <li>$q \gt 1$: $S_n = a_1\cdot\frac{q^n - 1}{q - 1}$, and $q^n \to +\infty$, so $S_n \to +\infty$.</li>
+  <li>$q = -1$: the partial sums are $a_1, 0, a_1, 0, \ldots$—they jump back and forth between two values, and there is no limit.</li>
+  <li>$q \lt -1$: $S_n = a_1\cdot\frac{1 - q^n}{1 - q}$, where the sign of $q^n$ alternates and $|q^n| \to +\infty$. The partial sums take ever larger positive and ever smaller negative values in turn: they have no limit, and they tend neither to $+\infty$ nor to $-\infty$.</li>
+</ul>
+
+<table class="compact">
+  <thead><tr><th>$q$</th><td>$q \le -1$</td><td>$-1 \lt q \lt 1$</td><td>$q \ge 1$</td></tr></thead>
+  <tbody>
+    <tr><th>the series</th><td>diverges</td><td>converges</td><td>diverges</td></tr>
+    <tr><th>$S_n$ ($a_1 \gt 0$)</th><td>no limit</td><td>$\to \frac{a_1}{1-q}$</td><td>$\to +\infty$</td></tr>
+  </tbody>
+</table>
+
+<p>The figure below shows the sequence of partial sums: the points $(n,\,S_n)$ for $n = 1, 2, \ldots, 15$. Try changing the first term and the common ratio.</p>
+
+<figure class="geo" data-bbox="-1.6,8.4,18.2,-6.6" data-hint="Drag the two sliders: the upper one sets the first term, the lower one the common ratio.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const ln = {...fx, strokeColor: C.gray, strokeOpacity: 0.25, strokeWidth: 1};
+    const lb = {...fx, fontSize: 12, strokeColor: C.muted};
+    for (let i = 1; i <= 15; i++) {
+      b.create('segment', [[i, -4.2], [i, 8]], ln);
+      if (i % 2 === 1) b.create('text', [i, -0.4, String(i)], {...lb, anchorX: 'middle', anchorY: 'middle'});
+    }
+    const num = (v, d = 2) => { const t = Math.round(v * 10 ** d) / 10 ** d; return (Math.abs(t) < 1e-12 ? '0' : String(t)).replace('-', '−'); };
+    const sa = b.create('slider', [[3.2, -5.1], [15.2, -5.1], [0.5, 1, 3]], {name: '', snapWidth: 0.25, withTicks: false, withLabel: false});
+    const sq = b.create('slider', [[3.2, -6.0], [15.2, -6.0], [-1.1, 0.5, 1.1]], {name: '', snapWidth: 0.05, withTicks: false, withLabel: false});
+    const A = () => Math.round(sa.Value() * 4) / 4;
+    const Q = () => Math.round(sq.Value() * 20) / 20;
+    b.create('text', [-1.3, -5.1, () => 'a₁ = ' + num(A())], {...fx, fontSize: 15, anchorY: 'middle'});
+    b.create('text', [-1.3, -6.0, () => 'q = ' + num(Q())], {...fx, fontSize: 15, anchorY: 'middle'});
+    const S = (n) => { const a = A(), q = Q(); return Math.abs(q - 1) < 1e-9 ? n * a : a * (1 - Math.pow(q, n)) / (1 - q); };
+    const conv = () => Math.abs(Q()) < 1 - 1e-9;
+    const L = () => A() / (1 - Q());
+    // vertical scale: one grid unit is worth K; K is the smallest “round” value at which every point (and the limit) is visible
+    const K = () => {
+      let hi = conv() ? Math.max(0, L()) : 0, lo = conv() ? Math.min(0, L()) : 0;
+      for (let n = 1; n <= 15; n++) { const v = S(n); hi = Math.max(hi, v); lo = Math.min(lo, v); }
+      for (const k of [1, 2.5, 5, 10, 25, 50]) if (hi <= 7.8 * k && lo >= -4 * k) return k;
+      return 50;
+    };
+    for (let j = -4; j <= 8; j += 2) {
+      b.create('segment', [[-0.3, j], [16.2, j]], ln);
+      if (j) b.create('text', [-0.25, j, () => num(j * K())], {...lb, anchorX: 'right', anchorY: 'middle'});
+    }
+    b.create('arrow', [[-0.6, 0], [16.6, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -4.3], [0, 8.3]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('text', [16.7, 0, 'n'], {...fx, fontSize: 14, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [0.25, 8.1, 'Sₙ'], {...fx, fontSize: 14, strokeColor: C.muted, anchorY: 'middle'});
+    const lim = b.create('curve', [[0], [0]], {...fx, strokeColor: C.red, strokeWidth: 2, dash: 2});
+    lim.updateDataArray = function () {
+      if (conv()) { const y = L() / K(); this.dataX = [0, 15.3]; this.dataY = [y, y]; } else { this.dataX = []; this.dataY = []; }
+    };
+    b.create('text', [15.5, () => L() / K(), () => conv() ? 'S = ' + num(L(), 3) : ''], {...fx, fontSize: 14, strokeColor: C.red, anchorY: 'middle'});
+    for (let n = 1; n <= 15; n++) {
+      b.create('segment', [[n, 0], [n, () => S(n) / K()]], {...fx, strokeColor: C.blue, strokeWidth: 1, strokeOpacity: 0.35});
+      b.create('point', [n, () => S(n) / K()], {...fx, name: '', size: 3, color: C.blue});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const a = A(), q = Q();
+      let msg;
+      if (conv()) msg = '|q| &lt; 1: the series <strong>converges</strong>, with sum S = a₁/(1 − q) = ' + num(L(), 4) + '; S<sub>15</sub> = ' + num(S(15), 4) + ', a difference of ' + num(Math.abs(L() - S(15)), 4) + '.';
+      else if (Math.abs(q - 1) < 1e-9) msg = 'q = 1: S<sub>n</sub> = n·a₁, the partial sums tend to +∞ — <strong>divergent</strong>.';
+      else if (q > 1) msg = 'q &gt; 1: the partial sums tend to +∞ — <strong>divergent</strong>.';
+      else if (Math.abs(q + 1) < 1e-9) msg = 'q = −1: the partial sums jump back and forth between a₁ and 0 — <strong>divergent</strong>.';
+      else msg = 'q &lt; −1: the partial sums alternate with ever larger swings — <strong>divergent</strong>.';
+      panel.innerHTML = '<div>' + msg + '</div><div style="color:' + C.muted + '">The blue points are the pairs (n, S<sub>n</sub>); the red dashed line is the sum of the series (if it exists).' + (K() !== 1 ? ' The scale of the vertical axis adjusts to the points: one grid step is ' + num(2 * K()) + '.' : '') + '</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>The blue points are the partial sums. For $|q| \lt 1$ the points approach the red line, the sum of the series; for negative $q$ they approach it alternately from below and from above. Set $q$ close to $1$ (e.g., to $0.9$; then with $a_1 = 1$ you get $S = 10$): the series still converges, but the approach is slow. For $|q| \ge 1$ the points run away or jump back and forth. The scale of the vertical axis adjusts itself to the points so that the red line is always visible.</figcaption>
+</figure>
+
+<div class="box method" data-title="finding the sum of an infinite geometric series">
+  <ol>
+    <li>Check that the series is geometric: the ratio of consecutive terms is constant. This ratio is $q$.</li>
+    <li>Identify the first term, $a_1$—the term the series <em>actually starts with</em> (not necessarily $1$, and not necessarily $q$!).</li>
+    <li>Check the condition for convergence: $|q| \lt 1$. If it fails, the series has no sum.</li>
+    <li>If it holds, the sum is $\dfrac{a_1}{1-q}$, that is, “the first term divided by one minus the common ratio.”</li>
+  </ol>
+</div>
+
+<h3>Worked examples</h3>
+<div class="box example" data-title="computing sums">
+  <p><strong>a)</strong> Find the sum of the series $8 - 4 + 2 - 1 + \frac12 - \ldots$</p>
+  <p>The common ratio is $q = \frac{-4}{8} = -\frac12$, and indeed every term is $-\frac12$ times the previous one. $|q| = \frac12 \lt 1$, so the series converges, and
+  $$S = \frac{8}{1 - \left(-\frac12\right)} = \frac{8}{\frac32} = \frac{16}{3}.$$
+  As a check: $S_1 = 8$, $S_2 = 4$, $S_3 = 6$, $S_4 = 5$, $S_5 = 5.5$—the partial sums lie alternately above and below the value $5.33\ldots$, and they get closer and closer to it.</p>
+  <p><strong>b)</strong> Compute $\displaystyle\sum_{n=1}^{\infty} \frac{3^n}{4^{n+1}}$.</p>
+  <p>Let's write out the first terms: for $n = 1$ we get $\frac{3}{16}$, for $n = 2$ we get $\frac{9}{64}$. The ratio of two consecutive terms is
+  $$\frac{3^{n+1}}{4^{n+2}} \div \frac{3^n}{4^{n+1}} = \frac{3}{4},$$
+  so this is a geometric series with $a_1 = \frac{3}{16}$ and $q = \frac34$. Since $|q| \lt 1$,
+  $$S = \frac{\frac3{16}}{1 - \frac34} = \frac{3}{16}\cdot 4 = \frac34.$$</p>
+  <p><em>What should we watch out for?</em> A common mistake is to think of the form $\sum \big(\frac34\big)^n$ and compute with $a_1 = 1$. The first term is the one you get for the smallest value of $n$.</p>
+</div>
+
+<div class="box example" data-title="an equation with an infinite series">
+  <p>Solve over the real numbers: $\;1 + 2x + 4x^2 + 8x^3 + \ldots = 3x + 2$.</p>
+  <p><strong>Making sense of the left side.</strong> The left side is a geometric series with first term $a_1 = 1$ and common ratio $q = 2x$. It has a sum only if $|2x| \lt 1$, that is, $-\frac12 \lt x \lt \frac12$. This is the <em>domain</em> of the equation; on it, the left side equals $\frac{1}{1-2x}$.</p>
+  <p><strong>Solution.</strong> On the interval $\intoo{-\frac12}{\frac12}$ we have $1 - 2x \gt 0$, so we may multiply by it:
+  $$\begin{aligned} \frac{1}{1-2x} &= 3x + 2 \\ 1 &= (3x+2)(1-2x) = -6x^2 - x + 2 \\ 0 &= 6x^2 + x - 1. \end{aligned}$$
+  We factor by grouping: $6x^2 + 3x - 2x - 1 = 3x(2x+1) - (2x+1) = (2x+1)(3x-1)$. The product is $0$ if $x = -\frac12$ or $x = \frac13$.</p>
+  <p><strong>Check.</strong> $x = -\frac12$ is not in the domain: then $q = -1$, and the left side is the divergent series $1 - 1 + 1 - \ldots$, which has no sum. For $x = \frac13$ we get $q = \frac23$, the left side is $\frac{1}{1 - \frac23} = 3$, and the right side is $3\cdot\frac13 + 2 = 3$. The only solution of the equation is $x = \frac13$.</p>
+  <p><em>Why is the check important?</em> During the transformation we “extended” the formula $\frac{1}{1-2x}$ to values of $x$ for which the series does not converge. Some of the algebraic roots obtained this way may be extraneous—just as with rational equations.</p>
+</div>
+
+<h2>Repeating Decimals</h2>
+<p>In the lesson “Rational Numbers” we saw that the decimal form of every fraction is either terminating or repeating, and we learned a trick for converting back (multiplying the number by a suitable power of $10$ and subtracting). That trick, however, tacitly assumed that an infinite decimal is a well-defined number that we can compute with just as with finite sums. Now we can put this on a solid footing: the infinite decimal
+$$0.c_1c_2c_3\ldots = \frac{c_1}{10} + \frac{c_2}{100} + \frac{c_3}{1000} + \ldots$$
+means <strong>the sum of the infinite series on the right</strong>. (This series always converges: its partial sums are increasing and never greater than $1$—so by the monotone convergence theorem they have a limit.)</p>
+
+<div class="box example" data-title="$0.\overline{36}$ as a fraction">
+  <p>Let's split the number $0.363636\ldots = 0.\overline{36}$ into its repeating blocks:
+  $$0.\overline{36} = \frac{36}{100} + \frac{36}{100^2} + \frac{36}{100^3} + \ldots$$
+  This is a geometric series: $a_1 = \frac{36}{100}$, $q = \frac{1}{100}$, $|q| \lt 1$. Its sum is
+  $$\frac{\frac{36}{100}}{1 - \frac1{100}} = \frac{\frac{36}{100}}{\frac{99}{100}} = \frac{36}{99} = \frac{4}{11}.$$
+  Indeed, dividing $4$ by $11$ gives $0.3636\ldots$</p>
+</div>
+
+<div class="box thm" data-title="purely repeating decimals">
+  <p>If the $k$-digit repeating block $c_1c_2\ldots c_k$ has numerical value $C$, then
+  $$0.\overline{c_1c_2\ldots c_k} = \frac{C}{10^k - 1} = \frac{C}{\underbrace{99\ldots9}_{k \text{ nines}}}.$$</p>
+</div>
+<div class="box proof">
+  <p>The first $k$ digits of the decimal are together worth $\frac{C}{10^k}$, the next $k$ digits are worth the same at place values $10^k$ times smaller, and so on:
+  $$0.\overline{c_1\ldots c_k} = \frac{C}{10^k} + \frac{C}{10^{2k}} + \frac{C}{10^{3k}} + \ldots$$
+  This is a geometric series with $a_1 = \frac{C}{10^k}$, $q = \frac{1}{10^k}$, and $0 \lt q \lt 1$. Its sum is
+  $$\frac{\frac{C}{10^k}}{1 - \frac1{10^k}} = \frac{C}{10^k - 1}.$$</p>
+</div>
+
+<div class="box example" data-title="mixed repeating decimals">
+  <p>Write the number $1.2454545\ldots = 1.2\overline{45}$ as a fraction.</p>
+  <p>Split off the non-repeating part: $1.2\overline{45} = 1.2 + 0.0\overline{45}$. The second term is one tenth of $0.\overline{45}$, so by the theorem
+  $$0.0\overline{45} = \frac1{10}\cdot\frac{45}{99} = \frac{45}{990} = \frac{1}{22}.$$
+  Therefore
+  $$1.2\overline{45} = \frac{6}{5} + \frac{1}{22} = \frac{132 + 5}{110} = \frac{137}{110}.$$
+  Check by division: $137 \div 110 = 1.24545\ldots$</p>
+  <p><strong>In general</strong> we proceed the same way: if the non-repeating part after the decimal point has $m$ digits and numerical value $B$, and the $k$-digit repeating block has numerical value $C$, then
+  $$\begin{aligned} &0.b_1\ldots b_m\overline{c_1\ldots c_k} \\ &\quad= \frac{B}{10^m} + \frac{1}{10^m}\cdot\frac{C}{10^k-1}. \end{aligned}$$
+  This is the sum of two rational numbers, so it is rational; if there is also an integer part, adding it still gives a rational number.</p>
+</div>
+
+<div class="box note" data-title="$0.\overline{9} = 1$">
+  <p>By the theorem, $0.\overline{9} = \frac{9}{9} = 1$. This is not rounding, and it is not “almost equal”: the limit of the partial sums $0.9,\ 0.99,\ 0.999,\ \ldots$ is <em>exactly</em> $1$, and the notation $0.999\ldots$ means precisely this limit. Consequently, terminating decimals can be written in two ways, e.g., $0.5 = 0.4\overline{9}$ and $2.37 = 2.36\overline{9}$. If someone says “$0.999\ldots$ is less than $1$,” ask them to name a number between the two—there is none, since $1 - 0.99\ldots9$ (with $n$ nines) $= \frac{1}{10^n}$, which becomes smaller than any positive number.</p>
+</div>
+
+<p>To sum up: in the lesson “Rational Numbers” we saw from the remainders of the division that the decimal form of every rational number is terminating or repeating; now we have also proved the converse—every repeating decimal is a rational number. So the rational numbers are exactly the terminating or repeating decimals; the non-repeating infinite decimals are the irrational numbers.</p>
+
+<h2>Zeno's Paradox</h2>
+<div class="box history">
+  <p>Zeno of Elea (5th century BCE) tried to show with several famous thought experiments that our ideas about motion are contradictory. The most famous one is <strong>Achilles and the tortoise</strong>. Swift-footed Achilles runs a race against a tortoise, which gets a head start. By the time Achilles reaches the point where the tortoise started, the tortoise has moved on; by the time he reaches this new point as well, the tortoise is farther ahead again, and so on. According to Zeno, Achilles has to cover infinitely many stretches, so he can never catch up with the tortoise. Another version (the “dichotomy”) says that we can never reach the end of a path, since first we must cover half of it, then half of what remains, and so on—this is exactly the series $\frac12 + \frac14 + \ldots$ from the beginning of the lesson.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 172" role="img" aria-label="A number line showing Achilles' successive positions (0, 100, 110, and 111 meters) and the meeting point; the successive stretches get shorter and shorter: 100 m, 10 m, 1 m, 0.1 m.">
+    <defs><marker id="zen-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker></defs>
+    <line x1="20" y1="110" x2="548" y2="110" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#zen-arr)">
+      <path d="M30,104 Q150,24 270,104"/>
+      <path d="M270,104 Q330,54 390,104"/>
+      <path d="M390,104 Q420,74 450,104"/>
+      <path d="M450,104 Q465,88 480,104"/>
+    </g>
+    <g fill="var(--blue)" font-size="18" text-anchor="middle">
+      <text x="150" y="52">100 m · 10 s</text>
+      <text x="330" y="68">10 m · 1 s</text>
+      <text x="416" y="80">1 m</text>
+      <text x="468" y="86" font-size="15">0.1</text>
+    </g>
+    <g fill="currentColor">
+      <circle cx="30" cy="110" r="4"/><circle cx="270" cy="110" r="4"/><circle cx="390" cy="110" r="4"/><circle cx="450" cy="110" r="4"/><circle cx="480" cy="110" r="3"/>
+    </g>
+    <circle cx="510" cy="110" r="5.5" fill="var(--red)"/>
+    <g fill="currentColor" font-size="17" text-anchor="middle">
+      <text x="30" y="132">0</text><text x="270" y="132">100</text><text x="390" y="132">110</text><text x="450" y="132">111</text>
+    </g>
+    <text x="510" y="132" fill="var(--red)" font-size="17" text-anchor="middle">M</text>
+    <text x="18" y="158" fill="var(--fg-muted)" font-size="17">Achilles' start</text>
+    <text x="270" y="158" fill="var(--fg-muted)" font-size="17" text-anchor="middle">tortoise's start</text>
+    <text x="548" y="158" fill="var(--red)" font-size="17" text-anchor="end">meeting</text>
+  </svg>
+  <figcaption>Achilles' successive stretches (not to scale): each is one tenth of the previous one, and each also takes one tenth as much time. Infinitely many stretches, but a finite total length and a finite total time: they meet at the point $M$, at $111.1\ldots = \frac{1000}{9}$&nbsp;meters.</figcaption>
+</figure>
+
+<div class="box example" data-title="Achilles and the tortoise">
+  <p>Achilles runs at $10$&nbsp;m/s and the tortoise at $1$&nbsp;m/s, and the tortoise gets a $100$&nbsp;m head start. When and where does Achilles catch up with it?</p>
+  <p><strong>Zeno's way.</strong> Achilles reaches the tortoise's starting point in $10$&nbsp;s; meanwhile the tortoise moves $10$&nbsp;m. Achilles covers these $10$&nbsp;m in $1$&nbsp;s, while the tortoise moves $1$&nbsp;m; that takes $0.1$&nbsp;s, and so on. The times of the individual stretches form a geometric sequence with common ratio $q = \frac1{10}$:
+  $$\begin{aligned} t &= 10 + 1 + 0.1 + 0.01 + \ldots \\ &= \frac{10}{1 - \frac1{10}} = \frac{100}{9} \approx 11.11 \text{ s}, \end{aligned}$$
+  and the distance covered is
+  $$\begin{aligned} s &= 100 + 10 + 1 + 0.1 + \ldots \\ &= \frac{100}{1 - \frac1{10}} = \frac{1000}{9} \approx 111.1 \text{ m}. \end{aligned}$$</p>
+  <p><strong>With an equation.</strong> If they meet after $t$ seconds, then $10t = 100 + t$, so $t = \frac{100}{9}$&nbsp;s, and Achilles has run $10t = \frac{1000}{9}$&nbsp;m. The two methods give the same result.</p>
+  <p><strong>Resolving the paradox.</strong> The flaw in Zeno's argument is the tacit assumption that the sum of infinitely many (shorter and shorter) time intervals must be infinite. The infinite geometric series shows that the “sum” of infinitely many positive numbers—the limit of the partial sums—can be finite. Zeno's list describes the moments before $\frac{100}{9}$&nbsp;s in infinitely many steps; it simply says nothing about what happens afterward.</p>
+</div>
+
+<h2>Nested Figures</h2>
+<p>A favorite type of matura problem (the matura is the Hungarian school-leaving exam) inscribes figure after figure in a given figure using the same construction each time, and asks for the sum of the perimeters or areas of the infinitely many figures obtained. The key is always that <strong>in one step every length is multiplied by the same factor</strong>, so the lengths form a geometric sequence. Area is computed from length by a formula (square: $a^2$, circle: $r^2\pi$, equilateral triangle: $\frac{\sqrt3}{4}a^2$), so if the length is multiplied by $q$, the area is multiplied by $q^2$—the areas also form a geometric sequence.</p>
+
+<div class="box example" data-title="nested squares">
+  <p>The midpoints of the sides of a square with side $a$ determine a new square, the midpoints of its sides determine a third one, and so on forever. What is the sum of the perimeters of the squares, and what is the sum of their areas?</p>
+  <p><strong>Why is the inner figure a square?</strong> The midpoints of the sides cut off four right triangles at the corners of the square, each with legs $\frac a2$ and $\frac a2$. These triangles are congruent (two sides and the included right angle), so the four sides of the inner quadrilateral are equal. The cut-off triangles are isosceles right triangles, so their acute angles are $45°$; therefore at each vertex of the inner quadrilateral the angle is $180° - 45° - 45° = 90°$. So the inner quadrilateral is a square.</p>
+  <p><strong>The ratio of the sides.</strong> The side of the inner square is the hypotenuse of a cut-off triangle. By the Pythagorean theorem,
+  $$a_2 = \sqrt{\Big(\frac a2\Big)^2 + \Big(\frac a2\Big)^2} = \frac{a}{\sqrt2}.$$
+  The same construction is repeated, so in every step the side is multiplied by $\frac1{\sqrt2}$ and the area (the square of the side) by $\frac12$. The sides: $a,\ \frac{a}{\sqrt2},\ \frac a2,\ \ldots$; the areas: $a^2,\ \frac{a^2}{2},\ \frac{a^2}{4},\ \ldots$</p>
+  <p><strong>The total area.</strong> $a_1 = a^2$, $q = \frac12$, so the total area $T$ is
+  $$T = \frac{a^2}{1 - \frac12} = 2a^2.$$
+  <strong>The total perimeter.</strong> $a_1 = 4a$, $q = \frac{1}{\sqrt2}$, so the total perimeter $K$ is
+  $$\begin{aligned} K &= \frac{4a}{1 - \frac1{\sqrt2}} = \frac{4\sqrt2\,a}{\sqrt2 - 1} \\ &= 4\sqrt2(\sqrt2+1)\,a = (8 + 4\sqrt2)\,a. \end{aligned}$$
+  (We rationalized the denominator by multiplying the numerator and denominator by $\sqrt2 + 1$: $(\sqrt2-1)(\sqrt2+1) = 1$.) For example, for $a = 4$ we get $T = 32$ and $K = 32 + 16\sqrt2 \approx 54.6$.</p>
+  <p><em>Fun fact:</em> the total area is $2a^2$, so the infinitely many squares together have exactly twice the area of the largest one. You can also see this intuitively: from the second square on, all the squares together—for the same reason—have twice the area of the second square, that is, $2\cdot\frac{a^2}{2} = a^2$; to this we add the area $a^2$ of the largest square.</p>
+</div>
+
+<p>What happens if, instead of the midpoints, we take some other point dividing the sides in a fixed ratio? In the figure below, the point $P$ divides side $AB$ in the ratio $t : (1-t)$; for every further square we choose the division point the same way, going around in the same direction.</p>
+
+<figure class="geo" data-bbox="-0.7,4.7,4.7,-1.5" data-hint="Drag the point P along the bottom side, and use the slider to set the number of squares.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const num = (v, d = 3) => { const t = Math.round(v * 10 ** d) / 10 ** d; return String(t).replace('-', '−'); };
+    const track = b.create('segment', [[0.2, 0], [3.8, 0]], {visible: false, fixed: true});
+    const P = b.create('glider', [2, 0, track], {name: 'P', size: 5, label: {offset: [4, -16]}});
+    const sn = b.create('slider', [[1.3, -1.0], [3.9, -1.0], [1, 6, 12]], {name: '', snapWidth: 1, withTicks: false, withLabel: false});
+    const N = () => Math.round(sn.Value());
+    const T = () => Math.min(0.95, Math.max(0.05, P.X() / 4));
+    b.create('text', [-0.5, -1.0, () => 'squares: ' + N()], {...fx, fontSize: 14, anchorY: 'middle'});
+    const corners = [[0, 0], [4, 0], [4, 4], [0, 4]];
+    ['A', 'B', 'C', 'D'].forEach((nm, i) => {
+      const off = [[-16, -14], [6, -14], [6, 10], [-16, 10]][i];
+      b.create('point', corners[i], {...fx, name: nm, size: 2, color: C.fg, label: {offset: off}});
+    });
+    const sq = (k) => {
+      let Q = corners.map((p) => p.slice());
+      const t = T();
+      for (let j = 0; j < k; j++) Q = Q.map((p, i) => { const r = Q[(i + 1) % 4]; return [p[0] + t * (r[0] - p[0]), p[1] + t * (r[1] - p[1])]; });
+      return Q;
+    };
+    const cols = [C.blue, C.orange];
+    for (let k = 0; k < 12; k++) {
+      const c = b.create('curve', [[0], [0]], {...fx, strokeColor: cols[k % 2], strokeWidth: k === 0 ? 2.5 : 1.8, fillColor: cols[k % 2], fillOpacity: 0.12});
+      c.updateDataArray = function () {
+        if (k >= N()) { this.dataX = []; this.dataY = []; return; }
+        const Q = sq(k);
+        this.dataX = Q.map((p) => p[0]).concat([Q[0][0]]);
+        this.dataY = Q.map((p) => p[1]).concat([Q[0][1]]);
+      };
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const t = T(), lam = t * t + (1 - t) * (1 - t), n = N();
+      const part = 16 * (1 - Math.pow(lam, n)) / (1 - lam), tot = 16 / (1 - lam);
+      panel.innerHTML = '<div>t = AP/AB = ' + num(t, 2) + '; &nbsp;area ratio: λ = t² + (1 − t)² = ' + num(lam) + '</div>' +
+        '<div>Total area of the first ' + n + ' squares: ' + num(part) + '</div>' +
+        '<div>All the infinitely many squares: 16/(1 − λ) = <strong>' + num(tot) + '</strong></div>' +
+        '<div style="color:' + C.muted + '">The largest square has side 4 and area 16.</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>If the sides of the square with side $4$ are divided in the ratio $t : (1-t)$, the cut-off right triangles have legs $4t$ and $4(1-t)$, so the inner square has area $16\big(t^2 + (1-t)^2\big)$. The area ratio $\lambda = t^2 + (1-t)^2$ is the same in every step. At $t = \frac12$, $\lambda = \frac12$ is the smallest, and then the sum is also the smallest ($32$); as you drag toward the corners, $\lambda$ approaches $1$ and the sum becomes very large.</figcaption>
+</figure>
+
+<div class="box method" data-title="nested figures">
+  <ol>
+    <li>Compute a characteristic length (side, radius) of the first two figures, and from it the length ratio $q$. Justify why the ratio is the same in every step when the construction is repeated.</li>
+    <li>The perimeters and lengths form a geometric sequence with common ratio $q$, and the areas—because of the area formulas (for a square the area is the square of the side; for a circle it is $r^2\pi$; for an equilateral triangle it is $\frac{\sqrt3}{4}a^2$)—form one with common ratio $q^2$.</li>
+    <li>The sum: $\dfrac{\text{first term}}{1 - \text{common ratio}}$. Be careful: for areas the common ratio is $q^2$, not $q$!</li>
+  </ol>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="using the formula without the condition">
+  <p>The formula $\frac{a_1}{1-q}$ may be used only when $|q| \lt 1$. If you forget this, you reach an absurd result: “$1 + 2 + 4 + 8 + \ldots = \frac{1}{1-2} = -1$.” A sum of positive numbers cannot be negative—in fact, the series diverges to $+\infty$.</p>
+</div>
+<div class="box warn" data-title="the wrong first term">
+  <p>$\displaystyle\sum_{n=1}^{\infty} \Big(\frac13\Big)^n = \frac13 + \frac19 + \ldots = \frac{\frac13}{1 - \frac13} = \frac12$, and <em>not</em> $\frac{1}{1 - \frac13} = \frac32$. The latter is the sum of the series $\sum\limits_{n=0}^{\infty} \big(\frac13\big)^n$, which starts with the term $1$ belonging to $n = 0$.</p>
+</div>
+<div class="box warn" data-title="“the terms tend to $0$, so it converges”">
+  <p>The condition $a_n \to 0$ is necessary but not sufficient: the terms of the harmonic series tend to $0$, yet the series diverges. The other direction, however, is certainly true: if $a_n \not\to 0$, the series diverges.</p>
+</div>
+<div class="box warn" data-title="inserting parentheses in a divergent series">
+  <p>By inserting parentheses into the series $1 - 1 + 1 - 1 + \ldots$ we can “prove” that
+  $$\begin{gathered} (1-1) + (1-1) + \ldots = 0, \\ 1 + (-1+1) + (-1+1) + \ldots = 1. \end{gathered}$$
+  The reason for the contradiction: the series diverges and has no sum, so we cannot apply to it the transformations we are used to for finite sums. (Inserting parentheses actually keeps only every second partial sum: the sequence $S_2, S_4, S_6, \ldots = 0, 0, 0, \ldots$ or the sequence $S_1, S_3, S_5, \ldots = 1, 1, 1, \ldots$)</p>
+</div>
+<div class="box warn" data-title="a problem with a parameter, without a check">
+  <p>If the common ratio depends on an unknown (as in the worked example above where we solved an equation), always compare the roots you get algebraically with the condition $|q| \lt 1$. Any root that fails it is extraneous.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Find the sum of the infinite geometric series $6 + 2 + \frac23 + \frac29 + \ldots$</p>
+  <div class="check" data-answer="9" data-label="$S =$"></div>
+  <details class="solution"><p>$a_1 = 6$, $q = \frac26 = \frac13$, and $|q| \lt 1$, so the series converges:
+  $$S = \frac{6}{1 - \frac13} = \frac{6}{\frac23} = 9.$$</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of these infinite series converge? Mark all that apply.</p>
+  <ul class="mc">
+    <li data-correct>$1 - \frac12 + \frac14 - \frac18 + \ldots$</li>
+    <li>$1 + 1.01 + 1.0201 + \ldots$</li>
+    <li>$5 - 5 + 5 - 5 + \ldots$</li>
+    <li data-correct>$0.3 + 0.03 + 0.003 + \ldots$</li>
+    <li data-correct>$\sqrt2 + 1 + \frac{1}{\sqrt2} + \ldots$</li>
+    <li>$\frac18 + \frac14 + \frac12 + \ldots$</li>
+    <li data-correct>$\displaystyle\sum_{n=1}^{\infty} \Big(-\frac{3}{\pi}\Big)^n$</li>
+  </ul>
+  <details class="solution">
+    <p>Each of them is a geometric series; the common ratio decides.</p>
+    <ul>
+      <li>$q = -\frac12$, $|q| \lt 1$: convergent (its sum is $\frac{1}{3/2} = \frac23$).</li>
+      <li>$q = 1.01 \gt 1$: divergent (the partial sums tend to $+\infty$).</li>
+      <li>$q = -1$: divergent (the partial sums are $5, 0, 5, 0, \ldots$).</li>
+      <li>$q = 0.1$: convergent, with sum $\frac{0.3}{0.9} = \frac13$—this is $0.\overline{3}$.</li>
+      <li>$q = \frac{1}{\sqrt2} \approx 0.707$: convergent.</li>
+      <li>$q = 2$: divergent.</li>
+      <li>$q = -\frac3\pi$, and $|q| = \frac3\pi \lt 1$ because $\pi \gt 3$: convergent. (Here the terms decrease only slowly, $|q| \approx 0.955$, but that does not affect convergence.)</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Write the numbers $0.\overline{27}$ and $0.\overline{123}$ as fractions in lowest terms.</p>
+  <div class="check" data-answer="3/11" data-label="$0.\overline{27} =$"></div>
+  <div class="check" data-answer="41/333" data-label="$0.\overline{123} =$"></div>
+  <details class="solution"><p>$0.\overline{27} = \frac{27}{100} + \frac{27}{100^2} + \ldots = \frac{27/100}{1 - 1/100} = \frac{27}{99} = \frac{3}{11}$.</p>
+  <p>$0.\overline{123} = \frac{123}{1000} + \frac{123}{1000^2} + \ldots = \frac{123}{999} = \frac{41}{333}$ (both the numerator and the denominator are divisible by $3$; $41$ is prime and does not divide $333 = 3^2\cdot 37$).</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>Write the number $2.1\overline{6} = 2.1666\ldots$ as a fraction.</p>
+  <div class="check" data-answer="13/6"></div>
+  <details class="hint"><p>Split off the non-repeating part: $2.1\overline{6} = 2.1 + 0.0\overline{6}$.</p></details>
+  <details class="solution"><p>$0.0\overline{6} = \frac{6}{100} + \frac{6}{1000} + \ldots$ is a geometric series with $a_1 = \frac{6}{100}$ and $q = \frac1{10}$:
+  $$0.0\overline{6} = \frac{\frac{6}{100}}{\frac{9}{10}} = \frac{6}{90} = \frac1{15}.$$
+  So $2.1\overline{6} = \frac{21}{10} + \frac{1}{15} = \frac{63 + 2}{30} = \frac{65}{30} = \frac{13}{6}$. Check: $13 \div 6 = 2.1666\ldots$</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>The second term of an infinite geometric series is $4$, and its sum is $16$. What are its common ratio and its first term?</p>
+  <div class="check" data-answer="1/2" data-label="$q =$"></div>
+  <div class="check" data-answer="8" data-label="$a_1 =$"></div>
+  <details class="solution"><p>$a_2 = a_1 q = 4$, so $q \ne 0$ and $a_1 = \frac4q$. The series converges, so $|q| \lt 1$ and
+  $$\begin{gathered} \frac{a_1}{1-q} = \frac{4}{q(1-q)} = 16, \\ q - q^2 = \frac14, \qquad q^2 - q + \frac14 = 0. \end{gathered}$$
+  The left side is a perfect square: $\big(q - \frac12\big)^2 = 0$, so $q = \frac12$ (this satisfies the condition $|q| \lt 1$), and $a_1 = 8$. Check: $8 + 4 + 2 + \ldots = \frac{8}{1/2} = 16$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="word problem">
+  <p>A ball is dropped from a height of $2$&nbsp;meters. After each bounce it rises back to $\frac34$ of the height it last fell from. In theory, what total distance does the ball travel until it “stops”?</p>
+  <div class="check" data-answer="14" data-unit="m"></div>
+  <details class="hint"><p>Apart from the first $2$&nbsp;m fall, the ball covers every height twice: once up and once down.</p></details>
+  <details class="solution"><p>The rebound heights are $2\cdot\frac34 = 1.5$, $1.125$, …—a geometric sequence with $a_1 = 1.5$ and $q = \frac34$. Their sum is $\frac{1.5}{1 - \frac34} = 6$&nbsp;m. The ball covers each of them both up and down, and we add the first fall:
+  $$s = 2 + 2\cdot 6 = 14 \text{ m}.$$
+  (The model is idealized: in reality the ball stops after finitely many bounces, but the total distance is very close to this value.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Compute $\displaystyle\sum_{n=1}^{\infty} \frac{2^n + 3^n}{6^n}$.</p>
+  <div class="check" data-answer="3/2"></div>
+  <details class="hint"><p>Split the fraction into two terms, and use the theorem on sums of convergent series.</p></details>
+  <details class="solution"><p>$\frac{2^n + 3^n}{6^n} = \big(\frac13\big)^n + \big(\frac12\big)^n$. Both series are convergent geometric series:
+  $$\begin{gathered} \sum_{n=1}^{\infty}\Big(\frac13\Big)^n = \frac{\frac13}{1-\frac13} = \frac12, \\ \sum_{n=1}^{\infty}\Big(\frac12\Big)^n = \frac{\frac12}{1-\frac12} = 1. \end{gathered}$$
+  Convergent series can be added term by term, so the result is $\frac12 + 1 = \frac32$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>The sum of an infinite geometric series is $18$, and the sum of its odd-numbered terms ($a_1 + a_3 + a_5 + \ldots$) is $12$. Find the first term and the common ratio of the series.</p>
+  <div class="check" data-answer="9" data-label="$a_1 =$"></div>
+  <div class="check" data-answer="1/2" data-label="$q =$"></div>
+  <details class="solution"><p>The series converges, so $|q| \lt 1$ and $\frac{a_1}{1-q} = 18$. The odd-numbered terms are $a_1,\ a_1q^2,\ a_1q^4, \ldots$—this is also a geometric series, with common ratio $q^2$, and $0 \le q^2 \lt 1$, so
+  $$\frac{a_1}{1-q^2} = 12.$$
+  Dividing the first equation by the second and using $1 - q^2 = (1-q)(1+q)$:
+  $$\begin{aligned} \frac{a_1}{1-q} \cdot \frac{(1-q)(1+q)}{a_1} &= \frac{18}{12}, \\ 1 + q &= \frac32. \end{aligned}$$
+  So $q = \frac12$, and $a_1 = 18\cdot\big(1 - \frac12\big) = 9$. Check: $9 + \frac94 + \frac{9}{16} + \ldots = \frac{9}{3/4} = 12$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Solve over the positive real numbers: $\;\log x + (\log x)^2 + (\log x)^3 + \ldots = 1$.</p>
+  <div class="check" data-answer="sqrt(10)" data-label="$x =$" data-tol="1e-6"></div>
+  <details class="solution"><p>Let $y = \log x$. The left side is a geometric series with $a_1 = y$ and $q = y$. If $y = 0$, every term is $0$, and the left side is $0 \ne 1$. Otherwise the left side has a sum only if $|y| \lt 1$, and then the sum is $\frac{y}{1-y}$. So
+  $$\frac{y}{1-y} = 1 \iff y = 1 - y \iff y = \tfrac12.$$
+  This satisfies the condition $|y| \lt 1$. So $\log x = \frac12$, and $x = 10^{1/2} = \sqrt{10} \approx 3.162$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>A square is inscribed in a circle of radius $1$ unit, a circle is inscribed in the square, a square is inscribed in that circle again, and so on forever. What is the sum of the areas of the circles? (You can also enter it in a form like <code>2*pi</code>.) And what is the sum of the areas of the squares?</p>
+  <div class="check" data-answer="2*pi" data-label="circles:" data-tol="1e-4"></div>
+  <div class="check" data-answer="4" data-label="squares:"></div>
+  <details class="solution"><p>The diagonal of a square inscribed in a circle of radius $r$ is the diameter of the circle, $2r$, so its side is $\frac{2r}{\sqrt2} = \sqrt2\,r$ and its area is $2r^2$. The radius of the circle inscribed in this square is half the side of the square: $\frac{\sqrt2\,r}{2} = \frac{r}{\sqrt2}$. So in every step the radius of the circles is multiplied by $\frac{1}{\sqrt2}$, and their area by $\frac12$.</p>
+  <p>The areas of the circles: $\pi,\ \frac\pi2,\ \frac\pi4, \ldots$, with sum $\frac{\pi}{1 - \frac12} = 2\pi$. The areas of the squares: $2,\ 1,\ \frac12, \ldots$, with sum $\frac{2}{1-\frac12} = 4$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3">
+  <p>Consider the function $f(x) = \displaystyle\sum_{n=1}^{\infty} \Big(\frac{2x-1}{3}\Big)^n$.</p>
+  <p><strong>a)</strong> For which real values of $x$ is $f(x)$ defined, and what is its formula? <strong>b)</strong> Solve the equation $f(x) = 1$. <strong>c)</strong> What is the range of $f$?</p>
+  <div class="check" data-answer="5/4" data-label="b) $x =$"></div>
+  <details class="solution">
+    <p><strong>a)</strong> The series is geometric, with $a_1 = q = \frac{2x-1}{3}$. (If $q = 0$, that is, $x = \frac12$, every term is $0$ and the sum is $0$.) The series converges if and only if
+    $$\begin{aligned} \Big|\frac{2x-1}{3}\Big| \lt 1 &\iff -3 \lt 2x - 1 \lt 3 \\ &\iff -1 \lt x \lt 2. \end{aligned}$$
+    So the domain is $\intoo{-1}{2}$, and on it
+    $$f(x) = \frac{q}{1-q} = \frac{\frac{2x-1}{3}}{\frac{3 - (2x-1)}{3}} = \frac{2x-1}{4-2x}.$$
+    (This formula also works for $x = \frac12$.)</p>
+    <p><strong>b)</strong> $\frac{2x-1}{4-2x} = 1 \iff 2x - 1 = 4 - 2x \iff x = \frac54$, which lies in the interval $\intoo{-1}{2}$. Check: $q = \frac{3/2}{3} = \frac12$, $f\big(\frac54\big) = \frac{1/2}{1/2} = 1$.</p>
+    <p><strong>c)</strong> As $x$ runs through the interval $\intoo{-1}{2}$, $q = \frac{2x-1}{3}$ runs through the interval $\intoo{-1}{1}$. Let's find which values $y$ the function $g(q) = \frac{q}{1-q}$ takes for $-1 \lt q \lt 1$. The equation $g(q) = y$ means $q = y(1-q)$, that is, $q(1+y) = y$. If $y \gt -\frac12$, then $1 + y \gt 0$, and $q = \frac{y}{1+y}$; this is less than $1$ (because $y \lt 1+y$) and greater than $-1$ (because $y \gt -1-y \iff y \gt -\frac12$). So $g$ takes every value $y \gt -\frac12$. If, on the other hand, we had $y \le -\frac12$, then since $1 - q \gt 0$ we would get $q \le -\frac12(1-q)$, hence $\frac q2 \le -\frac12$, that is, $q \le -1$—a contradiction. The range is $\intoo{-\frac12}{\infty}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>On each side of a square $ABCD$ with side $4$ units, we mark the point that divides the side in the ratio $1 : 3$, going around the square in a fixed direction. These points determine a new square; on its sides we again mark the points dividing them in the ratio $1 : 3$, and so on. What is the sum of the areas of the infinitely many squares? What is the sum of their perimeters?</p>
+  <div class="check" data-answer="128/3" data-label="total area:" data-tol="1e-6"></div>
+  <details class="hint"><p>The right triangles cut off at the corners have legs $1$ and $3$. Why is the inner quadrilateral a square?</p></details>
+  <details class="solution"><p>The four cut-off right triangles have legs $1$ and $3$, so they are congruent (two sides and the included right angle); hence the sides of the inner quadrilateral are equal, and by the Pythagorean theorem their length is $\sqrt{1^2 + 3^2} = \sqrt{10}$. The two acute angles of a cut-off triangle add up to $90°$, and at each vertex of the inner quadrilateral two different acute angles of two neighboring triangles meet, so the interior angle is $180° - 90° = 90°$. The inner quadrilateral is a square.</p>
+  <p>The ratio of the sides is $\frac{\sqrt{10}}{4}$, and the ratio of the areas is $\frac{10}{16} = \frac58$. The construction is the same in every step (the sides of the next square are also divided in the ratio $1:3$), so the areas form a geometric sequence with $a_1 = 16$ and $q = \frac58$. The total area $T$ is
+  $$T = \frac{16}{1 - \frac58} = \frac{16\cdot 8}{3} = \frac{128}{3} \approx 42.67.$$
+  The perimeters: $a_1 = 16$, $q = \frac{\sqrt{10}}{4} \approx 0.79 \lt 1$, so the total perimeter $K$ is
+  $$\begin{aligned} K &= \frac{16}{1 - \frac{\sqrt{10}}{4}} = \frac{64}{4 - \sqrt{10}} \\ &= \frac{64(4 + \sqrt{10})}{16 - 10} \\ &=\frac{32(4 + \sqrt{10})}{3} \approx 76.40. \end{aligned}$$
+  (In the interactive figure this is the case $t = \frac14$: $\lambda = \frac1{16} + \frac9{16} = \frac58$.)</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="word problem">
+  <p>At exactly $3$&nbsp;o'clock the minute hand points to the $12$ and the hour hand to the $3$. Think the way Zeno did: by the time the minute hand reaches the position of the hour hand, the hour hand has moved on; by the time the minute hand reaches that position too, the hour hand has moved on again… In how many minutes will the two hands first overlap? Give the exact answer as a fraction.</p>
+  <div class="check" data-answer="180/11" data-unit="min"></div>
+  <details class="solution"><p>Let's measure the clock face in minute marks ($60$ marks). The minute hand moves $1$ mark per minute, and the hour hand moves $\frac1{12}$ of a mark per minute. At the start, the hour hand is $15$ marks ahead.</p>
+  <p>The minute hand reaches the starting position of the hour hand in $15$&nbsp;minutes; meanwhile the hour hand has moved $\frac{15}{12}$ marks. The minute hand covers this in $\frac{15}{12}$&nbsp;minutes, while the hour hand moves $\frac{15}{144}$ of a mark, and so on. The total time is the sum of a geometric series with common ratio $q = \frac1{12}$:
+  $$\begin{aligned} t &= 15 + \frac{15}{12} + \frac{15}{12^2} + \ldots \\ &= \frac{15}{1 - \frac1{12}} = \frac{180}{11} = 16\frac{4}{11} \text{ minutes}. \end{aligned}$$
+  Check with an equation: $t = 15 + \frac{t}{12}$, so $\frac{11t}{12} = 15$ and $t = \frac{180}{11}$. So the hands overlap at about $3$&nbsp;hours $16$&nbsp;minutes $22$&nbsp;seconds, that is, at about 3:16:22.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>The <em>Koch snowflake</em> is made as follows. We start from an equilateral triangle with side $a$. In each step we divide every side of the figure into three equal parts, attach an equilateral triangle pointing outward to the middle third, and remove the middle third (the base of the small triangle). Prove that the perimeters of the figures obtained in the steps grow without bound, while their areas tend to a finite value. How many times the area $T_0$ of the starting triangle is this limit? (You may use the fact that the attached small triangles do not overlap.)</p>
+  <figure class="svg">
+    <svg viewBox="0 0 540 205" role="img" aria-label="The first three steps of the Koch snowflake: an equilateral triangle, a six-pointed star, and an even more jagged figure.">
+      <g transform="translate(0,-28)" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M25.0,160.6 L90.0,48.0 L155.0,160.6 Z"/>
+        <path d="M205.0,160.6 L226.7,123.1 L205.0,85.5 L248.3,85.5 L270.0,48.0 L291.7,85.5 L335.0,85.5 L313.3,123.1 L335.0,160.6 L291.7,160.6 L270.0,198.1 L248.3,160.6 Z"/>
+        <path d="M385.0,160.6 L392.2,148.1 L385.0,135.6 L399.4,135.6 L406.7,123.1 L399.4,110.5 L385.0,110.5 L392.2,98.0 L385.0,85.5 L399.4,85.5 L406.7,73.0 L413.9,85.5 L428.3,85.5 L435.6,73.0 L428.3,60.5 L442.8,60.5 L450.0,48.0 L457.2,60.5 L471.7,60.5 L464.4,73.0 L471.7,85.5 L486.1,85.5 L493.3,73.0 L500.6,85.5 L515.0,85.5 L507.8,98.0 L515.0,110.5 L500.6,110.5 L493.3,123.1 L500.6,135.6 L515.0,135.6 L507.8,148.1 L515.0,160.6 L500.6,160.6 L493.3,173.1 L486.1,160.6 L471.7,160.6 L464.4,173.1 L471.7,185.6 L457.2,185.6 L450.0,198.1 L442.8,185.6 L428.3,185.6 L435.6,173.1 L428.3,160.6 L413.9,160.6 L406.7,173.1 L399.4,160.6 Z"/>
+      </g>
+      <g fill="currentColor" font-size="15" text-anchor="middle">
+        <text x="90" y="196">Step 0</text><text x="270" y="196">Step 1</text><text x="450" y="196">Step 2</text>
+      </g>
+    </svg>
+    <figcaption>The first steps of the Koch snowflake: $3$, then $12$, then $48$ sides.</figcaption>
+  </figure>
+  <div class="check" data-answer="8/5" data-label="$T/T_0 =$"></div>
+  <details class="hint"><p>Keep track of the number and the length of the sides step by step. The area of an equilateral triangle with side $s$ is $\frac{\sqrt3}{4}s^2$.</p></details>
+  <details class="solution"><p><strong>Sides.</strong> In one step every side becomes $4$ new sides, each one third as long as the original. So after the $k$th step there are $3\cdot 4^k$ sides, each of length $\frac{a}{3^k}$, and the perimeter is
+  $$K_k = 3\cdot 4^k\cdot\frac{a}{3^k} = 3a\Big(\frac43\Big)^k.$$
+  Since $\frac43 \gt 1$, by the lemma $\big(\frac43\big)^k \to +\infty$, so the perimeter grows without bound.</p>
+  <p><strong>Area.</strong> In the $k$th step ($k \ge 1$) we attach an equilateral triangle with side $\frac{a}{3^k}$ to each of the $3\cdot 4^{k-1}$ sides of the previous figure. The area of one such small triangle is $\frac{\sqrt3}{4}\cdot\frac{a^2}{9^k} = \frac{T_0}{9^k}$, since $T_0 = \frac{\sqrt3}{4}a^2$. So in the $k$th step the area increases by
+  $$3\cdot 4^{k-1}\cdot\frac{T_0}{9^k} = \frac{T_0}{3}\cdot\Big(\frac49\Big)^{k-1}.$$
+  The area after the $n$th step is $T_n = T_0 + \sum\limits_{k=1}^{n} \frac{T_0}{3}\big(\frac49\big)^{k-1}$, which grows together with a partial sum of a convergent geometric series ($q = \frac49$). Its limit is
+  $$\begin{aligned} T &= T_0 + \frac{\frac{T_0}{3}}{1 - \frac49} = T_0 + \frac{T_0}{3}\cdot\frac95 \\ &= T_0 + \frac35T_0 = \frac85\,T_0. \end{aligned}$$
+  So the area of the snowflake tends to $\frac85$ times the area of the starting triangle, while its perimeter becomes infinite.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Prove that the series $\displaystyle\sum_{n=1}^{\infty} \frac{1}{\sqrt n} = 1 + \frac{1}{\sqrt2} + \frac1{\sqrt3} + \ldots$ diverges, even though its terms tend to $0$.</p>
+  <details class="hint"><p>Which of the first $n$ terms is the smallest?</p></details>
+  <details class="solution"><p><strong>The terms tend to $0$:</strong> given $\varepsilon \gt 0$, we have $\frac{1}{\sqrt n} \lt \varepsilon \iff n \gt \frac1{\varepsilon^2}$, so $N = \frac{1}{\varepsilon^2}$ works as the threshold index.</p>
+  <p><strong>The series diverges:</strong> each of the first $n$ terms is at least as large as the smallest one, $\frac1{\sqrt n}$, so
+  $$\begin{aligned} S_n &= \frac1{\sqrt1} + \frac1{\sqrt2} + \ldots + \frac1{\sqrt n} \\ &\ge n\cdot\frac{1}{\sqrt n} = \sqrt n. \end{aligned}$$
+  Given $K \gt 0$, for $n \gt K^2$ we have $S_n \ge \sqrt n \gt K$, so $S_n \to +\infty$, and the series diverges. (Since $\frac1{\sqrt n} \ge \frac1n$, the partial sums of this series are no smaller than those of the harmonic series, so the divergence would also follow from that; the estimate above, however, is even simpler.)</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Let $0 \lt q \lt 1$, and let $S$ denote the sum of the series $1 + q + q^2 + \ldots$ <strong>a)</strong> Prove that the $n$th partial sum satisfies $S - S_n = \frac{q^n}{1-q}$. <strong>b)</strong> At least how many terms of the series $1 + \frac12 + \frac14 + \ldots$ must be added so that the partial sum differs from the sum by less than $10^{-6}$?</p>
+  <div class="check" data-answer="21" data-label="b) at least"></div>
+  <details class="hint"><p>In part b), for the inequality $2^n \gt 2\cdot 10^6$ it helps to write out powers of $2$ ($2^{10} = 1024$), or to use logarithms.</p></details>
+  <details class="solution"><p><strong>a)</strong> $S = \frac1{1-q}$ and $S_n = \frac{1-q^n}{1-q}$, so $S - S_n = \frac{1 - (1 - q^n)}{1-q} = \frac{q^n}{1-q}$. (Intuitively: the “tail” $q^n + q^{n+1} + \ldots$ is itself a geometric series with first term $q^n$.)</p>
+  <p><strong>b)</strong> $q = \frac12$: $S - S_n = \frac{(1/2)^n}{1/2} = \frac{1}{2^{n-1}}$. The condition is $\frac{1}{2^{n-1}} \lt 10^{-6}$, that is, $2^{n-1} \gt 10^6$. Since $2^{19} = 524{,}288 \lt 10^6$ and $2^{20} = 1{,}048{,}576 \gt 10^6$, the smallest suitable value of $n - 1$ is $20$, so at least $n = 21$ terms must be added. (With logarithms: $n - 1 \gt \frac{6}{\log 2} \approx 19.93$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>The <strong>sum</strong> of the infinite series $\sum\limits_{n=1}^{\infty} a_n$ is the limit of the partial sums $S_n = a_1 + \ldots + a_n$, if it exists (the series is <strong>convergent</strong>). If it does not exist, the series is <strong>divergent</strong>.</li>
+    <li>The terms of a convergent series tend to $0$; the converse is false (the harmonic series $\sum\frac1n$ diverges). If $a_n \not\to 0$, the series certainly diverges.</li>
+    <li>Convergent series can be added term by term and multiplied by a number.</li>
+    <li><strong>Infinite geometric series</strong> ($a_1 \ne 0$): for $|q| \lt 1$ it converges and $a_1 + a_1q + a_1q^2 + \ldots = \dfrac{a_1}{1-q}$; for $|q| \ge 1$ it diverges. The key to the proof: $|q| \lt 1 \Rightarrow q^n \to 0$ (by Bernoulli's inequality).</li>
+    <li><strong>Repeating decimals:</strong> $0.\overline{c_1\ldots c_k} = \frac{C}{10^k - 1}$; every repeating decimal is rational, and $0.\overline{9} = 1$.</li>
+    <li><strong>Zeno's paradox:</strong> infinitely many shorter and shorter stretches can have a finite total length and a finite total time.</li>
+    <li><strong>Nested figures:</strong> the lengths form a geometric sequence with common ratio $q$, and the areas one with common ratio $q^2$; the sum is “first term over one minus the common ratio.”</li>
+    <li>Always check the condition $|q| \lt 1$ and the first term!</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

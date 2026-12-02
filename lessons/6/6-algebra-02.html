@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roots and Coefficients of Polynomials</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-02">
+<main class="lesson">
+
+<h1>Roots and Coefficients of Polynomials</h1>
+<p class="lead">We often cannot compute the roots of a polynomial, and yet the coefficients tell us a great deal about them. In this lesson we meet the most important polynomial tools of competition math: the fundamental theorem of algebra, Vieta's formulas for polynomials of degree $n$, the rational root test, the divisibility $a - b \mid P(a) - P(b)$, and detecting multiple roots with the derivative.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider the following four questions. At first glance, each of them seems to require “computing something” that we cannot compute.</p>
+<ul>
+  <li>The roots of $x^3 - 2x^2 + 3x - 4 = 0$ cannot be written in a nice closed form. What is the sum of the squares of the roots? Is it true that all three roots are real?</li>
+  <li>Is there a polynomial $P$ with integer coefficients such that $P(1) = 2$ and $P(3) = 5$?</li>
+  <li>Is $\sqrt2 + \sqrt3$ rational?</li>
+  <li>For which real number $k$ does the polynomial $x^3 - 3x + k$ have a double root?</li>
+</ul>
+<p>We will answer all four questions exactly, in a few lines each, and none of the answers requires computing a single root. (The answers: the sum of squares is $-2$, so <em>not</em> all three roots are real; no such polynomial exists; $\sqrt2 + \sqrt3$ is irrational; $k = \pm 2$.) The common idea: <strong>we do not know the roots individually, but the coefficients and the values of the polynomial reveal a lot about the roots taken together.</strong> These are the most important tools for competition problems that involve a polynomial.</p>
+
+<h2>Review: What We Build On</h2>
+<p>From the lesson <a href="../5/5-algebra-06.html">Polynomials</a> we use the following:</p>
+<ul>
+  <li><strong>Polynomial division</strong>: $A = B\cdot Q + R$, where $R = 0$ or $\deg R \lt \deg B$; $Q$ and $R$ are unique. If $A$ and $B$ have integer coefficients and the leading coefficient of $B$ is $1$, then $Q$ and $R$ also have integer coefficients.</li>
+  <li><strong>The remainder theorem and the factor theorem</strong>: the remainder of $P$ divided by $(x - a)$ is $P(a)$; $P(a) = 0 \iff P(x) = (x - a)Q(x)$.</li>
+  <li><strong>Root of multiplicity $k$</strong>: $P(x) = (x - a)^k Q(x)$, where $Q(a) \ne 0$. A polynomial of degree $n$ has at most $n$ roots, even counted with multiplicity.</li>
+  <li><strong>Integer roots</strong>: an integer root of a polynomial with integer coefficients divides the constant term.</li>
+</ul>
+<p>From the lesson <a href="../5/5-numbers-02.html">Complex Numbers</a>: conjugation commutes with the operations ($\overline{z + w} = \bar z + \bar w$, $\overline{zw} = \bar z\,\bar w$), $z\bar z = \abs z^2$, the conjugate of a real number is itself, and every quadratic equation can be solved in $\C$. From the lesson <a href="../5/5-functions-13.html">Differentiation Rules</a>: $(x^n)' = nx^{n-1}$, and the sum rule and product rule. Finally, from the lesson <a href="6-algebra-01.html">Algebraic Identities and Symmetric Polynomials</a>: the elementary symmetric polynomials ($\sigma_1 = a + b + c$, $\sigma_2 = ab + bc + ca$, $\sigma_3 = abc$), the fact that every symmetric polynomial can be expressed in terms of the elementary symmetric ones, and Newton's identities for the power sums $p_k$.</p>
+
+<div class="box note" data-title="polynomials with complex coefficients">
+  <p>In the lesson “Polynomials,” the coefficients were real numbers. There, every proof used only the four basic operations and the fact that the product of two nonzero numbers is nonzero. Both of these hold for complex numbers as well. Therefore the theorems above <strong>remain valid word for word for polynomials with complex coefficients and complex roots</strong>. In this lesson, “polynomial” generally means a polynomial with complex coefficients; whenever we need to assume real or integer coefficients, we always say so.</p>
+</div>
+
+<h2>The Fundamental Theorem of Algebra</h2>
+<p>Over the real numbers, a polynomial of degree $n$ may have fewer than $n$ roots: $x^2 + 1$ has none. The complex numbers were introduced precisely so that this equation, too, would have a solution. Surprisingly, this “repaired” not only quadratic equations but <em>every</em> polynomial equation.</p>
+
+<div class="box thm" data-title="the fundamental theorem of algebra">
+  <p>Every polynomial of degree at least $1$ with complex coefficients has a complex root.</p>
+</div>
+
+<p>We do not prove the theorem. Every known proof uses something from analysis (continuity, the existence of a minimum), so despite its name it is not a purely algebraic theorem. In competitions you may cite it freely. Its power shows in the following consequence, which we can prove.</p>
+
+<div class="box cor" data-title="factored form">
+  <p>Let $P(x) = a_n x^n + \ldots + a_1 x + a_0$ be a polynomial of degree $n \ge 1$. Then there are complex numbers $x_1, x_2, \ldots, x_n$ (not necessarily distinct) such that
+  $$P(x) = a_n (x - x_1)(x - x_2)\cdots(x - x_n).$$
+  Every root of $P$ appears in this factorization, each exactly as many times as its multiplicity. In other words, <strong>counted with multiplicity, a polynomial of degree $n$ has exactly $n$ complex roots</strong>, and the factorization is unique up to the order of the factors.</p>
+</div>
+
+<div class="box proof">
+  <p><em>Existence</em>, by induction on $n$. If $n = 1$, then $a_1 x + a_0 = a_1\left(x - \left(-\frac{a_0}{a_1}\right)\right)$. Suppose the claim holds for every polynomial of degree $n$, and let $P$ have degree $n + 1$. By the fundamental theorem, $P$ has a root $x_{n+1}$. By the factor theorem, $P(x) = (x - x_{n+1})Q(x)$, where $Q$ has degree $n$ and leading coefficient $a_{n+1}$. Applying the inductive hypothesis to $Q$ gives $Q(x) = a_{n+1}(x - x_1)\cdots(x - x_n)$, so $P$ has the desired form as well.</p>
+  <p><em>The roots.</em> A product is $0$ if and only if one of its factors is $0$, so $P(w) = a_n(w - x_1)\cdots(w - x_n) = 0$ if and only if $w$ equals one of the $x_i$. If the root $w$ appears $m$ times in the list, then the factorization has the form $P(x) = (x - w)^m S(x)$, where $S$ is the product of the remaining factors and $S(w) \ne 0$. By definition, this means that $w$ is a root of multiplicity exactly $m$. The multiplicity is determined by the polynomial itself, and hence so is the number of times each number appears in the list: the factorization is unique.</p>
+</div>
+
+<p>For products we use the symbol $\prod$, by analogy with $\Sigma$: $\prod_{i=1}^{n}(x - x_i) = (x - x_1)(x - x_2)\cdots(x - x_n)$. So the factored form is, in short, $P(x) = a_n\prod_{i=1}^{n}(x - x_i)$.</p>
+
+<div class="box example" data-title="factoring $x^4 + 4$">
+  <p>Factor the polynomial $x^4 + 4$ into linear factors, and then into factors with real coefficients.</p>
+  <p>The roots are the solutions of $x^4 = -4$. Let's try $1 + i$: $(1 + i)^2 = 1 + 2i - 1 = 2i$, so $(1 + i)^4 = (2i)^2 = -4$. If $z$ is a root, then so are $-z$, $\bar z$, and $-\bar z$ (their fourth powers are the same, and $\overline{-4} = -4$). So we have four distinct roots: $1 + i$, $1 - i$, $-1 + i$, $-1 - i$. There cannot be more than four, so
+  $$\begin{aligned}x^4 + 4 = \;&(x - 1 - i)(x - 1 + i)\\ &\cdot(x + 1 - i)(x + 1 + i).\end{aligned}$$
+  Multiplying the conjugate pairs together gives factors with real coefficients: $(x - 1)^2 - i^2 = x^2 - 2x + 2$ and $(x + 1)^2 - i^2 = x^2 + 2x + 2$. Therefore
+  $$x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2).$$
+  This is the Sophie Germain identity with $b = 1$. Here it came out “on its own,” from the roots.</p>
+</div>
+
+<div class="box history">
+  <p>As early as 1629, Albert Girard stated that an equation of degree $n$ “has $n$ solutions,” but he said nothing about what kind of numbers these are. D'Alembert gave an incomplete proof in 1746. Gauss's doctoral dissertation of 1799 contains the first essentially complete proof, although by today's standards one of its steps still needed to be filled in. Gauss later gave three more proofs. The key idea of a short, intuitive proof was described by Jean-Robert Argand in 1806.</p>
+</div>
+
+<details class="more"><summary>Going further: why is there always a root? (an idea, not a proof)</summary>
+  <p>A sketch of Argand's argument: the value $\abs{P(z)}$ attains its minimum at some point of the complex plane (this is where analysis is needed); call this point $z_0$. If $P(z_0) \ne 0$, one can show that near $z_0$ there is a direction in which $\abs{P(z)}$ becomes even smaller. This is a contradiction, so $P(z_0) = 0$ at the minimum point. The second step is purely algebraic, but the first depends on the completeness of the real numbers. That is why the theorem cannot be proved using the basic operations alone.</p>
+</details>
+
+<h2>Polynomials with Real Coefficients: Conjugate Pairs of Roots</h2>
+<p>In the lesson “Complex Numbers” we saw that the nonreal roots of a quadratic equation with real coefficients are conjugates of each other. This holds in every degree, and the multiplicities agree as well.</p>
+
+<div class="box thm" data-title="conjugate pairs of roots">
+  <p>If the polynomial $P$ has real coefficients and $z$ is a root of $P$, then $\bar z$ is also a root of $P$, and moreover it has the same multiplicity as $z$.</p>
+</div>
+
+<div class="box proof">
+  <p><em>$\bar z$ is a root.</em> Conjugation commutes with addition and multiplication, and therefore with taking powers, and the real coefficients $a_k$ are their own conjugates. Hence
+  $$\begin{aligned}P(\bar z) &= a_n\bar z^{\,n} + \ldots + a_1\bar z + a_0\\ &= \overline{a_n z^n + \ldots + a_1 z + a_0} = \overline{P(z)}.\end{aligned}$$
+  If $P(z) = 0$, then $P(\bar z) = \bar 0 = 0$.</p>
+  <p><em>Equal multiplicities</em>, by induction on the degree. Let $z$ be nonreal (for real $z$ there is nothing to prove). If neither $z$ nor $\bar z$ is a root, both have multiplicity $0$. If one of them is a root, then by the above both are, and $z \ne \bar z$. Then $P(x) = (x - z)Q_1(x)$, and $0 = P(\bar z) = (\bar z - z)Q_1(\bar z)$ gives $Q_1(\bar z) = 0$. Thus
+  $$\begin{gathered}P(x) = D(x)\,Q(x),\\ D(x) = (x - z)(x - \bar z).\end{gathered}$$
+  Here $D(x) = x^2 - (z + \bar z)x + z\bar z = x^2 - 2\operatorname{Re} z\cdot x + \abs z^2$ has real coefficients. Divide $P$ by $D$ within the real polynomials: $P = D\cdot\tilde Q + \tilde R$, where $\tilde Q$ and $\tilde R$ have real coefficients, and $\tilde R = 0$ or $\deg\tilde R \lt 2$. This is also a division with remainder over the complex polynomials, and so is $P = D\cdot Q + 0$. By the uniqueness of polynomial division, $\tilde Q = Q$ and $\tilde R = 0$. So $Q$ has real coefficients, and its degree is less than that of $P$. The factored form shows that the multiplicity of $z$ in $P$ is one more than in $Q$, and the same holds for $\bar z$. By the inductive hypothesis the two multiplicities are equal in $Q$, hence also in $P$.</p>
+</div>
+
+<div class="box cor" data-title="real factorization, odd degree">
+  <p>Every polynomial with real coefficients can be written as a product of linear and quadratic factors with real coefficients, where the quadratic factors have negative discriminant. Consequently, <strong>every polynomial of odd degree with real coefficients has a real root</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p>In the factored form, the nonreal roots can be grouped into conjugate pairs (by the theorem, $z$ appears exactly as many times as $\bar z$), and we multiply each pair together: $(x - z)(x - \bar z) = x^2 - 2\operatorname{Re} z\cdot x + \abs z^2$. Its discriminant is $4(\operatorname{Re} z)^2 - 4\abs z^2 = -4(\operatorname{Im} z)^2 \lt 0$. The real roots give real linear factors, and the leading coefficient is real. If the degree is odd, then the number of nonreal roots (which come in pairs) is even, so at least one root is real.</p>
+</div>
+
+<p>The intermediate value theorem also gives a real root of a real polynomial of odd degree, since such a polynomial has opposite signs toward $-\infty$ and $+\infty$. Here we arrived at the same fact along a completely different route, from the fundamental theorem of algebra.</p>
+
+<figure class="geo" data-bbox="-3.8,3.5,3.8,-5.9" data-hint="Drag the point z anywhere in the plane, and the point r along the real axis.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const num = (v) => {
+      const s = String(Math.round(v * 1000) / 1000);
+      return s.replace('.', '.');
+    };
+    const term = (c, mon) => {
+      if (Math.abs(c) < 1e-9) return '';
+      const sg = c < 0 ? '-' : '+';
+      const m = Math.abs(c);
+      return sg + (mon && Math.abs(m - 1) < 1e-9 ? '' : num(m)) + mon;
+    };
+    // axes
+    b.create('arrow', [[-3.6, 0], [3.7, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -3.2], [0, 3.4]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -3; k <= 3; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.08], [k, 0.08]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('segment', [[-0.08, k], [0.08, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [k, -0.35, String(k).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+      b.create('text', [-0.15, k, (Math.abs(k) === 1 ? '' : String(Math.abs(k))).replace(/^/, k < 0 ? '−' : '') + 'i'],{...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    b.create('text', [3.55, 0.3, 'Re'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 13, strokeColor: C.muted});
+    b.create('text', [0.2, 3.25, 'Im'], {...fx, anchorX: 'left', anchorY: 'middle', fontSize: 13, strokeColor: C.muted});
+    // z moves freely (snapping to half units); z̄ is its mirror image
+    const Z = b.create('point', [1, 2], {name: '', withLabel: false, snapToGrid: true, snapSizeX: 0.5, snapSizeY: 0.5, size: 5, fillColor: C.blue, strokeColor: C.blue});
+    const Zb = b.create('point', [() => Z.X(), () => -Z.Y()], {...fx, name: '', withLabel: false, size: 5, fillColor: C.purple, strokeColor: C.purple});
+    b.create('segment', [Z, Zb], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1});
+    b.create('text', [() => Z.X() + 0.18, () => Z.Y() + (Z.Y() >= 0 ? 0.3 : -0.3), 'z'], {...fx, anchorY: 'middle', fontSize: 16, strokeColor: C.blue, cssStyle: 'font-style:italic'});
+    b.create('text', [() => Zb.X() + 0.18, () => Zb.Y() + (Zb.Y() > 0 ? 0.3 : -0.3), '\\bar z'], {...fx, useKatex: true, anchorY: 'middle', fontSize: 16, strokeColor: C.purple});
+    // r: a real root on the real axis
+    const R = b.create('slider', [[-3, 0], [3, 0], [-3, -1.5, 3]], {name: '', withLabel: false, withTicks: false, snapWidth: 0.5,
+      baseline: {visible: false}, highline: {visible: false}, size: 5, fillColor: C.red, strokeColor: C.red});
+    b.create('text', [() => R.Value(), 0.4, 'r'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 16, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    const re = () => Math.round(Z.X() * 2) / 2, im = () => Math.round(Z.Y() * 2) / 2, r = () => R.Value();
+    const row = {...fx, useKatex: true, anchorY: 'middle', fontSize: 15};
+    b.create('text', [-3.6, -3.95, () => '(x - z)(x - \\bar z) = x^2' + term(-2 * re(), 'x') + term(re() * re() + im() * im(), '')], {...row, strokeColor: C.blue});
+    b.create('text', [-3.6, -4.8, '(x - r)(x - z)(x - \\bar z) ='], {...row, strokeColor: C.fg});
+    b.create('text', [-3.6, -5.55, () => {
+      const m = re() * re() + im() * im(), s1 = r() + 2 * re(), s2 = 2 * re() * r() + m, s3 = r() * m;
+      return '= x^3' + term(-s1, 'x^2') + term(s2, 'x') + term(-s3, '');
+    }], {...row, strokeColor: C.fg});
+  </script>
+  <figcaption>In the complex plane, the blue $z$ and the purple $\bar z$ are mirror images of each other across the real axis, and the red $r$ is a real number. Wherever you drag them, the polynomials $(x - z)(x - \bar z)$ and $(x - r)(x - z)(x - \bar z)$ have real coefficients. If you drag $z$ onto the real axis, then $z = \bar z$ becomes a double root.</figcaption>
+</figure>
+
+<div class="box example" data-title="the missing roots from a conjugate pair">
+  <p>The polynomial $x^3 + ax^2 + bx + 10$ has real coefficients, and one of its roots is $1 - 2i$. Find $a$, $b$, and the other roots.</p>
+  <p>Since the coefficients are real, $1 + 2i$ is also a root, so the polynomial is divisible by
+  $$\begin{aligned}&(x - 1 + 2i)(x - 1 - 2i)\\ &= (x - 1)^2 + 4 = x^2 - 2x + 5.\end{aligned}$$
+  The quotient is linear with leading coefficient $1$: $x + c$. Comparing constant terms, $5c = 10$, so $c = 2$. Therefore
+  $$\begin{aligned}&(x^2 - 2x + 5)(x + 2)\\ &= x^3 + x + 10,\end{aligned}$$
+  that is, $a = 0$, $b = 1$, and the roots are $1 \pm 2i$ and $-2$.</p>
+  <p><em>What should we watch out for?</em> Without the assumption of real coefficients the problem would not have a unique answer: with complex $a$ and $b$, infinitely many polynomials have $1 - 2i$ as a root.</p>
+</div>
+
+<div class="box warn">
+  <p>Conjugate pairs of roots are guaranteed only for polynomials with <strong>real coefficients</strong>. The polynomial $x - i$ has the root $i$, but not $-i$. The roots of $x^2 - (3 + i)x + 2 + 2i$ are $2$ and $1 + i$, and $1 - i$ is not a root.</p>
+</div>
+
+<h2>Vieta's Formulas for Polynomials of Degree $n$</h2>
+<p>We know the quadratic case: for the roots of $ax^2 + bx + c$, we have $x_1 + x_2 = -\frac ba$ and $x_1x_2 = \frac ca$. The proof consisted of expanding the factored form. Now that the fundamental theorem of algebra guarantees a factored form for every polynomial, the same idea works in any degree. All we need are the elementary symmetric polynomials in $n$ variables.</p>
+
+<div class="box def" data-title="elementary symmetric polynomials in $n$ variables">
+  <p>The $k$th elementary symmetric polynomial of the numbers $x_1, \ldots, x_n$ ($1 \le k \le n$) is the sum of all products of $k$ factors with distinct indices:
+  $$\sigma_k = \sum_{i_1 \lt i_2 \lt \cdots \lt i_k} x_{i_1}x_{i_2}\cdots x_{i_k}.$$
+  By convention, $\sigma_0 = 1$. In particular, $\sigma_1 = x_1 + \ldots + x_n$, $\sigma_n = x_1x_2\cdots x_n$, and, for example, in four variables
+  $$\begin{aligned}\sigma_2 &= x_1x_2 + x_1x_3 + x_1x_4\\ &\quad + x_2x_3 + x_2x_4 + x_3x_4,\\ \sigma_3 &= x_1x_2x_3 + x_1x_2x_4\\ &\quad + x_1x_3x_4 + x_2x_3x_4.\end{aligned}$$</p>
+</div>
+
+<div class="box lemma" data-title="expanding the product of linear factors">
+  <p>For any numbers $x_1, \ldots, x_n$,
+  $$\begin{aligned}\prod_{i=1}^{n}(x - x_i) = x^n &- \sigma_1 x^{n-1} + \sigma_2 x^{n-2} - \ldots\\ &+ (-1)^n\sigma_n.\end{aligned}$$
+  That is, the coefficient of $x^{n-k}$ is $(-1)^k\sigma_k$.</p>
+</div>
+
+<div class="box proof">
+  <p>We expand the product by multiplying “everything by everything”: from each factor we choose either $x$ or $-x_i$, and multiply the chosen terms together. The terms of the expansion correspond to all possible ways of making these choices. If we choose the term $-x_i$ from exactly the $k$ factors with indices $i_1 \lt \ldots \lt i_k$, and $x$ from the other $n - k$ factors, then the product is
+  $$(-1)^k x_{i_1}\cdots x_{i_k}\cdot x^{n-k}.$$
+  So the $x^{n-k}$ terms correspond exactly to the $k$-element index sets, and their sum is $(-1)^k\sigma_k\,x^{n-k}$.</p>
+</div>
+
+<div class="box thm" data-title="Vieta's formulas">
+  <p>If the complex roots of the polynomial $a_nx^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0$ ($a_n \ne 0$), counted with multiplicity, are $x_1, \ldots, x_n$, then for every $1 \le k \le n$
+  $$\sigma_k(x_1, \ldots, x_n) = (-1)^k\,\frac{a_{n-k}}{a_n}.$$
+  Written out in detail:
+  $$\begin{aligned}x_1 + x_2 + \ldots + x_n &= -\frac{a_{n-1}}{a_n},\\ \sum_{i \lt j} x_ix_j &= \frac{a_{n-2}}{a_n},\\ \sum_{i \lt j \lt k} x_ix_jx_k &= -\frac{a_{n-3}}{a_n},\\ &\;\;\vdots\\ x_1x_2\cdots x_n &= (-1)^n\,\frac{a_0}{a_n}.\end{aligned}$$</p>
+</div>
+
+<div class="box proof">
+  <p>By the factored form and the lemma,
+  $$\begin{aligned}P(x) &= a_n\prod_{i=1}^n(x - x_i)\\ &= a_nx^n - a_n\sigma_1x^{n-1} + \ldots\\ &\quad + (-1)^na_n\sigma_n.\end{aligned}$$
+  Two polynomials are equal if and only if their corresponding coefficients are equal. Comparing the coefficients of $x^{n-k}$ gives $a_{n-k} = (-1)^ka_n\sigma_k$, and dividing by $a_n$ yields the claim.</p>
+</div>
+
+<p>For a cubic with leading coefficient $1$: if the roots of $x^3 + px^2 + qx + r$ are $a$, $b$, $c$, then
+$$a + b + c = -p,\quad ab + bc + ca = q,\quad abc = -r.$$
+The <strong>converse</strong> of the theorem is also true, and it is at least as useful. If the numbers $x_1, \ldots, x_n$ satisfy $\sigma_1 = c_1$, …, $\sigma_n = c_n$, then by the lemma the numbers $x_i$ are (with multiplicity) exactly the roots of the polynomial
+$$x^n - c_1x^{n-1} + c_2x^{n-2} - \ldots + (-1)^nc_n.$$
+So solving a symmetric system of equations reduces to finding the roots of a single polynomial.</p>
+
+<div class="box warn">
+  <ul>
+    <li><strong>Signs.</strong> The sign in front of $\sigma_k$ alternates: $(-1)^k$. The product of the roots is $-\frac{a_0}{a_3}$ for a cubic and $+\frac{a_0}{a_4}$ for a quartic.</li>
+    <li><strong>The leading coefficient.</strong> Always divide by $a_n$. The sum of the roots of $2x^3 - x + 5$ is $0$, and their product is $-\frac52$, not $-5$.</li>
+    <li><strong>Missing terms.</strong> A missing term has coefficient $0$: for the roots of $x^4 + 3x - 1$, $\sigma_1 = 0$ and $\sigma_2 = 0$.</li>
+    <li><strong>You need all the roots, with multiplicity.</strong> The formulas are about the complex roots, and multiple roots must be counted multiple times. The sum of the roots of $(x - 1)^2(x + 2) = x^3 - 3x + 2$ is $1 + 1 - 2 = 0$, not $1 - 2 = -1$.</li>
+  </ul>
+</div>
+
+<h2>Functions of the Roots, without Computing the Roots</h2>
+<p>Let $a$, $b$, $c$ be the roots of the polynomial $P(x) = x^3 - 2x^2 + 3x - 4$ from the introduction. By Vieta's formulas,
+$$\sigma_1 = 2,\qquad \sigma_2 = 3,\qquad \sigma_3 = 4.$$
+Every symmetric expression can be computed from these three numbers. Different types of questions call for different tricks.</p>
+
+<div class="box method" data-title="functions of the roots">
+  <ol>
+    <li><strong>Symmetric expressions</strong>: write the expression in terms of $\sigma_1, \ldots, \sigma_n$, and substitute from Vieta's formulas.</li>
+    <li><strong>Power sums</strong> $p_m = x_1^m + \ldots + x_n^m$: every root satisfies the equation. Multiplying it by $x_i^m$ and summing gives a recurrence.</li>
+    <li><strong>Products of the form $\prod f(x_i)$</strong>: by the factored form, $P(t) = a_n\prod(t - x_i)$ for every $t$. So $\prod(t - x_i) = \frac{P(t)}{a_n}$, and with a clever choice of $t$ (possibly a complex $t$) many products can be computed.</li>
+    <li><strong>A new polynomial whose roots are functions of the old roots</strong>: the polynomial with roots $x_i + c$ is $P(x - c)$, the one with roots $cx_i$ is $P\!\left(\frac xc\right)$ (if $c \ne 0$), the one with roots $\frac{1}{x_i}$ is $x^nP\!\left(\frac1x\right)$ (if $a_0 \ne 0$), and the one with roots $x_i^2$ can be obtained from the product $P(x)P(-x)$.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="sum of squares, and a surprising conclusion">
+  <p>For the roots of $P(x) = x^3 - 2x^2 + 3x - 4$, since $(a + b + c)^2 = a^2 + b^2 + c^2 + 2(ab + bc + ca)$,
+  $$\begin{aligned}a^2 + b^2 + c^2 &= \sigma_1^2 - 2\sigma_2\\ &= 4 - 6 = -2,\end{aligned}$$
+  and
+  $$\frac1a + \frac1b + \frac1c = \frac{bc + ca + ab}{abc} = \frac{\sigma_2}{\sigma_3} = \frac34.$$
+  <em>How could we come up with the fact that not all roots are real?</em> A sum of squares of real numbers is nonnegative. If all three roots were real, we would have $a^2 + b^2 + c^2 \ge 0$. So there is a nonreal root. Because of conjugate pairs, there are exactly two nonreal roots and one real root (a real cubic has a real root). We proved all this without computing a single root.</p>
+</div>
+
+<div class="box example" data-title="power sums via a recurrence">
+  <p>Compute $a^3 + b^3 + c^3$ and $a^4 + b^4 + c^4$.</p>
+  <p>Every root satisfies $x^3 = 2x^2 - 3x + 4$. Multiply this by $x^m$ ($m \ge 0$) and add over the three roots:
+  $$p_{m+3} = 2p_{m+2} - 3p_{m+1} + 4p_m.$$
+  Here $p_0 = 1 + 1 + 1 = 3$, $p_1 = \sigma_1 = 2$, and $p_2 = -2$ (from the previous example). Hence
+  $$\begin{aligned}p_3 &= 2\cdot(-2) - 3\cdot 2 + 4\cdot 3 = 2,\\ p_4 &= 2\cdot 2 - 3\cdot(-2) + 4\cdot 2 = 18.\end{aligned}$$
+  <em>Why does this work?</em> The recurrence gives any power sum in a few steps. The same idea works in any degree: if $P(x) = x^n + a_{n-1}x^{n-1} + \ldots + a_0$, then for $m \ge 0$ we have $p_{m+n} + a_{n-1}p_{m+n-1} + \ldots + a_0p_m = 0$.</p>
+</div>
+
+<div class="box example" data-title="a product via complex substitution">
+  <p>Compute the product $(a^2 + 1)(b^2 + 1)(c^2 + 1)$.</p>
+  <p>The polynomial $x^2 + 1$ factors: $x^2 + 1 = (x - i)(x + i)$. Hence for every root, $(i - x)(-i - x) = x^2 + 1$. The factored form is $P(t) = (t - a)(t - b)(t - c)$, so
+  $$\begin{aligned}P(i)\,P(-i) &= \prod_{x \in \{a, b, c\}}(i - x)(-i - x)\\ &= (a^2 + 1)(b^2 + 1)(c^2 + 1).\end{aligned}$$
+  Here $P(i) = i^3 - 2i^2 + 3i - 4 = -i + 2 + 3i - 4 = -2 + 2i$. Because the coefficients are real, $P(-i) = P(\bar i) = \overline{P(i)} = -2 - 2i$. So the desired product is
+  $$(-2 + 2i)(-2 - 2i) = 4 + 4 = 8.$$
+  <em>Why does this work?</em> Rewriting in terms of the $\sigma_k$ would also work here, but it is long. The complex substitution gives the result in one step.</p>
+</div>
+
+<div class="box example" data-title="the polynomial whose roots are the squares of the roots">
+  <p>Find a cubic polynomial whose roots are $a^2$, $b^2$, $c^2$.</p>
+  <p>For every root, $(x - a)(-x - a) = -(x^2 - a^2)$, so
+  $$\begin{aligned}P(x)\,P(-x) = -&(x^2 - a^2)\\ \cdot&(x^2 - b^2)(x^2 - c^2).\end{aligned}$$
+  Let's compute the left-hand side. Split $P$ into its odd-degree and even-degree parts: $P(x) = U - V$, where $U = x^3 + 3x$ and $V = 2x^2 + 4$. Then $P(-x) = -U - V$, and
+  $$\begin{aligned}P(x)P(-x) &= -(U - V)(U + V)\\ &= V^2 - U^2\\ &= (2x^2 + 4)^2 - (x^3 + 3x)^2\\ &= -x^6 - 2x^4 + 7x^2 + 16.\end{aligned}$$
+  Therefore $(x^2 - a^2)(x^2 - b^2)(x^2 - c^2) = x^6 + 2x^4 - 7x^2 - 16$. Writing $y = x^2$, the desired polynomial is
+  $$Q(y) = y^3 + 2y^2 - 7y - 16.$$
+  Check with Vieta's formulas: the sum of the roots is $-2$, which agrees with $a^2 + b^2 + c^2 = -2$. The product of the roots is $16 = (abc)^2$. ✓</p>
+</div>
+
+<div class="box example" data-title="a symmetric system of equations">
+  <p>Solve over the complex numbers:
+  $$\begin{aligned}x + y + z &= 1,\\ x^2 + y^2 + z^2 &= 21,\\ x^3 + y^3 + z^3 &= 55.\end{aligned}$$</p>
+  <p><em>How could we come up with this?</em> The system is symmetric, so the solution depends “only” on the values of $\sigma_1, \sigma_2, \sigma_3$. Once we compute them, the converse of Vieta's formulas tells us that $x$, $y$, $z$ are the roots of a known cubic polynomial.</p>
+  <p>$\sigma_1 = 1$, and $p_2 = \sigma_1^2 - 2\sigma_2$, so $\sigma_2 = \frac{1 - 21}{2} = -10$. For $\sigma_3$: $x$, $y$, $z$ are the roots of the polynomial $t^3 - \sigma_1t^2 + \sigma_2t - \sigma_3$, so each of them satisfies $t^3 = \sigma_1t^2 - \sigma_2t + \sigma_3$. Summing,
+  $$p_3 = \sigma_1 p_2 - \sigma_2 p_1 + 3\sigma_3,$$
+  that is, $55 = 21 + 10 + 3\sigma_3$, and $\sigma_3 = 8$. So $x$, $y$, $z$ are the roots of the polynomial
+  $$t^3 - t^2 - 10t - 8.$$
+  One root is $-1$ (since $-1 - 1 + 10 - 8 = 0$), and the quotient is $t^2 - 2t - 8 = (t - 4)(t + 2)$. The roots are $-1$, $-2$, $4$.</p>
+  <p>Conversely, if $\{x, y, z\} = \{-1, -2, 4\}$ (in any order), then $\sigma_1, \sigma_2, \sigma_3$ have the values above, and so all three equations hold. Hence the solutions are the $6$ permutations of the triple $(-1, -2, 4)$. (Check: $1 + 4 + 16 = 21$, $-1 - 8 + 64 = 55$.)</p>
+</div>
+
+<h2>Rational Roots</h2>
+<p>In the lesson “Polynomials” we saw that an integer root of a polynomial with integer coefficients divides the constant term. The same idea works for fractional roots: then the numerator divides the constant term and the denominator divides the leading coefficient.</p>
+
+<div class="box thm" data-title="rational root test">
+  <p>Let $P(x) = a_nx^n + \ldots + a_1x + a_0$ have integer coefficients, $a_n \ne 0$. If the fraction $\frac pq$ in lowest terms ($p$, $q$ integers, $q \ge 1$, $\gcd(p,\,q) = 1$) is a root of $P$, then
+  $$p \mid a_0\quad\text{and}\quad q \mid a_n.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Multiplying the equation $P\!\left(\frac pq\right) = 0$ by $q^n$ gives
+  $$\begin{aligned}&a_np^n + a_{n-1}p^{n-1}q + \ldots\\ &\quad + a_1pq^{n-1} + a_0q^n = 0.\end{aligned}$$
+  Every term except $a_0q^n$ is divisible by $p$, so $p \mid a_0q^n$. Since $\gcd(p,\,q) = 1$, the numbers $p$ and $q^n$ are also relatively prime (the prime divisors of $q^n$ are the same as those of $q$). If $p \mid bc$ and $\gcd(p,\,b) = 1$, then $p \mid c$; hence $p \mid a_0$. Similarly, every term except $a_np^n$ is divisible by $q$, so $q \mid a_np^n$, and since $\gcd(q,\,p^n) = 1$, we get $q \mid a_n$.</p>
+</div>
+
+<div class="box cor" data-title="integer roots and radicals">
+  <ol>
+    <li>If $P$ has integer coefficients and leading coefficient $1$, then every rational root of $P$ is an integer (since $q \mid 1$).</li>
+    <li>If $m$ is a positive integer that is not the $n$th power of an integer, then $\sqrt[n]{m}$ is irrational. Indeed, it is a root of the polynomial $x^n - m$, whose rational roots can only be integers, and by assumption it has no integer root.</li>
+  </ol>
+</div>
+
+<p>The test gives finitely many candidates, but there may be many of them. A simple filter helps rule out a lot of them.</p>
+
+<div class="box lemma" data-title="filtering with values of the polynomial">
+  <p>If the polynomial $P$ with integer coefficients has the root $\frac pq$ in lowest terms, then $(mq - p) \mid P(m)$ for every integer $m$. In particular,
+  $$(q - p) \mid P(1)\quad\text{and}\quad (q + p) \mid P(-1).$$</p>
+</div>
+
+<div class="box proof">
+  <p>Let $F(u, v) = a_nu^n + a_{n-1}u^{n-1}v + \ldots + a_0v^n$. Then $F(p, q) = q^nP\!\left(\frac pq\right) = 0$ and $F(mq, q) = q^nP(m)$. Their difference is
+  $$\begin{aligned}&q^nP(m) - 0 = F(mq, q) - F(p, q)\\ &= \sum_{k=1}^{n} a_k\,q^{n-k}\big((mq)^k - p^k\big),\end{aligned}$$
+  and every $(mq)^k - p^k$ is divisible by $(mq - p)$. So $(mq - p) \mid q^nP(m)$. Finally, $\gcd(mq - p,\,q) = \gcd(-p,\,q) = 1$ (one step of the Euclidean algorithm), so $(mq - p) \mid P(m)$.</p>
+</div>
+
+<div class="box example" data-title="2 roots out of 18 candidates">
+  <p>Find all roots of the polynomial $P(x) = 6x^4 + 5x^3 + 15x^2 - 5x - 6$.</p>
+  <p>By the rational root test, $p \mid 6$ and $q \mid 6$, with $\gcd(p,\,q) = 1$. The candidates are
+  $$\pm1,\ \pm2,\ \pm3,\ \pm6,\ \pm\tfrac12,\ \pm\tfrac32,\ \pm\tfrac13,\ \pm\tfrac23,\ \pm\tfrac16.$$
+  That is $18$ numbers. The filter: $P(1) = 15$ and $P(-1) = 15$, so both $q - p$ and $q + p$ divide $15$. The numbers $\pm 1$ are not roots. For the other candidates, the pair $(q - p,\ q + p)$ is
+  $$\begin{aligned}&\tfrac12: (1,\,3),\quad 2: (-1,\,3),\quad \tfrac23: (1,\,5),\\ &\tfrac32: (-1,\,5),\quad -\tfrac12: (3,\,1),\quad -2: (3,\,-1),\\ &-\tfrac23: (5,\,1),\quad -\tfrac32: (5,\,-1),\end{aligned}$$
+  and these survive. For the rest, one of the two numbers does not divide $15$: for example, for $3$ we get $(-2,\,4)$, and for $\frac13$ we get $(2,\,4)$. Of the $8$ remaining candidates, synthetic division shows that $\frac23$ and $-\frac12$ are roots. Factoring out these two linear factors:
+  $$\begin{aligned}P(x) &= (3x - 2)(2x + 1)(x^2 + x + 3).\end{aligned}$$
+  The discriminant of the last factor is $1 - 12 = -11$. So the roots of $P$ are
+  $$\frac23,\quad -\frac12,\quad \frac{-1 \pm i\sqrt{11}}{2}.$$</p>
+</div>
+
+<div class="box example" data-title="$\sqrt2 + \sqrt3$ is irrational">
+  <p><em>How could we come up with this?</em> Let's look for a polynomial with integer coefficients that has $t = \sqrt2 + \sqrt3$ as a root, and examine its rational candidates.</p>
+  <p>$t^2 = 5 + 2\sqrt6$, so $t^2 - 5 = 2\sqrt6$, and squaring gives $(t^2 - 5)^2 = 24$, that is,
+  $$t^4 - 10t^2 + 1 = 0.$$
+  The leading coefficient of this polynomial is $1$, so its rational roots can only be divisors of $1$, that is, $\pm1$. Neither of these is a root: $1 - 10 + 1 = -8 \ne 0$. So $t$ is not rational.</p>
+</div>
+
+<div class="box warn">
+  <ul>
+    <li>The theorem is about fractions <strong>in lowest terms</strong>. For $\frac46$ you do not have to examine the numerator $4$; you must use the form $\frac23$.</li>
+    <li>Don't forget the negative candidates: $p$ can be negative too.</li>
+    <li>The test finds only rational roots. If none of the candidates is a root, that does not mean there are no roots; it means there are no <em>rational</em> roots.</li>
+    <li>The theorem is about integer coefficients. If the coefficients are rational, first multiply through by the least common multiple of the denominators.</li>
+  </ul>
+</div>
+
+<h2>Divisibility of Polynomial Values</h2>
+<p>In the lesson “Polynomials,” we read off the most important number-theoretic property of polynomials with integer coefficients from the second proof of the remainder theorem. Since it is one of the most frequently used tools in competition problems, we state and prove it again.</p>
+
+<div class="box thm" data-title="$a - b \mid P(a) - P(b)$">
+  <p>If $P$ is a polynomial with integer coefficients and $a$ and $b$ are integers, then $(a - b) \mid P(a) - P(b)$. Equivalently: if $a \equiv b \pmod m$, then $P(a) \equiv P(b) \pmod m$.</p>
+</div>
+
+<div class="box proof">
+  <p>Let $P(x) = \sum_{k=0}^{n} c_kx^k$. Then
+  $$P(a) - P(b) = \sum_{k=1}^{n} c_k\,(a^k - b^k).$$
+  For every $k \ge 1$,
+  $$\begin{aligned}a^k - b^k = (a - b)\big(&a^{k-1} + a^{k-2}b + \ldots\\ &+ b^{k-1}\big),\end{aligned}$$
+  where the second factor is an integer. Thus every term, and hence the sum, is divisible by $(a - b)$. (If $a = b$, the claim reads $0 \mid 0$, which is true.) The second form says the same thing, since $a \equiv b \pmod m$ means that $m \mid a - b$. Congruences can be added, multiplied, and raised to powers, so it also follows from that directly.</p>
+</div>
+
+<div class="box example" data-title="the second question from the introduction">
+  <p>There is no polynomial $P$ with integer coefficients such that $P(1) = 2$ and $P(3) = 5$. If there were, then $3 - 1 = 2$ would divide $P(3) - P(1) = 3$, but it does not.</p>
+  <p><em>What should we watch out for?</em> With rational coefficients such a polynomial exists: $P(x) = \frac{3x + 1}{2}$. So the obstruction really does come from the integer coefficients.</p>
+</div>
+
+<div class="box example" data-title="the same value at four points (KöMaL B. 4914)">
+  <p>A polynomial $P$ with integer coefficients takes the value $2000$ at four distinct integers $a$, $b$, $c$, and $d$.</p>
+  <ol type="a">
+    <li>Prove that there is no integer $k$ with $P(k) = 2017$.</li>
+    <li>Give such a polynomial and an integer $k$ with $P(k) = 2018$.</li>
+  </ol>
+  <p><em>a)</em> The polynomial $P(x) - 2000$ has the roots $a, b, c, d$. Factoring out the linear factors one after another,
+  $$\begin{aligned}P(x) - 2000 = \;&(x - a)(x - b)\\ \cdot\;&(x - c)(x - d)\,Q(x).\end{aligned}$$
+  Here $Q$ has integer coefficients, because we divided by integer polynomials with leading coefficient $1$. If $P(k) = 2017$, then
+  $$17 = (k - a)(k - b)(k - c)(k - d)\,Q(k).$$
+  Here $k - a$, $k - b$, $k - c$, $k - d$ are four distinct integers, each dividing $17$. Since $17$ is prime, its integer divisors are $1$, $-1$, $17$, $-17$, so the four numbers are exactly these four in some order. Their product is $17^2 = 289$, so $17 = 289\,Q(k)$, which is impossible for an integer $Q(k)$.</p>
+  <p><em>b)</em> Now we need to write $18$ as a product of four distinct integers and one more integer, and this can be done: $18 = 1\cdot(-1)\cdot 3\cdot(-6)$. Let $k = 0$, with roots $a = -1$, $b = 1$, $c = -3$, $d = 6$, and $Q = 1$:
+  $$\begin{aligned}P(x) = \;&(x + 1)(x - 1)(x + 3)(x - 6)\\ &+ 2000.\end{aligned}$$
+  This has integer coefficients, takes the value $2000$ at $-1$, $1$, $-3$, $6$, and $P(0) = 1\cdot(-1)\cdot 3\cdot(-6) + 2000 = 2018$.</p>
+  <p><em>Why does this idea work?</em> When a polynomial takes the same value at several points, subtract that value. The difference then has many known roots, and factoring out the corresponding linear factors gives a product to which number-theoretic arguments apply. The contrast between the two parts is also instructive: $17$ has few divisors, while $18$ has quite a few.</p>
+</div>
+
+<div class="box example" data-title="no polynomial produces only primes">
+  <p>Prove that if $P$ is a polynomial with integer coefficients such that $P(n)$ is prime for every positive integer $n$, then $P$ is constant.</p>
+  <p>Let $p = P(1)$; by hypothesis, it is prime. For every integer $k$, $1 + kp \equiv 1 \pmod p$, so by the theorem
+  $$P(1 + kp) \equiv P(1) = p \equiv 0 \pmod p.$$
+  If $k \ge 1$, then $P(1 + kp)$ is a prime divisible by $p$, so it equals $p$. Hence the polynomial $P(x) - p$ has infinitely many roots ($1 + p$, $1 + 2p$, …). A nonzero polynomial can have only finitely many roots, so $P(x) - p$ is the zero polynomial, that is, $P(x) = p$ is constant.</p>
+</div>
+
+<div class="box history">
+  <p>In 1772 Euler noticed that the values of $n^2 + n + 41$ are all prime for $n = 0, 1, \ldots, 39$. For $n = 40$, however, $40^2 + 40 + 41 = 41^2$. By the theorem above, such a “failure” is unavoidable: every nonconstant polynomial with integer coefficients also takes composite values (or the values $\pm1$, $0$). Goldbach already knew this in the mid-18th century.</p>
+</div>
+
+<div class="box method" data-title="polynomial values modulo $m$">
+  <p>If $P$ has integer coefficients, then the remainder of $P(n)$ modulo $m$ depends only on the remainder of $n$. So it is enough to compute these values for $n = 0, 1, \ldots, m - 1$. For example, $n^3 - n$ is divisible by $6$ for every integer $n$: it suffices to check modulo $2$ at $0$, $1$ and modulo $3$ at $0$, $1$, $2$, and every value is $0$. Similarly: <strong>if the difference of the values at two integers is not divisible by the difference of the two integers, then no such polynomial with integer coefficients exists</strong>.</p>
+</div>
+
+<h2>Multiple Roots and the Derivative</h2>
+<p>At a simple root, the graph of a real polynomial crosses the $x$-axis, while at a multiple root it is tangent to the axis. The slope of the tangent line is the derivative, so the derivative is the natural tool for detecting multiple roots.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 450 182" role="img" aria-label="A simple, a double, and a triple root on the graph">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <line x1="12" y1="70" x2="138" y2="70"/>
+      <line x1="162" y1="70" x2="288" y2="70"/>
+      <line x1="312" y1="70" x2="438" y2="70"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="2.5" fill="none">
+      <path d="M15.0,109.4 L21.0,106.1 L27.0,102.8 L33.0,99.2 L39.0,95.5 L45.0,91.7 L51.0,87.6 L57.0,83.5 L63.0,79.1 L69.0,74.6 L75.0,70.0 L81.0,65.2 L87.0,60.2 L93.0,55.1 L99.0,49.8 L105.0,44.4 L111.0,38.8 L117.0,33.1 L123.0,27.2 L129.0,21.1 L135.0,14.9"/>
+      <path d="M170.0,14.9 L172.5,19.8 L175.0,24.4 L177.5,28.9 L180.0,33.1 L182.5,37.1 L185.0,40.8 L187.5,44.4 L190.0,47.7 L192.5,50.7 L195.0,53.6 L197.5,56.2 L200.0,58.6 L202.5,60.8 L205.0,62.7 L207.5,64.4 L210.0,65.9 L212.5,67.2 L215.0,68.2 L217.5,69.0 L220.0,69.5 L222.5,69.9 L225.0,70.0 L227.5,69.9 L230.0,69.5 L232.5,69.0 L235.0,68.2 L237.5,67.2 L240.0,65.9 L242.5,64.4 L245.0,62.7 L247.5,60.8 L250.0,58.6 L252.5,56.2 L255.0,53.6 L257.5,50.7 L260.0,47.7 L262.5,44.4 L265.0,40.8 L267.5,37.1 L270.0,33.1 L272.5,28.9 L275.0,24.4 L277.5,19.8 L280.0,14.9"/>
+      <path d="M322.5,125.0 L325.0,117.5 L327.5,110.7 L330.0,104.6 L332.5,99.2 L335.0,94.3 L337.5,90.0 L340.0,86.3 L342.5,83.0 L345.0,80.3 L347.5,77.9 L350.0,75.9 L352.5,74.3 L355.0,73.0 L357.5,72.0 L360.0,71.3 L362.5,70.7 L365.0,70.4 L367.5,70.2 L370.0,70.0 L372.5,70.0 L375.0,70.0 L377.5,70.0 L380.0,70.0 L382.5,69.8 L385.0,69.6 L387.5,69.3 L390.0,68.7 L392.5,68.0 L395.0,67.0 L397.5,65.7 L400.0,64.1 L402.5,62.1 L405.0,59.7 L407.5,57.0 L410.0,53.7 L412.5,50.0 L415.0,45.7 L417.5,40.8 L420.0,35.4 L422.5,29.3 L425.0,22.5 L427.5,15.0"/>
+    </g>
+    <g fill="var(--red)">
+      <circle cx="75" cy="70" r="4.5"/>
+      <circle cx="225" cy="70" r="4.5"/>
+      <circle cx="375" cy="70" r="4.5"/>
+    </g>
+    <g fill="currentColor" font-size="19" text-anchor="middle">
+      <text x="75" y="152">simple</text>
+      <text x="225" y="152">double</text>
+      <text x="375" y="152">triple</text>
+    </g>
+    <g fill="var(--fg-muted)" font-size="16" text-anchor="middle">
+      <text x="75" y="175">crosses</text>
+      <text x="225" y="175">touches</text>
+      <text x="375" y="175">touches, crosses</text>
+    </g>
+  </svg>
+  <figcaption>At a simple root, the graph of a real polynomial crosses the axis with nonzero slope. At a multiple root, the axis is a tangent line: there the derivative is $0$. At a root of even multiplicity the graph does not change sign; at a root of odd multiplicity it does.</figcaption>
+</figure>
+
+<p>For polynomials with complex coefficients we do not define the derivative via limits, but simply by the familiar formula. For real polynomials this agrees with the derivative we already know.</p>
+
+<div class="box def" data-title="derivative of a polynomial">
+  <p>The derivative of the polynomial $P(x) = a_nx^n + \ldots + a_2x^2 + a_1x + a_0$ is the polynomial
+  $$P'(x) = na_nx^{n-1} + \ldots + 2a_2x + a_1.$$
+  (The derivative of a constant polynomial is $0$.) The derivative of $P'$ is $P''$, and so on; the $k$th derivative is denoted by $P^{(k)}$.</p>
+</div>
+
+<div class="box lemma" data-title="differentiation rules for polynomials">
+  <p>For any polynomials $P$, $Q$ (with complex coefficients) and any number $c$,
+  $$\begin{gathered}(P + Q)' = P' + Q',\quad (cP)' = cP',\\ (PQ)' = P'Q + PQ'.\end{gathered}$$
+  Consequently, $\big((x - a)^k\big)' = k(x - a)^{k-1}$ for every $k \ge 1$.</p>
+</div>
+
+<div class="box proof">
+  <p>The first two rules follow immediately from the definition. Both sides of the product rule behave “term by term”: if we split $P$ into a sum of terms, each side is the sum of the corresponding expressions for the individual terms (by the first two rules), and the same holds for $Q$. So it is enough to check it for two monomials; moreover, constant factors can be pulled out, so it is enough to check the case $P = x^j$, $Q = x^k$:
+  $$\begin{aligned}(x^{j+k})' &= (j + k)x^{j+k-1}\\ &= jx^{j-1}\cdot x^k + x^j\cdot kx^{k-1}.\end{aligned}$$
+  The derivative of $(x - a)^k$ follows by induction on $k$: for $k = 1$, $(x - a)' = 1$, and if $\big((x - a)^k\big)' = k(x - a)^{k-1}$, then by the product rule
+  $$\begin{aligned}\big((x - a)^{k+1}\big)' &= \big((x - a)^k\cdot(x - a)\big)'\\ &= k(x - a)^{k-1}(x - a)\\ &\quad + (x - a)^k\cdot 1\\ &= (k + 1)(x - a)^k.\end{aligned}$$</p>
+</div>
+
+<div class="box thm" data-title="multiple roots and the derivative">
+  <p>If $a$ is a root of multiplicity $k$ of the polynomial $P$ ($k \ge 1$), then $a$ is a root of multiplicity $k - 1$ of the derivative $P'$. (For $k = 1$ this means that $P'(a) \ne 0$.) Consequently:</p>
+  <ul>
+    <li>$a$ is a multiple root of $P$ if and only if $P(a) = 0$ and $P'(a) = 0$;</li>
+    <li><strong>$P$ has a multiple root if and only if $P$ and $P'$ have a common (complex) root;</strong></li>
+    <li>$a$ is a root of multiplicity $k$ if and only if $P(a) = P'(a) = \ldots = P^{(k-1)}(a) = 0$ but $P^{(k)}(a) \ne 0$.</li>
+  </ul>
+</div>
+
+<div class="box proof">
+  <p>Let $P(x) = (x - a)^kQ(x)$ with $Q(a) \ne 0$. By the product rule,
+  $$\begin{aligned}P'(x) &= k(x - a)^{k-1}Q(x) + (x - a)^kQ'(x)\\ &= (x - a)^{k-1}\big(kQ(x) + (x - a)Q'(x)\big).\end{aligned}$$
+  The polynomial in parentheses takes the value $kQ(a) \ne 0$ at $a$. So $a$ is a root of $P'$ of multiplicity exactly $k - 1$.</p>
+  <p>The first consequence: if $k \ge 2$, then $P'(a) = 0$; if $k = 1$, then $P'(a) \ne 0$. The second: if $a$ is a common root, then by the first it is a multiple root, and conversely. The third: applying the theorem repeatedly, $a$ is a root of $P^{(j)}$ of multiplicity $k - j$ for $j = 0, 1, \ldots, k$. For $j \lt k$ this means a root, and for $j = k$ it means that $P^{(k)}(a) \ne 0$. Conversely, if the multiplicity of $a$ is $m$, then by the above $P^{(m)}(a) \ne 0$ and $P^{(j)}(a) = 0$ for all $j \lt m$. This is consistent with the hypothesis only if $m = k$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.6,10.8,3.6,-15.2" data-keepaspect="false" data-ratio="1" data-hint="Drag the red roots along the axis. Slide two roots on top of each other!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const num = (v) => String(Math.round(v * 1000) / 1000).replace('.', '.');
+    const term = (c, mon) => {
+      if (Math.abs(c) < 1e-9) return '';
+      const sg = c < 0 ? '-' : '+';
+      const m = Math.abs(c);
+      return sg + (mon && Math.abs(m - 1) < 1e-9 ? '' : num(m)) + mon;
+    };
+    // axes
+    b.create('arrow', [[-3.5, 0], [3.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -10.4], [0, 10.6]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -3; k <= 3; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.25], [k, 0.25]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [k, -1.7, String(k).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    for (const k of [-10, -5, 5, 10]) {
+      b.create('segment', [[-0.06, k], [0.06, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.12, k, String(k).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    // the three roots: sliders on the real axis
+    const mk = (v) => b.create('slider', [[-2.5, 0], [2.5, 0], [-2.5, v, 2.5]], {name: '', withLabel: false, withTicks: false, snapWidth: 0.5,
+      baseline: {visible: false}, highline: {visible: false}, size: 5, fillColor: C.red, strokeColor: C.red});
+    const A = mk(-2), B = mk(0.5), Cc = mk(2);
+    const a = () => A.Value(), bb = () => B.Value(), c = () => Cc.Value();
+    const same = (u, v) => Math.abs(u - v) < 1e-9;
+    b.create('text', [() => a(), 1.3, 'a'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 15, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    b.create('text', [() => bb(), () => 1.3 + (same(bb(), a()) ? 1.4 : 0), 'b'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 15, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    b.create('text', [() => c(), () => 1.3 + 1.4 * ((same(c(), a()) ? 1 : 0) + (same(c(), bb()) ? 1 : 0)), 'c'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 15, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    const s1 = () => a() + bb() + c(), s2 = () => a() * bb() + bb() * c() + c() * a(), s3 = () => a() * bb() * c();
+    const clip = (y) => (Math.abs(y) <= 10.4 ? y : NaN);
+    const P = (x) => (x - a()) * (x - bb()) * (x - c());
+    const D = (x) => 3 * x * x - 2 * s1() * x + s2();
+    b.create('functiongraph', [(x) => clip(D(x)), -3.4, 3.4], {...fx, strokeColor: C.orange, strokeWidth: 2, dash: 2});
+    b.create('functiongraph', [(x) => clip(P(x)), -3.4, 3.4], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    // highlight the common root
+    const common = () => (same(a(), bb()) || same(a(), c())) ? a() : (same(bb(), c()) ? bb() : NaN);
+    // if there is no common root, the coordinate is NaN, so the circle is not shown
+    b.create('point', [() => common(), 0], {...fx, name: '', withLabel: false, size: 8, fillColor: C.green, fillOpacity: 0, strokeColor: C.green, strokeWidth: 3});
+    const row = {...fx, useKatex: true, anchorY: 'middle', fontSize: 15};
+    b.create('text', [-3.5, -11.9, () => 'P(x) = x^3' + term(-s1(), 'x^2') + term(s2(), 'x') + term(-s3(), '')], {...row, strokeColor: C.blue});
+    b.create('text', [-3.5, -13.7, () => {
+      const m = common();
+      if (isNaN(m)) return '\\text{three simple roots: } P\'\\text{ is not } 0\\text{ at any of them}';
+      const t = num(m);
+      if (same(a(), bb()) && same(bb(), c())) return '\\text{triple root: } P(' + t + ') = P\'(' + t + ') = 0';
+      return '\\text{double root: } P(' + t + ') = P\'(' + t + ') = 0';
+    }], {...row, strokeColor: () => (isNaN(common()) ? C.fg : C.green)});
+  </script>
+  <figcaption>Blue: $P(x) = (x - a)(x - b)(x - c)$; dashed orange: the derivative $P'$. The coefficients come from Vieta's formulas. If you slide two roots on top of each other, the graph becomes tangent to the axis, and the orange curve crosses the axis at the same point: $P$ and $P'$ now have a common root (green circle). If all three roots coincide, $P'$ has a double root there.</figcaption>
+</figure>
+
+<div class="box example" data-title="the fourth question from the introduction">
+  <p>For which $k$ does the polynomial $x^3 - 3x + k$ have a multiple root?</p>
+  <p>A multiple root is a common root of $P$ and $P'$. We have $P'(x) = 3x^2 - 3 = 0$ if and only if $x = \pm1$. One of these must be a root of $P$: $P(1) = k - 2$ and $P(-1) = k + 2$. So $k = 2$ (a double root at $1$) or $k = -2$ (a double root at $-1$). A triple root is impossible, because $P''(x) = 6x$ vanishes only at $0$, and $0$ is not a root of $P'$. In the lesson “Polynomials” we obtained the same result by comparing coefficients, at much greater length.</p>
+</div>
+
+<div class="box example" data-title="a classic divisibility">
+  <p>Prove that for every integer $n \ge 1$ the polynomial $nx^{n+1} - (n + 1)x^n + 1$ is divisible by $(x - 1)^2$.</p>
+  <p>We must show that $1$ is a root of multiplicity at least $2$, that is, $P(1) = 0$ and $P'(1) = 0$.
+  $$P(1) = n - (n + 1) + 1 = 0,$$
+  $$\begin{aligned}P'(x) &= n(n + 1)x^n - (n + 1)nx^{n-1},\\ P'(1) &= n(n + 1) - n(n + 1) = 0.\end{aligned}$$
+  <em>Why does this work?</em> We proved the divisibility without computing the quotient. (Incidentally, the quotient is $nx^{n-1} + (n - 1)x^{n-2} + \ldots + 2x + 1$.)</p>
+</div>
+
+<div class="box example" data-title="when does a cubic have a multiple root?">
+  <p>Prove that the polynomial $x^3 + px + q$ ($p$, $q$ complex numbers) has a multiple root if and only if $4p^3 + 27q^2 = 0$.</p>
+  <p>We look for a common root of the polynomials $P(x) = x^3 + px + q$ and $P'(x) = 3x^2 + p$. <em>How could we come up with this?</em> Common roots satisfy every combination of the two polynomials, so let's use $P'$ to reduce the degree of $P$. If $x$ is a common root, then $x^2 = -\frac p3$, and substituting this into $P$ gives
+  $$0 = x\cdot x^2 + px + q = \frac{2p}{3}x + q.$$
+  <em>If $p = 0$:</em> then $q = 0$, that is, $P = x^3$. Here $0$ is a triple root, and indeed $4p^3 + 27q^2 = 0$. Conversely, if $p = 0$ and $4p^3 + 27q^2 = 0$, then $q = 0$.</p>
+  <p><em>If $p \ne 0$:</em> the only possible common root is $x = -\frac{3q}{2p}$. This is a root of $P'$ if and only if $x^2 = -\frac p3$, that is, $\frac{9q^2}{4p^2} = -\frac p3$, or $27q^2 = -4p^3$. In that case $\frac{2p}{3}x + q = 0$ also holds, which by the computation above means $P(x) = 0$. So there is a common root if and only if $4p^3 + 27q^2 = 0$.</p>
+  <p>Check: for $p = -3$, $q = \pm 2$ we get $4\cdot(-27) + 27\cdot 4 = 0$, in agreement with the previous example. The expression $-(4p^3 + 27q^2)$ is the <em>discriminant</em> of the cubic.</p>
+</div>
+
+<div class="box example" data-title="the roots of $x^n - 1$ are distinct">
+  <p>The derivative of the polynomial $x^n - 1$ ($n \ge 1$) is $nx^{n-1}$, which has no root other than $0$ (for $n = 1$ the derivative is the constant $1$, which has no roots at all). But $0$ is not a root of $x^n - 1$. So there is no common root, and therefore the polynomial $x^n - 1$ has $n$ distinct complex roots. (These are the $n$th roots of unity, which we study in detail in a later lesson.)</p>
+</div>
+
+<p>The general method for finding common roots follows the pattern of the Euclidean algorithm. If $P = P'\cdot Q + R$, then the common roots of $P$ and $P'$ are exactly the common roots of $P'$ and $R$. So the degree can be reduced step by step, as we did in the cubic example. Another useful relation is the derivative of the factored form.</p>
+
+<div class="box lemma" data-title="the derivative of the factored form">
+  <p>If $P(x) = a_n\prod_{i=1}^{n}(x - x_i)$, then
+  $$P'(x) = a_n\sum_{i=1}^{n}\ \prod_{j \ne i}(x - x_j),$$
+  and wherever $P(x) \ne 0$,
+  $$\frac{P'(x)}{P(x)} = \sum_{i=1}^{n}\frac{1}{x - x_i}.$$</p>
+</div>
+
+<div class="box proof">
+  <p>The first formula follows from the product rule by induction on $n$: $\big(U\cdot(x - x_{n+1})\big)' = U'\cdot(x - x_{n+1}) + U$. The second formula is obtained by dividing each term of the first by $P(x)$: from the $i$th term, $\frac{1}{x - x_i}$ remains.</p>
+</div>
+
+<div class="box example" data-title="a sum of reciprocals from the derivative">
+  <p>For the roots of $P(x) = x^3 - 2x^2 + 3x - 4$, compute the sum $\frac{1}{2 - a} + \frac{1}{2 - b} + \frac{1}{2 - c}$.</p>
+  <p>By the lemma, the sum is $\frac{P'(2)}{P(2)}$. Here $P(2) = 8 - 8 + 6 - 4 = 2$, and $P'(x) = 3x^2 - 4x + 3$, so $P'(2) = 12 - 8 + 3 = 7$. The sum is $\frac72$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Counting only the real roots.</strong> Vieta's formulas are about the <em>complex</em> roots, with multiplicity. The sum of the roots of $x^3 - 1$ is $0$, even though its only real root, $1$, is not $0$.</li>
+    <li><strong>Conjugate pairs with nonreal coefficients.</strong> The theorem on conjugate pairs of roots assumes real coefficients.</li>
+    <li><strong>Fractions not in lowest terms in the rational root test.</strong> The theorem is about the form $\frac pq$ in lowest terms. The list of candidates is finite, but every candidate has to be checked.</li>
+    <li><strong>$a - b \mid P(a) - P(b)$ without integer coefficients.</strong> The polynomial $P(x) = \frac{x(x+1)}{2}$ takes an integer value at every integer, but $P(2) - P(0) = 3$ is not divisible by $2$. The divisibility requires <em>integer coefficients</em>; integer values are not enough.</li>
+    <li><strong>The derivative only signals multiplicity.</strong> $P'(a) = 0$ by itself does not mean that $a$ is a root. You must also check the condition $P(a) = 0$.</li>
+    <li><strong>A false “symmetric” rewrite.</strong> $a^3 + b^3 + c^3 \ne \sigma_1^3$; the correct formula is $\sigma_1^3 - 3\sigma_1\sigma_2 + 3\sigma_3$. When in doubt, check on a concrete triple of numbers!</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $a$, $b$, $c$ be the roots of the polynomial $2x^3 - 3x^2 - 5x + 1$. Compute $a^2 + b^2 + c^2$ and $\frac1a + \frac1b + \frac1c$.</p>
+  <div class="check" data-answer="29/4" data-label="$a^2 + b^2 + c^2 =$"></div>
+  <div class="check" data-answer="5" data-label="$\frac1a + \frac1b + \frac1c =$"></div>
+  <details class="hint"><p>In Vieta's formulas, first divide the coefficients by the leading coefficient.</p></details>
+  <details class="solution"><p>Vieta's formulas give $\sigma_1 = \frac32$, $\sigma_2 = -\frac52$, $\sigma_3 = -\frac12$. Hence
+  $$a^2 + b^2 + c^2 = \sigma_1^2 - 2\sigma_2 = \frac94 + 5 = \frac{29}{4},$$
+  $$\frac1a + \frac1b + \frac1c = \frac{\sigma_2}{\sigma_3} = \frac{-5/2}{-1/2} = 5.$$</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Find all rational roots of the polynomial $2x^3 + 3x^2 - 8x + 3$. (Enter them separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;1/2;-3"></div>
+  <details class="hint"><p>The candidates are $\pm1$, $\pm3$, $\pm\frac12$, $\pm\frac32$.</p></details>
+  <details class="solution"><p>By the rational root test, the candidates are $\pm1$, $\pm3$, $\pm\frac12$, $\pm\frac32$. $P(1) = 2 + 3 - 8 + 3 = 0$, so $1$ is a root. Factoring it out,
+  $$\begin{aligned}&2x^3 + 3x^2 - 8x + 3\\ &= (x - 1)(2x^2 + 5x - 3),\end{aligned}$$
+  and $2x^2 + 5x - 3 = (2x - 1)(x + 3)$. The roots are $1$, $\frac12$, $-3$. All three are rational, and there are no other roots.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which pairs of conditions can a polynomial $P$ with integer coefficients satisfy? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$P(2) = 5$ and $P(5) = 11$</li>
+    <li>$P(1) = 4$ and $P(5) = 7$</li>
+    <li>$P(-1) = 0$ and $P(3) = 6$</li>
+    <li data-correct>$P(0) = 7$ and $P(10) = -3$</li>
+    <li>$P(0) = 1$ and $P(2) = 2$</li>
+  </ul>
+  <details class="solution"><p>A necessary condition: $(b - a) \mid P(b) - P(a)$.</p>
+  <ul>
+    <li>$3 \mid 6$: possible, for example $P(x) = 2x + 1$.</li>
+    <li>$4 \nmid 3$: impossible.</li>
+    <li>$4 \nmid 6$: impossible.</li>
+    <li>$10 \mid -10$: possible, for example $P(x) = 7 - x$.</li>
+    <li>$2 \nmid 1$: impossible.</li>
+  </ul>
+  <p>With only two conditions, the divisibility is also sufficient: if $(b - a) \mid P(b) - P(a)$, then the line through the points $(a,\,P(a))$ and $(b,\,P(b))$ has integer slope, so the corresponding linear polynomial has integer coefficients.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>The polynomial $P$ has real coefficients, degree $4$, and leading coefficient $1$, and its roots include $1 + i$ and $2i$. What is $P(0)$?</p>
+  <div class="check" data-answer="8" data-label="$P(0) =$"></div>
+  <details class="solution"><p>Because the coefficients are real, $1 - i$ and $-2i$ are also roots. These are four distinct roots, so
+  $$\begin{aligned}P(x) &= (x - 1 - i)(x - 1 + i)\\ &\quad\cdot(x - 2i)(x + 2i)\\ &= (x^2 - 2x + 2)(x^2 + 4).\end{aligned}$$
+  $P(0) = 2\cdot 4 = 8$. (Using Vieta's formulas: for a quartic, the product of the roots is $+\frac{a_0}{a_4}$, and $(1 + i)(1 - i)(2i)(-2i) = 2\cdot 4 = 8$.)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="Canada 1996/1">
+  <p>Let $\alpha$, $\beta$, $\gamma$ be the roots of the polynomial $x^3 - x - 1$. Compute the following sum:
+  $$\frac{1 + \alpha}{1 - \alpha} + \frac{1 + \beta}{1 - \beta} + \frac{1 + \gamma}{1 - \gamma}$$</p>
+  <div class="check" data-answer="-7"></div>
+  <details class="hint"><p>$\frac{1 + x}{1 - x} = -1 + \frac{2}{1 - x}$. The sum $\sum\frac{1}{1 - x_i}$ can be obtained from the derivative.</p></details>
+  <details class="solution"><p>Since $P(1) = -1 \ne 0$, none of the roots is $1$. Rewriting, $\frac{1 + x}{1 - x} = \frac{2 - (1 - x)}{1 - x} = -1 + \frac{2}{1 - x}$, so the sum is
+  $$-3 + 2\left(\frac{1}{1 - \alpha} + \frac{1}{1 - \beta} + \frac{1}{1 - \gamma}\right).$$
+  By the lemma on the derivative of the factored form, the expression in parentheses is $\frac{P'(1)}{P(1)}$. We have $P'(x) = 3x^2 - 1$, $P'(1) = 2$, $P(1) = -1$, so the parentheses equal $-2$, and the sum is $-3 - 4 = -7$.</p>
+  <p><em>Another approach:</em> inverting the substitution $y = \frac{1 + x}{1 - x}$ gives $x = \frac{y - 1}{y + 1}$. Substituting this into $P(x) = 0$ and multiplying by $(y + 1)^3$ gives
+  $$\begin{aligned}&(y - 1)^3 - (y - 1)(y + 1)^2\\ &\quad - (y + 1)^3 = 0,\end{aligned}$$
+  that is, $-y^3 - 7y^2 + y - 1 = 0$. The roots of this cubic polynomial, counted with multiplicity, are exactly the three fractions we want. Indeed, since $P(x) = \prod(x - \alpha_i)$,
+  $$\begin{aligned}&(y + 1)^3\,P\!\left(\tfrac{y - 1}{y + 1}\right)\\ &= \prod_{i=1}^{3}\big((y - 1) - \alpha_i(y + 1)\big)\\ &= \prod_{i=1}^{3}(1 - \alpha_i)\cdot\prod_{i=1}^{3}(y - y_i),\end{aligned}$$
+  where $y_i = \frac{1 + \alpha_i}{1 - \alpha_i}$ (here $1 - \alpha_i \ne 0$). As a polynomial, the left-hand side is exactly $-y^3 - 7y^2 + y - 1$, and the right-hand side is its factored form. So by Vieta's formulas the sum of the roots is $-\frac{-7}{-1} = -7$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Let $a$, $b$, $c$ be the roots of the polynomial $x^3 - 2x + 3$. Compute the products $(a + 1)(b + 1)(c + 1)$ and $(a^2 + 1)(b^2 + 1)(c^2 + 1)$.</p>
+  <div class="check" data-answer="-4" data-label="$(a+1)(b+1)(c+1) =$"></div>
+  <div class="check" data-answer="18" data-label="$(a^2+1)(b^2+1)(c^2+1) =$"></div>
+  <details class="hint"><p>$P(t) = (t - a)(t - b)(t - c)$. What should you substitute for $t$?</p></details>
+  <details class="solution"><p>$P(-1) = (-1 - a)(-1 - b)(-1 - c) = -(a + 1)(b + 1)(c + 1)$, and $P(-1) = -1 + 2 + 3 = 4$. So the first product is $-4$.</p>
+  <p>The second product is $P(i)P(-i)$, because $(i - x)(-i - x) = x^2 + 1$. $P(i) = i^3 - 2i + 3 = 3 - 3i$, and because the coefficients are real, $P(-i) = \overline{P(i)} = 3 + 3i$. The product is $9 + 9 = 18$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>The complex numbers $x$, $y$, $z$ satisfy $x + y + z = 2$, $x^2 + y^2 + z^2 = 6$, and $x^3 + y^3 + z^3 = 8$. What is $x^4 + y^4 + z^4$? Also find $x$, $y$, and $z$.</p>
+  <div class="check" data-answer="18" data-label="$x^4 + y^4 + z^4 =$"></div>
+  <details class="solution"><p>$\sigma_1 = 2$, $\sigma_2 = \frac{\sigma_1^2 - p_2}{2} = \frac{4 - 6}{2} = -1$. Since $x$, $y$, $z$ are the roots of $t^3 - \sigma_1t^2 + \sigma_2t - \sigma_3$, we have $p_3 = \sigma_1p_2 - \sigma_2p_1 + 3\sigma_3$, that is, $8 = 12 + 2 + 3\sigma_3$, and $\sigma_3 = -2$. The polynomial is
+  $$t^3 - 2t^2 - t + 2 = (t - 2)(t^2 - 1),$$
+  with roots $2$, $1$, $-1$. So $x$, $y$, $z$ are these three numbers in some order, and $x^4 + y^4 + z^4 = 16 + 1 + 1 = 18$.</p>
+  <p>Using the recurrence instead: $p_4 = \sigma_1p_3 - \sigma_2p_2 + \sigma_3p_1 = 16 + 6 - 4 = 18$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="KöMaL B. 5129">
+  <p>Two players assign values to the coefficients $a$, $b$, $c$ of the polynomial $x^3 + ax^2 + bx + c$. They take turns: the player to move chooses a coefficient that has not yet been assigned a value and replaces it with an arbitrary integer. After three moves the polynomial is complete. Prove that the first player can ensure that all three (complex) roots of the final polynomial are integers.</p>
+  <details class="hint"><p>With the first move, the first player should “manufacture” two integer roots that are sure to be roots regardless of the later moves. Fixing which coefficient lets you split off the factor $x^2 - 1$?</p></details>
+  <details class="solution"><p><em>How could we come up with this?</em> The first player makes moves 1 and 3, while the second player chooses only a single coefficient. It would be good if the first player's last move enforced a condition that is sure to make the polynomial factor. The polynomial $x^3 + ax^2 - x - a$ factors by grouping: $x^2(x + a) - (x + a)$.</p>
+  <p><em>The strategy.</em> On the first move, the first player sets $b = -1$. The second player then assigns a value to one of $a$ and $c$. On the third move, the first player sets the remaining coefficient to the opposite of that value, so that $c = -a$. The final polynomial is
+  $$\begin{aligned}&x^3 + ax^2 - x - a\\ &= x^2(x + a) - (x + a)\\ &= (x - 1)(x + 1)(x + a).\end{aligned}$$
+  From the factored form, the roots (with multiplicity) are $1$, $-1$, $-a$, and all three are integers, since $a$ is an integer.</p>
+  <p><em>Another strategy.</em> The first player first chooses $c = 0$, so $0$ is a root: the polynomial is $x(x^2 + ax + b)$. If the second player fixes $a$, the first player chooses $b = 0$: this gives $x^2(x + a)$, with roots $0$, $0$, $-a$. If the second player fixes $b$, the first player chooses $a = -b - 1$: then $x^2 - (b + 1)x + b = (x - 1)(x - b)$, and the roots are $0$, $1$, $b$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Find the real number $a$ for which the polynomial $x^4 - 4x + a$ has a multiple root.</p>
+  <div class="check" data-answer="3" data-label="$a =$"></div>
+  <details class="solution"><p>A multiple root is also a root of $P'(x) = 4x^3 - 4$, so $x^3 = 1$. Then $x^4 = x$, and $P(x) = x - 4x + a = a - 3x$. So the common root satisfies $x = \frac a3$, which is real. The only real solution of $x^3 = 1$ is $x = 1$, because $x^3 - 1 = (x - 1)(x^2 + x + 1)$ and the second factor has no real roots. Thus $\frac a3 = 1$, so $a = 3$. Check: $x^4 - 4x + 3 = (x - 1)^2(x^2 + 2x + 3)$.</p>
+  <p>(As for the complex solutions: at the roots of $x^2 + x + 1 = 0$, the value $a = 3x$ is not real.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Prove that $\sqrt[3]{2} + \sqrt[3]{4}$ is irrational.</p>
+  <details class="hint"><p>Use the identity $(u + v)^3 = u^3 + v^3 + 3uv(u + v)$.</p></details>
+  <details class="solution"><p>Let $u = \sqrt[3]2$, $v = \sqrt[3]4$, $t = u + v$. Then $u^3 = 2$, $v^3 = 4$, $uv = \sqrt[3]8 = 2$, so
+  $$t^3 = u^3 + v^3 + 3uv(u + v) = 6 + 6t.$$
+  So $t$ is a root of the polynomial $t^3 - 6t - 6$. Its leading coefficient is $1$, so its rational roots can only be divisors of $6$: $\pm1$, $\pm2$, $\pm3$, $\pm6$. The values at these points are, respectively:
+  $$\begin{aligned}t &= 1: -11, & t &= -1: -1,\\ t &= 2: -10, & t &= -2: -2,\\ t &= 3: 3, & t &= -3: -15,\\ t &= 6: 174, & t &= -6: -186.\end{aligned}$$
+  None of them is $0$, so the polynomial has no rational root, and $t$ is irrational.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>Let $n \ge 1$, and let $k!$ denote the product $1\cdot 2\cdots k$ (with $0! = 1$). Prove that the polynomial
+  $$E_n(x) = 1 + \frac{x}{1!} + \frac{x^2}{2!} + \ldots + \frac{x^n}{n!}$$
+  has no multiple (complex) roots.</p>
+  <details class="hint"><p>Compute $E_n - E_n'$.</p></details>
+  <details class="solution"><p>Differentiating term by term, $\left(\frac{x^k}{k!}\right)' = \frac{kx^{k-1}}{k!} = \frac{x^{k-1}}{(k-1)!}$, so $E_n' = E_{n-1}$, and
+  $$E_n(x) - E_n'(x) = \frac{x^n}{n!}.$$
+  If $a$ were a multiple root, then $E_n(a) = E_n'(a) = 0$, hence $\frac{a^n}{n!} = 0$, that is, $a = 0$. But $E_n(0) = 1 \ne 0$. This is a contradiction, so every root is simple.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="USAMO 1974/1">
+  <p>Let $a$, $b$, $c$ be distinct integers, and let $P$ be a polynomial with integer coefficients. Prove that $P(a) = b$, $P(b) = c$, and $P(c) = a$ cannot all hold at the same time.</p>
+  <details class="hint"><p>Write down the three divisibilities, and compare the absolute values.</p></details>
+  <details class="solution"><p>Suppose, for contradiction, that all three hold. By the theorem,
+  $$\begin{aligned}(a - b) &\mid P(a) - P(b) = b - c,\\ (b - c) &\mid P(b) - P(c) = c - a,\\ (c - a) &\mid P(c) - P(a) = a - b.\end{aligned}$$
+  The differences are nonzero, because the numbers are distinct. If $u \mid v$ and $v \ne 0$, then $\abs u \le \abs v$. Therefore $\abs{a - b} \le \abs{b - c} \le \abs{c - a} \le \abs{a - b}$, so all three absolute values equal the same number $d \gt 0$. Thus each of the numbers $a - b$, $b - c$, $c - a$ is $d$ or $-d$, and their sum is $0$. But a sum of three numbers $\pm d$ is an odd multiple of $d$ ($\pm d$ or $\pm 3d$), so it cannot be $0$. Contradiction.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Putnam 1963, B1">
+  <p>For which integer $a$ does the polynomial $x^2 - x + a$ divide the polynomial $x^{13} + x + 90$?</p>
+  <div class="check" data-answer="2" data-label="$a =$"></div>
+  <details class="hint"><p>If $x^{13} + x + 90 = (x^2 - x + a)Q(x)$, then $Q$ has integer coefficients. Substitute a few small integers.</p></details>
+  <details class="solution"><p>If $x^{13} + x + 90 = (x^2 - x + a)Q(x)$, then $Q$ has integer coefficients, because we divided by a polynomial with integer coefficients and leading coefficient $1$. Substituting:</p>
+  <ul>
+    <li>$x = 0$: $90 = a\cdot Q(0)$, so $a \mid 90$;</li>
+    <li>$x = 1$: $92 = a\cdot Q(1)$, so $a \mid 92$;</li>
+    <li>$x = -1$: $88 = (2 + a)\cdot Q(-1)$, so $(a + 2) \mid 88$.</li>
+  </ul>
+  <p>From the first two, $a \mid 92 - 90 = 2$, so $a \in \{1, -1, 2, -2\}$. The third rules out $a = -2$ (since $0 \cdot Q(-1) \ne 88$) and also $a = 1$ (since $3 \nmid 88$). If $a = -1$, then one root of $x^2 - x - 1$ is $\varphi = \frac{1 + \sqrt5}{2} \gt 0$, where $\varphi^{13} + \varphi + 90 \gt 0$; so $\varphi$ is not a root of the dividend, and the divisibility cannot hold.</p>
+  <p>That leaves $a = 2$, which must be checked. We look for the remainder of $x^{13} + x + 90$ upon division by $x^2 - x + 2$. Since $x^2 - (x - 2) = x^2 - x + 2$, if we replace a factor $x^2$ in a product by $x - 2$, the difference of the two polynomials is divisible by $x^2 - x + 2$, so the remainder does not change. So we keep writing $x - 2$ in place of $x^2$:
+  $$\begin{aligned}x^3 &= x\cdot x^2 = x^2 - 2x = -x - 2,\\ x^6 &= (x + 2)^2 = x^2 + 4x + 4 = 5x + 2,\\ x^{12} &= (5x + 2)^2 = 25x^2 + 20x + 4\\ &= 45x - 46,\\ x^{13} &= 45x^2 - 46x = -x - 90.\end{aligned}$$
+  So the remainder of $x^{13} + x + 90$ is $0$, and the divisibility holds. The answer: $a = 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="KöMaL B. 4111">
+  <p>Let $n$ be a positive integer, and let $a_1, a_2, \ldots, a_n$ be pairwise distinct integers. Prove that the polynomial
+  $$f(x) = (x - a_1)(x - a_2)\cdots(x - a_n) - 1$$
+  cannot be written as the product of two polynomials with integer coefficients, each of degree at least $1$.</p>
+  <details class="hint"><p>If $f = g\cdot h$, what do you know about $g(a_i)$ and $h(a_i)$? Look at the polynomial $g + h$.</p></details>
+  <details class="solution"><p>Suppose, for contradiction, that $f = g\cdot h$, where $g$ and $h$ have integer coefficients and degree at least $1$. Since $\deg g + \deg h = \deg f = n$ and both degrees are at least $1$, each has degree at most $n - 1$.</p>
+  <p>At $a_i$ we have $f(a_i) = 0 - 1 = -1$, so $g(a_i)\,h(a_i) = -1$. Here $g(a_i)$ and $h(a_i)$ are integers, so one of them is $1$ and the other is $-1$. In either case, $g(a_i) + h(a_i) = 0$.</p>
+  <p>So the polynomial $g + h$ has degree at most $n - 1$ (or is the zero polynomial), and it has $n$ distinct roots: $a_1, \ldots, a_n$. A nonzero polynomial of degree at most $n - 1$ has at most $n - 1$ roots, so $g + h$ is the zero polynomial, that is, $h = -g$. Then $f = -g^2$. The leading coefficient of $-g^2$ is the negative of the square of the leading coefficient of $g$, so it is negative, whereas the leading coefficient of $f$ is $1$. Contradiction; hence no such factorization exists.</p>
+  <p><em>What should we watch out for?</em> The “$-1$” is essential: $(x - a_1)\cdots(x - a_n) + 1$ may well factor, for example $(x - 1)(x - 3) + 1 = (x - 2)^2$. There the case $g(a_i) = h(a_i)$ occurs, which leads to no contradiction.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="USAMO 1977/3">
+  <p>Let $a$ and $b$ be two roots of the polynomial $x^4 + x^3 - 1$. Prove that $ab$ is a root of the polynomial $x^6 + x^4 + x^3 - x^2 - 1$.</p>
+  <details class="hint"><p>Let the other two roots be $c$ and $d$, and introduce $s = a + b$, $p = ab$, $t = c + d$, $q = cd$. Write Vieta's formulas in terms of these, and eliminate $s$, $t$, and $q$.</p></details>
+  <details class="solution"><p>Let the roots (with multiplicity) be $a$, $b$, $c$, $d$, and let $s = a + b$, $p = ab$, $t = c + d$, $q = cd$. Vieta's formulas give
+  $$\begin{aligned}\sigma_1 &= s + t = -1,\\ \sigma_2 &= p + q + st = 0,\\ \sigma_3 &= pt + qs = 0,\\ \sigma_4 &= pq = -1.\end{aligned}$$
+  (Here $\sigma_2 = ab + cd + (a + b)(c + d)$ and $\sigma_3 = ab(c + d) + cd(a + b)$.) The fourth equation gives $p \ne 0$ and $q = -\frac1p$. The first gives $t = -1 - s$; substituting this into the third gives $-p - ps + qs = 0$, that is, $s(q - p) = p$. Since $p \ne 0$, we have $q - p \ne 0$ here, and
+  $$q - p = -\frac{1 + p^2}{p}\ \Rightarrow\ s = -\frac{p^2}{1 + p^2}.$$
+  (Since $q - p \ne 0$, also $1 + p^2 \ne 0$.) Then $1 + s = \frac{1}{1 + p^2}$. The second equation gives $st = -(p + q)$, that is, $s(-1 - s) = -(p + q)$, so
+  $$s(1 + s) = p + q = p - \frac1p.$$
+  The left-hand side is $-\frac{p^2}{(1 + p^2)^2}$, so
+  $$-\frac{p^2}{(1 + p^2)^2} = \frac{p^2 - 1}{p}.$$
+  Clearing denominators, $-p^3 = (p^2 - 1)(p^4 + 2p^2 + 1) = p^6 + p^4 - p^2 - 1$, so
+  $$p^6 + p^4 + p^3 - p^2 - 1 = 0.$$
+  This says precisely that $p = ab$ is a root of the given polynomial.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Let $P$ be a polynomial with real coefficients such that $P(x) \ge 0$ for every real $x$. Prove that there exist polynomials $A$ and $B$ with real coefficients such that $P = A^2 + B^2$.</p>
+  <details class="hint"><p>First show that every real root has even multiplicity. Then form the product $U(x) = \prod(x - z_k)$ from the nonreal roots, and write it in the form $U = A + iB$.</p></details>
+  <details class="solution"><p>If $P$ is the zero polynomial, then $A = B = 0$ works. Otherwise, let $c$ be the leading coefficient.</p>
+  <p><em>The real roots have even multiplicity.</em> Suppose that the real root $r$ has odd multiplicity $m$: $P(x) = (x - r)^mQ(x)$, $Q(r) \ne 0$, and $Q$ has real coefficients (we divided by a real polynomial). Since $Q$ is continuous, it has the same sign as $Q(r)$ in a neighborhood of $r$. Because the exponent is odd, $(x - r)^m$ is negative to the left of $r$ and positive to the right of it. So $P$ takes a negative value on one side of $r$, close to $r$. Contradiction.</p>
+  <p><em>The decomposition.</em> In the factored form, the nonreal roots occur in conjugate pairs with equal multiplicities. Therefore
+  $$P(x) = c\,R(x)^2\prod_{k=1}^{m}(x - z_k)(x - \bar z_k),$$
+  where $R$ is the product of the real linear factors (each taken with half its multiplicity), and the $z_k$ are one member of each pair of nonreal roots, with multiplicity. At a real point $x_0$ that is not a root, $R(x_0)^2 \gt 0$ and $(x_0 - z_k)(x_0 - \bar z_k) = \abs{x_0 - z_k}^2 \gt 0$. So $P(x_0) \gt 0$ implies $c \gt 0$.</p>
+  <p>Let $U(x) = \prod_{k=1}^m(x - z_k)$. Splitting its coefficients into real and imaginary parts gives $U = A_0 + iB_0$, where $A_0$ and $B_0$ are polynomials with real coefficients. By Vieta's formulas, the coefficients of $\prod(x - \bar z_k)$ are the conjugates of the coefficients of $U$, so $\prod(x - \bar z_k) = A_0 - iB_0$. Thus
+  $$\begin{aligned}&\prod_{k=1}^m(x - z_k)(x - \bar z_k)\\ &= (A_0 + iB_0)(A_0 - iB_0)\\ &= A_0^2 + B_0^2.\end{aligned}$$
+  Finally, $A = \sqrt c\,R\,A_0$ and $B = \sqrt c\,R\,B_0$ have real coefficients, and $A^2 + B^2 = cR^2(A_0^2 + B_0^2) = P$.</p></details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="IMO 2006/5">
+  <p>Let $P$ be a polynomial of degree $n \gt 1$ with integer coefficients, let $k$ be a positive integer, and let $Q(x) = P(P(\ldots P(x)\ldots))$, where $P$ occurs $k$ times. Prove that there are at most $n$ integers $t$ such that $Q(t) = t$.</p>
+  <details class="hint"><p>First show that $Q(t) = t$ implies $P(P(t)) = t$. To do this, examine the differences between consecutive terms of the sequence $t$, $P(t)$, $P(P(t))$, …. Then distinguish two cases according to whether or not there is an $a$ with $P(a) \ne a$ but $P(P(a)) = a$.</p></details>
+  <details class="solution"><p><em>Step 1: if $Q(t) = t$, then $P(P(t)) = t$.</em> Let $x_0 = t$ and $x_{j+1} = P(x_j)$. Then $x_k = t$, so the sequence is periodic with period $k$. Let $d_j = x_{j+1} - x_j$. By the theorem, $d_j \mid P(x_{j+1}) - P(x_j) = d_{j+1}$. If some $d_j = 0$, then the sequence is constant from that point on, hence by periodicity constant throughout, and $P(t) = t$. If no $d_j$ is $0$, then $\abs{d_0} \le \abs{d_1} \le \ldots \le \abs{d_k} = \abs{d_0}$, so they all have the same absolute value. Since $d_0 + \ldots + d_{k-1} = x_k - x_0 = 0$, they cannot all be equal, so there is a $j$ with $d_{j+1} = -d_j$, that is, $x_{j+2} = x_j$. From then on the sequence is periodic with period $2$. Choose an index $i \ge j$ that is a multiple of $k$. Then $x_i = t$ and $x_{i+2} = x_i$, that is, $P(P(t)) = t$.</p>
+  <p><em>Step 2: the equation $P(P(t)) = t$ has at most $n$ integer solutions.</em> If $P(t) = t$ for every such $t$, then these are roots of $P(x) - x$. This is a nonzero polynomial of degree $n \ge 2$, so it has at most $n$ roots. If there is an $a$ with $b = P(a) \ne a$ and $P(b) = a$, let $t$ be an arbitrary solution and $s = P(t)$. By the theorem, $(t - a) \mid (s - b)$ and $(s - b) \mid P(s) - P(b) = t - a$, so $\abs{t - a} = \abs{s - b}$. Similarly, $\abs{t - b} = \abs{s - a}$.</p>
+  <p>Suppose that $t + s \ne a + b$. Then $t - a = -(s - b)$ is impossible, so $t - a = s - b$. Similarly, $t - b = s - a$. Subtracting the two gives $b - a = a - b$, that is, $a = b$, a contradiction. Hence every solution satisfies $t + P(t) = a + b$, that is, $t$ is a root of the polynomial $P(x) + x - a - b$. This is also a nonzero polynomial of degree $n \ge 2$, so it has at most $n$ roots.</p>
+  <p>By Step 1, every integer solution of $Q(t) = t$ is also a solution of $P(P(t)) = t$, so there are at most $n$ such $t$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>The fundamental theorem of algebra:</strong> every complex polynomial of degree at least $1$ has a root. Hence $P(x) = a_n\prod_{i=1}^n(x - x_i)$, that is, counted with multiplicity there are exactly $n$ complex roots.</li>
+    <li><strong>With real coefficients,</strong> the nonreal roots occur in conjugate pairs with equal multiplicities. This yields the real factorization into linear and quadratic factors, and the fact that a real polynomial of odd degree has a real root.</li>
+    <li><strong>Vieta:</strong> $\sigma_k(x_1, \ldots, x_n) = (-1)^k\frac{a_{n-k}}{a_n}$. Conversely, given values of the $\sigma_k$ are realized by the roots of $x^n - \sigma_1x^{n-1} + \ldots + (-1)^n\sigma_n$.</li>
+    <li><strong>Functions of the roots:</strong> symmetric expression $\to$ the $\sigma_k$; power sums $\to$ a recurrence from the equation; $\prod(t - x_i) = \frac{P(t)}{a_n}$ (even with $t = \pm i$); $\sum\frac{1}{t - x_i} = \frac{P'(t)}{P(t)}$.</li>
+    <li><strong>Rational roots:</strong> if the fraction $\frac pq$ in lowest terms is a root, then $p \mid a_0$ and $q \mid a_n$. Filter: $(q - p) \mid P(1)$, $(q + p) \mid P(-1)$. A rational root of a polynomial with integer coefficients and leading coefficient $1$ is an integer.</li>
+    <li><strong>For $P$ with integer coefficients,</strong> $(a - b) \mid P(a) - P(b)$, and the remainder of $P(n)$ modulo $m$ depends only on the remainder of $n$.</li>
+    <li><strong>Multiple roots:</strong> a root of multiplicity $k$ is a root of multiplicity $k - 1$ of the derivative. $P$ has a multiple root if and only if $P$ and $P'$ have a common root.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

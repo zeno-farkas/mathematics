@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composition of Functions and Inverse Functions</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-01">
+<main class="lesson">
+
+<h1>Composition of Functions and Inverse Functions</h1>
+<p class="lead">You can apply two functions one after the other: this is called composition. Sometimes the effect of a function can also be undone: that is what the inverse function does. In this lesson we define both concepts precisely, prove when an inverse exists, and show how to find its graph and its formula. At the end we also solve our first functional equations.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>An online store offers two discounts at once: a $20\%$ discount and a $1000$-forint coupon. The discount turns the price $p$ into the price $k(p) = 0.8p$, and the coupon turns it into $u(p) = p - 1000$. The store decides in which order to apply them, and the order matters:</p>
+<ul>
+  <li>discount first, then coupon: $u\bigl(k(p)\bigr) = 0.8p - 1000$;</li>
+  <li>coupon first, then discount: $k\bigl(u(p)\bigr) = 0.8\,(p - 1000) = 0.8p - 800$.</li>
+</ul>
+<p>For a $10{,}000$-forint item, you pay $7000$ forints with the first order and $7200$ forints with the second. So applying two functions one after the other gives a new function, and the order matters.</p>
+<p>The reverse question comes up, too. Someone paid $7000$ forints with the first order. What was the original price? To find it, we have to undo the steps in reverse order: first we give back the coupon ($7000 + 1000 = 8000$), then we “undo&rdquo; the multiplication by $0.8$ ($8000 / 0.8 = 10{,}000$). The original price was $10{,}000$ forints. This backward computation is the essence of the <em>inverse function</em>. In this lesson we prove when it is possible to compute backward at all, and why the order has to be reversed.</p>
+
+<h2>Reminder: Functions and Maps</h2>
+<p>A function $f$ assigns exactly one value to each element of its <strong>domain</strong> ($D_f$). The set of values it takes is its <strong>range</strong> ($R_f$). If we also want to say which set the values lie in, we use the notation $f\colon A \to B$: here $D_f = A$ and $R_f \subseteq B$. If a function is given only by a formula, its domain is the largest subset of the real numbers on which the formula makes sense.</p>
+
+<div class="box def" data-title="injective, surjective, bijective">
+  <p>Let $f\colon A \to B$.</p>
+  <ul>
+    <li>$f$ is <strong>injective</strong> (one-to-one) if it takes different values at different points:
+    $$\forall x_1, x_2 \in A\colon\ x_1 \ne x_2 \Rightarrow f(x_1) \ne f(x_2).$$
+    Its contrapositive is equivalent: $f(x_1) = f(x_2) \Rightarrow x_1 = x_2$. In proofs we mostly use this form.</li>
+    <li>$f$ is <strong>surjective</strong> (onto $B$) if every element of $B$ is a value of $f$, that is, $R_f = B$.</li>
+    <li>$f$ is <strong>bijective</strong> (a bijection) if it is both injective and surjective: every element of $B$ is the image of <em>exactly one</em> element of $A$.</li>
+  </ul>
+</div>
+<p>The function $f\colon D_f \to R_f$ is always surjective, since $R_f$ is exactly the set of values taken. So if we view the assignment as going from $D_f$ to $R_f$, then <strong>bijectivity means the same thing as injectivity</strong>. That is why, for real functions, it is enough to check injectivity.</p>
+
+<div class="box lemma" data-title="a strictly monotonic function is injective">
+  <p>If $f$ is strictly monotonic (increasing or decreasing) on the set $D_f$, then it is injective.</p>
+</div>
+<div class="box proof">
+  <p>Let $f$ be strictly increasing, and let $x_1 \ne x_2$, say $x_1 \lt x_2$. By definition, $f(x_1) \lt f(x_2)$, so $f(x_1) \ne f(x_2)$. If instead $x_2 \lt x_1$, then in the same way $f(x_2) \lt f(x_1)$. For a strictly decreasing function the same argument works with the inequalities reversed.</p>
+</div>
+
+<h2>Composition of Functions</h2>
+<p>In the introductory example, a number first went into one “machine,&rdquo; and then its output went into the other one. Let’s define this operation in general.</p>
+
+<div class="box def" data-title="composition (composite function)">
+  <p>Let $f$ and $g$ be two functions. The <strong>composition</strong> of $f$ and $g$ is the function $f \circ g$ (read: “$f$ composed with $g$&rdquo;) for which
+  $$(f \circ g)(x) = f\bigl(g(x)\bigr),$$
+  and whose domain is
+  $$D_{f \circ g} = \{\, x \in D_g \mid g(x) \in D_f \,\}.$$
+  Here $g$ is the <strong>inner function</strong> and $f$ is the <strong>outer function</strong>.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="8 0 458 122" role="img" aria-label="Two machines in a row: x first goes into machine g, the output g(x) goes into machine f, and its output is f(g(x)). Together the two machines form the function f composed with g. Example: 1 becomes 4, and 4 becomes 16.">
+    <rect x="64" y="24" width="297" height="70" rx="12" fill="none" stroke="var(--thm)" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="212" y="17" text-anchor="middle" font-size="16" fill="var(--thm)"><tspan font-style="italic">f</tspan> ∘ <tspan font-style="italic">g</tspan></text>
+    <rect x="75" y="36" width="70" height="46" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="280" y="36" width="70" height="46" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="110" y="54" text-anchor="middle" font-size="19" fill="currentColor" font-style="italic">g</text>
+    <text x="110" y="76" text-anchor="middle" font-size="17" fill="var(--fg-muted)"><tspan font-style="italic">x</tspan> + 3</text>
+    <text x="315" y="54" text-anchor="middle" font-size="19" fill="currentColor" font-style="italic">f</text>
+    <text x="315" y="76" text-anchor="middle" font-size="17" fill="var(--fg-muted)"><tspan font-style="italic">x</tspan>²</text>
+    <text x="22" y="64" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">x</text>
+    <text x="213" y="64" text-anchor="middle" font-size="17" fill="currentColor" font-style="italic">g(x)</text>
+    <text x="432" y="64" text-anchor="middle" font-size="17" fill="currentColor" font-style="italic">f(g(x))</text>
+    <line x1="38" y1="58" x2="63.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="73.0,58.0 63.0,62.5 63.0,53.5" fill="currentColor"/>
+    <line x1="147" y1="58" x2="173.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="183.0,58.0 173.0,62.5 173.0,53.5" fill="currentColor"/>
+    <line x1="243" y1="58" x2="268.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="278.0,58.0 268.0,62.5 268.0,53.5" fill="currentColor"/>
+    <line x1="352" y1="58" x2="378.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="388.0,58.0 378.0,62.5 378.0,53.5" fill="currentColor"/>
+    <text x="22" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">1</text>
+    <text x="213" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">4</text>
+    <text x="432" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">16</text>
+  </svg>
+  <figcaption>Inside the $f \circ g$ “machine,&rdquo; first $g$ does its work, then $f$. With $g(x) = x + 3$ and $f(x) = x^2$, the input $1$ becomes $4$, and $4$ becomes $16$.</figcaption>
+</figure>
+
+<div class="box note" data-title="the direction of reading">
+  <p>In the symbol $f \circ g$, the order of the letters is the reverse of the order in which the functions are applied: <strong>first the one on the right</strong> ($g$) acts, <strong>then the one on the left</strong> ($f$). This comes from the notation $f\bigl(g(x)\bigr)$: we compute what is inside the parentheses first.</p>
+  <p>The condition on the domain also comes from the “assembly line.&rdquo; The input $x$ can make it all the way through only if machine $g$ accepts it ($x \in D_g$) <em>and</em> the output of $g$ is also a valid input for machine $f$ ($g(x) \in D_f$).</p>
+</div>
+
+<div class="box example" data-title="order matters">
+  <p><strong>Problem.</strong> Let $f(x) = x^2$ and $g(x) = x + 3$ (both defined on $\R$). Find the functions $f \circ g$ and $g \circ f$, and compute the value of each at $x = 1$.</p>
+  <p><strong>Solution.</strong> Both functions make sense for every real number, so the domain of both compositions is $\R$.
+  $$\begin{aligned} (f \circ g)(x) &= f(x + 3) = (x + 3)^2,\\ (g \circ f)(x) &= g(x^2) = x^2 + 3. \end{aligned}$$
+  At $1$: $(f \circ g)(1) = 4^2 = 16$, but $(g \circ f)(1) = 1 + 3 = 4$.</p>
+  <p><strong>What should we watch out for?</strong> A single point where the two values differ is enough to make the two functions different. This is a <em>counterexample</em> to the claim that composition is commutative. So in general $f \circ g \ne g \circ f$. Of course, there are pairs for which both orders give the same result (for example, $f(x) = x + 1$ and $g(x) = x + 5$), but that is an exception.</p>
+</div>
+
+<p>So composition is not commutative, but it does have an important algebraic property: when composing three functions, it does not matter how we group them.</p>
+
+<div class="box thm" data-title="composition is associative">
+  <p>For any functions $f$, $g$, $h$,
+  $$(f \circ g) \circ h = f \circ (g \circ h),$$
+  that is, the two sides have the same domain, and they take the same value at every point of it.</p>
+</div>
+<div class="box proof">
+  <p><strong>The domain.</strong> By definition, $x \in D_{(f \circ g) \circ h}$ exactly when $x \in D_h$ and $h(x) \in D_{f \circ g}$, that is, $h(x) \in D_g$ and $g\bigl(h(x)\bigr) \in D_f$. On the other hand, $x \in D_{f \circ (g \circ h)}$ exactly when $x \in D_{g \circ h}$ (that is, $x \in D_h$ and $h(x) \in D_g$) and $(g \circ h)(x) = g\bigl(h(x)\bigr) \in D_f$. In both cases we get the same three conditions:
+  $$x \in D_h, \quad h(x) \in D_g, \quad g\bigl(h(x)\bigr) \in D_f.$$</p>
+  <p><strong>The values.</strong> For such an $x$,
+  $$\begin{aligned} \bigl((f \circ g) \circ h\bigr)(x) &= (f \circ g)\bigl(h(x)\bigr)\\ &= f\Bigl(g\bigl(h(x)\bigr)\Bigr), \end{aligned}$$
+  and
+  $$\begin{aligned} \bigl(f \circ (g \circ h)\bigr)(x) &= f\bigl((g \circ h)(x)\bigr)\\ &= f\Bigl(g\bigl(h(x)\bigr)\Bigr). \end{aligned}$$</p>
+</div>
+<p>So we can drop the parentheses: $f \circ g \circ h$ means that first $h$ acts, then $g$, and finally $f$. A function can also be composed with itself: $f \circ f$, $f \circ f \circ f$, and so on. This is also called <em>iterating</em> the function.</p>
+<p>The function $\mathrm{id}$ that maps every number to itself, $\mathrm{id}(x) = x$, gets a special name. It is the <strong>identity function</strong>, the “neutral element&rdquo; of composition: if $\mathrm{id}$ is defined on $\R$, then $f \circ \mathrm{id} = \mathrm{id} \circ f = f$ for every $f$. We also use the identity function restricted to a set $H$; this is denoted by $\mathrm{id}_H$.</p>
+
+<h3>The domain of a composite function</h3>
+<div class="box method" data-title="the domain of $f \circ g$">
+  <ol>
+    <li>Find $D_g$ and $D_f$.</li>
+    <li>Write down the condition: $x \in D_g$ <em>and</em> $g(x) \in D_f$. The second condition is an inequality or an excluded value involving the formula for $g(x)$.</li>
+    <li>Solve it, and take the intersection of the solution sets of the two conditions.</li>
+    <li>Only <em>after that</em> should you simplify the formula. The simplified formula “does not remember&rdquo; the excluded points.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$f(x) = \dfrac{1}{x - 2}$ and $g(x) = \sqrt{x}$">
+  <p><strong>Problem.</strong> Find the formula and the domain of the functions $f \circ g$ and $g \circ f$.</p>
+  <p><strong>Solution.</strong> $D_f = \R \setminus \{2\}$, $D_g = \intco{0}{\infty}$.</p>
+  <p><strong>$f \circ g$:</strong> the formula is $(f \circ g)(x) = \dfrac{1}{\sqrt{x} - 2}$. Conditions: $x \in D_g$, that is, $x \ge 0$, and $g(x) \in D_f$, that is, $\sqrt{x} \ne 2$. For nonnegative $x$, $\sqrt{x} = 2 \iff x = 4$ (by the definition of the square root), so
+  $$D_{f \circ g} = \intco{0}{4} \;\cup\; \intoo{4}{\infty}.$$</p>
+  <p><strong>$g \circ f$:</strong> the formula is $(g \circ f)(x) = \sqrt{\dfrac{1}{x - 2}}$. Conditions: $x \ne 2$, and $\frac{1}{x - 2} \ge 0$. A fraction whose numerator is $1 \gt 0$ is nonnegative exactly when its denominator is positive (it cannot be zero). So $x - 2 \gt 0$, and
+  $$D_{g \circ f} = \intoo{2}{\infty}.$$</p>
+  <p><strong>What should we watch out for?</strong> The two compositions differ not only in their formulas but also in their domains. In $g \circ f$, the condition of the outer function $\sqrt{\phantom{x}}$ (a nonnegative input) applies to the <em>value of the inner function</em>, which is why we had to solve a rational inequality here.</p>
+</div>
+
+<div class="box example" data-title="simplify only at the end: $x^2$ and $\sqrt{x}$">
+  <p><strong>Problem.</strong> Let $f(x) = x^2$ and $g(x) = \sqrt{x}$. Is either $f \circ g$ or $g \circ f$ equal to the identity function defined on $\R$?</p>
+  <p><strong>Solution.</strong> $(f \circ g)(x) = \bigl(\sqrt{x}\bigr)^2 = x$, but only where $\sqrt{x}$ makes sense: $D_{f \circ g} = \intco{0}{\infty}$. So $f \circ g$ is the identity function restricted to $\intco{0}{\infty}$, not the one on $\R$: for example, it is not defined at $-1$. Its graph is just a ray.</p>
+  <p>$(g \circ f)(x) = \sqrt{x^2}$, and this makes sense for every real $x$, since $x^2 \ge 0$. By the identity you have learned, $\sqrt{x^2} = |x|$. So $g \circ f$ is the absolute value function, not the identity function: $(g \circ f)(-3) = 3 \ne -3$.</p>
+  <p>So taking the square root “undoes&rdquo; squaring, but only for nonnegative numbers. We will come back to this fact when we discuss inverse functions.</p>
+</div>
+
+<p>In the figure below, you can follow how a composition is computed on the graphs. From the point $x$ we go vertically to the graph of the inner function, from there horizontally to the line $y = x$ (this way the value we got is “transferred&rdquo; to the $x$-axis as an input), and then vertically to the graph of the outer function. Finally we go back horizontally until we are above $x$: this point lies on the graph of the composite function.</p>
+
+<figure class="geo" data-bbox="-3.5,5.5,5.5,-3" data-axis="true" data-hint="Drag the blue point x along the x-axis, and use the button to swap the order.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const F = (x) => (x >= 0 ? Math.sqrt(x) : NaN);   // f(x) = √x
+    const G = (x) => 4 - x * x;                        // g(x) = 4 − x²
+    let swap = false;
+    const inner = (x) => (swap ? F(x) : G(x));
+    const outer = (x) => (swap ? G(x) : F(x));
+    const comp = (x) => { const u = inner(x); return Number.isFinite(u) ? outer(u) : NaN; };
+    b.create('line', [[0, 0], [1, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.3});
+    b.create('functiongraph', [comp, -3.5, 5.5], {...fx, strokeColor: C.purple, strokeWidth: 7, strokeOpacity: 0.4});
+    b.create('functiongraph', [G, -3.5, 5.5], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('functiongraph', [F, 0, 5.5], {...fx, strokeColor: C.red, strokeWidth: 2.5});
+    b.create('text', [0.2, 4.45, 'g'], {...fx, fontSize: 17, strokeColor: C.blue, cssStyle: 'font-style:italic'});
+    b.create('text', [4.75, 2.6, 'f'], {...fx, fontSize: 17, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    b.create('text', [3.25, 4.75, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted});
+    const track = b.create('segment', [[-3.3, 0], [5.3, 0]], {visible: false, fixed: true});
+    const X = b.create('glider', [1, 0, track], {name: 'x', size: 5, label: {offset: [-4, -16], cssStyle: 'font-style:italic'}});
+    const xv = () => X.X();
+    const u = () => inner(xv());
+    const v = () => outer(u());
+    const okU = () => Number.isFinite(u());
+    const okV = () => okU() && Number.isFinite(v());
+    const dl = {...fx, strokeColor: C.muted, strokeWidth: 1.6, dash: 2};
+    b.create('segment', [[xv, 0], [xv, u]], {...dl, visible: okU});
+    b.create('segment', [[xv, u], [u, u]], {...dl, visible: okU});
+    b.create('segment', [[u, u], [u, v]], {...dl, visible: okV});
+    b.create('segment', [[u, v], [xv, v]], {...dl, visible: okV});
+    const pt = {...fx, name: '', size: 3, strokeColor: C.fg, fillColor: C.fg};
+    b.create('point', [xv, u], {...pt, visible: okU});
+    b.create('point', [u, u], {...pt, size: 2, visible: okU});
+    b.create('point', [u, v], {...pt, visible: okV});
+    b.create('point', [xv, v], {...pt, size: 4, strokeColor: C.purple, fillColor: C.purple, visible: okV});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = 'Swap the order';
+    btn.style.marginTop = '.4rem';
+    panel.append(info, btn);
+    const fmt = (t) => { const r = Math.round(t * 100) / 100; return (r === 0 ? 0 : r).toFixed(2).replace('-', '−'); };
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      const x = xv();
+      let s = '<div>' + col(C.blue, '<i>g</i>(<i>x</i>) = 4 − <i>x</i>²') + ', &nbsp;' + col(C.red, '<i>f</i>(<i>x</i>) = √<i>x</i>') + '</div>';
+      if (!swap) {
+        s += '<div>' + col(C.purple, '<strong>(<i>f</i> ∘ <i>g</i>)(<i>x</i>) = <i>f</i>(<i>g</i>(<i>x</i>)) = √(4 − <i>x</i>²)</strong>') + '</div>';
+        s += '<div>' + (u() < 0
+          ? '<i>x</i> = ' + fmt(x) + ' → <i>g</i>(<i>x</i>) = ' + fmt(u()) + ' &lt; 0, so <i>f</i>(<i>g</i>(<i>x</i>)) is not defined.'
+          : '<i>x</i> = ' + fmt(x) + ' → <i>g</i>(<i>x</i>) = ' + fmt(u()) + ' → <i>f</i>(<i>g</i>(<i>x</i>)) = ' + fmt(v())) + '</div>';
+      } else {
+        s += '<div>' + col(C.purple, '<strong>(<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>g</i>(<i>f</i>(<i>x</i>)) = 4 − (√<i>x</i>)² = 4 − <i>x</i>, but only for <i>x</i> ≥ 0</strong>') + '</div>';
+        s += '<div>' + (x < 0
+          ? '<i>x</i> = ' + fmt(x) + ' &lt; 0: <i>f</i>(<i>x</i>) is not defined, so neither is <i>g</i>(<i>f</i>(<i>x</i>)).'
+          : '<i>x</i> = ' + fmt(x) + ' → <i>f</i>(<i>x</i>) = ' + fmt(u()) + ' → <i>g</i>(<i>f</i>(<i>x</i>)) = ' + fmt(v())) + '</div>';
+      }
+      info.innerHTML = s;
+    };
+    btn.addEventListener('click', () => { swap = !swap; b.update(); render(); });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Blue: $g(x) = 4 - x^2$; red: $f(x) = \sqrt{x}$; thick purple: the graph of the composite function. The function $f \circ g$ is defined only on the interval $\intcc{-2}{2}$, because elsewhere $g(x) \lt 0$. Switching to $g \circ f$ with the button gives a ray: its formula is $4 - x$, but it is not defined for negative $x$.</figcaption>
+</figure>
+
+<h3>Decomposing a composite function</h3>
+<p>Often the reverse task is the useful one: writing a more complicated function as a composition of simpler ones. For example,
+$$\begin{gathered} h(x) = \sqrt{2x + 5} = (f \circ g)(x),\\ \text{where } g(x) = 2x + 5 \text{ and } f(x) = \sqrt{x}. \end{gathered}$$
+The decomposition is not unique. The function $k(x) = \dfrac{1}{x^2 + 1}$ can be written with inner function $x^2 + 1$ and outer function $\frac1x$, and also with inner function $x^2$ and outer function $\frac{1}{x + 1}$.</p>
+<p>The <strong>transformations of functions</strong> you learned earlier are also compositions. Let
+$$s(x) = x - c, \quad e(x) = x + c, \quad n(x) = 2x.$$
+Then</p>
+<ul>
+  <li>$f(x - c) = (f \circ s)(x)$: a horizontal shift changes the <strong>input</strong>, so it is an <em>inner</em> function;</li>
+  <li>$f(x) + c = (e \circ f)(x)$ and $2f(x) = (n \circ f)(x)$: a vertical shift and a vertical stretch change the <strong>output</strong>, so they are <em>outer</em> functions.</li>
+</ul>
+<p>This is why the order of the transformations matters, too. For the function $f(x) = |x|$ with $c = 3$,
+$$\begin{aligned} (e \circ n \circ f)(x) &= 2|x| + 3,\\ (n \circ e \circ f)(x) &= 2\bigl(|x| + 3\bigr) = 2|x| + 6. \end{aligned}$$
+In the first case we stretch first and then shift by $3$; in the second we shift first and then stretch, so the shift gets doubled as well.</p>
+
+<h2>The Inverse Function</h2>
+<p>In the introduction we computed backward: from the price paid we found the original price. For this to work, every possible price paid had to come from <em>exactly one</em> original price. If two different original prices led to the same final amount, we could not tell from the final amount which one the original was. This idea leads to the definition of the inverse function.</p>
+
+<div class="box def" data-title="inverse function">
+  <p>Let $f$ be an injective function. The <strong>inverse</strong> of $f$ is the function $f^{-1}$ whose domain is $R_f$ and which assigns to each $y \in R_f$ the (unique) number $x \in D_f$ for which $f(x) = y$:
+  $$f^{-1}(y) = x \iff f(x) = y$$ (where $x \in D_f$ and $y \in R_f$).
+  If $f$ has an inverse, we say that $f$ is <strong>invertible</strong>.</p>
+</div>
+<p>The definition makes sense: since $y \in R_f$, there is an $x \in D_f$ with $f(x) = y$; and since $f$ is injective, there is only one such $x$. So $f^{-1}$ really is a function: it assigns exactly one value to each $y \in R_f$.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 560 230" role="img" aria-label="Left: the function f(x) = 2x − 1 sends the numbers 1, 2, 3 to the numbers 1, 3, 5, and every arrow can be reversed; this is the inverse. Right: the function f(x) = x² sends both −2 and 2 to 4, so going backward from 4 it is not clear where to go.">
+    <text x="140" y="18" text-anchor="middle" font-size="20" fill="currentColor"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 2<tspan font-style="italic">x</tspan> − 1</text>
+    <text x="430" y="18" text-anchor="middle" font-size="20" fill="currentColor"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = <tspan font-style="italic">x</tspan>²</text>
+    <g fill="var(--bg-sunk)" stroke="var(--fg-muted)" stroke-width="1.5">
+      <ellipse cx="60" cy="125" rx="42" ry="78"/><ellipse cx="220" cy="125" rx="42" ry="78"/>
+      <ellipse cx="350" cy="125" rx="42" ry="78"/><ellipse cx="510" cy="125" rx="42" ry="78"/>
+    </g>
+    <g font-size="19" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="60" y="35"><tspan font-style="italic">D</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="220" y="35"><tspan font-style="italic">R</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="350" y="35"><tspan font-style="italic">D</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="510" y="35"><tspan font-style="italic">R</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+    </g>
+    <line x1="72" y1="67" x2="198.0" y2="67.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,67.0 198.0,71.5 198.0,62.5" fill="var(--blue)"/>
+    <line x1="208" y1="83" x2="82.0" y2="83.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,83.0 82.0,78.5 82.0,87.5" fill="var(--red)"/>
+    <line x1="72" y1="117" x2="198.0" y2="117.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,117.0 198.0,121.5 198.0,112.5" fill="var(--blue)"/>
+    <line x1="208" y1="133" x2="82.0" y2="133.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,133.0 82.0,128.5 82.0,137.5" fill="var(--red)"/>
+    <line x1="72" y1="167" x2="198.0" y2="167.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,167.0 198.0,171.5 198.0,162.5" fill="var(--blue)"/>
+    <line x1="208" y1="183" x2="82.0" y2="183.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,183.0 82.0,178.5 82.0,187.5" fill="var(--red)"/>
+    <line x1="362" y1="75" x2="488.1" y2="96.3" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,98.0 487.4,100.8 488.9,91.9" fill="var(--blue)"/>
+    <line x1="362" y1="125" x2="488.1" y2="103.7" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,102.0 488.9,108.1 487.4,99.2" fill="var(--blue)"/>
+    <line x1="362" y1="175" x2="488.0" y2="165.7" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,165.0 488.4,170.2 487.7,161.2" fill="var(--blue)"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="75" r="4"/><circle cx="60" cy="125" r="4"/><circle cx="60" cy="175" r="4"/>
+      <circle cx="220" cy="75" r="4"/><circle cx="220" cy="125" r="4"/><circle cx="220" cy="175" r="4"/>
+      <circle cx="356" cy="75" r="4"/><circle cx="356" cy="125" r="4"/><circle cx="356" cy="175" r="4"/>
+      <circle cx="510" cy="100" r="4"/><circle cx="510" cy="165" r="4"/>
+    </g>
+    <g font-size="20" fill="currentColor">
+      <text x="46" y="81" text-anchor="end">1</text><text x="46" y="131" text-anchor="end">2</text><text x="46" y="181" text-anchor="end">3</text>
+      <text x="232" y="81">1</text><text x="232" y="131">3</text><text x="232" y="181">5</text>
+      <text x="345" y="81" text-anchor="end">−2</text><text x="345" y="131" text-anchor="end">2</text><text x="345" y="181" text-anchor="end">3</text>
+      <text x="522" y="106">4</text><text x="522" y="171">9</text>
+    </g>
+    <text x="140" y="58" text-anchor="middle" font-size="19" fill="var(--blue)" font-style="italic">f</text>
+    <text x="140" y="205" text-anchor="middle" font-size="19" fill="var(--red)"><tspan font-style="italic">f</tspan><tspan font-size="14" dy="-6">−1</tspan></text>
+    <text x="430" y="214" text-anchor="middle" font-size="19" fill="var(--red)"><tspan font-style="italic">f</tspan><tspan font-size="14" dy="-6">−1</tspan><tspan dy="6">(4) = ?</tspan></text>
+  </svg>
+  <figcaption>On the left, $f$ is injective, so every arrow can be reversed: the reversed arrows (red) give the function $f^{-1}$. On the right, $f(-2) = f(2) = 4$, so going backward from $4$ we could go in two directions: this is not a function.</figcaption>
+</figure>
+
+<div class="box thm" data-title="basic properties of the inverse">
+  <p>Let $f$ be injective. Then:</p>
+  <ol>
+    <li>$D_{f^{-1}} = R_f$ and $R_{f^{-1}} = D_f$;</li>
+    <li>$f^{-1}\bigl(f(x)\bigr) = x$ for every $x \in D_f$, that is, $f^{-1} \circ f = \mathrm{id}_{D_f}$;</li>
+    <li>$f\bigl(f^{-1}(y)\bigr) = y$ for every $y \in R_f$, that is, $f \circ f^{-1} = \mathrm{id}_{R_f}$;</li>
+    <li>$f^{-1}$ is also injective, and $\bigl(f^{-1}\bigr)^{-1} = f$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> $D_{f^{-1}} = R_f$ is part of the definition. The values of $f^{-1}$ are numbers in $D_f$; and every $x \in D_f$ does occur as a value, since $f^{-1}\bigl(f(x)\bigr) = x$ (see part 2). So $R_{f^{-1}} = D_f$.</p>
+  <p><strong>2.</strong> Let $x \in D_f$ and $y = f(x)$. Then $y \in R_f$, and $x$ is the (unique) number in $D_f$ that $f$ sends to $y$. By definition, $f^{-1}(y) = x$, that is, $f^{-1}\bigl(f(x)\bigr) = x$.</p>
+  <p><strong>3.</strong> Let $y \in R_f$ and $x = f^{-1}(y)$. By definition, this means exactly that $f(x) = y$, that is, $f\bigl(f^{-1}(y)\bigr) = y$.</p>
+  <p><strong>4.</strong> If $f^{-1}(y_1) = f^{-1}(y_2)$, then applying $f$ to both sides gives $y_1 = y_2$ by part 3. So $f^{-1}$ is injective. Its inverse has domain $R_{f^{-1}} = D_f$, and it assigns to an element $x \in D_f$ the $y$ for which $f^{-1}(y) = x$, that is (by definition), the $y$ for which $f(x) = y$. This is exactly $f(x)$.</p>
+</div>
+
+<p>Part 2 says that $f^{-1}$ “undoes&rdquo; $f$. By the next theorem, this property actually characterizes invertible functions: the effect of a function can be undone exactly when the function is injective.</p>
+
+<div class="box thm" data-title="invertibility and injectivity">
+  <p>For a function $f$, there exists a function $g$ defined on $R_f$ such that
+  $$g\bigl(f(x)\bigr) = x \quad \text{for every } x \in D_f$$
+  if and only if $f$ is injective. In that case $g = f^{-1}$.</p>
+</div>
+<div class="box proof">
+  <p><strong>If $f$ is injective</strong>, then by the previous theorem $g = f^{-1}$ works.</p>
+  <p><strong>If such a $g$ exists</strong>, then $f$ is injective: if $f(x_1) = f(x_2)$, then applying $g$ to both sides gives
+  $$x_1 = g\bigl(f(x_1)\bigr) = g\bigl(f(x_2)\bigr) = x_2.$$
+  Moreover, $g$ is unique: any $y \in R_f$ can be written as $y = f(x)$ for some $x \in D_f$, and for it $g(y) = g\bigl(f(x)\bigr) = x = f^{-1}(y)$. So $g = f^{-1}$.</p>
+</div>
+
+<div class="box note" data-title="bijection and inverse">
+  <p>For functions between arbitrary sets, the theorem reads as follows: a function $f\colon A \to B$ has an inverse defined on $B$ ($f^{-1}\colon B \to A$) if and only if $f$ is <strong>bijective</strong>. Injectivity is needed so that the backward assignment is unambiguous; surjectivity is needed so that it makes sense for <em>every</em> element of $B$. For real functions we define the inverse on $R_f$, so there we only need to check injectivity.</p>
+</div>
+
+<div class="box warn" data-title="$f^{-1}(x)$ is not the same as $\dfrac{1}{f(x)}$">
+  <p>The superscript $-1$ here is <strong>not an exponent</strong>! If $f(x) = 2x$, then $f^{-1}(x) = \frac{x}{2}$ (since this is what undoes doubling), whereas $\frac{1}{f(x)} = \frac{1}{2x}$. For example, $f^{-1}(4) = 2$, but $\frac{1}{f(4)} = \frac18$. If there is any risk of confusion, always write the reciprocal as $\frac{1}{f(x)}$.</p>
+</div>
+
+<h3>When does an inverse exist?</h3>
+<p>We can check injectivity directly from the definition, but the most common sufficient condition is strict monotonicity. In that case we also learn that the inverse is monotonic, and in which direction.</p>
+
+<div class="box thm" data-title="the inverse of a strictly monotonic function">
+  <p>If $f$ is strictly increasing on the set $D_f$, then it is invertible, and $f^{-1}$ is also strictly increasing on the set $R_f$. The same holds for a strictly decreasing function (the inverse is decreasing, too).</p>
+</div>
+<div class="box proof">
+  <p>By the lemma, $f$ is injective, so it is invertible. Let $y_1, y_2 \in R_f$ with $y_1 \lt y_2$, and let $x_1 = f^{-1}(y_1)$, $x_2 = f^{-1}(y_2)$. Suppose, for contradiction, that $x_1 \ge x_2$. If $x_1 = x_2$, then $y_1 = f(x_1) = f(x_2) = y_2$. If $x_1 \gt x_2$, then since $f$ is increasing, $y_1 = f(x_1) \gt f(x_2) = y_2$. Both cases contradict the assumption $y_1 \lt y_2$, so $x_1 \lt x_2$, that is, $f^{-1}(y_1) \lt f^{-1}(y_2)$. The decreasing case is proved the same way.</p>
+</div>
+
+<div class="box note" data-title="the converse is false">
+  <p>Strict monotonicity is a <em>sufficient</em> but not a necessary condition. The reciprocal function $f(x) = \frac1x$ is not monotonic on its whole domain ($\R \setminus \{0\}$), yet it is injective: if $\frac{1}{x_1} = \frac{1}{x_2}$, then taking the reciprocal of both sides gives $x_1 = x_2$. What’s more, $f^{-1} = f$, since $y = \frac1x \iff x = \frac1y$. So the reciprocal function is its own inverse.</p>
+</div>
+
+<div class="box method" data-title="horizontal line test">
+  <p>The points where the graph meets the horizontal line $y = c$ correspond exactly to the solutions of the equation $f(x) = c$. Therefore:</p>
+  <p style="text-align:center"><strong>$f$ is injective if and only if every horizontal line meets its graph in at most one point.</strong></p>
+  <p>This lets you quickly guess from a graph whether a function is injective. A drawing is not a proof, however: you need a computation (for example, proving monotonicity, or showing that $f(x) = c$ has at most one solution).</p>
+</div>
+
+<h3>The inverse of $x^2$ on the interval $\intco{0}{\infty}$</h3>
+<figure class="svg small">
+  <svg viewBox="20 10 230 215" role="img" aria-label="The parabola y = x²; the horizontal line y = 4 meets it in two points, at −2 and at 2.">
+    <line x1="30" y1="200" x2="236" y2="200" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="242,200 233,196 233,204" fill="var(--fg-muted)"/>
+    <line x1="130" y1="218" x2="130" y2="18" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="130,12 126,21 134,21" fill="var(--fg-muted)"/>
+    <line x1="34" y1="88" x2="230" y2="88" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 4"/>
+    <line x1="74" y1="88" x2="74" y2="200" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="186" y1="88" x2="186" y2="200" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <polyline fill="none" stroke="var(--blue)" stroke-width="3" points="60.0,25.0 63.5,42.1 67.0,58.3 70.5,73.6 74.0,88.0 77.5,101.6 81.0,114.3 84.5,126.1 88.0,137.0 91.5,147.1 95.0,156.3 98.5,164.6 102.0,172.0 105.5,178.6 109.0,184.3 112.5,189.1 116.0,193.0 119.5,196.1 123.0,198.3 126.5,199.6 130.0,200.0 133.5,199.6 137.0,198.3 140.5,196.1 144.0,193.0 147.5,189.1 151.0,184.3 154.5,178.6 158.0,172.0 161.5,164.6 165.0,156.3 168.5,147.1 172.0,137.0 175.5,126.1 179.0,114.3 182.5,101.6 186.0,88.0 189.5,73.6 193.0,58.3 196.5,42.1 200.0,25.0"/>
+    <circle cx="74" cy="88" r="4.5" fill="var(--red)"/><circle cx="186" cy="88" r="4.5" fill="var(--red)"/>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="74" y="217">−2</text><text x="186" y="217">2</text>
+      <text x="141" y="82" text-anchor="start" fill="var(--red)"><tspan font-style="italic">y</tspan> = 4</text>
+      <text x="207" y="36" text-anchor="start" fill="var(--blue)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan>²</text>
+      <text x="240" y="217" font-style="italic">x</text><text x="142" y="24" font-style="italic">y</text>
+    </g>
+  </svg>
+  <figcaption>The line $y = 4$ meets the parabola in two points: $f(-2) = f(2) = 4$. The function $x^2$ is not injective on $\R$.</figcaption>
+</figure>
+<p>The function $f(x) = x^2$ is not invertible on $\R$, because $f(-2) = f(2)$. However, if we <strong>restrict</strong> its domain to a set on which it is injective, then the restricted function will have an inverse. The new function uses the old formula but has a smaller domain; in notation, we indicate this by stating the domain.</p>
+
+<div class="box thm" data-title="the square root function is the inverse of the squaring function">
+  <p>The function $f\colon \intco{0}{\infty} \to \R$, $f(x) = x^2$ is strictly increasing, its range is $\intco{0}{\infty}$, and its inverse is the square root function:
+  $$f^{-1}(x) = \sqrt{x}, \qquad D_{f^{-1}} = \intco{0}{\infty}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Monotonicity.</strong> If $0 \le x_1 \lt x_2$, then
+  $$x_2^2 - x_1^2 = (x_2 - x_1)(x_2 + x_1) \gt 0,$$
+  because $x_2 - x_1 \gt 0$ and $x_2 + x_1 \gt 0$ (since $x_2 \gt 0$ and $x_1 \ge 0$). So $f(x_1) \lt f(x_2)$.</p>
+  <p><strong>Range.</strong> Every $x^2$ is nonnegative. Conversely, if $y \ge 0$, then $x = \sqrt{y} \ge 0$ is an element of $D_f$, and by the definition of the square root, $x^2 = y$. So $R_f = \intco{0}{\infty}$.</p>
+  <p><strong>The inverse.</strong> To a number $y \ge 0$, $f^{-1}$ assigns the unique number $x \ge 0$ whose square is $y$. By the definition of the square root, this is exactly $\sqrt{y}$.</p>
+</div>
+<p>Let’s also check the two “undoing&rdquo; identities. If $x \ge 0$, then $f^{-1}\bigl(f(x)\bigr) = \sqrt{x^2} = |x| = x$. If $y \ge 0$, then $f\bigl(f^{-1}(y)\bigr) = \bigl(\sqrt{y}\bigr)^2 = y$. We know from the previous example that for negative $x$, $\sqrt{x^2} = |x| \ne x$. That is why we had to restrict the domain.</p>
+<p>We could have chosen a different restriction. On the interval $\intoc{-\infty}{0}$, the function $x^2$ is strictly decreasing, its range is again $\intco{0}{\infty}$, and for $y \ge 0$ the unique number $x \le 0$ whose square is $y$ is $-\sqrt{y}$. So on this restriction the inverse is $x \mapsto -\sqrt{x}$.</p>
+
+<h3>Finding a formula for the inverse</h3>
+<div class="box method" data-title="the formula for the inverse">
+  <ol>
+    <li><strong>Injectivity and range.</strong> Show that $f$ is injective (for example, strictly monotonic), and find $R_f$.</li>
+    <li><strong>Solve the equation $y = f(x)$ for $x$.</strong> If for every $y \in R_f$ there is exactly one solution $x \in D_f$, this computation also takes care of Step 1. The solution is $x = f^{-1}(y)$.</li>
+    <li><strong>Switch the letters.</strong> By convention we call the variable $x$, so in the result we write $x$ in place of $y$.</li>
+    <li><strong>Domain.</strong> $D_{f^{-1}} = R_f$. <em>Always</em> state it, because the formula you get often makes sense on a larger set!</li>
+    <li><strong>Check.</strong> Compute $f\bigl(f^{-1}(x)\bigr)$ or $f^{-1}\bigl(f(x)\bigr)$.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the inverse of a linear function">
+  <p><strong>Problem.</strong> Find the inverse of the function $f(x) = 3x - 6$. More generally: when is the linear function $f(x) = mx + b$ invertible, and what is its inverse?</p>
+  <p><strong>Solution.</strong> Solve the equation $y = 3x - 6$ for $x$: $3x = y + 6$, so $x = \frac{y}{3} + 2$. This gives exactly one $x$ for every real $y$, so $f$ is injective, $R_f = \R$, and
+  $$f^{-1}(x) = \frac{x}{3} + 2, \qquad D_{f^{-1}} = \R.$$
+  <em>Check:</em> $f\bigl(f^{-1}(x)\bigr) = 3\left(\frac{x}{3} + 2\right) - 6 = x$. ✓</p>
+  <p><strong>In general.</strong> If $m \ne 0$, then $y = mx + b \iff x = \frac{y - b}{m}$, so
+  $$f^{-1}(x) = \frac{x - b}{m} = \frac{1}{m}\,x - \frac{b}{m}.$$
+  The inverse is also linear, with slope $\frac1m$. If $m = 0$, then $f$ is constant and not injective (for example, $f(0) = f(1)$), so it has no inverse.</p>
+  <p><strong>Application.</strong> A temperature of $c$ degrees Celsius is $F(c) = 1.8c + 32$ degrees Fahrenheit. The inverse, $F^{-1}(t) = \frac{t - 32}{1.8}$, converts degrees Fahrenheit back to Celsius: for example, $F^{-1}(212) = \frac{180}{1.8} = 100$.</p>
+</div>
+
+<div class="box example" data-title="the inverse of $f(x) = \sqrt{x - 2} + 1$">
+  <p><strong>Problem.</strong> Find the inverse of the function $f(x) = \sqrt{x - 2} + 1$.</p>
+  <p><strong>Solution.</strong> $D_f = \intco{2}{\infty}$. The function is a shifted copy of $\sqrt{x}$, so it is strictly increasing, and since $\sqrt{x - 2}$ takes every nonnegative value, $R_f = \intco{1}{\infty}$.</p>
+  <p>Let $y \in R_f$, that is, $y \ge 1$. Then
+  $$y = \sqrt{x - 2} + 1 \iff y - 1 = \sqrt{x - 2}.$$
+  Since $y - 1 \ge 0$, by the definition of the square root this is equivalent to $x - 2 = (y - 1)^2$, that is, $x = (y - 1)^2 + 2$. (This $x$ is automatically at least $2$, so it lies in $D_f$.) Switching the letters:
+  $$f^{-1}(x) = (x - 1)^2 + 2, \qquad D_{f^{-1}} = \intco{1}{\infty}.$$</p>
+  <p><strong>What should we watch out for?</strong> The formula $(x - 1)^2 + 2$ makes sense for every real number, but the inverse is defined <em>only</em> on the interval $\intco{1}{\infty}$. The function $x \mapsto (x - 1)^2 + 2$ defined on $\R$ is not even injective (its value is $3$ both at $0$ and at $2$). If you leave out the domain, the answer is wrong.</p>
+</div>
+
+<h2>The Graph of the Inverse Function</h2>
+<p>By definition, $f^{-1}(b) = a \iff f(a) = b$. We can also state this in the language of graphs.</p>
+
+<div class="box thm" data-title="pairs of points on the two graphs">
+  <p>If $f$ is injective, then for any real numbers $a, b$, the point $(a,\,b)$ lies on the graph of $f$ if and only if the point $(b,\,a)$ lies on the graph of $f^{-1}$.</p>
+</div>
+<div class="box proof">
+  <p>The point $(a,\,b)$ lies on the graph of $f$ exactly when $a \in D_f$ and $f(a) = b$. By definition, this is equivalent to $b \in R_f = D_{f^{-1}}$ and $f^{-1}(b) = a$, that is, to the point $(b,\,a)$ lying on the graph of $f^{-1}$.</p>
+</div>
+
+<p>Geometrically, swapping the coordinates $(a,\,b) \mapsto (b,\,a)$ is a reflection across a line.</p>
+
+<div class="box lemma" data-title="reflection across the line $y = x$">
+  <p>The reflection of the point $(a,\,b)$ across the line $y = x$ is the point $(b,\,a)$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 270" role="img" aria-label="The points P(a, b) and Q(b, a), together with the points (a, a) and (b, b), are the four vertices of a square. One diagonal of the square is the segment PQ; the other lies on the line y = x.">
+    <line x1="20" y1="240" x2="266" y2="240" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="272,240 263,236 263,244" fill="var(--fg-muted)"/>
+    <line x1="40" y1="260" x2="40" y2="14" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="40,8 36,17 44,17" fill="var(--fg-muted)"/>
+    <polygon points="80,80 80,200 200,200 200,80" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <line x1="20" y1="260" x2="262" y2="18" stroke="var(--fg-muted)" stroke-width="2" stroke-dasharray="8 5"/>
+    <line x1="80" y1="80" x2="200" y2="200" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <circle cx="80" cy="80" r="5" fill="var(--blue)"/>
+    <circle cx="200" cy="200" r="5" fill="var(--red)"/>
+    <circle cx="80" cy="200" r="3.5" fill="currentColor"/>
+    <circle cx="200" cy="80" r="3.5" fill="currentColor"/>
+    <circle cx="140" cy="140" r="3" fill="currentColor"/>
+    <g font-size="15" fill="currentColor">
+      <text x="80" y="68" text-anchor="middle" fill="var(--blue)"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">a</tspan>, <tspan font-style="italic">b</tspan>)</text>
+      <text x="200" y="224" text-anchor="middle" fill="var(--red)"><tspan font-style="italic">Q</tspan>(<tspan font-style="italic">b</tspan>, <tspan font-style="italic">a</tspan>)</text>
+      <text x="88" y="219">(<tspan font-style="italic">a</tspan>, <tspan font-style="italic">a</tspan>)</text>
+      <text x="210" y="96">(<tspan font-style="italic">b</tspan>, <tspan font-style="italic">b</tspan>)</text>
+      <text x="150" y="74" text-anchor="middle" fill="var(--fg-muted)">|<tspan font-style="italic">b</tspan> − <tspan font-style="italic">a</tspan>|</text>
+      <text x="236" y="32" text-anchor="end" fill="var(--fg-muted)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan></text>
+      <text x="262" y="258" font-style="italic" fill="var(--fg-muted)">x</text>
+      <text x="48" y="20" font-style="italic" fill="var(--fg-muted)">y</text>
+    </g>
+  </svg>
+  <figcaption>One diagonal of the square is $PQ$; the other lies on the line $y = x$. The square is symmetric about the line of each diagonal, so this reflection sends $P$ to $Q$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>If $a = b$, then the point lies on the line $y = x$, and the reflection leaves it fixed; in this case $(b,\,a) = (a,\,b)$. Now let $a \ne b$, and let $P(a,\,b)$, $Q(b,\,a)$, $A(a,\,a)$, $B(b,\,b)$. The points $A$ and $B$ lie on the line $y = x$.</p>
+  <ul>
+    <li>$P$ and $A$ have the same first coordinate, so the segment $PA$ is vertical, with length $|b - a|$.</li>
+    <li>$A$ and $Q$ have the same second coordinate, so the segment $AQ$ is horizontal, with length $|b - a|$.</li>
+    <li>In the same way, $QB$ is a vertical and $BP$ a horizontal segment, both of length $|b - a|$.</li>
+  </ul>
+  <p>So every side of the quadrilateral $PAQB$ has length $|b - a|$, and every angle is a right angle (vertical and horizontal segments meet): it is a square. A square is symmetric about the line of each of its diagonals, and the reflection across the line of diagonal $AB$ swaps the two endpoints $P$ and $Q$ of the other diagonal. The line of diagonal $AB$ is exactly the line $y = x$, so the reflection of $P$ is $Q$.</p>
+</div>
+
+<div class="box cor" data-title="the graph of the inverse">
+  <p>The graph of $f^{-1}$ is the reflection of the graph of $f$ across the line $y = x$.</p>
+</div>
+<p>This follows immediately from the two previous statements: the reflection sends every point $(a,\,b)$ of the graph of $f$ to the point $(b,\,a)$, and together these points make up exactly the graph of $f^{-1}$. On the graph, horizontal lines turn into vertical lines. So the fact that every horizontal line meets the graph of $f$ at most once (injectivity) means, after reflection, exactly that every vertical line meets the graph of $f^{-1}$ at most once: that is, $f^{-1}$ really is a function.</p>
+
+<figure class="geo" data-bbox="-5.5,7.5,7.5,-5.5" data-axis="true" data-hint="Choose a function with the buttons, and drag the blue point P along the blue graph.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const opts = [
+      {btn: '2x − 3', f: (x) => 2 * x - 3, g: (x) => (x + 3) / 2, fr: [[-5.5, 7.5]], gr: [[-5.5, 7.5]], gl: [-1, 4.8], start: 0.5,
+        fname: '<i>f</i>(<i>x</i>) = 2<i>x</i> − 3', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = (<i>x</i> + 3)/2', asym: []},
+      {btn: 'x², x ≥ 0', f: (x) => x * x, g: (x) => Math.sqrt(x), fr: [[0, 2.8]], gr: [[0, 7.5]], gl: [0, 2.7], start: 2,
+        fname: '<i>f</i>(<i>x</i>) = <i>x</i>², <i>x</i> ≥ 0', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = √<i>x</i>', asym: []},
+      {btn: '(2x + 1)/(x − 1)', f: (x) => (2 * x + 1) / (x - 1), g: (x) => (x + 1) / (x - 2), fr: [[-5.5, 0.995], [1.005, 7.5]], gr: [[-5.5, 1.995], [2.005, 7.5]], gl: [1.6, 7.3], start: 1.75,
+        fname: '<i>f</i>(<i>x</i>) = (2<i>x</i> + 1)/(<i>x</i> − 1)', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = (<i>x</i> + 1)/(<i>x</i> − 2)', asym: [['v', 1, 'f'], ['h', 2, 'f'], ['v', 2, 'g'], ['h', 1, 'g']]},
+    ];
+    let sel = 0;
+    const clip = (h) => (x) => { const y = h(x); return (y < -6 || y > 8) ? NaN : y; };
+    b.create('line', [[0, 0], [1, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('text', [6.0, 7.1, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted});
+    const gliders = [];
+    opts.forEach((o, k) => {
+      const vis = () => sel === k;
+      for (const a of o.asym) {
+        const c = a[2] === 'f' ? C.blue : C.red;
+        const p = a[0] === 'v' ? [[a[1], 0], [a[1], 1]] : [[0, a[1]], [1, a[1]]];
+        b.create('line', p, {...fx, strokeColor: c, strokeWidth: 1.2, dash: 3, strokeOpacity: 0.6, visible: vis});
+      }
+      for (const r of o.fr) b.create('functiongraph', [clip(o.f), r[0], r[1]], {...fx, strokeColor: C.blue, strokeWidth: 3, visible: vis});
+      for (const r of o.gr) b.create('functiongraph', [clip(o.g), r[0], r[1]], {...fx, strokeColor: C.red, strokeWidth: 3, visible: vis});
+      const track = b.create('functiongraph', [o.f, o.gl[0], o.gl[1]], {visible: false, fixed: true});
+      gliders.push(b.create('glider', [o.start, o.f(o.start), track], {name: '', withLabel: false, size: 5, visible: vis}));
+    });
+    const P = () => gliders[sel];
+    const Q = b.create('point', [() => P().Y(), () => P().X()], {...fx, name: '', withLabel: false, size: 4, strokeColor: C.red, fillColor: C.red});
+    // the labels sit on the extension of segment PP', on the side away from the line y = x
+    const away = () => (P().Y() >= P().X() ? [-1, 1] : [1, -1]);
+    const lab = {...fx, fontSize: 16, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic'};
+    b.create('text', [() => P().X() + 0.5 * away()[0], () => P().Y() + 0.5 * away()[1], 'P'], {...lab, strokeColor: C.blue});
+    b.create('text', [() => Q.X() - 0.5 * away()[0], () => Q.Y() - 0.5 * away()[1], "P'"], {...lab, strokeColor: C.red});
+    b.create('segment', [[() => P().X(), () => P().Y()], Q], {...fx, strokeColor: C.muted, strokeWidth: 1.6, dash: 2});
+    b.create('point', [() => (P().X() + P().Y()) / 2, () => (P().X() + P().Y()) / 2], {...fx, name: '', size: 2, strokeColor: C.fg, fillColor: C.fg});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const buttons = opts.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    const fmt = (t) => { const r = Math.round(t * 100) / 100; return (r === 0 ? 0 : r).toFixed(2).replace('-', '−'); };
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const o = opts[sel], a = P().X(), y = P().Y();
+      let s = '<div>' + col(C.blue, o.fname) + ' &nbsp;·&nbsp; ' + col(C.red, o.gname) + '</div>';
+      s += '<div>' + col(C.blue, '<i>P</i>(' + fmt(a) + ', ' + fmt(y) + ')') + ' on the graph of <i>f</i>: <i>f</i>(' + fmt(a) + ') = ' + fmt(y) + '</div>';
+      s += '<div>' + col(C.red, "<i>P'</i>(" + fmt(y) + ', ' + fmt(a) + ')') + ' on the graph of <i>f</i><sup>−1</sup>: <i>f</i><sup>−1</sup>(' + fmt(y) + ') = ' + fmt(o.g(y)) + '</div>';
+      if (o.asym.length) s += '<div>The asymptotes trade places, too: ' + col(C.blue, '<i>x</i> = 1, <i>y</i> = 2') + ' → ' + col(C.red, '<i>x</i> = 2, <i>y</i> = 1') + '.</div>';
+      info.innerHTML = s;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Blue: the graph of $f$; red: the graph of $f^{-1}$; gray dashed: the line $y = x$. The reflection of the point $P$ is $P'$. The segment $PP'$ is perpendicular to the line $y = x$, its midpoint lies on that line, and $P'$ always stays on the graph of the inverse.</figcaption>
+</figure>
+
+<div class="box note" data-title="common points">
+  <p>If $f(a) = a$, then $(a,\,a)$ lies on the graph of $f$, and it is its own reflection, so it also lies on the graph of $f^{-1}$. So the points of the graph of $f$ that lie on the line $y = x$ are always common points of the two graphs. The converse, however, is not true in general: the two graphs can also have common points off the line $y = x$. For example, the functions $f(x) = -x$ and $f(x) = \frac1x$ are their own inverses, so their graphs “intersect&rdquo; the graphs of their inverses at every point. Neither example is a strictly increasing function: $-x$ is strictly decreasing, and $\frac1x$ is decreasing only on the intervals $\intoo{-\infty}{0}$ and $\intoo{0}{\infty}$ separately, and it is not monotonic on its whole domain. For a <strong>strictly increasing</strong> $f$, on the other hand, $f(a) = f^{-1}(a)$ is possible only if $f(a) = a$, so all common points of the two graphs lie on the line $y = x$. You will prove this in one of the problems.</p>
+</div>
+
+<h2>The Inverse and Composition</h2>
+<p>In the introduction, when we computed backward, we undid the steps in reverse order. This is a general rule: if you put on your socks first and then your shoes, in the evening you take off your shoes first and only then your socks.</p>
+
+<div class="box thm" data-title="the inverse of a composite function">
+  <p>If $f$ and $g$ are injective, then $f \circ g$ is also injective, and
+  $$(f \circ g)^{-1} = g^{-1} \circ f^{-1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $h = f \circ g$.</p>
+  <p><strong>Injectivity.</strong> If $h(x_1) = h(x_2)$, that is, $f\bigl(g(x_1)\bigr) = f\bigl(g(x_2)\bigr)$, then $g(x_1) = g(x_2)$ because $f$ is injective, and $x_1 = x_2$ because $g$ is injective.</p>
+  <p><strong>The values.</strong> Let $y \in R_h$ and $x = h^{-1}(y)$, that is, $x \in D_h$ and $f\bigl(g(x)\bigr) = y$. Since $g(x) \in D_f$ and $f\bigl(g(x)\bigr) = y$, by the definition of the inverse, $f^{-1}(y) = g(x)$. This is a number in $R_g$, and $g^{-1}\bigl(g(x)\bigr) = x$. So
+  $$\bigl(g^{-1} \circ f^{-1}\bigr)(y) = g^{-1}\bigl(g(x)\bigr) = x = h^{-1}(y).$$</p>
+  <p><strong>The domains.</strong> We have just seen that every $y \in R_h$ lies in $D_{g^{-1} \circ f^{-1}}$. Conversely, if $y \in R_f$ and $f^{-1}(y) \in R_g$, then $f^{-1}(y) = g(x)$ for some $x \in D_g$. Here $g(x) = f^{-1}(y) \in D_f$, so $x \in D_h$, and $h(x) = f\bigl(f^{-1}(y)\bigr) = y$. Thus $y \in R_h$. So the two functions have the same domain, and their values on it are equal.</p>
+</div>
+
+<div class="box example" data-title="finding an inverse by decomposition">
+  <p><strong>Problem.</strong> Find the inverse of the function $h(x) = \sqrt{2x - 4}$ in two ways.</p>
+  <p><strong>Solution 1 (using the theorem).</strong> $h = f \circ g$, where $g(x) = 2x - 4$ and $f(x) = \sqrt{x}$ ($x \ge 0$). Both are strictly increasing, hence injective. The inverse of the linear function is $g^{-1}(x) = \frac{x + 4}{2}$, and the inverse of the square root function is $f^{-1}(x) = x^2$ on the interval $\intco{0}{\infty}$. By the theorem,
+  $$h^{-1}(x) = g^{-1}\bigl(f^{-1}(x)\bigr) = \frac{x^2 + 4}{2}, \qquad x \ge 0.$$</p>
+  <p><strong>Solution 2 (directly).</strong> $D_h = \intco{2}{\infty}$, $R_h = \intco{0}{\infty}$. If $y \ge 0$, then
+  $$\begin{aligned} y = \sqrt{2x - 4} &\iff y^2 = 2x - 4\\ &\iff x = \frac{y^2 + 4}{2}, \end{aligned}$$
+  and this number is at least $2$. We got the same result: $h^{-1}(x) = \frac{x^2 + 4}{2}$, $D_{h^{-1}} = \intco{0}{\infty}$.</p>
+  <p><strong>The introductory example.</strong> The price is $(u \circ k)(p) = 0.8p - 1000$, so the inverse is $k^{-1} \circ u^{-1}$: first $u^{-1}(t) = t + 1000$, then $k^{-1}(t) = \frac{t}{0.8}$. This is exactly what we did using “common sense.&rdquo;</p>
+</div>
+
+<h2>The Inverse of a Linear Fractional Function</h2>
+<p>We know that if a linear fractional function (a rational function of the form $\dfrac{ax + b}{cx + d}$) is not constant, then its graph is a hyperbola with one vertical and one horizontal asymptote. Now we prove that such a function is always invertible and that its inverse is also a linear fractional function.</p>
+
+<div class="box thm" data-title="the inverse of a linear fractional function">
+  <p>Let $f(x) = \dfrac{ax + b}{cx + d}$, where $c \ne 0$ and $ad - bc \ne 0$. Then $f$ is injective, $R_f = \R \setminus \left\{\frac ac\right\}$, and
+  $$f^{-1}(x) = \frac{-dx + b}{cx - a}, \qquad D_{f^{-1}} = \R \setminus \left\{\frac ac\right\}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $y$ be any real number, and look for the solutions of the equation $f(x) = y$ in the set $D_f = \R \setminus \left\{-\frac dc\right\}$. There $cx + d \ne 0$, so multiplying by the denominator gives a chain of equivalent equations:
+  $$\begin{aligned} \frac{ax + b}{cx + d} = y &\iff ax + b = cxy + dy\\ &\iff (cy - a)\,x = b - dy. \end{aligned}$$</p>
+  <p><strong>If $y = \frac ac$</strong>, then the left side is $0$, while the right side is $b - \frac{ad}{c} = \frac{bc - ad}{c} \ne 0$. There is no solution, so $\frac ac \notin R_f$.</p>
+  <p><strong>If $y \ne \frac ac$</strong>, then $cy - a \ne 0$, and the only possible solution is $x = \dfrac{b - dy}{cy - a}$. We still have to check that this is not the excluded point $-\frac dc$. If it were, then $c\,(b - dy) = -d\,(cy - a)$, that is, $bc - cdy = -cdy + ad$, so $bc = ad$, which contradicts the hypothesis.</p>
+  <p>So for every $y \ne \frac ac$ there is exactly one solution, and for $y = \frac ac$ there is none. It follows that $f$ is injective, $R_f = \R \setminus \left\{\frac ac\right\}$, and $f^{-1}(y) = \dfrac{b - dy}{cy - a}$. Switching the letters gives the statement of the theorem.</p>
+</div>
+
+<div class="box note" data-title="the asymptotes trade places">
+  <p>The asymptotes of $f$ are the lines $x = -\frac dc$ and $y = \frac ac$; reading them off the formula in the theorem, the asymptotes of $f^{-1}$ are the lines $x = \frac ac$ and $y = -\frac dc$. This agrees with the fact that the two graphs are reflections of each other across the line $y = x$: the reflection turns a vertical line into a horizontal one, and vice versa. In the case $c = 0$ the function is linear (we have already seen this case), and in the case $ad = bc$ it is constant with a hole, and not injective.</p>
+</div>
+
+<div class="box example" data-title="the inverse of $f(x) = \dfrac{2x + 1}{x - 1}$">
+  <p><strong>Problem.</strong> Find the inverse of the function $f(x) = \dfrac{2x + 1}{x - 1}$ and its domain.</p>
+  <p><strong>Solution without the formula.</strong> You don’t need to memorize the formula, because solving the equation is quick. Let $x \ne 1$:
+  $$\begin{aligned} y = \frac{2x + 1}{x - 1} &\iff xy - y = 2x + 1\\ &\iff x\,(y - 2) = y + 1. \end{aligned}$$
+  If $y = 2$, the left side is $0$ and the right side is $3$: no solution. If $y \ne 2$, then $x = \frac{y + 1}{y - 2}$ (this cannot be $1$, because then $y + 1 = y - 2$ would hold). So
+  $$f^{-1}(x) = \frac{x + 1}{x - 2}, \qquad D_{f^{-1}} = R_f = \R \setminus \{2\}.$$</p>
+  <p><strong>Check with the theorem:</strong> $a = 2$, $b = 1$, $c = 1$, $d = -1$, so $\frac{-dx + b}{cx - a} = \frac{x + 1}{x - 2}$. ✓ The asymptotes of $f$ are $x = 1$ and $y = 2$, and those of $f^{-1}$ are $x = 2$ and $y = 1$: you can see this with the third button of the interactive figure.</p>
+</div>
+
+<div class="box cor" data-title="when is it its own inverse?">
+  <p>Under the hypotheses of the previous theorem, $f^{-1} = f$ holds if and only if $a = -d$.</p>
+</div>
+<div class="box proof">
+  <p>If $a = -d$, then $f^{-1}(x) = \frac{-dx + b}{cx - a} = \frac{ax + b}{cx + d} = f(x)$, and the two domains also agree: $\R \setminus \left\{\frac ac\right\} = \R \setminus \left\{-\frac dc\right\}$. Conversely, if $f^{-1} = f$, then their domains are equal too, so the excluded points are equal: $\frac ac = -\frac dc$, that is, $a = -d$.</p>
+</div>
+<p>For example, for the function $f(x) = \frac{x + 1}{x - 1}$ we have $a = 1 = -d$, so it is its own inverse: $f\bigl(f(x)\bigr) = x$ for every $x \ne 1$. Its graph is symmetric about the line $y = x$.</p>
+
+<h2>First Functional Equations</h2>
+<p>In a <strong>functional equation</strong>, the unknown is not a number but a function. The equation is a relation between the values the function takes at different points, and it must hold for <em>every</em> element of a given set. The simplest method is <strong>substitution</strong>: we replace $x$ with a cleverly chosen expression, and this gives new equations for the same unknown function values.</p>
+
+<div class="box method" data-title="substitution in a functional equation">
+  <ol>
+    <li>Look for a substitution after which the same unknown values (for example, $f(x)$ and $f(1 - x)$) appear as in the original equation.</li>
+    <li>In the equations you get, treat these values as unknown numbers, eliminate the ones you don’t need, and solve for $f(x)$. With two equations and two unknown values, we solve one equation for one of the unknown values and substitute it into the other equation: this gives a linear equation in one unknown.</li>
+    <li><strong>Check!</strong> The computation only shows that <em>if</em> there is a solution, then it can only be this one. That it really is a solution must be verified by substitution.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="“peeling off&rdquo; the inner function: $f(2x + 1) = 4x + 5$">
+  <p><strong>Problem.</strong> Which real function satisfies $f(2x + 1) = 4x + 5$ for every real $x$?</p>
+  <p><strong>Solution.</strong> The left side is a composition: $f \circ g$, where $g(x) = 2x + 1$. Introduce the new variable $t = 2x + 1$. Since $g$ is a bijection from $\R$ to $\R$, $t$ takes every real value as $x$ runs through $\R$, and $x = g^{-1}(t) = \frac{t - 1}{2}$. Substituting this:
+  $$f(t) = 4\cdot\frac{t - 1}{2} + 5 = 2t + 3.$$
+  So the only possible solution is $f(x) = 2x + 3$. <em>Check:</em> $f(2x + 1) = 2(2x + 1) + 3 = 4x + 5$. ✓</p>
+  <p><strong>What should we watch out for?</strong> The key to the method is that we “peel off&rdquo; the inner function with its inverse. If the inner function does not take every real value, then the equation determines $f$ only partially. For example, $f(x^2) = x^4 + 1$ only implies that $f(t) = t^2 + 1$ for every $t \ge 0$. At negative points, $f$ can be anything.</p>
+</div>
+
+<div class="box example" data-title="$f(x) + 2f(1 - x) = x$">
+  <p><strong>Problem.</strong> Find all functions $f\colon \R \to \R$ such that for every real $x$,
+  $$f(x) + 2f(1 - x) = x.$$</p>
+  <p><strong>Idea.</strong> The function $x \mapsto 1 - x$ is its own inverse: $1 - (1 - x) = x$. So if we replace $x$ with $1 - x$, the two unknown values $f(x)$ and $f(1 - x)$ just trade places, and no new unknown appears.</p>
+  <p><strong>Solution.</strong> Let $f$ be a solution, and fix an arbitrary real $x$. The equation holds both at $x$ and at $1 - x$:
+  $$\begin{aligned} f(x) + 2f(1 - x) &= x, &\quad (1)\\ f(1 - x) + 2f(x) &= 1 - x. &\quad (2) \end{aligned}$$
+  These are two equations for two unknown numbers, $A = f(x)$ and $B = f(1 - x)$. From (1), $B = \frac{x - A}{2}$. Substituting this into (2):
+  $$\begin{aligned} &\frac{x - A}{2} + 2A = 1 - x\\ \iff\ &x - A + 4A = 2 - 2x\\ \iff\ &3A = 2 - 3x. \end{aligned}$$
+  So $f(x) = A = \frac23 - x$. This holds for every $x$, so if there is a solution, it can only be the function $f(x) = \frac23 - x$.</p>
+  <p><strong>Check.</strong> $f(x) + 2f(1 - x) = \left(\frac23 - x\right) + 2\left(\frac23 - 1 + x\right) = \frac23 - x - \frac23 + 2x = x$. ✓ So the only solution is $f(x) = \frac23 - x$.</p>
+</div>
+
+<div class="box example" data-title="$f(2x) = 2f(x)$: what the equation determines and what it doesn’t">
+  <p><strong>Problem.</strong> The function $f\colon \R \to \R$ satisfies $f(2x) = 2f(x)$ for every real $x$, and $f(1) = 3$. What are $f(0)$, $f(8)$, and $f\left(\frac14\right)$? Does this equation determine $f$?</p>
+  <p><strong>Solution.</strong> Substituting $x = 0$ gives $f(0) = 2f(0)$, so $f(0) = 0$. Substituting $x = 1$, $x = 2$, $x = 4$ one after the other gives
+  $$\begin{gathered} f(2) = 2f(1) = 6, \quad f(4) = 2f(2) = 12,\\ f(8) = 2f(4) = 24. \end{gathered}$$
+  Going backward: the substitution $x = \frac12$ gives $f(1) = 2f\left(\frac12\right)$, so $f\left(\frac12\right) = \frac32$, and in the same way $f\left(\frac14\right) = \frac12 f\left(\frac12\right) = \frac34$.</p>
+  <p><strong>It does not determine $f$.</strong> The function $f(x) = 3x$ is clearly a solution. But so is, for example, the function that equals $3x$ for $x \ge 0$ and $-5x$ for $x \lt 0$. If $x \ge 0$, then also $2x \ge 0$, and $f(2x) = 6x = 2f(x)$. If $x \lt 0$, then $2x \lt 0$, and $f(2x) = -10x = 2f(x)$. Both functions satisfy $f(1) = 3$, but their values at $-1$ differ ($-3$ and $5$, respectively).</p>
+  <p><strong>Takeaway.</strong> Substitution links the values that can be reached from one another by the substitutions (here $1$, $2$, $4$, $\frac12$, …). We cannot reach $-1$ from these, so the equation and the condition $f(1) = 3$ say nothing about the value there. So a functional equation can have many solutions. In such cases the problem gives an additional condition or asks only about certain values.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the wrong order">
+  <p>$(f \circ g)(x) = f\bigl(g(x)\bigr)$: <strong>$g$ comes first</strong>! If $f(x) = x^2$ and $g(x) = x + 3$, then $(f \circ g)(x) = (x + 3)^2$, not $x^2 + 3$.</p>
+</div>
+<div class="box warn" data-title="forgetting the domain">
+  <p>The domain of a composition must be found <em>before</em> simplifying: $\bigl(\sqrt{x}\bigr)^2 = x$ only for $x \ge 0$. The domain of the inverse is $R_f$, not the set where the formula for the inverse makes sense: the inverse of $f(x) = \sqrt{x - 2} + 1$ is $(x - 1)^2 + 2$, but only for $x \ge 1$.</p>
+</div>
+<div class="box warn" data-title="an inverse for a non-injective function">
+  <p>The function $x^2$ is not invertible on $\R$; $\sqrt{x}$ is the inverse only of the squaring function restricted to $\intco{0}{\infty}$. If you mechanically “solve for $x$&rdquo; for a non-injective function, you usually end up with a $\pm$ sign or two cases. This signals exactly that more than one $x$ belongs to a single $y$.</p>
+</div>
+<div class="box warn" data-title="$f^{-1}$ as a reciprocal">
+  <p>$f^{-1}(x) \ne \frac{1}{f(x)}$. The $-1$ denotes the inverse; it is not an exponent.</p>
+</div>
+<div class="box warn" data-title="a functional equation without a check">
+  <p>A formula derived from substitutions is only a <em>necessary</em> condition. The check by substitution is part of the solution. Without it, we have only proved that “nothing else can work,&rdquo; not that “this one works.&rdquo;</p>
+</div>
+
+<details class="more"><summary>Going further: functions that are their own inverses</summary>
+  <p>Functions with $f \circ f = \mathrm{id}_{D_f}$ are called <strong>involutions</strong>: applying one twice gives back the number you started with. Examples are $x \mapsto -x$, $x \mapsto 1 - x$, $x \mapsto \frac1x$, and every linear fractional function with $a = -d$. Their graphs are symmetric about the line $y = x$. This is exactly why they are useful in functional equations: if the equation contains $f(x)$ and $f\bigl(\varphi(x)\bigr)$ for an involution $\varphi$, then the substitution $x \mapsto \varphi(x)$ gives two equations for the same two unknowns.</p>
+  <p>There are also functions that have to be applied <em>three</em> times to get $x$ back. In one of the problems you will see that $f(x) = \frac{1}{1 - x}$ is such a function. In that case, replacing $x$ with $f(x)$ and with $f\bigl(f(x)\bigr)$ gives three equations for three unknowns. You will meet this idea again in functional equations from competition problems.</p>
+</details>
+
+<div class="box history">
+  <p>The notation $f(x)$ was popularized by Leonhard Euler in the 18th century. The superscript $-1$ for the inverse came into use in the early 19th century, through the writings of the English astronomer and mathematician John Herschel. Herschel himself warned that the notation must not be confused with the reciprocal.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $f(x) = 2x - 1$ and $g(x) = x^2 + 1$. Compute $(f \circ g)(2)$ and $(g \circ f)(2)$, and find the formulas for both composite functions.</p>
+  <div class="check" data-answer="9" data-label="$(f \circ g)(2) =$"></div>
+  <div class="check" data-answer="10" data-label="$(g \circ f)(2) =$"></div>
+  <details class="solution">
+    <p>$(f \circ g)(2) = f\bigl(g(2)\bigr) = f(5) = 9$, and $(g \circ f)(2) = g\bigl(f(2)\bigr) = g(3) = 10$.</p>
+    <p>In general, $(f \circ g)(x) = 2(x^2 + 1) - 1 = 2x^2 + 1$ and $(g \circ f)(x) = (2x - 1)^2 + 1 = 4x^2 - 4x + 2$. Both are defined on $\R$. (Check: $2\cdot 4 + 1 = 9$ and $16 - 8 + 2 = 10$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Find the inverse of the function $f(x) = 5 - 2x$, and compute $f^{-1}(11)$.</p>
+  <div class="check" data-answer="-3" data-label="$f^{-1}(11) =$"></div>
+  <details class="solution">
+    <p>$y = 5 - 2x \iff 2x = 5 - y \iff x = \frac{5 - y}{2}$, and this gives exactly one $x$ for every real $y$. So $f^{-1}(x) = \frac{5 - x}{2}$, $D_{f^{-1}} = \R$. Hence $f^{-1}(11) = \frac{5 - 11}{2} = -3$.</p>
+    <p><em>Check:</em> $f(-3) = 5 + 6 = 11$. ✓ Notice that here $f$ is strictly <em>decreasing</em>, and so is its inverse, just as the theorem says.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which of these functions are invertible on all of $\R$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$f(x) = 7 - 3x$</li>
+    <li>$f(x) = |x - 1|$</li>
+    <li data-correct>$f(x) = x^3$</li>
+    <li>$f(x) = \dfrac{1}{x^2 + 1}$</li>
+    <li>$f(x) = x^2 + 2x$</li>
+  </ul>
+  <details class="solution">
+    <p>A function defined on $\R$ is invertible if and only if it is injective.</p>
+    <ul>
+      <li>$7 - 3x$: linear with a nonzero slope, so strictly monotonic (decreasing). Invertible: $f^{-1}(x) = \frac{7 - x}{3}$.</li>
+      <li>$|x - 1|$: $f(0) = f(2) = 1$, not injective.</li>
+      <li>$x^3$: by the definition of odd roots, for every real $y$ there is exactly one real $x$ with $x^3 = y$, namely $\sqrt[3]{y}$. So it is injective, and $f^{-1}(x) = \sqrt[3]{x}$.</li>
+      <li>$\frac{1}{x^2 + 1}$: an even function, so $f(-1) = f(1)$; not injective.</li>
+      <li>$x^2 + 2x$: $f(0) = 0 = f(-2)$, not injective.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>The graph of the strictly increasing function $f\colon \R \to \R$ passes through the points $A(2,\,5)$ and $B(-1,\,0)$.</p>
+  <ol type="a">
+    <li>Which two points are certainly on the graph of $f^{-1}$? What are $f^{-1}(5)$ and $f^{-1}(0)$?</li>
+    <li>Where does the graph of $f^{-1}$ cross the $y$-axis?</li>
+    <li>What can we say about where the graph of $f^{-1}$ crosses the $x$-axis?</li>
+  </ol>
+  <div class="check" data-answer="2" data-label="$f^{-1}(5) =$"></div>
+  <div class="check" data-answer="-1" data-label="$f^{-1}(0) =$"></div>
+  <details class="hint"><p>The point $(a,\,b)$ lies on the graph of $f$ if and only if the point $(b,\,a)$ lies on the graph of $f^{-1}$.</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Swapping the coordinates, the points $A'(5,\,2)$ and $B'(0,\,-1)$ lie on the graph of $f^{-1}$, that is, $f^{-1}(5) = 2$ and $f^{-1}(0) = -1$. (By the definition: $f(2) = 5$, so $f^{-1}(5) = 2$; $f(-1) = 0$, so $f^{-1}(0) = -1$.)</p>
+    <p><strong>b)</strong> Points on the $y$-axis have first coordinate $0$. The point $B'(0,\,-1)$ lies on the graph of $f^{-1}$, and since $f^{-1}$ is a function, it has only one value at $0$. So the graph of $f^{-1}$ crosses the $y$-axis at the point $(0,\,-1)$. (This comes from the point $B(-1,\,0)$ where the graph of $f$ crosses the $x$-axis.)</p>
+    <p><strong>c)</strong> The points of the form $(t,\,0)$ on the graph of $f^{-1}$ come from the points of the form $(0,\,t)$ on the graph of $f$, that is, from the point where the graph of $f$ crosses the $y$-axis. This is the point $(0,\,f(0))$, so the graph of $f^{-1}$ crosses the $x$-axis at exactly one point, the point $\bigl(f(0),\,0\bigr)$. We don’t know the value $f(0)$, but by monotonicity, $-1 \lt 0 \lt 2$ implies $f(-1) \lt f(0) \lt f(2)$, that is, $0 \lt f(0) \lt 5$. So the crossing point lies on the $x$-axis between $0$ and $5$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $f(x) = \sqrt{x}$ and $g(x) = \dfrac{x + 2}{x - 3}$. What is the domain of the function $f \circ g$?</p>
+  <ul class="mc">
+    <li>$\R \setminus \{3\}$</li>
+    <li>$\intco{-2}{\infty} \setminus \{3\}$</li>
+    <li data-correct>$\intoc{-\infty}{-2} \;\cup\; \intoo{3}{\infty}$</li>
+    <li>$\intco{-2}{3}$</li>
+  </ul>
+  <details class="solution">
+    <p>Conditions: $x \in D_g$, that is, $x \ne 3$, and $g(x) \in D_f$, that is, $\frac{x + 2}{x - 3} \ge 0$. A fraction is nonnegative if its numerator is $0$ (and the denominator is not $0$), or if the numerator and the denominator have the same sign.</p>
+    <ul>
+      <li>$x + 2 = 0$: $x = -2$, and then the fraction is $0$. This works.</li>
+      <li>Both positive: $x \gt -2$ and $x \gt 3$, that is, $x \gt 3$.</li>
+      <li>Both negative: $x \lt -2$ and $x \lt 3$, that is, $x \lt -2$.</li>
+    </ul>
+    <p>Altogether, $D_{f \circ g} = \intoc{-\infty}{-2} \;\cup\; \intoo{3}{\infty}$. The second answer is wrong because it only requires the numerator to be nonnegative ($x + 2 \ge 0$) and ignores the sign of the denominator: for example, for $x = 0$, $g(0) = -\frac23 \lt 0$. The fourth one is exactly the set where the fraction is negative, together with $-2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Let $f(x) = 2x + a$ and $g(x) = 3x - 1$. For which real number $a$ is $f \circ g = g \circ f$?</p>
+  <div class="check" data-answer="-1/2" data-label="$a =$"></div>
+  <details class="solution">
+    <p>$(f \circ g)(x) = 2(3x - 1) + a = 6x - 2 + a$ and $(g \circ f)(x) = 3(2x + a) - 1 = 6x + 3a - 1$. The two functions (both defined on $\R$) are equal exactly when their values are equal for every $x$. The $x$ terms are the same, so this is equivalent to $-2 + a = 3a - 1$, that is, $a = -\frac12$.</p>
+    <p><em>Check:</em> then both compositions are $6x - \frac52$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Find the inverse of the function $f(x) = \dfrac{3x - 2}{x + 1}$ and its domain. What is $f^{-1}(4)$?</p>
+  <div class="check" data-answer="-6" data-label="$f^{-1}(4) =$"></div>
+  <details class="solution">
+    <p>For $x \ne -1$,
+    $$\begin{aligned} y = \frac{3x - 2}{x + 1} &\iff xy + y = 3x - 2\\ &\iff x\,(y - 3) = -y - 2. \end{aligned}$$
+    If $y = 3$: $0 = -5$, no solution. If $y \ne 3$: $x = \frac{-y - 2}{y - 3} = \frac{y + 2}{3 - y}$. This cannot be $-1$, because $y + 2 = -(3 - y)$ would give $2 = -3$. So $f$ is injective, $R_f = \R \setminus \{3\}$, and
+    $$f^{-1}(x) = \frac{x + 2}{3 - x}, \qquad D_{f^{-1}} = \R \setminus \{3\}.$$
+    (Using the theorem: $a = 3$, $b = -2$, $c = 1$, $d = 1$, and $ad - bc = 5 \ne 0$; $\frac{-dx + b}{cx - a} = \frac{-x - 2}{x - 3}$, the same thing.)</p>
+    <p>$f^{-1}(4) = \frac{6}{-1} = -6$. <em>Check:</em> $f(-6) = \frac{-20}{-5} = 4$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>We restrict the function $f(x) = (x - 1)^2 + 3$ first to the interval $\intco{1}{\infty}$, and then to the interval $\intoc{-\infty}{1}$. Find the inverse of both restrictions, and compute the value of each inverse at $7$.</p>
+  <div class="check" data-answer="3" data-label="On $\intco{1}{\infty}$: $f^{-1}(7) =$"></div>
+  <div class="check" data-answer="-1" data-label="On $\intoc{-\infty}{1}$: $f^{-1}(7) =$"></div>
+  <details class="solution">
+    <p><strong>On the interval $\intco{1}{\infty}$</strong>, $f$ is a shifted copy of $x^2$ restricted to $\intco{0}{\infty}$ ($1$ to the right and $3$ up), so it is strictly increasing, and $R_f = \intco{3}{\infty}$. Let $y \ge 3$. Then
+    $$y = (x - 1)^2 + 3 \iff (x - 1)^2 = y - 3.$$
+    Since $x - 1 \ge 0$, by the definition of the square root, $x - 1 = \sqrt{y - 3}$. So $f^{-1}(x) = 1 + \sqrt{x - 3}$, $D_{f^{-1}} = \intco{3}{\infty}$, and $f^{-1}(7) = 1 + 2 = 3$.</p>
+    <p><strong>On the interval $\intoc{-\infty}{1}$</strong>, $x - 1 \le 0$, so $(x - 1)^2 = y - 3$ implies $x - 1 = -\sqrt{y - 3}$ (the opposite of $x - 1$ is nonnegative, and its square is $y - 3$). So $f^{-1}(x) = 1 - \sqrt{x - 3}$, $D_{f^{-1}} = \intco{3}{\infty}$, and $f^{-1}(7) = 1 - 2 = -1$.</p>
+    <p><em>Check:</em> $f(3) = 4 + 3 = 7$ and $f(-1) = 4 + 3 = 7$. ✓ The two results illustrate the “horizontal line test&rdquo;: the line $y = 7$ meets the whole parabola in two points.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Let $f(x) = 2x + 3$. Find the linear functions $g$ and $h$ such that for every real $x$,
+  $$\begin{aligned} (f \circ g)(x) &= 6x - 1,\\ (h \circ f)(x) &= 4x + 7. \end{aligned}$$</p>
+  <div class="check" data-answer="1" data-label="$g(1) =$"></div>
+  <div class="check" data-answer="3" data-label="$h(1) =$"></div>
+  <details class="solution">
+    <p><strong>The function $g$:</strong> $f\bigl(g(x)\bigr) = 2g(x) + 3 = 6x - 1$, so $g(x) = 3x - 2$. (Another way: $g = f^{-1} \circ (f \circ g)$, and $f^{-1}(x) = \frac{x - 3}{2}$, so $g(x) = \frac{6x - 1 - 3}{2} = 3x - 2$.)</p>
+    <p><strong>The function $h$:</strong> here the inner function is $f$, and that is what we have to “peel off.&rdquo; Let $t = 2x + 3$, that is, $x = \frac{t - 3}{2}$; as $x$ runs through $\R$, so does $t$. Then
+    $$h(t) = 4\cdot\frac{t - 3}{2} + 7 = 2t + 1.$$
+    So $h(x) = 2x + 1$. <em>Check:</em> $f\bigl(g(x)\bigr) = 2(3x - 2) + 3 = 6x - 1$ ✓ and $h\bigl(f(x)\bigr) = 2(2x + 3) + 1 = 4x + 7$ ✓.</p>
+    <p>So $g(1) = 1$ and $h(1) = 3$. Notice: we had to “peel off&rdquo; the outer function from the left, and the inner function from the right, using $f^{-1}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>The function $f\colon \R \to \R$ satisfies $f(3x - 2) = 6x + 1$ for every real $x$. Find $f$, and compute $f(10)$.</p>
+  <div class="check" data-answer="25" data-label="$f(10) =$"></div>
+  <details class="solution">
+    <p>Let $t = 3x - 2$. The function $x \mapsto 3x - 2$ is a bijection from $\R$ to $\R$, with inverse $x = \frac{t + 2}{3}$. So for every real $t$,
+    $$f(t) = 6\cdot\frac{t + 2}{3} + 1 = 2t + 5.$$
+    <em>Check:</em> $f(3x - 2) = 2(3x - 2) + 5 = 6x + 1$. ✓ So $f(x) = 2x + 5$, and $f(10) = 25$.</p>
+    <p>(A shortcut for this particular value: $3x - 2 = 10$ when $x = 4$, and then $6\cdot 4 + 1 = 25$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>The fare for a taxi ride of $s$ km is $d(s) = 700 + 400s$ forints ($s \ge 0$). The passenger adds a $10\%$ tip to the fare, so for a fare of $v$ forints, the passenger pays $b(v) = 1.1v$ forints in total. Write down the function $b \circ d$, and find its inverse. A passenger paid $5170$ forints in total. How many kilometers did they ride?</p>
+  <div class="check" data-answer="10" data-unit="km"></div>
+  <details class="solution">
+    <p><strong>The composition.</strong> First $d$ acts (the kilometers become a fare), then $b$ (the fare becomes the amount paid):
+    $$\begin{aligned} (b \circ d)(s) &= 1.1\,(700 + 400s)\\ &= 770 + 440s, \qquad s \ge 0. \end{aligned}$$
+    This is a strictly increasing linear function with range $\intco{770}{\infty}$ (its smallest value is $770$, at $s = 0$).</p>
+    <p><strong>The inverse, using the theorem.</strong> $(b \circ d)^{-1} = d^{-1} \circ b^{-1}$: first we “take off&rdquo; the tip, and then we compute the kilometers back from the fare. Here $b^{-1}(t) = \frac{t}{1.1}$ and $d^{-1}(u) = \frac{u - 700}{400}$, so
+    $$\begin{aligned} (b \circ d)^{-1}(t) &= \frac{\frac{t}{1.1} - 700}{400}\\ &= \frac{t - 770}{440}, \qquad t \ge 770. \end{aligned}$$
+    (Directly: $t = 770 + 440s \iff s = \frac{t - 770}{440}$.)</p>
+    <p><strong>The question.</strong> $(b \circ d)^{-1}(5170) = \frac{4400}{440} = 10$. Step by step: the fare was $b^{-1}(5170) = 4700$ forints, and $d^{-1}(4700) = \frac{4000}{400} = 10$. The passenger rode $10$&nbsp;km. <em>Check:</em> $d(10) = 4700$, $b(4700) = 5170$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2">
+  <p>Find the function $f\colon \R \setminus \{0\} \to \R$ such that for every $x \ne 0$,
+  $$2f(x) + f\left(\frac1x\right) = 3x.$$
+  What is $f(2)$?</p>
+  <div class="check" data-answer="7/2" data-label="$f(2) =$"></div>
+  <details class="hint"><p>The function $x \mapsto \frac1x$ is its own inverse. Replace $x$ with $\frac1x$!</p></details>
+  <details class="solution">
+    <p>Let $f$ be a solution and $x \ne 0$. The original equation and the equation obtained by the substitution $x \mapsto \frac1x$ are
+    $$\begin{aligned} 2f(x) + f\left(\tfrac1x\right) &= 3x, &\quad (1)\\ 2f\left(\tfrac1x\right) + f(x) &= \tfrac3x. &\quad (2) \end{aligned}$$
+    From (1), $f\left(\frac1x\right) = 3x - 2f(x)$. Substituting this into (2) gives $6x - 4f(x) + f(x) = \frac3x$, that is, $3f(x) = 6x - \frac3x$, so
+    $$f(x) = 2x - \frac1x.$$
+    <em>Check:</em> $2\left(2x - \frac1x\right) + \left(\frac2x - x\right) = 4x - \frac2x + \frac2x - x = 3x$. ✓</p>
+    <p>So $f(2) = 4 - \frac12 = \frac72$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="2" data-tag="proof">
+  <p>Let $f\colon \R \to \R$ be a strictly decreasing function. Prove that $f \circ f$ is strictly increasing. What can we say about the composition of two strictly increasing functions, or of an increasing and a decreasing function?</p>
+  <details class="solution">
+    <p>Let $x_1 \lt x_2$. Since $f$ is strictly decreasing, $f(x_1) \gt f(x_2)$. Applying the decreasing property again to these two numbers (now the larger one is $f(x_1)$): $f\bigl(f(x_1)\bigr) \lt f\bigl(f(x_2)\bigr)$. So $x_1 \lt x_2 \Rightarrow (f \circ f)(x_1) \lt (f \circ f)(x_2)$, that is, $f \circ f$ is strictly increasing.</p>
+    <p>In the same way: the composition of two strictly increasing functions is strictly increasing (the inequality is preserved twice), and the composition of an increasing and a decreasing function (in either order) is strictly decreasing (the inequality is reversed once). This is like the sign rules: two “reversals&rdquo; cancel each other out. (These statements hold where the composition is defined and the values of the inner function fall into the set on which the outer function is monotonic.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Let $f\colon \intco{0}{\infty} \to \R$, $f(x) = x^2 - 2$.</p>
+  <ol type="a">
+    <li>Find $f^{-1}$ and its domain.</li>
+    <li>Prove that if a function $g$ is strictly increasing and $g(a) = g^{-1}(a)$ at some point $a$, then $g(a) = a$.</li>
+    <li>Find all common points of the graphs of $f$ and $f^{-1}$.</li>
+  </ol>
+  <div class="check" data-type="set" data-answer="2" data-label="The first coordinates of the common points:"></div>
+  <details class="hint"><p>In part b), let $b = g(a) = g^{-1}(a)$. Then $g(a) = b$ and $g(b) = a$. What happens if $b \gt a$, and what if $b \lt a$?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> The function $x^2$ restricted to $\intco{0}{\infty}$ is strictly increasing, with range $\intco{0}{\infty}$; $f$ is this function shifted down by $2$. So $f$ is strictly increasing, and $R_f = \intco{-2}{\infty}$. If $y \ge -2$, then
+    $$y = x^2 - 2 \iff x^2 = y + 2,$$
+    and since $x \ge 0$, by the definition of the square root this means $x = \sqrt{y + 2}$. Switching the letters,
+    $$f^{-1}(x) = \sqrt{x + 2}, \qquad D_{f^{-1}} = \intco{-2}{\infty}.$$</p>
+    <p><strong>b)</strong> Let $b = g(a) = g^{-1}(a)$. By the definition of the inverse, $g^{-1}(a) = b$ means $g(b) = a$. So $g(a) = b$ and $g(b) = a$. Suppose, for contradiction, that $b \ne a$.</p>
+    <ul>
+      <li>If $b \gt a$, then since $g$ is increasing, $g(b) \gt g(a)$, that is, $a \gt b$. Contradiction.</li>
+      <li>If $b \lt a$, then $g(b) \lt g(a)$, that is, $a \lt b$. This is also a contradiction.</li>
+    </ul>
+    <p>So $b = a$, that is, $g(a) = a$. (This is false for decreasing functions: the function $g(x) = -x$ is its own inverse, so for example $g(2) = g^{-1}(2) = -2$, even though $-2 \ne 2$.)</p>
+    <p><strong>c)</strong> The point $(p,\,q)$ is a common point exactly when $q = f(p)$ and $q = f^{-1}(p)$. Then $f(p) = f^{-1}(p)$, and by part b), $f(p) = p$. Conversely, if $f(p) = p$, then the point $(p,\,p)$ lies on the graph of $f$, and it is its own reflection, so it lies on the graph of $f^{-1}$ as well. So it is enough to solve the equation $x^2 - 2 = x$ under the condition $x \ge 0$. By grouping,
+    $$\begin{aligned} x^2 - x - 2 &= x^2 - 2x + x - 2\\ &= x(x - 2) + (x - 2)\\ &= (x - 2)(x + 1), \end{aligned}$$
+    and a product is $0$ exactly when one of its factors is $0$: $x = 2$ or $x = -1$. But $x = -1$ is not in $D_f$. So the only common point is $(2,\,2)$. <em>Check:</em> $f(2) = 4 - 2 = 2$ and $f^{-1}(2) = \sqrt4 = 2$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>Let $f(x) = \dfrac{1}{1 - x}$. Find the functions $f \circ f$ and $f \circ f \circ f$ together with their domains, and use them to find $f^{-1}$ as well. What is $f\bigl(f(3)\bigr)$?</p>
+  <div class="check" data-answer="2/3" data-label="$f(f(3)) =$"></div>
+  <details class="solution">
+    <p>$D_f = \R \setminus \{1\}$.</p>
+    <p><strong>$f \circ f$:</strong> we need $x \ne 1$ and $f(x) \ne 1$. The equation $\frac{1}{1 - x} = 1$ means $1 - x = 1$, that is, $x = 0$. So $D_{f \circ f} = \R \setminus \{0,\,1\}$, and there
+    $$\begin{aligned} f\bigl(f(x)\bigr) &= \frac{1}{1 - \frac{1}{1 - x}} = \frac{1}{\frac{(1 - x) - 1}{1 - x}}\\ &= \frac{1 - x}{-x} = \frac{x - 1}{x}. \end{aligned}$$</p>
+    <p><strong>$f \circ f \circ f$:</strong> we also need $\frac{x - 1}{x} \ne 1$. This always holds, because $x - 1 = x$ is impossible. So $D_{f \circ f \circ f} = \R \setminus \{0,\,1\}$, and
+    $$f\left(\frac{x - 1}{x}\right) = \frac{1}{1 - \frac{x - 1}{x}} = \frac{1}{\frac{1}{x}} = x.$$</p>
+    <p><strong>The inverse.</strong> The function $f$ is injective, since if $f(x_1) = f(x_2)$, then taking the reciprocals of the two fractions gives $1 - x_1 = 1 - x_2$, that is, $x_1 = x_2$. Its range is $R_f = \R \setminus \{0\}$: $0$ is not a value of the fraction (the numerator is $1$), and every $y \ne 0$ is a value, because $f\left(1 - \frac1y\right) = y$.</p>
+    <p>Let $y \in R_f$, $y = f(x)$ (where $x \ne 1$). If $x \ne 0$ (that is, $y \ne f(0) = 1$), then $x \in D_{f \circ f \circ f}$, so
+    $$\begin{aligned} (f \circ f)(y) &= (f \circ f)\bigl(f(x)\bigr)\\ &= (f \circ f \circ f)(x) = x, \end{aligned}$$
+    that is, $f^{-1}(y) = x = (f \circ f)(y) = \frac{y - 1}{y}$. The function $f$ takes the value $y = 1$ only at $x = 0$, so $f^{-1}(1) = 0$, and the formula $\frac{y - 1}{y}$ gives this as well. Switching the letters,
+    $$f^{-1}(x) = \frac{x - 1}{x}, \qquad D_{f^{-1}} = \R \setminus \{0\}.$$</p>
+    <p><em>Check with the theorem:</em> $f(x) = \frac{0\cdot x + 1}{-x + 1}$, so $a = 0$, $b = 1$, $c = -1$, $d = 1$, and $ad - bc = 1 \ne 0$. By the theorem, $\frac{-dx + b}{cx - a} = \frac{-x + 1}{-x} = \frac{x - 1}{x}$. ✓</p>
+    <p>So the formula for the inverse is the same as the formula for $f \circ f$: $f \circ f$ “undoes&rdquo; the effect of $f$. The two functions differ only in their domains: $f \circ f$ is not defined at $1$ (because $1 \notin D_f$), but $f^{-1}$ is: $f^{-1}(1) = 0$, since $f(0) = 1$.</p>
+    <p>$f\bigl(f(3)\bigr) = \frac{3 - 1}{3} = \frac23$. (Step by step: $f(3) = -\frac12$, $f\left(-\frac12\right) = \frac{1}{3/2} = \frac23$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3">
+  <p>For which real number $a$ is the function $f(x) = \dfrac{ax + 2}{x - 3}$ its own inverse?</p>
+  <div class="check" data-answer="3" data-label="$a =$"></div>
+  <details class="solution">
+    <p>First, $f$ has to be invertible: $ad - bc = a\cdot(-3) - 2\cdot 1 = -3a - 2 \ne 0$, that is, $a \ne -\frac23$. (If $a = -\frac23$, then $f$ is the constant $-\frac23$ everywhere except at $3$, and it is not injective.)</p>
+    <p>If $f^{-1} = f$, then their domains are equal. $D_f = \R \setminus \{3\}$, $D_{f^{-1}} = R_f = \R \setminus \{a\}$ (the horizontal asymptote is $y = \frac a1$). So $a = 3$ is necessary. It is also sufficient: $a = 3 = -d$, so by the corollary, $f^{-1} = f$.</p>
+    <p><em>Direct check:</em> for $a = 3$ and $x \ne 3$,
+    $$\begin{aligned} f\bigl(f(x)\bigr) &= \frac{3\cdot\frac{3x + 2}{x - 3} + 2}{\frac{3x + 2}{x - 3} - 3}\\ &= \frac{9x + 6 + 2x - 6}{3x + 2 - 3x + 9} = \frac{11x}{11} = x. \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="proof">
+  <p>Prove that if the function $f \circ g$ is injective, then $g$ is also injective (on the set $D_{f \circ g}$). Give an example in which $f \circ g$ is injective but $f$ is not.</p>
+  <details class="solution">
+    <p><strong>Proof.</strong> Let $x_1, x_2 \in D_{f \circ g}$ with $g(x_1) = g(x_2)$. Applying $f$ to both sides (this makes sense, because $g(x_1) \in D_f$) gives $f\bigl(g(x_1)\bigr) = f\bigl(g(x_2)\bigr)$, that is, $(f \circ g)(x_1) = (f \circ g)(x_2)$. Since $f \circ g$ is injective, $x_1 = x_2$. So $g$ is injective. (By contraposition: if $g$ gave the same value at two different points, then so would $f \circ g$.)</p>
+    <p><strong>Example.</strong> $g(x) = \sqrt{x}$ and $f(x) = x^2$ (on $\R$). Then $(f \circ g)(x) = x$ on the interval $\intco{0}{\infty}$, which is injective. But $f$ is not injective: $f(-1) = f(1)$. The reason: $f$ only has to “behave well&rdquo; on the range of $g$, the set $\intco{0}{\infty}$, and it is indeed injective there.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="18" data-difficulty="3">
+  <p>The function $f\colon \R \to \R$ satisfies $f(2x) = 2f(x)$ for every real $x$, and $f(3) = 5$.</p>
+  <ol type="a">
+    <li>What are $f(24)$ and $f\left(\frac34\right)$?</li>
+    <li>Give two different functions with these properties.</li>
+  </ol>
+  <div class="check" data-answer="40" data-label="$f(24) =$"></div>
+  <div class="check" data-answer="5/4" data-label="$f\left(\frac34\right) =$"></div>
+  <details class="solution">
+    <p><strong>a)</strong> Substituting $x = 3$, $6$, $12$ gives $f(6) = 10$, $f(12) = 20$, $f(24) = 40$. The substitution $x = \frac32$ gives $f(3) = 2f\left(\frac32\right)$, so $f\left(\frac32\right) = \frac52$. The substitution $x = \frac34$ gives $f\left(\frac32\right) = 2f\left(\frac34\right)$, so $f\left(\frac34\right) = \frac54$.</p>
+    <p><strong>b)</strong> The function $f(x) = \frac53 x$ is a solution: $f(2x) = \frac{10}{3}x = 2f(x)$ and $f(3) = 5$. Another one: let $f(x) = \frac53 x$ if $x \ge 0$, and $f(x) = x$ if $x \lt 0$. If $x \ge 0$, then $2x \ge 0$, so $f(2x) = \frac{10}{3}x = 2f(x)$. If $x \lt 0$, then $2x \lt 0$, so $f(2x) = 2x = 2f(x)$. The condition $f(3) = 5$ holds, but $f(-3) = -3 \ne -5$, so this really is a different function. Multiplying by $2$ never takes a positive number to a negative one or vice versa, so we could choose the function independently on the two rays.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="19" data-difficulty="3">
+  <p>Prove that the function $f(x) = \dfrac{x}{1 + |x|}$ is injective and that its range is the interval $\intoo{-1}{1}$. Find its inverse, and compute $f^{-1}\left(-\frac12\right)$.</p>
+  <div class="check" data-answer="-1" data-label="$f^{-1}\left(-\frac12\right) =$"></div>
+  <details class="hint"><p>Treat the cases $x \ge 0$ and $x \lt 0$ separately. What is the sign of $f(x)$ in each case?</p></details>
+  <details class="solution">
+    <p><strong>Sign and bound.</strong> The denominator is positive, so $f(x)$ has the same sign as $x$: $x \ge 0 \Rightarrow f(x) \ge 0$, and $x \lt 0 \Rightarrow f(x) \lt 0$. Moreover, $|f(x)| = \frac{|x|}{1 + |x|} \lt 1$, because the numerator is less than the positive denominator. So $R_f \subseteq \intoo{-1}{1}$.</p>
+    <p><strong>The equation $f(x) = y$, $y \in \intoo{-1}{1}$.</strong> Because of the sign, the function can take a value $y \ge 0$ only at a point $x \ge 0$, and a value $y \lt 0$ only at a point $x \lt 0$.</p>
+    <ul>
+      <li>If $0 \le y \lt 1$: with $x \ge 0$, $y = \frac{x}{1 + x} \iff y + xy = x \iff x\,(1 - y) = y \iff x = \frac{y}{1 - y}$, and this is indeed $\ge 0$.</li>
+      <li>If $-1 \lt y \lt 0$: with $x \lt 0$, $y = \frac{x}{1 - x} \iff y - xy = x \iff x\,(1 + y) = y \iff x = \frac{y}{1 + y}$, and this is indeed $\lt 0$.</li>
+    </ul>
+    <p>So exactly one $x$ belongs to each value $y \in \intoo{-1}{1}$. Thus $f$ is injective, $R_f = \intoo{-1}{1}$, and combining the two cases into one formula ($1 - y = 1 - |y|$ if $y \ge 0$, and $1 + y = 1 - |y|$ if $y \lt 0$):
+    $$f^{-1}(x) = \frac{x}{1 - |x|}, \qquad D_{f^{-1}} = \intoo{-1}{1}.$$</p>
+    <p>$f^{-1}\left(-\frac12\right) = \frac{-1/2}{1/2} = -1$. <em>Check:</em> $f(-1) = \frac{-1}{2}$. ✓ Interestingly, this function “squeezes&rdquo; the whole number line one-to-one onto the interval $\intoo{-1}{1}$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Composition:</strong> $(f \circ g)(x) = f\bigl(g(x)\bigr)$; first the inner function ($g$) acts, then the outer one ($f$). $D_{f \circ g} = \{x \in D_g \mid g(x) \in D_f\}$; find the domain before simplifying.</li>
+    <li>Composition is in general <strong>not commutative</strong> ($f \circ g \ne g \circ f$), but it is <strong>associative</strong>.</li>
+    <li><strong>Inverse:</strong> for an injective $f$, $f^{-1}(y) = x \iff f(x) = y$; $D_{f^{-1}} = R_f$, $R_{f^{-1}} = D_f$; $f^{-1}\bigl(f(x)\bigr) = x$ and $f\bigl(f^{-1}(y)\bigr) = y$.</li>
+    <li>$f$ is invertible if and only if it is <strong>injective</strong> (the assignment $D_f \to R_f$ is a bijection). Strict monotonicity is sufficient, and the inverse is monotonic in the same direction.</li>
+    <li>The function $x^2$ is invertible on $\intco{0}{\infty}$, with inverse $\sqrt{x}$; on $\intoc{-\infty}{0}$ the inverse is $-\sqrt{x}$.</li>
+    <li><strong>Graph:</strong> $(a,\,b) \mapsto (b,\,a)$, that is, reflection across the line $y = x$.</li>
+    <li><strong>Formula:</strong> solve $y = f(x)$ for $x$, switch the letters, and state $D_{f^{-1}} = R_f$. For a linear fractional function, $f^{-1}(x) = \frac{-dx + b}{cx - a}$; it is its own inverse if $a = -d$.</li>
+    <li>$(f \circ g)^{-1} = g^{-1} \circ f^{-1}$: the steps have to be undone in reverse order.</li>
+    <li><strong>Functional equations:</strong> substitutions (for example, $x \mapsto 1 - x$, $x \mapsto \frac1x$, or the inverse of the inner function) give new equations for the same function values; solving one of them for a value and substituting it into the other gives an equation in one unknown. The function you get must always be checked, and the solution is not always unique.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

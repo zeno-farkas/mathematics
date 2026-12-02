@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integer Polynomials and Irreducibility</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-06">
+<main class="lesson">
+
+<h1>Integer Polynomials and Irreducibility</h1>
+<p class="lead">We factor integers into primes, and polynomials into irreducible factors (factors that cannot be broken down any further). In this lesson we learn how to prove that a polynomial with integer coefficients cannot be factored further. Our tools are Gauss's lemma, Eisenstein's criterion, reduction modulo $p$, and bounds on the size of the roots. Finally, using Schur's theorem, we show that the values of a nonconstant polynomial have infinitely many prime divisors.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's look at a few questions that, at first glance, do not have much in common.</p>
+<ol>
+  <li>The polynomial $x^4 + 4$ has no real roots, yet it can be factored: by the Sophie Germain identity, $x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$. With real coefficients, $x^4 + 1$ also splits: $(x^2 + \sqrt2\,x + 1)(x^2 - \sqrt2\,x + 1)$. Can it be factored with <em>rational</em> coefficients as well?</li>
+  <li>Can $\sqrt[3]{2}$ be a root of a quadratic equation with rational coefficients?</li>
+  <li><strong>IMO 1993/1.</strong> Prove that if $n \ge 2$, then the polynomial $x^n + 5x^{n-1} + 3$ cannot be written as the product of two nonconstant polynomials with integer coefficients.</li>
+  <li>Do infinitely many primes divide numbers of the form $n^2 + 1$? Are there infinitely many primes of the form $4k + 1$?</li>
+</ol>
+<p>Behind every one of these questions lies the same theme: how polynomials with integer coefficients factor, and which primes divide their values. By the end of the lesson we will have answered all four, and we will have built the toolkit that handles most of the irreducibility problems that come up in competitions.</p>
+
+<p>We build on the following earlier results.</p>
+<ul>
+  <li><strong>Division with remainder</strong> (<a href="../5/5-algebra-06.html">Polynomials</a>): $A = B\cdot Q + R$, where $R = 0$ or $\deg R \lt \deg B$. The procedure uses only the four basic operations, so if $A$ and $B$ have rational coefficients, then so do $Q$ and $R$. If $A$ and $B$ have integer coefficients and the leading coefficient of $B$ is $1$, then $Q$ and $R$ also have integer coefficients. By the <em>remainder theorem</em>, if $P(a) = 0$, then $P(x) = (x - a)\,Q(x)$.</li>
+  <li><strong>The fundamental theorem of algebra and Vieta's formulas</strong> (<a href="../6/6-algebra-02.html">Roots and Coefficients of Polynomials</a>): a polynomial of degree $n$ with leading coefficient $1$ can be written as $x^n + \ldots + a_0 = (x - \beta_1)\cdots(x - \beta_n)$, where $\beta_1, \ldots, \beta_n$ are its complex roots; hence $a_0 = (-1)^n\beta_1\cdots\beta_n$. The rational root test and the connection between multiple roots and the derivative also come from there.</li>
+  <li><strong>Fermat's little theorem</strong>, together with the facts that $p \mid \binom pk$ for $1 \le k \le p-1$, and that for an odd prime $p$ the congruence $x^2 \equiv -1 \pmod p$ is solvable if and only if $p \equiv 1 \pmod 4$ (<a href="../6/6-number-theory-02.html">Fermat's Little Theorem and Wilson's Theorem</a>).</li>
+  <li><strong>Integer-valued polynomials</strong> (<a href="../6/6-algebra-03.html">The Identity Theorem for Polynomials and Interpolation</a>): $P$ is integer-valued if and only if $P(x) = \sum c_k \binom xk$ with integer coefficients $c_k$, and $c_k = \Delta^k P(0)$.</li>
+</ul>
+
+<h2>Irreducible Polynomials</h2>
+<p>The set of polynomials with integer coefficients is denoted by $\Z[x]$, and the set of polynomials with rational coefficients by $\Q[x]$. If $f, g \in \Q[x]$, we say that $g$ is a <strong>divisor</strong> of $f$ ($g \mid f$) if there is an $h \in \Q[x]$ with $f = g\cdot h$. The nonzero constants divide every polynomial, since $f = c \cdot \frac1c f$. They are the “units” among polynomials, playing the same role as $\pm1$ among the integers.</p>
+
+<div class="box def" data-title="irreducible polynomial over $\Q$">
+  <p>A polynomial $f \in \Q[x]$ of degree at least $1$ is <strong>irreducible over $\Q$</strong> (it cannot be factored) if it cannot be written as the product of two polynomials with rational coefficients, each of degree at least $1$. If it can be written this way, it is <strong>reducible</strong> (it can be factored).</p>
+  <p>In other words: if $f = g\cdot h$ with $g, h \in \Q[x]$, then one of $g$ and $h$ is constant. A constant polynomial is neither irreducible nor reducible, just as $1$ is neither prime nor composite.</p>
+</div>
+
+<p>If $f = gh$ with two factors of degree at least $1$, then $\deg g + \deg h = \deg f$, so both factors have degree <em>less than</em> $\deg f$. A few simple observations:</p>
+<ul>
+  <li>Every linear polynomial is irreducible.</li>
+  <li>Multiplying by a nonzero number does not affect irreducibility: $f$ and $5f$ are either both irreducible or both reducible.</li>
+  <li>It matters which numbers we factor over. The polynomial $x^2 - 2$ is irreducible over $\Q$, since its roots, $\pm\sqrt2$, are not rational. Over the reals, however, $x^2 - 2 = (x - \sqrt2)(x + \sqrt2)$. Over the complex numbers, by the fundamental theorem of algebra, only the linear polynomials are irreducible; over the reals, the linear polynomials and the quadratics with negative discriminant. Over $\Q$, on the other hand, as we will see, there are irreducible polynomials of <em>every</em> degree.</li>
+</ul>
+
+<div class="box thm" data-title="quadratic and cubic polynomials">
+  <p>A polynomial $f \in \Q[x]$ of degree $2$ or $3$ is irreducible over $\Q$ if and only if it has no rational root.</p>
+</div>
+<div class="box proof">
+  <p>If $f$ is reducible, then the degrees of the factors add up to $2$ or $3$, so one of the factors is linear: $ux + v$, where $u, v \in \Q$, $u \ne 0$. Its root $-\frac vu$ is rational, and it is also a root of $f$. Conversely, if $r$ is a rational root, then by the remainder theorem $f(x) = (x - r)\,q(x)$, where $q \in \Q[x]$ has degree at least $1$, so $f$ is reducible.</p>
+</div>
+
+<div class="box warn">
+  <p>From degree $4$ on, this is <strong>false</strong>! The polynomials $x^4 + 4$ and $x^4 + x^2 + 1 = (x^2 + x + 1)(x^2 - x + 1)$ have no rational (indeed, no real) roots, yet they are reducible, because they split into two quadratic factors. “It has no rational root, so it is irreducible”—for a polynomial of degree $4$ or higher, this is a serious error, and on a competition paper it sinks the whole solution.</p>
+</div>
+
+<div class="box thm" data-title="factorization into irreducible factors">
+  <p>Every $f \in \Q[x]$ of degree at least $1$ can be written as a product of finitely many polynomials that are irreducible over $\Q$.</p>
+</div>
+<div class="box proof">
+  <p>Strong induction on the degree. A linear polynomial is itself irreducible. Suppose $\deg f = n \ge 2$ and the claim holds for every polynomial of degree less than $n$. There are two cases. If $f$ is irreducible, we are done. If not, then $f = gh$, where $1 \le \deg g, \deg h \lt n$. By the inductive hypothesis, $g$ and $h$ are both products of irreducible polynomials, and hence so is $f$.</p>
+</div>
+
+<h2>The Roots of an Irreducible Polynomial</h2>
+<p>For integers, unique factorization rests on the prime property: if $p \mid ab$, then $p \mid a$ or $p \mid b$. For polynomials the counterpart is a surprisingly strong statement: an irreducible polynomial is “determined” by just one of its complex roots.</p>
+
+<div class="box lemma" data-title="one root gives away the irreducible polynomial">
+  <p>Let $f \in \Q[x]$ be irreducible over $\Q$, and let $\alpha$ be a complex root of $f$. Then for every polynomial $g \in \Q[x]$,
+  $$g(\alpha) = 0 \iff f \mid g.$$</p>
+</div>
+<div class="box proof">
+  <p>If $f \mid g$, that is, $g = fh$, then $g(\alpha) = f(\alpha)h(\alpha) = 0$. For the other direction, consider all nonzero polynomials with rational coefficients that have $\alpha$ as a root. There is at least one, for example $f$. Choose one of smallest degree among them, and call it $m$. Since a nonzero constant has no root, $\deg m \ge 1$.</p>
+  <p><em>Claim: $m$ divides every polynomial $h \in \Q[x]$ with $h(\alpha) = 0$.</em> By division with remainder, $h = m\,q + r$, where $q, r \in \Q[x]$, and $r = 0$ or $\deg r \lt \deg m$. Substituting $\alpha$, we get $r(\alpha) = h(\alpha) - m(\alpha)q(\alpha) = 0$. If $r$ were not the zero polynomial, it would be a nonzero polynomial of smaller degree than $m$ with root $\alpha$, contradicting the choice of $m$. So $r = 0$, that is, $m \mid h$.</p>
+  <p>Apply the claim to $h = f$: $f = m\,q$. Since $f$ is irreducible and $\deg m \ge 1$, $q$ must be a constant: $q = c \ne 0$. Then $m = \frac1c f$. Now if $g(\alpha) = 0$, then by the claim $g = m\,s = f\cdot\frac{s}{c}$, so $f \mid g$.</p>
+</div>
+
+<p>The polynomial $m$ in the proof (scaled so that its leading coefficient is $1$) is the <strong>minimal polynomial</strong> of $\alpha$: the polynomial of smallest degree with rational coefficients that has $\alpha$ as a root. By the lemma, it is exactly the irreducible polynomial that has $\alpha$ as a root. The lemma has four important consequences.</p>
+
+<div class="box cor" data-title="properties of irreducible polynomials">
+  <p>Let $f \in \Q[x]$ be irreducible, $\deg f = n$, and let $\alpha$ be a complex root of $f$.</p>
+  <ol>
+    <li>$\alpha$ is not a root of any nonzero polynomial with rational coefficients whose degree is less than $n$.</li>
+    <li>If $\alpha$ is also a root of another irreducible polynomial $g \in \Q[x]$, then $g = c\cdot f$ for some number $c \ne 0$.</li>
+    <li>$f$ has no multiple roots.</li>
+    <li><strong>Prime property:</strong> if $f \mid gh$, where $g, h \in \Q[x]$, then $f \mid g$ or $f \mid h$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Such a polynomial cannot be divisible by $f$, since a nonzero polynomial divisible by $f$ has degree at least $n$.</p>
+  <p>2. By the lemma, $f \mid g$, that is, $g = fq$. Since $g$ is irreducible and $\deg f \ge 1$, $q$ is a constant.</p>
+  <p>3. If $\alpha$ were a multiple root, then $f'(\alpha) = 0$ would also hold. The derivative $f'$ has rational coefficients, it is nonzero (its leading term is $n a_n x^{n-1}$, where $a_n$ is the leading coefficient of $f$), and its degree is $n - 1$. This contradicts part 1.</p>
+  <p>4. By the fundamental theorem of algebra, $f$ has a complex root $\alpha$. Since $f \mid gh$, we get $g(\alpha)h(\alpha) = 0$, so $g(\alpha) = 0$ or $h(\alpha) = 0$. By the lemma, in the first case $f \mid g$, and in the second $f \mid h$.</p>
+</div>
+
+<p>Unique factorization follows from the prime property in exactly the same way as the fundamental theorem of arithmetic followed from the prime property for integers.</p>
+
+<div class="box thm" data-title="factorization is unique">
+  <p>If $f = p_1p_2\cdots p_k = q_1q_2\cdots q_l$, where every $p_i$ and $q_j$ is irreducible over $\Q$, then $k = l$, and after a suitable reordering, the factors $q_j$ have the form $q_i = c_i\,p_i$, where each $c_i \ne 0$ is a number.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $k$. Applying the prime property repeatedly, $p_1 \mid q_1\cdots q_l$ implies that $p_1$ divides one of the $q_j$. Renumber the $q_j$ so that this one is $q_1$. Then $q_1 = c_1p_1$, since $q_1$ is irreducible. So $p_1\,(p_2\cdots p_k - c_1q_2\cdots q_l) = 0$. The product of two nonzero polynomials is nonzero, since the product of their leading coefficients is nonzero. Since $p_1 \ne 0$, it follows that $p_2\cdots p_k = c_1q_2\cdots q_l$. Here $l \ge 2$, because for $l = 1$ the right-hand side would be the constant $c_1$, whereas the left-hand side has degree at least $1$ (since $k \ge 2$). Absorbing the constant $c_1$ into the factor $q_2$, the inductive hypothesis gives the claim. (If $k = 1$, then $p_1$ is irreducible, so $l = 1$.)</p>
+</div>
+
+<div class="box example" data-title="$\sqrt[3]{2}$ is not a root of a rational quadratic polynomial">
+  <p>The polynomial $x^3 - 2$ is cubic, and by the rational root test, its only possible rational roots are $\pm1$ and $\pm2$. None of them is a root: none of $1 - 2$, $-1 - 2$, $8 - 2$, $-8 - 2$ is zero. So $x^3 - 2$ is irreducible, and by part 1 of the corollary, $\alpha = \sqrt[3]2$ is not a root of any nonzero polynomial with rational coefficients of degree at most $2$.</p>
+  <p>In other words: if $a, b, c$ are rational and $a + b\sqrt[3]{2} + c\sqrt[3]{4} = 0$, then $a = b = c = 0$. This answers Question 2 of the introduction. Notice that proving this by direct computation would be rather unpleasant.</p>
+</div>
+
+<h2>Primitive Polynomials and Gauss's Lemma</h2>
+<p>The definition of irreducibility is about factors with rational coefficients. There are infinitely many of these, and divisibility arguments are hard to use with fractions. We would like it to be enough to examine factors with <em>integer</em> coefficients. Gauss's lemma guarantees exactly this. A small example: $2x^2 + 5x + 2 = \left(\tfrac12x + 1\right)(4x + 2)$ is a factorization over the rationals, but it can be rewritten with integers: $(x + 2)(2x + 1)$. This can always be done.</p>
+
+<div class="box def" data-title="content, primitive polynomial">
+  <p>The <strong>content</strong> of a nonzero polynomial $f \in \Z[x]$ is the greatest common divisor of its coefficients. It is denoted by $c(f)$, and it is a positive integer. The polynomial $f$ is <strong>primitive</strong> if $c(f) = 1$, that is, if no prime divides all of its coefficients.</p>
+</div>
+
+<p>Every nonzero $f \in \Z[x]$ can be written as $f = c(f)\cdot f_0$, where $f_0$ is primitive. Moreover, every nonzero $F \in \Q[x]$ can be written as $F = r\cdot f_0$, where $r$ is a positive rational number and $f_0 \in \Z[x]$ is primitive. Indeed, multiply $F$ by a common multiple $N$ of the denominators of its coefficients. Then $NF \in \Z[x]$, so $NF = c(NF)\,f_0$, that is, $F = \frac{c(NF)}{N}f_0$. For example, $\frac23x^2 - \frac43 = \frac23\,(x^2 - 2)$.</p>
+
+<div class="box thm" data-title="Gauss's lemma">
+  <p>The product of two primitive polynomials is primitive.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 314" role="img" aria-label="Table of the coefficients of the product: on the relevant diagonal, the term b_r c_s is the only one not divisible by p">
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="122" y="30">c<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="166" y="30">c<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="210" y="30">c<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="254" y="30">c<tspan font-size="11" dy="4">3</tspan></text>
+      <text x="298" y="30">c<tspan font-size="11" dy="4">4</tspan></text>
+      <text x="80" y="67">b<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="80" y="111">b<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="80" y="155">b<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="80" y="199">b<tspan font-size="11" dy="4">3</tspan></text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <rect x="100" y="40" width="220" height="176" fill="none"/>
+    </g>
+    <g fill="var(--def-soft)">
+      <rect x="100" y="40" width="220" height="44"/>
+    </g>
+    <g fill="var(--note-soft)">
+      <rect x="100" y="84" width="88" height="132"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1" fill="none">
+      <line x1="144" y1="40" x2="144" y2="216"/><line x1="188" y1="40" x2="188" y2="216"/>
+      <line x1="232" y1="40" x2="232" y2="216"/><line x1="276" y1="40" x2="276" y2="216"/>
+      <line x1="100" y1="84" x2="320" y2="84"/><line x1="100" y1="128" x2="320" y2="128"/>
+      <line x1="100" y1="172" x2="320" y2="172"/>
+    </g>
+    <g fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4">
+      <rect x="236" y="44" width="36" height="36" rx="6"/>
+      <rect x="148" y="132" width="36" height="36" rx="6"/>
+      <rect x="104" y="176" width="36" height="36" rx="6"/>
+    </g>
+    <rect x="192" y="88" width="36" height="36" rx="6" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <text x="210" y="112" font-size="15" text-anchor="middle" fill="var(--red)" font-weight="bold"><tspan font-style="italic">p</tspan> ∤</text>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="254" y="66">p |</text><text x="166" y="154">p |</text><text x="122" y="198">p |</text>
+    </g>
+    <rect x="12" y="236" width="18" height="16" fill="var(--def-soft)" stroke="var(--fg-muted)"/>
+    <text x="38" y="250" font-size="17" fill="currentColor">top row: <tspan font-style="italic">p</tspan> | <tspan font-style="italic">b</tspan><tspan font-size="12" dy="3" font-style="italic">i</tspan><tspan dy="-3"> if </tspan><tspan font-style="italic">i</tspan> &lt; <tspan font-style="italic">r</tspan> = 1</text>
+    <rect x="12" y="262" width="18" height="16" fill="var(--note-soft)" stroke="var(--fg-muted)"/>
+    <text x="38" y="276" font-size="17" fill="currentColor">left columns: <tspan font-style="italic">p</tspan> | <tspan font-style="italic">c</tspan><tspan font-size="12" dy="3" font-style="italic">j</tspan><tspan dy="-3"> if </tspan><tspan font-style="italic">j</tspan> &lt; <tspan font-style="italic">s</tspan> = 2</text>
+    <text x="38" y="302" font-size="17" fill="currentColor">diagonal: terms of the <tspan font-style="italic">x</tspan><tspan font-size="12" dy="-7" font-style="italic">r+s</tspan><tspan dy="7"> coefficient</tspan></text>
+    <line x1="10" y1="296" x2="32" y2="296" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
+  </svg>
+  <figcaption>In the product $gh$, the coefficient of $x^{r+s}$ is the sum of the products $b_ic_j$ on the diagonal ($i + j = r + s$). Apart from the term $b_rc_s$, each of them lies in the shaded region: either $i \lt r$ or $j \lt s$. These terms are divisible by $p$; only $b_rc_s$ is not.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $g = \sum b_ix^i$ and $h = \sum c_jx^j$ be primitive, and suppose, for contradiction, that a prime $p$ divides every coefficient of $gh$. Since $g$ is primitive, not every $b_i$ is divisible by $p$. Let $r$ be the <em>smallest</em> index with $p \nmid b_r$. Similarly, let $s$ be the smallest index with $p \nmid c_s$. In the product $gh$, the coefficient of $x^{r+s}$ is
+  $$\begin{aligned}
+  d_{r+s} &= \sum_{i + j = r + s} b_ic_j\\
+  &= b_rc_s + \sum_{i \lt r} b_ic_{r+s-i} + \sum_{j \lt s} b_{r+s-j}c_j.
+  \end{aligned}$$
+  (Together, the two sums contain all the terms with $i \ne r$, since if $i \gt r$, then $j = r + s - i \lt s$.) In the first sum $p \mid b_i$, and in the second $p \mid c_j$, so
+  $$d_{r+s} \equiv b_rc_s \pmod p.$$
+  Since $p$ is prime and divides neither factor, $p \nmid b_rc_s$. Hence $p \nmid d_{r+s}$, a contradiction.</p>
+</div>
+
+<div class="box cor" data-title="content is multiplicative">
+  <p>If $g, h \in \Z[x]$ are nonzero, then $c(gh) = c(g)\,c(h)$.</p>
+</div>
+<div class="box proof">
+  <p>Write $g = c(g)g_0$ and $h = c(h)h_0$ with primitive $g_0, h_0$; then $gh = c(g)c(h)\cdot g_0h_0$. By the lemma, $g_0h_0$ is primitive, so the gcd of the coefficients of $gh$ is $c(g)c(h)$.</p>
+</div>
+
+<p>Now comes the real payoff of the lemma.</p>
+
+<div class="box thm" data-title="Gauss's lemma, second form">
+  <p>If $f \in \Z[x]$ can be written as $f = G\cdot H$, where $G, H \in \Q[x]$, then it can also be written as $f = g\cdot h$, where $g, h \in \Z[x]$, and $g$ and $h$ are rational multiples of $G$ and $H$, respectively. In particular, $\deg g = \deg G$ and $\deg h = \deg H$.</p>
+</div>
+<div class="box proof">
+  <p>Write $G = r\,g_0$ and $H = s\,h_0$, where $r, s$ are positive rational numbers and $g_0, h_0 \in \Z[x]$ are primitive. Let $rs = \frac uv$ in lowest terms, with $v \ge 1$. Then
+  $$v\,f = u\cdot g_0h_0.$$
+  Take the content of both sides. The content of the left side is $v\cdot c(f)$. The content of the right side is $u$, since $g_0h_0$ is primitive by Gauss's lemma. So $v \cdot c(f) = u$, hence $v \mid u$. Since $\gcd(u,\,v) = 1$, we get $v = 1$, and $rs = u$ is an integer. Thus $f = (u\,g_0)\cdot h_0$ is the desired factorization.</p>
+</div>
+
+<div class="box cor" data-title="it is enough to look for factors with integer coefficients">
+  <p>A polynomial $f \in \Z[x]$ of degree at least $1$ is irreducible over $\Q$ if and only if it cannot be written as the product of two polynomials with <em>integer</em> coefficients, each of degree at least $1$. If the leading coefficient of $f$ is $1$, then the factors can also be chosen with leading coefficient $1$.</p>
+</div>
+<div class="box proof">
+  <p>The first statement follows immediately from the second form. If $f = gh$ with $g, h \in \Z[x]$, then the leading coefficient of $f$ is the product of the leading coefficients of $g$ and $h$. If it is $1$, then the two leading coefficients are $1$ and $1$, or $-1$ and $-1$. In the latter case, $f = (-g)(-h)$ is the factorization we want.</p>
+</div>
+
+<div class="box note">
+  <p>In competition problems the question often appears in this form: “Prove that $f$ cannot be written as the product of two nonconstant polynomials with integer coefficients.” By Gauss's lemma, this is the same as irreducibility over $\Q$. Caution: in a factorization “over $\Z$,” constant factors may also count, for example $2x + 4 = 2\cdot(x + 2)$. This polynomial is irreducible over $\Q$, since it is linear. If a problem is phrased this way, read carefully whether it is talking about “nonconstant” factors.</p>
+</div>
+
+<p>Thanks to Gauss's lemma, we can now work with integer coefficients: we can compare coefficients and use divisibility arguments.</p>
+
+<div class="box example" data-title="$x^4 + x + 1$: comparing coefficients">
+  <p><strong>Problem.</strong> Is $f(x) = x^4 + x + 1$ irreducible over $\Q$?</p>
+  <p><strong>Solution.</strong> By Gauss's lemma, it is enough to look for factors with integer coefficients and leading coefficient $1$. A linear factor would mean an integer root, which must divide the constant term. But $f(1) = 3$ and $f(-1) = 1$, so there is no such factor. That leaves the case of two quadratic factors:
+  $$\begin{aligned}&x^4 + x + 1\\ &= (x^2 + ax + b)(x^2 + cx + d),\end{aligned}$$
+  where $a, b, c, d \in \Z$. Comparing coefficients: for $x^3$ we get $a + c = 0$, for $x$ we get $ad + bc = 1$, and for the constant term $bd = 1$. The last one gives $b = d = 1$ or $b = d = -1$. In both cases $ad + bc = b(a + c) = 0 \ne 1$. Contradiction, so $f$ is irreducible.</p>
+  <p><em>What should we watch out for?</em> Without Gauss's lemma, $a, b, c, d$ could be rational numbers, and the equation $bd = 1$ would have infinitely many solutions. The integer coefficients are what made the case analysis finite.</p>
+</div>
+
+<div class="box method" data-title="values at integer points">
+  <p>If $f = gh$ with factors that have integer coefficients, then for every integer $a$, $f(a) = g(a)\,h(a)$ is a product of integers. If $f(a)$ is “small” (for example, $\pm1$ or a prime), then $g(a)$ and $h(a)$ can take only a few values. If this happens at many points, then $g$ or $g \pm h$ takes a prescribed value at too many points, and the identity theorem leads to a contradiction.</p>
+</div>
+
+<div class="box example" data-title="Schur's problem: $(x - a_1)\cdots(x - a_n) - 1$">
+  <p><strong>Problem</strong> (I. Schur, classic). Let $a_1, \ldots, a_n$ be distinct integers. Prove that
+  $$f(x) = (x - a_1)(x - a_2)\cdots(x - a_n) - 1$$
+  is irreducible over $\Q$.</p>
+  <p><strong>Solution.</strong> Suppose, for contradiction, that $f = gh$, where by Gauss's lemma $g, h \in \Z[x]$ have degree at least $1$. Then $\deg g, \deg h \lt n$. For every $i$ we have $g(a_i)\,h(a_i) = f(a_i) = -1$, and both factors are integers. So $\{g(a_i), h(a_i)\} = \{1, -1\}$, that is,
+  $$g(a_i) + h(a_i) = 0 \qquad (i = 1, \ldots, n).$$
+  The polynomial $g + h$ has degree less than $n$ (or $g + h$ is the zero polynomial), and it has $n$ distinct roots. A nonzero polynomial has at most as many roots as its degree, so $g + h = 0$, that is, $h = -g$. Then $f = -g^2$, and the leading coefficient of $f$ is the negative of the square of the leading coefficient of $g$, so it is negative. But the leading coefficient of $f$ is $1$. Contradiction.</p>
+  <p><em>Why does this idea work?</em> We do not know the coefficients, so we cannot compare them. But we do know the value of $f$ at $n$ points, and this is a strong constraint on the factors as well. The same idea also works in a harder version among the problems (see Problem 14).</p>
+</div>
+
+<h2>Eisenstein's Criterion</h2>
+<p>For higher degrees, comparing coefficients is hopeless. Eisenstein's criterion decides with a single prime, at a glance.</p>
+
+<div class="box thm" data-title="Eisenstein's criterion">
+  <p>Let $f(x) = a_nx^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0 \in \Z[x]$, $n \ge 1$, and let $p$ be a prime such that
+  $$\begin{gathered}p \nmid a_n,\\ p \mid a_{n-1},\ \ldots,\ p \mid a_1,\ p \mid a_0,\\ p^2 \nmid a_0.\end{gathered}$$
+  Then $f$ is irreducible over $\Q$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 124" role="img" aria-label="The Eisenstein conditions: p does not divide the leading coefficient, p divides all the others, and p squared does not divide the constant term">
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="14" y="20" width="64" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/>
+      <rect x="88" y="20" width="64" height="40" rx="6"/>
+      <rect x="162" y="20" width="64" height="40" rx="6"/>
+      <rect x="310" y="20" width="64" height="40" rx="6"/>
+      <rect x="384" y="20" width="64" height="40" rx="6" fill="var(--thm-soft)" stroke="var(--thm)"/>
+    </g>
+    <g font-size="20" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="46" y="47">a<tspan font-size="14" dy="4">n</tspan></text>
+      <text x="120" y="47">a<tspan font-size="14" dy="4">n−1</tspan></text>
+      <text x="194" y="47">a<tspan font-size="14" dy="4">n−2</tspan></text>
+      <text x="342" y="47">a<tspan font-size="14" dy="4">1</tspan></text>
+      <text x="416" y="47">a<tspan font-size="14" dy="4">0</tspan></text>
+    </g>
+    <text x="268" y="46" font-size="20" fill="currentColor" text-anchor="middle">⋯</text>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="46" y="84"><tspan font-style="italic">p</tspan> ∤</text>
+      <text x="120" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="194" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="268" y="84">⋯</text>
+      <text x="342" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="416" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="416" y="112"><tspan font-style="italic">p</tspan>² ∤</text>
+    </g>
+  </svg>
+  <figcaption>The Eisenstein conditions: $p$ does not divide the leading coefficient, it divides all the other coefficients, but $p^2$ no longer divides the constant term. So modulo $p$, we have $f \equiv a_nx^n$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Suppose, for contradiction, that $f$ is reducible. By Gauss's lemma, $f = gh$, where
+  $$g = b_kx^k + \ldots + b_0,\quad h = c_mx^m + \ldots + c_0$$
+  have integer coefficients, $k, m \ge 1$, and $k + m = n$.</p>
+  <p><em>The constant terms.</em> $a_0 = b_0c_0$ is divisible by $p$ but not by $p^2$. Hence exactly one of $b_0$ and $c_0$ is divisible by $p$: if both were, we would have $p^2 \mid a_0$. By symmetry, we may assume that $p \mid b_0$ and $p \nmid c_0$.</p>
+  <p><em>The first “bad” coefficient.</em> Since $a_n = b_kc_m$ and $p \nmid a_n$, we have $p \nmid b_k$. So there is an index $r$ with $p \nmid b_r$; let $r$ be the smallest such index. Then $1 \le r \le k \le n - 1$. The coefficient of $x^r$ in $f$ is
+  $$a_r = b_rc_0 + b_{r-1}c_1 + \ldots + b_0c_r$$
+  (where $c_j = 0$ if $j \gt m$). Here $b_{r-1}, \ldots, b_0$ are all divisible by $p$, so $a_r \equiv b_rc_0 \pmod p$. This is not divisible by $p$, since $p \nmid b_r$ and $p \nmid c_0$. But $r \le n - 1$, so by hypothesis $p \mid a_r$. Contradiction.</p>
+</div>
+
+<div class="box example" data-title="$x^n - 2$ is irreducible for every $n$">
+  <p>Take the prime $p = 2$: the leading coefficient is $1$, the middle coefficients are $0$ (which is divisible by $2$), the constant term is $-2$, and $4 \nmid -2$. By Eisenstein's criterion, $x^n - 2$ is irreducible for every $n \ge 1$. In the same way, $x^n - p$ is irreducible for every prime $p$, and so is, for example, $x^n - 12$ (with the prime $p = 3$).</p>
+  <p><strong>Corollary.</strong> $\sqrt[n]2$ is not a root of any nonzero polynomial with rational coefficients of degree less than $n$. So if $q_0 + q_1\sqrt[n]2 + q_2\sqrt[n]{4} + \ldots + q_{n-1}\sqrt[n]{2^{n-1}} = 0$ with rational $q_i$, then every $q_i = 0$. This also shows that over $\Q$ there are irreducible polynomials of <em>every degree</em>.</p>
+</div>
+
+<p>For many polynomials, Eisenstein's criterion does not apply directly, but it does after a simple substitution.</p>
+
+<div class="box lemma" data-title="shifting">
+  <p>If $f \in \Q[x]$ and $a \in \Q$, then $f(x)$ and $f(x + a)$ are either both irreducible or both reducible.</p>
+</div>
+<div class="box proof">
+  <p>If $f(x) = g(x)h(x)$, then $f(x + a) = g(x + a)\,h(x + a)$. The substitution $x \mapsto x + a$ changes neither the degree nor the leading coefficient, and it takes polynomials with rational coefficients to polynomials with rational coefficients. The same works in the other direction with the substitution $x \mapsto x - a$.</p>
+</div>
+
+<div class="box example" data-title="the $p$th cyclotomic polynomial">
+  <p><strong>Problem.</strong> Let $p$ be a prime. Prove that
+  $$\Phi_p(x) = x^{p-1} + x^{p-2} + \ldots + x + 1$$
+  is irreducible over $\Q$.</p>
+  <p><strong>Solution.</strong> Eisenstein's criterion does not apply to $\Phi_p$ directly, since all of its coefficients are $1$. By the formula for the sum of a geometric series, $\Phi_p(x) = \dfrac{x^p - 1}{x - 1}$ for $x \ne 1$. Let's shift: replacing $x$ with $x + 1$, the binomial theorem gives
+  $$\begin{aligned}
+  \Phi_p(x + 1) &= \frac{(x+1)^p - 1}{x} = \sum_{k=1}^{p}\binom pk x^{k-1}\\
+  &= x^{p-1} + \binom p{p-1}x^{p-2} + \ldots\\
+  &\qquad + \binom p2x + \binom p1.
+  \end{aligned}$$
+  (The two polynomials agree at infinitely many points, so they are identical.) Here the leading coefficient is $1$. The other coefficients are $\binom pk$ with $1 \le k \le p - 1$, and these are all divisible by $p$. The constant term is $\binom p1 = p$, which is not divisible by $p^2$. By Eisenstein's criterion, $\Phi_p(x+1)$ is irreducible, so by the shifting lemma, so is $\Phi_p(x)$.</p>
+  <p>For example, for $p = 5$ we get $\Phi_5(x + 1) = x^4 + 5x^3 + 10x^2 + 10x + 5$. Since the roots of $\Phi_p$ are the primitive $p$th roots of unity, by part 1 of the corollary such an $\varepsilon$ is not a root of any nonzero rational polynomial of degree less than $p-1$. So $x^p - 1 = (x - 1)\,\Phi_p(x)$ is the complete factorization of $x^p - 1$ over $\Q$.</p>
+  <p>It also follows (as we announced in the lesson <a href="7-algebra-04.html">Roots of Unity and Their Applications</a>) that if $c_0 + c_1\varepsilon + \ldots + c_{p-1}\varepsilon^{p-1} = 0$ with rational $c_j$, then the polynomial $\sum c_jx^j$ is divisible by $\Phi_p$ (by the lemma). Its degree is at most $p - 1$, so it is a constant multiple of $\Phi_p$, and therefore $c_0 = c_1 = \ldots = c_{p-1}$.</p>
+</div>
+
+<div class="box example" data-title="$x^4 + 1$ is irreducible">
+  <p>Now we can also answer Question 1 of the introduction:
+  $$(x + 1)^4 + 1 = x^4 + 4x^3 + 6x^2 + 4x + 2.$$
+  With the prime $p = 2$, the Eisenstein conditions hold ($2 \nmid 1$; $2 \mid 4, 6, 4, 2$; $4 \nmid 2$). So $x^4 + 1$ is irreducible over $\Q$: the $\sqrt2$ in the real factorization cannot be avoided.</p>
+</div>
+
+<div class="box note" data-title="reversed Eisenstein">
+  <p>If $a_0 \ne 0$, then the “reversed” polynomial $f^*(x) = x^nf\!\left(\frac1x\right) = a_0x^n + a_1x^{n-1} + \ldots + a_n$ is irreducible if and only if $f$ is. Indeed, if $f = gh$, then $f^* = g^*h^*$, and since $a_0 = g(0)h(0) \ne 0$, the degrees of $g^*$ and $h^*$ are the same as those of $g$ and $h$. So Eisenstein's criterion also works “in reverse”: if $p \nmid a_0$, $p \mid a_1, \ldots, a_n$, and $p^2 \nmid a_n$, then $f$ is irreducible.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Eisenstein's criterion is a sufficient condition, not a necessary one.</strong> If it fails for every prime, nothing follows. It does not apply to $x^2 + 1$ with any prime, yet $x^2 + 1$ is irreducible (after a shift we get $x^2 + 2x + 2$, which is an Eisenstein polynomial). The condition $p^2 \nmid a_0$ cannot be dropped either: for the polynomial $x^2 - 4 = (x - 2)(x + 2)$, $2$ divides the non-leading coefficients; it is just that $4 \mid -4$.</p>
+</div>
+
+<h2>Reduction Modulo $p$</h2>
+<p>In the proof of Eisenstein's criterion, we were really computing with the coefficients modulo $p$. Now we turn this idea into a method of its own: the factorization of a polynomial can also be seen in its “shadow” modulo $p$.</p>
+
+<div class="box def" data-title="congruence of polynomials">
+  <p>Let $p$ be a prime and $f, g \in \Z[x]$. We say that $f \equiv g \pmod p$ if their corresponding coefficients are congruent modulo $p$, that is, every coefficient of $f - g$ is divisible by $p$. The <strong>degree modulo $p$</strong> of a polynomial $f \not\equiv 0$ is the largest index $i$ with $p \nmid a_i$.</p>
+</div>
+
+<p>The rules for congruences of numbers carry over. If $f \equiv f_1$ and $g \equiv g_1$, then $f + g \equiv f_1 + g_1$ and $fg \equiv f_1g_1 \pmod p$, because the coefficients of a product are sums of products of coefficients. Moreover, $f(a) \equiv f_1(a) \pmod p$ for every integer $a$. This step is called <strong>reduction modulo $p$</strong>: instead of the polynomial itself, we compute with the remainders of its coefficients.</p>
+
+<div class="box lemma" data-title="degrees modulo $p$ add up">
+  <p>If $g \not\equiv 0$ and $h \not\equiv 0 \pmod p$, then $gh \not\equiv 0 \pmod p$, and the degree of $gh$ modulo $p$ is the sum of the degrees of $g$ and $h$ modulo $p$.</p>
+</div>
+<div class="box proof">
+  <p>Let the degree of $g$ modulo $p$ be $k$, and that of $h$ be $m$. If $i \gt k$, then $p \mid b_i$; if $j \gt m$, then $p \mid c_j$. In the product $gh$, the coefficient of $x^{k+m}$ is $b_kc_m + \sum_{i \ne k} b_ic_{k+m-i}$, and in every term with $i \ne k$, either $i \gt k$ or $j = k + m - i \gt m$. So this coefficient is $\equiv b_kc_m \not\equiv 0$. If $t \gt k + m$, then every term of the coefficient of $x^t$ has $i \gt k$ or $j \gt m$, so this coefficient is divisible by $p$.</p>
+</div>
+
+<p>This is Gauss's lemma “seen from the top”: there we looked at the smallest indices not divisible by $p$, and here at the largest. A primitive polynomial is exactly one that is $\not\equiv 0$ for every $p$. So Gauss's lemma says that modulo $p$, the product of two nonzero polynomials is nonzero.</p>
+
+<div class="box def" data-title="polynomial irreducible modulo $p$">
+  <p>Let $f \in \Z[x]$ have degree at least $1$, let $p$ be a prime, and suppose $p \nmid a_n$ ($p$ does not divide the leading coefficient). We say that $f$ is <strong>reducible modulo $p$</strong> if there are polynomials $g, h \in \Z[x]$ of degree at least $1$ whose leading coefficients are not divisible by $p$, such that $f \equiv gh \pmod p$. Otherwise $f$ is <strong>irreducible modulo $p$</strong>.</p>
+</div>
+<p>By the previous lemma, in this case $\deg g + \deg h = \deg f$, since here the degrees modulo $p$ are the actual degrees.</p>
+
+<div class="box thm" data-title="reduction modulo $p$">
+  <p>Let $f \in \Z[x]$, $\deg f = n$, and let $p$ be a prime that does not divide the leading coefficient of $f$. If $f$ has a divisor of degree $k$ over $\Q$ ($1 \le k \le n - 1$), then there are $g, h \in \Z[x]$ with $\deg g = k$ and $\deg h = n - k$ whose leading coefficients are not divisible by $p$, such that $f \equiv gh \pmod p$.</p>
+  <p>In particular: <strong>if $f$ is irreducible modulo $p$, then it is also irreducible over $\Q$.</strong></p>
+</div>
+<div class="box proof">
+  <p>By the second form of Gauss's lemma, $f = gh$, where $g, h \in \Z[x]$, $\deg g = k$, and $\deg h = n - k$. The product of the leading coefficients is $a_n$, and $p \nmid a_n$, so $p$ divides neither leading coefficient. And of course $f = gh$ implies $f \equiv gh \pmod p$.</p>
+</div>
+
+<p>Modulo $p$ there are only finitely many polynomials of a given degree (the coefficients come from $0, 1, \ldots, p-1$). So for small $p$ and small degree, every possibility can be checked. Two tools help with this.</p>
+
+<div class="box lemma" data-title="root modulo $p$ and linear factor">
+  <p>Let $f \in \Z[x]$, $p \nmid a_n$, $\deg f \ge 2$. Then $f$ has a linear factor modulo $p$ (that is, $f \equiv gh \pmod p$, where $\deg g = 1$ and $p$ does not divide the leading coefficient of $g$) if and only if there is an integer $a$ with $f(a) \equiv 0 \pmod p$. So if none of $f(0), f(1), \ldots, f(p-1)$ is divisible by $p$, then $f$ has no divisor of degree $1$ (or of degree $n-1$) over $\Q$ either. For $f$ of degree $2$ or $3$, this means that $f$ is irreducible modulo $p$.</p>
+</div>
+<div class="box proof">
+  <p>If $f \equiv (ux + v)\,h$ and $p \nmid u$, let $w$ be the inverse of $u$ modulo $p$ (<a href="../6/6-number-theory-01.html">modular inverse</a>), and let $a = -vw$. Then $ua + v \equiv -v + v = 0$, so $f(a) \equiv 0$. Conversely, if $f(a) \equiv 0$, divide $f$ by the polynomial $x - a$, whose leading coefficient is $1$: $f = (x - a)\,q + f(a)$, where $q \in \Z[x]$ has leading coefficient $a_n$. Hence $f \equiv (x - a)\,q \pmod p$. If there were a divisor of degree $1$ or $n-1$ over $\Q$, then by the theorem $f$ would also have a linear factor modulo $p$.</p>
+</div>
+
+<div class="box lemma" data-title="division test modulo $p$">
+  <p>Let $g \in \Z[x]$ have degree at least $1$ and leading coefficient $1$, and divide $f \in \Z[x]$ by $g$: $f = gq + r$, where $q, r \in \Z[x]$, and $r = 0$ or $\deg r \lt \deg g$. Then there exists $h \in \Z[x]$ with $f \equiv gh \pmod p$ if and only if $r \equiv 0 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>If $r \equiv 0$, then $h = q$ works. Conversely, if $f \equiv gh$, then $g\,(q - h) \equiv -r$. If $q - h \not\equiv 0$, then by the lemma the degree of the left side modulo $p$ would be at least $\deg g$ (the leading coefficient of $g$ is $1$). The right side, however, is either $\equiv 0$ or has degree modulo $p$ at most $\deg r \lt \deg g$. This is impossible, so $q - h \equiv 0$, and therefore $r \equiv 0$.</p>
+</div>
+
+<div class="box example" data-title="$x^4 + x + 1$ modulo $2$">
+  <p>We have already seen, by comparing coefficients, that $x^4 + x + 1$ is irreducible. Now we prove the same thing modulo $2$.</p>
+  <p>Roots modulo $2$: $f(0) = 1$ and $f(1) = 3$, and neither is even. So there is no linear factor modulo $2$. If $f \equiv gh$ with two quadratic factors, then the odd leading coefficients are $\equiv 1$, so each of $g$ and $h$ is congruent to one of the polynomials
+  $$x^2,\quad x^2 + 1,\quad x^2 + x,\quad x^2 + x + 1.$$
+  The first three have a root modulo $2$ ($0$ or $1$), and then $f$ would have one too. That leaves $g \equiv h \equiv x^2 + x + 1$, but
+  $$\begin{aligned}&(x^2 + x + 1)^2\\ &= x^4 + 2x^3 + 3x^2 + 2x + 1\\ &\equiv x^4 + x^2 + 1 \not\equiv x^4 + x + 1.\end{aligned}$$
+  So $f$ is irreducible modulo $2$, and hence also over $\Q$.</p>
+</div>
+
+<p>Sometimes a single prime is not enough, but by using several primes together, all of the possible degree splittings can be ruled out.</p>
+
+<div class="box example" data-title="a degree argument with two primes">
+  <p><strong>Problem.</strong> Prove that $f(x) = x^4 + x^3 + x + 2$ is irreducible over $\Q$.</p>
+  <p><strong>Solution.</strong> In a factorization over $\Q$, the degrees of the factors would be $1 + 3$ or $2 + 2$. We rule out the two cases with two different primes. The leading coefficient is $1$, which neither prime divides.</p>
+  <p><em>No root modulo $3$:</em> $f(0) = 2$, $f(1) = 5 \equiv 2$, $f(2) = 28 \equiv 1 \pmod 3$. By the lemma, $f$ has no divisor of degree $1$ (and hence none of degree $3$) over $\Q$.</p>
+  <p><em>No $2 + 2$ splitting modulo $2$:</em> if there were one, then $f \equiv x^4 + x^3 + x \equiv (x^2 + ax + b)(x^2 + cx + d) \pmod 2$ for some $a, b, c, d \in \{0, 1\}$. Comparing coefficients modulo $2$:
+  $$\begin{gathered}a + c \equiv 1,\quad b + d + ac \equiv 0,\\ ad + bc \equiv 1,\quad bd \equiv 0.\end{gathered}$$
+  Since $bd \equiv 0$, $b$ or $d$ is even. The two factors play symmetric roles, so we may assume $b = 0$. Then $ad \equiv 1$, so $a = d = 1$, and $a + c \equiv 1$ gives $c = 0$. But then $b + d + ac = 0 + 1 + 0 = 1 \not\equiv 0$. Contradiction.</p>
+  <p>So by the theorem, $f$ has no $2 + 2$ factorization over $\Q$ either, and therefore it is irreducible.</p>
+  <p><em>Why did we need two primes?</em> Modulo $2$ the polynomial is reducible: $f \equiv x\,(x^3 + x^2 + 1)$. Modulo $3$ as well: $f \equiv (x^2 + 1)(x^2 + x + 2)$. Neither prime settles the question on its own, but one rules out the $1 + 3$ splitting and the other the $2 + 2$ splitting. Here Eisenstein's criterion does not apply with any prime, and there is no rational root either.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Two common mistakes in reduction modulo $p$.</strong></p>
+  <ol>
+    <li><em>$p$ divides the leading coefficient.</em> Then the degree drops, and the method tells us nothing. For example, $f = 2x^2 + 3x + 1 = (2x + 1)(x + 1)$ is reducible, but $f \equiv x + 1 \pmod 2$ is linear, so it is “irreducible.”</li>
+    <li><em>The converse.</em> If $f$ is reducible modulo $p$, it does <strong>not</strong> follow that it is reducible over $\Q$. The polynomial $x^4 + 1$ is irreducible, yet it is reducible modulo $2$, $3$, and $5$ (in this order):
+    $$\begin{aligned}
+    x^4 + 1 &\equiv (x + 1)^4,\\
+    x^4 + 1 &\equiv (x^2 + x + 2)(x^2 + 2x + 2),\\
+    x^4 + 1 &\equiv (x^2 + 2)(x^2 + 3).
+    \end{aligned}$$
+    In fact (we do not prove this here), $x^4 + 1$ is reducible modulo $p$ for every prime $p$. So there are irreducible polynomials whose irreducibility cannot be proved by reduction modulo any single prime.</li>
+  </ol>
+</div>
+
+<h2>The Size of the Roots and Irreducibility</h2>
+<p>The third family of tools uses the absolute values of the complex roots. The basic idea: if $f = gh$ and the leading coefficient of $g$ is $1$, then by Vieta's formulas, $\abs{g(0)}$ is the product of the absolute values of the roots of $g$. The roots of $g$ are also roots of $f$. So if we know that the roots of $f$ are “large” or “small,” then we also know something about the size of $g(0)$.</p>
+
+<div class="box thm" data-title="prime constant term and dominant constant term">
+  <p>Let $f(x) = x^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0 \in \Z[x]$, $n \ge 2$, and suppose that $\abs{a_0} = p$ is a prime and
+  $$p \gt 1 + \abs{a_{n-1}} + \ldots + \abs{a_1}.$$
+  Then $f$ is irreducible over $\Q$.</p>
+</div>
+<div class="box proof">
+  <p><em>Every root lies outside the unit circle in the complex plane.</em> If $\abs z \le 1$, then by the triangle inequality
+  $$\begin{aligned}
+  &\abs{z^n + a_{n-1}z^{n-1} + \ldots + a_1z}\\
+  &\le \abs{z}^n + \abs{a_{n-1}}\abs{z}^{n-1} + \ldots\\
+  &\qquad + \abs{a_1}\abs{z}\\
+  &\le 1 + \abs{a_{n-1}} + \ldots + \abs{a_1}\\
+  &\lt p = \abs{a_0},
+  \end{aligned}$$
+  so $f(z) \ne 0$. Hence every root of $f$ satisfies $\abs z \gt 1$.</p>
+  <p><em>The constant term of one of the factors is $\pm1$.</em> If $f$ were reducible, then by Gauss's lemma $f = gh$, where $g, h \in \Z[x]$ have leading coefficient $1$ and both have degree at least $1$. Then $g(0)h(0) = a_0 = \pm p$, and $p$ is prime, so one of $g(0)$ and $h(0)$ is $\pm1$, say $\abs{g(0)} = 1$. Let the roots of $g$ be $\beta_1, \ldots, \beta_k$ ($k \ge 1$). Then $g(x) = (x - \beta_1)\cdots(x - \beta_k)$, so
+  $$1 = \abs{g(0)} = \abs{\beta_1}\cdots\abs{\beta_k}.$$
+  But every $\beta_i$ is also a root of $f$, so $\abs{\beta_i} \gt 1$, and the product is greater than $1$. Contradiction.</p>
+</div>
+<p>For example, $x^4 + 2x^3 - x + 5$ is irreducible, since $5$ is prime and $5 \gt 1 + 2 + 0 + 1 = 4$.</p>
+
+<p>In IMO 1993/1 (International Mathematical Olympiad 1993, Problem 1), the constant term ($3$) is not dominant; in fact, all of the roots but one lie <em>inside</em> the unit circle. Still, the idea is the same: we compute the product of the absolute values of the roots in two ways. In the figure below, you can see where the roots of the polynomial $x^n + ax^{n-1} + c$ lie.</p>
+
+<figure class="geo" data-bbox="-7.5,8.3,7.5,-2.9" data-axis="true" data-hint="Move the sliders: n is the degree, and a and c are the coefficients. The case of IMO 1993/1: a = 5, c = 3.">
+  <script type="text/geo">
+    const sn = b.create('slider', [[-7, 7.6], [-3.6, 7.6], [2, 5, 10]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const sa = b.create('slider', [[-7, 6.8], [-3.6, 6.8], [-6, 5, 6]], {name: 'a', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const sc = b.create('slider', [[-7, 6.0], [-3.6, 6.0], [1, 3, 5]], {name: 'c', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    b.create('circle', [[0, 0], 1], {strokeColor: C.green, strokeWidth: 2, fixed: true, highlight: false});
+    // Durand–Kerner iteration for the roots of z^n + a z^(n-1) + c
+    const solve = (n, a, c) => {
+      const ev = (re, im) => {
+        let pr = 1, pi = 0;
+        for (let k = 0; k < n - 1; k++) { const t = pr * re - pi * im; pi = pr * im + pi * re; pr = t; }
+        const qr = pr * re - pi * im, qi = pr * im + pi * re;
+        return [qr + a * pr + c, qi + a * pi];
+      };
+      let z = [];
+      for (let k = 0; k < n; k++) { const ang = 2 * Math.PI * k / n + 0.4; const r = 1 + Math.abs(a) * 0.5; z.push([r * Math.cos(ang), r * Math.sin(ang)]); }
+      for (let it = 0; it < 600; it++) {
+        const nz = [];
+        for (let k = 0; k < n; k++) {
+          const [fr, fi] = ev(z[k][0], z[k][1]);
+          let dr = 1, di = 0;
+          for (let j = 0; j < n; j++) { if (j === k) continue; const er = z[k][0] - z[j][0], ei = z[k][1] - z[j][1]; const t = dr * er - di * ei; di = dr * ei + di * er; dr = t; }
+          const den = dr * dr + di * di || 1e-30;
+          nz.push([z[k][0] - (fr * dr + fi * di) / den, z[k][1] - (fi * dr - fr * di) / den]);
+        }
+        z = nz;
+      }
+      return z;
+    };
+    let key = '', roots = [];
+    const R = () => { const n = sn.Value(), a = sa.Value(), c = sc.Value(), k = n + ',' + a + ',' + c; if (k !== key) { key = k; roots = solve(n, a, c); } return roots; };
+    const md = (r) => Math.hypot(r[0], r[1]);
+    for (let i = 0; i < 10; i++) {
+      b.create('point', [() => { const r = R()[i]; return r && md(r) > 1 + 1e-6 ? r[0] : 100; }, () => { const r = R()[i]; return r ? r[1] : 100; }], {name: '', fixed: true, size: 4, color: C.red, highlight: false, showInfobox: false});
+      b.create('point', [() => { const r = R()[i]; return r && md(r) <= 1 + 1e-6 ? r[0] : 100; }, () => { const r = R()[i]; return r ? r[1] : 100; }], {name: '', fixed: true, size: 4, color: C.blue, highlight: false, showInfobox: false});
+    }
+    const term = (a, e) => { if (a === 0) return ''; const s = a > 0 ? ' + ' : ' - '; const m = Math.abs(a) === 1 ? '' : String(Math.abs(a)); return s + m + (e === 1 ? 'x' : 'x^{' + e + '}'); };
+    b.create('text', [0.4, 7.6, () => 'f(x) = x^{' + sn.Value() + '}' + term(sa.Value(), sn.Value() - 1) + ' + ' + sc.Value()], {useKatex: true, fontSize: 15, anchorY: 'middle', fixed: true});
+    b.create('text', [0.4, 6.8, () => { const rs = R(); let o = 0, i = 0; rs.forEach(r => { if (md(r) > 1 + 1e-6) o++; else i++; }); return 'outside: ' + o + ', inside: ' + i; }], {fontSize: 14, anchorY: 'middle', fixed: true});
+    b.create('text', [0.4, 6.0, () => '|a| > 1 + c: ' + (Math.abs(sa.Value()) > 1 + sc.Value() ? 'yes' : 'no')], {fontSize: 14, anchorY: 'middle', fixed: true});
+  </script>
+  <figcaption>The complex roots of the polynomial $x^n + ax^{n-1} + c$: the roots outside the unit circle (green) are shown in red, and those inside it (or on it) in blue; their numbers are shown in the upper right. If $\abs a \gt 1 + c$, then there is always exactly one root outside, near $-a$. The other roots lie along a small circle of radius approximately $\sqrt[n-1]{c/\abs a}$.</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 1993/1">
+  <p><strong>Problem.</strong> Let $n \ge 2$ and $f(x) = x^n + 5x^{n-1} + 3$. Prove that $f$ cannot be written as the product of two nonconstant polynomials with integer coefficients.</p>
+  <p><strong>Idea.</strong> If $f = gh$, then $g(0)h(0) = 3$, so for one of the factors, say $g$, we have $\abs{g(0)} = 1$. We would like to say something about this factor by way of its roots. For a root $\beta$, the equation $f(\beta) = 0$ means that $\beta^{n-1}(\beta + 5) = -3$. Two products formed from the roots of $g$ show up here: $\prod\abs{\beta_i}$, which we know ($=1$), and $\prod\abs{\beta_i + 5}$, which is related to $g(-5)$.</p>
+  <p><strong>Solution.</strong> Suppose, for contradiction, that $f = gh$, where $g, h \in \Z[x]$ are nonconstant. The product of the leading coefficients is $1$, so (multiplying both by $-1$ if necessary) we may assume that both have leading coefficient $1$. Since $g(0)h(0) = f(0) = 3$, the constant term of one of the factors is $\pm1$. Let this factor be $g$, let its degree be $k$ ($1 \le k \le n - 1$), and let its roots be $\beta_1, \ldots, \beta_k$. Then $g(x) = \prod_{i=1}^{k}(x - \beta_i)$, and
+  $$\abs{\beta_1\beta_2\cdots\beta_k} = \abs{g(0)} = 1.$$
+  Every $\beta_i$ is a root of $f$, so $\beta_i^{n-1}(\beta_i + 5) = -3$. Multiplying these $k$ equations together and taking absolute values, we get
+  $$\abs{\beta_1\cdots\beta_k}^{n-1}\cdot\prod_{i=1}^{k}\abs{\beta_i + 5} = 3^k,$$
+  that is,
+  $$\prod_{i=1}^{k}\abs{\beta_i + 5} = 3^k.$$
+  On the other hand, $g(-5) = \prod_{i=1}^{k}(-5 - \beta_i) = (-1)^k\prod_{i=1}^{k}(\beta_i + 5)$, so $\abs{g(-5)} = 3^k$. But $g(-5)\,h(-5) = f(-5) = (-5)^{n-1}\cdot 0 + 3 = 3$, and $h(-5)$ is an integer, so $g(-5) \mid 3$. Hence $3^k \le 3$, that is, $k = 1$.</p>
+  <p>Then $g$ has degree $1$ and leading coefficient $1$, so $f$ has an integer root, and this root divides $3$. Let's check the candidates:
+  $$\begin{aligned}
+  f(1) &= 9,\qquad f(3) = 8\cdot 3^{n-1} + 3 \gt 0,\\
+  f(-1) &= (-1)^{n-1}\cdot 4 + 3 \in \{7, -1\},\\
+  f(-3) &= 2\cdot(-3)^{n-1} + 3.
+  \end{aligned}$$
+  The last number is odd, so it is not zero. None of the candidates is a root, a contradiction.</p>
+  <p><em>How could we come up with this?</em> The figure shows that one root is large (about $-5$) and the others are small. A factor that does not contain the large root would have only small roots, and its constant term would be less than $1$ in absolute value. This is Perron's idea (see Going further below). The “small” roots, however, are hard to estimate precisely, so the solution used a simpler, exact product identity instead.</p>
+</div>
+
+<details class="more"><summary>Going further: the criteria of Perron and Cohn</summary>
+  <p><strong>Perron's theorem (1907).</strong> Let $f(x) = x^n + a_{n-1}x^{n-1} + \ldots + a_0 \in \Z[x]$, $a_0 \ne 0$, and
+  $$\abs{a_{n-1}} \gt 1 + \abs{a_{n-2}} + \ldots + \abs{a_1} + \abs{a_0}.$$
+  Then $f$ is irreducible over $\Q$.</p>
+  <p>The proof has two steps. (1) Under this condition, $f$ has exactly one root outside the unit circle, and the other $n - 1$ roots have absolute value less than $1$. This can be proved with Rouché's theorem from complex analysis, which is beyond the scope of our curriculum. (2) If $f = gh$, then one of the factors, say $g$, does not contain the outer root. So every root of $g$ lies inside the unit circle, and $0 \lt \abs{g(0)} \lt 1$. But $g(0)$ is a nonzero integer, a contradiction. The polynomial of IMO 1993/1 satisfies Perron's condition ($5 \gt 1 + 3$). In a competition solution, however, step (1) must not be used without proof, which is why we looked for an elementary approach.</p>
+  <p><strong>Cohn's criterion.</strong> If a prime $p$ with at least two digits has base-10 representation $\overline{a_na_{n-1}\ldots a_0}$ ($n \ge 1$), then the polynomial $a_nx^n + \ldots + a_1x + a_0$ is irreducible. For example, $1009$ is prime, so $x^3 + 9$ is irreducible. (Of course, we can also see this directly.) Here, too, the proof depends on where the roots lie. One can show that every root $\beta$ of the polynomial satisfies $\abs{10 - \beta} \gt 1$. So if we had $f = gh$, then $\abs{g(10)}$ and $\abs{h(10)}$ would both be greater than $1$, since each of them is the product of its leading coefficient and factors $\abs{10 - \beta}$. But $g(10)h(10) = f(10) = p$ is prime.</p>
+</details>
+
+<h2>Schur's Theorem: Infinitely Many Prime Divisors</h2>
+<p>Euclid's proof shows that there are infinitely many primes: if $p_1, \ldots, p_k$ were all the primes, then $p_1\cdots p_k + 1$ would be divisible by none of them. This is really an argument about a polynomial: the value of $P(x) = x + 1$ at $Q = p_1\cdots p_k$. Schur noticed that the idea generalizes to every nonconstant polynomial.</p>
+
+<div class="box def" data-title="prime divisor of a polynomial">
+  <p>A prime $p$ is a <strong>prime divisor</strong> of the polynomial $f \in \Z[x]$ if there is an integer $n$ with $p \mid f(n)$. Then $p \mid f(n + tp)$ for every integer $t$ as well. Since $f$ has only finitely many roots (if $f$ is not the zero polynomial), $n$ can be chosen so that it is positive and $f(n) \ne 0$.</p>
+</div>
+
+<div class="box thm" data-title="Schur's theorem (1912)">
+  <p>Every nonconstant polynomial $f \in \Z[x]$ has infinitely many prime divisors.</p>
+</div>
+<div class="box proof">
+  <p>Let $f(x) = a_nx^n + \ldots + a_1x + a_0$, $n \ge 1$, $a_n \ne 0$.</p>
+  <p><em>If $a_0 = 0$:</em> for every prime $p$, $f(p) \equiv f(0) = 0 \pmod p$, so every prime is a prime divisor.</p>
+  <p><em>If $a_0 \ne 0$:</em> suppose, for contradiction, that there are only finitely many prime divisors: $p_1, \ldots, p_k$. Let $Q = p_1p_2\cdots p_k$ (if $k = 0$, then $Q = 1$). Substitute $a_0Qx$ for $x$:
+  $$\begin{aligned}
+  f(a_0Qx) &= a_0 + \sum_{i=1}^{n} a_i\,a_0^i\,Q^i\,x^i\\
+  &= a_0\Bigl(1 + \sum_{i=1}^{n} a_i\,a_0^{i-1}\,Q^i\,x^i\Bigr)\\
+  &= a_0\,R(x).
+  \end{aligned}$$
+  Here $R \in \Z[x]$, $R$ has degree $n$ (its leading coefficient is $a_na_0^{n-1}Q^n \ne 0$), and the coefficient of every nonconstant term of $R$ is divisible by $Q$. So $R(m) \equiv 1 \pmod Q$ for every integer $m$.</p>
+  <p>A polynomial of degree $n$ takes each of the values $-1$, $0$, $1$ at no more than $n$ points. So there is a positive integer $m$ with $R(m) \notin \{-1, 0, 1\}$. Then $R(m)$ has a prime divisor $q$. Since $q \mid a_0R(m) = f(a_0Qm)$, $q$ is a prime divisor of $f$, so $q$ is one of the $p_j$, and hence $q \mid Q$. But $R(m) \equiv 1 \pmod Q$, so $R(m) \equiv 1 \pmod q$, while $q \mid R(m)$. Hence $q \mid 1$, a contradiction.</p>
+</div>
+
+<div class="box note">
+  <p>In the case $f(x) = x + 1$ we have $a_0 = 1$ and $R(x) = 1 + Qx$, and choosing $m = 1$ gives exactly Euclid's number $Q + 1$. “Inflating” by $Q$ ensures that the new value leaves remainder $1$ when divided by each of the old primes. Factoring out $a_0$ is needed so that the constant term is $1$ rather than $a_0$. Without this step, the value would be congruent to $a_0$ modulo $Q$, and we could say nothing about the prime divisors of $a_0$.</p>
+</div>
+
+<div class="box example" data-title="there are infinitely many primes of the form $4k + 1$">
+  <p>Consider the polynomial $f(x) = x^2 + 1$. Its prime divisors are $2$ (since $2 \mid f(1)$) and those odd primes $p$ for which the congruence $x^2 \equiv -1 \pmod p$ is solvable. In the lesson <a href="../6/6-number-theory-02.html">Fermat's Little Theorem and Wilson's Theorem</a>, we saw that these are exactly the primes $p \equiv 1 \pmod 4$. By Schur's theorem, $f$ has infinitely many prime divisors, and apart from $2$, all of them are of the form $4k + 1$. So there are infinitely many primes of the form $4k + 1$. This answers Question 4 of the introduction.</p>
+</div>
+
+<details class="more"><summary>Going further: primes in arithmetic progressions</summary>
+  <p>Dirichlet's theorem states that if $\gcd(a,\,m) = 1$, then there are infinitely many primes $p \equiv a \pmod m$. Its general proof requires analytic tools. The case $a = 1$, however, also follows from Schur's theorem if we take $f = \Phi_m$, the cyclotomic polynomial. For this, we need to show that every “large” prime divisor of $\Phi_m$ leaves remainder $1$ when divided by $m$. That requires the notion of the order of a residue, so we leave it for a later number theory lesson. In Problem 11 we handle the case $m = 3$ without orders.</p>
+</details>
+
+<div class="box warn">
+  <p>Schur's theorem does not say that every prime divides some value of $f$. For example, $3$ never divides a value of $x^2 + 1$. Nor does it say that there are infinitely many primes among the values of $f$. Even for $x^2 + 1$ we know nothing about this; it is a famous open problem. When you cite Schur's theorem in a solution, use the definition of a prime divisor (there exists $n$ with $p \mid f(n)$) precisely.</p>
+</div>
+
+<h2>Integer-Valued Polynomials</h2>
+<p>A polynomial can take integer values at every integer even if its coefficients are not integers. An example is $\binom x2 = \frac{x(x-1)}{2}$. In an <a href="../6/6-algebra-03.html">earlier lesson</a> we saw that $P$ is integer-valued if and only if
+$$P(x) = \sum_{k=0}^{d} c_k\binom xk,\qquad c_k = \Delta^kP(0) \in \Z.$$
+Now we connect this characterization with the topics of this lesson.</p>
+
+<div class="box lemma" data-title="the denominator divides $d!$">
+  <p>If $P$ is an integer-valued polynomial of degree $d$, then $d!\cdot P \in \Z[x]$.</p>
+</div>
+<div class="box proof">
+  <p>If $k \le d$, then $d!\binom xk = \frac{d!}{k!}\cdot x(x-1)\cdots(x-k+1)$, and $\frac{d!}{k!}$ is an integer. So $d!\,P = \sum c_k\,d!\binom xk$ is a combination, with integer coefficients, of polynomials with integer coefficients.</p>
+</div>
+<p>Here $d!$ cannot be replaced by a smaller number: the leading coefficient of $\binom xd$ is $\frac1{d!}$. A consequence of the lemma is that <strong>Schur's theorem also holds for integer-valued polynomials</strong>. If $P$ is nonconstant and integer-valued, then among the prime divisors of $d!P$ there are infinitely many primes greater than $d$. If such a $p$ divides $d!P(n)$, then since $p \nmid d!$, it also divides $P(n)$.</p>
+
+<div class="box thm" data-title="the greatest common divisor of the values">
+  <p>If $P = \sum_{k=0}^{d} c_k\binom xk$ is integer-valued and not the zero polynomial, then
+  $$\gcd\bigl\{P(n) : n \in \Z\bigr\} = \gcd(c_0,\, c_1,\, \ldots,\, c_d).$$</p>
+</div>
+<div class="box proof">
+  <p>Let $D$ denote the left side and $E$ the right side. For every integer $n$, the numbers $\binom nk$ are integers, so $P(n) = \sum c_k\binom nk$ is divisible by $E$; hence $E \mid D$. Conversely, by the formula for the differences,
+  $$c_k = \Delta^kP(0) = \sum_{j=0}^{k}(-1)^{k-j}\binom kj P(j),$$
+  which is a combination of the values with integer coefficients, so it is divisible by $D$. Hence $D \mid E$.</p>
+</div>
+
+<div class="box example" data-title="what is the largest number that divides every value of $n^4 - n^2$?">
+  <p>The values of $P(n) = n^4 - n^2$ for $n = 0, 1, 2, 3, 4$ are $0, 0, 12, 72, 240$. The difference table:</p>
+  <table class="compact">
+    <tr><td>$P$</td><td>$0$</td><td>$0$</td><td>$12$</td><td>$72$</td><td>$240$</td></tr>
+    <tr><td>$\Delta P$</td><td>$0$</td><td>$12$</td><td>$60$</td><td>$168$</td><td></td></tr>
+    <tr><td>$\Delta^2P$</td><td>$12$</td><td>$48$</td><td>$108$</td><td></td><td></td></tr>
+    <tr><td>$\Delta^3P$</td><td>$36$</td><td>$60$</td><td></td><td></td><td></td></tr>
+    <tr><td>$\Delta^4P$</td><td>$24$</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <p>So $n^4 - n^2 = 12\binom n2 + 36\binom n3 + 24\binom n4$, and the gcd of the values is $\gcd(12,\,36,\,24) = 12$.</p>
+  <p><em>What should we watch out for?</em> From the product form $n^4 - n^2 = (n-1)\,n\cdot n\,(n+1)$, it would be easy to think of “the product of four consecutive integers” and answer $24$. But the two middle factors are equal, not consecutive: $P(2) = 12$ is not divisible by $24$. The theorem rules out this mistake, and it also <em>proves</em> the answer: $12$ divides all of the values (because of the binomial form), and no larger number can (because $P(2) = 12$).</p>
+</div>
+
+<h2>How Do We Write It Down?</h2>
+<div class="box method" data-title="an irreducibility proof for full credit">
+  <ol>
+    <li><strong>Passing from $\Q$ to $\Z$.</strong> Say it explicitly: “By Gauss's lemma, if $f$ is reducible over $\Q$, then it is a product of two polynomials with integer coefficients, each of degree at least $1$.” If the leading coefficient of $f$ is $1$, add that the factors can also be chosen with leading coefficient $1$. This sentence is missing from many papers, and its absence costs points.</li>
+    <li><strong>Pinning down the degrees.</strong> Write out: $f = gh$, $1 \le \deg g \le n - 1$. The fact that both factors are nonconstant must actually be used in the proof (in Eisenstein's criterion, the fact that the other factor $h$ is nonconstant is what gives $r \le \deg g = n - \deg h \le n - 1$).</li>
+    <li><strong>For Eisenstein's criterion,</strong> list all three conditions with the actual numbers. For a shift, write out the shifted polynomial, and cite the fact that shifting preserves irreducibility.</li>
+    <li><strong>For a modulo $p$ argument,</strong> check and state that $p \nmid a_n$. List the values ($f(0), \ldots, f(p-1)$). If you rule out quadratic factors, show that you have checked every possibility.</li>
+    <li><strong>For root bounds,</strong> state that you are working with complex roots, that the roots of a factor are also roots of $f$, and that the identity $\abs{g(0)} = \prod\abs{\beta_i}$ for $g$ with leading coefficient $1$ follows from the factored form.</li>
+    <li><strong>For a Schur-type argument,</strong> handle the case $f(0) = 0$ separately. Justify that the chosen value is neither $0$ nor $\pm1$ (otherwise it has no prime divisor).</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>For which primes $p$ can Eisenstein's criterion be applied directly to the polynomial $3x^4 + 10x^3 - 20x + 30$? (Enter all such primes, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="2;5" data-label="$p\in$"></div>
+  <details class="hint"><p>The prime $p$ must divide the constant term.</p></details>
+  <details class="solution"><p>The prime $p$ divides the constant term, so $p \in \{2, 3, 5\}$, since $30 = 2\cdot3\cdot5$. The coefficient of $x^2$ is $0$, which every prime divides.</p>
+  <ul>
+    <li>$p = 2$: $2 \nmid 3$; $2 \mid 10, 0, -20, 30$; $4 \nmid 30$. It works.</li>
+    <li>$p = 3$: $3 \nmid 10$. It does not work.</li>
+    <li>$p = 5$: $5 \nmid 3$; $5 \mid 10, 0, -20, 30$; $25 \nmid 30$. It works.</li>
+  </ul>
+  <p>The answer: $p = 2$ and $p = 5$. (Either one is enough to prove irreducibility.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of these polynomials are irreducible over $\Q$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$x^4 + 4$</li>
+    <li>$x^4 + x^2 + 1$</li>
+    <li data-correct>$x^3 - 3x + 1$</li>
+    <li>$2x^2 - 8$</li>
+    <li data-correct>$x^5 - 6$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$ is reducible.</li>
+    <li>$x^4 + x^2 + 1 = (x^2 + 1)^2 - x^2 = (x^2 + x + 1)(x^2 - x + 1)$ is reducible.</li>
+    <li>$x^3 - 3x + 1$ is cubic. Its only possible rational roots are $\pm1$, but $1 - 3 + 1 = -1$ and $-1 + 3 + 1 = 3$, so it has no rational root, and therefore it is irreducible.</li>
+    <li>$2x^2 - 8 = 2(x - 2)(x + 2)$ is reducible (two linear factors).</li>
+    <li>$x^5 - 6$ is irreducible by Eisenstein's criterion, with $p = 2$ or $p = 3$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Prove that the polynomial $x^4 + 4x^3 + 6x^2 + 6x + 5$ is irreducible over $\Q$.</p>
+  <details class="hint"><p>The first three coefficients are reminiscent of the expansion of $(x+1)^4$. Replace $x$ with $x - 1$.</p></details>
+  <details class="solution"><p>Let $f(x) = x^4 + 4x^3 + 6x^2 + 6x + 5$. Since $(x + 1)^4 = x^4 + 4x^3 + 6x^2 + 4x + 1$, we have
+  $$\begin{aligned}f(x) &= (x + 1)^4 + 2x + 4\\ &= (x+1)^4 + 2(x + 1) + 2.\end{aligned}$$
+  So $f(x - 1) = x^4 + 2x + 2$. For this polynomial, the Eisenstein conditions hold with the prime $p = 2$: $2 \nmid 1$; $2 \mid 0, 0, 2, 2$; $4 \nmid 2$. So $f(x - 1)$ is irreducible, and by the shifting lemma, so is $f(x)$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every integer $n \ge 0$, the polynomial $x^{2^n} + 1$ is irreducible over $\Q$.</p>
+  <details class="hint"><p>Shift by $x \mapsto x + 1$ and compute modulo $2$. Prove by induction that $(x + 1)^{2^n} \equiv x^{2^n} + 1 \pmod 2$.</p></details>
+  <details class="solution"><p>For $n = 0$, $x + 1$ is linear. Let $n \ge 1$ and $N = 2^n$.</p>
+  <p><em>Lemma:</em> $(x + 1)^{2^k} \equiv x^{2^k} + 1 \pmod 2$ for every $k \ge 0$. For $k = 0$ this is obvious. If it holds for $k$, then squaring (congruence is compatible with multiplication) gives
+  $$\begin{aligned}
+  (x + 1)^{2^{k+1}} &\equiv \bigl(x^{2^k} + 1\bigr)^2\\
+  &= x^{2^{k+1}} + 2x^{2^k} + 1\\
+  &\equiv x^{2^{k+1}} + 1 \pmod 2.
+  \end{aligned}$$</p>
+  <p>Let $g(x) = (x + 1)^N + 1$. By the lemma, $g \equiv x^N + 2 \equiv x^N \pmod 2$, that is, the leading coefficient of $g$ is $1$ and all of its other coefficients are even. The constant term is $g(0) = 1 + 1 = 2$, which is not divisible by $4$. By Eisenstein's criterion, $g$ is irreducible, so by the shifting lemma, so is $x^N + 1$.</p>
+  <p><em>Remark.</em> The lemma also says that the numbers $\binom{2^n}{k}$ are even for $0 \lt k \lt 2^n$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Let $f(x) = x^4 - 10x^2 + 1$.</p>
+  <ol type="a">
+    <li>Prove that $f$ is irreducible over $\Q$.</li>
+    <li>Show that $f$ is reducible modulo $2$, modulo $3$, and modulo $5$.</li>
+    <li>Check that $\sqrt2 + \sqrt3$ is a root of $f$. What follows from this?</li>
+  </ol>
+  <details class="hint"><p>a) After applying Gauss's lemma, look for a factorization of the form $(x^2 + ax + b)(x^2 + cx + d)$ with integers. b) Modulo $3$, $-10 \equiv 2$; modulo $5$, $-10 \equiv 0$.</p></details>
+  <details class="solution"><p><strong>a)</strong> By Gauss's lemma, it is enough to look for integer factors with leading coefficient $1$. A linear factor would mean an integer root, which could only be $\pm1$, but $f(\pm1) = 1 - 10 + 1 = -8 \ne 0$. Suppose that
+  $$\begin{aligned}&x^4 - 10x^2 + 1\\ &= (x^2 + ax + b)(x^2 + cx + d),\end{aligned}$$
+  where $a, b, c, d \in \Z$. Comparing coefficients: $a + c = 0$, $b + d + ac = -10$, $ad + bc = 0$, $bd = 1$. Substituting $c = -a$ gives $ad + bc = a(d - b) = 0$.</p>
+  <ul>
+    <li>If $a = 0$, then $b + d = -10$ and $bd = 1$. But $bd = 1$ forces $b = d = \pm1$, so $b + d = \pm 2$. Contradiction.</li>
+    <li>If $d = b$, then $b^2 = 1$, so $b = \pm1$, and $2b - a^2 = -10$, that is, $a^2 = 10 + 2b \in \{12, 8\}$. Neither is a perfect square. Contradiction.</li>
+  </ul>
+  <p>So $f$ is irreducible.</p>
+  <p><strong>b)</strong> Modulo $2$: $f \equiv x^4 + 1 \equiv (x + 1)^4$, since $(x+1)^4 = x^4 + 4x^3 + 6x^2 + 4x + 1$. Modulo $3$: $-10 \equiv 2$, so $f \equiv x^4 + 2x^2 + 1 = (x^2 + 1)^2$. Modulo $5$: $-10 \equiv 0$, so $f \equiv x^4 + 1$, and $(x^2 + 2)(x^2 + 3) = x^4 + 5x^2 + 6 \equiv x^4 + 1$. So reduction modulo $p$ does not help with these primes. (In fact, this polynomial is reducible modulo $p$ for every prime $p$.)</p>
+  <p><strong>c)</strong> Let $\alpha = \sqrt2 + \sqrt3$. Then $\alpha^2 = 5 + 2\sqrt6$, so $(\alpha^2 - 5)^2 = 24$, that is, $\alpha^4 - 10\alpha^2 + 1 = 0$. Since $f$ is irreducible and has degree $4$, by part 1 of the corollary, $\sqrt2 + \sqrt3$ is not a root of any nonzero polynomial with rational coefficients of degree at most $3$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Prove that the polynomial $f(x) = x^5 - 4x^4 + 2x^3 + 3x^2 - 6x + 7$ is irreducible over $\Q$.</p>
+  <details class="hint"><p>Modulo $2$ the polynomial is $x^5 + x^2 + 1$. Modulo $2$, the only quadratic polynomial without a root is $x^2 + x + 1$.</p></details>
+  <details class="solution"><p>The leading coefficient is $1$, which is odd. Modulo $2$, the even coefficients vanish:
+  $$f \equiv x^5 + x^2 + 1 \pmod 2.$$
+  <em>No root modulo $2$:</em> $f(0) = 7$ and $f(1) = 1 - 4 + 2 + 3 - 6 + 7 = 3$, and both are odd. So $f$ has no divisor of degree $1$ or $4$ over $\Q$.</p>
+  <p><em>No $2 + 3$ splitting.</em> If there were one, then by the reduction theorem $f \equiv gh \pmod 2$, where $g$ is quadratic with odd leading coefficient. Modulo $2$, $g$ is congruent to one of the polynomials $x^2$, $x^2 + 1$, $x^2 + x$, $x^2 + x + 1$. The first three have a root modulo $2$, and it would also be a root of $f$. That leaves $g \equiv x^2 + x + 1$. By the division test, this is possible if and only if the remainder of $x^5 + x^2 + 1$ on division by $x^2 + x + 1$ has even coefficients. But computing with integer coefficients,
+  $$\begin{aligned}&x^5 + x^2 + 1\\ &= (x^2 + x + 1)(x^3 - x^2 + 2) - 2x - 1,\end{aligned}$$
+  and the remainder $-2x - 1$ has an odd constant term. (Instead of $f$, we may examine the polynomial $x^5 + x^2 + 1$, which is congruent to it modulo $2$, since $f \equiv gh \iff x^5 + x^2 + 1 \equiv gh$.)</p>
+  <p>We have ruled out all possible degree splittings ($1 + 4$ and $2 + 3$), so $f$ is irreducible. Note that Eisenstein's criterion does not apply here with any prime: the constant term is $7$, but $7 \nmid -4$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <ol type="a">
+    <li>Prove that for every $n \ge 2$, the polynomial $x^n + x + 3$ is irreducible over $\Q$.</li>
+    <li>Show, on the other hand, that $x^5 + x + 1$ is reducible. Which condition is missing?</li>
+  </ol>
+  <details class="hint"><p>a) Show that every complex root satisfies $\abs z \gt 1$. b) Look for a common root with the polynomial $x^2 + x + 1$ (cube roots of unity).</p></details>
+  <details class="solution"><p><strong>a)</strong> If $\abs z \le 1$, then $\abs{z^n + z} \le \abs z^n + \abs z \le 2 \lt 3$, so $z^n + z + 3 \ne 0$. Hence every root satisfies $\abs z \gt 1$. If we had $f = gh$ with integer factors of degree at least $1$ and leading coefficient $1$ (Gauss's lemma), then $g(0)h(0) = 3$ would give, say, $\abs{g(0)} = 1$. But $\abs{g(0)}$ is the product of the absolute values of the roots of $g$, and these roots are also roots of $f$. So the product is greater than $1$, a contradiction. (This is a special case of the theorem in the lesson: $3$ is prime and $3 \gt 1 + 1$.)</p>
+  <p><strong>b)</strong> Let $\omega$ be a primitive cube root of unity, that is, $\omega^2 + \omega + 1 = 0$ and $\omega^3 = 1$. Then $\omega^5 + \omega + 1 = \omega^2 + \omega + 1 = 0$. So $x^5 + x + 1$ and the irreducible polynomial $x^2 + x + 1$ have a common root, and therefore, by the lemma, $x^2 + x + 1 \mid x^5 + x + 1$. Carrying out the division:
+  $$x^5 + x + 1 = (x^2 + x + 1)(x^3 - x^2 + 1).$$
+  Here the constant term is $1$, which is not prime. So the absolute values of the roots do not constrain the factors: $\abs{\omega} = 1$, and this root lies on the unit circle.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Let $\beta = \sqrt[3]2 + \sqrt[3]4$. Find the polynomial $P$ of smallest degree with rational coefficients and leading coefficient $1$ that has $\beta$ as a root, and prove that its degree really is the smallest possible. Give the value of $P(1)$.</p>
+  <div class="check" data-answer="-11" data-label="$P(1) =$"></div>
+  <details class="hint"><p>Compute $\beta^3$ using the notation $\alpha = \sqrt[3]2$, and use the relation $\alpha^3 = 2$.</p></details>
+  <details class="solution"><p>Let $\alpha = \sqrt[3]2$; then $\beta = \alpha + \alpha^2$ and $\alpha^3 = 2$. By the identity $(u + v)^3 = u^3 + v^3 + 3uv(u + v)$,
+  $$\begin{aligned}\beta^3 &= \alpha^3 + \alpha^6 + 3\alpha^3(\alpha + \alpha^2)\\ &= 2 + 4 + 6\beta.\end{aligned}$$
+  So $\beta$ is a root of the polynomial $P(x) = x^3 - 6x - 6$. Eisenstein's criterion applies to it with the prime $p = 2$ ($2 \nmid 1$; $2 \mid 0, -6, -6$; $4 \nmid -6$), so $P$ is irreducible. By part 1 of the corollary, $\beta$ is not a root of any nonzero rational polynomial of degree at most $2$. The cubic answer is also unique. If $P_1$ is another rational cubic polynomial with leading coefficient $1$ and root $\beta$, then $P - P_1$ has degree at most $2$ and has $\beta$ as a root, so $P - P_1 = 0$.</p>
+  <p>So $P(1) = 1 - 6 - 6 = -11$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What is the largest positive integer that divides $n^7 - n$ for every integer $n$?</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Compute the coefficients of $P(n) = n^7 - n$ in the binomial form, or find the gcd of $P(2)$ and $P(3)$ and prove that it divides every value.</p></details>
+  <details class="solution"><p><em>First approach (with the theorem).</em> From the values $P(0), \ldots, P(7)$, the first column of the difference table is: $c_0 = c_1 = 0$, $c_2 = 126$, $c_3 = 1806$, $c_4 = 8400$, $c_5 = 16{,}800$, $c_6 = 15{,}120$, $c_7 = 5040$. Here $126 = 2\cdot3^2\cdot7$, $1806 = 2\cdot3\cdot7\cdot43$, and the rest are also divisible by $42$ ($8400 = 42\cdot200$, $16{,}800 = 42\cdot400$, $15{,}120 = 42\cdot360$, $5040 = 42\cdot120$). The gcd is $\gcd(126,\,1806) = 42$, since $1806$ is not divisible by $9$. So the gcd of the values is $42$.</p>
+  <p><em>Second approach (with Fermat's theorem).</em> If $p$ is a prime with $p - 1 \mid 6$, that is, $p \in \{2, 3, 7\}$, then $p \mid n^7 - n$. If $p \mid n$, this is obvious. If $p = 7$, it is Fermat's little theorem itself. If $p = 2$ or $3$ and $p \nmid n$, then $n^{p-1} \equiv 1$, so $n^6 = (n^{p-1})^{6/(p-1)} \equiv 1 \pmod p$. So $42 \mid n^7 - n$. No larger number works: $P(2) = 126$, $P(3) = 2184 = 2^3\cdot3\cdot7\cdot13$, and $\gcd(126,\,2184) = 42$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="classic">
+  <p>Let $P \in \Z[x]$ be a primitive polynomial of degree $d$ ($d \ge 1$).</p>
+  <ol type="a">
+    <li>Prove that if a positive integer $m$ divides $P(n)$ for every integer $n$, then $m \mid d!$.</li>
+    <li>Show that $d!$ cannot be replaced by a smaller number: there is a primitive $P$ of degree $d$ all of whose values are divisible by $d!$.</li>
+    <li>Deduce that if $p \gt d$ is a prime, then there is an integer $n$ with $p \nmid P(n)$.</li>
+  </ol>
+  <details class="hint"><p>a) Write $P$ in binomial form, $P = \sum c_k\binom xk$, and multiply by $d!$. What divides the coefficients of $d!\,P$? What is $c(d!\,P)$?</p></details>
+  <details class="hint"><p>b) Think of the polynomial $\binom xd$.</p></details>
+  <details class="solution"><p><strong>a)</strong> A polynomial with integer coefficients is integer-valued, so it can be written as $P = \sum_{k=0}^{d} c_k\binom xk$ with integers $c_k$. Let $D$ be the greatest common divisor of the values. By hypothesis, $m$ divides every value, so $m \mid D$, and by the theorem in the lesson, $D = \gcd(c_0,\,\ldots,\,c_d)$. Now
+  $$\begin{aligned}&d!\,P(x)\\ &= \sum_{k=0}^{d} c_k\cdot\frac{d!}{k!}\cdot x(x-1)\cdots(x-k+1).\end{aligned}$$
+  Here $\frac{d!}{k!}$ is an integer, and the product $x(x-1)\cdots(x-k+1)$ has integer coefficients. So every coefficient of $d!\,P$ is a combination of the numbers $c_k$ with integer coefficients, and hence it is divisible by $D$. Therefore $D$ divides the content of $d!\,P$. But this content is $c(d!\,P) = d!\cdot c(P) = d!$, since $P$ is primitive. So $m \mid D \mid d!$.</p>
+  <p><strong>b)</strong> Let $P(x) = x(x-1)\cdots(x-d+1)$. It has degree $d$ and leading coefficient $1$, so it is primitive. Since $P = d!\binom xd$ and $\binom xd$ is integer-valued, $d! \mid P(n)$ for every integer $n$. (For positive $n$, this is the familiar fact that the product of $d$ consecutive integers is divisible by $d!$.)</p>
+  <p><strong>c)</strong> If $p$ divided every value $P(n)$, then by part a) we would have $p \mid d!$. But every prime factor of $d!$ is at most $d$, and $p \gt d$. Contradiction.</p>
+  <p><em>Remark.</em> Primitivity cannot be dropped: every value of $2x$ is even, although $1! = 1$. Part c) is often useful in competition problems: for a primitive $P$, no prime greater than $d$ can be a “mandatory” divisor. For a small prime this is false: every value of $x^2 + x$ is even.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Prove that there are infinitely many primes of the form $3k + 1$.</p>
+  <details class="hint"><p>Apply Schur's theorem to the polynomial $x^2 + x + 1$. If $p \ne 3$ is a prime and $p \mid n^2 + n + 1$, then $p \mid n^3 - 1$. What happens if $p = 3t + 2$?</p></details>
+  <details class="solution"><p>Let $f(x) = x^2 + x + 1$. Since $n^2 + n = n(n + 1)$ is even, $f(n)$ is always odd, so $2$ is not a prime divisor. We show that every prime divisor $p$ of $f$ other than $3$ satisfies $p \equiv 1 \pmod 3$.</p>
+  <p>Let $p \mid n^2 + n + 1$, $p \ne 3$. Then $p \mid (n - 1)(n^2 + n + 1) = n^3 - 1$, that is, $n^3 \equiv 1 \pmod p$. In particular, $p \nmid n$. If we had $n \equiv 1 \pmod p$, then $n^2 + n + 1 \equiv 3$, so $p \mid 3$, which is impossible. So $n \not\equiv 1 \pmod p$.</p>
+  <p>Suppose that $p \not\equiv 1 \pmod 3$. Since $p \ne 3$, we have $p = 3t + 2$ for some integer $t \ge 0$. Then $p - 1 = 3t + 1$, and by Fermat's little theorem,
+  $$1 \equiv n^{p-1} = \left(n^3\right)^t\cdot n \equiv n \pmod p.$$
+  This is a contradiction. So $p \equiv 1 \pmod 3$.</p>
+  <p>By Schur's theorem, $f$ has infinitely many prime divisors. At most one of them (namely $3$) is not of the form $3k + 1$, so there are infinitely many primes of the form $3k + 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="Polish MO 2003/3">
+  <p>Find all polynomials $P$ with integer coefficients such that $P(n) \mid 2^n - 1$ for every positive integer $n$.</p>
+  <details class="hint"><p>If a prime $q$ divides $P(n)$, then it also divides $P(n + q)$. What does Fermat's little theorem say about $2^{n+q}$ modulo $q$?</p></details>
+  <details class="solution"><p>The constant polynomials $P = 1$ and $P = -1$ clearly work. We show that there are no others. The solution is a warm-up version of the arguments about prime divisors of polynomial values: if a prime $q$ divides $P(n)$, then, since $P(n + q) \equiv P(n) \pmod q$, it also divides $P(n + q)$. The same observation lies behind the definition of a prime divisor.</p>
+  <p>If $P$ is constant, $P = c$, then $c \mid 2^1 - 1 = 1$, so $c = \pm1$. Suppose, for contradiction, that $P$ is nonconstant. Then $P$ takes the values $-1$, $0$, $1$ at only finitely many points, so there is a positive integer $n$ with $\abs{P(n)} \gt 1$. Let $q$ be a prime divisor of $P(n)$. Since $P(n) \mid 2^n - 1$ and $2^n - 1$ is odd, $q$ is odd, and $q \mid 2^n - 1$, that is, $2^n \equiv 1 \pmod q$.</p>
+  <p>The number $(n + q) - n = q$ divides $P(n + q) - P(n)$, so $P(n + q) \equiv P(n) \equiv 0 \pmod q$. By hypothesis, $P(n + q) \mid 2^{n+q} - 1$, so $q \mid 2^{n+q} - 1$. By Fermat's little theorem, $2^q \equiv 2 \pmod q$, so
+  $$2^{n+q} = 2^n\cdot 2^q \equiv 1\cdot 2 = 2 \pmod q.$$
+  Hence $q \mid 2 - 1 = 1$, a contradiction.</p>
+  <p>So the solutions are the constant polynomials $P = 1$ and $P = -1$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 2008/3">
+  <p>Prove that there are infinitely many positive integers $n$ such that $n^2 + 1$ has a prime divisor greater than $2n + \sqrt{2n}$.</p>
+  <details class="hint"><p>Start from a large prime $p \equiv 1 \pmod 4$, and choose $n$ so that $p \mid n^2 + 1$ and $1 \le n \le \frac{p-1}2$. Let $k = p - 2n$. Show that $p \mid k^2 + 4$.</p></details>
+  <details class="solution"><p><em>One $n$ for each prime.</em> Let $p \equiv 1 \pmod 4$ be a prime with $p \gt 20$. There is an $x$ with $x^2 \equiv -1 \pmod p$. We may assume that $1 \le x \le p - 1$ (since $p \nmid x$). The squares of $x$ and $p - x$ are congruent, and their sum is the odd number $p$, so one of them lies in the interval $\intcc{1}{\frac{p-1}{2}}$. Call it $n$. Then $p \mid n^2 + 1$ and $2n \lt p$.</p>
+  <p><em>The bound.</em> Let $k = p - 2n \ge 1$. Then $2n \equiv -k \pmod p$, so $4n^2 \equiv k^2$, and
+  $$0 \equiv 4(n^2 + 1) \equiv k^2 + 4 \pmod p.$$
+  Since $k^2 + 4 \gt 0$, this gives $p \le k^2 + 4$. If we had $k \le 4$, then $p \le 20$, which is excluded. So $k \ge 5$, and
+  $$k^2 \ge p - 4 = 2n + k - 4 \gt 2n,$$
+  that is, $k \gt \sqrt{2n}$. Thus $p = 2n + k \gt 2n + \sqrt{2n}$: $p$ is a suitable prime divisor of $n^2 + 1$.</p>
+  <p><em>Infinitely many $n$.</em> By the example following Schur's theorem, there are infinitely many primes $p \equiv 1 \pmod 4$, and to each of them (if $p \gt 20$) there corresponds a suitable $n$ with $p \mid n^2 + 1$. If there were only finitely many such $n$, then their values $n^2 + 1$ would have only finitely many prime divisors altogether, yet infinitely many primes $p$ must be among them. So there are infinitely many suitable $n$.</p>
+  <p><em>Check:</em> For $p = 17$ we get $n = 4$ ($17 \mid 17$), $k = 9$, and $17 \gt 8 + \sqrt8 \approx 10.83$. For $p = 13$ and $n = 5$, we get $k = 3$, and $13 \lt 10 + \sqrt{10}$. That is why the condition $p \gt 20$ was needed.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic">
+  <p>Let $a_1, \ldots, a_n$ be distinct integers ($n \ge 1$). Prove that
+  $$f(x) = (x - a_1)^2(x - a_2)^2\cdots(x - a_n)^2 + 1$$
+  is irreducible over $\Q$.</p>
+  <details class="hint"><p>$f$ is positive at every real number. What does this mean for the factors? What are $g(a_i)$ and $h(a_i)$?</p></details>
+  <details class="solution"><p>Let $A(x) = (x - a_1)\cdots(x - a_n)$, so that $f = A^2 + 1$ and $\deg f = 2n$. Suppose, for contradiction, that $f = gh$, where by Gauss's lemma $g, h \in \Z[x]$ have degree at least $1$ and leading coefficient $1$.</p>
+  <p><em>The factors are positive.</em> $f(x) \ge 1$ for every real $x$, so $g$ has no real root. By the intermediate value theorem, a continuous function without zeros does not change sign. The leading coefficient of $g$ is $1$, so $g(x) \gt 0$ for large $x$, and hence $g(x) \gt 0$ for every real $x$. The same holds for $h$.</p>
+  <p><em>At the points $a_i$.</em> $g(a_i)h(a_i) = f(a_i) = 1$, and both factors are positive integers, so $g(a_i) = h(a_i) = 1$ for every $i$.</p>
+  <p><em>The degrees.</em> The polynomial $g - 1$ has $n$ distinct roots ($a_1, \ldots, a_n$). If $\deg g \lt n$, then $g - 1$ (which is nonzero, since $g$ is nonconstant) would have degree less than $n$ and $n$ roots, which is impossible. So $\deg g \ge n$, and similarly $\deg h \ge n$. Since $\deg g + \deg h = 2n$, we get $\deg g = \deg h = n$.</p>
+  <p><em>The contradiction.</em> The polynomial $g - 1$ has degree $n$ and leading coefficient $1$, and its roots are $a_1, \ldots, a_n$. Therefore $g - 1 = A$, that is, $g = A + 1$. Similarly, $h = A + 1$. Then
+  $$A^2 + 1 = f = (A + 1)^2 = A^2 + 2A + 1,$$
+  which gives $A = 0$. But $A$ is not the zero polynomial. Contradiction.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Let $p$ be a prime. Prove that the polynomial
+  $$F(x) = 1 + x^p + x^{2p} + \ldots + x^{(p-1)p}$$
+  is irreducible over $\Q$. (This is the $p^2$th cyclotomic polynomial, $F(x) = \Phi_p(x^p)$.)</p>
+  <details class="hint"><p>$(x^p - 1)\,F(x) = x^{p^2} - 1$. Replace $x$ with $x + 1$, and compute modulo $p$. Use the fact that $(x + 1)^p \equiv x^p + 1 \pmod p$.</p></details>
+  <details class="solution"><p>By the formula for the sum of a geometric series, $(x^p - 1)\,F(x) = x^{p^2} - 1$. Let $G(x) = F(x + 1)$. This is a polynomial with integer coefficients, leading coefficient $1$, and degree $p^2 - p$, and
+  $$\bigl((x + 1)^p - 1\bigr)\,G(x) = (x + 1)^{p^2} - 1.$$
+  <em>Modulo $p$.</em> By the binomial theorem and $p \mid \binom pk$ ($1 \le k \le p-1$), we have $(x + 1)^p \equiv x^p + 1 \pmod p$. Raising this to the $p$th power (congruence is compatible with multiplication), and then applying the same fact once more to the variable $x^p$:
+  $$\begin{aligned}(x + 1)^{p^2} &\equiv (x^p + 1)^p\\ &\equiv x^{p^2} + 1 \pmod p.\end{aligned}$$
+  So $x^p\cdot G(x) \equiv x^{p^2} \pmod p$. Multiplying by $x^p$ only shifts the coefficients, so comparing coefficients gives $G(x) \equiv x^{p^2 - p} \pmod p$. That is, the leading coefficient of $G$ is $1$, and all of its other coefficients are divisible by $p$.</p>
+  <p><em>The constant term.</em> $G(0) = F(1) = p$ (each of the $p$ terms is $1$), which is not divisible by $p^2$.</p>
+  <p>By Eisenstein's criterion, $G$ is irreducible, so by the shifting lemma, so is $F$. (For example, for $p = 3$, we get $G(x) = x^6 + 6x^5 + 15x^4 + 21x^3 + 18x^2 + 9x + 3$.)</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="Romania TST 2003">
+  <p>Let $f \in \Z[x]$ be a polynomial with leading coefficient $1$ that is irreducible over $\Q$, and suppose that $\abs{f(0)}$ is not a perfect square. Prove that the polynomial $f(x^2)$ is also irreducible over $\Q$.</p>
+  <details class="hint"><p>If $f(x^2) = g(x)h(x)$ and the roots of $g$ are $\beta_1, \ldots, \beta_k$, examine the polynomial $g(x)\,g(-x)$. It contains only terms with even exponents, and the numbers $\beta_i^2$ are roots of $f$.</p></details>
+  <details class="solution"><p>Let $\deg f = n \ge 1$ and $F(x) = f(x^2)$; this polynomial has degree $2n$ and leading coefficient $1$. Suppose, for contradiction, that $F$ is reducible. By Gauss's lemma, $F = gh$, where $g, h \in \Z[x]$ have leading coefficient $1$, $k = \deg g \ge 1$, and $\deg h = 2n - k \ge 1$.</p>
+  <p><em>An auxiliary polynomial.</em> Let the roots of $g$ be $\beta_1, \ldots, \beta_k$; then $g(x) = \prod(x - \beta_i)$ and $g(-x) = (-1)^k\prod(x + \beta_i)$, so
+  $$g(x)\,g(-x) = (-1)^k\prod_{i=1}^{k}\bigl(x^2 - \beta_i^2\bigr).$$
+  The left side has integer coefficients and does not change when $x$ is replaced with $-x$, so the coefficients of its odd-degree terms are $0$. Thus $g(x)g(-x) = (-1)^kG(x^2)$, where
+  $$G(y) = \prod_{i=1}^{k}\bigl(y - \beta_i^2\bigr)$$
+  is a polynomial of degree $k$ with integer coefficients and leading coefficient $1$.</p>
+  <p><em>The degrees.</em> $\beta_1$ is a root of $F$, so $f(\beta_1^2) = 0$. So $\beta_1^2$ is a common root of the irreducible $f$ and of $G$, and therefore, by the lemma in the lesson, $f \mid G$. Since $G \ne 0$, this gives $k = \deg G \ge n$. The same argument for $h$ gives $\deg h \ge n$. The two degrees add up to $2n$, so $k = n$. Then $G$ and $f$ both have degree $n$ and leading coefficient $1$, and $f \mid G$, so $G = f$.</p>
+  <p><em>The contradiction.</em> So $g(x)\,g(-x) = (-1)^nf(x^2)$. At $x = 0$ this gives $g(0)^2 = (-1)^nf(0)$, that is, $\abs{f(0)} = g(0)^2$ is a perfect square. This contradicts the hypothesis.</p>
+  <p><em>Remark.</em> The condition cannot be dropped: $f(x) = x - 4$ is irreducible, $\abs{f(0)} = 4$, and $f(x^2) = x^2 - 4 = (x - 2)(x + 2)$. Similarly, $f(x) = x^2 + 4$ is irreducible, but $f(x^2) = x^4 + 4$ splits by the Sophie Germain identity. The solution also showed that if $f(x^2)$ splits, then $f(x^2) = \pm g(x)\,g(-x)$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A polynomial with rational coefficients of degree at least $1$ is <strong>irreducible over $\Q$</strong> if it cannot be factored as the product of two polynomials of smaller degree with rational coefficients. For degree $2$ and $3$, this means that it has no rational root. For higher degrees, that is not enough ($x^4 + 4$).</li>
+    <li>Any root of an irreducible $f$ “gives away” $f$: if $g(\alpha) = 0$, then $f \mid g$. From this follow the prime property, unique factorization, and the fact that the root is not a root of any rational polynomial of smaller degree.</li>
+    <li><strong>Gauss's lemma:</strong> the product of primitive polynomials is primitive. Hence, if a polynomial with integer coefficients is reducible over $\Q$, then it also factors into factors with integer coefficients of the same degrees.</li>
+    <li><strong>Eisenstein's criterion:</strong> if $p \nmid a_n$, $p \mid a_i$ ($i \lt n$), and $p^2 \nmid a_0$, then $f$ is irreducible. A shift ($x \mapsto x + 1$) often makes it applicable: $\Phi_p$, $x^4 + 1$, $x^{2^n} + 1$.</li>
+    <li><strong>Reduction modulo $p$:</strong> if $p \nmid a_n$, then a factorization over $\Q$ also shows up modulo $p$, with the same degrees. Using several primes, the possible degree splittings can be ruled out one by one. The converse is false.</li>
+    <li><strong>Root bounds:</strong> if the constant term of a factor with leading coefficient $1$ is $\pm1$, then the product of the absolute values of its roots is $1$. This leads to a contradiction if all of the roots lie outside the unit circle, or if an exact product identity gives something else (IMO 1993/1).</li>
+    <li><strong>Schur's theorem:</strong> a nonconstant polynomial with integer coefficients (or an integer-valued one) has infinitely many prime divisors. The proof generalizes Euclid's idea: $f(a_0Qx) = a_0R(x)$, where $R \equiv 1 \pmod Q$.</li>
+    <li>For an integer-valued $P$ of degree $d$, we have $d!P \in \Z[x]$, and the gcd of the values equals the gcd of the coefficients $c_k$ in the binomial form.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

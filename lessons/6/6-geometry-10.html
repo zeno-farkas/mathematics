@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors and Coordinates in Competition Problems</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometry-10">
+<main class="lesson">
+
+<h1>Vectors and Coordinates in Competition Problems</h1>
+<p class="lead">Many competition problems have a synthetic solution that hinges on one good idea, and that idea can be hard to find. In such cases “bashing” the problem with a computation is also a viable route. In this lesson you will learn how to choose a convenient coordinate system, how to compute with position vectors from the circumcenter (where the orthocenter is simply $\mathbf a + \mathbf b + \mathbf c$), and how to express perpendicularity and “this point lies on that circle” as equations. We will also discuss how to plan the computation in advance, and when computing is <em>not</em> worth it.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let’s look at a classic problem.</p>
+<div class="box note" data-title="the introductory problem">
+  <p>In triangle $ABC$, $AB = AC$. Let $D$ be the midpoint of side $BC$, let $E$ be the foot of the perpendicular from $D$ to side $AC$, and let $F$ be the midpoint of segment $DE$. Prove that $AF \perp BE$.</p>
+</div>
+<p>The synthetic solution needs an auxiliary point and a similarity: the right triangles $ADE$ and $DCE$ are similar, and one is rotated by $90^\circ$ relative to the other. Hence their corresponding medians, $AF$ and $DG$ (where $G$ is the midpoint of $EC$), are also perpendicular, and $DG$ is a midsegment of triangle $BCE$, so it is parallel to $BE$. This idea is not easy to come up with. With coordinates, however, the problem is <em>mechanical</em>: a few lines of computation, and a dot product turns out to be zero. We carry out the computation among the <a href="#pelda-egyenlo-szaru">worked examples</a>.</p>
+<p>Of course, computing has its price. In a bad coordinate system the same problem turns into a page of fractions, and in a problem involving angle bisectors or tangent circles the computation is often hopeless. So a contestant has to learn two things: <strong>how</strong> to compute well, and <strong>when</strong> it is worth starting at all.</p>
+
+<div class="box note" data-title="review: what we build on">
+  <ul>
+    <li>We denote points by capital letters and their position vectors by the corresponding bold lowercase letters: $\mathbf a = \vect{OA}$, and $\vect{AB} = \mathbf b - \mathbf a$ (“head minus tail”).</li>
+    <li>The midpoint of segment $AB$ is $\tfrac12(\mathbf a + \mathbf b)$, and the centroid of a triangle is $\tfrac13(\mathbf a + \mathbf b + \mathbf c)$.</li>
+    <li>Dot product: $\mathbf u\cdot\mathbf v = u_1v_1 + u_2v_2$; it is distributive, $\mathbf u\cdot\mathbf u = |\mathbf u|^2$, and two vectors are perpendicular if and only if their dot product is $0$ (we regard the zero vector as perpendicular to every vector).</li>
+    <li>Rotation by $+90^\circ$: the image of $\mathbf u(u_1,\,u_2)$ is $\mathbf u'(-u_2,\,u_1)$, which has the same length as $\mathbf u$ and is perpendicular to it.</li>
+    <li>The equation of a circle is $(x-u)^2 + (y-v)^2 = r^2$, or, expanded, $x^2 + y^2 + Dx + Ey + F = 0$. The value of the left-hand side at a point $P$ is the <em>power</em> of $P$ with respect to the circle.</li>
+    <li>The Euler line and the nine-point circle: $O$, $S$, $M$ are collinear and $SM = 2\,OS$; the center of the nine-point circle is the midpoint of segment $OM$, and its radius is $R/2$.</li>
+  </ul>
+  <p>Throughout the lesson, $O$ is the circumcenter, $R$ is the circumradius, $M$ is the orthocenter, $S$ is the centroid, and $N$ is the center of the nine-point circle; $F_a$, $F_b$, $F_c$ are the midpoints of the sides, $T_a$, $T_b$, $T_c$ are the feet of the altitudes, and $K_a$, $K_b$, $K_c$ are the midpoints of the segments $AM$, $BM$, $CM$. To distinguish them from the bold vectors, we write the side lengths as $BC$, $CA$, $AB$.</p>
+</div>
+
+<h2>Choosing a Convenient Coordinate System</h2>
+<p>A geometric statement does not depend on where we put the coordinate system: we may translate, rotate, or reflect the figure, and this does not change distances, angles, or perpendicularity. If, in addition, the statement is <strong>invariant under similarity</strong> (for example, it is about perpendicularity, ratios, points lying on a circle, or a homogeneous relation between lengths), then we may also scale the figure, so we can choose one particular length to be $1$ (or $2$). A good setup uses these freedoms to make as many coordinates as possible equal to $0$ and to keep the expressions symmetric.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 450 200" role="img" aria-label="Three typical coordinate setups: an isosceles triangle with its axis of symmetry as the y-axis; a right triangle with the right-angle vertex at the origin; an arbitrary triangle with the foot of an altitude at the origin">
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="2" y1="150" x2="138" y2="150"/><line x1="70" y1="168" x2="70" y2="22"/>
+      <line x1="157" y1="150" x2="293" y2="150"/><line x1="172" y1="168" x2="172" y2="22"/>
+      <line x1="312" y1="150" x2="448" y2="150"/><line x1="375" y1="168" x2="375" y2="22"/>
+    </g>
+    <polygon points="70,45 25,150 115,150" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="172,150 270,150 172,58" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="375,45 330,150 430,150" fill="var(--note-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="172,140 182,140 182,150" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="375" y1="45" x2="375" y2="150" stroke="var(--orange)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <polyline points="375,140 385,140 385,150" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <g fill="currentColor">
+      <circle cx="70" cy="45" r="3"/><circle cx="25" cy="150" r="3"/><circle cx="115" cy="150" r="3"/>
+      <circle cx="172" cy="150" r="3"/><circle cx="270" cy="150" r="3"/><circle cx="172" cy="58" r="3"/>
+      <circle cx="375" cy="45" r="3"/><circle cx="330" cy="150" r="3"/><circle cx="430" cy="150" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="78" y="40">A(0, <tspan font-style="italic">h</tspan>)</text>
+      <text x="0" y="170">B(−1, 0)</text>
+      <text x="140" y="170" text-anchor="end">C(1, 0)</text>
+      <text x="157" y="170">C(0, 0)</text>
+      <text x="293" y="170" text-anchor="end">A(<tspan font-style="italic">a</tspan>, 0)</text>
+      <text x="180" y="52">B(0, <tspan font-style="italic">b</tspan>)</text>
+      <text x="383" y="40">A(0, <tspan font-style="italic">h</tspan>)</text>
+      <text x="310" y="170">B(<tspan font-style="italic">b</tspan>, 0)</text>
+      <text x="450" y="170" text-anchor="end">C(<tspan font-style="italic">c</tspan>, 0)</text>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="70" y="194">axis of symmetry</text>
+      <text x="225" y="194">right-angle vertex</text>
+      <text x="380" y="194">foot of altitude</text>
+    </g>
+  </svg>
+  <figcaption>Three common setups. Left: an isosceles triangle, with the axis of symmetry as the $y$-axis and base length $2$ (one parameter: $h$). Middle: a right triangle with its legs on the axes (two parameters). Right: an arbitrary triangle, with the origin at the foot of the altitude from $A$ (three parameters: $b$, $c$, $h$).</figcaption>
+</figure>
+
+<div class="box method" data-title="rules for setting up coordinates in a competition problem">
+  <ol>
+    <li><strong>Symmetry → axis.</strong> If the figure has an axis of symmetry (an isosceles triangle, a kite, an isosceles trapezoid, two congruent circles), make it the $y$-axis. Symmetric pairs of points then have the form $(\pm p,\,q)$, and half of the computation can be saved.</li>
+    <li><strong>Right angle → origin.</strong> If there is a right angle, put its vertex at the origin and its sides along the axes. For a rectangle or a square, the vertices are $(0,\,0)$, $(a,\,0)$, $(a,\,b)$, $(0,\,b)$, or else the center is at the origin.</li>
+    <li><strong>A circle → center at the origin.</strong> If a circle plays the leading role (a circumcircle), put its center at the origin: then $|\mathbf p| = R$ for every point $P$ on it, and this fact is extremely useful (next section).</li>
+    <li><strong>Altitude → foot at the origin.</strong> For an arbitrary triangle, this is often the best choice: $A(0,\,h)$, $B(b,\,0)$, $C(c,\,0)$. Then the altitude from $A$ is the $y$-axis, and if the angles at $B$ and $C$ are acute, their tangents are $\frac{h}{|b|}$ and $\frac{h}{|c|}$.</li>
+    <li><strong>Count the parameters!</strong> A triangle is determined by $3$ data up to congruence and by $2$ data up to similarity. If fewer free parameters remain after the setup, you are proving a special case. If more remain, the computation is needlessly complicated.</li>
+    <li><strong>Build the hypothesis into the coordinates</strong> instead of carrying it along as an equation. If a point lies on a circle, parametrize it as a point of that circle; if you need the midpoint of a segment, choose the endpoints with even coefficients.</li>
+  </ol>
+</div>
+
+<div class="box warn">
+  <p>You may choose a unit length only if the statement is insensitive to scaling. If the problem gives specific numerical data (for example, “$AB = 5$, $AC = 7$; what is the area?”), scaling changes the answer, so there you must compute with the given lengths. A <em>homogeneous</em> relation between lengths, however (for example, $AM^2 + BC^2 = 4R^2$, where every term is the square of a length), gets multiplied by the same factor $\lambda^2$ on both sides under scaling, so it is invariant under similarity. In that case you may choose $R = 1$, and at the end homogeneity gives back the general form.</p>
+</div>
+
+<h2>Vectors from the Circumcenter</h2>
+<p>One of the most powerful tools for problems about a triangle: take the <strong>circumcenter</strong> as the initial point (the origin)! Then
+$$|\mathbf a| = |\mathbf b| = |\mathbf c| = R,$$
+and this is the only condition, but a very effective one. We do not even need coordinates: we use only vector operations and the dot product.</p>
+
+<div class="box thm" data-title="the position vector of the orthocenter">
+  <p>If the circumcenter of triangle $ABC$ is the origin, then the position vector of the orthocenter is
+  $$\mathbf m = \mathbf a + \mathbf b + \mathbf c.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $M'$ be the point whose position vector is $\mathbf a + \mathbf b + \mathbf c$. Then $\vect{AM'} = \mathbf b + \mathbf c$ and $\vect{CB} = \mathbf b - \mathbf c$, so
+  $$\begin{aligned}\vect{AM'}\cdot\vect{CB} &= (\mathbf b + \mathbf c)\cdot(\mathbf b - \mathbf c)\\ &= |\mathbf b|^2 - |\mathbf c|^2 = R^2 - R^2 = 0.\end{aligned}$$
+  Hence $M'$ lies on the altitude from $A$. The computation works the same way with the roles of $A$, $B$, $C$ permuted, so $M'$ also lies on the altitudes from $B$ and from $C$. This shows at once that <strong>the three altitudes are concurrent</strong> and that their common point is $M'$, that is, $M = M'$.</p>
+</div>
+
+<p>Notice that here the perpendicularity was settled by a single special product, $(\mathbf b + \mathbf c)\cdot(\mathbf b - \mathbf c) = |\mathbf b|^2 - |\mathbf c|^2$. Geometrically: $\mathbf b + \mathbf c$ and $\mathbf b - \mathbf c$ are the two diagonals of the <em>rhombus</em> spanned by the vectors $\mathbf b$ and $\mathbf c$, and the diagonals of a rhombus are perpendicular.</p>
+
+<div class="box warn">
+  <p>The formula $\mathbf m = \mathbf a + \mathbf b + \mathbf c$ holds <strong>only if</strong> the initial point is the circumcenter! From an arbitrary initial point the correct form is $\mathbf m - \mathbf o = (\mathbf a - \mathbf o) + (\mathbf b - \mathbf o) + (\mathbf c - \mathbf o)$, that is, $\mathbf m = \mathbf a + \mathbf b + \mathbf c - 2\mathbf o$. The formula for the centroid, $\tfrac13(\mathbf a + \mathbf b + \mathbf c)$, by contrast, is valid from any initial point.</p>
+</div>
+
+<h3>The Euler line and the nine-point circle in one line</h3>
+<div class="box cor" data-title="Euler line, $AM = 2\,OF_a$, nine-point circle">
+  <p>If $O$ is the origin, then</p>
+  <ol>
+    <li>$\mathbf s = \tfrac13(\mathbf a + \mathbf b + \mathbf c) = \tfrac13\,\mathbf m$, that is, $\vect{OS} = \frac13\vect{OM}$: the points $O$, $S$, $M$ are collinear, and $SM = 2\,OS$;</li>
+    <li>$\vect{AM} = \mathbf b + \mathbf c = 2\,\mathbf f_a = 2\,\vect{OF_a}$: so $AM = 2\,OF_a$, and moreover the two segments are parallel;</li>
+    <li>the point $N$ with position vector $\mathbf n = \tfrac12(\mathbf a + \mathbf b + \mathbf c)$ (the midpoint of $OM$) is at distance $\frac R2$ from the midpoints of the sides, from the midpoints of the segments joining the orthocenter to the vertices, and from the feet of the altitudes.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Parts 1 and 2 follow immediately from the formula. For part 3, we compute with the midpoint $K_a$ of segment $AM$:
+  $$\begin{aligned}\mathbf n - \mathbf f_a &= \tfrac12(\mathbf a+\mathbf b+\mathbf c) - \tfrac12(\mathbf b+\mathbf c) = \tfrac12\mathbf a,\\ \mathbf k_a &= \tfrac12(\mathbf a + \mathbf m) = \mathbf a + \tfrac12(\mathbf b+\mathbf c),\\ \mathbf k_a - \mathbf n &= \tfrac12\mathbf a.\end{aligned}$$</p>
+  <ul>
+    <li>By the first line, $NF_a = \frac R2$; by the third, $NK_a = \frac R2$.</li>
+    <li>From these two lines, $\mathbf n = \tfrac12(\mathbf k_a + \mathbf f_a)$: $N$ is the midpoint of segment $K_aF_a$, and $K_aF_a = R$. The foot $T_a$ lies on the altitude from $A$ (which also contains $K_a$) and on the line $BC$ (which contains $F_a$), and these two lines are perpendicular. If $T_a$ is different from both $K_a$ and $F_a$, then $\angle K_aT_aF_a = 90^\circ$, so by the converse of Thales’s theorem, $T_a$ lies on the circle with diameter $K_aF_a$, that is, on the circle with center $N$ and radius $\frac R2$. If it coincides with one of them, this is obvious.</li>
+  </ul>
+  <p>The same works for the points with subscripts $b$ and $c$. So these nine points lie on one circle.</p>
+</div>
+
+<figure class="geo" data-bbox="-5,5,5,-4.6" data-hint="Drag the points A, B, and C along the circle.">
+  <script type="text/geo">
+    const R = 3, rad = Math.PI / 180;
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [6, 12]}});
+    const kor = b.create('circle', [O, R], {strokeColor: C.gray, strokeWidth: 1.5, fixed: true, highlight: false});
+    const g = (t, n, off) => b.create('glider', [R * Math.cos(t * rad), R * Math.sin(t * rad), kor], {name: n, label: {offset: off}});
+    const A = g(100, 'A', [-4, 16]), B = g(220, 'B', [-18, -6]), Cc = g(320, 'C', [8, -10]);
+    const tri = b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.06, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+    [A, B, Cc].forEach(P => b.create('arrow', [O, P], {strokeColor: C.blue, strokeWidth: 2, highlight: false}));
+    const dash = {strokeColor: C.gray, strokeWidth: 1, dash: 2, highlight: false};
+    const D = b.create('point', [() => B.X() + Cc.X(), () => B.Y() + Cc.Y()], {name: 'b + c', size: 2, color: C.gray, fixed: true, label: {offset: [6, -8], strokeColor: C.gray}});
+    b.create('segment', [B, D], dash); b.create('segment', [Cc, D], dash);
+    const M = b.create('point', [() => A.X() + D.X(), () => A.Y() + D.Y()], {name: 'M', color: C.red, fixed: true, size: 3, label: {offset: [-6, 14]}});
+    b.create('segment', [D, M], dash);
+    const alt = {strokeColor: C.orange, strokeWidth: 1, dash: 1, highlight: false};
+    b.create('perpendicular', [tri.borders[1], A], alt);
+    b.create('perpendicular', [tri.borders[2], B], alt);
+    b.create('perpendicular', [tri.borders[0], Cc], alt);
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 1.5, dash: 3, highlight: false});
+    const S = b.create('point', [() => (A.X() + B.X() + Cc.X()) / 3, () => (A.Y() + B.Y() + Cc.Y()) / 3], {name: 'S', color: C.green, fixed: true, size: 3, label: {offset: [2, -14]}});
+    const N = b.create('midpoint', [O, M], {name: 'N', color: C.purple, size: 3, label: {offset: [-6, 14]}});
+    b.create('circle', [N, R / 2], {strokeColor: C.teal, strokeWidth: 1.5, highlight: false});
+    const fm = v => v.toFixed(2);
+    b.create('text', [-4.8, 4.5, () => {
+      const os = O.Dist(S);
+      return os < 1e-3 ? 'M = S = O (equilateral triangle)' : 'OM : OS = ' + fm(O.Dist(M) / os);
+    }], {fontSize: 14, fixed: true});
+  </script>
+  <figcaption>The blue arrows are the position vectors $\mathbf a$, $\mathbf b$, $\mathbf c$ from the circumcenter $O$. The gray dashed rhombus has its fourth vertex at $\mathbf b + \mathbf c$; adding $\mathbf a$ to this gives the point $M$ — and it is always the common point of the three (orange) altitudes. The purple line is the Euler line, with $S$ and $N$ on it; the teal circle is the nine-point circle (center $N$, radius $R/2$). For an obtuse triangle, $M$ lies outside the circumcircle.</figcaption>
+</figure>
+
+<div class="box example" data-title="the distance $OM$">
+  <p><strong>Problem.</strong> Express the distance $OM$ in terms of the circumradius and the sides. (A classic relation, often attributed to Euler.)</p>
+  <p><em>Plan.</em> When we expand $OM^2 = |\mathbf a + \mathbf b + \mathbf c|^2$, the terms of the form $|\mathbf a|^2$ give $R^2$, and the mixed terms $\mathbf a\cdot\mathbf b$ must be expressed in terms of the sides. For this:
+  $$\begin{aligned}AB^2 &= |\mathbf a - \mathbf b|^2\\ &= |\mathbf a|^2 - 2\,\mathbf a\cdot\mathbf b + |\mathbf b|^2\\ &= 2R^2 - 2\,\mathbf a\cdot\mathbf b,\end{aligned}$$
+  that is, $\mathbf a\cdot\mathbf b = R^2 - \frac{AB^2}{2}$.</p>
+  <p><em>Computation.</em> The sum of the three mixed terms is $3R^2 - \tfrac12\left(AB^2 + BC^2 + CA^2\right)$, so
+  $$\begin{aligned}
+  OM^2 &= |\mathbf a|^2 + |\mathbf b|^2 + |\mathbf c|^2\\
+  &\quad + 2(\mathbf a\cdot\mathbf b + \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf a)\\
+  &= 3R^2 + 6R^2 - \left(AB^2 + BC^2 + CA^2\right)\\
+  &= 9R^2 - \left(AB^2 + BC^2 + CA^2\right).
+  \end{aligned}$$</p>
+  <p><em>Checking special cases.</em> In an equilateral triangle the side is $R\sqrt3$, so the expression in parentheses is $9R^2$ and $OM = 0$ — indeed, there $M = O$. In a right triangle (right angle at $C$), $M = C$, so we need $OM = R$. Here $AB = 2R$ (Thales), and by the Pythagorean theorem
+  $$AB^2 + BC^2 + CA^2 = 2\,AB^2 = 8R^2,$$
+  so the formula indeed gives $OM^2 = R^2$. The formula is also homogeneous: both sides are squares of lengths.</p>
+  <p><em>Corollary.</em> Since $OM^2 \ge 0$, every triangle satisfies
+  $$AB^2 + BC^2 + CA^2 \le 9R^2,$$
+  with equality if and only if $M = O$. In that case the altitudes pass through $O$, so they coincide with the perpendicular bisectors of the sides; hence $A$ is equidistant from $B$ and $C$, and similarly for the other vertices — the triangle is equilateral. Moreover, $OS = \frac13 OM$, so we also get for free that
+  $$OS^2 = R^2 - \frac{AB^2 + BC^2 + CA^2}{9}.$$</p>
+</div>
+
+<h2>Dot Product: Conditions for Perpendicularity</h2>
+<p>In competition problems, the word “perpendicular” is the most common sign that computing may pay off: a perpendicularity is a single equation, $\mathbf u\cdot\mathbf v = 0$. Moreover, the dot product is also connected to lengths, since $|\mathbf u|^2 = \mathbf u\cdot\mathbf u$. This gives the most frequently used rewriting:
+$$\mathbf u\cdot\mathbf v = \frac{|\mathbf u|^2 + |\mathbf v|^2 - |\mathbf u - \mathbf v|^2}{2},$$
+which we obtain by rearranging $|\mathbf u - \mathbf v|^2 = |\mathbf u|^2 - 2\,\mathbf u\cdot\mathbf v + |\mathbf v|^2$. (If $\mathbf u = \vect{CA}$ and $\mathbf v = \vect{CB}$, this tells us exactly how the cosine of the angle at $C$ depends on the three sides.)</p>
+
+<div class="box lemma" data-title="squared-distance criterion for perpendicularity">
+  <p>Let $A \ne B$ and $C \ne D$. The lines $AB$ and $CD$ are perpendicular if and only if
+  $$AC^2 - AD^2 = BC^2 - BD^2.$$</p>
+</div>
+<div class="box proof">
+  <p>Computing from an arbitrary initial point, using $|\mathbf x - \mathbf y|^2 = |\mathbf x|^2 - 2\,\mathbf x\cdot\mathbf y + |\mathbf y|^2$, we get
+  $$\begin{aligned}
+  &AC^2 - AD^2 - BC^2 + BD^2\\
+  &\quad= -2\,\mathbf a\cdot\mathbf c + 2\,\mathbf a\cdot\mathbf d + 2\,\mathbf b\cdot\mathbf c - 2\,\mathbf b\cdot\mathbf d\\
+  &\quad= 2(\mathbf a - \mathbf b)\cdot(\mathbf d - \mathbf c) = 2\,\vect{BA}\cdot\vect{CD},
+  \end{aligned}$$
+  since the terms $|\mathbf a|^2$, $|\mathbf b|^2$, $|\mathbf c|^2$, $|\mathbf d|^2$ cancel. So the left-hand side is $0$ if and only if $\vect{BA}\cdot\vect{CD} = 0$.</p>
+</div>
+<p>What makes it interesting is that it expresses perpendicularity <em>using distances only</em>, so it can be used without angles or coordinates. A special case: if $D$ is the foot of the perpendicular from $C$ to the line $AB$ ($C \notin AB$), then $CA^2 - CB^2 = DA^2 - DB^2$.</p>
+
+<div class="box thm" data-title="Euler’s four-point identity">
+  <p>For any four points $A$, $B$, $C$, $D$,
+  $$\vect{AB}\cdot\vect{CD} + \vect{AC}\cdot\vect{DB} + \vect{AD}\cdot\vect{BC} = 0.$$</p>
+</div>
+<div class="box proof">
+  <p>Take $A$ as the initial point; then $\mathbf a = \mathbf 0$, and the left-hand side is
+  $$\mathbf b\cdot(\mathbf d - \mathbf c) + \mathbf c\cdot(\mathbf b - \mathbf d) + \mathbf d\cdot(\mathbf c - \mathbf b),$$
+  which expands to $\mathbf b\cdot\mathbf d - \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf b - \mathbf c\cdot\mathbf d + \mathbf d\cdot\mathbf c - \mathbf d\cdot\mathbf b = 0$.</p>
+</div>
+<p><strong>Application.</strong> Let $D$ be the intersection point of the altitudes from $A$ and from $B$. Then $\vect{AD}\cdot\vect{BC} = 0$ and $\vect{DB}\cdot\vect{AC} = 0$, so by the identity $\vect{AB}\cdot\vect{CD} = 0$ as well: the line $CD$ is also perpendicular to $AB$. This is yet another proof that the altitudes are concurrent — and the method works in general: <em>if two of the three “opposite” pairs of segments determined by four points are perpendicular, then so is the third.</em></p>
+
+<div class="box lemma" data-title="Thales’s theorem with vectors">
+  <p>Let $F$ be the midpoint of segment $AB$. For every point $P$,
+  $$\vect{PA}\cdot\vect{PB} = PF^2 - \left(\frac{AB}{2}\right)^2.$$
+  Hence $P$ lies on the circle with diameter $AB$ if and only if $\vect{PA}\cdot\vect{PB} = 0$; inside the circle this product is negative, and outside it is positive.</p>
+</div>
+<div class="box proof">
+  <p>Let $\mathbf u = \vect{FP}$ and $\mathbf w = \vect{FB} = \vect{AF}$. Then $\vect{AP} = \mathbf u + \mathbf w$ and $\vect{BP} = \mathbf u - \mathbf w$, so
+  $$\begin{aligned}\vect{PA}\cdot\vect{PB} &= \vect{AP}\cdot\vect{BP}\\ &= (\mathbf u + \mathbf w)\cdot(\mathbf u - \mathbf w)\\ &= |\mathbf u|^2 - |\mathbf w|^2.\end{aligned}$$</p>
+</div>
+<p>The right-hand side is exactly the power of the point $P$ with respect to the circle with diameter $AB$. This identity often spares us from writing down the equation of a circle: if both endpoints of a diameter are known, lying on the circle is a single dot product.</p>
+
+<div class="box example" data-title="squares on two sides of a triangle">
+  <p><strong>Problem</strong> (classic). Squares $ABDE$ and $ACFG$ are drawn outward on the sides $AB$ and $AC$ of triangle $ABC$. Prove that the median $AF_a$ from $A$ is perpendicular to segment $EG$ and that $EG = 2\,AF_a$.</p>
+  <figure class="svg small">
+    <svg viewBox="28 -14 296 344" role="img" aria-label="Two squares drawn outward on sides AB and AC of triangle ABC; the extension of the median from A meets segment EG at a right angle">
+      <polygon points="150,150 295.6,165.6 280,311.2 134.4,295.6" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="150,150 196.8,51.2 98,4.4 51.2,103.2" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="150,150 295.6,165.6 196.8,51.2" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="150" y1="150" x2="246.2" y2="108.4" stroke="var(--red)" stroke-width="2.2"/>
+      <line x1="150" y1="150" x2="83.8" y2="178.6" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <line x1="134.4" y1="295.6" x2="51.2" y2="103.2" stroke="var(--blue)" stroke-width="2.2"/>
+      <polyline points="91.1,175.4 88,168.1 80.6,171.3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="150" cy="150" r="3"/><circle cx="295.6" cy="165.6" r="3"/><circle cx="196.8" cy="51.2" r="3"/>
+        <circle cx="134.4" cy="295.6" r="3"/><circle cx="280" cy="311.2" r="3"/><circle cx="51.2" cy="103.2" r="3"/>
+        <circle cx="98" cy="4.4" r="3"/><circle cx="246.2" cy="108.4" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="126" y="176">A</text><text x="302" y="168">B</text><text x="202" y="48">C</text>
+        <text x="116" y="310">E</text><text x="286" y="326">D</text><text x="34" y="106">G</text>
+        <text x="82" y="2">F</text><text x="252" y="104">F<tspan font-size="12" dy="4">a</tspan></text>
+      </g>
+    </svg>
+    <figcaption>The extension of the median $AF_a$ (red) meets segment $EG$ (blue) at a right angle.</figcaption>
+  </figure>
+  <p><em>How could we come up with this?</em> A square = a side plus that side rotated by $90^\circ$. The two squares meet at vertex $A$, so let $A$ be the initial point. Let $\rho(\mathbf u)$ denote the vector $\mathbf u$ rotated by $+90^\circ$: $\rho(u_1,\,u_2) = (-u_2,\,u_1)$. From the coordinates it is clear that this map preserves sums and scalar multiples: $\rho(\mathbf u + \mathbf v) = \rho(\mathbf u) + \rho(\mathbf v)$, $\rho(\lambda\mathbf u) = \lambda\rho(\mathbf u)$.</p>
+  <p><em>Solution.</em> Reflecting the figure if necessary, we may assume that the orientation $A \to B \to C$ is positive (counterclockwise). Then $C$ lies to the left of the vector $\vect{AB}$, on the side of $\rho(\mathbf b)$, so the square drawn outward lies on the other side: $\mathbf e = -\rho(\mathbf b)$. For side $AC$ it is the other way around: $B$ lies to the right of $\vect{AC}$, so $\mathbf g = \rho(\mathbf c)$. Therefore
+  $$\begin{aligned}\vect{EG} &= \mathbf g - \mathbf e = \rho(\mathbf c) + \rho(\mathbf b)\\ &= \rho(\mathbf b + \mathbf c) = 2\,\rho\big(\vect{AF_a}\big),\end{aligned}$$
+  since $\vect{AF_a} = \frac{\mathbf b + \mathbf c}{2}$. So the vector $\vect{EG}$ is twice $\vect{AF_a}$, rotated: it is perpendicular to $AF_a$ and twice as long.</p>
+  <p><em>What should we watch out for?</em> The word “outward” determines the sign. If one of the squares were drawn inward, we would get $\vect{EG} = \rho(\mathbf c - \mathbf b)$, which is related to side $BC$, not to the median. Questions of direction and sign like this must always be justified separately.</p>
+</div>
+
+<h2>Equation of a Circle; Checking That a Point Lies on a Circle</h2>
+<p>If we expand the equation of the circle with center $K(u,\,v)$ and radius $r$, we get the form $x^2 + y^2 + Dx + Ey + F = 0$, where $D = -2u$, $E = -2v$, $F = u^2 + v^2 - r^2$. So the number $F$ is the power of the origin with respect to the circle. In the expanded form, the condition that a point lies on the circle is <em>linear</em> in the unknowns $D$, $E$, $F$, so the circle through three given points is determined by a system of linear equations. In a competition problem, however, it is worth setting up the coordinate system so that you never even have to solve this system.</p>
+
+<div class="box lemma" data-title="the circle and the axes">
+  <p>If the circle $x^2 + y^2 + Dx + Ey + F = 0$ meets the $x$-axis at $x_1$, $x_2$ and the $y$-axis at $y_1$, $y_2$, then
+  $$x_1x_2 = F = y_1y_2.$$
+  Conversely: if $P_1(p,\,0)$, $P_2(q,\,0)$, $Q_1(0,\,r)$, $Q_2(0,\,s)$ are four distinct points, none of which is the origin, then they lie on one circle if and only if $pq = rs$.</p>
+</div>
+<div class="box proof">
+  <p>Substituting $y = 0$ gives $x^2 + Dx + F = 0$, whose roots are $x_1$ and $x_2$, so by Vieta’s formulas $x_1x_2 = F$. Substituting $x = 0$ gives $y_1y_2 = F$ in the same way.</p>
+  <p>For the converse: $P_1$, $P_2$, $Q_1$ are not collinear ($Q_1$ does not lie on the $x$-axis), so there is a circle through them. By the first part, its equation has $F = pq$, and its intersection points with the $y$-axis are given by the equation $y^2 + Ey + pq = 0$, one of whose roots is $r$. By Vieta’s formulas, the other root is $\frac{pq}{r}$. This equals $s$ if and only if $pq = rs$, and that is exactly when $Q_2$ lies on this circle.</p>
+</div>
+<p>The lemma is just the theorem on segments of chords and secants (the power of a point), but in <em>signed</em> form: if the origin is inside the circle, then $F \lt 0$, and on each axis the two intersection points lie on opposite sides of the origin. No case analysis is needed; the computation takes care of the signs by itself.</p>
+
+<figure class="geo" data-bbox="-4.8,5,6.2,-2.8" data-axis="true" data-hint="Move the center K and the blue point on the circle (it sets the radius).">
+  <script type="text/geo">
+    const K = b.create('point', [1.8, 1.2], {name: 'K', label: {offset: [8, 8]}});
+    const P = b.create('point', [1.8 + 3 * Math.cos(0.6), 1.2 + 3 * Math.sin(0.6)], {name: '', size: 3});
+    b.create('circle', [K, P], {strokeColor: C.blue, strokeWidth: 2, highlight: false});
+    const r2 = () => K.Dist(P) ** 2;
+    const dx = () => r2() - K.Y() ** 2, dy = () => r2() - K.X() ** 2;
+    const sq = (d, s) => (d >= 0 ? s * Math.sqrt(d) : NaN);
+    const X1 = b.create('point', [() => K.X() + sq(dx(), -1), 0], {name: 'x₁', fixed: true, color: C.red, size: 3, label: {offset: [-20, 12], strokeColor: C.red}});
+    const X2 = b.create('point', [() => K.X() + sq(dx(), 1), 0], {name: 'x₂', fixed: true, color: C.red, size: 3, label: {offset: [4, 12], strokeColor: C.red}});
+    const Y1 = b.create('point', [0, () => K.Y() + sq(dy(), -1)], {name: 'y₁', fixed: true, color: C.green, size: 3, label: {offset: [6, -12], strokeColor: C.green}});
+    const Y2 = b.create('point', [0, () => K.Y() + sq(dy(), 1)], {name: 'y₂', fixed: true, color: C.green, size: 3, label: {offset: [6, 12], strokeColor: C.green}});
+    const fm = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('-', '−');
+    b.create('text', [-4.6, 4.55, () => dx() >= 0 ? 'x₁ · x₂ = ' + fm(X1.X() * X2.X()) : 'x-axis: no common point'], {fontSize: 14, strokeColor: C.red, fixed: true});
+    b.create('text', [-4.6, 3.95, () => dy() >= 0 ? 'y₁ · y₂ = ' + fm(Y1.Y() * Y2.Y()) : 'y-axis: no common point'], {fontSize: 14, strokeColor: C.green, fixed: true});
+    b.create('text', [-4.6, 3.35, () => 'OK² − r² = ' + fm(K.X() ** 2 + K.Y() ** 2 - r2())], {fontSize: 14, fixed: true});
+  </script>
+  <figcaption>The intersection points of the circle with the two axes: the two products are always equal, and both equal the power of the origin ($OK^2 - r^2$). If the origin moves outside the circle, the products become positive.</figcaption>
+</figure>
+
+<div class="box method" data-title="four points on a circle — by computation">
+  <ul>
+    <li><strong>Two pairs of points on two lines:</strong> if the four points lie two by two on two perpendicular lines, make these lines the axes; then the condition $pq = rs$ is enough. (For lines that are not perpendicular, the segment form of the power of a point gives the same.)</li>
+    <li><strong>A known diameter:</strong> if a diameter of the circle is known, use Thales’s theorem with vectors: $\vect{PA}\cdot\vect{PB} = 0$.</li>
+    <li><strong>A known center:</strong> the candidate center is equidistant from all four points — we compare squared distances.</li>
+    <li><strong>The general case:</strong> compute the coefficients $D$, $E$, $F$ of the circle through three of the points, and substitute the fourth point. This is the most expensive route; avoid it if you can.</li>
+  </ul>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the introductory problem" id="pelda-egyenlo-szaru">
+  <p><strong>Problem</strong> (classic). In triangle $ABC$, $AB = AC$; $D$ is the midpoint of $BC$, $E$ is the projection of $D$ onto side $AC$, and $F$ is the midpoint of $DE$. Prove that $AF \perp BE$.</p>
+  <figure class="svg small">
+    <svg viewBox="15 12 270 215" role="img" aria-label="Isosceles triangle ABC; D is the midpoint of the base, E is the projection of D onto AC, F is the midpoint of DE; the lines AF and BE meet at a right angle">
+      <polygon points="150,37.5 45,195 255,195" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="150" y1="37.5" x2="150" y2="195" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <line x1="150" y1="195" x2="222.7" y2="146.5" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="150" y1="37.5" x2="186.3" y2="170.8" stroke="var(--red)" stroke-width="2"/>
+      <line x1="45" y1="195" x2="244" y2="140.7" stroke="var(--blue)" stroke-width="2"/>
+      <polyline points="215.2,151.5 220.2,159 227.7,154" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="180.6,149.7 188.3,147.6 190.4,155.3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="150,187 158,187 158,195" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="150" cy="37.5" r="3"/><circle cx="45" cy="195" r="3"/><circle cx="255" cy="195" r="3"/>
+        <circle cx="150" cy="195" r="3"/><circle cx="222.7" cy="146.5" r="3"/><circle cx="186.3" cy="170.8" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="145" y="30">A</text><text x="28" y="214">B</text><text x="258" y="214">C</text>
+        <text x="145" y="216">D</text><text x="230" y="143">E</text><text x="191" y="187">F</text>
+      </g>
+    </svg>
+    <figcaption>The axis of symmetry (dashed) will be the $y$-axis, and $D$ will be the origin.</figcaption>
+  </figure>
+  <p><em>How could we come up with this?</em> The figure is symmetric about the line $AD$, and there is a right angle at $D$: let $D$ be the origin and $AD$ the $y$-axis. The statement is invariant under similarity (it is about perpendicularity), so we may choose $BC = 2$. This gives $B(-1,\,0)$, $C(1,\,0)$, $A(0,\,h)$ with a single parameter $h \gt 0$ — and indeed, up to similarity the triangle is determined by one datum. The goal: $\vect{AF}\cdot\vect{BE} = 0$.</p>
+  <p><em>The point $E$.</em> The points of the line $AC$ have the form $\mathbf a + t(\mathbf c - \mathbf a) = (t,\; h - th)$. For the point $E$ we need $\vect{DE}\perp\vect{AC}$, and $\vect{AC}(1,\,-h)$, so
+  $$t\cdot 1 + (h - th)(-h) = 0 \;\Longleftrightarrow\; t = \frac{h^2}{1 + h^2}.$$
+  Let $k = 1 + h^2$. Then $E\left(\frac{h^2}{k},\,\frac{h}{k}\right)$, and since $D$ is the origin, $F\left(\frac{h^2}{2k},\,\frac{h}{2k}\right)$.</p>
+  <p><em>The dot product.</em>
+  $$\begin{aligned}
+  \vect{AF} &= \left(\frac{h^2}{2k},\ \frac{h - 2kh}{2k}\right),\\
+  \vect{BE} &= \left(\frac{h^2 + k}{k},\ \frac{h}{k}\right),
+  \end{aligned}$$
+  so
+  $$\begin{aligned}
+  \vect{AF}\cdot\vect{BE} &= \frac{h^2(h^2 + k) + h^2(1 - 2k)}{2k^2}\\
+  &= \frac{h^2\,(h^2 + 1 - k)}{2k^2} = 0,
+  \end{aligned}$$
+  since $k = 1 + h^2$. Hence $AF \perp BE$. ∎</p>
+  <p><em>Checking a special case.</em> For $h = 1$ (an isosceles right triangle), $E\left(\frac12,\,\frac12\right)$, $F\left(\frac14,\,\frac14\right)$, $\vect{AF}\left(\frac14,\,-\frac34\right)$, $\vect{BE}\left(\frac32,\,\frac12\right)$, and $\frac38 - \frac38 = 0$. While computing, it is worth checking the intermediate results against a numerical example like this one: if the coordinates of $E$ were wrong, $h = 1$ would reveal it immediately.</p>
+</div>
+
+<div class="box example" data-title="four concyclic points in a right triangle">
+  <p><strong>Problem.</strong> Triangle $ABC$ has a right angle at $C$, and the foot of the altitude from $C$ is $T$. The feet of the perpendiculars from $T$ to the legs $CA$ and $CB$ are $P$ and $Q$, respectively. Prove that $A$, $B$, $P$, $Q$ lie on one circle.</p>
+  <figure class="svg small">
+    <svg viewBox="10 -14 272 256" role="img" aria-label="Right triangle with vertex C at the origin; the projections of the foot T onto the legs are P and Q; the circle through the points A, P, B, Q">
+      <circle cx="154.2" cy="111.7" r="116.5" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+      <polygon points="40,215 208,215 40,89" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="40" y1="215" x2="100.5" y2="134.4" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <line x1="100.5" y1="134.4" x2="100.5" y2="215" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="100.5" y1="134.4" x2="40" y2="134.4" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polyline points="49,215 49,206 40,206" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="95.7,140.8 102.1,145.6 106.9,139.2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="40" cy="215" r="3"/><circle cx="208" cy="215" r="3"/><circle cx="40" cy="89" r="3"/>
+        <circle cx="100.5" cy="134.4" r="3"/><circle cx="100.5" cy="215" r="3"/><circle cx="40" cy="134.4" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="24" y="233">C</text><text x="212" y="233">A</text><text x="22" y="90">B</text>
+        <text x="106" y="128">T</text><text x="95" y="233">P</text><text x="22" y="140">Q</text>
+      </g>
+    </svg>
+    <figcaption>The right-angle vertex is the origin, and the legs lie on the axes. The blue circle passes through $A$, $P$, $B$, and $Q$.</figcaption>
+  </figure>
+  <p><em>How could we come up with this?</em> There is a right angle at $C$, and the four points lie two by two on the two legs: let $C$ be the origin and let the legs lie on the axes. Then $A(a,\,0)$, $B(0,\,b)$ with $a, b \gt 0$, and by the <em>circle and the axes</em> lemma it suffices to show that $CA\cdot CP = CB\cdot CQ$, that is, $a\cdot p = b\cdot q$, where $P(p,\,0)$, $Q(0,\,q)$.</p>
+  <p><em>Computation.</em> The line $AB$ has direction vector $(-a,\,b)$, normal vector $(b,\,a)$, and equation $bx + ay = ab$. The line $CT$ is perpendicular to $AB$, so its direction is $(b,\,a)$, and thus $T = \lambda\,(b,\,a)$ for some $\lambda$. Substituting into the equation of $AB$ gives $\lambda(b^2 + a^2) = ab$, that is,
+  $$T\left(\frac{ab^2}{a^2 + b^2},\ \frac{a^2b}{a^2 + b^2}\right).$$
+  The projections: $p = \frac{ab^2}{a^2 + b^2}$ and $q = \frac{a^2b}{a^2 + b^2}$, so
+  $$a\cdot p = \frac{a^2b^2}{a^2 + b^2} = b\cdot q.$$
+  The four points are distinct and none of them is the origin ($0 \lt p \lt a$, $0 \lt q \lt b$), so by the lemma they lie on one circle. ∎</p>
+  <p><em>Remark.</em> The synthetic solution is also short (similar right triangles give $CP\cdot CA = CT^2 = CQ\cdot CB$, and this is the converse of the power of a point theorem), but the computational route requires no idea at all — only the right coordinate system.</p>
+</div>
+
+<h2>Planning and Checking the Computation</h2>
+<p>A coordinate solution succeeds in a competition if the computation can be <em>finished</em> and is <em>error-free</em>. Both are a matter of planning: before you write down a single formula, decide what you are going to compute and in what order.</p>
+
+<div class="box method" data-title="planning the computation">
+  <ol>
+    <li><strong>The goal as an equation.</strong> Translate what is to be proved: perpendicularity → dot product $= 0$; equal segments → equal squares; lying on a circle → an equation or $pq = rs$; parallelism → the vectors are scalar multiples of each other; collinearity → $\vect{AC} = \lambda\vect{AB}$.</li>
+    <li><strong>Tool and system.</strong> Coordinates, if there are many right angles and points on the axes; vectors from a well-chosen initial point ($O$, $A$, $S$), if the figure is “symmetric” in the vertices. Count the free parameters.</li>
+    <li><strong>Order.</strong> Write down which point you compute from what (for example: projection $E$ → midpoint $F$ → two vectors → dot product). Estimate how big the denominators will get; if it gets too complicated, look for a better system.</li>
+    <li><strong>Checking along the way.</strong> Check every intermediate result:
+      <ul>
+        <li><em>symmetry</em> — if the figure is symmetric, so should the formula be (for example, under swapping $B$ and $C$);</li>
+        <li><em>homogeneity</em> — every term should have the same degree in the lengths;</li>
+        <li><em>special cases</em> — an equilateral, isosceles, right, or degenerate triangle;</li>
+        <li><em>a numerical example</em> — substitute a convenient specific value.</li>
+      </ul></li>
+    <li><strong>Translating back.</strong> Interpret the result geometrically, and check the conditions: did you divide by zero, and did you tacitly assume something (for example, that a point lies inside a segment)?</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="when is the Euler line parallel to a side?">
+  <p><strong>Problem</strong> (classic). Prove that the Euler line of a non-equilateral triangle $ABC$ is parallel to side $BC$ if and only if $\tan\beta\cdot\tan\gamma = 3$.</p>
+  <p><em>Plan.</em> The tangents of $\beta$ and $\gamma$ are easiest to read off if the foot of the altitude from $A$ is the origin: $A(0,\,h)$, $B(b,\,0)$, $C(c,\,0)$, $h \gt 0$, $b \lt c$. Being parallel to $BC$, that is, to the $x$-axis, means that two points of the Euler line, $S$ and $M$, have the same $y$-coordinate (and $S \ne M$). So we need the $y$-coordinates of $S$ and $M$.</p>
+  <p><em>Computation.</em> $S\left(\frac{b+c}{3},\,\frac h3\right)$. The orthocenter lies on the $y$-axis, $M(0,\,y)$, and $\vect{BM}\perp\vect{AC}$:
+  $$(-b,\,y)\cdot(c,\,-h) = -bc - hy = 0,$$
+  that is, $y = -\frac{bc}{h}$.
+  So the condition is
+  $$-\frac{bc}{h} = \frac h3 \quad\Longleftrightarrow\quad h^2 = -3bc.$$</p>
+  <p><em>Interpretation.</em> If $\beta$ and $\gamma$ are acute, the foot lies in the interior of segment $BC$, that is, $b \lt 0 \lt c$, and the right triangles $ABT_a$, $ACT_a$ give $\tan\beta = \frac{h}{-b}$, $\tan\gamma = \frac hc$. Then
+  $$\tan\beta\cdot\tan\gamma = \frac{h^2}{-bc},$$
+  which equals $3$ if and only if $h^2 = -3bc$. If, on the other hand, $\beta$ or $\gamma$ is a right or obtuse angle, then $b$ and $c$ do not have opposite signs, so $-3bc \le 0 \lt h^2$ and the condition cannot hold (and neither can $\tan\beta\cdot\tan\gamma = 3$: a right angle has no tangent, and the tangent of an obtuse angle is negative while that of the other angle is positive). Finally, $S = M$ is possible only if $b + c = 0$ and $h^2 = -3bc$ (that is, $h^2 = 3c^2$), which means the triangle is equilateral — and the problem excludes this. ∎</p>
+  <p><em>Check.</em> For an isosceles triangle ($b = -c$), the condition is $h^2 = 3c^2$, which gives the equilateral triangle. This makes sense: the Euler line of an isosceles triangle is its axis of symmetry, which is perpendicular to $BC$, not parallel. A numerical example: for $b = -1$, $c = 3$, $h = 3$, we have $h^2 = 9 = -3bc$, and indeed $M(0,\,1)$, $S\left(\frac23,\,1\right)$, and $\tan\beta\cdot\tan\gamma = 3\cdot 1 = 3$.</p>
+</div>
+
+<h3>When is computing worth it?</h3>
+<div class="box method" data-title="good and bad signs">
+  <p><strong>Computing is worth it if</strong></p>
+  <ul>
+    <li>there are many perpendiculars, midpoints, squares, rectangles, and projections;</li>
+    <li>the special points involved are among $S$, $M$, $O$, $N$ (these are simple in vector form);</li>
+    <li>a circle plays the leading role (center at the origin), or the problem involves intersection points of lines with the axes;</li>
+    <li>the statement to be proved is about squares of lengths, perpendicularity, or points lying on a circle;</li>
+    <li>the figure can be described with few free parameters.</li>
+  </ul>
+  <p><strong>Be careful, or better not, if</strong></p>
+  <ul>
+    <li>there are general angle conditions (“$\angle B = 2\angle C$”, “a $45^\circ$ angle”): in coordinates, angles can be described only by expressions with radicals and fractions;</li>
+    <li>an angle bisector or the incircle is involved: even the incenter requires the side lengths, and these are expressions of the form $\sqrt{p^2 + q^2}$;</li>
+    <li>there are several circles in general position relative to each other, or tangent circles;</li>
+    <li>you have to prove an inequality, or the order of the points or the position of a point within a segment matters (the computation does not “see” this; it must be justified separately);</li>
+    <li>there is a short synthetic idea — then that one is better.</li>
+  </ul>
+  <p>Often the best approach is a <strong>mixed strategy</strong>: with a few synthetic steps we reduce the problem to a simpler statement (for example, replacing a segment by the midsegment parallel to it, or a circle by a power-of-a-point condition), and we compute only that.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Losing generality.</strong> “Let the triangle be $A(0,\,0)$, $B(4,\,0)$, $C(1,\,3)$” — that is a single triangle, not a proof. Likewise, choosing $C(0,\,b)$ together with $A(a,\,0)$, $B(0,\,0)$ means a right triangle. Count the parameters!</li>
+    <li><strong>The wrong initial point.</strong> $\mathbf m = \mathbf a + \mathbf b + \mathbf c$ holds only from the circumcenter; so does $|\mathbf a| = R$.</li>
+    <li><strong>Direction and sign.</strong> “A square drawn outward,” “in the interior of the segment,” “on arc $AB$ of the circle”: these are sign conditions, and they must be justified in the solution.</li>
+    <li><strong>Division by zero.</strong> Computing with slopes is dangerous, because a vertical line has no slope; the dot product and normal vectors avoid this problem. If you do divide, state why the denominator is not zero.</li>
+    <li><strong>Degenerate cases.</strong> If you define a point as the intersection of two lines, make sure the lines are not parallel; if two points can coincide ($S = M$), handle that case separately.</li>
+    <li><strong>Expanding too early.</strong> Don’t multiply out every pair of parentheses right away! A factored form over a common denominator (like the notation $k = 1 + h^2$ in the introductory problem) is much easier to follow, and at the end the cancellation can often be seen in a single factor.</li>
+  </ul>
+</div>
+
+<div class="box history">
+  <p>Leonhard Euler discovered and proved the existence of the Euler line in 1765 precisely <em>by computation</em>: he expressed the distances between the special points in terms of the sides. The relation $\vect{OM} = \vect{OA} + \vect{OB} + \vect{OC}$ was popularized by James Joseph Sylvester in the 19th century; since then it has been the starting point of vector methods in triangle geometry.</p>
+</div>
+
+<details class="more"><summary>Going further: complex numbers and barycentric coordinates</summary>
+  <p>At the olympiad level, the methods of this lesson develop into two more powerful tools. In the method of <em>complex numbers</em>, points are complex numbers, and on the unit circle both rotations and perpendicularity can be described by simple formulas; there, too, the orthocenter is $a + b + c$ when the center of the unit circle is the origin. <em>Barycentric coordinates</em> are adapted to the triangle, and they make even problems with angle bisectors and incircles manageable. We do not need these tools in this lesson yet, and we do not use them.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>We want to prove, using coordinates, a statement about an arbitrary triangle that is invariant under similarity (for example, a perpendicularity). Which setup does <strong>not</strong> lose generality? (The letters $a, b, c, p, q, h$ are arbitrary real numbers satisfying the stated conditions.)</p>
+  <ul class="mc">
+    <li data-correct>$A(0,\,0)$, $B(1,\,0)$, $C(p,\,q)$, $q \gt 0$</li>
+    <li>$A(a,\,0)$, $B(0,\,0)$, $C(0,\,b)$</li>
+    <li data-correct>$A(a,\,0)$, $B(b,\,0)$, $C(0,\,c)$, $a \lt b$, $c \gt 0$</li>
+    <li>$A(-a,\,0)$, $B(a,\,0)$, $C(0,\,h)$, $a, h \gt 0$</li>
+  </ul>
+  <details class="solution">
+    <p>In the first, vertex $A$ is the origin, $AB$ lies on the $x$-axis, $C$ is in the upper half-plane (which can be achieved by a reflection), and by invariance under similarity we may choose $AB = 1$. Two parameters remain, which is exactly enough up to similarity: <strong>correct</strong>.</p>
+    <p>The second describes a right triangle (with the right angle at $B$): <strong>a special case</strong>.</p>
+    <p>In the third, the origin is the foot of the altitude from $C$, and $AB$ lies on the $x$-axis. This can be done for every triangle, with three parameters: <strong>correct</strong> (and it does not even need invariance under similarity).</p>
+    <p>The fourth describes an isosceles triangle ($CA = CB$): <strong>a special case</strong>.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The points $A(5,\,0)$, $B(3,\,4)$, $C(-4,\,-3)$ lie on the circle with center at the origin and radius $5$. How far is the orthocenter of triangle $ABC$ from the origin? Also check your result with the formula $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$.</p>
+  <div class="check" data-answer="sqrt(17)" data-tol="1e-3" data-label="$OM=$"></div>
+  <details class="hint"><p>The circumcenter is the origin, so $\mathbf m = \mathbf a + \mathbf b + \mathbf c$.</p></details>
+  <details class="solution">
+    <p>$\mathbf m = (5 + 3 - 4,\; 0 + 4 - 3) = (4,\,1)$, so $OM = \sqrt{16 + 1} = \sqrt{17} \approx 4.12$.</p>
+    <p>Check: $AB^2 = 2^2 + 4^2 = 20$, $BC^2 = 7^2 + 7^2 = 98$, $CA^2 = 9^2 + 3^2 = 90$; their sum is $208$, and $9\cdot 25 - 208 = 17$. ✓</p>
+    <p>(It is also easy to see directly that $M(4,\,1)$ is correct: the dot product of $\vect{AM}(-1,\,1)$ and $\vect{BC}(-7,\,-7)$ is $7 - 7 = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="proof">
+  <p>Prove that if $ABCD$ is a rectangle and $P$ is any point in the plane, then $PA^2 + PC^2 = PB^2 + PD^2$. What is true for a parallelogram?</p>
+  <details class="hint"><p>Let the initial point be the center of the rectangle.</p></details>
+  <details class="solution">
+    <p>Let the initial point be the center $K$ of the rectangle. The diagonals bisect each other, so $\mathbf c = -\mathbf a$, $\mathbf d = -\mathbf b$, and the diagonals of a rectangle are equal, so $|\mathbf a| = |\mathbf b|$. Then
+    $$\begin{aligned}
+    PA^2 + PC^2 &= |\mathbf p - \mathbf a|^2 + |\mathbf p + \mathbf a|^2\\ &= 2|\mathbf p|^2 + 2|\mathbf a|^2,\\[4pt]
+    PB^2 + PD^2 &= |\mathbf p - \mathbf b|^2 + |\mathbf p + \mathbf b|^2\\ &= 2|\mathbf p|^2 + 2|\mathbf b|^2,
+    \end{aligned}$$
+    since the mixed terms ($\mp 2\,\mathbf p\cdot\mathbf a$) cancel. The two expressions are equal because $|\mathbf a| = |\mathbf b|$.</p>
+    <p>In a parallelogram we still have $\mathbf c = -\mathbf a$, $\mathbf d = -\mathbf b$, but $|\mathbf a| \ne |\mathbf b|$ is possible. Then $(PA^2 + PC^2) - (PB^2 + PD^2) = 2|\mathbf a|^2 - 2|\mathbf b|^2 = \frac{AC^2 - BD^2}{2}$: the difference does not depend on $P$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="proof">
+  <p>Prove that the diagonals of a quadrilateral $ABCD$ (not necessarily convex) are perpendicular if and only if $AB^2 + CD^2 = BC^2 + DA^2$.</p>
+  <details class="solution">
+    <p>By the squared-distance criterion for perpendicularity (with $A, C, B, D$ playing the roles of $A, B, C, D$), the lines $AC$ and $BD$ are perpendicular if and only if
+    $$AB^2 - AD^2 = CB^2 - CD^2,$$
+    which rearranges to exactly $AB^2 + CD^2 = BC^2 + DA^2$. (In the proof of the lemma we did not use that the points are in convex position, only the dot product.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that $AM^2 + BC^2 = 4R^2$ in every triangle. What can the angle $\alpha$ be if $AM = BC$?</p>
+  <div class="check" data-type="set" data-answer="45;135" data-label="$\alpha=$" data-unit="°" data-placeholder="e.g. 30; 150"></div>
+  <details class="solution">
+    <p>Let the initial point be $O$. Then $\vect{AM} = \mathbf m - \mathbf a = \mathbf b + \mathbf c$ and $\vect{CB} = \mathbf b - \mathbf c$, so
+    $$\begin{aligned}
+    AM^2 + BC^2 &= |\mathbf b + \mathbf c|^2 + |\mathbf b - \mathbf c|^2\\
+    &= 2|\mathbf b|^2 + 2|\mathbf c|^2 = 4R^2.
+    \end{aligned}$$
+    (Geometrically: $\mathbf b + \mathbf c$ and $\mathbf b - \mathbf c$ are the diagonals of the rhombus spanned by $\mathbf b$ and $\mathbf c$, which are perpendicular bisectors of each other, so by the Pythagorean theorem $\left(\frac{AM}{2}\right)^2 + \left(\frac{BC}{2}\right)^2 = R^2$.)</p>
+    <p>If $AM = BC$, then $BC^2 = 2R^2$, that is, $|\mathbf b - \mathbf c|^2 = 2R^2 - 2\,\mathbf b\cdot\mathbf c = 2R^2$, so $\mathbf b\cdot\mathbf c = 0$: the central angle $\angle BOC$ is a right angle. The inscribed angle subtending the chord $BC$ is half of it, $45^\circ$, if $A$ is on the major arc, and $180^\circ - 45^\circ = 135^\circ$ if $A$ is on the minor arc. So $\alpha = 45^\circ$ or $\alpha = 135^\circ$. ($90^\circ$ does not work: there $M = A$ and $AM = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>A point $P$ is chosen on the diagonal $BD$ of square $ABCD$. The feet of the perpendiculars from $P$ to the sides $BC$ and $CD$ are $E$ and $F$, respectively. Prove that $AP \perp EF$ and $AP = EF$.</p>
+  <details class="hint"><p>Vertex of a right angle → origin: $A(0,\,0)$, $B(1,\,0)$, $C(1,\,1)$, $D(0,\,1)$. How can you write a point of the diagonal $BD$?</p></details>
+  <details class="solution">
+    <p>The statement is invariant under similarity, so the side of the square can be taken to be $1$: $A(0,\,0)$, $B(1,\,0)$, $C(1,\,1)$, $D(0,\,1)$. The points of the diagonal $BD$ have the form $P(t,\,1 - t)$ ($0 \le t \le 1$). Side $BC$ lies on the line $x = 1$ and side $CD$ on the line $y = 1$, so the projections are $E(1,\,1 - t)$ and $F(t,\,1)$. Then
+    $$\vect{AP} = (t,\,1 - t),\qquad \vect{EF} = (t - 1,\,t),$$
+    and
+    $$\vect{AP}\cdot\vect{EF} = t(t - 1) + (1 - t)t = 0,$$
+    $$|\vect{EF}|^2 = (1 - t)^2 + t^2 = |\vect{AP}|^2.$$
+    So $AP \perp EF$ and $AP = EF$. In fact, $\vect{EF}$ is $\vect{AP}$ rotated by $+90^\circ$: $(t,\,1-t) \mapsto (t - 1,\,t)$. The computation is valid for the endpoints of the diagonal too; for example, at $t = 1$ we get $P = E = B$, $F = C$, and indeed $EF = BC = AB = AP$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>A circle meets the $x$-axis at the points $(-2,\,0)$ and $(6,\,0)$, and the $y$-axis at the point $(0,\,3)$ and at one more point. What is the $y$-coordinate of the other intersection point? Also find the center and the radius of the circle.</p>
+  <div class="check" data-answer="-4" data-label="$y_2=$"></div>
+  <details class="solution">
+    <p>By the <em>circle and the axes</em> lemma, $x_1x_2 = y_1y_2$, that is, $(-2)\cdot 6 = 3\cdot y_2$, so $y_2 = -4$.</p>
+    <p>The $x$-coordinate of the center equals that of the midpoint of the two points on the $x$-axis, $\frac{-2 + 6}{2} = 2$ (the perpendicular bisector of a chord passes through the center); similarly, its $y$-coordinate is $\frac{3 + (-4)}{2} = -\frac12$. The radius: $r^2 = (6 - 2)^2 + \left(0 + \frac12\right)^2 = 16.25$, $r = \frac{\sqrt{65}}{2} \approx 4.03$. (Check: the power of the origin is $2^2 + \frac14 - 16.25 = -12 = x_1x_2$. ✓)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Reflect the circumcenter $O$ across the side lines of triangle $ABC$, and call the reflections $O_a$, $O_b$, $O_c$. Prove that the segments $AO_a$, $BO_b$, $CO_c$ have a common midpoint, and that this point is the center $N$ of the nine-point circle. Also show that triangle $O_aO_bO_c$ is congruent to triangle $ABC$, and find its orthocenter.</p>
+  <details class="hint"><p>The reflection of $O$ across the line $BC$ is the reflection of $O$ across the midpoint $F_a$ (why?).</p></details>
+  <details class="solution">
+    <p>Let the initial point be $O$. The segment $OF_a$ is perpendicular to $BC$ (it lies on the perpendicular bisector of the side), so the reflection of $O$ across the line $BC$ is the same as its reflection across the point $F_a$: $\mathbf o_a = 2\mathbf f_a = \mathbf b + \mathbf c$. (If $O$ lies on $BC$, both reflections are $O = F_a$ itself, and the formula still holds.) Similarly, $\mathbf o_b = \mathbf c + \mathbf a$ and $\mathbf o_c = \mathbf a + \mathbf b$.</p>
+    <p>The midpoint of $AO_a$ is $\frac{\mathbf a + \mathbf b + \mathbf c}{2} = \mathbf n$, and the same comes out for the other two segments. So $N$ bisects all three segments.</p>
+    <p>Hence $\mathbf o_a = 2\mathbf n - \mathbf a$, $\mathbf o_b = 2\mathbf n - \mathbf b$, $\mathbf o_c = 2\mathbf n - \mathbf c$: triangle $O_aO_bO_c$ is the image of triangle $ABC$ under the <strong>point reflection</strong> across $N$, so it is congruent to $ABC$. A point reflection maps the orthocenter to the orthocenter, so the orthocenter of $O_aO_bO_c$ is the reflection of $M$ across $N$: $2\mathbf n - \mathbf m = \mathbf 0$, that is, exactly $O$. (Similarly, the circumcenter of $O_aO_bO_c$ is the reflection of $O$, that is, $M$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>The sides of triangle $ABC$ are $5$, $6$, and $7$ units long, and its centroid is $S$.</p>
+  <ol>
+    <li>Prove that for every point $P$ in the plane, $PA^2 + PB^2 + PC^2 = 3\,PS^2 + \frac{AB^2 + BC^2 + CA^2}{3}$.</li>
+    <li>What is the minimum value of the sum $PA^2 + PB^2 + PC^2$?</li>
+    <li>What figure is formed by the points $P$ for which $PA^2 + PB^2 + PC^2 = 50$?</li>
+  </ol>
+  <div class="check" data-answer="110/3" data-label="minimum value:"></div>
+  <details class="hint"><p>This time let the initial point be the centroid: then $\mathbf a + \mathbf b + \mathbf c = \mathbf 0$.</p></details>
+  <details class="solution">
+    <p><strong>1.</strong> Let $S$ be the initial point; then $\mathbf a + \mathbf b + \mathbf c = \mathbf 0$. Let $Q = |\mathbf a|^2 + |\mathbf b|^2 + |\mathbf c|^2$ and $\sigma = \mathbf a\cdot\mathbf b + \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf a$. Then
+    $$\begin{aligned}
+    &PA^2 + PB^2 + PC^2\\
+    &\quad= 3|\mathbf p|^2 - 2\,\mathbf p\cdot(\mathbf a + \mathbf b + \mathbf c) + Q\\
+    &\quad= 3\,PS^2 + Q.
+    \end{aligned}$$
+    We express the number $Q$ in terms of the sides. On the one hand, $0 = |\mathbf a + \mathbf b + \mathbf c|^2 = Q + 2\sigma$, that is, $\sigma = -\frac Q2$. On the other hand,
+    $$\begin{aligned}
+    &AB^2 + BC^2 + CA^2\\
+    &\quad= |\mathbf a - \mathbf b|^2 + |\mathbf b - \mathbf c|^2 + |\mathbf c - \mathbf a|^2\\
+    &\quad= 2Q - 2\sigma = 3Q.
+    \end{aligned}$$
+    So $Q = \frac{AB^2 + BC^2 + CA^2}{3}$, which is the claim.</p>
+    <p><strong>2.</strong> The sum is smallest when $PS = 0$, that is, $P = S$, and then its value is $\frac{25 + 36 + 49}{3} = \frac{110}{3} \approx 36.67$.</p>
+    <p><strong>3.</strong> $3\,PS^2 = 50 - \frac{110}{3} = \frac{40}{3}$, so $PS^2 = \frac{40}{9}$ and $PS = \frac{2\sqrt{10}}{3} \approx 2.11$: the points form a circle with center $S$ and radius $\frac{2\sqrt{10}}{3}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>The orthocenter of triangle $ABC$ is $M$, and its circumradius is $R$. Prove that if $P$ is any point of the circumcircle, then the value of $PA^2 + PB^2 + PC^2 - PM^2$ does not depend on $P$, and express it in terms of the sides and $R$. What is this value for the triangle of Problem 2?</p>
+  <div class="check" data-answer="108"></div>
+  <details class="hint"><p>With $O$ as the initial point, $PA^2 = |\mathbf p - \mathbf a|^2 = 2R^2 - 2\,\mathbf p\cdot\mathbf a$. Which term depending on $\mathbf p$ remains?</p></details>
+  <details class="solution">
+    <p>Let the initial point be $O$; then $|\mathbf p| = |\mathbf a| = |\mathbf b| = |\mathbf c| = R$ and $\mathbf m = \mathbf a + \mathbf b + \mathbf c$. Since $|\mathbf p - \mathbf a|^2 = 2R^2 - 2\,\mathbf p\cdot\mathbf a$,
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2\\ &\quad= 6R^2 - 2\,\mathbf p\cdot(\mathbf a + \mathbf b + \mathbf c)\\ &\quad= 6R^2 - 2\,\mathbf p\cdot\mathbf m,\\[4pt] &PM^2 = |\mathbf p - \mathbf m|^2\\ &\quad= R^2 - 2\,\mathbf p\cdot\mathbf m + |\mathbf m|^2.\end{aligned}$$
+    In the difference, the term $-2\,\mathbf p\cdot\mathbf m$, which depends on $P$, cancels:
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2 - PM^2\\ &\quad= 5R^2 - OM^2.\end{aligned}$$
+    Using the formula $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$,
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2 - PM^2\\ &\quad= AB^2 + BC^2 + CA^2 - 4R^2.\end{aligned}$$
+    For the triangle of Problem 2, this is $208 - 4\cdot 25 = 108$.</p>
+    <p><em>Check:</em> there, for $P = A(5,\,0)$, we get $PA^2 + PB^2 + PC^2 - PM^2 = 0 + 20 + 90 - (1 + 1) = 108$. ✓ In a right triangle ($M = C$), the statement says that $PA^2 + PB^2 = AB^2 + BC^2 + CA^2 - 4R^2 = 2AB^2 - AB^2 = AB^2$ — this is Thales’s theorem together with the Pythagorean theorem, since $AB$ is a diameter.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Brahmagupta's theorem">
+  <p>The diagonals of the cyclic quadrilateral $ABCD$ are perpendicular to each other; they meet at $P$, and the circumcenter is $O$.</p>
+  <ol>
+    <li>Prove that the line through $P$ perpendicular to side $AB$ bisects the opposite side $CD$.</li>
+    <li>Prove that the distance from $O$ to the line $AB$ is $\frac{CD}{2}$.</li>
+  </ol>
+  <details class="hint"><p>Let the diagonals be the axes: $A(a,\,0)$, $C(c,\,0)$, $B(0,\,b)$, $D(0,\,d)$. What does the <em>circle and the axes</em> lemma say?</p></details>
+  <details class="solution">
+    <p><em>Setup.</em> Let the two perpendicular diagonals be the two axes, with $P$ at the origin: $A(a,\,0)$, $C(c,\,0)$, $B(0,\,b)$, $D(0,\,d)$. In a convex quadrilateral, the intersection point of the diagonals is an interior point of both diagonals, so $a \lt 0 \lt c$ and $d \lt 0 \lt b$. The four points are distinct, none of them is the origin, and they lie on one circle, so by the <em>circle and the axes</em> lemma,
+    $$ac = bd.$$</p>
+    <p><strong>1.</strong> $\vect{AB} = (-a,\,b)$, so this is a normal vector of the line through $P$ perpendicular to $AB$, and the equation of that line is $-ax + by = 0$. The midpoint of side $CD$ is $G\left(\frac c2,\,\frac d2\right)$, and
+    $$-a\cdot\frac c2 + b\cdot\frac d2 = \frac{bd - ac}{2} = 0,$$
+    so $G$ lies on the perpendicular. ∎</p>
+    <p><strong>2.</strong> The perpendicular bisector of the chord $AC$ is the line $x = \frac{a + c}{2}$, that of the chord $BD$ is the line $y = \frac{b + d}{2}$, and both pass through $O$, so $O\left(\frac{a + c}{2},\,\frac{b + d}{2}\right)$. The midpoint of side $AB$ is $H\left(\frac a2,\,\frac b2\right)$, so
+    $$\begin{gathered}\vect{HO} = \left(\frac c2,\ \frac d2\right),\\ HO = \frac{\sqrt{c^2 + d^2}}{2} = \frac{CD}{2},\end{gathered}$$
+    since $CD^2 = c^2 + d^2$ by the Pythagorean theorem. The line $OH$ is the perpendicular bisector of the chord $AB$ ($O \ne H$, because $HO = \frac{CD}{2} \gt 0$), so the distance from $O$ to the line $AB$ is exactly $OH = \frac{CD}{2}$. ∎</p>
+    <p><em>Remark.</em> The same vector appeared in both parts: $\vect{PG} = \left(\frac c2,\,\frac d2\right) = \vect{HO}$, so $PGOH$ is a parallelogram (if it is not degenerate). The cyclic condition entered part 1 at a single place, in the equation $ac = bd$, and part 2 only through the fact that the circumcircle exists.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof (Carnot's theorem)">
+  <p>Points $D$, $E$, $F$ lie on the side lines $BC$, $CA$, $AB$ of triangle $ABC$, respectively. Prove that the perpendiculars to the sides at $D$, $E$, $F$ are concurrent if and only if
+  $$\begin{aligned}
+  &BD^2 - DC^2 + CE^2\\
+  &\quad - EA^2 + AF^2 - FB^2 = 0.
+  \end{aligned}$$</p>
+  <details class="hint"><p>By the squared-distance criterion for perpendicularity, if $P$ lies on the perpendicular to $BC$ at $D$, then $PB^2 - PC^2 = DB^2 - DC^2$.</p></details>
+  <details class="solution">
+    <p><strong>Lemma.</strong> Applying the criterion with the substitution $A \to P$, $B \to D$, $C \to B$, $D \to C$: the line $PD$ is perpendicular to $BC$ if and only if $PB^2 - PC^2 = DB^2 - DC^2$. (If $P = D$, both sides equal $DB^2 - DC^2$, and $P$ trivially lies on the perpendicular.) So $P$ lies on the perpendicular at $D$ if and only if $PB^2 - PC^2 = DB^2 - DC^2$.</p>
+    <p><strong>If the perpendiculars pass through a common point $P$,</strong> then the lemma, applied to all three sides, gives
+    $$\begin{aligned}
+    PB^2 - PC^2 &= DB^2 - DC^2,\\
+    PC^2 - PA^2 &= EC^2 - EA^2,\\
+    PA^2 - PB^2 &= FA^2 - FB^2.
+    \end{aligned}$$
+    Adding these, the left-hand side is $0$, so the sum of the right-hand sides, which is the expression in the condition, is also $0$.</p>
+    <p><strong>Conversely,</strong> suppose that the expression is $0$. The lines $BC$ and $CA$ are not parallel, so neither are the perpendiculars to them; hence these perpendiculars have an intersection point $P$. Let $F'$ be the foot of the perpendicular from $P$ to the line $AB$. By the first direction (applied to the points $D$, $E$, $F'$), $BD^2 - DC^2 + CE^2 - EA^2 + AF'^2 - F'B^2 = 0$, and subtracting this from the condition gives $AF'^2 - F'B^2 = AF^2 - FB^2$. Put a number line on the line $AB$ with $A$ at $0$ and $B$ at the point $c = AB$. For a point $X$ with coordinate $t$, $XA^2 - XB^2 = t^2 - (t - c)^2 = 2ct - c^2$, which is strictly increasing in $t$, so it takes different values at different points. Hence $F' = F$, that is, the perpendicular at $F$ also passes through $P$. ∎</p>
+    <p><em>Check:</em> if $D$, $E$, $F$ are the midpoints of the sides, all three differences in the expression are $0$, and the perpendiculars are the perpendicular bisectors of the sides, which indeed pass through one point, $O$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1995/1">
+  <p>(The letters follow the notation of the original problem: here $M$ and $N$ are not the orthocenter and the center of the nine-point circle.)</p>
+  <p>Let $A$, $B$, $C$, $D$ be four distinct points on a line, in that order. The circles with diameters $AC$ and $BD$ intersect at the points $X$ and $Y$. The line $XY$ meets the segment $BC$ at the point $Z$. Let $P$ be a point on the line $XY$ other than $Z$. The line $CP$ intersects the circle with diameter $AC$ at $C$ and at a second point $M$, and the line $BP$ intersects the circle with diameter $BD$ at $B$ and at a second point $N$. Prove that the lines $AM$, $DN$, and $XY$ are concurrent.</p>
+  <details class="hint"><p>Let $Z$ be the origin, the line $AD$ the $x$-axis, and the line $XY$ the $y$-axis. What does the <em>circle and the axes</em> lemma give for the two circles? And what does Thales’s theorem say about the line $AM$?</p></details>
+  <details class="solution">
+    <p><em>Setup.</em> The centers of both circles lie on the line $AD$, and each center is equidistant from $X$ and $Y$. The two centers are distinct (two distinct intersecting circles cannot be concentric), so the line $AD$ is the perpendicular bisector of the common chord $XY$. So let $Z$ be the origin, $AD$ the $x$-axis, and $XY$ the $y$-axis: $A(a,\,0)$, $B(b,\,0)$, $C(c,\,0)$, $D(d,\,0)$, $X(0,\,q)$, $Y(0,\,-q)$ ($q \gt 0$), and $P(0,\,p)$, $p \ne 0$.</p>
+    <p><em>The two circles.</em> The circle with diameter $AC$ meets the $x$-axis at $a$ and $c$, and the $y$-axis at $q$ and $-q$, so by the <em>circle and the axes</em> lemma, $ac = -q^2$. Similarly, for the circle with diameter $BD$, $bd = -q^2$. Therefore
+    $$ac = bd = -q^2 \ne 0.$$
+    (This expresses exactly that $Z$ has equal powers with respect to the two circles: $Z$ lies on the radical axis.)</p>
+    <p><em>The line $AM$.</em> Since $c \ne 0$, the line $CP$ is not vertical, so it is not tangent to the circle at $C$ (the tangent there is perpendicular to the diameter $AC$, hence vertical); thus $M \ne C$ indeed exists. $M \ne A$ also holds, because the line $CP$ meets the $x$-axis only at $C$. By Thales’s theorem with vectors, $\vect{MA}\cdot\vect{MC} = 0$, so the line $AM$ is the line through $A$ perpendicular to $\vect{CP} = (-c,\,p)$:
+    $$-c\,(x - a) + p\,y = 0.$$
+    It meets the $y$-axis ($x = 0$) at $y = -\frac{ac}{p}$.</p>
+    <p><em>The line $DN$.</em> Similarly ($b \ne 0$, $N \ne B$, $N \ne D$), the line $DN$ is the line through $D$ perpendicular to $\vect{BP} = (-b,\,p)$, namely $-b\,(x - d) + p\,y = 0$, which meets the $y$-axis at $y = -\frac{bd}{p}$.</p>
+    <p>Since $ac = bd$, the two intersection points coincide: both are the point $\left(0,\,\frac{q^2}{p}\right)$, which lies on the line $XY$. So the three lines are concurrent. ∎</p>
+    <p><em>Remark.</em> For the common point $Q\left(0,\,\frac{q^2}{p}\right)$ we have $ZP\cdot ZQ = q^2 = ZX^2$. The computational solution rested on two ideas: make the common chord an axis, and use the perpendicularity provided by the Thales circle, which let us write down the line $AM$ without computing $M$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="butterfly theorem">
+  <p>Let $H$ be the midpoint of a chord $PQ$ of a circle. Two more chords, $AB$ and $CD$, are drawn through $H$. The lines $AD$ and $BC$ meet the line $PQ$ at the points $X$ and $Y$, respectively. Prove that $H$ is the midpoint of segment $XY$.</p>
+  <details class="hint"><p>Let $H$ be the origin and $PQ$ the $x$-axis; why is the center of the circle on the $y$-axis? Write the lines of the two chords in the forms $x = my$ and $x = ny$, and watch the <em>reciprocals</em> of the $y$-coordinates of the intersection points!</p></details>
+  <details class="solution">
+    <p><em>Setup.</em> Let $H$ be the origin and $PQ$ the $x$-axis. The perpendicular bisector of the chord $PQ$, the $y$-axis, passes through the center of the circle, so the $x$-coordinate of the center is $0$, and the equation of the circle is
+    $$x^2 + y^2 + Ey + F = 0.$$
+    Here $F$ is the power of the origin, and $H$ lies inside the circle (it is an interior point of a chord), so $F \lt 0$. The chords $AB$ and $CD$ are not the $x$-axis, so their lines have the forms $x = my$ and $x = ny$, respectively ($m \ne n$; for a vertical chord, $m = 0$).</p>
+    <p><em>The endpoints of the chords.</em> Substituting the points of the line $x = my$ into the equation of the circle gives
+    $$(m^2 + 1)\,y^2 + Ey + F = 0,$$
+    whose roots are the $y$-coordinates $y_A$ and $y_B$ of $A$ and $B$. By Vieta’s formulas, $y_Ay_B = \frac{F}{m^2 + 1} \lt 0$ (so neither of them is $0$), and
+    $$\frac{1}{y_A} + \frac{1}{y_B} = \frac{y_A + y_B}{y_Ay_B} = -\frac EF.$$
+    This does <em>not depend</em> on $m$! Similarly, $\frac{1}{y_C} + \frac{1}{y_D} = -\frac EF$. Let $k = -\frac EF$.</p>
+    <p><em>The intersection points.</em> The line through the points $(x_1,\,y_1)$, $(x_2,\,y_2)$ ($y_1 \ne y_2$) meets the $x$-axis at
+    $$x = \frac{x_1y_2 - x_2y_1}{y_2 - y_1}$$
+    (substitute $y = 0$ into the equation $(x - x_1)(y_2 - y_1) = (y - y_1)(x_2 - x_1)$). For the points $A(my_A,\,y_A)$, $D(ny_D,\,y_D)$ — dividing the numerator and the denominator by $y_Ay_D$ — we get
+    $$x_X = \frac{(m - n)\,y_Ay_D}{y_D - y_A} = \frac{m - n}{\frac{1}{y_A} - \frac{1}{y_D}},$$
+    and similarly, for the points $B(my_B,\,y_B)$, $C(ny_C,\,y_C)$,
+    $$x_Y = \frac{m - n}{\frac{1}{y_B} - \frac{1}{y_C}}.$$</p>
+    <p><em>Conclusion.</em> With the constant $k$,
+    $$\begin{aligned}\frac{1}{y_A} - \frac{1}{y_D} &= \left(k - \frac{1}{y_B}\right) - \left(k - \frac{1}{y_C}\right)\\ &= -\left(\frac{1}{y_B} - \frac{1}{y_C}\right),\end{aligned}$$
+    so $x_X = -x_Y$: the points $X$ and $Y$ are symmetric about the origin $H$. ∎</p>
+    <p><em>What should we watch out for?</em> The decisive step was the parametrization: $x = my$ instead of $y = mx$, because this way a vertical chord is not an exception, and Vieta’s formulas give the sum of the reciprocals in a simple form. The proof did not use that $X$ and $Y$ lie on the segment $PQ$, and the way the endpoints of the two chords are paired does not matter either (it works the same way for the lines $AC$ and $BD$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 1959/5">
+  <p>(In this problem the letters follow the notation of the original problem: here $M$ and $N$ are not the orthocenter and the center of the nine-point circle.)</p>
+  <p>Let $M$ be an interior point of segment $AB$. Squares $AMCD$ and $MBEF$ are drawn on the same side of the line $AB$. The circumcircles of the two squares (with centers $P$ and $Q$) meet at $M$ and at a second point $N$.</p>
+  <ol>
+    <li>Prove that the lines $AF$ and $BC$ meet at $N$.</li>
+    <li>Prove that the line $MN$ always passes through a fixed point, no matter how $M$ is chosen.</li>
+    <li>Find the locus of the midpoints of the segments $PQ$ as $M$ runs through the interior of segment $AB$.</li>
+  </ol>
+  <details class="hint"><p>$A(0,\,0)$, $M(a,\,0)$, $B(a + c,\,0)$, with the two squares in the upper half-plane. Write both circles in expanded form, and subtract one equation from the other.</p></details>
+  <details class="solution">
+    <p><em>Setup.</em> Let $A(0,\,0)$, $M(a,\,0)$, $B(s,\,0)$, where $s = a + c$ and $a, c \gt 0$. The squares: $C(a,\,a)$, $D(0,\,a)$, and $E(s,\,c)$, $F(a,\,c)$. A diameter of the circumcircle of a square is its diagonal, so by Thales’s theorem with vectors (or from the center) the equations are
+    $$\begin{aligned}
+    k_1:\ & x^2 + y^2 - ax - ay = 0,\\[4pt]
+    k_2:\ & x^2 + y^2 - (2a + c)x\\ & - cy + as = 0.
+    \end{aligned}$$
+    (For the first, with the diameter $A(0,\,0)$, $C(a,\,a)$: $x(x - a) + y(y - a) = 0$; for the second, with the diameter $M(a,\,0)$, $E(s,\,c)$: $(x - a)(x - s) + y(y - c) = 0$.) The difference of the two equations is the line through the common points of the two circles (the radical axis), that is, the line $MN$:
+    $$s\,x + (c - a)\,y = as.$$</p>
+    <p><strong>1.</strong> The line $AF$: $cx - ay = 0$. The line $BC$ passes through $B(s,\,0)$, has direction vector $\vect{BC}(-c,\,a)$ and normal vector $(a,\,c)$, and its equation is $ax + cy = as$. The two lines are perpendicular (the dot product of their normal vectors is $ac - ac = 0$). Their intersection point: substituting $y = cx/a$ gives $x\,(a^2 + c^2)/a = as$, so
+    $$X\left(\frac{a^2 s}{a^2 + c^2},\ \frac{acs}{a^2 + c^2}\right).$$
+    This point lies on $k_1$, since
+    $$\begin{aligned}
+    x^2 + y^2 &= \frac{a^2s^2(a^2 + c^2)}{(a^2 + c^2)^2} = \frac{a^2s^2}{a^2 + c^2},\\
+    a(x + y) &= \frac{a^2 s(a + c)}{a^2 + c^2} = \frac{a^2s^2}{a^2 + c^2}.
+    \end{aligned}$$
+    It also lies on the radical axis, since $s = a + c$ implies $as + c^2 - ac = a^2 + c^2$, and therefore
+    $$\begin{aligned}
+    sx + (c - a)y &= \frac{as\,(as + c^2 - ac)}{a^2 + c^2}\\
+    &= \frac{as(a^2 + c^2)}{a^2 + c^2} = as.
+    \end{aligned}$$
+    If a point lies on $k_1$ and on the radical axis, then substituting it into the equation of $k_2$ also gives $0$ (the left-hand side of $k_2$ is the difference of the left-hand side of $k_1$ and the equation of the radical axis), so $X$ lies on both circles. Since the $y$-coordinate of $X$ is positive, $X \ne M$, so $X = N$. ∎</p>
+    <p><strong>2.</strong> The equation of the line $MN$ is $sx + (c - a)y = as$, where $c = s - a$: $\;sx + sy - as = 2ay$, that is, $s(x + y) = a(s + 2y)$. This holds regardless of $a$ if $s + 2y = 0$ and $x + y = 0$, that is, at the point $\left(\frac s2,\,-\frac s2\right)$. So every line $MN$ passes through this fixed point, which is the center of the square drawn on segment $AB$ on the side opposite the squares (on the perpendicular bisector of $AB$, at distance $\frac{AB}{2}$ below $AB$).</p>
+    <p><strong>3.</strong> $P\left(\frac a2,\,\frac a2\right)$, $Q\left(a + \frac c2,\,\frac c2\right)$, and the midpoint is
+    $$\left(\frac{3a + c}{4},\ \frac{a + c}{4}\right) = \left(\frac{s + 2a}{4},\ \frac s4\right).$$
+    The $y$-coordinate is constant, $\frac s4$, while the $x$-coordinate runs through the interval $\intoo{\frac s4}{\frac{3s}{4}}$ as $0 \lt a \lt s$. So the locus is an open segment of length $\frac{AB}{2}$ parallel to $AB$, at height $\frac{AB}{4}$ above $AB$, whose midpoint lies on the perpendicular bisector of $AB$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>System:</strong> axis of symmetry → $y$-axis; vertex of a right angle → origin; one circle → center at the origin; arbitrary triangle → foot of an altitude at the origin. Count the free parameters, and choose a unit length only for a statement that is invariant under similarity (perpendicularity, a ratio, a homogeneous relation between lengths) — never when specific numerical data are given.</li>
+    <li><strong>$O$ as the initial point:</strong> $|\mathbf a| = |\mathbf b| = |\mathbf c| = R$, $\mathbf m = \mathbf a + \mathbf b + \mathbf c$, $\mathbf s = \tfrac13\mathbf m$, $\mathbf n = \tfrac12\mathbf m$, $\mathbf a\cdot\mathbf b = R^2 - \frac{AB^2}{2}$; from these, the Euler line, the nine-point circle, and $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$ follow in a few lines.</li>
+    <li><strong>Perpendicularity:</strong> $\mathbf u\cdot\mathbf v = 0$; with distances: $AB \perp CD \iff AC^2 - AD^2 = BC^2 - BD^2$; Euler’s four-point identity.</li>
+    <li><strong>Lying on a circle:</strong> $\vect{PA}\cdot\vect{PB} = 0$ for the circle with diameter $AB$; for the intersection points with the axes, $x_1x_2 = F = y_1y_2$, so four points on the axes lie on one circle if and only if $pq = rs$.</li>
+    <li><strong>Plan and check:</strong> the goal as an equation, the order of the computation decided in advance; along the way, check symmetry, homogeneity, special cases, and a numerical example. For problems with angle conditions, angle bisectors, or tangent circles, computing rarely pays off.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

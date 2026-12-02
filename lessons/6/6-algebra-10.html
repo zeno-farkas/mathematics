@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometry in Competition Problems</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-10">
+<main class="lesson">
+
+<h1>Trigonometry in Competition Problems</h1>
+<p class="lead">In competitions, trigonometry rarely shows up as a “trigonometry problem.” Instead, it hides in a strange product, a cubic equation, a condition on three variables, or a recursive sequence. In this lesson we learn to recognize it and put it to work: identities for the angles of a triangle, the exact values of $\sin 18^\circ$ and $\cos 36^\circ$, telescoping products, trigonometric substitutions, and equations that can be solved by bounding.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let’s look at four problems that, at first glance, have nothing in common.</p>
+<ol>
+  <li>What is $\cos 20^\circ\cdot\cos 40^\circ\cdot\cos 80^\circ$? A calculator shows $0.125$. Is it a coincidence that this is exactly $\frac18$?</li>
+  <li>Solve the equation $4x^3 - 3x = \frac12$. It has no integer root, we can’t factor it, and we don’t know the cubic formula. Still, it has three real roots—and they can be given exactly.</li>
+  <li>In a triangle, $\tan\alpha = 1$ and $\tan\beta = 2$. Then $\tan\gamma = 3$, and
+  $$\tan\alpha + \tan\beta + \tan\gamma = 6 = \tan\alpha\cdot\tan\beta\cdot\tan\gamma.$$
+  Is this a coincidence too?</li>
+  <li>How many real roots does the equation $8x(2x^2 - 1)(8x^4 - 8x^2 + 1) = 1$ have? (It has degree seven, and expanding it won’t make it any friendlier.)</li>
+</ol>
+<p>None of these is a coincidence, and the same idea lies behind all of them: <strong>the algebraic expression is really a trigonometric formula in disguise</strong>. With $x = \cos t$, $4x^3 - 3x$ is the formula for $\cos 3t$ and $2x^2 - 1$ is the formula for $\cos 2t$, while the tangents of the angles of a triangle satisfy an identity. Once you see through the disguise, a hard algebra problem turns into a few lines of trigonometric computation. The goal of this lesson is to practice spotting these disguises and to carry each argument through rigorously, paying attention to the excluded cases as well.</p>
+
+<h2>Toolbox</h2>
+<p>This lesson builds on the lessons <a href="../5/5-algebra-04.html">Trigonometric Identities</a> and <a href="../5/5-algebra-05.html">Trigonometric Equations and Inequalities</a>, and we use Vieta’s formulas for the roots of cubic polynomials from the lesson <a href="6-algebra-01.html">Algebraic Identities and Symmetric Polynomials</a>. Let’s summarize what we will need.</p>
+
+<div class="box note" data-title="review: the most important formulas">
+  <ul>
+    <li><strong>Sum and difference formulas:</strong>
+    $$\begin{aligned}\sin(\alpha \pm \beta) &= \sin\alpha\cos\beta \pm \cos\alpha\sin\beta,\\ \cos(\alpha \pm \beta) &= \cos\alpha\cos\beta \mp \sin\alpha\sin\beta,\\ \tan(\alpha + \beta) &= \frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\tan\beta}.\end{aligned}$$</li>
+    <li><strong>Double-angle formulas:</strong> $\sin 2\alpha = 2\sin\alpha\cos\alpha$, $\cos 2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha$, $\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$.</li>
+    <li><strong>Product-to-sum formulas:</strong>
+    $$\begin{aligned}2\sin\alpha\cos\beta &= \sin(\alpha + \beta) + \sin(\alpha - \beta),\\ 2\cos\alpha\cos\beta &= \cos(\alpha - \beta) + \cos(\alpha + \beta),\\ 2\sin\alpha\sin\beta &= \cos(\alpha - \beta) - \cos(\alpha + \beta).\end{aligned}$$</li>
+    <li><strong>Sum-to-product formulas:</strong> for example,
+    $$\begin{aligned}\sin x + \sin y &= 2\sin\tfrac{x + y}{2}\cos\tfrac{x - y}{2},\\ \cos x + \cos y &= 2\cos\tfrac{x + y}{2}\cos\tfrac{x - y}{2}.\end{aligned}$$</li>
+    <li><strong>Auxiliary angle:</strong> $a\sin x + b\cos x = \sqrt{a^2 + b^2}\,\sin(x + \varphi)$ for a suitable angle $\varphi$; in particular,
+    $$\sin x + \cos x = \sqrt2\,\sin\left(x + \frac{\pi}{4}\right).$$</li>
+    <li><strong>Vieta’s formulas for cubics:</strong> if the polynomial $ax^3 + bx^2 + cx + d$ ($a \ne 0$) has three distinct roots $x_1, x_2, x_3$, then (applying the formulas to the polynomial divided by $a$) $x_1 + x_2 + x_3 = -\frac ba$, $x_1x_2 + x_2x_3 + x_3x_1 = \frac ca$, $x_1x_2x_3 = -\frac da$. Moreover, a polynomial of degree $n$ has at most $n$ roots.</li>
+  </ul>
+</div>
+
+<p>We derive one more formula, since it will play a key role at several points in the lesson.</p>
+
+<div class="box lemma" data-title="triple-angle formulas">
+  <p>For every real number $t$,
+  $$\begin{aligned}\cos 3t &= 4\cos^3 t - 3\cos t,\\ \sin 3t &= 3\sin t - 4\sin^3 t.\end{aligned}$$
+  If $\tan t$ and $\tan 3t$ are defined, then
+  $$\tan 3t = \frac{3\tan t - \tan^3 t}{1 - 3\tan^2 t}.$$</p>
+</div>
+<div class="box proof">
+  <p>By the sum formula and the double-angle formulas,
+  $$\begin{aligned}\cos 3t &= \cos 2t\cos t - \sin 2t\sin t\\ &= (2\cos^2 t - 1)\cos t\\ &\phantom{=}\; {}- 2\sin^2 t\cos t\\ &= (2\cos^2 t - 1)\cos t\\ &\phantom{=}\; {}- 2(1 - \cos^2 t)\cos t\\ &= 4\cos^3 t - 3\cos t.\end{aligned}$$
+  Similarly,
+  $$\begin{aligned}\sin 3t &= \sin 2t\cos t + \cos 2t\sin t\\ &= 2\sin t\cos^2 t + (1 - 2\sin^2 t)\sin t\\ &= 2\sin t\,(1 - \sin^2 t)\\ &\phantom{=}\; {}+ \sin t - 2\sin^3 t\\ &= 3\sin t - 4\sin^3 t.\end{aligned}$$
+  For the tangent, take the quotient of the two formulas and divide both its numerator and its denominator by $\cos^3 t \ne 0$. Let $T = \tan t$; then $\frac{1}{\cos^2 t} = 1 + T^2$, so
+  $$\begin{aligned}\tan 3t &= \frac{3\sin t - 4\sin^3 t}{4\cos^3 t - 3\cos t}\\ &= \frac{3T(1 + T^2) - 4T^3}{4 - 3(1 + T^2)}\\ &= \frac{3T - T^3}{1 - 3T^2}.\end{aligned}$$</p>
+</div>
+<p>Notice that $\cos 2t$ is a quadratic polynomial in $\cos t$, and $\cos 3t$ is a cubic polynomial in $\cos t$. This is no accident: by induction one can show that for every positive integer $n$, $\cos nt$ can be written as a polynomial of degree $n$ in $\cos t$. This observation is what lets us reduce certain higher-degree equations to $\cos 3t$ or to the product $\cos t\cos 2t\cos 4t = \frac{\sin 8t}{8\sin t}$.</p>
+
+<h2>Triangle Identities</h2>
+<p>About the angles of a triangle we know just one relation: $\alpha + \beta + \gamma = \pi$. Every trigonometric identity for triangles is a consequence of it. So it is worth studying this relation in general, for three arbitrary angles: what does it tell us about the trigonometric functions of three angles if their sum is a multiple of $\pi$, or of $\frac{\pi}{2}$?</p>
+
+<h3>The Sine and Cosine of a Sum of Three Angles</h3>
+<div class="box lemma" data-title="sum of three angles">
+  <p>For all real numbers $a$, $b$, $c$,
+  $$\begin{aligned}\sin(a + b + c) &= \sin a\cos b\cos c\\ &\phantom{=}\; {}+ \cos a\sin b\cos c\\ &\phantom{=}\; {}+ \cos a\cos b\sin c\\ &\phantom{=}\; {}- \sin a\sin b\sin c,\\[6pt] \cos(a + b + c) &= \cos a\cos b\cos c\\ &\phantom{=}\; {}- \cos a\sin b\sin c\\ &\phantom{=}\; {}- \sin a\cos b\sin c\\ &\phantom{=}\; {}- \sin a\sin b\cos c.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Apply the sum formula to the split $(a + b) + c$, and then once more to the angle $a + b$:
+  $$\begin{aligned}&\sin(a + b + c)\\ &\quad= \sin(a + b)\cos c + \cos(a + b)\sin c\\ &\quad= (\sin a\cos b + \cos a\sin b)\cos c\\ &\qquad+ (\cos a\cos b - \sin a\sin b)\sin c.\end{aligned}$$
+  Expanding the parentheses gives exactly the claim. The cosine formula follows the same way from $\cos(a + b + c) = \cos(a + b)\cos c - \sin(a + b)\sin c$.</p>
+</div>
+<p>It is easy to remember: the sine formula contains the terms with an <em>odd</em> number of sines (one or three), the cosine formula those with an <em>even</em> number (zero or two), and the signs alternate. If all three cosines are nonzero, we can divide both formulas by the product $\cos a\cos b\cos c$:
+$$\begin{aligned}&\frac{\sin(a + b + c)}{\cos a\cos b\cos c}\\ &\quad= \tan a + \tan b + \tan c - \tan a\tan b\tan c,\\[6pt] &\frac{\cos(a + b + c)}{\cos a\cos b\cos c}\\ &\quad= 1 - (\tan a\tan b + \tan b\tan c + \tan c\tan a).\end{aligned}$$
+The next two theorems follow immediately from these two equalities.</p>
+
+<div class="box thm" data-title="sum and product of tangents">
+  <p>Let $a$, $b$, $c$ be real numbers for which $\tan a$, $\tan b$, $\tan c$ are defined. Then
+  $$\begin{gathered}\tan a + \tan b + \tan c = \tan a\tan b\tan c\\ \iff a + b + c = k\pi\end{gathered}$$
+  for some integer $k$. In particular, in every triangle that is <strong>not a right triangle</strong>,
+  $$\tan\alpha + \tan\beta + \tan\gamma = \tan\alpha\cdot\tan\beta\cdot\tan\gamma.$$</p>
+</div>
+<div class="box proof">
+  <p>By the first equality, the difference of the two sides is $\frac{\sin(a + b + c)}{\cos a\cos b\cos c}$. This is $0$ if and only if $\sin(a + b + c) = 0$, that is, $a + b + c = k\pi$. In a triangle, $\alpha + \beta + \gamma = \pi$, and if it has no right angle, all three tangents are defined.</p>
+</div>
+
+<div class="box thm" data-title="sum of pairwise products">
+  <p>If $\tan a$, $\tan b$, $\tan c$ are defined, then
+  $$\begin{gathered}\tan a\tan b + \tan b\tan c + \tan c\tan a = 1\\ \iff a + b + c = \frac{\pi}{2} + k\pi\end{gathered}$$
+  for some integer $k$. In particular, in every triangle
+  $$\begin{aligned}&\tan\frac{\alpha}{2}\tan\frac{\beta}{2} + \tan\frac{\beta}{2}\tan\frac{\gamma}{2}\\ &\quad {}+ \tan\frac{\gamma}{2}\tan\frac{\alpha}{2} = 1,\end{aligned}$$
+  and $\cot\alpha\cot\beta + \cot\beta\cot\gamma + \cot\gamma\cot\alpha = 1$.</p>
+</div>
+<div class="box proof">
+  <p>By the second equality, $1 - (\tan a\tan b + \tan b\tan c + \tan c\tan a) = \frac{\cos(a + b + c)}{\cos a\cos b\cos c}$, and this is $0$ if and only if $\cos(a + b + c) = 0$, that is, $a + b + c = \frac{\pi}{2} + k\pi$. Each of the half-angles lies between $0$ and $\frac{\pi}{2}$, so their tangents are defined, and their sum is $\frac{\pi}{2}$.</p>
+  <p>For the cotangents: if $\alpha + \beta + \gamma = \pi$, then $\left(\frac{\pi}{2} - \alpha\right) + \left(\frac{\pi}{2} - \beta\right) + \left(\frac{\pi}{2} - \gamma\right) = \frac{\pi}{2}$, and $\tan\left(\frac{\pi}{2} - x\right) = \cot x$. Since $0 \lt x \lt \pi$, each of the three angles $\frac{\pi}{2} - x$ lies in the interval $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$, so its tangent is defined (for a right angle, $\tan 0 = 0 = \cot\frac{\pi}{2}$), and the previous part applies to every triangle. As a check: if $\gamma = \frac{\pi}{2}$, then $\cot\gamma = 0$, and the claim becomes $\cot\alpha\cot\beta = 1$, which is indeed true because $\alpha + \beta = \frac{\pi}{2}$ (so $\cot\beta = \tan\alpha$).</p>
+</div>
+
+<div class="box thm" data-title="the squares of the cosines">
+  <p>If $\alpha + \beta + \gamma = \pi$, then
+  $$\begin{gathered}\cos^2\alpha + \cos^2\beta + \cos^2\gamma\\ + 2\cos\alpha\cos\beta\cos\gamma = 1.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>We will use the relation $\cos(\alpha + \beta) = -\cos\gamma$ several times. Rewrite the first two squares with the double-angle formula, and then turn the sum into a product:
+  $$\begin{aligned}\cos^2\alpha + \cos^2\beta &= 1 + \frac{\cos 2\alpha + \cos 2\beta}{2}\\ &= 1 + \cos(\alpha + \beta)\cos(\alpha - \beta)\\ &= 1 - \cos\gamma\cos(\alpha - \beta).\end{aligned}$$
+  From the remaining two terms, factor out $\cos\gamma$, and turn the product $2\cos\alpha\cos\beta$ into a sum:
+  $$\begin{aligned}&\cos^2\gamma + 2\cos\alpha\cos\beta\cos\gamma\\ &\quad= \cos\gamma\,\bigl[\cos\gamma + \cos(\alpha - \beta)\\ &\qquad {}+ \cos(\alpha + \beta)\bigr]\\ &\quad= \cos\gamma\cos(\alpha - \beta).\end{aligned}$$
+  Adding the two results gives $1$.</p>
+</div>
+
+<div class="box cor" data-title="classifying triangles by their angles">
+  <p>A triangle is acute, right, or obtuse if and only if the sum $\cos^2\alpha + \cos^2\beta + \cos^2\gamma$ is less than $1$, equal to $1$, or greater than $1$, respectively.</p>
+</div>
+<div class="box proof">
+  <p>By the theorem, the sum is $1 - 2\cos\alpha\cos\beta\cos\gamma$. A triangle has at most one angle that is not acute, so the sign of the product is decided by that one angle: if all three angles are acute, the product is positive; if there is a right angle, it is $0$; if there is an obtuse angle, it is negative.</p>
+</div>
+
+<h3>Conversely: When Do Numbers Hide a Triangle?</h3>
+<p>In competition problems we mostly use these theorems <em>in reverse</em>: we are given an algebraic condition on real numbers, and we recognize a triangle identity in it. For this, we need to be able to actually write the numbers as values of trigonometric functions.</p>
+
+<div class="box thm" data-title="the trigonometric meaning of algebraic conditions">
+  <ol>
+    <li>If $x$, $y$, $z$ are real numbers with $x + y + z = xyz$, then there are numbers $a, b, c \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ such that $x = \tan a$, $y = \tan b$, $z = \tan c$, and $a + b + c = k\pi$. If, in addition, $x, y, z \gt 0$, then $x$, $y$, $z$ are the tangents of the angles of an acute triangle.</li>
+    <li>If $x$, $y$, $z$ are real numbers with $xy + yz + zx = 1$, then $x = \tan a$, $y = \tan b$, $z = \tan c$ for suitable numbers $a, b, c \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ with $a + b + c = \frac{\pi}{2} + k\pi$. If $x, y, z \gt 0$, then $x$, $y$, $z$ are the tangents of the half-angles of a triangle.</li>
+    <li>If $x, y, z \gt 0$ and $x^2 + y^2 + z^2 + 2xyz = 1$, then $x$, $y$, $z$ are the cosines of the angles of an acute triangle.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. On the interval $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ the tangent function takes every real value exactly once, so $a = \arctan x$, $b = \arctan y$, $c = \arctan z$ work; by the “sum and product of tangents” theorem, $a + b + c = k\pi$. If $x, y, z \gt 0$, then $a, b, c \in \intoo{0}{\frac{\pi}{2}}$, so $0 \lt a + b + c \lt \frac{3\pi}{2}$, and the only multiple of $\pi$ in this range is $\pi$ itself. Three positive angles with sum $\pi$ are the angles of a triangle (for every such triple of angles there is a triangle), and all three are acute.</p>
+  <p>2. In the same way, using the “sum of pairwise products” theorem. For positive numbers, $0 \lt a + b + c \lt \frac{3\pi}{2}$ forces $a + b + c = \frac{\pi}{2}$, so $2a$, $2b$, $2c$ are the angles of a triangle.</p>
+  <p>3. Since $x^2 \lt x^2 + y^2 + z^2 + 2xyz = 1$, we have $0 \lt x \lt 1$, and likewise $0 \lt y \lt 1$. So there are $\alpha, \beta \in \intoo{0}{\frac{\pi}{2}}$ with $\cos\alpha = x$, $\cos\beta = y$. The condition is a quadratic equation in $z$:
+  $$z^2 + 2xy\,z + (x^2 + y^2 - 1) = 0,$$
+  whose roots are
+  $$\begin{aligned}z &= -xy \pm \sqrt{x^2y^2 - x^2 - y^2 + 1}\\ &= -xy \pm \sqrt{(1 - x^2)(1 - y^2)}\\ &= -\cos\alpha\cos\beta \pm \sin\alpha\sin\beta,\end{aligned}$$
+  since $\sin\alpha, \sin\beta \gt 0$. The two possibilities are $z = -\cos(\alpha - \beta)$ and $z = -\cos(\alpha + \beta)$. The first is negative, because $\abs{\alpha - \beta} \lt \frac{\pi}{2}$. Hence $z = -\cos(\alpha + \beta) = \cos\gamma$, where $\gamma = \pi - \alpha - \beta$. Since $z \gt 0$ and $0 \lt \gamma \lt \pi$, the angle $\gamma$ is also acute, and $\alpha + \beta + \gamma = \pi$.</p>
+</div>
+
+<div class="box method" data-title="seeing through the disguise">
+  <ul>
+    <li>$x + y + z = xyz$ $\;\leadsto\;$ $x = \tan a$, … and $a + b + c = k\pi$; the expression $\frac{2x}{1 - x^2}$ is then $\tan 2a$.</li>
+    <li>$xy + yz + zx = 1$ $\;\leadsto\;$ tangents of half-angles, $a + b + c = \frac{\pi}{2} + k\pi$.</li>
+    <li>$x^2 + y^2 + z^2 + 2xyz = 1$ $\;\leadsto\;$ cosines of an acute triangle.</li>
+    <li>$1 + x^2$ in the denominator $\;\leadsto\;$ $x = \tan t$, because $1 + \tan^2 t = \frac{1}{\cos^2 t}$; $\sqrt{1 - x^2}$ $\;\leadsto\;$ $x = \cos t$ or $x = \sin t$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="a polynomial identity in three variables">
+  <p><strong>Problem.</strong> The real numbers $x$, $y$, $z$ satisfy $x + y + z = xyz$. Prove that
+  $$\begin{aligned}&x(1 - y^2)(1 - z^2) + y(1 - z^2)(1 - x^2)\\ &\quad {}+ z(1 - x^2)(1 - y^2) = 4xyz.\end{aligned}$$</p>
+  <p><strong>How could we come up with this?</strong> Expanding the left side would be very long. The condition, however, is the tangent identity, and if we divide everything by $(1 - x^2)(1 - y^2)(1 - z^2)$, the terms of the form $\frac{x}{1 - x^2}$ become tangents of double angles. We must be careful with this division, though ($x = \pm1$ is possible), so instead we compute with sines and cosines.</p>
+  <p><strong>Solution.</strong> By the theorem, $x = \tan a$, $y = \tan b$, $z = \tan c$, where $a, b, c \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ and $a + b + c = k\pi$. Let $K = \cos^2 a\cos^2 b\cos^2 c$; this is positive. Since
+  $$\begin{aligned}x\cdot\cos^2 a &= \sin a\cos a = \tfrac12\sin 2a,\\ (1 - y^2)\cos^2 b &= \cos^2 b - \sin^2 b = \cos 2b,\end{aligned}$$
+  $K$ times the left side is
+  $$\begin{aligned}\tfrac12\bigl(&\sin 2a\cos 2b\cos 2c\\ &+ \cos 2a\sin 2b\cos 2c\\ &+ \cos 2a\cos 2b\sin 2c\bigr),\end{aligned}$$
+  and $K$ times the right side is
+  $$\begin{aligned}&4\sin a\cos a\sin b\cos b\sin c\cos c\\ &\quad= \tfrac12\sin 2a\sin 2b\sin 2c.\end{aligned}$$
+  So by the “sum of three angles” lemma, the difference of the two sides is
+  $$\frac{1}{2K}\sin(2a + 2b + 2c) = \frac{1}{2K}\sin 2k\pi = 0.$$</p>
+  <p><em>Why does this idea work?</em> Multiplying by $K$ is allowed in every case, so we didn’t have to deal separately with the case $x = \pm1$—there $\cos 2a = 0$ and $\tan 2a$ is undefined, but the form with sines and cosines is still valid.</p>
+</div>
+
+<div class="box example" data-title="integer tangents">
+  <p><strong>Problem.</strong> Which triangles have the property that the tangents of all three angles are integers?</p>
+  <p><strong>Solution.</strong> If the triangle is a right triangle, the tangent of the right angle is undefined, so there is no such triangle. Otherwise the tangents $x$, $y$, $z$ are integers, and by the theorem, $x + y + z = xyz$. At most one angle is obtuse, so at least two tangents are positive, say $x, y \ge 1$. The equation can be written as $z(xy - 1) = x + y$. If $z \le 0$, then $z(xy - 1) \le 0 \lt x + y$ (since $xy \ge 1$), a contradiction. So all three numbers are positive integers; WLOG $x \le y \le z$. Then
+  $$xyz = x + y + z \le 3z \quad\Longrightarrow\quad xy \le 3.$$
+  The cases: for $(x,\,y) = (1,\,1)$ we get $2 + z = z$, impossible; for $(1,\,2)$ we get $3 + z = 2z$, that is, $z = 3$; for $(1,\,3)$ we get $4 + z = 3z$, that is, $z = 2 \lt y$, a contradiction. Only one possibility remains: the tangents are $1$, $2$, $3$.</p>
+  <p>Such a triangle really exists: $\arctan 1 + \arctan 2 + \arctan 3 = \pi$ by the “sum and product of tangents” theorem (all three angles lie between $0$ and $\frac{\pi}{2}$, and their sum is a multiple of $\pi$, so it is $\pi$). Its angles are $45^\circ$, about $63.43^\circ$, and about $71.57^\circ$.</p>
+</div>
+
+<h2>Exact Values: $\sin 18^\circ$ and $\cos 36^\circ$</h2>
+<p>We know the trigonometric functions of $30^\circ$, $45^\circ$, and $60^\circ$ from the equilateral triangle and the square. The angles of the regular pentagon and decagon, $36^\circ$ and $72^\circ$, are “special” in the same way: their trigonometric functions can be expressed with radicals. The key is a remarkable isosceles triangle.</p>
+
+<figure class="svg small">
+  <svg viewBox="40 0 245 240" role="img" aria-label="Isosceles triangle with a 36-degree vertex angle; the bisector of the 72-degree base angle at B meets the opposite leg at D">
+    <polygon points="160,14 95.1,213.7 224.9,213.7" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="95.1" y1="213.7" x2="200.1" y2="137.4" stroke="var(--def)" stroke-width="2"/>
+    <line x1="200.1" y1="137.4" x2="127.6" y2="113.9" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <polyline points="130,106.3 137.6,108.7 135.2,116.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <path d="M150.7,42.5 A30 30 0 0 0 169.3,42.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M121.1,213.7 A26 26 0 0 0 116.1,198.4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M118.6,196.6 A29 29 0 0 0 104.1,186.1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M218.1,192.8 A22 22 0 0 0 202.9,213.7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <circle cx="200.1" cy="137.4" r="2.5" fill="currentColor"/>
+    <circle cx="127.6" cy="113.9" r="2.2" fill="var(--fg-muted)"/>
+    <text x="160" y="11" text-anchor="middle" font-size="15" fill="currentColor">A</text>
+    <text x="84" y="226" text-anchor="middle" font-size="15" fill="currentColor">B</text>
+    <text x="236" y="226" text-anchor="middle" font-size="15" fill="currentColor">C</text>
+    <text x="210" y="138" font-size="15" fill="currentColor">D</text>
+    <text x="112" y="112" text-anchor="end" font-size="14" fill="var(--fg-muted)">F</text>
+    <text x="160" y="62" text-anchor="middle" font-size="12" fill="currentColor">36°</text>
+    <text x="130" y="209" font-size="11" fill="currentColor">36°</text>
+    <text x="110" y="181" font-size="11" fill="currentColor">36°</text>
+    <text x="196" y="200" text-anchor="end" font-size="11" fill="currentColor">72°</text>
+    <text x="95" y="160" text-anchor="end" font-size="15" fill="currentColor" font-style="italic">1</text>
+    <text x="160" y="232" text-anchor="middle" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <text x="192" y="78" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <text x="150" y="168" text-anchor="middle" font-size="15" fill="var(--def)" font-style="italic">x</text>
+    <text x="225" y="182" font-size="14" fill="currentColor" font-style="italic">1 − x</text>
+  </svg>
+  <figcaption>In triangle $ABC$, $AB = AC = 1$ and the vertex angle is $36^\circ$. The bisector of the $72^\circ$ angle at $B$ meets the leg $AC$ at $D$; triangles $ABD$ and $BCD$ are both isosceles, so $AD = BD = BC = x$. Point $F$ is the midpoint of $AB$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="trigonometric functions of $18^\circ$ and $36^\circ$">
+  <p>$$\sin 18^\circ = \frac{\sqrt5 - 1}{4},\qquad \cos 36^\circ = \frac{\sqrt5 + 1}{4}.$$</p>
+</div>
+
+<div class="box proof" data-title="geometric proof">
+  <p>In triangle $ABC$, let $AB = AC = 1$ and $\angle BAC = 36^\circ$; then the base angles are $72^\circ$. Let $BC = x$. The bisector of the angle at $B$ meets the leg $AC$ at the point $D$; $\angle ABD = \angle DBC = 36^\circ$.</p>
+  <ul>
+    <li>In triangle $ABD$, the angles at both $A$ and $B$ are $36^\circ$, so it is isosceles: $AD = BD$.</li>
+    <li>In triangle $BCD$, the angle at $C$ is $72^\circ$ and the angle at $B$ is $36^\circ$, so the angle at $D$ is $180^\circ - 72^\circ - 36^\circ = 72^\circ$. This triangle is isosceles too: $BD = BC = x$.</li>
+    <li>Triangles $BCD$ and $ABC$ have the same angles ($36^\circ$, $72^\circ$, $72^\circ$), so they are similar. The ratio of leg to base is the same in both: $\frac{BC}{CD} = \frac{AB}{BC}$, where $CD = AC - AD = 1 - x$. Thus
+    $$\frac{x}{1 - x} = \frac{1}{x}\iff x^2 + x - 1 = 0,$$
+    whose positive root is $x = \frac{\sqrt5 - 1}{2}$.</li>
+  </ul>
+  <p>The altitude of triangle $ABC$ from $A$ bisects both the base and the vertex angle, so we get a right triangle with an $18^\circ$ angle and hypotenuse $1$, in which the leg opposite that angle is $\frac x2$:
+  $$\sin 18^\circ = \frac{x}{2} = \frac{\sqrt5 - 1}{4}.$$
+  In the isosceles triangle $ABD$, the foot of the altitude from $D$ is the midpoint $F$ of the base $AB$, so in the right triangle $AFD$
+  $$\begin{aligned}\cos 36^\circ &= \frac{AF}{AD} = \frac{1/2}{x} = \frac{1}{\sqrt5 - 1}\\ &= \frac{\sqrt5 + 1}{4}.\end{aligned}$$</p>
+</div>
+
+<div class="box proof" data-title="algebraic proof">
+  <p>Let $t = 18^\circ$. Then $5t = 90^\circ$, that is, $2t = 90^\circ - 3t$, and since these angles are complementary,
+  $$\sin 2t = \cos 3t.$$
+  Expanding both sides: $2\sin t\cos t = 4\cos^3 t - 3\cos t$. Since $\cos t \ne 0$, we can divide by it:
+  $$\begin{aligned}2\sin t &= 4\cos^2 t - 3 = 4(1 - \sin^2 t) - 3\\ &= 1 - 4\sin^2 t.\end{aligned}$$
+  So $s = \sin 18^\circ$ is a root of the equation $4s^2 + 2s - 1 = 0$, whose roots are $\frac{-1 \pm \sqrt5}{4}$. Since $\sin 18^\circ \gt 0$, the positive root is the right one: $\sin 18^\circ = \frac{\sqrt5 - 1}{4}$. Finally, by the double-angle formula,
+  $$\begin{aligned}\cos 36^\circ &= 1 - 2\sin^2 18^\circ = 1 - 2\cdot\frac{6 - 2\sqrt5}{16}\\ &= 1 - \frac{3 - \sqrt5}{4} = \frac{1 + \sqrt5}{4}.\end{aligned}$$</p>
+</div>
+
+<p>The two proofs tell the same fact in two languages: in the geometric version, the “one-fifth property” of the $36^\circ$ angle ($5\cdot 36^\circ = 180^\circ$) shows up in the similarity; in the algebraic version, in the equation $5t = 90^\circ$. A third, very short route awaits us in the section on telescoping products.</p>
+
+<div class="box note" data-title="the other values">
+  <p>From these two values, every other value follows using complementary angles, the relation $\sin^2 + \cos^2 = 1$, and the double-angle formulas:</p>
+  <table class="compact">
+    <thead><tr><th>angle</th><th>$18^\circ$</th><th>$36^\circ$</th><th>$54^\circ$</th><th>$72^\circ$</th></tr></thead>
+    <tbody>
+      <tr><td>$\sin$</td><td>$\frac{\sqrt5 - 1}{4}$</td><td>$\frac{\sqrt{10 - 2\sqrt5}}{4}$</td><td>$\frac{\sqrt5 + 1}{4}$</td><td>$\frac{\sqrt{10 + 2\sqrt5}}{4}$</td></tr>
+      <tr><td>$\cos$</td><td>$\frac{\sqrt{10 + 2\sqrt5}}{4}$</td><td>$\frac{\sqrt5 + 1}{4}$</td><td>$\frac{\sqrt{10 - 2\sqrt5}}{4}$</td><td>$\frac{\sqrt5 - 1}{4}$</td></tr>
+    </tbody>
+  </table>
+  <p>For example, $\cos^2 18^\circ = 1 - \frac{6 - 2\sqrt5}{16} = \frac{10 + 2\sqrt5}{16}$. Two useful consequences worth keeping in mind:
+  $$\begin{gathered}\cos 36^\circ - \cos 72^\circ = \frac12,\\ \cos 36^\circ\cdot\cos 72^\circ = \frac14.\end{gathered}$$</p>
+</div>
+
+<div class="box history">
+  <p>In the 2nd century, in his major astronomical work, the <em>Almagest</em>, Ptolemy started from the sides of the regular pentagon and decagon (that is, essentially from the chords of $36^\circ$ and $72^\circ$) when he compiled his table of chords. Using versions of the half-angle and sum and difference formulas stated in terms of chords, he got from these and from the chords of $60^\circ$ and $90^\circ$ to the chord of $12^\circ$, and then to the chords of $6^\circ$, $3^\circ$, $1.5^\circ$, and $0.75^\circ$. The chord of $1^\circ$ could not be obtained this way—he approximated it with a clever estimate.</p>
+</div>
+
+<h2>Telescoping Products and Sums</h2>
+<p>We call a computation “telescoping” when its terms (or factors) cancel one another in turn, the way the sections of a collapsible telescope slide into one another. In trigonometry the most important such tool is the formula $2\sin x\cos x = \sin 2x$: if we write a cosine’s “partner,” the sine, next to it, the product collapses into the sine of a double angle.</p>
+
+<div class="box thm" data-title="products of cosines with doubling angles">
+  <p>If $\sin x \ne 0$ and $n$ is a positive integer, then
+  $$\begin{aligned}&\cos x\cdot\cos 2x\cdot\cos 4x\cdots\cos 2^{n-1}x\\ &\quad= \frac{\sin 2^n x}{2^n\sin x}.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Multiply the left side by $2^n\sin x$, and apply the double-angle formula $n$ times in a row:
+  $$\begin{aligned}&2^n\sin x\cos x\cos 2x\cdots\cos 2^{n-1}x\\ &\quad= 2^{n-1}\sin 2x\cos 2x\cdots\cos 2^{n-1}x\\ &\quad= 2^{n-2}\sin 4x\cos 4x\cdots\cos 2^{n-1}x\\ &\quad= \ldots = \sin 2^n x.\end{aligned}$$
+  Precisely, by induction: for $n = 1$ the claim is $\cos x = \frac{\sin 2x}{2\sin x}$, which is the double-angle formula. If it holds for $n$, then
+  $$\begin{aligned}&\cos x\cdots\cos 2^{n-1}x\cdot\cos 2^n x\\ &\quad= \frac{\sin 2^n x\cos 2^n x}{2^n\sin x} = \frac{\sin 2^{n+1}x}{2^{n+1}\sin x}.\end{aligned}$$
+  Finally, we divide by the number $2^n\sin x \ne 0$.</p>
+</div>
+
+<div class="box example" data-title="$\cos 20^\circ\cos 40^\circ\cos 80^\circ$">
+  <p>Each angle is twice the previous one, so we apply the theorem with $x = 20^\circ$, $n = 3$:
+  $$\begin{aligned}\cos 20^\circ\cos 40^\circ\cos 80^\circ &= \frac{\sin 160^\circ}{8\sin 20^\circ}\\ &= \frac{\sin 20^\circ}{8\sin 20^\circ} = \frac18,\end{aligned}$$
+  because $\sin 160^\circ = \sin(180^\circ - 20^\circ) = \sin 20^\circ$. So the answer to the first question of the introduction is: no, it is not a coincidence. The product came out “nice” because $2^3\cdot 20^\circ = 160^\circ$ is the supplement of $20^\circ$.</p>
+</div>
+
+<div class="box example" data-title="angles in sevenths of $\pi$">
+  <p><strong>Problem.</strong> Compute the product $P = \cos\frac{\pi}{7}\cos\frac{2\pi}{7}\cos\frac{3\pi}{7}$.</p>
+  <p><strong>Solution.</strong> The angles are not successive doubles of each other, but $\cos\frac{3\pi}{7} = -\cos\left(\pi - \frac{3\pi}{7}\right) = -\cos\frac{4\pi}{7}$. Thus
+  $$\begin{aligned}P &= -\cos\frac{\pi}{7}\cos\frac{2\pi}{7}\cos\frac{4\pi}{7} = -\frac{\sin\frac{8\pi}{7}}{8\sin\frac{\pi}{7}}\\ &= -\frac{-\sin\frac{\pi}{7}}{8\sin\frac{\pi}{7}} = \frac18,\end{aligned}$$
+  since $\sin\frac{8\pi}{7} = \sin\left(\pi + \frac{\pi}{7}\right) = -\sin\frac{\pi}{7}$.</p>
+  <p><em>What should we watch out for?</em> The theorem gives a “nice” result only if $\sin 2^n x$ and $\sin x$ are simply related ($2^n x = \pi \pm x$ or $2^n x = 2\pi \pm x$, …). That is what you have to notice in the problem, rewriting a factor or two with $\cos(\pi - y) = -\cos y$ if necessary.</p>
+</div>
+
+<div class="box example" data-title="a third route to $\cos 36^\circ$">
+  <p>Let $c_1 = \cos 36^\circ$ and $c_2 = \cos 72^\circ$. The theorem with $n = 2$ and $x = 36^\circ$ gives
+  $$c_1c_2 = \frac{\sin 144^\circ}{4\sin 36^\circ} = \frac14.$$
+  For their difference, we use a sum-to-product formula and then the double-angle formula again:
+  $$\begin{aligned}c_1 - c_2 &= 2\sin 54^\circ\sin 18^\circ = 2\cos 36^\circ\cos 72^\circ\\ &= 2c_1c_2 = \frac12.\end{aligned}$$
+  So the numbers $c_1$ and $-c_2$ have sum $\frac12$ and product $-\frac14$, and by Vieta’s formulas they are the roots of the equation $t^2 - \frac12 t - \frac14 = 0$, that is, of $4t^2 - 2t - 1 = 0$. Its positive root is $\frac{1 + \sqrt5}{4}$, and $c_1 \gt 0$, so $\cos 36^\circ = \frac{1 + \sqrt5}{4}$, and $\cos 72^\circ = c_1 - \frac12 = \frac{\sqrt5 - 1}{4}$.</p>
+</div>
+
+<p>Not only products but also <strong>sums</strong> can telescope. If the angles form an arithmetic sequence, then multiplying by the sine of half the common difference splits each term into a difference of two sines, and these cancel each other.</p>
+
+<div class="box example" data-title="a sum of cosines">
+  <p><strong>Problem.</strong> Prove that $\cos\frac{2\pi}{7} + \cos\frac{4\pi}{7} + \cos\frac{6\pi}{7} = -\frac12$.</p>
+  <p><strong>Solution.</strong> Let $a = \frac{\pi}{7}$, and let $S$ be the left side. The angles differ by $2a$, so we multiply by $2\sin a$ and apply the formula $2\sin a\cos y = \sin(y + a) - \sin(y - a)$ term by term:
+  $$\begin{aligned}2\sin a\cdot S &= (\sin 3a - \sin a)\\ &\phantom{=}\; {}+ (\sin 5a - \sin 3a)\\ &\phantom{=}\; {}+ (\sin 7a - \sin 5a)\\ &= \sin 7a - \sin a\\ &= \sin\pi - \sin a = -\sin a.\end{aligned}$$
+  Since $\sin a \ne 0$, we get $S = -\frac12$.</p>
+</div>
+
+<div class="box method" data-title="what should we multiply by?">
+  <ul>
+    <li><strong>$\cos x\cos 2x\cdots\cos 2^{n-1}x$:</strong> multiply by $\sin x$—the double-angle formula “swallows” the factors one after another.</li>
+    <li><strong>$\sum\cos(x + kd)$ or $\sum\sin(x + kd)$</strong> (angles in arithmetic progression): multiply by $2\sin\frac d2$, and turn the products into sums.</li>
+    <li><strong>Sums of the form $\sum\frac{1}{\cos kx\cos(k+1)x}$:</strong> use the fact that
+    $$\tan(k+1)x - \tan kx = \frac{\sin x}{\cos kx\cos(k+1)x}.$$</li>
+    <li>Check that what you multiplied by is not $0$; and if the product doesn’t “collapse,” try rewriting a factor or two using the supplementary angle.</li>
+  </ul>
+</div>
+
+<h2>Substitution: $x = \cos t$ and $x = \tan t$</h2>
+<p>Now we turn the point of view around. So far we have evaluated trigonometric expressions; now we will solve algebraic equations with trigonometric tools. The idea: write an unknown real number as the value of a trigonometric function.</p>
+
+<div class="box def" data-title="trigonometric substitution">
+  <ul>
+    <li><strong>$x = \cos t$, $t \in \intcc{0}{\pi}$:</strong> on the interval $\intcc{0}{\pi}$ the cosine is strictly decreasing and takes every value in $\intcc{-1}{1}$ exactly once. So if we know that $\abs{x} \le 1$, then there is <em>exactly one</em> $t \in \intcc{0}{\pi}$ with $x = \cos t$—and different values of $t$ give different values of $x$. Then $\sqrt{1 - x^2} = \sin t$ (because $\sin t \ge 0$), $2x^2 - 1 = \cos 2t$, $4x^3 - 3x = \cos 3t$.</li>
+    <li><strong>$x = \tan t$, $t \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$:</strong> here the tangent is strictly increasing and takes <em>every</em> real value exactly once. It can be used for any real $x$. Then $1 + x^2 = \frac{1}{\cos^2 t}$, $\frac{2x}{1 - x^2} = \tan 2t$, $\frac{3x - x^3}{1 - 3x^2} = \tan 3t$, and $\frac{x + y}{1 - xy} = \tan(t + s)$ if $y = \tan s$.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="the precondition for the substitution">
+  <p>The substitution $x = \cos t$ is justified only if we know that $\abs{x} \le 1$. Either the problem gives us this (e.g., $\sqrt{1 - x^2}$ appears), or it has to be shown separately—for example, by finding as many roots in the interval $\intcc{-1}{1}$ as the degree of the polynomial, or by ruling out solutions with $\abs{x} \gt 1$ through bounding.</p>
+</div>
+
+<div class="box example" data-title="$4x^3 - 3x = \frac12$">
+  <p><strong>Solution.</strong> We look for roots in the interval $\intcc{-1}{1}$ in the form $x = \cos t$, $t \in \intcc{0}{\pi}$. By the triple-angle formula, the equation becomes
+  $$\begin{aligned}\cos 3t = \frac12 &\iff 3t = \pm\frac{\pi}{3} + 2k\pi\\ &\iff t = \pm\frac{\pi}{9} + \frac{2k\pi}{3}.\end{aligned}$$
+  The values in the interval $\intcc{0}{\pi}$ are $t = \frac{\pi}{9}$, $t = \frac{5\pi}{9}$ (this is $-\frac{\pi}{9} + \frac{2\pi}{3}$), and $t = \frac{7\pi}{9}$ (this is $\frac{\pi}{9} + \frac{2\pi}{3}$). These are distinct, and so are their cosines:
+  $$\begin{gathered}x_1 = \cos 20^\circ,\quad x_2 = \cos 100^\circ,\\ x_3 = \cos 140^\circ.\end{gathered}$$
+  So we have found three distinct roots. The polynomial $4x^3 - 3x - \frac12$ is cubic, so it has at most three roots: <strong>there are no other roots</strong>, not even outside $\intcc{-1}{1}$. This step is an essential part of the solution: without it, we would only know that there is no other root in the interval $\intcc{-1}{1}$.</p>
+  <p><strong>Bonus.</strong> By Vieta’s formulas, the sum of the roots is $0$ and their product is $-\frac{-1/2}{4} = \frac18$:
+  $$\begin{gathered}\cos 20^\circ + \cos 100^\circ + \cos 140^\circ = 0,\\ \cos 20^\circ\cos 100^\circ\cos 140^\circ = \frac18.\end{gathered}$$
+  Since $\cos 100^\circ = -\cos 80^\circ$ and $\cos 140^\circ = -\cos 40^\circ$, the second one is exactly $\cos 20^\circ\cos 40^\circ\cos 80^\circ = \frac18$—this time by a completely different route.</p>
+</div>
+
+<figure class="geo" data-bbox="-2,2.45,2,-2.75" data-axis="true" data-hint="Drag the slider c. Watch when there are three intersection points and when there is only one.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    // no y-axis labels next to the slider (y < −2.2) or at the half-integer positions
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText;
+    yt.generateLabelText = function (t, z, v) {
+      const d = this.getDistanceFromZero(z, t);
+      return (d < -2.2 || Math.abs(d - Math.round(d)) > 1e-6) ? '' : gen.call(this, t, z, v);
+    };
+    const f = (x) => 4 * x * x * x - 3 * x;
+    b.create('functiongraph', [f, -1.12, 1.12], {strokeColor: C.blue, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [[-1, -2.3], [-1, 1.15]], {strokeColor: C.gray, strokeWidth: 1, dash: 2, ...nofix});
+    b.create('segment', [[1, -2.3], [1, 2.3]], {strokeColor: C.gray, strokeWidth: 1, dash: 2, ...nofix});
+    const s = b.create('slider', [[-1.75, -2.4], [0.6, -2.4], [-1.4, 0.5, 1.4]], {name: 'c', snapWidth: 0.01});
+    b.create('line', [[0, () => s.Value()], [1, () => s.Value()]], {strokeColor: C.orange, strokeWidth: 1.8, ...nofix});
+    const roots = () => {
+      const c = s.Value();
+      if (Math.abs(c) <= 1) {
+        const p = Math.acos(c);
+        return [p / 3, (2 * Math.PI - p) / 3, (2 * Math.PI + p) / 3].map((t) => ({t, x: Math.cos(t)}));
+      }
+      const w = Math.sqrt(c * c - 1);
+      const x = (Math.cbrt(c + w) + Math.cbrt(c - w)) / 2;
+      return [{t: NaN, x}, {t: NaN, x}, {t: NaN, x}];
+    };
+    for (let k = 0; k < 3; k++) {
+      b.create('point', [() => roots()[k].x, () => s.Value()], {name: '', size: 4, color: C.red, ...nofix});
+    }
+    const fmt = (v, d) => v.toFixed(d).replace('-', '−');
+    const T = {fontSize: 14, strokeColor: C.fg, anchorX: 'left', ...nofix};
+    const line = (k) => () => {
+      const r = roots();
+      if (Math.abs(s.Value()) > 1) {
+        return k === 0 ? 'only one real root:' : k === 1 ? 'x ≈ ' + fmt(r[0].x, 3) + ', |x| > 1' : '';
+      }
+      return 'cos ' + fmt(r[k].t * 180 / Math.PI, 1) + '° ≈ ' + fmt(r[k].x, 3);
+    };
+    b.create('text', [-1.92, 2.2, () => (Math.abs(s.Value()) > 1 ? '' : 'the roots (t ∈ [0, π]):')], {...T, strokeColor: C.muted});
+    for (let k = 0; k < 3; k++) b.create('text', [-1.92, 1.9 - 0.3 * k, line(k)], {...T, strokeColor: C.red});
+  </script>
+  <figcaption>The graph of $y = 4x^3 - 3x$ (blue) and the line $y = c$ (orange). If $\abs{c} \lt 1$, the equation $\cos 3t = c$ yields three distinct roots (for $c = \pm1$, two of them coincide), all in the interval $\intcc{-1}{1}$ (dashed boundaries); there the graph “oscillates” between $-1$ and $1$, just like $\cos 3t$. If $\abs{c} \gt 1$, there is only one real root, and it lies outside this interval—in that case the substitution $x = \cos t$ does not work.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>Oddly enough, Cardano’s formula for the cubic (1545) is inconvenient precisely when the equation has three real roots: in that case square roots of negative numbers appear in the formula and cannot be avoided (this was called the <em>casus irreducibilis</em>). In the 1590s, François Viète noticed that in this case the identity $\cos 3t = 4\cos^3 t - 3\cos t$ helps: with a suitable shift and rescaling, every such equation can be brought to the form $4x^3 - 3x = c$ with $\abs{c} \le 1$, and the roots are cosines. With a similar idea, Viète also solved Adriaan van Roomen’s famous equation of degree $45$, which essentially expressed $\sin 45t$ as a polynomial in $\sin t$.</p>
+</div>
+
+<div class="box example" data-title="a radical equation: $\sqrt{1 - x^2} = 4x^3 - 3x$">
+  <p><strong>How could we come up with this?</strong> $\sqrt{1 - x^2}$ makes sense only for $\abs{x} \le 1$, and the right side is $\cos 3t$ in disguise. Instead of squaring (which would give an equation of degree six), we substitute.</p>
+  <p><strong>Solution.</strong> The domain is $\intcc{-1}{1}$, so $x = \cos t$ for a unique $t \in \intcc{0}{\pi}$. Then $\sqrt{1 - x^2} = \sqrt{\sin^2 t} = \sin t$, because $\sin t \ge 0$ here. The equation becomes
+  $$\sin t = \cos 3t \iff \cos\left(\frac{\pi}{2} - t\right) = \cos 3t.$$
+  Two cosines are equal if the sum or the difference of the angles is a multiple of $2\pi$:
+  $$\begin{aligned}3t = \frac{\pi}{2} - t + 2k\pi &\iff t = \frac{\pi}{8} + \frac{k\pi}{2},\\ 3t = -\frac{\pi}{2} + t + 2k\pi &\iff t = -\frac{\pi}{4} + k\pi.\end{aligned}$$
+  The values in $\intcc{0}{\pi}$ are $t = \frac{\pi}{8}$, $\frac{5\pi}{8}$, and $\frac{3\pi}{4}$. Since the substitution was a one-to-one correspondence and every step was an equivalence, all of these are solutions:
+  $$\begin{aligned}x_1 &= \cos\frac{\pi}{8} = \frac{\sqrt{2 + \sqrt2}}{2},\\ x_2 &= \cos\frac{5\pi}{8} = -\frac{\sqrt{2 - \sqrt2}}{2},\\ x_3 &= \cos\frac{3\pi}{4} = -\frac{\sqrt2}{2}.\end{aligned}$$
+  (The value of $\cos\frac{\pi}{8}$ comes from the half-angle formula; $\cos\frac{5\pi}{8} = -\sin\frac{\pi}{8} = -\sqrt{\frac{1 - \cos\frac{\pi}{4}}{2}}$.)</p>
+  <p><em>Check</em> for $x_3$: $\sqrt{1 - \frac12} = \frac{\sqrt2}{2}$, and $4x_3^3 - 3x_3 = x_3(4x_3^2 - 3) = -\frac{\sqrt2}{2}\cdot(2 - 3) = \frac{\sqrt2}{2}$. ✓</p>
+</div>
+
+<div class="box example" data-title="tangent substitution in a cubic equation">
+  <p><strong>Problem.</strong> Solve $x^3 - 3\sqrt3\,x^2 - 3x + \sqrt3 = 0$.</p>
+  <p><strong>How could we come up with this?</strong> The coefficients are $1$, $-3\sqrt3$, $-3$, $\sqrt3$: the same $1, 3, 3, 1$ pattern as in the formula $\tan 3t = \frac{3\tan t - \tan^3 t}{1 - 3\tan^2 t}$, except that every other coefficient is multiplied by $\sqrt3$. Let’s group the terms so that this fraction appears.</p>
+  <p><strong>Solution.</strong> Rearranging gives $3x - x^3 = \sqrt3\,(1 - 3x^2)$. If $1 - 3x^2 = 0$, that is, $x = \pm\frac{1}{\sqrt3}$, then the left side is $x(3 - x^2) = \pm\frac{1}{\sqrt3}\cdot\frac83 \ne 0$, so these are not roots. Otherwise we can divide:
+  $$\frac{3x - x^3}{1 - 3x^2} = \sqrt3.$$
+  Let $x = \tan t$, $t \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$. By the triple-angle lemma, the equation becomes $\tan 3t = \sqrt3$ (the excluded values $x = \pm\frac{1}{\sqrt3}$ correspond exactly to the values of $t$ where $\tan 3t$ is undefined). So $3t = \frac{\pi}{3} + k\pi$, $t = \frac{\pi}{9} + \frac{k\pi}{3}$; the values in the interval are $t = -\frac{2\pi}{9}$, $\frac{\pi}{9}$, $\frac{4\pi}{9}$. The roots are
+  $$x_1 = -\tan 40^\circ,\quad x_2 = \tan 20^\circ,\quad x_3 = \tan 80^\circ.$$
+  We have found three distinct roots of a cubic polynomial, so there are no others.</p>
+  <p><strong>Bonus.</strong> By Vieta’s formulas, the product of the roots is $-\sqrt3$, so
+  $$\tan 20^\circ\cdot\tan 40^\circ\cdot\tan 80^\circ = \sqrt3.$$</p>
+</div>
+
+<h2>The $\tan\frac{t}{2}$ Substitution</h2>
+<p>With the tangent half-angle substitution, every trigonometric function becomes a <em>rational</em> expression in the tangent of the half-angle.</p>
+
+<div class="box thm" data-title="trigonometric functions in terms of the tangent of the half-angle">
+  <p>If $\cos\frac t2 \ne 0$ (that is, $t \ne \pi + 2k\pi$) and $u = \tan\frac{t}{2}$, then
+  $$\begin{gathered}\sin t = \frac{2u}{1 + u^2},\quad \cos t = \frac{1 - u^2}{1 + u^2},\\[4pt] \tan t = \frac{2u}{1 - u^2}\ \ (\text{if } \cos t \ne 0).\end{gathered}$$
+  Conversely, $u = \tan\frac t2 = \frac{\sin t}{1 + \cos t}$.</p>
+</div>
+<div class="box proof">
+  <p>Write the double-angle formulas for $\frac t2$, and divide by $\sin^2\frac t2 + \cos^2\frac t2 = 1$ (this changes nothing). Then divide both the numerator and the denominator by $\cos^2\frac t2 \ne 0$:
+  $$\begin{aligned}\sin t &= \frac{2\sin\frac t2\cos\frac t2}{\sin^2\frac t2 + \cos^2\frac t2} = \frac{2u}{1 + u^2},\\[4pt] \cos t &= \frac{\cos^2\frac t2 - \sin^2\frac t2}{\sin^2\frac t2 + \cos^2\frac t2} = \frac{1 - u^2}{1 + u^2}.\end{aligned}$$
+  The tangent is the quotient of the two formulas. For the converse, by the same formulas,
+  $$\frac{\sin t}{1 + \cos t} = \frac{2\sin\frac t2\cos\frac t2}{2\cos^2\frac t2} = \tan\frac t2,$$
+  since $1 + \cos t = 2\cos^2\frac t2 \ne 0$.</p>
+</div>
+
+<p>This is useful in two directions: we can turn a trigonometric equation into an algebraic one, and an algebraic expression into a trigonometric one.</p>
+
+<div class="box warn" data-title="the lost angles">
+  <p>$\tan\frac{t}{2}$ is undefined if $\frac t2 = \frac{\pi}{2} + k\pi$, that is, $t = \pi + 2k\pi$. So the substitution <strong>loses these angles</strong>, and you must check separately whether they are solutions. Example: substituting into the equation $\sin x - \cos x = 1$ gives
+  $$\begin{aligned}&\frac{2u - 1 + u^2}{1 + u^2} = 1\\ \iff\ &2u - 1 + u^2 = 1 + u^2\\ \iff\ &u = 1,\end{aligned}$$
+  which means $x = \frac{\pi}{2} + 2k\pi$. But $x = \pi$ is also a solution: $\sin\pi - \cos\pi = 0 - (-1) = 1$. The correct answer is $x = \frac{\pi}{2} + 2k\pi$ or $x = \pi + 2k\pi$.</p>
+</div>
+
+<div class="box example" data-title="an equation linear in sine and cosine">
+  <p><strong>Problem.</strong> Solve $\sin x + 7\cos x = 5$.</p>
+  <p><strong>Solution.</strong> First the left-out angles: for $x = \pi + 2k\pi$ the left side is $0 - 7 = -7 \ne 5$, so these are not solutions. For every other $x$, $u = \tan\frac x2$ is defined, and
+  $$\begin{aligned}&\frac{2u + 7(1 - u^2)}{1 + u^2} = 5\\ \iff\ &2u + 7 - 7u^2 = 5 + 5u^2\\ \iff\ &6u^2 - u - 1 = 0\\ \iff\ &u = \frac12\ \text{or}\ u = -\frac13.\end{aligned}$$
+  So $\frac{x}{2} = \arctan\frac12 + k\pi$ or $\frac x2 = -\arctan\frac13 + k\pi$, that is,
+  $$\begin{gathered}x = 2\arctan\frac12 + 2k\pi\quad\text{or}\\ x = -2\arctan\frac13 + 2k\pi.\end{gathered}$$</p>
+  <p><em>Check</em> for $u = \frac12$: $\sin x = \frac{1}{5/4} = \frac45$, $\cos x = \frac{3/4}{5/4} = \frac35$, and $\frac45 + \frac{21}{5} = 5$. ✓ The auxiliary angle method would also get us there, but there the angle $\varphi$ is not a special angle; here, by contrast, even the values of $\sin x$ and $\cos x$ came out rational.</p>
+</div>
+
+<p>The last remark is no accident. If $u$ is rational, then so are $\frac{2u}{1 + u^2}$ and $\frac{1 - u^2}{1 + u^2}$; and conversely, if $\sin t$ and $\cos t$ are rational (and $\cos t \ne -1$), then $u = \tan\frac t2 = \frac{\sin t}{1 + \cos t}$ is rational as well. This gives a classic result.</p>
+
+<div class="box thm" data-title="rational points on the unit circle">
+  <p>The points of the unit circle other than $(-1,\,0)$ with rational coordinates are exactly the points of the form
+  $$\left(\frac{1 - u^2}{1 + u^2},\ \frac{2u}{1 + u^2}\right),\qquad u \in \Q.$$
+  If $u = \frac pq$ ($p, q$ integers, $q \ne 0$), the point is $\left(\frac{q^2 - p^2}{q^2 + p^2},\ \frac{2pq}{q^2 + p^2}\right)$, and so $(q^2 - p^2)^2 + (2pq)^2 = (q^2 + p^2)^2$: if $0 \lt p \lt q$, this is a Pythagorean triple. (For other $p$, $q$, some of the terms may be negative, and if $p = 0$ or $\abs{p} = \abs{q}$, one of the terms is $0$.)</p>
+</div>
+<div class="box proof">
+  <p>Every point of the unit circle has the form $(\cos t,\,\sin t)$, and those different from $(-1,\,0)$ can be written with a $t$ for which $\cos t \ne -1$, that is, for which $u = \tan\frac t2$ is defined. By the two directions above, the coordinates of the point are rational if and only if $u$ is rational. The triple is the relation $\cos^2 t + \sin^2 t = 1$ multiplied by $(q^2 + p^2)^2$.</p>
+</div>
+<p>For example, $u = \frac12$ gives the triple $(3,\,4,\,5)$, $u = \frac23$ gives $(5,\,12,\,13)$, and $u = \frac14$ gives $(15,\,8,\,17)$.</p>
+
+<div class="box example" data-title="extrema of a rational function without derivatives">
+  <p><strong>Problem.</strong> What are the largest and smallest values of the function
+  $$f(u) = \frac{4 + 6u - 4u^2}{1 + u^2}$$
+  on the real numbers?</p>
+  <p><strong>Solution.</strong> The numerator is $3\cdot 2u + 4\cdot(1 - u^2)$, so with the substitution $u = \tan\frac t2$, $t \in \intoo{-\pi}{\pi}$ (which gives every real $u$ exactly once),
+  $$f(u) = 3\sin t + 4\cos t = 5\sin(t + \varphi),$$
+  where $\cos\varphi = \frac35$, $\sin\varphi = \frac45$. Its value is at most $5$, and it attains $5$ when $\sin t = \frac35$, $\cos t = \frac45$ (then $3\cdot\frac35 + 4\cdot\frac45 = 5$), that is, at
+  $$u = \frac{\sin t}{1 + \cos t} = \frac{3/5}{9/5} = \frac13.$$
+  Similarly, the smallest value is $-5$, attained when $\sin t = -\frac35$, $\cos t = -\frac45$, that is, at $u = \frac{-3/5}{1/5} = -3$. Check:
+  $$\begin{gathered}f\left(\frac13\right) = \frac{4 + 2 - \frac49}{\frac{10}{9}} = \frac{50/9}{10/9} = 5,\\[4pt] f(-3) = \frac{4 - 18 - 36}{10} = -5.\ ✓\end{gathered}$$</p>
+  <p><em>What should we watch out for?</em> The left-out value $t = \pi$ causes no trouble here, because it does not correspond to any value of $u$; we only had to check that the extrema occur where $\cos t \ne -1$.</p>
+</div>
+
+<h2>Equations via Bounding and Factoring</h2>
+<p>The trigonometric functions are bounded, and in competition problems this is often decisive: if in an equation the left side is “at most” the right side, then equality can hold only if every bound in the estimate is attained with equality. This often turns one equation into several.</p>
+
+<div class="box method" data-title="bounding">
+  <ul>
+    <li>Basic bounds: $\abs{\sin x} \le 1$, $\abs{\cos x} \le 1$; $\abs{a\sin x + b\cos x} \le \sqrt{a^2 + b^2}$; in particular,
+    $$-\sqrt2 \le \sin x + \cos x \le \sqrt2,$$
+    and $\sin x + \cos x = \sqrt2 \iff x = \frac{\pi}{4} + 2k\pi$.</li>
+    <li>Powers: if $\abs{s} \le 1$ and $n \ge 3$, then $\abs{s}^n = s^2\abs{s}^{n-2} \le s^2$, with equality only for $s \in \{-1,\,0,\,1\}$. Since $s^n \le \abs{s}^n$, we also have $s^n \le s^2$; for odd $n$, $s = -1$ no longer gives equality here. So, for example,
+    $$\sin^5 x + \cos^7 x \le \sin^2 x + \cos^2 x = 1,$$
+    and the equation $\sin^5 x + \cos^7 x = 1$ holds if and only if $\sin^5 x = \sin^2 x$ and $\cos^7 x = \cos^2 x$, that is, $\sin x, \cos x \in \{0,\,1\}$: $x = 2k\pi$ or $x = \frac{\pi}{2} + 2k\pi$.</li>
+    <li>If several conditions must hold at once (e.g., $\sin 2x = 1$ and $\cos 3x = 1$), you have to take the <strong>intersection</strong> of the solution sets—and it is often empty. For example, for $\sin 2x + \cos 3x = 2$ we would need $x = \frac{\pi}{4} + k\pi$ and $x = \frac{2m\pi}{3}$; this gives $3 + 12k = 8m$, which is impossible by parity: there is no solution.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="$(\sin x + \cos x)\sin 2x = \sqrt2$">
+  <p><strong>First solution (by bounding).</strong> Since $\abs{\sin x + \cos x} \le \sqrt2$ and $\abs{\sin 2x} \le 1$, the absolute value of the left side is at most $\sqrt2$. For equality, both bounds must be attained, and the two factors must also have the same sign:</p>
+  <ul>
+    <li>$\sin x + \cos x = \sqrt2$, that is, $x = \frac{\pi}{4} + 2k\pi$; then $\sin 2x = \sin\frac{\pi}{2} = 1$ ✓;</li>
+    <li>$\sin x + \cos x = -\sqrt2$, that is, $x = \frac{5\pi}{4} + 2k\pi$; then $\sin 2x = \sin\frac{5\pi}{2} = 1$, and the product is $-\sqrt2$ ✗.</li>
+  </ul>
+  <p>The solutions are $x = \frac{\pi}{4} + 2k\pi$.</p>
+  <p><strong>Second solution (by substitution).</strong> Let $s = \sin x + \cos x$; then $s^2 = 1 + \sin 2x$, so $\sin 2x = s^2 - 1$, and the equation becomes
+  $$s^3 - s - \sqrt2 = 0.$$
+  $s = \sqrt2$ is a root ($2\sqrt2 - \sqrt2 - \sqrt2 = 0$); factoring out the corresponding linear factor gives $(s - \sqrt2)(s^2 + \sqrt2\,s + 1) = 0$, and the discriminant of the second factor is $2 - 4 \lt 0$. So $s = \sqrt2$, which again means $x = \frac{\pi}{4} + 2k\pi$.</p>
+</div>
+
+<figure class="geo" data-bbox="-6.6,2.1,3.6,-2.1" data-ratio="1.9" data-keepaspect="false" data-axis="true" data-interactive="false">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    // keep only the ±1 labels on the y-axis
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText;
+    yt.generateLabelText = function (t, z, v) {
+      const d = this.getDistanceFromZero(z, t);
+      return Math.abs(Math.abs(d) - 1) > 1e-6 ? '' : gen.call(this, t, z, v);
+    };
+    // hide the x-axis labels −4 and −3, which the curve runs through
+    const xt = b.defaultAxes.x.defaultTicks, genx = xt.generateLabelText;
+    xt.generateLabelText = function (t, z, v) {
+      const d = this.getDistanceFromZero(z, t);
+      return (Math.abs(d + 4) < 1e-6 || Math.abs(d + 3) < 1e-6) ? '' : genx.call(this, t, z, v);
+    };
+    const g =(x) => (Math.sin(x) + Math.cos(x)) * Math.sin(2 * x);
+    b.create('functiongraph', [g, -6.6, 3.6], {strokeColor: C.blue, strokeWidth: 2.5, ...nofix});
+    const r2 = Math.SQRT2;
+    b.create('line', [[0, r2], [1, r2]], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2, ...nofix});
+    b.create('line', [[0, -r2], [1, -r2]], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2, ...nofix});
+    for (const x0 of [Math.PI / 4, Math.PI / 4 - 2 * Math.PI]) b.create('point', [x0, r2], {name: '', size: 4, color: C.red, ...nofix});
+    b.create('point', [-3 * Math.PI / 4, -r2], {name: '', size: 4, color: C.purple, ...nofix});
+    b.create('text', [2.15, 1.68, 'y = √2'], {fontSize: 14, strokeColor: C.orange, ...nofix});
+    b.create('text', [2.1, -1.66, 'y = −√2'], {fontSize: 14, strokeColor: C.orange, ...nofix});
+  </script>
+  <figcaption>The graph of $y = (\sin x + \cos x)\sin 2x$ (blue) never crosses the lines $y = \pm\sqrt2$, and it reaches the line $y = \sqrt2$ only at the points $x = \frac{\pi}{4} + 2k\pi$ (red). It takes the value $-\sqrt2$ at the points $x = \frac{5\pi}{4} + 2k\pi$ (purple; here $x = -\frac{3\pi}{4}$): there $\sin x + \cos x = -\sqrt2$ and $\sin 2x = 1$.</figcaption>
+</figure>
+
+<div class="box example" data-title="two unknowns, one equation">
+  <p><strong>Problem.</strong> Solve over the pairs of real numbers: $\cos x + \cos y - \cos(x + y) = \frac32$.</p>
+  <p><strong>How could we come up with this?</strong> We can determine two unknowns from a single equation only if the equation is really “several equations”: a sum of squares $= 0$, or the equality case of a bound. Let’s write everything in terms of the half-sum and the half-difference.</p>
+  <p><strong>Solution.</strong> Let $p = \frac{x + y}{2}$, $q = \frac{x - y}{2}$. Then $\cos x + \cos y = 2\cos p\cos q$ and $\cos(x + y) = \cos 2p = 2\cos^2 p - 1$. The equation becomes
+  $$\begin{aligned}2\cos p\cos q - 2\cos^2 p + 1 &= \frac32\\ \iff 4\cos^2 p - 4\cos p\cos q + 1 &= 0\\ \iff (2\cos p - \cos q)^2 + (1 - \cos^2 q) &= 0.\end{aligned}$$
+  The sum of two nonnegative numbers is $0$ if and only if both are $0$: $\cos^2 q = 1$ and $\cos q = 2\cos p$.</p>
+  <ul>
+    <li>If $\cos q = 1$, then $q = 2m\pi$ and $\cos p = \frac12$, $p = \pm\frac{\pi}{3} + 2n\pi$. Then $x = p + q$ and $y = p - q$ are both of the form $\pm\frac{\pi}{3} + 2(\ldots)\pi$, with the same sign.</li>
+    <li>If $\cos q = -1$, then $q = \pi + 2m\pi$ and $\cos p = -\frac12$, $p = \pm\frac{2\pi}{3} + 2n\pi$. Then, for example, with $p = \frac{2\pi}{3} + 2n\pi$ we get $x = \frac{5\pi}{3} + 2(n + m)\pi$, $y = -\frac{\pi}{3} + 2(n - m)\pi$, so both are $-\frac{\pi}{3}$ plus a multiple of $2\pi$; for $p = -\frac{2\pi}{3}$, in the same way, both are $\frac{\pi}{3}$ plus a multiple of $2\pi$.</li>
+  </ul>
+  <p>So the solutions are $x = \frac{\pi}{3} + 2k\pi$, $y = \frac{\pi}{3} + 2l\pi$, or $x = -\frac{\pi}{3} + 2k\pi$, $y = -\frac{\pi}{3} + 2l\pi$ ($k, l \in \Z$). Check: $\frac12 + \frac12 - \cos\frac{2\pi}{3} = 1 + \frac12 = \frac32$. ✓</p>
+  <p><em>Corollary.</em> The same computation with $\le$ in place of $=$ shows that $\cos x + \cos y - \cos(x + y) \le \frac32$ always. If $x$, $y$ are two angles of a triangle, then $-\cos(x + y)$ is the cosine of the third angle: <strong>in every triangle, $\cos\alpha + \cos\beta + \cos\gamma \le \frac32$</strong>, with equality only for the equilateral triangle.</p>
+</div>
+
+<div class="box example" data-title="IMO 1962/4: $\cos^2 x + \cos^2 2x + \cos^2 3x = 1$">
+  <p><strong>How could we come up with this?</strong> A sum of squares is hard to handle; we “linearize” it with the formula $\cos^2 y = \frac{1 + \cos 2y}{2}$, and then factor, because a product being $0$ is a simple condition.</p>
+  <p><strong>Solution.</strong> The left side is $\frac{3 + \cos 2x + \cos 4x + \cos 6x}{2}$, so the equation is
+  $$1 + \cos 2x + \cos 4x + \cos 6x = 0.$$
+  Pair up the terms: $1 + \cos 2x = 2\cos^2 x$ and $\cos 4x + \cos 6x = 2\cos 5x\cos x$. Hence
+  $$\begin{aligned}&1 + \cos 2x + \cos 4x + \cos 6x\\ &\quad= 2\cos x\,(\cos x + \cos 5x)\\ &\quad= 4\cos x\cos 2x\cos 3x.\end{aligned}$$
+  So the equation is $\cos x\cos 2x\cos 3x = 0$. The three possibilities are
+  $$\begin{aligned}\cos x = 0 &\iff x = \tfrac{\pi}{2} + k\pi,\\ \cos 2x = 0 &\iff x = \tfrac{\pi}{4} + \tfrac{k\pi}{2},\\ \cos 3x = 0 &\iff x = \tfrac{\pi}{6} + \tfrac{k\pi}{3}.\end{aligned}$$
+  The first family is contained in the third ($\frac{\pi}{2} = \frac{\pi}{6} + \frac{\pi}{3}$, and $\pi$ is a multiple of $\frac{\pi}{3}$), so the solutions are $x = \frac{\pi}{4} + \frac{k\pi}{2}$ or $x = \frac{\pi}{6} + \frac{k\pi}{3}$, $k \in \Z$.</p>
+  <p><em>Connection:</em> the computation actually shows that for every $x$,
+  $$\begin{gathered}\cos^2 x + \cos^2 2x + \cos^2 3x\\ = 1 + 2\cos x\cos 2x\cos 3x.\end{gathered}$$
+  This is a special case of the “squares of the cosines” theorem: the angles $x$, $2x$, and $\pi - 3x$ add up to $\pi$, and $\cos(\pi - 3x) = -\cos 3x$—hence the opposite sign.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Substituting without justification.</strong> $x = \cos t$ is allowed only if $\abs{x} \le 1$; if you looked for roots only in the interval $\intcc{-1}{1}$, you must explain why there are no roots elsewhere (by the degree or by a bound).</li>
+    <li><strong>The range of $t$.</strong> $t$ must be taken from an interval on which the substitution is one-to-one ($\intcc{0}{\pi}$ for the cosine, $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ for the tangent). Otherwise you count the same root more than once or get an extraneous root, and $\sqrt{1 - x^2} = \sin t$ is true only if $\sin t \ge 0$.</li>
+    <li><strong>Lost angles in the $\tan\frac t2$ substitution:</strong> always check the values $t = \pi + 2k\pi$ separately.</li>
+    <li><strong>Dividing by zero in a telescoping product.</strong> After multiplying by $\sin x$, you can divide back only if $\sin x \ne 0$.</li>
+    <li><strong>The tangent identity in a right triangle</strong> makes no sense; and in the converse of $\tan\alpha + \tan\beta + \tan\gamma = \tan\alpha\tan\beta\tan\gamma$, the sum of the angles is only <em>some multiple</em> of $\pi$—that it is exactly $\pi$ is guaranteed by the positivity of the numbers.</li>
+    <li><strong>The sign when bounding.</strong> From $\abs{AB} \le \sqrt2$, the case $AB = \sqrt2$ requires not only that both absolute values be maximal, but also that the two factors have the same sign.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Compute exactly: $\sin 10^\circ\cdot\sin 50^\circ\cdot\sin 70^\circ$.</p>
+  <div class="check" data-answer="1/8"></div>
+  <details class="hint"><p>Rewrite the sines as cosines using complementary angles.</p></details>
+  <details class="solution">
+    <p>By the cofunction identities, $\sin 10^\circ = \cos 80^\circ$, $\sin 50^\circ = \cos 40^\circ$, $\sin 70^\circ = \cos 20^\circ$, so the product is $\cos 20^\circ\cos 40^\circ\cos 80^\circ$, which by the telescoping theorem ($x = 20^\circ$, $n = 3$) equals
+    $$\frac{\sin 160^\circ}{8\sin 20^\circ} = \frac18.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>In a triangle, $\tan\alpha = \frac12$ and $\tan\beta = \frac13$. What is $\tan\gamma$? What kind of triangle is it?</p>
+  <div class="check" data-answer="-1" data-label="$\tan\gamma =$"></div>
+  <details class="solution">
+    <p>The triangle is not a right triangle: the tangents of $\alpha$ and $\beta$ are defined, and if $\gamma = \frac{\pi}{2}$, we would have $\tan\alpha\tan\beta = \tan\alpha\cot\alpha = 1$, but here it is $\frac16$. If $z = \tan\gamma$, then by the theorem $\frac12 + \frac13 + z = \frac16 z$, that is, $\frac56 = -\frac56 z$, so $z = -1$. Hence $\gamma = 135^\circ$, the triangle is obtuse, and $\alpha + \beta = 45^\circ$.</p>
+    <p>Another way: $\tan(\alpha + \beta) = \frac{\frac12 + \frac13}{1 - \frac16} = 1$. Since $\alpha$ and $\beta$ are acute (their tangents are positive), $0 \lt \alpha + \beta \lt \pi$, so $\tan(\alpha + \beta) = 1$ gives $\alpha + \beta = 45^\circ$, $\gamma = 135^\circ$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>What is the ratio of a diagonal to a side in a regular pentagon? (You can also enter it with radicals, e.g., <code>(1+sqrt(5))/2</code>.)</p>
+  <div class="check" data-answer="(1+sqrt(5))/2"></div>
+  <details class="hint"><p>Each interior angle of the pentagon is $108^\circ$. Look at one diagonal and the two adjacent sides.</p></details>
+  <details class="solution">
+    <p>The interior angle of the pentagon is $\frac{3\cdot 180^\circ}{5} = 108^\circ$. Two adjacent sides $a$ and the diagonal $d$ connecting their endpoints form an isosceles triangle with vertex angle $108^\circ$ and base angles $36^\circ$. The altitude from the vertex bisects the base, so
+    $$\begin{gathered}\frac d2 = a\cos 36^\circ,\\ \frac da = 2\cos 36^\circ = \frac{1 + \sqrt5}{2} \approx 1.618.\end{gathered}$$
+    This is the golden ratio.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="KöMaL C. 834">
+  <p>Solve over the real numbers:
+  $$\frac{1}{\sin x} - \frac{1}{\sin 2x} = \frac{2}{\sin 4x}.$$
+  Enter the solution that lies in the interval $\intoo{0}{\pi}$.</p>
+  <div class="check" data-answer="2*pi/3" data-label="$x =$"></div>
+  <details class="hint"><p>By the telescoping theorem, $\sin 4x = 4\sin x\cos x\cos 2x$. Multiply by this.</p></details>
+  <details class="solution">
+    <p><strong>Domain.</strong> By the telescoping theorem ($n = 2$), $\sin 4x = 4\sin x\cos x\cos 2x$, and likewise $\sin 2x = 2\sin x\cos x$. So if $\sin 4x \ne 0$, then the other two denominators are nonzero too. The condition is $4x \ne k\pi$, that is, $x$ is not an integer multiple of $\frac{\pi}{4}$.</p>
+    <p><strong>Solution.</strong> Multiply the equation by the number $\sin 4x = 4\sin x\cos x\cos 2x \ne 0$ (this is an equivalent transformation):
+    $$4\cos x\cos 2x - 2\cos 2x = 2,$$
+    that is, $\cos 2x\,(2\cos x - 1) = 1$. Let $c = \cos x$; then $\cos 2x = 2c^2 - 1$, and
+    $$\begin{aligned}&(2c^2 - 1)(2c - 1) = 1\\ \iff\ &4c^3 - 2c^2 - 2c = 0\\ \iff\ &2c\,(2c + 1)(c - 1) = 0.\end{aligned}$$
+    In the cases $c = 0$ ($x = \frac{\pi}{2} + k\pi$) and $c = 1$ ($x = 2k\pi$), $x$ is a multiple of $\frac{\pi}{4}$, and these were excluded. What remains is $\cos x = -\frac12$, that is, $x = \pm\frac{2\pi}{3} + 2k\pi$; these are not multiples of $\frac{\pi}{4}$ ($\frac{2\pi/3}{\pi/4} = \frac83$ is not an integer), so they are solutions. In the interval $\intoo{0}{\pi}$: $x = \frac{2\pi}{3}$.</p>
+    <p><em>Check:</em> for $x = \frac{2\pi}{3}$, $\sin x = \frac{\sqrt3}{2}$, $\sin 2x = -\frac{\sqrt3}{2}$, $\sin 4x = \sin\frac{8\pi}{3} = \frac{\sqrt3}{2}$, and $\frac{2}{\sqrt3} + \frac{2}{\sqrt3} = \frac{4}{\sqrt3}$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Solve the equation $8x^3 - 6x + 1 = 0$, and use it to compute the exact value of the product $\cos 40^\circ\cdot\cos 80^\circ\cdot\cos 160^\circ$.</p>
+  <div class="check" data-answer="-1/8" data-label="the product:"></div>
+  <details class="hint"><p>Divide the equation by $2$: $4x^3 - 3x = -\frac12$.</p></details>
+  <details class="solution">
+    <p>The equation is $4x^3 - 3x = -\frac12$. Look for roots of the form $x = \cos t$, $t \in \intcc{0}{\pi}$: $\cos 3t = -\frac12$, that is, $3t = \pm\frac{2\pi}{3} + 2k\pi$, $t = \pm\frac{2\pi}{9} + \frac{2k\pi}{3}$. The values in $\intcc{0}{\pi}$ are $\frac{2\pi}{9}$, $\frac{4\pi}{9}$ (this is $-\frac{2\pi}{9} + \frac{2\pi}{3}$), and $\frac{8\pi}{9}$ (this is $\frac{2\pi}{9} + \frac{2\pi}{3}$). So the roots are $\cos 40^\circ$, $\cos 80^\circ$, $\cos 160^\circ$; these are three distinct numbers, and a cubic polynomial has no more roots.</p>
+    <p>By Vieta’s formulas, the product of the roots is $-\frac{1}{8}$, so $\cos 40^\circ\cos 80^\circ\cos 160^\circ = -\frac18$. (Check: $\cos 160^\circ = -\cos 20^\circ$, and $\cos 20^\circ\cos 40^\circ\cos 80^\circ = \frac18$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Compute $\tan^2 20^\circ + \tan^2 40^\circ + \tan^2 80^\circ$.</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>In the worked example with the tangent substitution, these numbers (up to a sign) were the roots of a cubic equation. Use Vieta’s formulas.</p></details>
+  <details class="solution">
+    <p>By the worked example, $-\tan 40^\circ$, $\tan 20^\circ$, $\tan 80^\circ$ are the roots of the equation $x^3 - 3\sqrt3\,x^2 - 3x + \sqrt3 = 0$. The sum of squares does not depend on the signs, and by Vieta’s formulas
+    $$\begin{aligned}&x_1^2 + x_2^2 + x_3^2\\ &\quad= (x_1 + x_2 + x_3)^2\\ &\qquad {}- 2(x_1x_2 + x_2x_3 + x_3x_1)\\ &\quad= (3\sqrt3)^2 - 2\cdot(-3) = 33.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="IMO 1963/5">
+  <p>Prove that $\cos\frac{\pi}{7} - \cos\frac{2\pi}{7} + \cos\frac{3\pi}{7} = \frac12$.</p>
+  <details class="hint"><p>Rewrite the terms using $\cos(\pi - y) = -\cos y$ so that the angles become $\frac{2\pi}{7}$, $\frac{4\pi}{7}$, $\frac{6\pi}{7}$.</p></details>
+  <details class="solution">
+    <p>$\cos\frac{\pi}{7} = -\cos\frac{6\pi}{7}$ and $\cos\frac{3\pi}{7} = -\cos\frac{4\pi}{7}$, so the left side is
+    $$-\left(\cos\frac{2\pi}{7} + \cos\frac{4\pi}{7} + \cos\frac{6\pi}{7}\right).$$
+    By the worked example “a sum of cosines,” the expression in parentheses is $-\frac12$, so the left side is $\frac12$.</p>
+    <p>Directly, too: let $a = \frac{\pi}{7}$, and multiply by $2\sin a$. Turning the products into sums gives
+    $$\begin{aligned}2\sin a\cos a &= \sin 2a,\\ -2\sin a\cos 2a &= \sin a - \sin 3a,\\ 2\sin a\cos 3a &= \sin 4a - \sin 2a.\end{aligned}$$
+    Adding these gives $\sin a - \sin 3a + \sin 4a = \sin a$, because $\sin 4a = \sin(\pi - 3a) = \sin 3a$. So $2\sin a$ times the left side equals $\sin a$, and since $\sin a \ne 0$, the left side is $\frac12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>The sequence $(a_n)$ satisfies $a_1 = 1$ and
+  $$a_{n+1} = \frac{a_n + \sqrt3}{1 - \sqrt3\,a_n}\qquad (n \ge 1).$$
+  Show that every term of the sequence is defined, and compute $a_{2027}$.</p>
+  <div class="check" data-answer="-2-sqrt(3)" data-label="$a_{2027} =$"></div>
+  <details class="hint"><p>$\sqrt3 = \tan\frac{\pi}{3}$. If $a_n = \tan t$, what is $a_{n+1}$?</p></details>
+  <details class="solution">
+    <p>If $a_n = \tan t$, then $a_{n+1} = \frac{\tan t + \tan\frac{\pi}{3}}{1 - \tan t\tan\frac{\pi}{3}} = \tan\left(t + \frac{\pi}{3}\right)$, provided this is defined. Since $a_1 = \tan\frac{\pi}{4}$, by induction
+    $$a_n = \tan\left(\frac{\pi}{4} + \frac{(n - 1)\pi}{3}\right).$$
+    This is always defined: $\frac{\pi}{4} + \frac{k\pi}{3} = \frac{\pi}{2} + m\pi$ would mean $4k = 3 + 12m$, which is impossible by parity. Hence the denominator is never $0$: if $a_n = \tan t$, then
+    $$1 - \sqrt3\,a_n = \frac{\cos(t + \pi/3)}{\cos t\cos(\pi/3)} \ne 0.$$</p>
+    <p>The tangent has period $\pi$, so $a_{n+3} = a_n$: the sequence is periodic with period $3$. Since $2027 = 3\cdot 675 + 2$, we get $a_{2027} = a_2 = \tan\frac{7\pi}{12} = -\tan\frac{5\pi}{12} = -\tan 75^\circ = -(2 + \sqrt3)$. Directly, too: $a_2 = \frac{1 + \sqrt3}{1 - \sqrt3} = \frac{(1 + \sqrt3)^2}{1 - 3} = -2 - \sqrt3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>How many solutions does the equation $\sin x + 2\cos x = 1$ have in the interval $\intco{0}{2\pi}$? Find them.</p>
+  <div class="check" data-answer="2"></div>
+  <details class="solution">
+    <p>First the value $x = \pi$, which the $\tan\frac x2$ substitution leaves out: $0 - 2 \ne 1$, so it is not a solution. For every other $x$, with $u = \tan\frac x2$,
+    $$\begin{aligned}&\frac{2u + 2(1 - u^2)}{1 + u^2} = 1\\ \iff\ &2u + 2 - 2u^2 = 1 + u^2\\ \iff\ &3u^2 - 2u - 1 = 0,\end{aligned}$$
+    that is, $u = 1$ or $u = -\frac13$. From $u = 1$ we get $\frac x2 = \frac{\pi}{4} + k\pi$, $x = \frac{\pi}{2} + 2k\pi$; from $u = -\frac13$ we get $x = -2\arctan\frac13 + 2k\pi$. In the interval $\intco{0}{2\pi}$: $x = \frac{\pi}{2}$ and $x = 2\pi - 2\arctan\frac13 \approx 5.640$. That is $2$ solutions. (Check for the second: $u = -\frac13$ gives $\sin x = -\frac35$, $\cos x = \frac45$, and $-\frac35 + \frac85 = 1$. ✓)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="KöMaL B. 4599">
+  <p>Solve over the real numbers: $\sin^5 x + \cos^5 x + \sin^4 x = 2$. Enter the solution that lies in the interval $\intco{0}{2\pi}$.</p>
+  <div class="check" data-answer="pi/2" data-label="$x =$"></div>
+  <details class="hint"><p>Bound the terms one by one, following the second item of the “bounding” method box.</p></details>
+  <details class="solution">
+    <p>Let $s = \sin x$, $c = \cos x$; both have absolute value at most $1$. By the “bounding” box ($n = 5 \ge 3$), $s^5 \le s^2$ and $c^5 \le c^2$; moreover, $s^4 \le 1$. Adding these,
+    $$\begin{aligned}&\sin^5 x + \cos^5 x + \sin^4 x\\ &\quad\le \sin^2 x + \cos^2 x + 1 = 2.\end{aligned}$$
+    Equality holds only if all three bounds are sharp. From $s^4 = 1$ we get $s = \pm1$, and from $s^5 = s^2$ (odd exponent) we get $s \in \{0,\,1\}$, so $s = 1$. Then $c = 0$, and $c^5 = c^2 = 0$ holds as well. The solutions are $x = \frac{\pi}{2} + 2k\pi$, $k \in \Z$; in the interval $\intco{0}{2\pi}$, $x = \frac{\pi}{2}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="OKTV 2006/07, Category II, Round 2">
+  <p>Solve the following system of equations, where $0 \le x \le 2\pi$ and $0 \le y \le 2\pi$:
+  $$\cos x + \cos y = 1,\qquad \sin x\cdot\sin y = -\frac34.$$
+  Enter the values of $x$ that occur in the solutions, separated by semicolons.</p>
+  <div class="check" data-type="set" data-answer="pi/3;5*pi/3" data-label="$x \in$"></div>
+  <details class="hint"><p>As in the example “two unknowns, one equation”: let $p = \frac{x + y}{2}$, $q = \frac{x - y}{2}$, and write both equations in terms of $\cos p$ and $\cos q$.</p></details>
+  <details class="solution">
+    <p>Let $p = \frac{x + y}{2}$, $q = \frac{x - y}{2}$. Factoring the first equation gives $2\cos p\cos q = 1$. We turn twice the second equation into a sum and use the double-angle formula:
+    $$\begin{aligned}2\sin x\sin y &= \cos(x - y) - \cos(x + y)\\ &= \cos 2q - \cos 2p\\ &= 2\cos^2 q - 2\cos^2 p,\end{aligned}$$
+    so the second equation becomes $\cos^2 p - \cos^2 q = \frac34$.</p>
+    <p>Let $A = \cos^2 p$, $B = \cos^2 q$. Squaring the first equation gives $AB = \frac14$, and by the second, $B = A - \frac34$. Hence $A\left(A - \frac34\right) = \frac14$, that is, $4A^2 - 3A - 1 = (A - 1)(4A + 1) = 0$. Since $A \ge 0$, only $A = 1$ is possible, and then $B = \frac14$. So $\cos p = \pm1$, and from the first equation $\cos q = \frac{1}{2\cos p} = \frac{\cos p}{2}$. Conversely, if $\cos p = \pm1$ and $\cos q = \pm\frac12$ (with the same sign), then both equations hold.</p>
+    <p>By the given conditions, $0 \le p \le 2\pi$ and $-\pi \le q \le \pi$.</p>
+    <ul>
+      <li>$\cos p = 1$: $p = 0$ or $p = 2\pi$. Then $x + y = 0$ or $x + y = 4\pi$, respectively, which is possible only if $x = y$; but then $q = 0$ and $\cos q = 1 \ne \frac12$. No solution.</li>
+      <li>$\cos p = -1$: $p = \pi$ and $\cos q = -\frac12$, that is, $q = \pm\frac{2\pi}{3}$. This gives $(x,\,y) = \left(\frac{5\pi}{3},\ \frac{\pi}{3}\right)$ or $\left(\frac{\pi}{3},\ \frac{5\pi}{3}\right)$.</li>
+    </ul>
+    <p><em>Check:</em> $\frac12 + \frac12 = 1$ and $\frac{\sqrt3}{2}\cdot\left(-\frac{\sqrt3}{2}\right) = -\frac34$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="proof">
+  <p>Prove that in every triangle
+  $$\begin{gathered}\sin^2\alpha + \sin^2\beta + \sin^2\gamma\\ = 2 + 2\cos\alpha\cos\beta\cos\gamma,\end{gathered}$$
+  and conclude that a triangle is acute if and only if $\sin^2\alpha + \sin^2\beta + \sin^2\gamma \gt 2$.</p>
+  <details class="solution">
+    <p>Write the squares in the form $\sin^2 x = 1 - \cos^2 x$:
+    $$\begin{aligned}&\sin^2\alpha + \sin^2\beta + \sin^2\gamma\\ &\quad= 3 - (\cos^2\alpha + \cos^2\beta + \cos^2\gamma).\end{aligned}$$
+    By the “squares of the cosines” theorem, the expression in parentheses is $1 - 2\cos\alpha\cos\beta\cos\gamma$, so the sum is $2 + 2\cos\alpha\cos\beta\cos\gamma$. Hence the sum is greater than $2$ if and only if $\cos\alpha\cos\beta\cos\gamma \gt 0$, and by the corollary this holds exactly for acute triangles.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="2" data-tag="USAMO 1992/2">
+  <p>Prove that
+  $$\begin{aligned}&\frac{1}{\cos 0^\circ\cos 1^\circ} + \frac{1}{\cos 1^\circ\cos 2^\circ}\\ &\quad {}+ \ldots + \frac{1}{\cos 88^\circ\cos 89^\circ} = \frac{\cos 1^\circ}{\sin^2 1^\circ}.\end{aligned}$$</p>
+  <details class="hint"><p>Multiply the left side by $\sin 1^\circ$, and use the third item of the “What should we multiply by?” box.</p></details>
+  <details class="solution">
+    <p>For each $k$, after bringing the difference of tangents to a common denominator, the numerator is given by the formula for the sine of a difference:
+    $$\begin{aligned}&\tan(k+1)^\circ - \tan k^\circ\\ &\quad= \frac{\sin\bigl((k+1)^\circ - k^\circ\bigr)}{\cos k^\circ\cos(k+1)^\circ}\\ &\quad= \frac{\sin 1^\circ}{\cos k^\circ\cos(k+1)^\circ}.\end{aligned}$$
+    So if $S$ denotes the left side, then
+    $$\begin{aligned}&\sin 1^\circ\cdot S\\ &\quad= \sum_{k=0}^{88}\bigl(\tan(k+1)^\circ - \tan k^\circ\bigr)\\ &\quad= \tan 89^\circ - \tan 0^\circ\\ &\quad= \cot 1^\circ = \frac{\cos 1^\circ}{\sin 1^\circ}.\end{aligned}$$
+    Dividing by the number $\sin 1^\circ \ne 0$ gives $S = \frac{\cos 1^\circ}{\sin^2 1^\circ}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Solve over the positive real numbers:
+  $$\begin{gathered}x^2 + y^2 + z^2 + 2xyz = 1,\\ x + y + z = \frac32.\end{gathered}$$</p>
+  <div class="check" data-answer="1/2" data-label="$x =$"></div>
+  <details class="hint"><p>The first equation hides the cosines of an acute triangle. What do you know about the sum of the cosines?</p></details>
+  <details class="solution">
+    <p>By part 3 of the theorem “the trigonometric meaning of algebraic conditions,” the first equation implies that there is an acute triangle whose angles satisfy $x = \cos\alpha$, $y = \cos\beta$, $z = \cos\gamma$. By the corollary of the example “two unknowns, one equation,” in every triangle $\cos\alpha + \cos\beta + \cos\gamma \le \frac32$, with equality only for the equilateral triangle. The second equation says exactly that equality holds, so $\alpha = \beta = \gamma = 60^\circ$, and $x = y = z = \frac12$.</p>
+    <p><em>Check:</em> $3\cdot\frac14 + 2\cdot\frac18 = 1$ and $3\cdot\frac12 = \frac32$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>The positive numbers $x$, $y$, $z$ satisfy $xy + yz + zx = 1$. Prove that
+  $$\frac{1 - x^2}{1 + x^2} + \frac{1 - y^2}{1 + y^2} + \frac{1 - z^2}{1 + z^2} \le \frac32.$$
+  When does equality hold?</p>
+  <details class="hint"><p>The condition hides the tangents of the half-angles of a triangle, and the terms are the formulas of the $\tan\frac t2$ substitution.</p></details>
+  <details class="solution">
+    <p>By part 2 of the theorem “the trigonometric meaning of algebraic conditions,” there is a triangle whose angles satisfy $x = \tan\frac{\alpha}{2}$, $y = \tan\frac{\beta}{2}$, $z = \tan\frac{\gamma}{2}$. By the formula in terms of the tangent of the half-angle,
+    $$\frac{1 - x^2}{1 + x^2} = \cos\alpha,$$
+    and likewise the other two terms are $\cos\beta$ and $\cos\gamma$. So the left side is $\cos\alpha + \cos\beta + \cos\gamma$, which by the corollary of the example “two unknowns, one equation” is at most $\frac32$.</p>
+    <p>Equality holds exactly for the equilateral triangle, that is, if $x = y = z = \tan 30^\circ = \frac{1}{\sqrt3}$. (Then indeed $xy + yz + zx = 3\cdot\frac13 = 1$, and each of the three terms is $\frac{2/3}{4/3} = \frac12$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Prove that in every triangle $\cos\alpha\cos\beta\cos\gamma \le \frac18$. When does equality hold?</p>
+  <details class="hint"><p>If the triangle is not acute, the claim is obvious. Otherwise, bound the product $2\cos\alpha\cos\beta$ by turning it into a sum.</p></details>
+  <details class="solution">
+    <p>If the triangle has a right angle or an obtuse angle, the product is $0$ or negative, so it is less than $\frac18$. So let the triangle be acute; then all three cosines are positive. Turning the product into a sum, and using $\cos(\alpha + \beta) = -\cos\gamma$,
+    $$\begin{aligned}2\cos\alpha\cos\beta &= \cos(\alpha - \beta) + \cos(\alpha + \beta)\\ &= \cos(\alpha - \beta) - \cos\gamma\\ &\le 1 - \cos\gamma.\end{aligned}$$
+    Multiplying this by the positive number $\cos\gamma$, and writing $c = \cos\gamma$,
+    $$\begin{aligned}2\cos\alpha\cos\beta\cos\gamma &\le c(1 - c)\\ &= \frac14 - \left(c - \frac12\right)^2 \le \frac14,\end{aligned}$$
+    so $\cos\alpha\cos\beta\cos\gamma \le \frac18$. Equality requires equality in both bounds: $\cos(\alpha - \beta) = 1$, that is, $\alpha = \beta$, and $\cos\gamma = \frac12$, that is, $\gamma = 60^\circ$. Then $\alpha = \beta = 60^\circ$: equality holds exactly for the equilateral triangle.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="classic">
+  <p>Solve over the real numbers: $x^3 - 3x = \sqrt{x + 2}$. Enter the smallest solution.</p>
+  <div class="check" data-answer="-(1+sqrt(5))/2" data-label="smallest root:"></div>
+  <details class="hint"><p>First show that there is no solution with $x \gt 2$. Then let $x = 2\cos t$; then $x^3 - 3x = 2\cos 3t$, and $\sqrt{x + 2}$ simplifies too.</p></details>
+  <details class="solution">
+    <p><strong>Where the roots are.</strong> The domain is $x \ge -2$. If $x \gt 2$, then $x^3 - 3x - x = x(x^2 - 4) \gt 0$, so $x^3 - 3x \gt x$; moreover, $x^2 - (x + 2) = (x - 2)(x + 1) \gt 0$, so $x \gt \sqrt{x + 2}$. Together, $x^3 - 3x \gt \sqrt{x + 2}$, so there is no solution. Hence every solution lies in the interval $\intcc{-2}{2}$.</p>
+    <p><strong>Substitution.</strong> Let $x = 2\cos t$, $t \in \intcc{0}{\pi}$ (this is a one-to-one correspondence). Then
+    $$x^3 - 3x = 8\cos^3 t - 6\cos t = 2\cos 3t,$$
+    and by the half-angle formula
+    $$\begin{aligned}\sqrt{x + 2} &= \sqrt{2(1 + \cos t)} = \sqrt{4\cos^2\tfrac t2}\\ &= 2\cos\tfrac t2,\end{aligned}$$
+    because $\frac t2 \in \intcc{0}{\frac{\pi}{2}}$, where the cosine is nonnegative. So the equation is $\cos 3t = \cos\frac t2$, that is,
+    $$\begin{aligned}3t = \frac t2 + 2k\pi &\iff t = \frac{4k\pi}{5},\\ 3t = -\frac t2 + 2k\pi &\iff t = \frac{4k\pi}{7}.\end{aligned}$$
+    The values in $\intcc{0}{\pi}$ are $t = 0$, $t = \frac{4\pi}{5}$, $t = \frac{4\pi}{7}$. Since every step was an equivalence, the solutions are
+    $$\begin{gathered}x_1 = 2,\quad x_2 = 2\cos\frac{4\pi}{5},\\ x_3 = 2\cos\frac{4\pi}{7}.\end{gathered}$$
+    Here $2\cos\frac{4\pi}{5} = -2\cos 36^\circ = -\frac{1 + \sqrt5}{2} \approx -1.618$, and $2\cos\frac{4\pi}{7} \approx -0.445$. The smallest solution is $-\frac{1 + \sqrt5}{2}$, because the cosine is decreasing on $\intcc{0}{\pi}$ and $\frac{4\pi}{5}$ is the largest $t$.</p>
+    <p><em>Check</em> for $x_2$: $x_2 = -\frac{1 + \sqrt5}{2}$ is a root of the equation $x^2 + x - 1 = 0$, so $x_2^2 = 1 - x_2$, $x_2^3 = x_2 - x_2^2 = 2x_2 - 1$, and
+    $$\begin{aligned}x_2^3 - 3x_2 &= -x_2 - 1 = \frac{\sqrt5 - 1}{2},\\ x_2 + 2 &= \frac{3 - \sqrt5}{2} = \left(\frac{\sqrt5 - 1}{2}\right)^2.\end{aligned}$$
+    So the two sides are equal. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="18" data-difficulty="3" data-tag="classic">
+  <p>How many real roots does the following equation have?
+  $$8x(2x^2 - 1)(8x^4 - 8x^2 + 1) = 1$$</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>If $x = \cos t$, then $2x^2 - 1 = \cos 2t$, and $8x^4 - 8x^2 + 1 = 2(2x^2 - 1)^2 - 1 = \cos 4t$. But first show that there is no root with $\abs{x} \gt 1$.</p></details>
+  <details class="solution">
+    <p><strong>Where the roots are.</strong> Notice that $8x^4 - 8x^2 + 1 = 2(2x^2 - 1)^2 - 1$. If $\abs{x} \gt 1$, then $2x^2 - 1 \gt 1$, and so $2(2x^2 - 1)^2 - 1 \gt 1$. If $x \gt 1$, the three factors on the left side are greater than $8$, $1$, and $1$, respectively, so the product is greater than $8$; if $x \lt -1$, the left side is negative. In neither case can it equal $1$. Nor is $x = \pm1$ a root: there the left side is $\pm8$.</p>
+    <p><strong>Substitution.</strong> So every root lies in the interval $\intoo{-1}{1}$: $x = \cos t$ for a unique $t \in \intoo{0}{\pi}$. Then $2x^2 - 1 = \cos 2t$, $8x^4 - 8x^2 + 1 = 2\cos^2 2t - 1 = \cos 4t$, and the equation becomes
+    $$8\cos t\cos 2t\cos 4t = 1.$$
+    Here $\sin t \ne 0$, so by the telescoping theorem the left side is $\frac{\sin 8t}{\sin t}$, and the equation is $\sin 8t = \sin t$. Its solutions are
+    $$\begin{aligned}8t = t + 2k\pi &\iff t = \frac{2k\pi}{7},\\ 8t = \pi - t + 2k\pi &\iff t = \frac{(2k + 1)\pi}{9}.\end{aligned}$$
+    The values in $\intoo{0}{\pi}$ are $\frac{2\pi}{7}$, $\frac{4\pi}{7}$, $\frac{6\pi}{7}$, and $\frac{\pi}{9}$, $\frac{3\pi}{9}$, $\frac{5\pi}{9}$, $\frac{7\pi}{9}$. These are seven distinct values of $t$ (no angle in sevenths equals an angle in ninths, because $\frac{2k}{7} = \frac{2j+1}{9}$ gives $18k = 7(2j + 1)$, which is impossible by parity), so there are seven distinct roots. The left side is a polynomial of degree seven, so there are no more roots: the answer is $7$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="19" data-difficulty="3" data-tag="classic">
+  <p>How many real solutions does the following system of equations have?
+  $$\begin{gathered}y = \frac{2x}{1 - x^2},\qquad z = \frac{2y}{1 - y^2},\\[4pt] x = \frac{2z}{1 - z^2}\end{gathered}$$</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>Let $x = \tan t$, $t \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$. What are $y$ and $z$?</p></details>
+  <details class="solution">
+    <p>Every real $x$ can be written uniquely as $x = \tan t$ with $t \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$. The first equation requires $x \ne \pm1$, and then $y = \tan 2t$; similarly, for $y \ne \pm1$ we get $z = \tan 4t$, and for $z \ne \pm1$ the right side of the third equation is $\tan 8t$. So the system is equivalent to: $\tan 2t$, $\tan 4t$, $\tan 8t$ are defined, and
+    $$\begin{aligned}\tan 8t = \tan t &\iff 8t = t + k\pi\\ &\iff t = \frac{k\pi}{7}.\end{aligned}$$
+    The values in $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ are given by $k = -3, -2, \ldots, 3$; these are $7$ distinct values of $t$, and hence $7$ distinct values of $x$. It remains to check that everything is defined for them. $\tan 2t$ is undefined if $\frac{2k\pi}{7} = \frac{\pi}{2} + m\pi$, that is, $4k = 7(2m + 1)$; $\tan 4t$ is undefined if $8k = 7(2m + 1)$; and $\tan 8t$ is undefined if $16k = 7(2m + 1)$. All three are impossible, since the left side is even and the right side is odd. So there are $7$ solutions:
+    $$(x,\,y,\,z) = \left(\tan\frac{k\pi}{7},\ \tan\frac{2k\pi}{7},\ \tan\frac{4k\pi}{7}\right),$$
+    $k = -3, \ldots, 3$; among them is $(0,\,0,\,0)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="20" data-difficulty="3" data-tag="classic">
+  <p>Prove that among any seven real numbers one can choose two, $x$ and $y$, such that
+  $$0 \le \frac{x - y}{1 + xy} \lt \frac{1}{\sqrt3}.$$</p>
+  <details class="hint"><p>Write the numbers in the form $\tan t_i$. The numbers $t_i$ lie in an interval of length $\pi$; divide it into six equal parts.</p></details>
+  <details class="solution">
+    <p>Let the seven numbers be $\tan t_1, \ldots, \tan t_7$, where $t_i \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$. Divide the interval $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ into six subintervals, each of length $\frac{\pi}{6}$, closed on the left and open on the right (except that the very first one is open at its left endpoint). There are seven numbers and six subintervals: if each part contained at most one $t_i$, there would be at most six numbers—so some subinterval contains at least two of the numbers, say $t_j \le t_i$, and then $0 \le t_i - t_j \lt \frac{\pi}{6}$.</p>
+    <p>Let $x = \tan t_i$, $y = \tan t_j$. By the formula for the tangent of a difference,
+    $$\frac{x - y}{1 + xy} = \tan(t_i - t_j),$$
+    and this makes sense here: $1 + xy = \frac{\cos(t_i - t_j)}{\cos t_i\cos t_j} \gt 0$, because $\abs{t_i - t_j} \lt \frac{\pi}{6}$ and $\cos t_i, \cos t_j \gt 0$. Since the tangent is nonnegative and strictly increasing on the interval $\intco{0}{\frac{\pi}{6}}$,
+    $$0 \le \tan(t_i - t_j) \lt \tan\frac{\pi}{6} = \frac{1}{\sqrt3}.$$</p>
+    <p><em>Remark.</em> Six numbers are not always enough. Let $t_i = -\frac{5\pi}{12} + (i - 1)\frac{\pi}{6}$ ($i = 1, \ldots, 6$). For two different values $t_i \gt t_j$, the difference is $\frac{\pi}{6}$, $\frac{\pi}{3}$, $\frac{\pi}{2}$, $\frac{2\pi}{3}$, or $\frac{5\pi}{6}$; in the first two cases the expression is $\ge \frac{1}{\sqrt3}$, in the third the denominator is $0$, and in the others the expression is negative. In the reverse order ($x \lt y$) the expression is the opposite of the previous one: negative in the first two cases, undefined in the third, and $\sqrt3$ or $\frac{1}{\sqrt3}$ in the others, so it is not less than $\frac{1}{\sqrt3}$ there either. Hence no ordered pair works.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Sum of three angles:</strong> from the expansions of $\sin(a + b + c)$ and $\cos(a + b + c)$: $\tan a + \tan b + \tan c = \tan a\tan b\tan c \iff a + b + c = k\pi$, and $\tan a\tan b + \tan b\tan c + \tan c\tan a = 1 \iff a + b + c = \frac{\pi}{2} + k\pi$. In a triangle: $\tan\alpha + \tan\beta + \tan\gamma = \tan\alpha\tan\beta\tan\gamma$ (if there is no right angle), the sum of the pairwise products of the tangents of the half-angles is $1$, and $\cos^2\alpha + \cos^2\beta + \cos^2\gamma + 2\cos\alpha\cos\beta\cos\gamma = 1$.</li>
+    <li><strong>In reverse:</strong> behind $x + y + z = xyz$, $xy + yz + zx = 1$, and $x^2 + y^2 + z^2 + 2xyz = 1$ there are tangents, tangents of half-angles, and cosines, respectively.</li>
+    <li><strong>Exact values:</strong> $\sin 18^\circ = \frac{\sqrt5 - 1}{4}$, $\cos 36^\circ = \frac{\sqrt5 + 1}{4}$—from the similarity in the $36^\circ$–$72^\circ$–$72^\circ$ triangle, or from the relation $5\cdot 18^\circ = 90^\circ$ ($\sin 2t = \cos 3t$).</li>
+    <li><strong>Telescoping:</strong> $\cos x\cos 2x\cdots\cos 2^{n-1}x = \frac{\sin 2^n x}{2^n\sin x}$; for a sum of cosines of angles in arithmetic progression, multiply by $2\sin\frac d2$.</li>
+    <li><strong>Substitution:</strong> for $\abs{x} \le 1$, $x = \cos t$, $t \in \intcc{0}{\pi}$ ($4x^3 - 3x = \cos 3t$, $\sqrt{1 - x^2} = \sin t$); for arbitrary $x$, $x = \tan t$, $t \in \intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$. The number of roots is settled by the degree.</li>
+    <li><strong>The $\tan\frac t2$ substitution:</strong> $\sin t = \frac{2u}{1 + u^2}$, $\cos t = \frac{1 - u^2}{1 + u^2}$—a trigonometric equation becomes an algebraic one, but the values $t = \pi + 2k\pi$ must be checked separately; the rational points on the unit circle are exactly those that correspond to rational $u$.</li>
+    <li><strong>Bounding and factoring:</strong> $\abs{\sin x + \cos x} \le \sqrt2$, $\abs{a\sin x + b\cos x} \le \sqrt{a^2 + b^2}$; in the equality case every bound is sharp, and you must take the intersection of the conditions. For sums of squares, $\cos^2 y = \frac{1 + \cos 2y}{2}$ linearizes, and then you factor.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

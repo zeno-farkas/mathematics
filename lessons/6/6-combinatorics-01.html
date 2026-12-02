@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijections and Combinatorial Proofs</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-01">
+<main class="lesson">
+
+<h1>Bijections and Combinatorial Proofs</h1>
+<p class="lead">Going through the elements of a set one by one is often not the easiest way to count them. We do better if we find a one-to-one correspondence with a set whose size we already know. In this lesson you will learn the four big bijective ideas of competition problems: encoding with $0$–$1$ sequences, reflecting lattice paths, the Ferrers diagram, and identities proved by counting in two ways.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Two candidates ran in an election: $A$ received six votes and $B$ received four. The ballots are opened one at a time, and the score is written down after each ballot. <strong>How many orders of opening the ballots are there in which $A$ is ahead throughout the count?</strong> (After the first ballot, after the tenth, and at every moment in between.)</p>
+<p>The possible orders of the votes are the words of length $10$ made of six letters $A$ and four letters $B$: there are $\binom{10}{4} = 210$ of them. Checking them one by one is tedious, and with $60$ and $40$ votes instead of $6$ and $4$ it would be hopeless. In the middle of the lesson a single idea, <em>reflection</em>, will give us the answer: $42$ orders work. That is exactly one fifth of all orders, and the coincidence $\frac15 = \frac{6-4}{6+4}$ is no accident.</p>
+<p>Another surprising fact is due to Euler. Let’s write $7$ as a sum of positive integers, disregarding the order of the terms. If we may use only <em>odd</em> terms, there are $5$ ways: $7$, $5+1+1$, $3+3+1$, $3+1+1+1+1$, and $1+1+1+1+1+1+1$. If the terms must be <em>distinct</em>, there are also $5$: $7$, $6+1$, $5+2$, $4+3$, $4+2+1$. The two numbers are equal for every positive integer. Why? The two conditions have nothing in common—yet there is a simple rule that carries the representations of one kind to the other kind and hits every representation exactly once.</p>
+<p>Both questions yield to the same strategy: if we cannot count a set directly, we look for a <strong>bijection</strong> to a better-understood set. A close relative of this strategy is the <strong>combinatorial proof</strong>: if we count the same set in two ways, we get two equal expressions, that is, an identity.</p>
+
+<h2>The Bijection Principle</h2>
+<p>In the lesson <a href="../5/5-logic-01.html">Injective, Surjective, and Bijective Functions</a> we saw that there is a bijection between two finite sets exactly when they have the same number of elements. In counting we use this direction:</p>
+
+<div class="box thm" data-title="bijection principle">
+  <p>If $A$ and $B$ are finite sets and there is a map $f\colon A \to B$ that is a bijection, then $|A| = |B|$.</p>
+  <p>So if we want to know $|A|$, it is enough to find a set $B$ whose size $|B|$ we already know or can compute more easily, together with a bijection $A \to B$.</p>
+</div>
+
+<p>In practice we almost always prove that a map is a bijection by also giving the <strong>rule that goes backward</strong> and showing that the two rules undo each other.</p>
+
+<div class="box lemma" data-title="round-trip rule">
+  <p>Let $f\colon A \to B$ and $g\colon B \to A$ be two maps. If $g(f(a)) = a$ for every $a \in A$ and $f(g(b)) = b$ for every $b \in B$, then $f$ is a bijection (and so is $g$).</p>
+</div>
+<div class="box proof">
+  <p><strong>$f$ is injective:</strong> if $f(a_1) = f(a_2)$, then applying $g$ to both sides gives $a_1 = g(f(a_1)) = g(f(a_2)) = a_2$.</p>
+  <p><strong>$f$ is surjective:</strong> for any $b \in B$ we have $g(b) \in A$ and $f(g(b)) = b$, so $b$ is the image of $g(b)$.</p>
+  <p>The claim about $g$ follows in the same way, with the roles of the two conditions swapped.</p>
+</div>
+
+<div class="box method" data-title="how to verify a bijection">
+  <ol>
+    <li><strong>A precise rule.</strong> State unambiguously what you assign to an element of $A$. If the rule involves a choice (“pick a point…&rdquo;), fix which one you pick (e.g., “the first such point&rdquo;).</li>
+    <li><strong>It lands in the right place.</strong> Show that the image really lies in $B$ (satisfies every condition that defines $B$).</li>
+    <li><strong>The backward rule.</strong> Give a rule $B \to A$, and show that it also lands in the right place.</li>
+    <li><strong>Round trip.</strong> Check that applying the two rules one after the other, in either order, leaves everything where it was.</li>
+  </ol>
+  <p>If you prove only injectivity, you get only $|A| \le |B|$; if only surjectivity, only $|A| \ge |B|$. This is useful for bounds, but equality needs both directions.</p>
+</div>
+
+<h3>Encoding with $0$–$1$ sequences</h3>
+<p>The simplest, yet most frequently used bijection encodes subsets. Let $H = \{1,\ 2,\ \ldots,\ n\}$. To a subset $X \subseteq H$ assign the sequence $(\varepsilon_1,\,\varepsilon_2,\,\ldots,\,\varepsilon_n)$ of length $n$ in which $\varepsilon_i = 1$ if $i \in X$ and $\varepsilon_i = 0$ if $i \notin X$. For example, for $n = 6$ we have $\{2,\ 3,\ 6\} \mapsto 011001$.</p>
+<p>The backward rule is obvious: from a $0$–$1$ sequence we collect the indices $i$ where there is a $1$. The two rules undo each other, so there is a bijection between the subsets and the $0$–$1$ sequences of length $n$. It follows immediately that</p>
+<ul>
+  <li>$H$ has $2^n$ subsets (each position can hold either of two digits), and</li>
+  <li>the number of $k$-element subsets of $H$ equals the number of sequences containing exactly $k$ ones: both are $\binom{n}{k}$.</li>
+</ul>
+<p>In earlier lessons we have already used two more encodings of this kind; it is worth looking at them again as bijections.</p>
+<div class="box note" data-title="review: two old encodings">
+  <p><strong>Lattice paths.</strong> In the lesson <a href="../4/4-combinatorics-02.html">The Binomial Theorem and Pascal’s Triangle</a>, we encoded the lattice paths from $(0,\,0)$ to $(m,\,n)$ that step to the right (R) and up (U) by the words made of $m$ letters R and $n$ letters U. If we write R as $0$ and U as $1$, this is a $0$–$1$ sequence with $n$ ones. So the number of paths is $\binom{m+n}{n}$.</p>
+  <p><strong>Stars and bars.</strong> In the lesson <a href="../5/5-combinatorics-01.html">Combinations with Repetition and Binomial Identities</a>, we encoded the nonnegative integer solutions of the equation $x_1 + \dots + x_n = k$ like this: $x_1$ stars, a bar, $x_2$ stars, a bar, …, $x_n$ stars. A star is $0$ and a bar is $1$: this is a sequence of length $n + k - 1$ with $n - 1$ ones. The backward rule: the lengths of the groups of $0$s separated by the $1$s give the $x_i$. The two rules undo each other, so the number of solutions is $\binom{n+k-1}{n-1}$.</p>
+</div>
+
+<div class="box example" data-title="compositions">
+  <p>In how many ways can $10$ be written as a sum of positive integers if the <strong>order of the terms matters</strong>? (Such a representation is called a <strong>composition</strong> of $10$; for example, $3 + 1 + 4 + 2$ and $1 + 3 + 4 + 2$ are two different compositions, and $10$ itself is a one-term composition.)</p>
+  <p><strong>Idea.</strong> Lay $10$ balls in a row. There are $9$ gaps between the balls. We get a composition by putting a “cut&rdquo; into some of the gaps: the cuts split the balls into nonempty groups, and the sizes of the groups, from left to right, give the terms of the composition in order. We decide about each gap separately: cut ($1$) or no cut ($0$).</p>
+</div>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 504 128" role="img" aria-label="Ten balls in a row, with cuts in the 3rd, 4th, and 8th gaps: 3 + 1 + 4 + 2; the code of the gaps is 001100010"><text x="84" y="26" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">3</text><text x="180" y="26" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">1</text><text x="300" y="26" text-anchor="middle" font-size="17" fill="var(--green)" font-weight="700">4</text><text x="444" y="26" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700">2</text><circle cx="36" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="84" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="132" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="180" cy="62" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="228" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="276" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="324" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="372" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="420" cy="62" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><circle cx="468" cy="62" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><line x1="60" y1="56" x2="60" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="60" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="108" y1="56" x2="108" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="108" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="156" y1="40" x2="156" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="156" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="204" y1="40" x2="204" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="204" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="252" y1="56" x2="252" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="252" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="300" y1="56" x2="300" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="300" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="348" y1="56" x2="348" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="348" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="396" y1="40" x2="396" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="396" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="444" y1="56" x2="444" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="444" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="20" y1="96" x2="484" y2="96" stroke="var(--border)" stroke-width="1"/></svg>
+  <figcaption>The composition $3 + 1 + 4 + 2$: the cuts are in the $3$rd, $4$th, and $8$th gaps. The $0$–$1$ code of the gaps is $001100010$. Conversely, every $0$–$1$ sequence of length $9$ gives a cut pattern, and hence a composition.</figcaption>
+</figure>
+
+<div class="box example" data-title="compositions, continued">
+  <p><strong>Bijection.</strong> The backward rule of the map composition $\mapsto$ cut pattern: read off the sizes of the groups from the cut pattern. The two rules undo each other, so the compositions of $10$ and the $0$–$1$ sequences of length $9$ are in one-to-one correspondence. The number of compositions is $2^9 = 512$.</p>
+  <p>By the same bijection, the compositions with exactly $k$ terms correspond to the sequences containing exactly $k - 1$ ones, so there are $\binom{9}{k-1}$ of them. This is exactly the number of positive integer solutions of the equation $x_1 + \dots + x_k = 10$—we saw the same “gap&rdquo; argument with combinations with repetition.</p>
+  <p><strong>The same thing in another language.</strong> The positions of the cuts form a subset: $\{3,\ 4,\ 8\} \subseteq \{1,\ \ldots,\ 9\}$. These are exactly the <em>partial sums</em> of the composition: $3$, $3 + 1 = 4$, $3 + 1 + 4 = 8$. So a composition is also encoded by the set of its partial sums.</p>
+  <p><strong>In general:</strong> the number of compositions of a positive integer $n$ is $2^{n-1}$, and the number of those with $k$ terms is $\binom{n-1}{k-1}$.</p>
+</div>
+
+<h2>Lattice Paths below the Main Diagonal: The Reflection Principle</h2>
+<p>Let’s return to the election from the introduction. If we represent the votes during the count by a lattice path—each vote for $A$ is an R (right) step and each vote for $B$ is a U (up) step—then the score is always the lattice point where we currently are: the $x$-coordinate is the number of votes $A$ has so far, and the $y$-coordinate is the number of votes $B$ has so far. $A$ is ahead if $x \gt y$, that is, if that lattice point lies below the <strong>main diagonal</strong> of the coordinate system, the line $y = x$, and not on it. So the question is about lattice paths: how many paths stay <em>strictly</em> below the main diagonal after their starting point, that is, never touch it again?</p>
+<p>Let’s start with the “weak&rdquo; version, in which touching the diagonal is allowed and only going above it is forbidden.</p>
+
+<div class="box def" data-title="path below the main diagonal">
+  <p>Let $m \ge n \ge 0$ be integers. A lattice path (made of R and U steps) from $(0,\,0)$ to $(m,\,n)$ <strong>stays below the main diagonal</strong> if $y \le x$ for every lattice point $(x,\,y)$ it visits.</p>
+</div>
+
+<p>The key observation: an R step decreases the difference $y - x$ by $1$, and a U step increases it by $1$. So the value of $y - x$ changes one unit at a time; it cannot “jump over&rdquo; a value. If a path gets above the diagonal somewhere ($y - x \ge 1$), then before that—starting from the initial value $0$—it had $y - x = 1$ exactly at some point. In other words:</p>
+<p class="center"><em>a path is bad exactly when it has a common point with the line $y = x + 1$.</em></p>
+<p>So we count the bad paths by reflecting their part up to the first common point across this line. Try it!</p>
+
+<figure class="geo" data-bbox="-2.2,6.9,7.4,-1.95" data-hint="Press the buttons to get a random path, a random bad path, or a random path starting from A′.">
+  <script type="text/geo">
+    const m = 6, n = 4;
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const sw = narrow ? 3.5 : 4.5;
+    for (let x = -1; x <= m; x++) b.create('segment', [[x, 0], [x, n]], {...fx, strokeColor: C.grid, strokeWidth: 1.2});
+    for (let y = 0; y <= n; y++) b.create('segment', [[-1, y], [m, y]], {...fx, strokeColor: C.grid, strokeWidth: 1.2});
+    b.create('segment', [[-0.5, -0.5], [4.55, 4.55]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 1});
+    b.create('text', [4.65, 4.62, 'y = x'], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('segment', [[-1.6, -0.6], [3.55, 4.55]], {...fx, strokeColor: C.red, strokeWidth: 2, dash: 2});
+    b.create('text', [3.35, 4.85, 'y = x + 1'], {...fx, fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: 'middle'});
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const word = (R, U) => shuffle([...Array(R).fill('R'), ...Array(U).fill('U')]);
+    const pts = (s, ws) => { let x = s[0], y = s[1]; const P = [[x, y]]; for (const c of ws) { if (c === 'R') x++; else y++; P.push([x, y]); } return P; };
+    const touch = (P) => P.findIndex(([x, y]) => y - x === 1);
+    const swap = (c) => (c === 'R' ? 'U' : 'R');
+    let w = 'RUURURRRRU'.split(''), mode = 'A';
+    const info = () => { const P = pts([0, 0], w), t = touch(P); return {P, t, R: t < 0 ? [] : pts([-1, 1], w.slice(0, t).map(swap))}; };
+    const seg = (get, col) => { for (let i = 0; i < m + n; i++) {
+      const ok = () => get().length > i + 1;
+      const q = (j, d) => () => (ok() ? get()[i + j][d] : 0);
+      b.create('segment', [[q(0, 0), q(0, 1)], [q(1, 0), q(1, 1)]], {...fx, strokeColor: col, strokeWidth: sw, lineCap: 'round', visible: ok});
+    } };
+    seg(() => info().P, C.blue);
+    seg(() => info().R, C.orange);
+    b.create('point', [() => (info().t < 0 ? 0 : info().P[info().t][0]), () => (info().t < 0 ? 0 : info().P[info().t][1])],
+      {...fx, name: 'T', size: narrow ? 4 : 5, color: C.red, visible: () => info().t >= 0,
+       label: {offset: [-18, 10], fontSize: fs + 1, strokeColor: C.red}});
+    b.create('point', [0, 0], {...fx, name: 'A', size: 4, color: C.blue, label: {offset: [4, -14], fontSize: fs + 1, strokeColor: C.blue}});
+    b.create('point', [-1, 1], {...fx, name: "A′", size: 4, color: C.orange, label: {offset: [-24, 4], fontSize: fs + 1, strokeColor: C.orange}});
+    b.create('point', [m, n], {...fx, name: 'B', size: 4, color: C.fg, label: {offset: [6, 10], fontSize: fs + 1, strokeColor: C.fg}});
+    b.create('text', [-2.0, 5.45, () => {
+      const {P, t} = info();
+      if (t < 0) return 'Good path: it never goes above the diagonal.';
+      return (mode === 'A' ? 'Bad path' : 'Path from A′') + '—first common point: T(' + P[t][0] + ', ' + P[t][1] + ')';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    const split = (ws, t) => (t < 0 ? ws.join('') : ws.slice(0, t).join('') + ' | ' + ws.slice(t).join(''));
+    b.create('text', [-2.0, -0.85, () => 'A → B:   ' + split(w, info().t)], {...fx, fontSize: fs, strokeColor: C.blue, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    b.create('text', [-2.0, -1.5, () => { const t = info().t; return t < 0 ? '' : 'A′ → B:  ' + split(w.map((c, i) => (i < t ? swap(c) : c)), t); }],
+      {...fx, fontSize: fs, strokeColor: C.orange, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    const bx = narrow ? [-2.0, 1.35, 4.15] : [-2.0, 1.0, 3.6];
+    b.create('button', [bx[0], 6.3, 'Random path', () => { w = word(m, n); mode = 'A'; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], 6.3, 'Bad path', () => { do { w = word(m, n); } while (touch(pts([0, 0], w)) < 0); mode = 'A'; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], 6.3, 'Path from A′', () => {
+      const w2 = word(m + 1, n - 1), t = touch(pts([-1, 1], w2));
+      w = w2.map((c, i) => (i < t ? swap(c) : c)); mode = 'A2'; b.update();
+    }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>The blue path goes from $A(0,\,0)$ to $B(6,\,4)$. If it crosses the main diagonal somewhere, then it has a common point with the red line $y = x + 1$; the first such point is $T$. The orange line is the mirror image of the part of the blue path between $A$ and $T$: it starts from $A'(-1,\,1)$, and from $T$ on it runs together with the blue path to $B$. In the words, the letters before the $|$ sign are swapped (R $\leftrightarrow$ U). The “Path from $A'$&rdquo; button works the other way around: it picks a path starting from $A'$ and reflects its initial part back.</figcaption>
+</figure>
+
+<p>Reflection works in general, too, across any line $y = x + c$ ($c$ an integer). Reflection across this line takes the point $(x,\,y)$ to the point $(x',\,y') = (y - c,\,x + c)$. (For $c = 0$ this just swaps the two coordinates; you can also check in the figure that the image of $A(0,\,0)$ across the line $y = x + 1$ is $A'(-1,\,1)$.) For the proof we need only the following properties of this map, each of which can be checked directly. Since
+$$\begin{aligned}y' - x' - c &= (x + c) - (y - c) - c\\ &= -(y - x - c),\end{aligned}$$
+the reflection changes the signed “distance&rdquo; $y - x - c$ to its opposite: the points of the line (where $y - x - c = 0$) stay fixed, points off the line go to points off the line, and the two sides ($y - x - c \gt 0$ and $y - x - c \lt 0$) trade places. Applying it twice gives back the original point: $(y - c,\,x + c) \mapsto (x,\,y)$. The image of a lattice point is a lattice point, the image of $(x + 1,\,y)$ is $(y - c,\,x + 1 + c)$, and the image of $(x,\,y + 1)$ is $(y + 1 - c,\,x + c)$: an R step becomes a U step and a U step becomes an R step—so the mirror image of a lattice path is also a lattice path.</p>
+
+<div class="box thm" data-title="reflection principle (André)">
+  <p>Let $c$ be an integer, let $L$ be the line $y = x + c$, and let $P$, $Q$ be lattice points that lie on the same side of $L$, neither of them on $L$. Let $P'$ denote the mirror image of $P$ across $L$. Then the number of lattice paths from $P$ to $Q$ that have a common point with $L$ equals the number of <strong>all</strong> lattice paths from $P'$ to $Q$.</p>
+</div>
+<div class="box proof">
+  <p>Let $\mathcal R$ denote the set of paths from $P$ to $Q$ that touch $L$, and let $\mathcal S$ denote the set of paths from $P'$ to $Q$.</p>
+  <p><strong>Forward ($\mathcal R \to \mathcal S$).</strong> A path in $\mathcal R$ has a common point with $L$; let $T$ be the <em>first</em> such point. Reflect the part of the path between $P$ and $T$ across $L$, and leave the part after $T$ unchanged. $T$ lies on $L$, so it stays fixed, and we get a connected lattice path from $P'$ to $Q$.</p>
+  <p><strong>Backward ($\mathcal S \to \mathcal R$).</strong> By the identity above, $P'$ lies on the other side of $L$ from $P$, hence on the other side from $Q$. The difference $y - x$ changes by $1$ at each step, and it is greater than $c$ at the start of the path and less than $c$ at the end (or vice versa), so somewhere in between it equals $c$ exactly; that is, the path <em>certainly</em> meets $L$. Let $T$ be the first common point, and reflect the part between $P'$ and $T$ back: we get a path from $P$ to $Q$ that touches $L$ (at least at $T$).</p>
+  <p><strong>Round trip.</strong> The reflection fixes the points of $L$ and takes every other point (again by the identity above) to a point off $L$. So the reflected initial part has no common point with $L$ before $T$ either: the first common point of the new path with $L$ is the same $T$. Hence the backward step reflects back exactly the same part, and we recover the original path (and vice versa). By the round-trip rule the map is a bijection, so $|\mathcal R| = |\mathcal S|$.</p>
+</div>
+
+<div class="box method" data-title="how could we come up with this?">
+  <p>The “bad&rdquo; paths have no simple structure—but they do have a distinguished point: the place where they <em>first</em> violate the condition. If an object has such a “first error,&rdquo; it is often worth transforming the part up to it (reflecting, swapping, reversing). The word “first&rdquo; is what makes the map well defined and invertible; “some&rdquo; would not be enough.</p>
+</div>
+
+<div class="box thm" data-title="the number of paths below the main diagonal">
+  <p>If $m \ge n \ge 0$ are integers, then the number of lattice paths from $(0,\,0)$ to $(m,\,n)$ that stay below the main diagonal is
+  $$\begin{gathered}\binom{m+n}{n} - \binom{m+n}{n-1}\\ = \frac{m-n+1}{m+1}\binom{m+n}{n}.\end{gathered}$$
+  (For $n = 0$ we have $\binom{m}{-1} = 0$, and the answer is $1$.)</p>
+</div>
+<div class="box proof">
+  <p>The total number of paths is $\binom{m+n}{n}$. We saw that a path is bad exactly when it has a common point with the line $L\colon y = x + 1$. For the point $P = (0,\,0)$ we have $y - x = 0 \lt 1$, and for $Q = (m,\,n)$ we have $y - x = n - m \le 0 \lt 1$: both lie below $L$. By the formula with $c = 1$, the mirror image of $P$ is $P' = (0 - 1,\,0 + 1) = (-1,\,1)$. By the reflection principle, the number of bad paths equals the number of paths from $(-1,\,1)$ to $(m,\,n)$. These have $m + 1$ steps to the right and $n - 1$ steps up, so there are $\binom{m+n}{n-1}$ of them.</p>
+  <p>The second form: since $n! = n\cdot(n-1)!$ and $(m+1)! = (m+1)\cdot m!$,
+  $$\begin{aligned}\binom{m+n}{n-1} &= \frac{(m+n)!}{(n-1)!\,(m+1)!}\\ &= \frac{n}{m+1}\cdot\frac{(m+n)!}{n!\,m!}\\ &= \frac{n}{m+1}\binom{m+n}{n},\end{aligned}$$
+  so the difference is $\bigl(1 - \frac{n}{m+1}\bigr)\binom{m+n}{n} = \frac{m-n+1}{m+1}\binom{m+n}{n}$.</p>
+</div>
+
+<div class="box example" data-title="check on a small case">
+  <p>$m = 3$, $n = 2$. By the formula there are $\binom{5}{2} - \binom{5}{1} = 10 - 5 = 5$ good paths. Indeed, the good words are $\mathrm{RRRUU}$, $\mathrm{RRURU}$, $\mathrm{RRUUR}$, $\mathrm{RURRU}$, $\mathrm{RURUR}$. (Every good word begins with R, and each of its initial segments contains at least as many R’s as U’s.) The number of bad paths is $5$, which is the number of paths from $(-1,\,1)$ to $(3,\,2)$: $4$ R’s and $1$ U, $\binom{5}{1} = 5$.</p>
+  <p>For the figure, $m = 6$, $n = 4$: there are $\binom{10}{4} = 210$ paths in all, of which $\binom{10}{3} = 120$ are bad and $90$ are good.</p>
+</div>
+
+<div class="box note">
+  <p>The case $m = n$ is especially important: the numbers obtained in this case (the Catalan numbers) and the many counting problems that lead to them are the subject of the lesson <em>Recursions and the Catalan Numbers</em>.</p>
+</div>
+
+<h3>The ballot problem</h3>
+<p>Now we can answer the question from the introduction as well. There $A$ must be <em>strictly</em> ahead: not even a tie is allowed during the count.</p>
+
+<div class="box thm" data-title="Bertrand’s ballot theorem">
+  <p>If candidate $A$ received $a$ votes and candidate $B$ received $b$ votes, where $a \gt b \ge 0$, then the number of counting orders in which $A$ is strictly ahead after each ballot is opened is
+  $$\begin{gathered}\binom{a+b-1}{b} - \binom{a+b-1}{b-1}\\ = \frac{a-b}{a+b}\binom{a+b}{a}.\end{gathered}$$
+  That is, the good orders make up the fraction $\frac{a-b}{a+b}$ of all orders.</p>
+</div>
+<div class="box proof">
+  <p>We represent the orders as lattice paths (a vote for $A$ is R, a vote for $B$ is U); the paths go from $(0,\,0)$ to $(a,\,b)$. The condition: $x \gt y$ at every point visited after the starting point.</p>
+  <p>The first vote must be for $A$ (otherwise the score would be $0 : 1$), so the first step of a good path is R, to the point $(1,\,0)$. From there we need a path to $(a,\,b)$ that has <em>no common point</em> with the line $L\colon y = x$ ($c = 0$). Both $(1,\,0)$ and $(a,\,b)$ lie below $L$ ($0 \lt 1$, $b \lt a$).</p>
+  <ul>
+    <li>All paths from $(1,\,0)$ to $(a,\,b)$: $a - 1$ R steps and $b$ U steps, $\binom{a+b-1}{b}$ paths.</li>
+    <li>Of these, the ones touching $L$: by the reflection principle, there are as many as there are paths to $(a,\,b)$ from the mirror image of $(1,\,0)$, the point $(0,\,1)$. These have $a$ R steps and $b - 1$ U steps: $\binom{a+b-1}{b-1}$ paths.</li>
+  </ul>
+  <p>The number of good paths is the difference of the two. Simplifying:
+  $$\begin{aligned}&\binom{a+b-1}{b} - \binom{a+b-1}{b-1}\\ &\quad= \frac{(a+b-1)!}{a!\,b!}\bigl(a - b\bigr) = \frac{a-b}{a+b}\binom{a+b}{a},\end{aligned}$$
+  because
+  $$\begin{aligned}\binom{a+b-1}{b} &= \frac{(a+b-1)!}{b!\,(a-1)!}\\ &= \frac{(a+b-1)!}{a!\,b!}\cdot a,\\[4pt] \binom{a+b-1}{b-1} &= \frac{(a+b-1)!}{(b-1)!\,a!}\\ &= \frac{(a+b-1)!}{a!\,b!}\cdot b,\\[4pt] \frac{(a+b-1)!}{a!\,b!} &= \frac{1}{a+b}\binom{a+b}{a}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="the introductory question: $6 : 4$">
+  <p>$a = 6$, $b = 4$. The first vote is for $A$. The number of paths from $(1,\,0)$ to $(6,\,4)$ is $\binom{9}{4} = 126$; of these, the number of paths touching the line $y = x$ equals the number of paths starting from $(0,\,1)$, which is $\binom{9}{3} = 84$. The number of good orders is $126 - 84 = 42$, which is indeed $\frac{6-4}{10}\cdot 210 = 42$.</p>
+  <p><strong>Comparison with the weak version.</strong> If we require only that $A$ never fall <em>behind</em> (ties allowed), then we are counting paths below the main diagonal: $\binom{10}{4} - \binom{10}{3} = 90$. The two questions differ a lot—read the problem statement carefully.</p>
+</div>
+
+<div class="box warn" data-title="what do we reflect, and across what?">
+  <ul>
+    <li>“Never goes above the diagonal&rdquo; ($y \le x$): the forbidden line is $y = x + 1$. “Strictly below the diagonal&rdquo; ($y \lt x$): the forbidden line is $y = x$. If you reflect across the wrong line, you get the wrong result.</li>
+    <li>Reflect the path only up to the <strong>first</strong> common point. If we reflected the whole path, the endpoint would move too; if we reflected up to an arbitrary common point, the map would not be well defined.</li>
+    <li>The reverse version works just as well: instead of the <em>initial segment</em>, reflect the <em>final segment</em> after the last common point. Then the bad paths correspond to the paths from $P$ to $Q'$. Never mix the two.</li>
+  </ul>
+</div>
+
+<h2>Integer Partitions and the Ferrers Diagram</h2>
+<p>For compositions, the order of the terms mattered. If it doesn’t, we get a completely different—and much harder—counting problem.</p>
+
+<div class="box def" data-title="partition">
+  <p>A <strong>partition</strong> of a positive integer $n$ is a way of writing $n$ as a sum of positive integers in which the order of the terms does <em>not</em> matter. The terms are called <strong>parts</strong>, and we always write them in nonincreasing order:
+  $$\begin{gathered}n = \lambda_1 + \lambda_2 + \dots + \lambda_k,\\ \lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_k \ge 1.\end{gathered}$$
+  The number of partitions of $n$ is denoted by $p(n)$.</p>
+</div>
+<p>For example, the partitions of $4$ are $4$, $3+1$, $2+2$, $2+1+1$, $1+1+1+1$, so $p(4) = 5$. The first few values:</p>
+<table class="compact">
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>$p(n)$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$7$</td><td>$11$</td><td>$15$</td><td>$22$</td><td>$30$</td><td>$42$</td></tr></tbody>
+</table>
+<p>There is no closed formula for $p(n)$ as simple as the number $2^{n-1}$ of compositions. That makes theorems stating that two kinds of partitions are equally numerous all the more valuable—and we prove them with bijections.</p>
+
+<div class="box def" data-title="Ferrers diagram, conjugate partition">
+  <p>The <strong>Ferrers diagram</strong> of the partition $\lambda = \lambda_1 + \dots + \lambda_k$ consists of $k$ rows of squares (or dots): the $i$th row from the top has $\lambda_i$ squares, and the rows are left-aligned. Since the parts do not increase, each row is at most as long as the one above it.</p>
+  <p>If we reflect the diagram across its diagonal starting at the top left corner, the rows become columns and the columns become rows. The resulting diagram belongs to another partition, called the <strong>conjugate</strong> of $\lambda$ and denoted by $\lambda'$. The $j$th part of $\lambda'$ is the number of squares in the $j$th column of the diagram of $\lambda$, that is, the number of parts $\lambda_i$ with $\lambda_i \ge j$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.9,1.15,11.9,-8.35" data-hint="Drag the slider to reflect the diagram; the button gives you another partition.">
+  <script type="text/geo">
+    const N = 12;
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const cols = [C.blue, C.red, C.green, C.orange, C.purple, C.teal, C.yellow];
+    const parts = (k, mx) => { if (k === 0) return [[]]; const o = []; for (let p = Math.min(k, mx); p >= 1; p--) for (const r of parts(k - p, p)) o.push([p, ...r]); return o; };
+    const all = parts(N, 7).filter((l) => l.length <= 7);
+    const conj = (l) => { const r = []; for (let j = 1; j <= l[0]; j++) r.push(l.filter((x) => x >= j).length); return r; };
+    let lam = [5, 3, 3, 1];
+    const cells = [];
+    const assign = () => { let k = 0; lam.forEach((len, r) => { for (let c = 0; c < len; c++) { cells[k].r = r; cells[k].c = c; k++; } }); };
+    b.create('segment', [[-0.75, 0.75], [6.75, -6.75]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 2});
+    const s = b.create('slider', [[0, -7.6], [4.2, -7.6], [0, 0, 1]], {name: 't', withLabel: false, snapWidth: 0.01});
+    const t = () => s.Value();
+    b.create('text', [4.7, -7.6, () => 'reflection: ' + Math.round(100 * t()) + '%'], {...fx, fontSize: fs, anchorY: 'middle'});
+    const h = 0.42;
+    for (let k = 0; k < N; k++) {
+      const cell = {r: 0, c: 0};
+      cells.push(cell);
+      const cx = () => (1 - t()) * cell.c + t() * cell.r;
+      const cy = () => -((1 - t()) * cell.r + t() * cell.c);
+      const cor = (dx, dy) => b.create('point', [() => cx() + dx, () => cy() + dy], {visible: false, withLabel: false, fixed: true});
+      b.create('polygon', [cor(-h, -h), cor(h, -h), cor(h, h), cor(-h, h)],
+        {...fx, fillColor: () => cols[cell.r], fillOpacity: 0.5, vertices: {visible: false},
+         borders: {strokeColor: () => cols[cell.r], strokeWidth: 1.5, highlight: false}});
+    }
+    assign();
+    const X = 7.4;
+    b.create('text', [X, 0.35, 'λ (rows):'], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [X, -0.45, () => lam.join(' + ')], {...fx, fontSize: fs + 1, anchorY: 'middle', cssStyle: 'font-weight:700'});
+    b.create('text', [X, -1.55, "λ′ (columns):"], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [X, -2.35, () => conj(lam).join(' + ')], {...fx, fontSize: fs + 1, anchorY: 'middle', cssStyle: 'font-weight:700'});
+    b.create('text', [X, -3.45, () => (t() > 0.5 ? 'Rows of the image now: λ′' : 'Rows of the image now: λ')], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('button', [X, -4.6, 'Another partition', () => {
+      let nl; do { nl = all[Math.floor(Math.random() * all.length)]; } while (nl.join() === lam.join());
+      lam = nl; assign(); b.update();
+    }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>The Ferrers diagram of a partition of $12$. The original rows are marked with different colors. With the slider we reflect the diagram across the dashed diagonal: the colored rows become columns, and the rows of the image give the conjugate partition. For example, the conjugate of $5 + 3 + 3 + 1$ is $4 + 3 + 3 + 1 + 1$.</figcaption>
+</figure>
+
+<p>The properties of conjugation can be read off the diagram:</p>
+<ul>
+  <li>$\lambda'$ is also a partition of $n$ (the same squares), and $(\lambda')' = \lambda$ (reflecting twice gives back the diagram).</li>
+  <li>The number of parts of $\lambda'$ is the number of columns of $\lambda$, that is, $\lambda_1$, the largest part. The largest part of $\lambda'$ is the length of the first column of $\lambda$, that is, the number of parts of $\lambda$.</li>
+</ul>
+
+<div class="box thm" data-title="conjugation">
+  <p>Let $n$ and $k$ be positive integers. The number of partitions of $n$ with <strong>at most $k$ parts</strong> equals the number of partitions of $n$ in which <strong>every part is at most $k$</strong>. Similarly, the number of partitions with exactly $k$ parts equals the number of partitions whose largest part is exactly $k$.</p>
+</div>
+<div class="box proof">
+  <p>Conjugation $\lambda \mapsto \lambda'$ maps the set of partitions of $n$ to itself, and since $(\lambda')' = \lambda$, it is a bijection by the round-trip rule (with $f = g$ = conjugation). By the second property above, the number of parts of $\lambda$ is the largest part of $\lambda'$. So conjugation maps the partitions with “at most $k$ parts&rdquo; exactly onto those with “largest part at most $k$,&rdquo; and back; hence it is a bijection between these as well. The “exactly $k$&rdquo; version follows in the same way.</p>
+</div>
+
+<div class="box example" data-title="the partitions of $6$">
+  <p>Those with at most $2$ parts: $6$, $5 + 1$, $4 + 2$, $3 + 3$. Those with all parts of size at most $2$: $2 + 2 + 2$, $2 + 2 + 1 + 1$, $2 + 1 + 1 + 1 + 1$, $1 + 1 + 1 + 1 + 1 + 1$. There are $4$ of each, and conjugation also pairs them up: $6 \leftrightarrow 1+1+1+1+1+1$, $5+1 \leftrightarrow 2+1+1+1+1$, $4+2 \leftrightarrow 2+2+1+1$, $3+3 \leftrightarrow 2+2+2$.</p>
+  <p><strong>Why does this work?</strong> Partitions into “parts of size at most $2$&rdquo; are easy to count: all that matters is how many $2$s they contain ($0$, $1$, $2$, or $3$). Conjugation transfers this easy count to the “at most $2$ parts&rdquo; problem. In general: if $n = 2t$ or $n = 2t + 1$, then the number of $2$s can be $0, 1, \ldots, t$, so there are $t + 1$ partitions of each kind.</p>
+</div>
+
+<h3>Euler’s theorem: odd parts and distinct parts</h3>
+<div class="box thm" data-title="Euler’s theorem">
+  <p>For every positive integer $n$, the number of partitions of $n$ into <strong>odd parts only</strong> equals the number of partitions of $n$ into <strong>pairwise distinct parts</strong>.</p>
+</div>
+<table class="compact">
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>odd parts</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$8$</td><td>$10$</td></tr>
+  <tr><th>distinct parts</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$8$</td><td>$10$</td></tr></tbody>
+</table>
+
+<p><strong>How could we come up with the bijection?</strong> We have to turn a partition into distinct parts into a partition into odd parts. The even parts are the problem—they have to be “taken apart.&rdquo; A $6$ can be split into two $3$s, a $12$ into four $3$s, an $8$ into eight $1$s. Conversely, if there are many equal odd parts (e.g., seven $1$s), they have to be “merged&rdquo; into distinct parts—but how, in a unique way? This is where writing numbers as sums of powers of $2$ helps.</p>
+
+<div class="box lemma" data-title="writing numbers with powers of $2$">
+  <p>Every positive integer can be written uniquely as a sum of <strong>distinct</strong> powers of $2$ ($2^0 = 1$ is allowed, and the order of the terms is disregarded). For example, $7 = 4 + 2 + 1$ and $12 = 8 + 4$.</p>
+</div>
+<div class="box proof">
+  <p>First an auxiliary claim: the sum $1 + 2 + 4 + \dots + 2^{a-1}$ of distinct powers of $2$ is $2^a - 1 \lt 2^a$. (This is the identity $x^a - 1 = (x - 1)(x^{a-1} + \dots + x + 1)$ for $x = 2$.)</p>
+  <p><strong>Existence.</strong> Suppose there is a number that cannot be written this way, and let $r$ be the smallest such number. Let $2^a$ be the largest power of $2$ with $2^a \le r$; then $r \lt 2^{a+1}$, so $0 \le r - 2^a \lt 2^a$. If $r = 2^a$, then $r$ has a one-term representation—a contradiction. Otherwise $r - 2^a$ is smaller than $r$, so it can be written as a sum of distinct powers of $2$, each of them at most $r - 2^a \lt 2^a$. Adding $2^a$, we get a representation of $r$ with distinct powers of $2$—a contradiction.</p>
+  <p><strong>Uniqueness.</strong> Suppose there is a number with two different representations, and let $r$ be the smallest such number; let $2^a \le r \lt 2^{a+1}$. In any representation of $r$ the largest term is $2^a$: it cannot be larger, since that alone would exceed $r$; and if every term were at most $2^{a-1}$, then by the auxiliary claim the sum would be at most $2^a - 1 \lt r$. Removing the term $2^a$ from both representations gives two representations of $r - 2^a$, and these are also different. If $r - 2^a = 0$, then both remainders are empty, so both original representations were the one-term $2^a$—a contradiction. If $r - 2^a \gt 0$, then $r - 2^a$, which is smaller than $r$, has two different representations, contradicting the choice of $r$.</p>
+</div>
+<p>(If you know binary: this is exactly the base-$2$ representation of the number.) For the bijection we need one more fact: by prime factorization, every positive integer can be written uniquely in the form $2^a \cdot u$, where $a \ge 0$ is an integer and $u$ is odd ($a$ is the exponent of $2$ in the factorization, and $u$ is the product of the other prime factors). We call $u$ the <strong>odd part</strong> of the number.</p>
+
+<div class="box proof" data-title="Euler’s theorem—Glaisher’s bijection">
+  <p>Let $\mathcal K$ denote the set of partitions of $n$ into distinct parts, and let $\mathcal P$ denote the set of partitions of $n$ into odd parts.</p>
+  <p><strong>Splitting ($\varphi\colon \mathcal K \to \mathcal P$).</strong> Replace every part of the form $2^a\cdot u$ ($u$ odd) by $2^a$ copies of $u$. The sum of the parts does not change, and every new part is odd, so $\varphi(\lambda) \in \mathcal P$.</p>
+  <p><strong>Merging ($\psi\colon \mathcal P \to \mathcal K$).</strong> If the odd part $u$ occurs $r$ times in a partition $\mu \in \mathcal P$, write $r$ as a sum of distinct powers of $2$, $r = 2^{a_1} + \dots + 2^{a_j}$, and replace the $r$ copies of $u$ by the parts $2^{a_1}u, \ldots, 2^{a_j}u$. Again the sum does not change. The new parts are distinct: for the same $u$ the powers of $2$ differ, and for different $u$ the odd parts of the new parts differ. So $\psi(\mu) \in \mathcal K$.</p>
+  <p><strong>Round trip.</strong> If $\mu \in \mathcal P$, then in $\varphi(\psi(\mu))$ the parts $2^{a_i}u$ split back into $2^{a_1} + \dots + 2^{a_j} = r$ copies of $u$: we get $\mu$ back. If $\lambda \in \mathcal K$, then for a fixed $u$ the parts of $\lambda$ with odd part $u$ are $2^{b_1}u, \ldots, 2^{b_j}u$ with distinct $b_i$ (because the parts of $\lambda$ are distinct); after applying $\varphi$, the part $u$ occurs $r = 2^{b_1} + \dots + 2^{b_j}$ times. By the <em>uniqueness</em> part of the lemma, this is the only representation of $r$ with distinct powers of $2$, so $\psi$ restores exactly the parts $2^{b_i}u$: $\psi(\varphi(\lambda)) = \lambda$. By the round-trip rule $\varphi$ is a bijection, so $|\mathcal K| = |\mathcal P|$.</p>
+</div>
+
+<div class="box example" data-title="Glaisher’s bijection in action">
+  <p><strong>$n = 7$.</strong> The partitions into distinct parts and their images:</p>
+  <table class="compact">
+    <thead><tr><th>$\mathcal K$</th><th>splitting</th><th>$\mathcal P$</th></tr></thead>
+    <tbody>
+      <tr><td>$7$</td><td>$7 = 1\cdot 7$</td><td>$7$</td></tr>
+      <tr><td>$6 + 1$</td><td>$6 = 2\cdot 3$</td><td>$3 + 3 + 1$</td></tr>
+      <tr><td>$5 + 2$</td><td>$2 = 2\cdot 1$</td><td>$5 + 1 + 1$</td></tr>
+      <tr><td>$4 + 3$</td><td>$4 = 4\cdot 1$</td><td>$3 + 1 + 1 + 1 + 1$</td></tr>
+      <tr><td>$4 + 2 + 1$</td><td>$4\cdot 1$, $2\cdot 1$, $1\cdot 1$</td><td>$1 + 1 + \dots + 1$ ($7$ terms)</td></tr>
+    </tbody>
+  </table>
+  <p><strong>A bigger example, $n = 20$.</strong> The partition $\lambda = 8 + 6 + 5 + 1$ has distinct parts. Splitting: $8 = 8\cdot 1$ becomes eight $1$s, $6 = 2\cdot 3$ becomes two $3$s, $5$ stays, and $1$ stays. So $\varphi(\lambda) = 5 + 3 + 3 + \underbrace{1 + \dots + 1}_{9}$.</p>
+  <p>Backward: $1$ occurs $9$ times and $9 = 8 + 1$, so the nine $1$s become $8\cdot 1$ and $1\cdot 1$, that is, $8$ and $1$. The part $3$ occurs twice and $2 = 2$, which gives $2\cdot 3 = 6$. The part $5$ occurs once, so it stays $5$. We have recovered the partition $8 + 6 + 5 + 1$.</p>
+</div>
+
+<details class="more"><summary>Going further: Euler’s original proof</summary>
+  <p>Euler did not use a bijection; he computed with infinite products. Formally,
+  $$\begin{gathered}(1+x)(1+x^2)(1+x^3)\cdots\\ = \frac{1-x^2}{1-x}\cdot\frac{1-x^4}{1-x^2}\cdot\frac{1-x^6}{1-x^3}\cdots\\ = \frac{1}{(1-x)(1-x^3)(1-x^5)\cdots},\end{gathered}$$
+  because the numerators ($1 - x^{2j}$) all cancel against the factors of the denominators with even exponents. On the left, the coefficient of $x^n$ is the number of partitions into distinct parts; on the right, it is the number of partitions into odd parts. Such “generating function&rdquo; methods belong to level 7; we will return there to the precise meaning of these expressions. The advantage of the bijective proof is that it uses no infinite expressions at all, and it also shows <em>which</em> partition corresponds to which.</p>
+</details>
+
+<div class="box history">
+  <p>Leonhard Euler published the theorem on partitions in $1748$, with a generating-function proof. The bijection above was given by the English mathematician James Whitbread Lee Glaisher in $1883$. The diagrammatic viewpoint spread through the work of James Joseph Sylvester and his students in the $1880$s; Sylvester credited the idea of conjugation to Norman Macleod Ferrers, hence the name.</p>
+  <p>The ballot problem was posed by the French mathematician Joseph Bertrand in $1887$, and in the same year Désiré André gave a bijective proof. The reflection argument taught today is a simplified version of André’s idea—André’s original correspondence was not yet a reflection—but the name stuck.</p>
+</div>
+
+<h2>Identities by Counting in Two Ways</h2>
+<p>In the lesson <a href="../5/5-combinatorics-01.html">Combinations with Repetition and Binomial Identities</a> we learned the recipe for a combinatorial proof: find a set whose size is one side of the identity, and count it another way too. This is also a bijection principle: we compare two different enumerations of the same set. Now we use it to prove two identities that are especially common in competitions, and we compare the combinatorial and the algebraic approach.</p>
+
+<h3>The hockey-stick identity</h3>
+<div class="box thm" data-title="hockey-stick identity">
+  <p>If $0 \le k \le n$ are integers, then
+  $$\binom{k}{k} + \binom{k+1}{k} + \dots + \binom{n}{k} = \binom{n+1}{k+1},$$
+  or, more briefly,
+  $$\sum_{i=k}^{n}\binom{i}{k} = \binom{n+1}{k+1}.$$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="80 0 300 288" role="img" aria-label="Rows 0–6 of Pascal’s triangle; the diagonal 1, 3, 6, 10 is highlighted, with 20 below it"><polyline points="272,92 251,126 230,160 209,194" fill="none" stroke="var(--blue)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.22"/><line x1="209" y1="194" x2="230" y2="228" stroke="var(--orange)" stroke-width="22" stroke-linecap="round" stroke-opacity="0.25"/><text x="230" y="30" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="209" y="64" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="251" y="64" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="188" y="98" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="230" y="98" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">2</text><text x="272" y="98" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">1</text><text x="167" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="209" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">3</text><text x="251" y="132" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">3</text><text x="293" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="146" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="188" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">4</text><text x="230" y="166" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">6</text><text x="272" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">4</text><text x="314" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="125" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="167" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">5</text><text x="209" y="200" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">10</text><text x="251" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">10</text><text x="293" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">5</text><text x="335" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="104" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="146" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">6</text><text x="188" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">15</text><text x="230" y="234" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700">20</text><text x="272" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">15</text><text x="314" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">6</text><text x="356" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="230" y="276" text-anchor="middle" font-size="15" fill="currentColor"><tspan fill="var(--blue)" font-weight="700">1 + 3 + 6 + 10</tspan> = <tspan fill="var(--orange)" font-weight="700">20</tspan></text></svg>
+  <figcaption>In Pascal’s triangle the terms of the sum lie along a diagonal (the handle of the hockey stick), and the sum sits diagonally below them (the blade of the stick): $\binom22 + \binom32 + \binom42 + \binom52 = \binom63$.</figcaption>
+</figure>
+
+<div class="box proof" data-title="combinatorially: by the largest element">
+  <p>The right side is the number of $(k+1)$-element subsets of the set $\{1,\ 2,\ \ldots,\ n+1\}$. Let’s sort these subsets into groups according to their <strong>largest element</strong>. If the largest element is $i + 1$, then $i + 1 \ge k + 1$ (since there must be $k$ more elements below it) and $i + 1 \le n + 1$; so $k \le i \le n$. The other $k$ elements of the subset come from the set $\{1,\ \ldots,\ i\}$, chosen arbitrarily: that gives $\binom{i}{k}$ possibilities. Every subset belongs to exactly one group, so by the addition principle the number of subsets is $\sum_{i=k}^{n}\binom{i}{k}$.</p>
+</div>
+<div class="box proof" data-title="algebraically: by induction, with Pascal’s rule">
+  <p>We use induction on $n$, for fixed $k$. If $n = k$, both sides equal $1$. If the statement holds for $n$, then by the inductive hypothesis and Pascal’s rule $\binom{n+1}{k+1} + \binom{n+1}{k} = \binom{n+2}{k+1}$,
+  $$\begin{aligned}\sum_{i=k}^{n+1}\binom{i}{k} &= \binom{n+1}{k+1} + \binom{n+1}{k}\\ &= \binom{n+2}{k+1}.\end{aligned}$$
+  Intuitively: the number next to the blade ($\binom{n+1}{k}$) together with the blade ($\binom{n+1}{k+1}$) gives the number below them—the hockey stick gets one step longer.</p>
+</div>
+
+<div class="box note" data-title="comparing the two proofs">
+  <p>The algebraic proof is short and mechanical, but it does not tell us <em>why</em> the statement is true. The combinatorial proof tells a story (the largest element), and the story can be reused: if, for example, we group the subsets by their second smallest element, we get a new identity (see the problem from the International Mathematical Olympiad, IMO 1981/2, at the end of the lesson). By symmetry, $\binom{i}{k} = \binom{i}{i-k}$, so the hockey stick also has an “other diagonal&rdquo; version:
+  $$\begin{gathered}\binom{m}{0} + \binom{m+1}{1} + \dots + \binom{m+r}{r}\\ = \binom{m+r+1}{r}.\end{gathered}$$</p>
+</div>
+
+<div class="box example" data-title="cannonball pyramid">
+  <p>Cannonballs are stacked in a pyramid with a triangular base: the top layer has $1$ ball, the layer below it has $3$, then $6$, $10$, …; the $j$th layer has $1 + 2 + \dots + j = \binom{j+1}{2}$ balls. How many balls does a pyramid with $10$ layers need?</p>
+  <p>The number of balls is $\binom{2}{2} + \binom{3}{2} + \dots + \binom{11}{2}$. By the hockey-stick identity with $k = 2$, $n = 11$:
+  $$\sum_{i=2}^{11}\binom{i}{2} = \binom{12}{3} = 220.$$
+  In general, the sum of the first $N$ triangular numbers is $\binom{N+2}{3} = \frac{N(N+1)(N+2)}{6}$. We got this without adding anything up—before, it would have required induction, and we would have had to guess the formula in advance.</p>
+</div>
+
+<h3>The sum of the subset sizes: $\sum k\binom{n}{k} = n\cdot 2^{n-1}$</h3>
+<p>How many elements do all the subsets of an $n$-element set have in total? Small cases: for $n = 3$ the sizes of the subsets are $0, 1, 1, 1, 2, 2, 2, 3$, and their sum is $12 = 3\cdot 4$; for $n = 4$ we get $0\cdot 1 + 1\cdot 4 + 2\cdot 6 + 3\cdot 4 + 4\cdot 1 = 32 = 4\cdot 8$.</p>
+
+<div class="box thm" data-title="the sum of the subset sizes">
+  <p>For every integer $n \ge 1$,
+  $$\sum_{k=0}^{n} k\binom{n}{k} = n\cdot 2^{n-1},$$ that is, $1\cdot\binom{n}{1} + 2\cdot\binom{n}{2} + \dots + n\cdot\binom{n}{n} = n\cdot 2^{n-1}$.</p>
+</div>
+<div class="box proof" data-title="Approach 1: a committee with a chair">
+  <p>From a club of $n$ people we choose a committee of any (nonzero) size, and we appoint one member of the committee as its chair. Let’s count the (committee, chair) pairs in two ways.</p>
+  <ul>
+    <li><strong>By size.</strong> There are $\binom{n}{k}$ committees of $k$ people and $k$ choices for the chair: the number of cases with $k$ people is $k\binom{n}{k}$, and the total is $\sum_k k\binom{n}{k}$. (The $k = 0$ term is $0$, matching the fact that an empty committee has no chair.)</li>
+    <li><strong>Chair first.</strong> There are $n$ choices for the chair. The other members of the committee form an arbitrary subset of the remaining $n - 1$ people: $2^{n-1}$ possibilities. Total: $n\cdot 2^{n-1}$.</li>
+  </ul>
+</div>
+<div class="box proof" data-title="Approach 2: algebraically">
+  <p>By the chair identity $k\binom{n}{k} = n\binom{n-1}{k-1}$ ($1 \le k \le n$),
+  $$\begin{aligned}\sum_{k=1}^{n} k\binom{n}{k} &= n\sum_{k=1}^{n}\binom{n-1}{k-1}\\ &= n\sum_{j=0}^{n-1}\binom{n-1}{j} = n\cdot 2^{n-1},\end{aligned}$$
+  where at the end we used the sum of row $n-1$ of Pascal’s triangle.</p>
+</div>
+<div class="box proof" data-title="Approach 3: pairing with the complement">
+  <p>Let $S$ denote the sum we want. Taking complements is a bijection between the $k$-element and the $(n-k)$-element subsets, so $\binom{n}{k} = \binom{n}{n-k}$, and we can also write the sum “from the back&rdquo;: $S = \sum_{k=0}^{n}(n-k)\binom{n}{k}$. Adding the two expressions gives
+  $$2S = \sum_{k=0}^{n} n\binom{n}{k} = n\cdot 2^n,$$
+  that is, $S = n\cdot 2^{n-1}$. In words: we pair every subset with its complement; the sizes in a pair always add up to $n$, and there are $2^{n-1}$ pairs.</p>
+</div>
+
+<div class="box note" data-title="which proof is good for what?">
+  <ul>
+    <li><strong>Approach 1</strong> generalizes immediately: if the committee has a chair and a secretary different from the chair, we get $\sum_k k(k-1)\binom{n}{k} = n(n-1)2^{n-2}$ in the same way, in a single line. If the chair and the secretary may be the same person, we get $\sum_k k^2\binom{n}{k}$ (see the problems).</li>
+    <li><strong>Approach 2</strong> reduces the problem to an identity we already know. For this you need to know which identity to pull out—and the combinatorial story suggests exactly that: the chair identity is itself a “chair first&rdquo; count.</li>
+    <li><strong>Approach 3</strong> shows that the average size of a subset is $\frac{n}{2}$. Symmetric pairing is worth trying on every problem that asks for an “average value.&rdquo;</li>
+  </ul>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="only one direction">
+  <p>If we have shown only that the map lands in the right place and sends different elements to different elements (is injective), then only $|A| \le |B|$ follows. For equality we also need the backward rule—and we must check that it turns <em>every</em> element of $B$ into a valid element of $A$. In the reflection principle, this is the step where we used that every path starting from $P'$ is sure to meet the line.</p>
+</div>
+<div class="box warn" data-title="strict or weak condition">
+  <p>“$A$ is ahead throughout&rdquo; and “$A$ is never behind&rdquo; are two different conditions (the second allows ties). In the first, the forbidden line is $y = x$; in the second, it is $y = x + 1$. In the $6 : 4$ case the two answers are $42$ and $90$, respectively.</p>
+</div>
+<div class="box warn" data-title="partition or composition?">
+  <p>In a partition the order of the parts does not matter ($3 + 1$ and $1 + 3$ are the same); in a composition it does. The number of compositions is $2^{n-1}$, while the number of partitions is $p(n)$—which is much smaller: for $n = 10$ they are $512$ and $42$, respectively. Always write a partition in nonincreasing order, so that you never count the same partition more than once.</p>
+</div>
+<div class="box warn" data-title="shifted indices">
+  <p>In the hockey stick the sum is $\binom{n+1}{k+1}$, not $\binom{n}{k+1}$ or $\binom{n+1}{k}$. A quick check of small cases ($k = 0$: $1 + 1 + \dots + 1 = n + 1 = \binom{n+1}{1}$) always catches the error. More generally: after a combinatorial proof, compute both sides for $n = 2$ or $n = 3$!</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>How many compositions does $10$ have (ways of writing it as a sum of positive integers in which the order of the terms matters)? And how many of them have exactly $4$ terms?</p>
+  <div class="check" data-type="set" data-answer="512;84" data-placeholder="two numbers separated by ;"></div>
+  <details class="solution"><p>The compositions correspond to the cut patterns of the $9$ gaps between $10$ balls (the bijection of the worked example), so there are $2^9 = 512$ of them. A composition with exactly $4$ terms has exactly $3$ cuts, and the number of these is the number of ways to choose $3$ of the $9$ gaps: $\binom{9}{3} = 84$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the conjugate of the partition $6 + 4 + 4 + 2 + 1$?</p>
+  <ul class="mc">
+    <li>$5 + 4 + 4 + 3 + 1$</li>
+    <li data-correct>$5 + 4 + 3 + 3 + 1 + 1$</li>
+    <li>$5 + 5 + 3 + 2 + 1 + 1$</li>
+    <li>$6 + 4 + 4 + 2 + 1$ (itself)</li>
+  </ul>
+  <details class="solution"><p>The $j$th part of the conjugate is the number of parts of size at least $j$: for $j = 1$, all $5$ parts; for $j = 2$, the parts $6, 4, 4, 2$, that is, $4$; for $j = 3$, the parts $6, 4, 4$, that is, $3$; for $j = 4$, also $3$; for $j = 5$, only the $6$, that is, $1$; for $j = 6$, again $1$. So $\lambda' = 5 + 4 + 3 + 3 + 1 + 1$. Check: the sum is $17$, the number of parts is $6$, and the largest part is $5$—as it should be, since the largest part of $\lambda$ is $6$ and $\lambda$ has $5$ parts.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="Bertrand, 1887">
+  <p>In an election, $A$ received $7$ votes and $B$ received $3$. The ballots are opened one at a time. How many counting orders are there (distinguishing the ballots only by candidate) in which $A$ is strictly ahead after each ballot is opened?</p>
+  <div class="check" data-answer="48" data-unit="orders"></div>
+  <details class="solution"><p>By Bertrand’s theorem, the answer is $\frac{7-3}{7+3}\binom{10}{3} = \frac{4}{10}\cdot 120 = 48$.</p>
+  <p>Directly, by reflection: the first vote is for $A$. The number of paths from $(1,\,0)$ to $(7,\,3)$ is $\binom{9}{3} = 84$; of these, the number of paths touching the line $y = x$ equals the number of paths starting from $(0,\,1)$, which is $\binom{9}{2} = 36$. The number of good orders is $84 - 36 = 48$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="ticket-line problem">
+  <p>A movie ticket costs $100$&nbsp;forints. There are $13$ people in line at the box office: $8$ of them have one $100$-forint coin each, $5$ of them have one $200$-forint coin each, and everyone buys one ticket. For a $200$-forint coin, the cashier gives back a $100$-forint coin as change.<br>
+  a) If the cash register is empty at the start, in how many orders of the $13$ people (paying attention only to who pays with which coin) can the cashier always give change?<br>
+  b) And if the register starts with one $100$-forint coin?</p>
+  <div class="check" data-type="set" data-answer="572;1001" data-placeholder="a) ; b)"></div>
+  <details class="hint"><p>Let a payment with a $100$-forint coin be an R step and a payment with a $200$-forint coin a U step. What is the condition on the numbers of R and U steps so far?</p></details>
+  <details class="solution"><p>An order is a lattice path from $(0,\,0)$ to $(8,\,5)$; at a point, $x$ is the number of $100$-forint coins so far and $y$ is the number of $200$-forint coins so far. At that moment the register holds $x - y$ (in part b), $x - y + 1$) coins of $100$ forints.</p>
+  <p><strong>a)</strong> Giving change is possible if there is a $100$-forint coin in the register whenever a $200$-forint coin arrives, that is, $x - y \ge 0$ at every point, i.e., $y \le x$: the path stays below the main diagonal. By the theorem ($m = 8$, $n = 5$):
+  $$\binom{13}{5} - \binom{13}{4} = 1287 - 715 = 572.$$</p>
+  <p><strong>b)</strong> Now the condition is $x - y + 1 \ge 0$, that is, $y \le x + 1$. A path is bad if $y \ge x + 2$ somewhere; since $y - x$ changes one unit at a time, this happens exactly when the path has a common point with the line $y = x + 2$ ($c = 2$). Both $(0,\,0)$ and $(8,\,5)$ lie below this line. The mirror image of $(0,\,0)$ is $(0 - 2,\,0 + 2) = (-2,\,2)$, and from there $10$ R steps and $3$ U steps lead to $(8,\,5)$: there are $\binom{13}{3} = 286$ bad paths. The number of good orders is $1287 - 286 = 1001$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Use the hockey-stick identity to prove that
+  $$\begin{gathered}1\cdot 2 + 2\cdot 3 + \dots + n(n+1)\\ = \frac{n(n+1)(n+2)}{3},\end{gathered}$$
+  and compute the sum for $n = 20$.</p>
+  <div class="check" data-answer="3080"></div>
+  <details class="hint"><p>$i(i+1) = 2\binom{i+1}{2}$.</p></details>
+  <details class="solution"><p>Since $\binom{i+1}{2} = \frac{(i+1)i}{2}$, we have $i(i+1) = 2\binom{i+1}{2}$. So by the hockey-stick identity ($k = 2$, upper limit $n + 1$),
+  $$\begin{aligned}\sum_{i=1}^{n} i(i+1) &= 2\sum_{j=2}^{n+1}\binom{j}{2} = 2\binom{n+2}{3}\\ &= \frac{n(n+1)(n+2)}{3}.\end{aligned}$$
+  For $n = 20$ this is $\frac{20\cdot 21\cdot 22}{3} = 3080$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="bijection">
+  <p>Prove that the number of partitions of $n \ge 2$ that have no part equal to $1$ is $p(n) - p(n-1)$. How many such partitions does $10$ have? ($p(9) = 30$, $p(10) = 42$.)</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution"><p>We split the partitions of $n$ into two groups: those that have a part equal to $1$ and those that don’t. We show that the first group contains $p(n-1)$ partitions.</p>
+  <p><strong>Bijection.</strong> If $\lambda$ has a part equal to $1$, remove one such part: we get a partition of $n - 1$. Backward: to any partition of $n - 1$, add a part $1$: we get a partition of $n$ that has a part equal to $1$. The two rules undo each other (we remove a $1$ and then add it back, or vice versa), so this is a bijection. Hence the number of partitions containing a $1$ is $p(n-1)$, and the number of those without a $1$ is $p(n) - p(n-1)$.</p>
+  <p>For $n = 10$: $42 - 30 = 12$. (Listed: $10$, $8+2$, $7+3$, $6+4$, $6+2+2$, $5+5$, $5+3+2$, $4+4+2$, $4+3+3$, $4+2+2+2$, $3+3+2+2$, $2+2+2+2+2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>How many partitions of $10$ have at most $3$ parts?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="hint"><p>Conjugate! Partitions into parts of size at most $3$ are easier to count.</p></details>
+  <details class="solution"><p>By the theorem on conjugation, there are as many of them as there are partitions of $10$ in which every part is at most $3$. We count these by the number of $3$s:</p>
+  <ul>
+    <li>no $3$: we build $10$ from $2$s and $1$s, and the number of $2$s is $0, 1, \ldots, 5$: $6$ possibilities;</li>
+    <li>one $3$: in the remaining $7$, the number of $2$s is $0, \ldots, 3$: $4$ possibilities;</li>
+    <li>two $3$s: the remaining $4$ contains $0$, $1$, or $2$ twos: $3$ possibilities;</li>
+    <li>three $3$s: the remainder is $1$: $1$ possibility.</li>
+  </ul>
+  <p>In total, $6 + 4 + 3 + 1 = 14$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="shift bijection">
+  <p>a) Let $1 \le k \le n$. Prove that the number of $k$-element subsets of the set $\{1,\ 2,\ \ldots,\ n\}$ that contain no two neighboring numbers (two consecutive integers) is $\binom{n-k+1}{k}$.<br>
+  b) In the Hungarian national lottery, $5$ numbers are drawn from $90$. How many draws contain no two neighboring numbers?</p>
+  <div class="check" data-answer="34826302" data-unit="draws"></div>
+  <details class="hint"><p>Write the elements of the subset in increasing order, $a_1 \lt a_2 \lt \dots \lt a_k$, and shift the $i$th element to the left by $i - 1$. What can you say about the resulting numbers?</p></details>
+  <details class="solution"><p><strong>a)</strong> The elements of a good subset in increasing order are $a_1 \lt a_2 \lt \dots \lt a_k$, where the condition “no two neighbors&rdquo; means that $a_{i+1} - a_i \ge 2$ for every $i$. Assign to the subset the numbers
+  $$b_i = a_i - (i - 1) \qquad (i = 1, 2, \ldots, k).$$
+  Then $b_{i+1} - b_i = a_{i+1} - a_i - 1 \ge 1$, so $b_1 \lt b_2 \lt \dots \lt b_k$; moreover, $b_1 = a_1 \ge 1$ and $b_k = a_k - (k - 1) \le n - k + 1$. So $\{b_1,\ \ldots,\ b_k\}$ is a $k$-element subset of the set $\{1,\ \ldots,\ n - k + 1\}$.</p>
+  <p><strong>Backward:</strong> from any subset $b_1 \lt \dots \lt b_k$ of $\{1,\ \ldots,\ n-k+1\}$, let $a_i = b_i + (i - 1)$. Then $a_{i+1} - a_i = b_{i+1} - b_i + 1 \ge 2$, $a_1 = b_1 \ge 1$, and $a_k = b_k + k - 1 \le n$: we get a $k$-element subset of $\{1,\ \ldots,\ n\}$ with no two neighboring numbers. The two rules clearly undo each other (we shift the $i$th element by $i - 1$ and then back), so this is a bijection, and the number we want is $\binom{n-k+1}{k}$.</p>
+  <p><strong>Check on a small case:</strong> $n = 5$, $k = 2$: $\{1,\ 3\}$, $\{1,\ 4\}$, $\{1,\ 5\}$, $\{2,\ 4\}$, $\{2,\ 5\}$, $\{3,\ 5\}$—that is $6 = \binom{4}{2}$.</p>
+  <p><strong>b)</strong> $n = 90$, $k = 5$:
+  $$\begin{aligned}\binom{86}{5} &= \frac{86\cdot 85\cdot 84\cdot 83\cdot 82}{120}\\ &= 34{,}826{,}302.\end{aligned}$$
+  (The total number of draws is $\binom{90}{5} = 43{,}949{,}268$, so nearly $80\%$ of all draws contain no two neighboring numbers.)</p></details>
+</div>
+
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove combinatorially that for every integer $n \ge 2$,
+  $$\sum_{k=0}^{n} k^2\binom{n}{k} = n(n+1)\cdot 2^{n-2},$$
+  and compute the sum for $n = 10$.</p>
+  <div class="check" data-answer="28160"></div>
+  <details class="hint"><p>A committee with a chair and a secretary, where both offices may go to the same person.</p></details>
+  <details class="solution"><p>From a club of $n$ people we choose a committee, and then from the members of the committee a chair and a secretary; the same person may hold both offices. Let’s count the (committee, chair, secretary) triples.</p>
+  <p><strong>By size:</strong> there are $\binom{n}{k}$ committees of $k$ people, and $k$ choices each for the chair and for the secretary: in total $\sum_k k^2\binom{n}{k}$.</p>
+  <p><strong>Offices first.</strong> If the chair and the secretary are the same person: $n$ choices, and the other committee members form an arbitrary subset of the remaining $n - 1$ people, giving $n\cdot 2^{n-1}$ cases. If they are different: $n(n-1)$ choices, and the other members come from the remaining $n - 2$ people, giving $n(n-1)\cdot 2^{n-2}$ cases. In total,
+  $$\begin{aligned}&n\cdot 2^{n-1} + n(n-1)2^{n-2}\\ &\quad= n\cdot 2^{n-2}(2 + n - 1)\\ &\quad= n(n+1)2^{n-2}.\end{aligned}$$
+  For $n = 10$ this is $10\cdot 11\cdot 2^8 = 110\cdot 256 = 28{,}160$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every integer $n \ge 1$,
+  $$\sum_{k=0}^{n} k\binom{n}{k}^2 = n\binom{2n-1}{n-1},$$
+  and compute the sum for $n = 6$.</p>
+  <div class="check" data-answer="2772"></div>
+  <details class="hint"><p>From $n$ boys and $n$ girls we choose a team of $n$ whose captain is a boy.</p></details>
+  <details class="solution"><p>From a group of $n$ boys and $n$ girls we choose a team of $n$ people, and we appoint one of the <em>boys</em> on the team as captain.</p>
+  <p><strong>By the number of boys:</strong> if $k$ boys are on the team, they can be chosen in $\binom{n}{k}$ ways, the $n - k$ girls with them in $\binom{n}{n-k} = \binom{n}{k}$ ways, and the captain in $k$ ways. In total $\sum_k k\binom{n}{k}^2$.</p>
+  <p><strong>Captain first:</strong> there are $n$ choices for the boy; the other $n - 1$ team members are arbitrary people from the remaining $2n - 1$: $\binom{2n-1}{n-1}$ ways. In total $n\binom{2n-1}{n-1}$.</p>
+  <p>For $n = 6$ this is $6\cdot\binom{11}{5} = 6\cdot 462 = 2772$. Check: $1\cdot 36 + 2\cdot 225 + 3\cdot 400 + 4\cdot 225 + 5\cdot 36 + 6\cdot 1 = 36 + 450 + 1200 + 900 + 180 + 6 = 2772$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="IMO 1987/1">
+  <p>Write a permutation (arrangement) of the set $\{1,\ 2,\ \ldots,\ n\}$ in the form $(\sigma_1,\,\sigma_2,\,\ldots,\,\sigma_n)$. The number $i$ is a <strong>fixed point</strong> of the permutation if $\sigma_i = i$, that is, if the number $i$ is in its own, $i$th position. Let $p_n(k)$ denote the number of permutations that have exactly $k$ fixed points ($0 \le k \le n$).<br>
+  a) Prove that $\sum_{k=0}^{n} k\cdot p_n(k) = n!$.<br>
+  b) Prove that for $n \ge 2$ we have $\sum_{k=0}^{n} k^2\cdot p_n(k) = 2\cdot n!$, and compute this sum for $n = 5$.</p>
+  <div class="check" data-answer="240"></div>
+  <details class="hint"><p>Count the (permutation, fixed point) pairs in two ways—exactly as you counted the (committee, chair) pairs.</p></details>
+  <details class="hint"><p>In part b), count the (permutation, chair fixed point, secretary fixed point) triples, where the two fixed points may be the same.</p></details>
+  <details class="solution"><p><strong>a)</strong> Let’s count the pairs $(\sigma,\,i)$ in which $\sigma$ is a permutation and $i$ is a fixed point of $\sigma$.</p>
+  <ul>
+    <li><strong>By permutation:</strong> a permutation with exactly $k$ fixed points occurs in $k$ pairs. Grouping the permutations by their number of fixed points, the number of pairs is $\sum_k k\cdot p_n(k)$.</li>
+    <li><strong>Fixed point first:</strong> there are $n$ choices for the number $i$. If $i$ is in its own position, the other $n - 1$ numbers can be in any order in the remaining $n - 1$ positions: $(n-1)!$ possibilities. So the number of pairs is $n\cdot(n-1)! = n!$.</li>
+  </ul>
+  <p><strong>b)</strong> Now we count the triples $(\sigma,\,i,\,j)$ in which both $i$ and $j$ are fixed points of $\sigma$ (and $i = j$ is allowed). A permutation with $k$ fixed points occurs in $k\cdot k = k^2$ triples, so the number of triples is $\sum_k k^2\cdot p_n(k)$. Choosing the fixed points first:</p>
+  <ul>
+    <li>if $i = j$: by part a), there are $n!$ triples;</li>
+    <li>if $i \ne j$: there are $n(n-1)$ choices for the ordered pair $(i,\,j)$, and the other $n - 2$ numbers can be in any order: $n(n-1)\cdot(n-2)! = n!$ triples.</li>
+  </ul>
+  <p>In total $2\cdot n!$. For $n = 5$ this is $2\cdot 120 = 240$.</p>
+  <p><strong>Check for $n = 3$:</strong> the permutation $(1, 2, 3)$ has $3$ fixed points, the permutations $(1, 3, 2)$, $(3, 2, 1)$, $(2, 1, 3)$ have $1$ each, and $(2, 3, 1)$ and $(3, 1, 2)$ have none. So $p_3(3) = 1$, $p_3(1) = 3$, $p_3(0) = 2$, $p_3(2) = 0$, and indeed $3\cdot 1 + 1\cdot 3 = 6 = 3!$ and $9\cdot 1 + 1\cdot 3 = 12 = 2\cdot 3!$.</p>
+  <p><strong>Interpretation:</strong> by part a), a permutation has exactly $1$ fixed point on average, regardless of $n$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="Sylvester">
+  <p>A partition is <strong>self-conjugate</strong> if $\lambda' = \lambda$ (its Ferrers diagram is symmetric about the diagonal). Prove that the number of self-conjugate partitions of $n$ equals the number of partitions of $n$ whose parts are pairwise distinct odd numbers. How many self-conjugate partitions does $16$ have?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Decompose the symmetric diagram into “hooks&rdquo;: the $i$th hook consists of the $i$th square of the diagonal, the part of the row to its right, and the part of the column below it.</p></details>
+  <details class="solution"><p>Label the squares of the diagram by (row, column), counting from $1$ at the top and at the left. Let $d$ be the number of squares on the diagonal, that is, the largest $i$ with $\lambda_i \ge i$. The <strong>$i$th hook</strong> ($1 \le i \le d$) consists of the diagonal square $(i,\,i)$, the $\lambda_i - i$ squares to its right in row $i$, and the squares below it in column $i$. Every square belongs to exactly one hook: the square $(r,\,s)$ belongs to hook number $\min(r,\,s)$.</p>
+  <p><strong>Forward.</strong> If $\lambda$ is self-conjugate, then the diagram is symmetric, so the “arm&rdquo; (the row part) and the “leg&rdquo; (the column part) of the $i$th hook have the same length $a_i = \lambda_i - i$, and the size of the hook is $h_i = 2a_i + 1$, which is odd. The arms strictly decrease: $a_{i+1} = \lambda_{i+1} - i - 1 \le \lambda_i - i - 1 \lt a_i$. So $h_1 \gt h_2 \gt \dots \gt h_d$ are distinct odd numbers with sum $n$: this is a partition into distinct odd parts.</p>
+  <p><strong>Backward.</strong> Let $n = h_1 + \dots + h_d$ with $h_1 \gt \dots \gt h_d$ odd. Let $a_i = \frac{h_i - 1}{2}$; then $a_1 \gt a_2 \gt \dots \gt a_d \ge 0$, because two distinct odd numbers differ by at least $2$. Place the $i$th hook at the square $(i,\,i)$ with arm and leg of length $a_i$: the arm consists of the squares $(i,\,i+1), \ldots, (i,\,i+a_i)$, and the leg of the squares $(i+1,\,i), \ldots, (i+a_i,\,i)$. The hooks do not overlap (in the hooks of different $i$, the smaller coordinate is different), and the shape is symmetric about the diagonal, because every hook is. We must show that we have obtained a Ferrers diagram.</p>
+  <p>Since $a_{j+1} \le a_j - 1$, we have $(j+1) + a_{j+1} \le j + a_j$: the value $j + a_j$ (the row index of the bottom end of the $j$th leg) does not increase as $j$ increases.</p>
+  <ul>
+    <li><strong>Row $r$, $r \le d$.</strong> This row contains the squares of the legs of the hooks $j \lt r$ (if $j + a_j \ge r$), the square $(r,\,r)$, and the $r$th arm. If $j \lt r$, then $j + a_j \ge r + a_r \ge r$, so every such leg reaches down to row $r$. So the row consists of columns $1, 2, \ldots, r + a_r$: it is left-aligned and has length $r + a_r$.</li>
+    <li><strong>Row $r$, $r \gt d$.</strong> This row contains only leg squares: those columns $j \le d$ for which $j + a_j \ge r$. Since $j + a_j$ does not increase, these are exactly the columns $1, 2, \ldots, t$ for some $t \le d$: the row is left-aligned, and $t$ does not increase as $r$ increases.</li>
+    <li><strong>The row lengths do not increase.</strong> In the first $d$ rows, $(r+1) + a_{r+1} \le r + a_r$; the length of row $d$ is $d + a_d \ge d \ge t$, that is, at least the length of any row below it; and in the rows below the diagonal, $t$ does not increase.</li>
+  </ul>
+  <p>So we have obtained a Ferrers diagram, and it is symmetric, so it belongs to a self-conjugate partition. Its diagonal has exactly $d$ squares: for $i \le d$ the square $(i,\,i)$ is the corner of a hook, and the square $(d+1,\,d+1)$ is missing, because row $d+1$ has at most $d$ squares. Therefore the $i$th hook of the constructed diagram is exactly the hook we placed, of size $2a_i + 1 = h_i$.</p>
+  <p><strong>Round trip.</strong> Build the diagram from a sequence $h_1 \gt \dots \gt h_d$, then decompose it into hooks: by the above, we get back the $h_i$. Conversely, if we decompose a self-conjugate diagram into hooks and then rebuild it from the hook sizes, we place the same hooks in the same places, and since every square of the diagram lies in exactly one hook, we get back the original diagram. By the round-trip rule the map is a bijection.</p>
+  <p><strong>$n = 16$:</strong> partitions into distinct odd parts need an even number of parts (the sum is even). Two parts: $15 + 1$, $13 + 3$, $11 + 5$, $9 + 7$. Four parts: the smallest possible sum is $7 + 5 + 3 + 1 = 16$, so this is the only one. Six or more parts sum to at least $1 + 3 + \dots + 11 = 36$. In total, $5$. (The self-conjugate partitions: $8+2+1+1+1+1+1+1$, $7+3+2+1+1+1+1$, $6+4+2+2+1+1$, $5+5+2+2+2$, $4+4+4+4$.)</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1981/2">
+  <p>Let $1 \le r \le n$. Consider all $r$-element subsets of the set $\{1,\ 2,\ \ldots,\ n\}$ and the smallest element of each. Prove that the arithmetic mean (average) of these smallest elements is $\frac{n+1}{r+1}$. What is this value for $n = 10$, $r = 3$?</p>
+  <div class="check" data-answer="11/4"></div>
+  <details class="hint"><p>How many $r$-element subsets have smallest element $k$? The resulting sum $\sum k\binom{n-k}{r-1}$ counts a family of $(r+1)$-element subsets—grouped by which of their elements?</p></details>
+  <details class="solution"><p>The number of $r$-element subsets is $\binom{n}{r}$. For the subsets whose smallest element is $k$, the other $r - 1$ elements come from the set $\{k+1,\ \ldots,\ n\}$, which gives $\binom{n-k}{r-1}$ possibilities. So the sum of the smallest elements is
+  $$S = \sum_{k=1}^{n-r+1} k\binom{n-k}{r-1}.$$</p>
+  <p><strong>Claim:</strong> $S = \binom{n+1}{r+1}$. Let’s count the $(r+1)$-element subsets of $\{1,\ \ldots,\ n+1\}$ by their <strong>second smallest</strong> element. If it is $k + 1$, then the smallest element comes from the set $\{1,\ \ldots,\ k\}$ ($k$ possibilities), and the other $r - 1$ elements come from the set $\{k+2,\ \ldots,\ n+1\}$, which has $n - k$ elements ($\binom{n-k}{r-1}$ possibilities). Since the second smallest element lies between $2$ and $n - r + 2$, $k$ runs exactly from $1$ to $n - r + 1$, and we have counted every subset exactly once. So $S = \binom{n+1}{r+1}$.</p>
+  <p>(The hockey stick also works: $k\binom{n-k}{r-1}$ can be written as a sum of $k$ equal terms; after rearranging the sum, the hockey-stick identity can be applied twice.)</p>
+  <p>The arithmetic mean is
+  $$\begin{aligned}\frac{S}{\binom{n}{r}} &= \frac{\binom{n+1}{r+1}}{\binom{n}{r}} = \frac{(n+1)!\; r!\,(n-r)!}{(r+1)!\,(n-r)!\; n!}\\ &= \frac{n+1}{r+1}.\end{aligned}$$
+  For $n = 10$, $r = 3$ it is $\frac{11}{4} = 2.75$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic">
+  <p>Every term of a sequence of length $2n$ is $+1$ or $-1$. Prove that the number of such sequences all of whose partial sums are nonnegative (the first term, the sum of the first two terms, …, the sum of all the terms are all $\ge 0$) is $\binom{2n}{n}$. How many such sequences are there for $2n = 10$?</p>
+  <div class="check" data-answer="252"></div>
+  <details class="hint"><p>Let $+1$ be an R step and $-1$ a U step. Split into cases according to the final sum of the sequence, and in each case use the number of paths below the main diagonal. The sum will telescope (the terms in neighboring brackets cancel).</p></details>
+  <details class="solution"><p>Let a $+1$ term correspond to an R step and a $-1$ term to a U step. The sum of an initial segment is the difference between the numbers of R and U steps so far, $x - y$. So the condition is that $y \le x$ at every point of the path, that is, the path stays below the main diagonal.</p>
+  <p>If the total sum is $2h$ ($0 \le h \le n$; the sum is even, being the sum of $2n$ odd terms), then there are $n + h$ terms equal to $+1$ and $n - h$ terms equal to $-1$, and the path leads to $(n+h,\,n-h)$. By the theorem on the number of paths below the main diagonal ($m = n + h \ge n - h$), the number of these sequences is
+  $$\binom{2n}{n-h} - \binom{2n}{n-h-1}.$$
+  Summing over $h = 0, 1, \ldots, n$, the sum telescopes, that is, the terms in neighboring brackets cancel:
+  $$\begin{aligned}&\left[\binom{2n}{n} - \binom{2n}{n-1}\right]\\ &\quad+ \left[\binom{2n}{n-1} - \binom{2n}{n-2}\right]\\ &\quad+ \dots + \left[\binom{2n}{0} - \binom{2n}{-1}\right]\\ &= \binom{2n}{n},\end{aligned}$$
+  because $\binom{2n}{-1} = 0$. For $2n = 10$ the answer is $\binom{10}{5} = 252$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Bijection principle:</strong> if there is a bijection $A \to B$, then $|A| = |B|$. The easiest way to prove that a map is a bijection is the round-trip rule: two maps that undo each other in both orders.</li>
+    <li><strong>$0$–$1$ encoding:</strong> subsets ($2^n$, $\binom nk$), lattice paths (R/U words), stars and bars, compositions (cut patterns in the $n-1$ gaps: $2^{n-1}$; with $k$ terms: $\binom{n-1}{k-1}$).</li>
+    <li><strong>Reflection principle:</strong> if $P$ and $Q$ lie on the same side of the line $y = x + c$, neither of them on it, then the number of paths $P \to Q$ that touch the line equals the number of paths $P' \to Q$; reflect up to the first common point. Paths below the main diagonal to $(m,\,n)$: $\binom{m+n}{n} - \binom{m+n}{n-1}$. Bertrand: $A$ is ahead throughout in $\frac{a-b}{a+b}\binom{a+b}{a}$ orders.</li>
+    <li><strong>Partitions:</strong> the order does not matter. Reflecting the Ferrers diagram (conjugation) turns the number of parts into the largest part. Euler: odd parts $\leftrightarrow$ distinct parts (Glaisher: $2^a u \mapsto$ $2^a$ copies of $u$; back via the unique representation as a sum of distinct powers of $2$).</li>
+    <li><strong>Hockey stick:</strong> $\sum_{i=k}^{n}\binom{i}{k} = \binom{n+1}{k+1}$—by grouping according to the largest element.</li>
+    <li><strong>$\sum k\binom nk = n\,2^{n-1}$:</strong> a committee with a chair (chair first), algebraically with the chair identity, or by pairing subsets with their complements. The combinatorial story generalizes (chair and secretary).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

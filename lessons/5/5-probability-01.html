@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Probability and Independence</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-probability-01">
+<main class="lesson">
+
+<h1>Conditional Probability and Independence</h1>
+<p class="lead">How does the probability of an event change once we learn that another event has occurred? In this lesson we describe probability more generally than the classical model does, through a few simple properties (Kolmogorov's axioms). Then we introduce conditional probability and learn the multiplication rule, the law of total probability, Bayes' theorem, and the independence of events—the backbone of probability on the advanced-level matura (the higher-level version of the Hungarian school-leaving exam).</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A rare disease affects $1\%$ of the population. There is a screening test for it that comes back positive for $99\%$ of the people who have the disease, and wrongly signals the disease for only $5\%$ of healthy people. Someone's test came back positive. What is the probability that they really have the disease?</p>
+<p>Most people—many doctors included—guess something above $90\%$, since &ldquo;the test is $99\%$ accurate.&rdquo; The correct answer is surprising: <strong>barely $17\%$</strong>, exactly $\frac16$. The great majority of the people who test positive are healthy! In the middle of the lesson we will compute exactly why.</p>
+<p>The key to the puzzle is that two different questions are easy to confuse: &ldquo;what is the chance that a <em>sick</em> person tests positive?&rdquo; ($99\%$) and &ldquo;what is the chance that a person who <em>tested positive</em> is sick?&rdquo; Both are <em>conditional</em> probabilities: the probability of an event when we already know that another event has occurred. To handle them, we first have to say precisely what probability is.</p>
+
+<h2>Probability as a Set Function</h2>
+<p>In the <a href="../4/4-probability-02.html">classical probability model</a>, the sample space $\Omega$ was finite and the outcomes were equally likely; then $\P(A) = \frac{|A|}{|\Omega|}$. Many experiments are not like this, though. With a loaded (deliberately biased) die, the $6$ comes up more often than the other numbers; a tossed thumbtack can land point up or tipped on its side, but the two outcomes are not equally likely. We still talk about probability in such cases: over many trials, the <a href="../2/2-probability-02.html">relative frequency</a> fluctuates around a number—and we take this number to be the probability of the event.</p>
+<p>Which properties do we expect probability to have in every case? Let's think about relative frequency! If the event $A$ occurred $k_A$ times in $n$ trials, then its relative frequency is $\frac{k_A}{n}$. This number</p>
+<ul>
+  <li>is never negative;</li>
+  <li>equals $\frac{n}{n} = 1$ for the certain event ($\Omega$);</li>
+  <li><em>adds up</em> for two mutually exclusive events: if $A$ and $B$ never occur at the same time, then &ldquo;$A$ or $B$&rdquo; occurred exactly $k_A + k_B$ times.</li>
+</ul>
+<p>The insight of the Russian mathematician Andrey Kolmogorov was that <em>these three properties are enough</em>: every other property can be derived from them. That is why we choose them as the definition of probability.</p>
+
+<div class="box def" data-title="probability (Kolmogorov's axioms, finite sample space)">
+  <p>Let $\Omega$ be a nonempty finite set (the sample space), and let $\mathcal E$ be the set of all subsets of $\Omega$, that is, the set of all events. A <strong>probability</strong> is a function $\P\colon \mathcal E \to \R$ that assigns to each event $A$ a real number $\P(A)$ such that</p>
+  <ol>
+    <li><strong>(nonnegativity)</strong> $\P(A) \ge 0$ for every event $A \subseteq \Omega$;</li>
+    <li><strong>(normalization)</strong> $\P(\Omega) = 1$;</li>
+    <li><strong>(additivity)</strong> if $A \cap B = \emptyset$, then $\P(A \cup B) = \P(A) + \P(B)$.</li>
+  </ol>
+  <p>The pair $(\Omega,\, \P)$ is called a <strong>probability space</strong>.</p>
+</div>
+
+<p>So $\P$ is a <a href="../5/5-logic-01.html">function</a> whose domain consists not of numbers but of <em>sets</em> (events)—that is why we call it a <strong>set function</strong>. The classical model is a special case: the function $\P(A) = \frac{|A|}{|\Omega|}$ satisfies all three axioms (the first and second obviously, and the third because of the addition principle, as we proved in the <a href="../4/4-probability-02.html">lesson on the classical model</a>).</p>
+
+<h3>Consequences of the Axioms</h3>
+<p>In the classical model we derived the properties of probability from counting elements. Now we show that they follow <em>from the axioms alone</em>—so they hold in every probability space, not only when the outcomes are equally likely.</p>
+
+<div class="box thm" data-title="properties of probability">
+  <p>In any probability space, for arbitrary events $A, B \subseteq \Omega$:</p>
+  <ol type="a">
+    <li>$\P(\emptyset) = 0$;</li>
+    <li>if $A_1, A_2, \dots, A_k$ are pairwise mutually exclusive, then $\P(A_1 \cup \dots \cup A_k) = \P(A_1) + \dots + \P(A_k)$;</li>
+    <li>$\P(\overline{A}) = 1 - \P(A)$;</li>
+    <li>$\P(A \setminus B) = \P(A) - \P(A \cap B)$;</li>
+    <li>if $A \subseteq B$, then $\P(A) \le \P(B)$; in particular, $\P(A) \le 1$;</li>
+    <li>$\P(A \cup B) = \P(A) + \P(B) - \P(A \cap B)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) The events $\emptyset$ and $\Omega$ are mutually exclusive, and $\emptyset \cup \Omega = \Omega$. By Axiom 3, $\P(\Omega) = \P(\emptyset) + \P(\Omega)$, which gives $\P(\emptyset) = 0$.</p>
+  <p>b) We apply Axiom 3 step by step. The union $A_1 \cup \dots \cup A_{k-1}$ and the event $A_k$ are mutually exclusive: if an outcome belonged to both, it would belong to some $A_i$ ($i \lt k$) and also to $A_k$, even though these two exclude each other. Therefore
+  $$\begin{aligned}&\P(A_1 \cup \dots \cup A_k)\\ &\quad = \P(A_1 \cup \dots \cup A_{k-1}) + \P(A_k).\end{aligned}$$
+  In the same way we split off $A_{k-1}$, then $A_{k-2}$, and so on; at each step the union so far and the next event are mutually exclusive. In the end we get $\P(A_1) + \P(A_2) + \dots + \P(A_k)$.</p>
+  <p>c) $A$ and $\overline{A}$ are mutually exclusive and their union is $\Omega$, so $\P(A) + \P(\overline{A}) = \P(\Omega) = 1$.</p>
+  <p>d) $A$ is the union of the disjoint sets $A \cap B$ and $A \setminus B$, so $\P(A) = \P(A \cap B) + \P(A \setminus B)$. Rearranging gives the claim.</p>
+  <p>e) If $A \subseteq B$, then $B \cap A = A$, so by d), $\P(B) - \P(A) = \P(B \setminus A) \ge 0$ by Axiom 1. Since every $A$ is a subset of $\Omega$, $\P(A) \le \P(\Omega) = 1$.</p>
+  <p>f) $A \cup B$ is the union of the disjoint sets $A$ and $B \setminus A$, so $\P(A \cup B) = \P(A) + \P(B \setminus A)$, and by d) (with the letters swapped), $\P(B \setminus A) = \P(B) - \P(A \cap B)$.</p>
+</div>
+
+<p>On a finite sample space, a probability is very easy to specify: it is enough to give the probabilities of the individual outcomes.</p>
+<p>To write sums briefly, we use the symbol $\sum$ (<strong>sigma</strong>, the Greek capital letter):
+$$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n.$$
+The condition written under the symbol tells us which terms to add: for example, $\sum_{\omega_i \in A} p_i$ is the sum of those numbers $p_i$ for which $\omega_i \in A$.</p>
+
+<div class="box thm" data-title="probability on a finite sample space">
+  <p>Let $\Omega = \{\omega_1,\ \omega_2,\ \dots,\ \omega_n\}$ and $p_i = \P(\{\omega_i\})$. Then $p_i \ge 0$, $p_1 + p_2 + \dots + p_n = 1$, and for every event $A$,
+  $$\P(A) = \sum_{\omega_i \in A} p_i,$$
+  that is, $\P(A)$ is the sum of the probabilities of the outcomes that belong to $A$. Conversely, if $p_1, \dots, p_n$ are any nonnegative numbers whose sum is $1$, then this formula defines a probability.</p>
+</div>
+<div class="box proof">
+  <p>$p_i \ge 0$ by Axiom 1. Every event $A$ is the union of the one-element events corresponding to its elements, and these are pairwise mutually exclusive, so by part b) of the previous theorem, $\P(A)$ is the sum of their probabilities. In particular, for $A = \Omega$ we get $p_1 + \dots + p_n = \P(\Omega) = 1$.</p>
+  <p>Conversely, if we define the number $\P(A)$ by the sum, then it is nonnegative as a sum of nonnegative terms, $\P(\Omega) = p_1 + \dots + p_n = 1$, and if $A \cap B = \emptyset$, then every element of $A \cup B$ lies in exactly one of the two sets, so the sum over $A \cup B$ is the sum over $A$ plus the sum over $B$. All three axioms hold.</p>
+</div>
+
+<div class="box example" data-title="loaded die">
+  <p>On a loaded die, the probability of a $6$ is $0.3$, and the other five numbers are equally likely. What is the probability of rolling an even number?</p>
+  <p>The probabilities of the other five numbers add up to $1 - 0.3 = 0.7$, so each of them is $0.7 / 5 = 0.14$. This is a probability space ($6$ nonnegative numbers with sum $1$), and
+  $$\P(\{2,\ 4,\ 6\}) = 0.14 + 0.14 + 0.3 = 0.58.$$
+  Here the &ldquo;favorable / total&rdquo; formula would be wrong: $\frac36 = 0.5$ is true only for a fair die. Summing as in the theorem, however, works for every die.</p>
+</div>
+
+<details class="more"><summary>Going further: infinite sample spaces</summary>
+  <p>If the sample space is infinite (for example, we flip a coin until we get heads—this can take any number of flips), then we require Axiom 3 in a stronger form: the probability of the union of countably infinitely many pairwise mutually exclusive events is the (infinite) sum of their probabilities. This is <em>$\sigma$-additivity</em>. For certain infinite sample spaces (for example, when we choose a point &ldquo;at random&rdquo; on a segment), it turns out that probability cannot be assigned to <em>every</em> subset in a meaningful way; in such cases, only certain subsets are considered events. These questions belong to higher mathematics; for the advanced-level matura, the finite model is enough.</p>
+</details>
+
+<div class="box history">
+  <p>Probability theory grew out of gambling problems of the $17$th century (the correspondence between Pascal and Fermat, $1654$), but for a long time it had no precise foundation. Kolmogorov's book, published in $1933$ (<em>Foundations of the Theory of Probability</em>), described probability as a function defined on sets, by means of a few axioms, and thereby made probability theory a rigorous theory on an equal footing with the other branches of mathematics. Later, the Hungarian mathematician Alfréd Rényi built an axiom system in which conditional probability itself is the basic notion.</p>
+</div>
+
+<h2>Conditional Probability</h2>
+<p>We roll two fair dice (a red one and a blue one), but we cannot see the result. We are told only that the sum of the numbers rolled is $9$. What is the probability now that at least one of the dice shows a $6$?</p>
+<p>Of all $36$ outcomes, only those in which the sum is $9$ are still possible:
+$$B = \{(3,\,6),\ (4,\,5),\ (5,\,4),\ (6,\,3)\}.$$
+These are still equally likely, so <em>$B$ has become the new sample space</em>. Two of the four contain a $6$, so the answer is $\frac24 = \frac12$. (Without the information, the same probability was $\frac{11}{36}$.) If $A$ denotes the event &ldquo;there is a $6$,&rdquo; then the favorable cases are the elements of $A \cap B$, so the answer is
+$$\frac{|A \cap B|}{|B|} = \frac{|A \cap B| / |\Omega|}{|B| / |\Omega|} = \frac{\P(A \cap B)}{\P(B)}.$$
+The expression on the right no longer refers to numbers of elements, so it makes sense in any probability space. Relative frequencies lead to the same thing: if, in $n$ trials, $B$ occurred $k_B$ times and $A$ and $B$ occurred together $k_{AB}$ times, then among the trials in which $B$ occurred, the relative frequency of $A$ is $\frac{k_{AB}}{k_B} = \frac{k_{AB}/n}{k_B/n}$.</p>
+
+<div class="box def" data-title="conditional probability">
+  <p>Let $A$ and $B$ be two events with $\P(B) \gt 0$. The <strong>conditional probability of $A$ given $B$</strong> is
+  $$\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}.$$
+  It is read &ldquo;the probability of $A$, given that $B$ has occurred,&rdquo; or briefly &ldquo;$A$ given $B$.&rdquo;</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 170" role="img" aria-label="Venn diagram: two intersecting circles, A and B, inside the Omega frame; circle B is highlighted as the new sample space, and the common part of A and B is shaded">
+    <defs>
+      <clipPath id="vsz51-clipA"><circle cx="160" cy="85" r="62"/></clipPath>
+    </defs>
+    <rect x="5" y="5" width="390" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="245" cy="85" r="62" fill="var(--def)" fill-opacity="0.12"/>
+    <circle cx="245" cy="85" r="62" fill="var(--thm)" fill-opacity="0.45" clip-path="url(#vsz51-clipA)"/>
+    <circle cx="160" cy="85" r="62" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="245" cy="85" r="62" fill="none" stroke="var(--def)" stroke-width="3"/>
+    <text x="16" y="27" font-size="16" fill="currentColor">Ω</text>
+    <text x="120" y="91" font-size="17" fill="currentColor" font-style="italic">A</text>
+    <text x="280" y="91" font-size="17" fill="var(--def)" font-style="italic">B</text>
+    <text x="202" y="90" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan></text>
+    <text x="345" y="150" text-anchor="middle" font-size="13" fill="var(--def)">new sample space</text>
+  </svg>
+  <figcaption>If we know that $B$ has occurred, the blue circle becomes the new sample space. $\P(A \mid B)$ measures what share of the &ldquo;probability mass&rdquo; of $B$ is taken up by $A \cap B$.</figcaption>
+</figure>
+
+<p>So conditional probability &ldquo;rescales&rdquo; the probabilities: it sets the probability of the outcomes outside $B$ to $0$, and multiplies those inside $B$ by the same number $\frac{1}{\P(B)}$, so that they add up to $1$. It is therefore not surprising that it is itself a probability.</p>
+
+<div class="box thm" data-title="conditional probability is a probability">
+  <p>If $\P(B) \gt 0$, then the function $A \mapsto \P(A \mid B)$ satisfies Kolmogorov's axioms. Consequently, every property of probability holds for it, for example
+  $$\P(\overline{A} \mid B) = 1 - \P(A \mid B).$$</p>
+</div>
+<div class="box proof">
+  <p>1. $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)} \ge 0$, because the numerator is nonnegative and the denominator is positive.</p>
+  <p>2. $\P(\Omega \mid B) = \frac{\P(\Omega \cap B)}{\P(B)} = \frac{\P(B)}{\P(B)} = 1$.</p>
+  <p>3. If $A_1 \cap A_2 = \emptyset$, then the sets $A_1 \cap B$ and $A_2 \cap B$ are also disjoint, and their union is $(A_1 \cup A_2) \cap B$. So
+  $$\begin{aligned}\P(A_1 \cup A_2 \mid B) &= \frac{\P(A_1 \cap B) + \P(A_2 \cap B)}{\P(B)}\\ &= \P(A_1 \mid B) + \P(A_2 \mid B).\end{aligned}$$</p>
+</div>
+
+<div class="box warn" data-title="the direction of the condition matters">
+  <p>$\P(A \mid B)$ and $\P(B \mid A)$ are in general <em>not</em> equal: they have the same numerator, $\P(A \cap B)$, but in one we divide by $\P(B)$ and in the other by $\P(A)$. In the dice example, $\P(\text{there is a 6} \mid \text{the sum is 9}) = \frac12$, but
+  $$\P(\text{the sum is 9} \mid \text{there is a 6}) = \frac{2}{11},$$
+  because a $6$ appears in $11$ rolls, and in two of these the sum is $9$. Similarly: most basketball players are tall, but most tall people are not basketball players.</p>
+</div>
+
+<h3>Conditional Probability from a Table</h3>
+<p>If the members of a population are classified according to two criteria, the data can be organized in a <strong>two-way frequency table</strong> (contingency table). If we choose a member of the population at random (each with the same chance), then a conditional probability is simply a proportion taken <em>within</em> a row or a column.</p>
+
+<div class="box example" data-title="sports and gender">
+  <p>We know the following about the $400$ seniors of a school:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>plays sports</th><th>does not play sports</th><th>total</th></tr></thead>
+    <tbody>
+      <tr><td>girl</td><td>$72$</td><td>$108$</td><td>$180$</td></tr>
+      <tr><td>boy</td><td>$132$</td><td>$88$</td><td>$220$</td></tr>
+      <tr><td>total</td><td>$204$</td><td>$196$</td><td>$400$</td></tr>
+    </tbody>
+  </table>
+  <p>We choose a senior at random. Let $L$ = &ldquo;we choose a girl&rdquo; and $S$ = &ldquo;we choose a student who plays sports.&rdquo;</p>
+  <ul>
+    <li>$\P(S) = \frac{204}{400} = 0.51$—the proportion for the whole school.</li>
+    <li>$\P(S \mid L) = \frac{\P(S \cap L)}{\P(L)} = \frac{72/400}{180/400} = \frac{72}{180} = 0.4$—the proportion within the <em>girl</em> row: $40\%$ of the girls play sports.</li>
+    <li>$\P(S \mid \overline{L}) = \frac{132}{220} = 0.6$: $60\%$ of the boys play sports.</li>
+    <li>$\P(L \mid S) = \frac{72}{204} = \frac{6}{17} \approx 0.353$—the proportion within the <em>plays sports</em> column: $35.3\%$ of the students who play sports are girls.</li>
+  </ul>
+  <p><em>What should we watch out for?</em> &ldquo;What percent of the girls play sports?&rdquo; and &ldquo;What percent of the students who play sports are girls?&rdquo; are two different questions: in the first, the girl row is the new sample space; in the second, the plays-sports column is. In a word problem, the condition is signaled by phrases such as &ldquo;of them,&rdquo; &ldquo;among those who…,&rdquo; and &ldquo;if we know that….&rdquo;</p>
+</div>
+
+<div class="box example" data-title="two children">
+  <p>A family has two children. Assume that each child, independently of the other, is a boy or a girl with equal chances; that is, the four elements of the sample space $\Omega = \{BB,\ BG,\ GB,\ GG\}$ (B = boy, G = girl, with the older child's letter first) are equally likely.</p>
+  <p><strong>a)</strong> We know that there <em>is</em> a boy among the children. What is the probability that both are boys?</p>
+  <p><strong>b)</strong> We know that the <em>older</em> child is a boy. What is the probability now that both are boys?</p>
+  <p><strong>Solution.</strong> a) The condition is $B = \{BB,\ BG,\ GB\}$, the event in question is $A = \{BB\}$, and $A \cap B = \{BB\}$. So $\P(A \mid B) = \frac{1/4}{3/4} = \frac13$.</p>
+  <p>b) Now the condition is $B' = \{BB,\ BG\}$, and $\P(A \mid B') = \frac{1/4}{2/4} = \frac12$.</p>
+  <p><em>Why are the two results different?</em> &ldquo;There is a boy&rdquo; tells us less than &ldquo;the older child is a boy&rdquo;: the first leaves three cases, the second only two. The common faulty argument (&ldquo;the other child is a boy or a girl, so the answer is $\frac12$&rdquo;) tacitly assumes that we know <em>which</em> child is the boy—and in part a) we do not.</p>
+</div>
+
+<h2>The Multiplication Rule and Tree Diagrams</h2>
+<p>Rearranging the definition of conditional probability gives an extremely useful formula: we can compute the probability that two events both occur step by step.</p>
+
+<div class="box thm" data-title="multiplication rule">
+  <p>If $\P(B) \gt 0$, then
+  $$\P(A \cap B) = \P(B) \cdot \P(A \mid B),$$
+  and if $\P(A) \gt 0$, then the same quantity also equals $\P(A) \cdot \P(B \mid A)$. In general, if $\P(A_1 \cap A_2 \cap \dots \cap A_{n-1}) \gt 0$, then
+  $$\begin{aligned}&\P(A_1 \cap A_2 \cap \dots \cap A_n)\\ &\quad = \P(A_1) \cdot \P(A_2 \mid A_1)\\ &\qquad \cdot \P(A_3 \mid A_1 \cap A_2) \cdots\\ &\qquad \cdot \P(A_n \mid A_1 \cap \dots \cap A_{n-1}).\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>The first formula is obtained by multiplying both sides of the definition by $\P(B)$. For the general form, let $M_k = A_1 \cap \dots \cap A_k$. Since $M_k \supseteq M_{n-1}$ for every $k \le n - 1$, monotonicity gives $\P(M_k) \ge \P(M_{n-1}) \gt 0$, so every conditional probability makes sense. By the definition, $\P(A_{k+1} \mid M_k) = \frac{\P(M_{k+1})}{\P(M_k)}$, so the right-hand side is
+  $$\begin{aligned}&\P(M_1) \cdot \frac{\P(M_2)}{\P(M_1)} \cdot \frac{\P(M_3)}{\P(M_2)}\\ &\quad \cdots \frac{\P(M_n)}{\P(M_{n-1})} = \P(M_n),\end{aligned}$$
+  because each numerator cancels with the denominator of the next factor.</p>
+</div>
+
+<p>The multiplication rule is at its most powerful when an experiment takes place in <strong>stages</strong> (successive draws, rolls, decisions). Then the probabilities for the second stage are easy to give once we know the result of the first stage—and these are exactly conditional probabilities. We represent the stages with a <strong>tree diagram</strong>:</p>
+<ul>
+  <li>at each branching, we write on the branches the conditional probabilities of the possible next results (given the path leading there); the probabilities on the branches starting from one node add up to $1$;</li>
+  <li>the probability of a complete path (from the root to a leaf) is the <strong>product</strong> of the probabilities on its branches—this is the multiplication rule;</li>
+  <li>the probability of an event is the <strong>sum</strong> of the probabilities of the paths belonging to it—because different paths are mutually exclusive.</li>
+</ul>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 250" role="img" aria-label="Tree diagram for two draws without replacement from a box containing 5 red and 3 white balls">
+    <circle cx="28" cy="125" r="5" fill="currentColor"/>
+    <line x1="32" y1="121" x2="158" y2="68" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="32" y1="129" x2="158" y2="182" stroke="currentColor" stroke-width="1.5"/>
+    <text x="86" y="82" text-anchor="end" font-size="15" fill="currentColor">5/8</text>
+    <text x="86" y="182" text-anchor="end" font-size="15" fill="currentColor">3/8</text>
+    <text x="170" y="68" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">R</text>
+    <text x="170" y="194" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">W</text>
+    <line x1="182" y1="58" x2="298" y2="28" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="66" x2="298" y2="94" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="184" x2="298" y2="156" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="192" x2="298" y2="222" stroke="currentColor" stroke-width="1.5"/>
+    <text x="238" y="36" text-anchor="middle" font-size="15" fill="currentColor">4/7</text>
+    <text x="238" y="102" text-anchor="middle" font-size="15" fill="currentColor">3/7</text>
+    <text x="238" y="160" text-anchor="middle" font-size="15" fill="currentColor">5/7</text>
+    <text x="238" y="226" text-anchor="middle" font-size="15" fill="currentColor">2/7</text>
+    <text x="310" y="32" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">R</text>
+    <text x="310" y="100" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">W</text>
+    <text x="310" y="162" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">R</text>
+    <text x="310" y="228" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">W</text>
+    <text x="330" y="32" font-size="16" fill="currentColor">20/56</text>
+    <text x="330" y="100" font-size="16" fill="currentColor">15/56</text>
+    <text x="330" y="162" font-size="16" fill="currentColor">15/56</text>
+    <text x="330" y="228" font-size="16" fill="currentColor">6/56</text>
+    <text x="170" y="245" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1st draw</text>
+    <text x="310" y="245" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2nd draw</text>
+  </svg>
+  <figcaption>Two draws without replacement from a box containing $5$ red ($R$) and $3$ white ($W$) balls. The branches of the second level carry conditional probabilities. Next to each leaf is the probability of the path, that is, the product of the numbers on its branches (for example, $\frac58 \cdot \frac47 = \frac{20}{56}$); these add up to $1$.</figcaption>
+</figure>
+
+<div class="box example" data-title="drawing without replacement">
+  <p>A box contains $5$ red and $3$ white balls. We draw without replacement (two balls in parts a) and b), three in part c)).</p>
+  <p><strong>a)</strong> What is the probability that the two balls are the same color? We add the probabilities of the two matching paths ($RR$ and $WW$):
+  $$\P = \frac58 \cdot \frac47 + \frac38 \cdot \frac27 = \frac{20 + 6}{56} = \frac{13}{28}.$$</p>
+  <p><strong>b)</strong> What is the probability that the <em>second</em> ball is red? These are the paths $RR$ and $WR$:
+  $$\P = \frac{20}{56} + \frac{15}{56} = \frac{35}{56} = \frac58.$$
+  Interesting: the same as for the first ball! This is no coincidence: if we number the balls, then by symmetry each ball is just as likely to end up in second place as in first place.</p>
+  <p><strong>c)</strong> Now we draw three balls. What is the probability that none of the three is white? The multiplication rule for three events (the $i$th draw is red):
+  $$\P = \frac58 \cdot \frac47 \cdot \frac36 = \frac{60}{336} = \frac{5}{28}.$$
+  <em>Check with combinatorics:</em> $\binom53 \big/ \binom83 = \frac{10}{56} = \frac{5}{28}$. ✓</p>
+</div>
+
+<h2>The Law of Total Probability</h2>
+<p>Often the probability of an event is hard to compute directly because the event can occur in several different &ldquo;ways.&rdquo; In such cases we split the sample space into cases and compute case by case.</p>
+
+<div class="box def" data-title="partition of the sample space">
+  <p>The events $B_1, B_2, \dots, B_n$ form a <strong>partition</strong> of the sample space if they are pairwise mutually exclusive and their union is the certain event: $B_1 \cup \dots \cup B_n = \Omega$. In other words: each time the experiment is performed, <em>exactly one</em> of them occurs.</p>
+</div>
+<p>The simplest partition consists of an event and its complement: $B$, $\overline{B}$. The branches of the first level of a tree diagram also always form a partition.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 180" role="img" aria-label="The Omega rectangle divided into four strips B1, B2, B3, B4; an ellipse A reaches into all four strips">
+    <defs>
+      <clipPath id="vsz51-ell"><ellipse cx="212" cy="104" rx="165" ry="46"/></clipPath>
+    </defs>
+    <rect x="10" y="10" width="400" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <g clip-path="url(#vsz51-ell)">
+      <rect x="10" y="10" width="100" height="160" fill="var(--def)" fill-opacity="0.35"/>
+      <rect x="110" y="10" width="90" height="160" fill="var(--thm)" fill-opacity="0.35"/>
+      <rect x="200" y="10" width="120" height="160" fill="var(--example)" fill-opacity="0.35"/>
+      <rect x="320" y="10" width="90" height="160" fill="var(--note)" fill-opacity="0.4"/>
+    </g>
+    <line x1="110" y1="10" x2="110" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="200" y1="10" x2="200" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="320" y1="10" x2="320" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <ellipse cx="212" cy="104" rx="165" ry="46" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="60" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">1</tspan></text>
+    <text x="155" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">2</tspan></text>
+    <text x="260" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">3</tspan></text>
+    <text x="365" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">4</tspan></text>
+    <text x="82" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">1</tspan></text>
+    <text x="155" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">2</tspan></text>
+    <text x="260" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">3</tspan></text>
+    <text x="345" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">4</tspan></text>
+    <text x="212" y="166" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">A</text>
+  </svg>
+  <figcaption>The partition $B_1, \dots, B_4$ also splits the event $A$ into four mutually exclusive parts: $A = (A \cap B_1) \cup \dots \cup (A \cap B_4)$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="law of total probability">
+  <p>If $B_1, B_2, \dots, B_n$ is a partition and $\P(B_i) \gt 0$ for every $i$, then for any event $A$,
+  $$\P(A) = \sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i).$$
+  In particular, if $0 \lt \P(B) \lt 1$:
+  $$\P(A) = \P(A \mid B)\,\P(B) + \P(A \mid \overline{B})\,\P(\overline{B}).$$</p>
+</div>
+<div class="box proof">
+  <p>Since the union of the $B_i$ is $\Omega$, we have $A = A \cap \Omega = (A \cap B_1) \cup \dots \cup (A \cap B_n)$. The sets on the right are pairwise disjoint, because $(A \cap B_i) \cap (A \cap B_j) \subseteq B_i \cap B_j = \emptyset$ if $i \ne j$. By the additivity of probability (part b) of the theorem on the properties of probability) and the multiplication rule,
+  $$\begin{aligned}\P(A) &= \sum_{i=1}^{n} \P(A \cap B_i)\\ &= \sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i).\end{aligned}$$</p>
+</div>
+<p>If $x_1, \dots, x_n$ are numbers and $q_1, \dots, q_n$ are nonnegative <em>weights</em> whose sum is $1$, then the number $q_1 x_1 + \dots + q_n x_n$ is called the <strong>weighted mean</strong> of the $x_i$. It always lies between the smallest and the largest $x_i$: if we replace every $x_i$ by the largest one, the sum does not decrease, and it becomes exactly the largest $x_i$ (because the weights add up to $1$); similarly with the smallest. So the meaning of the theorem is this: $\P(A)$ is the weighted mean of the conditional probabilities $\P(A \mid B_i)$, where the weights are the probabilities of the cases. On a tree diagram, this is exactly adding up the paths leading to $A$.</p>
+
+<div class="box example" data-title="three factories">
+  <p>A store buys a part from three factories: $50\%$ of the parts come from Factory I, $30\%$ from Factory II, and $20\%$ from Factory III. Of the products of Factory I, $2\%$ are defective; of Factory II, $3\%$; and of Factory III, $5\%$. What is the probability that a randomly chosen part is defective?</p>
+  <p><strong>Solution.</strong> Let $G_1, G_2, G_3$ be the events that the part comes from Factory I, II, or III, respectively—this is a partition—and let $H$ = &ldquo;the part is defective.&rdquo; The text gives the values $\P(H \mid G_i)$ (&ldquo;$2\%$ are defective&rdquo; is meant <em>among</em> the products of Factory I). By the theorem,
+  $$\begin{aligned}\P(H) &= 0.02 \cdot 0.5 + 0.03 \cdot 0.3 + 0.05 \cdot 0.2\\ &= 0.010 + 0.009 + 0.010 = 0.029.\end{aligned}$$
+  So $2.9\%$ of the parts are defective—this is the weighted mean of the three defect rates.</p>
+</div>
+
+<div class="box example" data-title="moving a ball">
+  <p>The first box contains $3$ red and $2$ white balls; the second contains $2$ red and $4$ white balls. We move a randomly chosen ball from the first box to the second, and then draw a ball from the second box. What is the probability that it is red?</p>
+  <p><strong>Solution.</strong> The cases depend on which ball we moved: $B$ = &ldquo;we moved a red ball&rdquo; ($\P(B) = \frac35$), $\overline{B}$ = &ldquo;we moved a white ball&rdquo; ($\frac25$). If it was red, then $3$ of the $7$ balls in the second box are red; if it was white, then $2$ of the $7$. So
+  $$\P(\text{red}) = \frac37 \cdot \frac35 + \frac27 \cdot \frac25 = \frac{9 + 4}{35} = \frac{13}{35}.$$
+  <em>What should we watch out for?</em> The outcome of the second draw depends on the first stage, so we cannot directly compute with &ldquo;favorable / total&rdquo;; splitting into cases is what makes the problem simple.</p>
+</div>
+
+<h2>Bayes' Theorem</h2>
+<p>The law of total probability computes &ldquo;forward&rdquo;: we know the causes ($B_i$) and how likely the effect ($A$) is under each cause. In practice, however, the question is often the reverse: we have <em>observed</em> the effect, and we want to know how likely each cause is. The part is defective—which factory could it have come from? The test is positive—does the person have the disease? This &ldquo;reasoning backward&rdquo; is provided by Bayes' theorem.</p>
+
+<div class="box thm" data-title="Bayes' theorem">
+  <p>If $\P(A) \gt 0$ and $\P(B) \gt 0$, then
+  $$\P(B \mid A) = \frac{\P(A \mid B)\,\P(B)}{\P(A)}.$$
+  If $B_1, \dots, B_n$ is a partition, $\P(B_i) \gt 0$ for every $i$, and $\P(A) \gt 0$, then for any $k$,
+  $$\P(B_k \mid A) = \frac{\P(A \mid B_k)\,\P(B_k)}{\displaystyle\sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i)}.$$</p>
+</div>
+<div class="box proof">
+  <p>We apply the multiplication rule to $A \cap B$ in two ways: $\P(B \mid A)\,\P(A) = \P(A \cap B) = \P(A \mid B)\,\P(B)$. Dividing by $\P(A) \gt 0$ gives the first form. For the second form, we write the same thing with $B = B_k$ and expand the $\P(A)$ in the denominator using the law of total probability.</p>
+</div>
+<p>The numbers $\P(B_k)$ are called <strong>prior</strong> probabilities (before the observation), and the numbers $\P(B_k \mid A)$ are called <strong>posterior</strong> probabilities (after the observation). Bayes' theorem describes how we should <em>update</em> our beliefs in light of new information. The structure of the formula is easy to remember: the numerator is one path on the tree diagram, and the denominator is all the paths that lead to $A$.</p>
+
+<div class="box example" data-title="which factory did it come from?">
+  <p>Let's continue the three-factory example! A part turned out to be defective. What is the probability that it came from each of the factories?</p>
+  <p>$$\begin{aligned}\P(G_1 \mid H) &= \frac{0.010}{0.029} = \frac{10}{29} \approx 0.345,\\ \P(G_2 \mid H) &= \frac{0.009}{0.029} = \frac{9}{29} \approx 0.310,\\ \P(G_3 \mid H) &= \frac{0.010}{0.029} = \frac{10}{29} \approx 0.345.\end{aligned}$$
+  The three numbers add up to $1$ (conditional probability is also a probability!). Notice: Factory III supplies only $20\%$ of the parts, yet $34.5\%$ of the defective parts come from there, because it has the highest defect rate. Observing the defect raised the chance of Factory III from $0.2$ to $0.345$ and lowered that of Factory I from $0.5$ to $0.345$.</p>
+</div>
+
+<h3>The Medical Test: False Positives and False Negatives</h3>
+<p>Let's return to the opening question! A diagnostic test has two characteristics:</p>
+<ul>
+  <li>its <strong>sensitivity</strong>: $\P(\text{positive} \mid \text{sick})$—the fraction of sick people it &ldquo;catches&rdquo;;</li>
+  <li>its <strong>specificity</strong>: $\P(\text{negative} \mid \text{healthy})$—the fraction of healthy people for whom it correctly gives a negative result.</li>
+</ul>
+<p>It can be wrong in two ways. The result is a <strong>false positive</strong> if a healthy person tests positive; for a healthy person, the probability of this is $1 - \text{specificity}$. It is a <strong>false negative</strong> if a sick person tests negative; for a sick person, the probability of this is $1 - \text{sensitivity}$.</p>
+
+<div class="box example" data-title="positive test—how likely is the disease?">
+  <p>The prevalence of the disease (the fraction of the population who have it) is $1\%$, the sensitivity of the test is $99\%$, and its specificity is $95\%$. Let $D$ = &ldquo;the person tested has the disease&rdquo; and $T$ = &ldquo;the test is positive.&rdquo; The given data are
+  $$\begin{gathered}\P(D) = 0.01,\\ \P(T \mid D) = 0.99,\quad \P(T \mid \overline{D}) = 0.05.\end{gathered}$$
+  By the law of total probability,
+  $$\begin{aligned}\P(T) &= 0.99 \cdot 0.01 + 0.05 \cdot 0.99\\ &= 0.0099 + 0.0495 = 0.0594,\end{aligned}$$
+  and by Bayes' theorem,
+  $$\P(D \mid T) = \frac{0.0099}{0.0594} = \frac16 \approx 0.167.$$</p>
+  <p><strong>Why is it so small?</strong> Imagine $10{,}000$ people (see the tree diagram below)! Of them, $100$ are sick, and $99$ of these test positive. But $5\%$ of the $9900$ healthy people, that is, $495$ people, get a false positive result. Altogether $99 + 495 = 594$ people test positive, and only $99$ of them are sick: $\frac{99}{594} = \frac16$. The reason: there are few sick people, so a small percentage of the many healthy people is more people than a large percentage of the few sick ones.</p>
+  <p><strong>With a negative result</strong>, on the other hand, the person tested is almost certainly healthy. The two paths leading to a negative result have probabilities $\P(\overline{T} \cap D) = 0.01 \cdot 0.01 = 0.0001$ and $\P(\overline{T} \cap \overline{D}) = 0.95 \cdot 0.99 = 0.9405$, so
+  $$\P(D \mid \overline{T}) = \frac{0.0001}{0.0001 + 0.9405} \approx 0.0001.$$
+  This is why such a test makes a good <em>screening test</em>: it reassures those who test negative, and those who test positive are sent for a second, more accurate examination.</p>
+  <p><strong>Repeated test.</strong> Suppose that a person who tested positive is tested again, and that the second test (given the person's actual health status) works with the same sensitivity and specificity, independently of the first result. More precisely, we assume that
+  $$\begin{gathered}\P(T_2 \mid D \cap T_1) = \P(T_2 \mid D) = 0.99,\\ \P(T_2 \mid \overline{D} \cap T_1) = \P(T_2 \mid \overline{D}) = 0.05.\end{gathered}$$
+  Now we compute every probability knowing that the first test was positive; that is, we apply Bayes' theorem to the probability $\P(\,\cdot \mid T_1)$ (which, by the theorem above, is itself a probability). In it, the new prior probability is the previous posterior: ${\P(D \mid T_1)} = \frac16$. If the second test is also positive:
+  $$\begin{aligned}&\P(D \mid T_1 \cap T_2)\\ &\quad = \frac{0.99 \cdot \frac16}{0.99 \cdot \frac16 + 0.05 \cdot \frac56}\\ &\quad = \frac{0.99}{0.99 + 0.25} \approx 0.798.\end{aligned}$$
+  After two positive tests, the probability of the disease is already close to $80\%$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 225" role="img" aria-label="Tree diagram with natural frequencies: of 10,000 people, 100 are sick and 9,900 are healthy; of the sick, 99 test positive and 1 negative; of the healthy, 495 test positive and 9,405 negative">
+    <text x="230" y="22" text-anchor="middle" font-size="16" fill="currentColor" font-weight="700">10,000 people</text>
+    <line x1="215" y1="30" x2="125" y2="92" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="245" y1="30" x2="335" y2="92" stroke="currentColor" stroke-width="1.5"/>
+    <text x="160" y="56" text-anchor="end" font-size="14" fill="var(--fg-muted)">1%</text>
+    <text x="300" y="56" font-size="14" fill="var(--fg-muted)">99%</text>
+    <text x="115" y="110" text-anchor="middle" font-size="16" fill="currentColor">100 sick</text>
+    <text x="345" y="110" text-anchor="middle" font-size="16" fill="currentColor">9,900 healthy</text>
+    <line x1="105" y1="118" x2="65" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="125" y1="118" x2="165" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="335" y1="118" x2="295" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="355" y1="118" x2="395" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <text x="78" y="150" text-anchor="end" font-size="14" fill="var(--fg-muted)">99%</text>
+    <text x="152" y="150" font-size="14" fill="var(--fg-muted)">1%</text>
+    <text x="308" y="150" text-anchor="end" font-size="14" fill="var(--fg-muted)">5%</text>
+    <text x="382" y="150" font-size="14" fill="var(--fg-muted)">95%</text>
+    <text x="58" y="200" text-anchor="middle" font-size="15" fill="var(--red)" font-weight="700">99 positive</text>
+    <text x="172" y="200" text-anchor="middle" font-size="15" fill="currentColor">1 negative</text>
+    <text x="288" y="200" text-anchor="middle" font-size="15" fill="var(--orange)" font-weight="700">495 positive</text>
+    <text x="402" y="200" text-anchor="middle" font-size="15" fill="currentColor">9,405 negative</text>
+    <text x="58" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">true positive</text>
+    <text x="288" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">false positive</text>
+    <text x="172" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">false negative</text>
+  </svg>
+  <figcaption>The same tree diagram with &ldquo;natural frequencies&rdquo; instead of probabilities: of the people who test positive ($99 + 495 = 594$ people), only $99$ are sick, so ${\P(D \mid T)} = \frac{99}{594} = \frac16$.</figcaption>
+</figure>
+
+<p>In the figure below you can see the law of total probability and Bayes' theorem as <strong>areas</strong>. The rectangle is the whole population; the width of the left column is the fraction of sick people, and the width of the right column is the fraction of healthy people. The lower, brightly colored part of each column corresponds to the people who test positive. The people who test positive make up the two bright regions; among them, the fraction who are sick is the share of the red region in the total of the bright regions. At the initial prevalence of $1\%$, the left strip is so narrow it is almost invisible—and that is exactly the point! Drag the prevalence up to $10\%$, watch the red region grow, and then drag it back.</p>
+
+<figure class="geo" data-bbox="-0.5,6.7,10.5,-6.1" data-hint="Drag the three sliders! Notice how large the red region is compared with the bright regions when the disease is rare.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const H = 6, W = 10;
+    const sOpt = {withLabel: false, withTicks: false, snapWidth: 0.005, highlight: false};
+    const sp = b.create('slider', [[4.6, -0.8], [10.0, -0.8], [0.005, 0.01, 0.5]], sOpt);
+    const sse = b.create('slider', [[4.6, -1.7], [10.0, -1.7], [0.5, 0.99, 1]], {...sOpt, snapWidth: 0.01});
+    const ssp = b.create('slider', [[4.6, -2.6], [10.0, -2.6], [0.5, 0.95, 1]], {...sOpt, snapWidth: 0.01});
+    const p = () => sp.Value(), se = () => sse.Value(), spc = () => ssp.Value();
+    const box = (x0, y0, x1, y1, col, op) => {
+      const c = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: col, fillOpacity: op, ...T});
+      c.updateDataArray = function () {
+        const a = x0(), bb = x1(), c0 = y0(), c1 = y1();
+        this.dataX = [a, bb, bb, a, a]; this.dataY = [c0, c0, c1, c1, c0];
+      };
+      return c;
+    };
+    box(() => 0, () => 0, () => W * p(), () => H * se(), C.red, 0.85);
+    box(() => 0, () => H * se(), () => W * p(), () => H, C.red, 0.2);
+    box(() => W * p(), () => 0, () => W, () => H * (1 - spc()), C.orange, 0.8);
+    box(() => W * p(), () => H * (1 - spc()), () => W, () => H, C.gray, 0.15);
+    const div = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    div.updateDataArray = function () { this.dataX = [W * p(), W * p()]; this.dataY = [0, H]; };
+    b.create('curve', [[0, W, W, 0, 0], [0, 0, H, H, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    b.create('text', [0, 6.35, 'sick ↓'], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [W, 6.35, 'healthy'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-weight:600', ...T});
+    const pct = (x) => (Math.round(x * 1000) / 10).toString() + '%';
+    const f4 = (x) => x.toFixed(4);
+    b.create('text', [-0.4, -0.8, () => 'prevalence: ' + pct(p())], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -1.7, () => 'sensitivity: ' + pct(se())], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -2.6, () => 'specificity: ' + pct(spc())], {anchorY: 'middle', fontSize: fs, ...T});
+    const tp = () => p() * se(), fp = () => (1 - p()) * (1 - spc());
+    b.create('text', [-0.4, -3.5, () => 'P(positive) = ' + f4(tp()) + ' + ' + f4(fp()) + ' = ' + f4(tp() + fp())],
+      {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -4.3, () => 'P(sick | positive) = ' + f4(tp() / (tp() + fp())) + ' ≈ ' + pct(tp() / (tp() + fp()))],
+      {anchorY: 'middle', fontSize: fs + 1, strokeColor: C.red, cssStyle: 'font-weight:700', ...T});
+    b.create('text', [-0.4, -5.1, () => {
+      const fn = p() * (1 - se()), tn = (1 - p()) * spc();
+      return 'P(healthy | negative) = ' + f4(tn / (tn + fn));
+    }], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -5.8, () => Math.abs(se() + spc() - 1) < 1e-9 ? 'The test result is independent of the disease!' : ''],
+      {anchorY: 'middle', fontSize: fs, strokeColor: C.purple, cssStyle: 'font-weight:600', ...T});
+  </script>
+  <figcaption>Area diagram for the screening test. Bright red: sick and positive (true positive); pale red: sick and negative (false negative); orange: healthy and positive (false positive); gray: healthy and negative. Try it: at what prevalence does $\P(\text{sick} \mid \text{positive})$ rise above $50\%$? And what happens if both the sensitivity and the specificity are $50\%$?</figcaption>
+</figure>
+
+<div class="box method" data-title="solving Bayes problems">
+  <ol>
+    <li>Name the events with letters! Find the partition (the &ldquo;causes&rdquo;: factories, sick/healthy, boxes).</li>
+    <li>Write the given data as probabilities, and <em>think through the direction of the condition</em>: &ldquo;$3\%$ of the defective products…&rdquo; or &ldquo;$3\%$ of the products of Factory II…&rdquo;?</li>
+    <li>Draw a tree diagram: the first level is the causes, the second level is the observation.</li>
+    <li>The posterior probability you are looking for is the probability of the corresponding path divided by the sum of the probabilities of all paths leading to the observation.</li>
+    <li>Check: the posterior probabilities of the possible causes add up to $1$. If the small numbers bother you, compute with an imaginary population of $10{,}000$ people (or $1000$ items)!</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>Thomas Bayes (c. $1701$–$1761$) was an English minister and mathematician. His essay containing the line of reasoning named after him was published after his death, in $1763$, by his friend Richard Price. The theorem's modern, general form and its many applications were worked out by Pierre-Simon Laplace. Today Bayesian thinking is one of the foundations of statistics, machine learning, spam filters, and medical decision-making.</p>
+</div>
+
+<h2>Independent Events</h2>
+<p>Sometimes the occurrence of one event tells us nothing about another: if we know that $B$ has occurred, the chance of $A$ stays the same. In the example of the girls and boys, the proportion playing sports depended on gender ($0.4 \ne 0.6$). But if we roll two different dice, the result of the red die does not affect the blue one. By the definition, the equation $\P(A \mid B) = \P(A)$ can be written as
+$$\begin{gathered}\frac{\P(A \cap B)}{\P(B)} = \P(A)\\ \iff \P(A \cap B) = \P(A)\,\P(B).\end{gathered}$$
+The second (lower) form is symmetric in $A$ and $B$, and it makes sense even if $\P(B) = 0$. That is why we choose it as the definition.</p>
+
+<div class="box def" data-title="independent events">
+  <p>The events $A$ and $B$ are <strong>independent</strong> if
+  $$\P(A \cap B) = \P(A) \cdot \P(B).$$
+  If this does not hold, the two events are called <strong>dependent</strong> (not independent).</p>
+</div>
+
+<div class="box thm" data-title="the meaning of independence">
+  <p>If $\P(B) \gt 0$, then $A$ and $B$ are independent if and only if $\P(A \mid B) = \P(A)$. If $0 \lt \P(B) \lt 1$, then this is also equivalent to $\P(A \mid B) = \P(A \mid \overline{B})$.</p>
+</div>
+<div class="box proof">
+  <p>The first statement is the transformation above: if $\P(B) \gt 0$, then the equation $\P(A \cap B) = \P(A)\,\P(B)$ and the equation $\P(A \mid B) = \P(A)$ can be turned into each other by dividing or multiplying by $\P(B)$.</p>
+  <p>For the second, by the law of total probability, $\P(A) = \P(A \mid B)\,\P(B) + \P(A \mid \overline{B})\,(1 - \P(B))$. If $\P(A \mid B) = \P(A \mid \overline{B}) = c$, then this gives $\P(A) = c\,\P(B) + c\,(1 - \P(B)) = c$, so $\P(A \mid B) = \P(A)$. Conversely, if $\P(A \mid B) = \P(A)$, then the equation gives $\P(A)(1 - \P(B)) = \P(A \mid \overline{B})(1 - \P(B))$, and dividing by $1 - \P(B) \gt 0$ yields $\P(A \mid \overline{B}) = \P(A) = \P(A \mid B)$.</p>
+</div>
+
+<div class="box example" data-title="independence with two dice">
+  <p>We roll two dice. Let $A$ = &ldquo;the red die shows an even number,&rdquo; $\P(A) = \frac12$.</p>
+  <p><strong>a)</strong> $B$ = &ldquo;the sum is $7$&rdquo;: $\P(B) = \frac{6}{36} = \frac16$. The elements of $A \cap B$ are $(2,\,5)$, $(4,\,3)$, $(6,\,1)$, so $\P(A \cap B) = \frac{3}{36} = \frac{1}{12} = \frac12 \cdot \frac16$. <strong>$A$ and $B$ are independent</strong>—even though both of them are also about the red die!</p>
+  <p><strong>b)</strong> $C$ = &ldquo;the sum is $8$&rdquo;: $\P(C) = \frac{5}{36}$, $A \cap C = \{(2,\,6),\ (4,\,4),\ (6,\,2)\}$, so $\P(A \cap C) = \frac{3}{36}$, but $\P(A)\,\P(C) = \frac{5}{72} \ne \frac{6}{72}$. <strong>$A$ and $C$ are not independent:</strong> $\P(C \mid A) = \frac{3/36}{1/2} = \frac16 \gt \frac{5}{36}$; that is, an even number on the red die slightly increases the chance of a sum of $8$.</p>
+  <p><em>Takeaway:</em> independence is a <em>numerical</em> statement about probabilities, not &ldquo;cause-and-effect&rdquo; isolation. You have to compute it! (The sum $7$ is special because for every result of the red die there is exactly one blue number that makes the sum $7$.)</p>
+</div>
+
+<div class="box thm" data-title="independence of complements">
+  <p>If $A$ and $B$ are independent, then $A$ and $\overline{B}$, $\overline{A}$ and $B$, and $\overline{A}$ and $\overline{B}$ are also independent.</p>
+</div>
+<div class="box proof">
+  <p>$\P(A \cap \overline{B}) = \P(A \setminus B) = \P(A) - \P(A \cap B) = \P(A) - \P(A)\,\P(B) = \P(A)\,(1 - \P(B)) = \P(A)\,\P(\overline{B})$. So $A$ and $\overline{B}$ are independent. Swapping the roles, $\overline{A}$ and $B$ are also independent, and applying the first statement to the pair ($\overline{A}$, $B$), so are $\overline{A}$ and $\overline{B}$.</p>
+</div>
+
+<h3>Mutually Exclusive or Independent?</h3>
+<p>The two notions are often confused, even though they are almost opposites. Mutual exclusivity: $A \cap B = \emptyset$—this is a statement about <em>sets</em>. Independence: $\P(A \cap B) = \P(A)\P(B)$—this is a statement about <em>probabilities</em>.</p>
+
+<div class="box thm" data-title="mutually exclusive $\ne$ independent">
+  <p>If $\P(A) \gt 0$ and $\P(B) \gt 0$, and $A$ and $B$ are mutually exclusive, then $A$ and $B$ are <em>not</em> independent.</p>
+</div>
+<div class="box proof">
+  <p>If $A \cap B = \emptyset$, then $\P(A \cap B) = \P(\emptyset) = 0$, whereas $\P(A)\,\P(B) \gt 0$ as the product of two positive numbers. So the two are not equal.</p>
+</div>
+<p>Intuitively: if $A$ and $B$ are mutually exclusive, then from the occurrence of $B$ we know <em>for sure</em> that $A$ did not occur—this is the strongest possible dependence: $\P(A \mid B) = 0 \ne \P(A)$. For example, when rolling a die, the events &ldquo;even&rdquo; and &ldquo;odd&rdquo; are mutually exclusive and not at all independent. The converse of the theorem, however, is false: if two events are not independent, it does not follow that they are mutually exclusive. For example, the events $A$ and $C$ of the example above (the red die shows an even number, and the sum is $8$, respectively) are not independent, yet both occur for the roll $(2,\,6)$. Taking the contrapositive of the theorem, it also follows that two independent events with positive probabilities are never mutually exclusive: for example, the events $A$ and $B$ (the sum is $7$) above have the roll $(2,\,5)$ in common.</p>
+
+<h3>Independence of Several Events</h3>
+<p>For three or more events, it is not enough that every two of them are independent.</p>
+
+<div class="box def" data-title="pairwise and mutual independence">
+  <p>The events $A_1, \dots, A_n$ are <strong>pairwise independent</strong> if any two of them are independent. They are <strong>mutually independent</strong> if for any selection $A_{i_1}, \dots, A_{i_k}$ of them (at least two),
+  $$\P(A_{i_1} \cap \dots \cap A_{i_k}) = \P(A_{i_1}) \cdots \P(A_{i_k}).$$
+  For three events, this means four equations: the three pairwise ones and $\P(A \cap B \cap C) = \P(A)\,\P(B)\,\P(C)$.</p>
+</div>
+
+<div class="box example" data-title="pairwise but not mutually independent">
+  <p>We toss two fair coins: $\Omega = \{HH,\ HT,\ TH,\ TT\}$ (H = heads, T = tails), and each of the four outcomes has probability $\frac14$. Let $A$ = &ldquo;the first coin is heads,&rdquo; $B$ = &ldquo;the second coin is heads,&rdquo; and $C$ = &ldquo;the two coins are the same.&rdquo; Each of the three has probability $\frac12$, and any two of them occur together only for $HH$:
+  $$\begin{gathered}\P(A \cap B) = \P(A \cap C) = \P(B \cap C)\\ = \frac14 = \frac12 \cdot \frac12,\end{gathered}$$
+  so they are pairwise independent. But $\P(A \cap B \cap C) = \P(\{HH\}) = \frac14 \ne \frac18$. They cannot be mutually independent either: if $A$ and $B$ have occurred, then $C$ has <em>certainly</em> occurred.</p>
+</div>
+
+<h3>Independent Experiments</h3>
+<p>When is it justified to assume independence? Experience says: when the events concern experiments that are physically isolated from each other (two separate dice, successive coin flips, draws with replacement, parts that work independently of each other). The classical model reflects this experience:</p>
+
+<div class="box thm" data-title="independence of two dice">
+  <p>When rolling two dice (the $36$ outcomes are equally likely), if $A$ depends only on the result of the red die and $B$ only on the result of the blue die, then $A$ and $B$ are independent.</p>
+</div>
+<div class="box proof">
+  <p>Let $H = \{1,\ \dots,\ 6\}$. If $A$ depends only on the red die, then there is a set $A_1 \subseteq H$ with $A = A_1 \times H$ (the red number is in $A_1$, the blue one is anything); similarly, $B = H \times B_1$. Then $A \cap B = A_1 \times B_1$, and by the number of elements of a Cartesian product,
+  $$\begin{aligned}\P(A \cap B) &= \frac{|A_1| \cdot |B_1|}{36} = \frac{6\,|A_1|}{36} \cdot \frac{6\,|B_1|}{36}\\ &= \P(A)\,\P(B).\end{aligned}$$</p>
+</div>
+<p>In models built from such &ldquo;independent experiments,&rdquo; we simply multiply the probabilities of mutually independent events. The theorem on complements also holds for more events; we prove it for three events.</p>
+
+<div class="box lemma" data-title="mutual independence of complements">
+  <p>If $A$, $B$, $C$ are mutually independent, then $\overline{A}$, $B$, $C$ are also mutually independent, and therefore so are $\overline{A}$, $\overline{B}$, $\overline{C}$.</p>
+</div>
+<div class="box proof">
+  <p>Pairwise independence holds: $B$ and $C$ are independent, and by the theorem on complements, $\overline{A}$ is independent of both $B$ and $C$. The triple intersection: ${\overline{A} \cap B \cap C} = {(B \cap C) \setminus A}$, so by part d) of the properties,
+  $$\begin{aligned}&\P(\overline{A} \cap B \cap C)\\ &\quad = \P(B \cap C) - \P(A \cap B \cap C)\\ &\quad = \P(B)\,\P(C) - \P(A)\,\P(B)\,\P(C)\\ &\quad = \P(\overline{A})\,\P(B)\,\P(C).\end{aligned}$$
+  Performing the same replacement (with the roles swapped) for $B$ and then for $C$, we get that $\overline{A}$, $\overline{B}$, $\overline{C}$ are also mutually independent.</p>
+</div>
+
+<div class="box example" data-title="reliability: series and parallel connections">
+  <p>The three components of a device work independently of each other (the events &ldquo;$X$ works&rdquo; are mutually independent), each with probability $0.9$. What is the probability that the device works if the components are</p>
+  <p><strong>a)</strong> connected <em>in series</em> (all three must work)? $\P = 0.9^3 = 0.729$.</p>
+  <p><strong>b)</strong> connected <em>in parallel</em> (it is enough for one to work)? The complementary event: all three fail. By the previous lemma, the failures are also mutually independent, so the probability of this is $0.1^3 = 0.001$, and thus $\P = 0.999$.</p>
+  <p><strong>c)</strong> arranged so that component $X$ is connected in series with the pair $Y$ and $Z$, which are connected in parallel with each other? The pair $Y$, $Z$ fails only if both fail: $\P(Y \cup Z) = 1 - 0.1^2 = 0.99$. Since $X$ is independent of the event $Y \cup Z$ (from mutual independence: $\P(X \cap (Y \cup Z)) = \P(X \cap Y) + \P(X \cap Z) - \P(X \cap Y \cap Z) = \P(X)\,\P(Y \cup Z)$), we get $\P = 0.9 \cdot 0.99 = 0.891$.</p>
+</div>
+
+<div class="box history">
+  <p>In the $17$th century, a French nobleman, the Chevalier de Méré, knew from experience that it was worth betting that at least one $6$ would appear in four rolls of a single die. He believed that betting on a double six in $24$ rolls of two dice was just as good—but he lost. Using independence and the complementary event, Pascal showed why: $1 - \left(\frac56\right)^4 \approx 0.518$, whereas $1 - \left(\frac{35}{36}\right)^{24} \approx 0.491$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="swapping the condition">
+  <p>Computing $\P(B \mid A)$ instead of $\P(A \mid B)$ is the most common mistake—in law it is also called the &ldquo;prosecutor's fallacy.&rdquo; &ldquo;If the defendant is innocent, there is only a $0.1\%$ chance that the evidence matches&rdquo; does <em>not</em> mean &ldquo;if the evidence matches, there is only a $0.1\%$ chance that the defendant is innocent.&rdquo; The connection between the two is given by Bayes' theorem, and for that we also need the prior probabilities.</p>
+</div>
+<div class="box warn" data-title="ignoring the base rate">
+  <p>For a rare event ($\P(B)$ small), $\P(B \mid A)$ can be small even with a very accurate signal, because the number of false signals can exceed the number of true ones. The factor $\P(B)$ always appears in Bayes' theorem—it cannot be left out.</p>
+</div>
+<div class="box warn" data-title="mutually exclusive versus independent">
+  <p>&ldquo;Independent, so $\P(A \cup B) = \P(A) + \P(B)$&rdquo;—wrong. Adding is valid for <em>mutually exclusive</em> events, and multiplying ($\P(A \cap B) = \P(A)\P(B)$) is valid for <em>independent</em> ones. For independent events, $\P(A \cup B) = \P(A) + \P(B) - \P(A)\P(B) = 1 - \P(\overline{A})\,\P(\overline{B})$.</p>
+</div>
+<div class="box warn" data-title="the gambler's fallacy">
+  <p>&ldquo;Heads came up five times in a row, so now tails is sure to come.&rdquo; Successive flips of a fair coin are independent: the probability that the sixth flip is heads is $\frac12$ even given what came before. The coin has no memory.</p>
+</div>
+<div class="box warn" data-title="$\P(A \mid B)$ is not $\P(A \cap B)$">
+  <p>&ldquo;$40\%$ of the girls play sports&rdquo; means $\P(S \mid L) = 0.4$, not $\P(S \cap L) = 0.4$ (the girls who play sports make up $18\%$ of <em>all</em> the students). In a conditional probability, the condition always supplies the &ldquo;total&rdquo; cases.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>In an experiment, $\P(A) = 0.6$, $\P(B) = 0.5$, and $\P(A \cup B) = 0.8$. Compute $\P(A \mid B)$ and $\P(B \mid A)$. Are the two events independent? (Enter the value of $\P(A \mid B)$.)</p>
+  <div class="check" data-answer="0.6|3/5" data-label="$\P(A \mid B) =$"></div>
+  <details class="hint"><p>First find $\P(A \cap B)$ using the inclusion–exclusion formula!</p></details>
+  <details class="solution">
+    <p>By inclusion–exclusion, $\P(A \cap B) = \P(A) + \P(B) - \P(A \cup B) = 0.6 + 0.5 - 0.8 = 0.3$. So
+    $$\begin{gathered}\P(A \mid B) = \frac{0.3}{0.5} = 0.6,\\ \P(B \mid A) = \frac{0.3}{0.6} = 0.5.\end{gathered}$$
+    Since $\P(A)\,\P(B) = 0.6 \cdot 0.5 = 0.3 = \P(A \cap B)$, the two events are <strong>independent</strong>. This is also shown by $\P(A \mid B) = \P(A)$ and $\P(B \mid A) = \P(B)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>We rolled a fair die and found out that the number rolled is odd. What is the probability that we rolled a prime number? (Give it as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>The condition is $B = \{1,\ 3,\ 5\}$, the primes are $A = \{2,\ 3,\ 5\}$, and $A \cap B = \{3,\ 5\}$ ($1$ is not prime). In the classical model, $\P(A \mid B) = \frac{|A \cap B|}{|B|} = \frac23$. (Without the condition, it would be $\P(A) = \frac36 = \frac12$: the information &ldquo;odd&rdquo; increased the chance of a prime.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>We know the following about the $500$ students of a school:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>wears glasses</th><th>does not wear glasses</th></tr></thead>
+    <tbody>
+      <tr><td>grades $9$–$10$</td><td>$60$</td><td>$190$</td></tr>
+      <tr><td>grades $11$–$12$</td><td>$90$</td><td>$160$</td></tr>
+    </tbody>
+  </table>
+  <p>We choose a student at random. a) What is the probability that the student wears glasses, given that the student is in grade $11$ or $12$? b) What is the probability that the student is in grade $11$ or $12$, given that the student wears glasses? c) Are the events &ldquo;wears glasses&rdquo; and &ldquo;is in grade $11$ or $12$&rdquo; independent? (Enter the result of part b).)</p>
+  <div class="check" data-answer="0.6|3/5" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>Let $S$ = &ldquo;wears glasses&rdquo; and $F$ = &ldquo;is in grade $11$ or $12$.&rdquo; The row and column totals: $|F| = 90 + 160 = 250$, $|S| = 60 + 90 = 150$, and $|S \cap F| = 90$.</p>
+    <p>a) $\P(S \mid F) = \frac{90}{250} = 0.36$ (the proportion within the $F$ row).</p>
+    <p>b) $\P(F \mid S) = \frac{90}{150} = 0.6$ (the proportion within the wears-glasses column).</p>
+    <p>c) $\P(S) = \frac{150}{500} = 0.3$, but $\P(S \mid F) = 0.36 \ne 0.3$, so they are <strong>not independent</strong>: the proportion of students who wear glasses is higher among the older students. (Equivalently: $\P(S \cap F) = 0.18$, but $\P(S)\,\P(F) = 0.3 \cdot 0.5 = 0.15$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>We roll two dice (a red one and a blue one). Let $A$ = &ldquo;the red die shows an even number,&rdquo; $B$ = &ldquo;the blue die shows an odd number,&rdquo; $C$ = &ldquo;the sum is even,&rdquo; $D$ = &ldquo;both dice show a $6$,&rdquo; and $E$ = &ldquo;the sum is $7$.&rdquo; Which pairs of events are <em>independent</em>? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$A$ and $B$</li>
+    <li data-correct>$A$ and $C$</li>
+    <li>$C$ and $D$</li>
+    <li>$D$ and $E$</li>
+    <li data-correct>$B$ and $E$</li>
+  </ul>
+  <details class="solution">
+    <p>$\P(A) = \P(B) = \P(C) = \frac12$, $\P(D) = \frac{1}{36}$, $\P(E) = \frac16$.</p>
+    <ul>
+      <li>$A$ and $B$ are about two separate dice: independent (by the theorem), $\P(A \cap B) = \frac{9}{36} = \frac14$.</li>
+      <li>$A \cap C$: the red number is even and the sum is even, that is, both numbers are even: $\frac{9}{36} = \frac14 = \frac12 \cdot \frac12$. Independent.</li>
+      <li>$C \cap D = D$ ($12$ is even), $\P(C \cap D) = \frac{1}{36} \ne \frac12 \cdot \frac{1}{36}$. Not independent.</li>
+      <li>$D$ and $E$ are mutually exclusive ($12$ is not $7$), and both have positive probability, so they are not independent.</li>
+      <li>$B \cap E$: the blue number is odd ($1$, $3$, $5$), and the red number goes with it as $6$, $4$, $2$: $\frac{3}{36} = \frac{1}{12} = \frac12 \cdot \frac16$. Independent.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>A box contains $4$ red and $6$ blue balls. We draw two balls one after the other, without replacement. a) What is the probability that the second ball is red? b) What is the probability that the first ball was red, given that the second one is red? (Enter the result of part a).)</p>
+  <div class="check" data-answer="0.4|2/5" data-label="a) $\P =$"></div>
+  <details class="hint"><p>Split into cases according to the color of the first ball!</p></details>
+  <details class="solution">
+    <p>Let $A_1$, $A_2$ be the events that the first and the second ball, respectively, is red.</p>
+    <p>a) By the law of total probability,
+    $$\begin{aligned}\P(A_2) &= \P(A_2 \mid A_1)\,\P(A_1)\\ &\quad + \P(A_2 \mid \overline{A_1})\,\P(\overline{A_1})\\ &= \frac39 \cdot \frac{4}{10} + \frac49 \cdot \frac{6}{10}\\ &= \frac{12 + 24}{90} = \frac25.\end{aligned}$$
+    The same as for the first ball—as we also saw in the worked example, this is because of symmetry.</p>
+    <p>b) By Bayes' theorem,
+    $$\P(A_1 \mid A_2) = \frac{\P(A_1 \cap A_2)}{\P(A_2)} = \frac{12/90}{36/90} = \frac13.$$
+    Intuitively: if the second ball is red, then $3$ of the remaining $9$ balls are red, and the first ball could have been any of these $9$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="word problem">
+  <p>In a plant, two machines make screws: the first machine produces $60\%$ of the output, and $3\%$ of its products are defective; the second machine produces $40\%$ of the output, and $5\%$ of its products are defective. a) What percent of the screws are defective? b) A randomly chosen screw is defective. What is the probability that it was made by the second machine? (Enter the result of part b) as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="10/19" data-tol="1e-3" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>Let $G_1$, $G_2$ be the events that the screw was made by the first or the second machine, respectively (a partition), and let $S$ = &ldquo;defective.&rdquo;</p>
+    <p>a) $\P(S) = 0.03 \cdot 0.6 + 0.05 \cdot 0.4 = 0.018 + 0.020 = 0.038$, so $3.8\%$ of the screws are defective.</p>
+    <p>b) $\P(G_2 \mid S) = \frac{0.020}{0.038} = \frac{20}{38} = \frac{10}{19} \approx 0.526$. Although the second machine makes the smaller share of the screws, most of the defective ones come from it.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="word problem">
+  <p>In a device, component $X$ is connected in series with a unit consisting of components $Y$ and $Z$ connected in parallel. The components work independently of each other (the events &ldquo;works&rdquo; are mutually independent): $X$ with probability $0.95$, and $Y$ and $Z$ each with probability $0.8$. What is the probability that the device works?</p>
+  <div class="check" data-answer="0.912"></div>
+  <details class="solution">
+    <p>The device works if $X$ works and at least one of $Y$, $Z$ works. The $Y$–$Z$ unit does not work if both fail; by independence (and the theorem on complements), the probability of this is $0.2 \cdot 0.2 = 0.04$. So the unit works with probability $0.96$. By mutual independence, $X$ is independent of the unit working, that is, of the event $Y \cup Z$ (just as in part c) of the reliability example: $\P(X \cap (Y \cup Z)) = \P(X)\,\P(Y \cup Z)$), so
+    $$\P = 0.95 \cdot 0.96 = 0.912.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>The events $A$ and $B$ are independent, $\P(A) = 0.3$, and $\P(B) = 0.4$. What is the probability that a) at least one; b) exactly one of them occurs? (Enter the result of part b).)</p>
+  <div class="check" data-answer="0.46" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>By independence, $\P(A \cap B) = 0.3 \cdot 0.4 = 0.12$.</p>
+    <p>a) $\P(A \cup B) = 0.3 + 0.4 - 0.12 = 0.58$. Check with the complement: &ldquo;neither&rdquo; $= \overline{A} \cap \overline{B}$, these are also independent, $\P = 0.7 \cdot 0.6 = 0.42$, and $1 - 0.42 = 0.58$. ✓</p>
+    <p>b) Exactly one: at least one, but not both: $0.58 - 0.12 = 0.46$. (Another way: $\P(A \cap \overline{B}) + \P(\overline{A} \cap B) = 0.3 \cdot 0.6 + 0.7 \cdot 0.4 = 0.18 + 0.28 = 0.46$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>A hat contains three cards: one is red on both sides, another is white on both sides, and the third is red on one side and white on the other. We draw a card at random and (without looking) put it on the table. The side facing up is red. What is the probability that the side facing down is also red? (Give it as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="hint"><p>The answer &ldquo;fifty-fifty, since there are two cards with a red side that could be the one&rdquo; is wrong. How many red <em>sides</em> could be facing up?</p></details>
+  <details class="solution">
+    <p><strong>First solution (with sides).</strong> Each of the $6$ sides is equally likely to end up on top. The condition (&ldquo;red on top&rdquo;) is satisfied by $3$ sides: the $2$ sides of the red–red card and the red side of the mixed card. In $2$ of these cases the bottom side is also red (for the red–red card). So $\P = \frac23$.</p>
+    <p><strong>Second solution (Bayes).</strong> Let $K_1$, $K_2$, $K_3$ be the events that we drew the red–red, the white–white, or the mixed card, respectively (each has probability $\frac13$), and let $F$ = &ldquo;red on top.&rdquo; Then $\P(F \mid K_1) = 1$, $\P(F \mid K_2) = 0$, $\P(F \mid K_3) = \frac12$. So
+    $$\P(K_1 \mid F) = \frac{\frac13}{\frac13 + 0 + \frac16} = \frac{1/3}{1/2} = \frac23.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="word problem">
+  <p>A box contains $10$ coins: $7$ are fair, and $3$ are fake coins with heads on both sides. We take out a coin at random and flip it twice: it comes up heads both times. What is the probability that we took out a fake coin? (Give it as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="12/19" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>Let $H$ = &ldquo;we took out a fake coin,&rdquo; so $\P(H) = 0.3$ and $\P(\overline{H}) = 0.7$, and let $K$ = &ldquo;two heads.&rdquo; With a fake coin, two heads are certain: $\P(K \mid H) = 1$. With a fair coin, one of the four equally likely outcomes of the two flips is favorable: $\P(K \mid \overline{H}) = \frac14$. By Bayes' theorem,
+    $$\begin{aligned}\P(H \mid K) &= \frac{1 \cdot 0.3}{1 \cdot 0.3 + \frac14 \cdot 0.7}\\ &= \frac{0.3}{0.475} = \frac{12}{19} \approx 0.632.\end{aligned}$$
+    The two heads raised the probability of the fake coin from $30\%$ to $63\%$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>Of the messages arriving in an email system, $40\%$ are unsolicited advertising (spam). The word &ldquo;prize&rdquo; appears in $25\%$ of the spam messages but in only $2\%$ of the other messages. An incoming message contains the word &ldquo;prize.&rdquo; What is the probability that it is spam? (Give it as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="25/28" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>Let $S$ = &ldquo;the message is spam&rdquo; and $N$ = &ldquo;the message contains the word.&rdquo; Then $\P(S) = 0.4$, $\P(N \mid S) = 0.25$, and $\P(N \mid \overline{S}) = 0.02$. The two paths have probabilities $\P(N \cap S) = 0.25 \cdot 0.4 = 0.1$ and $\P(N \cap \overline{S}) = 0.02 \cdot 0.6 = 0.012$, so by Bayes' theorem,
+    $$\begin{aligned}\P(S \mid N) &= \frac{0.1}{0.1 + 0.012} = \frac{0.1}{0.112}\\ &= \frac{25}{28} \approx 0.893.\end{aligned}$$
+    Spam filters make their decisions on the same principle, by taking many such &ldquo;telltale&rdquo; words into account together.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>The first box contains $4$ white and $2$ black balls; the second contains $3$ white and $5$ black balls. We take two balls at random from the first box and move them to the second, and then draw a ball from the second box. a) What is the probability that it is white? b) If we drew a white ball, what is the probability that both balls moved were white? (Enter the result of part a) as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="13/30" data-tol="1e-3" data-label="a) $\P =$"></div>
+  <details class="hint"><p>The two balls moved can include $0$, $1$, or $2$ white ones—this is the partition. You get the probabilities of the cases with combinations.</p></details>
+  <details class="solution">
+    <p>Let $B_k$ be the event that $k$ of the balls moved are white ($k = 0, 1, 2$). Two balls can be taken from the first box in $\binom62 = 15$ ways, all equally likely:
+    $$\begin{gathered}\P(B_2) = \frac{\binom42}{15} = \frac{6}{15},\\ \P(B_1) = \frac{4 \cdot 2}{15} = \frac{8}{15},\\ \P(B_0) = \frac{\binom22}{15} = \frac{1}{15}.\end{gathered}$$
+    After the move, the second box contains $10$ balls, of which $3 + k$ are white, so $\P(W \mid B_k) = \frac{3 + k}{10}$, where $W$ = &ldquo;we draw a white ball.&rdquo;</p>
+    <p>a) By the law of total probability,
+    $$\begin{aligned}\P(W) &= \frac{5}{10} \cdot \frac{6}{15} + \frac{4}{10} \cdot \frac{8}{15} + \frac{3}{10} \cdot \frac{1}{15}\\ &= \frac{30 + 32 + 3}{150} = \frac{65}{150} = \frac{13}{30}.\end{aligned}$$</p>
+    <p>b) By Bayes' theorem,
+    $$\begin{aligned}\P(B_2 \mid W) &= \frac{30/150}{65/150} = \frac{30}{65}\\ &= \frac{6}{13} \approx 0.462.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="word problem">
+  <p>The prevalence of a disease is $0.5\%$. The test developed for it has a sensitivity of $98\%$ and a specificity of $97\%$.</p>
+  <p>a) What is the probability that a person who tests positive has the disease? (Rounded to three decimal places, or as a fraction.)</p>
+  <p>b) What is the smallest specificity that would be needed (with the other data unchanged) for a person who tests positive to have the disease with probability at least $50\%$?</p>
+  <div class="check" data-answer="98/695" data-tol="5e-4" data-label="a) $\P =$"></div>
+  <details class="solution">
+    <p>Let $D$ = &ldquo;has the disease&rdquo; and $T$ = &ldquo;tests positive.&rdquo; Then $\P(D) = 0.005$, $\P(T \mid D) = 0.98$, and $\P(T \mid \overline{D}) = 1 - 0.97 = 0.03$.</p>
+    <p>a) The two paths leading to a positive result: $\P(T \cap D) = 0.98 \cdot 0.005 = 0.0049$ and $\P(T \cap \overline{D}) = 0.03 \cdot 0.995 = 0.02985$. So
+    $$\begin{aligned}\P(D \mid T) &= \frac{0.0049}{0.0049 + 0.02985}\\ &= \frac{0.0049}{0.03475} = \frac{98}{695}\\ &\approx 0.141.\end{aligned}$$</p>
+    <p>b) Let the specificity be $f$; then $\P(T \mid \overline{D}) = 1 - f$. The condition is
+    $$\frac{0.0049}{0.0049 + 0.995\,(1 - f)} \ge \frac12.$$
+    The denominator is positive, so multiplying out and rearranging gives $0.0098 \ge 0.0049 + 0.995\,(1 - f)$, that is, $0.995\,(1 - f) \le 0.0049$, so
+    $$\begin{gathered}1 - f \le \frac{0.0049}{0.995} \approx 0.004925,\\ f \ge 0.995075\ldots\end{gathered}$$
+    So the specificity would have to be about $99.51\%$. For a rare disease, the false positive rate has to be pushed below even the prevalence for a positive result to mean &ldquo;more likely sick than not.&rdquo;</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Monty Hall problem">
+  <p>On a game show there are three closed doors; behind one of them is a car, and behind the other two are goats. The contestant chooses a door (say, door $1$). Then the host, who knows where the car is, opens one of the other two doors that has a goat behind it (if both have goats behind them, he chooses between them with equal chances), and then offers the contestant the option of switching to the third, still closed door. Suppose the host opened door $3$. What is the probability that the contestant wins by switching? (Give it as a fraction or rounded to three decimal places.)</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="hint"><p>Let $A_i$ = &ldquo;the car is behind door $i$&rdquo; and $M$ = &ldquo;the host opens door $3$.&rdquo; Compute $\P(M \mid A_i)$ in all three cases!</p></details>
+  <details class="solution">
+    <p>The prior probabilities are $\P(A_1) = \P(A_2) = \P(A_3) = \frac13$. From the host's behavior:</p>
+    <ul>
+      <li>if the car is behind door $1$, he opens door $2$ or door $3$ with equal chances: $\P(M \mid A_1) = \frac12$;</li>
+      <li>if it is behind door $2$, he can only open door $3$: $\P(M \mid A_2) = 1$;</li>
+      <li>if it is behind door $3$, he cannot open that door: $\P(M \mid A_3) = 0$.</li>
+    </ul>
+    <p>By Bayes' theorem,
+    $$\begin{aligned}\P(A_2 \mid M) &= \frac{1 \cdot \frac13}{\frac12 \cdot \frac13 + 1 \cdot \frac13 + 0}\\ &= \frac{1/3}{1/2} = \frac23,\end{aligned}$$
+    and $\P(A_1 \mid M) = \frac13$. So by switching, the contestant wins with probability $\frac23$, and by staying, only with probability $\frac13$.</p>
+    <p><em>Intuitively:</em> the first choice is right with probability $\frac13$, and the host opening a door does not change this (he can always show a goat). By switching, the contestant wins exactly when the first choice was wrong, which has probability $\frac23$. The argument &ldquo;two doors are left, so it's fifty-fifty&rdquo; is wrong because the host does <em>not</em> open a door at random: his decision carries information.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Let $0 \lt \P(A)$ and $0 \lt \P(B) \lt 1$. Prove that</p>
+  <p>a) if $\P(A \mid B) \gt \P(A)$, then $\P(B \mid A) \gt \P(B)$ (that is, if $B$ &ldquo;favors&rdquo; $A$, then $A$ also &ldquo;favors&rdquo; $B$);</p>
+  <p>b) if $\P(A \mid B) \gt \P(A)$, then $\P(A \mid \overline{B}) \lt \P(A)$.</p>
+  <details class="hint"><p>a) Rewrite both inequalities as a comparison of $\P(A \cap B)$ with the product $\P(A)\,\P(B)$! b) By the law of total probability, $\P(A)$ is a weighted mean of the two conditional probabilities.</p></details>
+  <details class="solution">
+    <p>a) Since $\P(B) \gt 0$, the condition $\frac{\P(A \cap B)}{\P(B)} \gt \P(A)$ is equivalent to $\P(A \cap B) \gt \P(A)\,\P(B)$. Dividing this by $\P(A) \gt 0$ gives $\frac{\P(A \cap B)}{\P(A)} \gt \P(B)$, that is, $\P(B \mid A) \gt \P(B)$. (Every step is an equivalence, so the two statements are in fact equivalent: both say that $\P(A \cap B) \gt \P(A)\,\P(B)$.)</p>
+    <p>b) Let $q = \P(B)$, $0 \lt q \lt 1$. By the law of total probability,
+    $$\P(A) = q\,\P(A \mid B) + (1 - q)\,\P(A \mid \overline{B}).$$
+    If we had $\P(A \mid \overline{B}) \ge \P(A)$, then, because of the condition $\P(A \mid B) \gt \P(A)$, the right-hand side would be greater than $q\,\P(A) + (1 - q)\,\P(A) = \P(A)$—a contradiction. So $\P(A \mid \overline{B}) \lt \P(A)$.</p>
+    <p><em>Remark:</em> in words: if the presence of a symptom increases the probability of a disease, then its absence decreases it. The condition of part b) needs $\P(B) \lt 1$, since otherwise $\overline{B}$ would have probability $0$ and $\P(A \mid \overline{B})$ would not be defined.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>A die in the shape of a regular tetrahedron has four faces: one is red, one is blue, one is green, and the fourth is painted with all three colors. We toss it and look at its bottom face; each of the four faces is equally likely to end up on the bottom. Let $A$, $B$, $C$ be the events that the bottom face has red, blue, or green on it, respectively. Prove that $A$, $B$, $C$ are pairwise independent but not mutually independent!</p>
+  <details class="solution">
+    <p>Red appears on two faces (the red one and the three-colored one), so $\P(A) = \frac24 = \frac12$; similarly, $\P(B) = \P(C) = \frac12$.</p>
+    <p>Two colors appear together only on the three-colored face, so $\P(A \cap B) = \P(A \cap C) = \P(B \cap C) = \frac14 = \frac12 \cdot \frac12$. All three pairs are independent.</p>
+    <p>All three colors also appear together only on the three-colored face: $\P(A \cap B \cap C) = \frac14$, but $\P(A)\,\P(B)\,\P(C) = \frac18$. So the three events are not mutually independent. (Intuitively: if we know that the bottom face has both red and blue on it, then it can only be the three-colored face, so it certainly has green as well: $\P(C \mid A \cap B) = 1 \ne \frac12$.) This example is due to the Russian mathematician Sergei Bernstein.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Probability is a set function $\P\colon \mathcal E \to \R$ with $\P(A) \ge 0$, $\P(\Omega) = 1$, and $\P(A \cup B) = \P(A) + \P(B)$ for mutually exclusive events (Kolmogorov's axioms). Every further property follows from these: $\P(\emptyset) = 0$, $\P(\overline{A}) = 1 - \P(A)$, monotonicity, inclusion–exclusion.</li>
+    <li>On a finite sample space, a probability is determined by the probabilities of the outcomes, which are nonnegative and add up to $1$; the classical model is a special case of this.</li>
+    <li>Conditional probability: $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}$ if $\P(B) \gt 0$; $B$ becomes the new sample space. This is also a probability. In general, $\P(A \mid B) \ne \P(B \mid A)$.</li>
+    <li>Multiplication rule: $\P(A \cap B) = \P(B)\,\P(A \mid B)$; on a tree diagram, we multiply along the branches and add up the favorable paths.</li>
+    <li>Law of total probability: for a partition, $\P(A) = \sum \P(A \mid B_i)\,\P(B_i)$.</li>
+    <li>Bayes' theorem: $\P(B_k \mid A) = \P(A \mid B_k)\,\P(B_k) / \P(A)$, where $\P(A)$ is computed with the law of total probability—after the observation, the prior probability becomes the posterior probability. For a rare event, false positives can outnumber true positives.</li>
+    <li>$A$ and $B$ are independent if $\P(A \cap B) = \P(A)\,\P(B)$, that is (if $\P(B) \gt 0$), $\P(A \mid B) = \P(A)$. Their complements are also independent. Mutually exclusive events with positive probabilities are never independent. For several events, pairwise independence is weaker than mutual independence.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combinatorial Geometry</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-06">
+<main class="lesson">
+
+<h1>Combinatorial Geometry</h1>
+<p class="lead">Points, lines, convex sets, lattice points, colorings, and coverings: in these problems geometry is only the stage, and the decisive idea is combinatorial. We meet the convex hull, Radon's theorem and Helly's theorem, the Erdős–Szekeres theorem on convex polygons, Pick's theorem, the simplest theorem on colorings of the plane, and finally the bounding methods for covering and packing problems — all of it tried out on olympiad problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are a few questions that look geometric at first glance, yet none of them needs angle chasing or similarity:</p>
+<ol>
+  <li><strong>Esther Klein's question (1933).</strong> Five points are given in the plane, no three of them collinear. Is it always possible to choose four of them that are the vertices of a convex quadrilateral?</li>
+  <li><strong>Covering three at a time.</strong> We know that any three of finitely many points can be covered by a disk of radius $1$. Can all of them be covered by a single disk of radius $1$?</li>
+  <li><strong>Area by counting.</strong> Every vertex of a polygon is a lattice point. Can its area be computed just from how many lattice points lie in its interior and how many on its boundary?</li>
+  <li><strong>A colored plane.</strong> Every point of the plane is painted red or blue. Must there be two points of the same color at distance exactly $1$?</li>
+  <li><strong>Coins in a box.</strong> How many disks of diameter $1$ fit without overlapping in a square of side $10$? More than $100$?</li>
+</ol>
+<p>The answer to every one of these questions is yes, and behind each of them stands a general tool. This lesson builds on <a href="../6/6-combinatorics-06.html">extremal elements</a> (the extremal principle), the <a href="../6/6-combinatorics-03.html">pigeonhole principle at the competition level</a>, the circle of ideas around <a href="../7/7-combinatorics-02.html">Ramsey's theorem</a>, the <a href="../5/5-geometry-05.html">coordinate formula for area</a>, and <a href="../6/6-geometry-09.html">area bounds</a>.</p>
+
+<h2>Convex Sets and the Convex Hull</h2>
+
+<div class="box def" data-title="convex set">
+  <p>A set $K$ of points in the plane is <strong>convex</strong> if, together with any two of its points, it contains the whole segment joining them: if $P, Q \in K$, then $\seg{PQ} \subseteq K$.</p>
+</div>
+<p>Examples of convex sets: a point, a segment, a line, a half-plane (open or closed), a triangular region, a disk, every convex polygonal region, the whole plane — and, by convention, the empty set. Not convex: a circle (the interior points of a chord joining two of its points are not on it), an annulus, a &ldquo;star,&rdquo; an L-shaped polygonal region.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 540 200" role="img" aria-label="Left: a convex polygonal region with a segment joining two of its points; middle: an L-shaped nonconvex shape that the segment leaves; right: a set of points and its convex hull">
+    <polygon points="30,150 60,45 140,30 168,112 112,172" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="62" y1="130" x2="138" y2="60" stroke="var(--green)" stroke-width="3"/>
+    <circle cx="62" cy="130" r="4" fill="var(--green)"/><circle cx="138" cy="60" r="4" fill="var(--green)"/>
+    <text x="100" y="194" text-anchor="middle" font-size="20" fill="currentColor">convex</text>
+    <polygon points="200,40 340,40 340,90 262,90 262,168 200,168" fill="var(--warn-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="228" y1="150" x2="320" y2="62" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>
+    <circle cx="228" cy="150" r="4" fill="var(--red)"/><circle cx="320" cy="62" r="4" fill="var(--red)"/>
+    <text x="270" y="194" text-anchor="middle" font-size="20" fill="currentColor">not convex</text>
+    <polygon points="378,120 412,48 480,36 526,100 478,164 404,166" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <g fill="var(--thm)">
+      <circle cx="378" cy="120" r="4.5"/><circle cx="412" cy="48" r="4.5"/><circle cx="480" cy="36" r="4.5"/>
+      <circle cx="526" cy="100" r="4.5"/><circle cx="478" cy="164" r="4.5"/><circle cx="404" cy="166" r="4.5"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="440" cy="96" r="3.5"/><circle cx="476" cy="90" r="3.5"/><circle cx="452" cy="132" r="3.5"/><circle cx="420" cy="122" r="3.5"/>
+    </g>
+    <text x="452" y="194" text-anchor="middle" font-size="20" fill="currentColor">convex hull</text>
+  </svg>
+  <figcaption>Left: the segment joining any two points of a convex set stays in the set. Middle: the dashed segment sticks out of the L-shaped region. Right: the convex hull of ten points is a hexagon; the six vertices (colored points) are the extreme points of the hull, and the other four points lie inside it.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="intersection of convex sets">
+  <p>The intersection of any number (even infinitely many) of convex sets is convex.</p>
+</div>
+<div class="box proof">
+  <p>If $P$ and $Q$ lie in the intersection, then they lie in each of the sets, and since each set is convex, each contains the segment $\seg{PQ}$. Hence the segment lies in the intersection as well.</p>
+</div>
+<p>This fails for unions: the union of two disjoint disks is not convex. The lemma on intersections is what makes the following definition possible.</p>
+
+<div class="box def" data-title="convex hull, extreme point">
+  <p>The <strong>convex hull</strong> $\operatorname{conv} H$ of a point set $H$ is the intersection of all convex sets containing $H$. By the lemma it is convex, so it is the <em>smallest</em> convex set containing $H$: every convex set containing $H$ contains it.</p>
+  <p>A point $P$ of a convex set $K$ is an <strong>extreme point</strong> if it is not an interior point of any segment whose endpoints lie in $K$. The extreme points of a convex polygonal region are exactly its vertices; the extreme points of a disk are the points of its bounding circle.</p>
+</div>
+
+<p>Intuitively: if we drove a nail in at each point and snapped a stretched rubber band around them, the rubber band would trace out the boundary of the convex hull. For a finite set this is exactly what happens:</p>
+
+<div class="box thm" data-title="convex hull of a finite point set">
+  <p>Let $H$ be a finite set of points in the plane, not all on one line. Then:</p>
+  <ol>
+    <li>$\operatorname{conv} H$ is a convex polygonal region all of whose vertices are points of $H$ (these are the extreme points of the hull, called the <strong>hull vertices</strong> for short);</li>
+    <li>a point $P \in H$ is a vertex of the hull if and only if there is a line through $P$ with all the other points of $H$ on one open side of it;</li>
+    <li>if $V$ and $W$ are two adjacent vertices of the hull, then every point of $H$ lies on the same (closed) side of the line $VW$;</li>
+    <li>every point of $H$ that is not a vertex lies in some (closed) triangle whose vertices are hull vertices.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>Constructing the polygon (&ldquo;gift wrapping&rdquo;).</strong> Let $V_1$ be the point with the smallest first coordinate (if there are several, the lowest of them). Every other point lies on the closed right side of the vertical line through it (those on the same vertical lie above $V_1$), and there is no point on the downward vertical ray. Rotate the ray starting downward from $V_1$ counterclockwise until it first hits a point of $H$; if it hits several at once, choose the farthest. This is $V_2$, and there is no point of $H$ on one side of the line $V_1V_2$. Now we keep rotating in the same way about $V_2$, and so on. At every step all of $H$ stays on one closed side of the current line $V_iV_{i+1}$, and the direction of rotation is always the same, so after finitely many steps we return to $V_1$. The resulting polygon $V_1V_2\ldots V_k$ lies on the same side of each of its side lines, so it is convex, and it contains $H$. Since in case of a tie we always choose the farthest point, no $V_i$ falls on the segment between its two neighbors (otherwise, in the previous step we would have chosen the neighbor farther than $V_i$), so each one is a genuine vertex. (This part is an &ldquo;algorithm&rdquo;; a full formalization is tedious but contains no new idea.)</p>
+  <p><strong>The polygon is the convex hull.</strong> Denote the polygonal region by $K$. $K$ is convex and contains $H$, so $\operatorname{conv} H \subseteq K$. Conversely, the diagonals drawn from the vertex $V_1$ cut $K$ into the triangles $V_1V_iV_{i+1}$ ($i = 2, \ldots, k-1$). Every convex set containing $H$ contains the points $V_1, V_i, V_{i+1}$, and hence (applying convexity twice: first to the side $\seg{V_iV_{i+1}}$, then to the segments joining $V_1$ to its points) the whole triangle $V_1V_iV_{i+1}$. Thus $K \subseteq \operatorname{conv} H$, that is, $K = \operatorname{conv} H$. This settles 1 and 3, and 4 as well: a point of $H$ that is not a vertex lies in $K$, hence in one of the triangles $V_1V_iV_{i+1}$.</p>
+  <p><strong>Statement 2.</strong> If $P = V_i$ is a vertex, then a line through $V_i$ running outside the angle formed by the side lines $V_{i-1}V_i$ and $V_iV_{i+1}$ (for example, the line parallel to $V_{i-1}V_{i+1}$) works: all of $K \setminus \{V_i\}$ lies on one side of it. If, however, $P$ is not a vertex, then by item 4 it lies in some triangle $XYZ$ ($X, Y, Z \in H$, all different from $P$); one open side of a line through $P$ cannot contain all three vertices, because then it would contain the whole triangle, and $P$ along with it.</p>
+</div>
+
+<div class="box method" data-title="the hull and the extremal principle">
+  <p>The convex hull is the geometric embodiment of the <a href="../6/6-combinatorics-06.html">extremal principle</a>. The most common tricks:</p>
+  <ul>
+    <li>The point with the smallest (largest) first coordinate (in case of a tie, the lowest or the highest of them), the endpoints of the farthest pair of points, and in general a point that is the <em>unique</em> &ldquo;outermost&rdquo; one in a given direction are always hull vertices.</li>
+    <li>On one side of a side line of the hull there are <em>no</em> points: this &ldquo;free side&rdquo; is the starting point of many constructions.</li>
+    <li>Case analysis by the number of hull vertices (for example, for five points: $5$, $4$, or $3$ vertices) — see Esther Klein's theorem and IMO 1995/3 below.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-0.6,6.3,7.4,-1.9" data-hint="Drag the points! Watch how many vertices the hull has and which four points form a convex quadrilateral.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const init = [[0.3, 0.4], [6.8, 0.7], [3.4, 5.7], [2.5, 1.7], [4.4, 2.7]];
+    const names = 'ABCDE';
+    const P = init.map((c, i) => b.create('point', c, {name: names[i], size: narrow ? 5 : 6, showInfobox: false,
+      label: {offset: [8, 10], fontSize: fs + 1}}));
+    const cross = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]);
+    const hull = (pts) => {
+      const s = pts.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const lo = [], up = [];
+      for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-9) lo.pop(); lo.push(p); }
+      for (const p of s.slice().reverse()) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 1e-9) up.pop(); up.push(p); }
+      return lo.slice(0, -1).concat(up.slice(0, -1));
+    };
+    const pts = () => P.map((p, i) => [p.X(), p.Y(), i]);
+    const quad = () => {
+      const a = pts();
+      for (let skip = 4; skip >= 0; skip--) { const h = hull(a.filter((_, i) => i !== skip)); if (h.length === 4) return h; }
+      return null;
+    };
+    const H = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.blue, strokeWidth: 2, fillColor: C.blue, fillOpacity: 0.12}, T));
+    H.updateDataArray = function () { const h = hull(pts()); this.dataX = h.map(p => p[0]).concat([h[0][0]]); this.dataY = h.map(p => p[1]).concat([h[0][1]]); };
+    const Q = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.orange, strokeWidth: 3, dash: 2}, T));
+    Q.updateDataArray = function () { const q = quad(); if (!q) { this.dataX = []; this.dataY = []; return; }
+      this.dataX = q.map(p => p[0]).concat([q[0][0]]); this.dataY = q.map(p => p[1]).concat([q[0][1]]); };
+    P.forEach((p, i) => {
+      const c = () => hull(pts()).some(q => q[2] === i) ? C.blue : C.red;
+      p.setAttribute({fillColor: c, strokeColor: c});
+    });
+    b.create('text', [-0.4, -0.75, () => 'number of hull vertices: ' + hull(pts()).length],
+      Object.assign({fontSize: fs, strokeColor: C.blue, anchorY: 'middle'}, T));
+    b.create('text', [-0.4, -1.4, () => { const q = quad(); return q ? 'convex quadrilateral: ' + q.map(p => names[p[2]]).join('') : 'three points are collinear'; }],
+      Object.assign({fontSize: fs, strokeColor: C.orange, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>Five movable points and their convex hull (blue). Blue point: a hull vertex; red point: lies inside the hull. The orange dashed quadrilateral is a convex quadrilateral formed by four of the points — no matter how you move the points, there is always one (Esther Klein's theorem, see below).</figcaption>
+</figure>
+
+<h2>Radon's Theorem and Helly's Theorem</h2>
+<p>The following surprisingly useful observation is about when two convex sets intersect.</p>
+
+<div class="box lemma" data-title="Radon's theorem in the plane">
+  <p>Any four points of the plane can be split into two disjoint nonempty groups so that the convex hulls of the two groups have a common point.</p>
+</div>
+<div class="box proof">
+  <p>If two of the points coincide, let the two groups be these two points, one in each. If three points are collinear, put the middle one alone and the two outer ones in the other group: the middle one lies on the segment between the two outer ones. (This also works if all four are collinear.) The remaining point(s) can go into either group: enlarging a group only enlarges its convex hull, so the common point survives.</p>
+  <p>What remains is the case in which no three of the points are collinear. By the theorem on the hull, the convex hull of the four points is a triangle or a quadrilateral.</p>
+  <ul>
+    <li>If it is a triangle $ABC$, then the fourth point $D$ lies in the triangle: the groups are $\{D\}$ and $\{A, B, C\}$.</li>
+    <li>If it is a convex quadrilateral $ABCD$ (in this cyclic order), then its diagonals intersect: the groups are $\{A, C\}$ and $\{B, D\}$.</li>
+  </ul>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="The two cases of a Radon partition: a triangle with an interior point, and a convex quadrilateral with intersecting diagonals">
+    <polygon points="30,170 210,170 112,30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <circle cx="30" cy="170" r="4.5" fill="var(--def)"/><circle cx="210" cy="170" r="4.5" fill="var(--def)"/><circle cx="112" cy="30" r="4.5" fill="var(--def)"/>
+    <circle cx="116" cy="122" r="5.5" fill="var(--red)"/>
+    <g font-size="20" font-style="italic" fill="currentColor">
+      <text x="14" y="188">A</text><text x="214" y="188">B</text><text x="118" y="24">C</text>
+    </g>
+    <text x="126" y="126" font-size="20" font-style="italic" fill="var(--red)">D</text>
+    <polygon points="290,160 470,170 490,50 330,40" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="290" y1="160" x2="490" y2="50" stroke="var(--def)" stroke-width="3"/>
+    <line x1="470" y1="170" x2="330" y2="40" stroke="var(--red)" stroke-width="3"/>
+    <circle cx="290" cy="160" r="4.5" fill="var(--def)"/><circle cx="490" cy="50" r="4.5" fill="var(--def)"/>
+    <circle cx="470" cy="170" r="4.5" fill="var(--red)"/><circle cx="330" cy="40" r="4.5" fill="var(--red)"/>
+    <circle cx="396" cy="101.7" r="4" fill="currentColor"/>
+    <g font-size="20" font-style="italic" fill="currentColor">
+      <text x="272" y="176">A</text><text x="474" y="190">B</text><text x="494" y="46">C</text><text x="314" y="36">D</text>
+    </g>
+  </svg>
+  <figcaption>The two cases of a Radon partition for four points in general position. Left: the point $D$ lies in the triangle $ABC$. Right: the two diagonals $\seg{AC}$ and $\seg{BD}$ of the convex quadrilateral intersect.</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: Radon's theorem in any dimension</summary>
+  <p>In $d$-dimensional space, any $d + 2$ points can be split into two parts whose convex hulls intersect. The proof is algebraic: for the points $P_1, \ldots, P_{d+2}$ we look for real numbers $\lambda_1, \ldots, \lambda_{d+2}$, not all zero, such that
+  $$\sum_i \lambda_i \vec{P_i} = \vec 0 \quad\text{and}\quad \sum_i \lambda_i = 0.$$
+  This is a system of $d + 1$ homogeneous linear equations in $d + 2$ unknowns, so it has a nontrivial solution. Put the points with positive $\lambda_i$ into the group $I$ and the rest into $J$, and let $s = \sum_{i \in I} \lambda_i \gt 0$. Then the point
+  $$\sum_{i\in I} \frac{\lambda_i}{s}\vec{P_i} = \sum_{j\in J} \frac{-\lambda_j}{s}\vec{P_j}$$
+  is a weighted average of the points of each group, with nonnegative weights summing to $1$, so it lies in both convex hulls. In the plane $d = 2$: four points.</p>
+</details>
+
+<div class="box thm" data-title="Helly's theorem in the plane">
+  <p>Let $K_1, K_2, \ldots, K_n$ ($n \ge 3$) be finitely many convex sets in the plane. If any three of them have a common point, then all $n$ sets have a common point.</p>
+</div>
+<p><strong>How could we come up with the proof?</strong> If any three of four sets have a common point, then we have four &ldquo;witness points&rdquo;: each lies in all the sets except one. And for four points we have Radon's theorem, which gives a point lying &ldquo;on both sides at once.&rdquo;</p>
+<div class="box proof">
+  <p><strong>The case $n = 4$.</strong> For each $i$, choose a point $P_i$ that lies in all three sets other than $K_i$ (such a point exists, since the other three sets have a common point). By Radon's theorem, the set $\{P_1, P_2, P_3, P_4\}$ can be split into two groups $S$ and $S'$ whose convex hulls have a common point $X$. We show that $X$ lies in all four sets. Fix $j$. The point $P_j$ lies in only one of $S$ and $S'$; say it is not in $S$. Then every point $P_i$ of $S$ has $i \ne j$, so $P_i \in K_j$. Since $K_j$ is convex and contains $S$, it also contains $\operatorname{conv} S$, and hence $X$. (If $P_j \notin S'$, argue the same way with $S'$.) Therefore $X \in K_1 \cap K_2 \cap K_3 \cap K_4$.</p>
+  <p><strong>Induction.</strong> For $n = 3$ the statement is the hypothesis itself, and we have just done $n = 4$. Suppose it holds for some $n \ge 4$, and let $n + 1$ sets satisfying the condition be given. Replace the last two by their intersection: $K' = K_n \cap K_{n+1}$, which is also convex. The family $K_1, \ldots, K_{n-1}, K'$ consists of $n$ sets, and any three of them have a common point: if $K'$ is not among the three, this is the hypothesis; if it is, then $K_i \cap K_j \cap K' = K_i \cap K_j \cap K_n \cap K_{n+1}$, and these four sets satisfy the hypothesis of the case $n = 4$, so their intersection is nonempty. By the inductive hypothesis, the sets $K_1, \ldots, K_{n-1}, K'$ have a common point — and this is exactly a common point of all $n + 1$ original sets.</p>
+</div>
+
+<div class="box note" data-title="the hypotheses cannot be dropped">
+  <ul>
+    <li><strong>&ldquo;Three&rdquo; cannot be replaced by &ldquo;two.&rdquo;</strong> The three side lines of a triangle intersect pairwise, but they have no common point. (On a line, however, pairwise intersection is already enough: if finitely many intervals intersect pairwise, then the largest left endpoint is at most the smallest right endpoint, and every point between these two is common to all of them. This is the one-dimensional form of Helly's theorem.)</li>
+    <li><strong>Finiteness is needed.</strong> Any finitely many of the half-planes $y \ge k$ ($k = 1, 2, 3, \ldots$) intersect, but all of them together have no common point. For infinitely many sets the theorem remains true if the sets are closed and bounded.</li>
+    <li><strong>Convexity is needed.</strong> For circles (not disks!) the theorem fails: it is easy to draw four circles any three of which have a common point while the four do not.</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="how do we apply Helly's theorem?">
+  <p>We rarely see Helly's theorem applied &ldquo;bare.&rdquo; An application almost always starts with a <strong>reformulation</strong>: we look for whatever answers the question of the problem (a center, a line, a direction), and to each piece of data we assign the set of &ldquo;good&rdquo; positions that work for that one piece of data. The problem then becomes: <em>do all these sets have a common element?</em> Here is what has to be checked:</p>
+  <ol>
+    <li>the assigned sets are convex (disks, half-planes, strips, intersections of these);</li>
+    <li>there are finitely many sets (or they are closed and bounded);</li>
+    <li>the &ldquo;any three&rdquo; case can be handled — this is the real content of the problem, but now it concerns only three pieces of data.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="covering with a unit disk">
+  <p><strong>Problem.</strong> Any three of finitely many (at least three) points in the plane can be covered by a (closed) disk of radius $1$. Prove that all the points can be covered by a single disk of radius $1$.</p>
+  <p><strong>Reformulation.</strong> A disk of radius $1$ with center $X$ covers the point $P$ if and only if $XP \le 1$, that is, if $X$ lies in the disk $D_P$ of radius $1$ centered at $P$. So the center we are looking for is a common point of the disks $D_P$.</p>
+  <p><strong>Helly.</strong> The disks $D_P$ are convex, and there are finitely many of them, at least three. For any three of them, $D_P, D_Q, D_R$, the points $P, Q, R$ are covered by a unit disk with some center $X$, that is, $X \in D_P \cap D_Q \cap D_R$. By Helly's theorem, there is a point $X$ lying in every $D_P$, and the unit disk centered at $X$ covers every point.</p>
+  <p><strong>Why does this idea work?</strong> The object we are looking for is the <em>center</em> of the covering disk. Reversing the relation &ldquo;who covers whom&rdquo; — $P$ lies in the disk $\iff$ the center lies in the disk around $P$ — is the most important trick of the whole Helly method.</p>
+</div>
+
+<div class="box example" data-title="a common transversal line — a Santaló-type problem">
+  <p><strong>Problem.</strong> Finitely many vertical segments lie in the plane, on lines with distinct first coordinates. We know that for any three of them there is a line meeting all three. Prove that there is a line meeting all of them.</p>
+  <p><strong>The parameter plane.</strong> A vertical line can meet at most one segment, so (when there are at least three segments) only nonvertical lines come into question: they have the form $y = mx + c$, and each is determined uniquely by the pair of numbers $(m,\,c)$. Let the $i$th segment be the part $a_i \le y \le b_i$ of the line $x = x_i$. The line $y = mx + c$ meets it if and only if
+  $$a_i \le m x_i + c \le b_i.$$
+  In the $(m,\,c)$ &ldquo;parameter plane&rdquo; this is a closed strip between two parallel lines, the set $S_i$ (the intersection of two closed half-planes; see <a href="../5/5-geometry-06.html">the lesson on equations of lines</a>), so it is convex.</p>
+  <p><strong>Helly.</strong> By hypothesis, any three of the $S_i$ have a common point (the parameter pair of a line meeting the three segments). By Helly's theorem, all the strips have a common point $(m,\,c)$ — and this line meets every segment.</p>
+  <p><strong>What should we watch out for?</strong> We applied Helly's theorem not in the &ldquo;real&rdquo; plane but in a <em>parameter space</em>. This is common: convexity has to be checked where the sets live. The &ldquo;distinct first coordinates&rdquo; condition is needed so that vertical lines do not have to be dealt with separately.</p>
+</div>
+
+<h2>Convex Polygons in Point Sets</h2>
+
+<div class="box def" data-title="general position, convex position">
+  <p>A finite point set is in <strong>general position</strong> if no three of its points are collinear. It is in <strong>convex position</strong> if each of its points is a vertex of the convex hull; then the points (in the cyclic order of the hull) are the vertices of a convex polygon. We say that four points in general position <strong>form a convex quadrilateral</strong> if they are in convex position.</p>
+</div>
+
+<div class="box lemma" data-title="four points">
+  <p>Four points in general position form a convex quadrilateral if and only if none of them lies in the triangle formed by the other three.</p>
+</div>
+<div class="box proof">
+  <p>If one of the points lies in the triangle of the other three, then it is not a vertex of the hull (the theorem on the hull, item 2: every line through it has some vertex of the triangle on each side). If, on the other hand, all four points are vertices, then none of them lies in the triangle of the others, for the same reason. Together the two statements give the lemma: the convex hull is either a quadrilateral or a triangle, and in the latter case the fourth point lies inside it.</p>
+</div>
+
+<div class="box thm" data-title="Esther Klein's theorem">
+  <p>Among any five points in general position, one can always choose four that form a convex quadrilateral.</p>
+</div>
+<div class="box proof">
+  <p>We split into cases by the number of vertices of the convex hull.</p>
+  <p><strong>The hull has $5$ or $4$ vertices.</strong> Any four vertices are in convex position: the vertices form a convex polygon, and of any four of its vertices, none lies in the triangle of the other three (through each vertex there is a line with all the other vertices on one side).</p>
+  <p><strong>The hull is a triangle</strong> $ABC$, and the other two points $D$ and $E$ lie inside it. The line $DE$ passes through none of the vertices $A$, $B$, $C$, so by the pigeonhole principle two vertices, say $A$ and $B$, lie on the same side of the line. We claim that $A, B, E, D$ form a convex quadrilateral. By the lemma it suffices to show that none of the points lies in the triangle of the other three.</p>
+  <ul>
+    <li>If $E$ lay in the triangle $ABD$, then the ray from $D$ through $E$ would leave the triangle $ABD$ through the side $\seg{AB}$, so the line $DE$ would separate $A$ and $B$ — a contradiction. Likewise, $D$ does not lie in the triangle $ABE$.</li>
+    <li>If $A$ lay in the triangle $BDE$, then the ray from $B$ through $A$ would meet the side $\seg{DE}$, so the line $AB$ would separate $D$ and $E$. This is impossible, because $D$ and $E$ are inside the triangle $ABC$, hence on the same side of the line $AB$ (the side of $C$). Likewise, $B$ does not lie in the triangle $ADE$.</li>
+  </ul>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 200" role="img" aria-label="Points D and E inside triangle ABC; A and B lie on one side of the line DE, and the quadrilateral ABED is convex">
+    <polygon points="40,180 300,180 170,20" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <line x1="0" y1="142" x2="340" y2="108" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="40,180 300,180 220,120 120,130" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 4"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="180" r="4.5"/><circle cx="300" cy="180" r="4.5"/><circle cx="170" cy="20" r="4.5"/>
+      <circle cx="120" cy="130" r="4.5"/><circle cx="220" cy="120" r="4.5"/>
+    </g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="24" y="196">A</text><text x="304" y="196">B</text><text x="176" y="18">C</text>
+      <text x="108" y="124">D</text><text x="222" y="112">E</text>
+    </g>
+  </svg>
+  <figcaption>The line $DE$ splits the vertices $A$, $B$, $C$ into two groups; the two vertices on one side, here $A$ and $B$, form a convex quadrilateral together with $D$ and $E$.</figcaption>
+</figure>
+
+<p>Esther Klein's question hinted at more than this: among sufficiently many points in general position there is also an arbitrarily large convex polygon.</p>
+
+<div class="box thm" data-title="Erdős–Szekeres theorem on convex polygons (statement)">
+  <p>For every integer $n \ge 3$ there is a number $N(n)$ such that among any $N(n)$ points in general position there are $n$ points in convex position, that is, $n$ points forming the vertices of a convex $n$-gon. The smallest such number satisfies
+  $$2^{n-2} + 1 \le N(n) \le \binom{2n-4}{n-2} + 1.$$</p>
+</div>
+<p>Known values: $N(3) = 3$, $N(4) = 5$ (Esther Klein's theorem together with an example of four points not in convex position: a triangle and an interior point), $N(5) = 9$, $N(6) = 17$. <strong>The Erdős–Szekeres conjecture</strong> states that $N(n) = 2^{n-2} + 1$ always; Erdős and Szekeres themselves proved the lower bound with a clever construction. The proof of the upper bound is an argument similar to the recursion we saw for <a href="../7/7-combinatorics-02.html">Ramsey's theorem</a> (for &ldquo;upward&rdquo; and &ldquo;downward&rdquo; bending sequences of points); we do not go into the details here.</p>
+
+<div class="box history">
+  <p>Esther Klein raised the question in 1933 in a Budapest student circle, and she herself proved the statement about five points. Paul Erdős and George Szekeres generalized it in 1935; the problem brought Szekeres and Esther Klein together, and they married, which is why Erdős called it the <em>happy ending problem</em>. $N(5) = 9$ was proved by Endre Makai; the first printed proof appeared in a 1970 paper by Kalbfleisch, Kalbfleisch, and Stanton. $N(6) = 17$ was proved by Szekeres and Lindsay Peters in 2006, with the help of a computer. In 2017 Andrew Suk showed that the conjecture is &ldquo;almost&rdquo; true: $N(n) \le 2^{n + o(n)}$.</p>
+</div>
+
+<div class="box example" data-title="IMO 1995/3">
+  <p><strong>Problem.</strong> Determine all integers $n \gt 3$ for which there exist $n$ points $A_1, \ldots, A_n$ in the plane in general position and $n$ real numbers $r_1, \ldots, r_n$ such that for all $i \lt j \lt k$ the area of the triangle $A_iA_jA_k$ is $r_i + r_j + r_k$.</p>
+  <p><strong>Notation.</strong> Let $[ijk]$ denote the area of the triangle $A_iA_jA_k$.</p>
+  <p><strong>$n = 4$ works:</strong> take the four vertices of the unit square and $r_1 = r_2 = r_3 = r_4 = \tfrac16$, since the triangle formed by any three of the vertices has area $\tfrac12 = 3 \cdot \tfrac16$.</p>
+  <p><strong>Three lemmas.</strong></p>
+  <ol>
+    <li><em>Convex quadrilateral.</em> If $A_iA_jA_kA_l$ is a convex quadrilateral in this order, then splitting it along each of the two diagonals gives $[ijk] + [ikl] = [jkl] + [jli]$. Substituting and simplifying: $r_i + r_k = r_j + r_l$.</li>
+    <li><em>Interior point.</em> If $A_m$ lies inside the triangle $A_iA_jA_k$, then $[ijk] = [mij] + [mjk] + [mki]$, that is, $r_i + r_j + r_k = 3r_m + 2(r_i + r_j + r_k)$, so
+    $$r_i + r_j + r_k = -3r_m.$$</li>
+    <li><em>If $n \ge 5$, the numbers are distinct.</em> Suppose that $r_i = r_j$. Then for any two further indices $k, l$ we have $[ikl] = [jkl]$, so $A_i$ and $A_j$ are equidistant from the line $A_kA_l$. If they are on the same side of the line, then $A_kA_l \parallel A_iA_j$; if they are on different sides, then the line $A_kA_l$ passes through the midpoint $M$ of the segment $\seg{A_iA_j}$. Choose three further indices $k, l, m$ (this is where we need $n \ge 5$). Any two of the lines $A_kA_l$, $A_kA_m$, $A_lA_m$ have a common point (a shared vertex), so at most one of them can be parallel to $A_iA_j$ (otherwise two of them would coincide, and $A_k, A_l, A_m$ would be collinear), and at most one of them can pass through $M$ (two such lines would meet both at their shared vertex and at $M$; $M$ cannot be that vertex, because it lies on the line $A_iA_j$ — so the two lines would coincide). Thus the three lines have at most two &ldquo;slots&rdquo; available — a contradiction.</li>
+  </ol>
+  <p><strong>$n = 5$ is impossible</strong> (and hence so is every $n \ge 5$, since the condition is inherited by any five of the points). Cases by the number of hull vertices:</p>
+  <ul>
+    <li><em>Pentagon</em> $A_1A_2A_3A_4A_5$: the quadrilaterals $A_1A_2A_3A_4$ and $A_1A_2A_3A_5$ are both convex, so $r_1 + r_3 = r_2 + r_4$ and $r_1 + r_3 = r_2 + r_5$. Hence $r_4 = r_5$ — contradicting Lemma 3.</li>
+    <li><em>Quadrilateral</em> $A_1A_2A_3A_4$ with $A_5$ inside: the diagonal $A_1A_3$ cuts the quadrilateral into two triangles, and $A_5$ lies in one of them; likewise it lies in one of the two triangles cut off by the diagonal $A_2A_4$. These two triangles are two different triples chosen from four vertices, so they share two vertices and differ in one vertex each. Lemma 2 gives $-3r_5$ for both, so the $r$-values of the two differing vertices are equal — a contradiction.</li>
+    <li><em>Triangle</em> $A_1A_2A_3$ with $A_4$ and $A_5$ inside: by Lemma 2, $-3r_4 = r_1 + r_2 + r_3 = -3r_5$, so $r_4 = r_5$ — a contradiction.</li>
+  </ul>
+  <p><strong>Answer:</strong> only $n = 4$.</p>
+  <p><strong>On grading.</strong> Full credit requires both directions: the example for $n = 4$ and the impossibility for $n \ge 5$. Points are commonly lost by looking only at the pentagon case, or by not justifying the hull cases (why does an interior point lie in one of the two triangles along a diagonal? — because in general position it lies on neither diagonal).</p>
+</div>
+
+<h2>Lattice Points and Pick's Theorem</h2>
+
+<div class="box def" data-title="lattice polygon">
+  <p>The points of the coordinate plane with integer coordinates are the <strong>lattice points</strong>. A <strong>lattice polygon</strong> is a polygon all of whose vertices are lattice points and whose boundary does not intersect itself (the polygon is a simple polygon &ldquo;without holes&rdquo;). For a lattice polygon, $B$ denotes the number of lattice points on its boundary and $I$ the number of lattice points in its interior. The vertices are included among the lattice points on the boundary.</p>
+</div>
+
+<div class="box thm" data-title="Pick's theorem">
+  <p>The area $T$ of every lattice polygon is
+  $$T = I + \frac{B}{2} - 1.$$</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,6.6,8.6,-1.9" data-hint="Drag the vertices of the triangle! They snap to lattice points.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const XM = 8, YM = 6;
+    const init = [[1, 1], [7, 2], [3, 6]];
+    const P = init.map((c, i) => {
+      const p = b.create('point', c, {name: 'ABC'[i], size: narrow ? 5 : 6, snapToGrid: true, snapSizeX: 1, snapSizeY: 1,
+        showInfobox: false, color: C.blue, label: {offset: [8, 10], fontSize: fs + 1}});
+      p.on('drag', () => {
+        const x = Math.min(XM, Math.max(0, Math.round(p.X()))), y = Math.min(YM, Math.max(0, Math.round(p.Y())));
+        if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+      });
+      return p;
+    });
+    b.create('polygon', P, {fillColor: C.blue, fillOpacity: 0.1, highlight: false, hasInnerPoints: false,
+      borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false, fixed: true}});
+    const cr = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    const status = (x, y) => {
+      const v = P.map(p => [Math.round(p.X()), Math.round(p.Y())]);
+      const s = cr(v[0][0], v[0][1], v[1][0], v[1][1], v[2][0], v[2][1]);
+      if (s === 0) return 0;
+      let zero = false;
+      for (let i = 0; i < 3; i++) {
+        const [ax, ay] = v[i], [bx, by] = v[(i + 1) % 3];
+        const c = cr(ax, ay, bx, by, x, y) * Math.sign(s);
+        if (c < 0) return 0;
+        if (c === 0) zero = true;
+      }
+      return zero ? 2 : 1;
+    };
+    for (let x = 0; x <= XM; x++) for (let y = 0; y <= YM; y++) {
+      b.create('point', [x, y], Object.assign({name: '', withLabel: false,
+        size: () => status(x, y) ? (narrow ? 3 : 4) : 2,
+        strokeColor: () => [C.gray, C.green, C.red][status(x, y)],
+        fillColor: () => [C.gray, C.green, C.red][status(x, y)]}, T));
+    }
+    const counts = () => { let I = 0, B = 0; for (let x = 0; x <= XM; x++) for (let y = 0; y <= YM; y++) { const s = status(x, y); if (s === 1) I++; if (s === 2) B++; } return [I, B]; };
+    const area = () => { const v = P.map(p => [p.X(), p.Y()]); return Math.abs(cr(v[0][0], v[0][1], v[1][0], v[1][1], v[2][0], v[2][1])) / 2; };
+    const f = (v) => String(v);
+    b.create('text', [-0.4, -0.75, () => { const [I, B] = counts(); return area() === 0 ? 'degenerate triangle' : 'I = ' + I + ' (green),  B = ' + B + ' (red)'; }],
+      Object.assign({fontSize: fs, strokeColor: C.fg, anchorY: 'middle'}, T));
+    b.create('text', [-0.4, -1.4, () => { if (area() === 0) return 'area = 0: there is no triangle here'; const [I, B] = counts(); return 'area = ' + f(area()) + ',  I + B/2 − 1 = ' + f(I + B / 2 - 1); }],
+      Object.assign({fontSize: fs, strokeColor: C.blue, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>Move the vertices of the lattice triangle! The green lattice points lie inside the triangle, the red ones on its boundary. For every genuine, nondegenerate triangle, the area (from the coordinate formula) equals $I + \tfrac{B}{2} - 1$.</figcaption>
+</figure>
+
+<p><strong>The plan of the proof.</strong> Let $f(P) = I + \tfrac{B}{2} - 1$ denote the &ldquo;Pick quantity.&rdquo; We show that $f$ behaves exactly like area when polygons are glued together; then we check it directly for simple polygons (rectangles, right triangles), and finally we reduce everything to these by cutting into triangles.</p>
+
+<div class="box lemma" data-title="additivity">
+  <p>Cut the lattice polygon $P$ into two lattice polygons $P_1$ and $P_2$ along a polygonal path whose vertices are lattice points, whose two endpoints lie on the boundary of $P$, and whose other points lie in the interior of $P$. Then $f(P) = f(P_1) + f(P_2)$.</p>
+</div>
+<div class="box proof">
+  <p>Let $k$ be the number of lattice points on the cutting path, including its two endpoints. The interior lattice points of the cutting path are interior points of $P$ and boundary points of $P_1$ and $P_2$, so
+  $$I = I_1 + I_2 + (k - 2).$$
+  The boundary of $P$ consists of two arcs (the parts of the boundaries of $P_1$ and $P_2$ off the cutting path), whose common endpoints are the endpoints of the cut. The boundary of $P_1$ contains the $k$ lattice points of the cutting path and the remaining lattice points of the first arc, and similarly for $P_2$, so $B_1 + B_2 = (B - 2) + 2k$, that is,
+  $$B = B_1 + B_2 - 2k + 2.$$
+  Substituting:
+  $$\begin{aligned} f(P) &= I_1 + I_2 + k - 2 \\ &\quad + \frac{B_1 + B_2}{2} - k + 1 - 1 \\ &= \Bigl(I_1 + \frac{B_1}{2} - 1\Bigr) \\ &\quad + \Bigl(I_2 + \frac{B_2}{2} - 1\Bigr). \end{aligned}$$</p>
+</div>
+
+<p>Area is also additive, so the &ldquo;error&rdquo; $d(P) = T(P) - f(P)$ is additive too: $d(P) = d(P_1) + d(P_2)$. Our goal: $d = 0$ for every lattice polygon.</p>
+
+<div class="box proof">
+  <p><strong>1. Rectangles.</strong> For an $a \times b$ lattice rectangle with sides parallel to the axes, $I = (a-1)(b-1)$ and $B = 2a + 2b$, so $f = ab - a - b + 1 + a + b - 1 = ab = T$.</p>
+  <p><strong>2. Right triangles with legs parallel to the axes.</strong> A diagonal cuts the $a \times b$ rectangle into two congruent right triangles. The point reflection through the center of the rectangle maps lattice points to lattice points (the coordinates of the center are halves of integers) and maps the two triangles onto each other, so their $f$-values are equal. By additivity, $2f(\Delta) = f(\text{rectangle}) = ab$, so $f(\Delta) = \tfrac{ab}{2} = T(\Delta)$.</p>
+  <p><strong>3. Arbitrary lattice triangles.</strong> Enclose the triangle $\Delta$ in the smallest rectangle $R$ with sides parallel to the axes. Each of the four sides of $R$ contains a vertex of the triangle, so (three vertices, four sides) some vertex is at a corner of $R$. There are two possible cases (see the figure): either the other two vertices lie on the two &ldquo;far&rdquo; sides, or one of them is at the opposite corner and the third is anywhere. In both cases $R$ can be cut, by successive cuts along polygonal paths, into $\Delta$, at most three right triangles with legs parallel to the axes, and at most one rectangle (if some piece is degenerate, it is simply left out). By additivity, $d(R)$ is the sum of the $d$-values of the pieces; $d(R) = 0$, and $d = 0$ for the other pieces as well, so $d(\Delta) = 0$.</p>
+  <p><strong>4. Arbitrary lattice polygons.</strong> Induction on the number of vertices. For triangles, step 3 is the base case. If $P$ has $n \ge 4$ vertices, then (see the lemma below) it has a <em>diagonal</em>: a segment joining two of its vertices and running in the interior of the polygon. This cuts $P$ into two lattice polygons with fewer vertices; by the inductive hypothesis $d = 0$ for these, so by additivity $d(P) = 0$ as well.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="Cutting the bounding rectangle into the triangle, right triangles, and a rectangle, in two cases">
+    <rect x="20" y="30" width="220" height="140" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="20,170 240,90 120,30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2.5"/>
+    <g font-size="15" fill="currentColor">
+      <text x="160" y="155" text-anchor="middle">1</text><text x="205" y="58" text-anchor="middle">2</text><text x="48" y="70" text-anchor="middle">3</text>
+    </g>
+    <text x="128" y="108" text-anchor="middle" font-size="17" font-style="italic" fill="var(--def)">Δ</text>
+    <rect x="280" y="30" width="220" height="140" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="280,170 500,30 420,130" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2.5"/>
+    <line x1="420" y1="130" x2="420" y2="170" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="420" y1="130" x2="500" y2="130" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <g font-size="15" fill="currentColor">
+      <text x="325" y="70" text-anchor="middle">1</text><text x="398" y="162" text-anchor="middle">2</text>
+      <text x="460" y="155" text-anchor="middle">3</text><text x="478" y="108" text-anchor="middle">4</text>
+    </g>
+    <text x="410" y="114" text-anchor="middle" font-size="17" font-style="italic" fill="var(--def)">Δ</text>
+  </svg>
+  <figcaption>Cutting up the bounding rectangle. Left: one vertex at a corner, the other two on the two far sides; what remains is three right triangles. Right: two vertices at two opposite corners; what remains is three right triangles ($1$, $2$, $4$) and a rectangle ($3$).</figcaption>
+</figure>
+
+<div class="box lemma" data-title="every polygon has a diagonal">
+  <p>Every (simple) polygon with at least four vertices has a diagonal that runs in the interior of the polygon.</p>
+</div>
+<div class="box proof">
+  <p>Let $A$ be the vertex with the smallest first coordinate (in case of a tie, the lowest). The polygon lies on one side of the vertical line through $A$, and the neighbors of $A$ cannot both lie on this line (both would be above $A$, so the two sides starting from $A$ would overlap and the polygon would not be simple); hence the interior angle at $A$ is less than $180^\circ$. Let the neighbors of $A$ be $X$ and $Y$. If the triangle $AXY$ (boundary included) contains no other vertex, then $\seg{XY}$ is a suitable diagonal. If it does, take among these vertices the one farthest from the line $XY$, call it $D$: the boundary cannot cross the segment joining $A$ and $D$, because the pieces of the boundary reaching into the triangle stay on the &ldquo;$XY$ side&rdquo; of the line through $D$ parallel to $XY$. So $\seg{AD}$ is a suitable diagonal.</p>
+</div>
+
+<div class="box cor" data-title="elementary triangle">
+  <p>If a lattice triangle contains no lattice points other than its vertices (neither in its interior nor on its boundary), then its area is $\tfrac12$. (Pick: $I = 0$, $B = 3$.) Such a triangle is called an <strong>elementary triangle</strong>.</p>
+</div>
+
+<div class="box note" data-title="there is no equilateral lattice triangle">
+  <p>If every vertex of an equilateral triangle is a lattice point, then the square of its side, $a^2$, is an integer (the square of the distance between two lattice points is the sum of the squares of the coordinate differences). Its area $\tfrac{\sqrt3}{4}a^2$ is irrational, but by Pick's theorem $I + \tfrac B2 - 1$ is rational. Therefore there is no equilateral triangle all of whose vertices are lattice points. (The <a href="../5/5-geometry-05.html">coordinate formula for area</a> also shows that the area is rational; Pick's theorem says more: it gives the exact value.)</p>
+</div>
+
+<div class="box warn" data-title="when does Pick's formula fail?">
+  <ul>
+    <li>When the polygon has a <strong>hole</strong>: for example, after cutting the middle unit square out of a $3 \times 3$ lattice square, the area is $8$, but the boundary consists of the outer and the inner square, $B = 12 + 4 = 16$, $I = 0$, so $I + \tfrac B2 - 1 = 0 + 8 - 1 = 7$. (With $h$ holes, the correct formula is $I + \tfrac B2 - 1 + h$.)</li>
+    <li>When the vertices are <strong>not lattice points</strong>.</li>
+    <li>There is no analogue <strong>in space</strong>: the tetrahedron with vertices $(0,\,0,\,0)$, $(1,\,0,\,0)$, $(0,\,1,\,0)$, $(1,\,1,\,m)$ ($m$ a positive integer) contains no lattice points other than its vertices, yet its volume is $\tfrac m6$, which is arbitrarily large as $m$ grows (Reeve's example).</li>
+    <li>$B$ is the number of <em>all</em> lattice points on the boundary, not just the number of vertices. The segment between $(x_1,\,y_1)$ and $(x_2,\,y_2)$ contains $\gcd(\abs{x_2 - x_1},\,\abs{y_2 - y_1}) + 1$ lattice points, endpoints included.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="a single interior lattice point">
+  <p><strong>Problem.</strong> The sides of the lattice triangle $ABC$ contain no lattice points other than the vertices, and its interior contains exactly one lattice point, $P$. Prove that $P$ is the centroid of the triangle.</p>
+  <p><strong>Idea.</strong> Join $P$ to the vertices: we get three smaller lattice triangles, and Pick's theorem applies to them as well.</p>
+  <p><strong>Solution.</strong> The points of the segment $\seg{PA}$ other than $P$ and $A$ lie in the interior of the triangle, so none of them is a lattice point (otherwise $I \ge 2$). The same holds for $\seg{PB}$ and $\seg{PC}$. So the only lattice points on the boundary of the triangle $PAB$ are its three vertices, and its interior is the part of the interior of $ABC$ not containing $P$, where there are no lattice points. By Pick's theorem, $[PAB] = 0 + \tfrac32 - 1 = \tfrac12$, and likewise $[PBC] = [PCA] = \tfrac12$. Hence $[PBC] = \tfrac13[ABC]$, that is, the distance from $P$ to the line $BC$ is one third of the altitude from $A$.</p>
+  <p>Such points (on the side of $A$) form a line parallel to $BC$, and the centroid $S$ also lies on it, since $S$ lies on the median from $A$, one third of the way along it from the side $BC$. In the same way, $P$ and $S$ both lie on a certain line parallel to $CA$. These two lines are not parallel, so they have exactly one common point, and therefore $P = S$.</p>
+  <p><strong>Remark.</strong> The area of the triangle is $1 + \tfrac32 - 1 = \tfrac32$. Such a triangle exists: for example, the one with vertices $(0,\,0)$, $(2,\,1)$, $(1,\,2)$, whose centroid is the lattice point $(1,\,1)$.</p>
+</div>
+
+<h2>Colorings of the Plane: Monochromatic Pairs of Points</h2>
+<p>By <a href="../7/7-combinatorics-02.html">Ramsey's theorem</a>, monochromatic substructures are unavoidable in any coloring of the edges of a finite graph. Geometric Ramsey theory asks the same question about colorings of the points of the plane: which figures are guaranteed to have monochromatic vertices?</p>
+
+<div class="box thm" data-title="monochromatic pair of points">
+  <p>If every point of the plane is colored with one of two colors, then for every number $d \gt 0$ there are two points of the same color at distance exactly $d$.</p>
+</div>
+<div class="box proof">
+  <p>Take any equilateral triangle with side $d$. It has three vertices but there are only two colors, so by the pigeonhole principle two vertices have the same color — and their distance is $d$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 240 180" role="img" aria-label="An equilateral triangle with two red vertices and one blue vertex; the side between the two red vertices is highlighted">
+    <polygon points="40,150 200,150 120,11.4" fill="none" stroke="var(--fg-muted)" stroke-width="2"/>
+    <line x1="40" y1="150" x2="200" y2="150" stroke="var(--red)" stroke-width="4"/>
+    <circle cx="40" cy="150" r="8" fill="var(--red)"/><circle cx="200" cy="150" r="8" fill="var(--red)"/>
+    <circle cx="120" cy="11.4" r="8" fill="var(--blue)"/>
+    <text x="120" y="172" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+    <text x="66" y="80" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+    <text x="174" y="80" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+  </svg>
+  <figcaption>Three points, pairwise at distance $d$ — with two colors, two of them must have the same color.</figcaption>
+</figure>
+
+<p>Behind this simple proof lies a general idea: <strong>find a finite point set</strong> in which the desired distances occur &ldquo;densely,&rdquo; and apply the pigeonhole principle or a graph-coloring argument to it. The equilateral triangle is a triangle in the &ldquo;distance graph,&rdquo; and the vertices of a triangle cannot be properly colored with two colors. For three colors, a cleverer set of seven points is needed (the Moser spindle, Problem 8).</p>
+
+<div class="box note" data-title="two colors no longer force an equilateral triangle">
+  <p>A monochromatic pair of points always exists, but a unit equilateral triangle with monochromatic vertices need not. Divide the plane into horizontal strips of width $h = \tfrac{\sqrt3}{2}$, each closed at the bottom and open at the top, and color them alternately red and blue (the color of the strip $kh \le y \lt (k+1)h$ depends on the parity of $k$).</p>
+  <p>The vertical extent $D$ of a unit equilateral triangle (the height difference between its highest and lowest vertices) is at most $1 \lt 2h$, since any two vertices are at distance $1$. On the other hand, $D \ge h$: the horizontal line through the vertex of middle height cuts the triangle into two triangles whose common base is the horizontal segment of length $w \le 1$ inside the triangle, and whose heights add up to $D$; so the area is $\tfrac{\sqrt3}{4} = \tfrac{wD}{2} \le \tfrac D2$. Thus the lowest and the highest vertex fall into two different strips, and if they have the same color, they skip the strip between them: the lower one is in the $k$th strip and the upper one in the $(k+2)$nd. If the third vertex also has the same color, then it lies in the $k$th or the $(k+2)$nd strip, say the $k$th (the other case is symmetric). Then the vertical projection of each of the two sides starting from the top vertex is longer than $h$, so each of these sides makes an angle of less than $30^\circ$ with the vertical. Since both of them go downward, they would make an angle of less than $60^\circ$ with each other — but the angle of an equilateral triangle is $60^\circ$. A contradiction.</p>
+</div>
+
+<div class="box history">
+  <p><strong>The chromatic number of the plane.</strong> What is the smallest number of colors needed to color the plane without a monochromatic pair of points at distance $1$? This is the <em>Hadwiger–Nelson problem</em> (Edward Nelson, 1950). By the theorem above and the Moser spindle, at least $4$ colors are needed; a suitable seven-color pattern made of regular hexagons shows that $7$ suffice. For a long time this was all we knew; in 2018 Aubrey de Grey, a biologist, found by computer a unit-distance graph with $1581$ vertices that cannot be properly colored with four colors. So today we know that the answer is $5$, $6$, or $7$.</p>
+</div>
+
+<h2>Covering and Packing</h2>
+
+<div class="box def" data-title="packing, covering">
+  <p>The shapes $L_1, \ldots, L_k$ form a <strong>packing</strong> in a plane region $R$ if each of them lies in $R$ and no two of them have a common interior point (they lie without overlapping). The shapes $L_1, \ldots, L_k$ <strong>cover</strong> $R$ if every point of $R$ lies in at least one of them.</p>
+</div>
+<p>The typical question: <em>at most</em> how many pieces fit (packing), or <em>at least</em> how many pieces are needed (covering). The answer always consists of two parts: a <strong>bound</strong> (no more fit / fewer are not enough) and a <strong>construction</strong> (this many really fit / are enough). If the two do not meet, the problem is not solved — we have only trapped the answer between bounds.</p>
+
+<div class="box method" data-title="four tools for bounds">
+  <ol>
+    <li><strong>Area bound.</strong> For a packing, the total area of the pieces is at most $T(R)$, the area of $R$; for a covering, it is at least $T(R)$.</li>
+    <li><strong>Inflation.</strong> If $n$ points in $R$ are pairwise at distance at least $\delta$, then the disks of radius $\tfrac{\delta}{2}$ centered at them do not overlap, and all of them lie in the region obtained by &ldquo;thickening&rdquo; $R$ by $\tfrac\delta2$. So $n \cdot \pi\tfrac{\delta^2}{4}$ is at most the area of this larger region (Example 6).</li>
+    <li><strong>Witness points.</strong> For coverings: if we find $m$ points such that one piece can contain at most one of them (for example, because the diameter of a piece is smaller than the pairwise distances of the points), then at least $m$ pieces are needed.</li>
+    <li><strong>Projection.</strong> Projecting onto a line, we bound the total length: if the total length of the projections is more than $k$ times the length of the segment on which the projections lie, then some point of the segment is contained in at least $k + 1$ projections (Problem 10).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="disks in a square">
+  <p><strong>Problem.</strong> How many disks of diameter $1$ can we guarantee to fit without overlapping in a square of side $10$? Give an upper bound as well.</p>
+  <p><strong>First construction: square grid.</strong> Putting the centers at the points $(i - \tfrac12,\, j - \tfrac12)$ ($i, j = 1, \ldots, 10$), $100$ disks fit: this is the &ldquo;obvious&rdquo; arrangement.</p>
+  <p><strong>A better construction: hexagonal rows.</strong> Place rows of $10$ and $9$ disks alternately, the latter shifted by half a unit, with distance $h = \tfrac{\sqrt3}{2}$ between the center lines of the rows. The centers of two &ldquo;interlocking&rdquo; disks in adjacent rows are at distance $\sqrt{\tfrac14 + \tfrac34} = 1$, so they do not overlap. How many rows fit? The center line of the first row is at height $\tfrac12$, that of the $(k+1)$st at height $\tfrac12 + kh$, and this must be at most $9.5$: $kh \le 9$, that is, $k \le \tfrac{18}{\sqrt3} \approx 10.39$. So $11$ rows fit, $6$ rows of ten and $5$ rows of nine:
+  $$6 \cdot 10 + 5 \cdot 9 = 105$$
+  disks. The center line of the top row is at height $\tfrac12 + 10h \approx 9.16$, well below $9.5$.</p>
+  <p><strong>Upper bound: area.</strong> The area of one disk is $\tfrac{\pi}{4}$, so $n \cdot \tfrac\pi4 \le 100$, that is, $n \le \tfrac{400}{\pi} \approx 127.3$; hence at most $127$ disks fit.</p>
+  <p><strong>So what do we know?</strong> The maximum is between $105$ and $127$ — finding the exact value (if it is known at all) goes far beyond a competition problem. With a cleverer, mixed arrangement, $106$ can also be reached (Problem 6).</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 276 276" role="img" aria-label="105 equal disks in a square in a hexagonal arrangement: rows of ten and nine disks alternating">
+    <rect x="8" y="8" width="260" height="260" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="21.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+  </svg>
+  <figcaption>$105$ disks in the $10 \times 10$ square: $11$ rows, alternately with $10$ and $9$ disks, the rows at distance $\tfrac{\sqrt3}{2}$ apart.</figcaption>
+</figure>
+
+<div class="box example" data-title="inflation: far-apart points in a square">
+  <p><strong>Problem.</strong> A square of side $10$ (boundary included) contains $n$ points, pairwise at distance at least $1$ from each other. Prove that $n \le 153$.</p>
+  <p><strong>Why is area alone not enough?</strong> Points have no area, so area does not directly answer the question &ldquo;how many fit.&rdquo; If we draw a disk of radius $\tfrac12$ around each point, we do get areas — but the disks of points near the boundary stick out of the square, so the inequality $n \cdot \tfrac\pi4 \le 100$ is not justified.</p>
+  <p><strong>Inflation.</strong> Any two points are at distance at least $1$, so the disks of radius $\tfrac12$ centered at them have no common interior point (a common interior point would be at distance less than $\tfrac12$ from both centers, so the centers would be less than $1$ apart). Every disk lies in the &ldquo;thickened&rdquo; region $R'$ consisting of the square together with the points at distance at most $\tfrac12$ from it. This region is made up of the square, four $10 \times \tfrac12$ rectangles attached to its sides on the outside, and four quarter disks at the corners, which together make up one disk of radius $\tfrac12$:
+  $$T(R') = 100 + 4 \cdot 10 \cdot \tfrac12 + \tfrac\pi4 = 120 + \tfrac\pi4.$$</p>
+  <p><strong>Bound.</strong> The $n$ disks lie in $R'$ without overlapping, so
+  $$\begin{gathered} n \cdot \frac\pi4 \le 120 + \frac\pi4, \\ n \le \frac{480}{\pi} + 1 \approx 153.8. \end{gathered}$$
+  Since $n$ is an integer, $n \le 153$.</p>
+  <p><strong>Construction and the gap.</strong> The $11 \times 11$ square grid gives $121$ points; with hexagonal rows ($12$ rows at distance $\tfrac{\sqrt3}{2}$, alternately with $11$ and $10$ points; $11 \cdot \tfrac{\sqrt3}{2} \approx 9.53 \le 10$) even $126$ points can be placed. So the maximum is between $126$ and $153$.</p>
+  <p><strong>Why does this idea work?</strong> The problem is equivalent to a packing: the points in the square of side $10$ are pairwise at distance at least $1$ if and only if the disks of diameter $1$ centered at them fit without overlapping in the square of side $11$. There the area bound would give $n \le \tfrac{484}{\pi} \approx 154.1$; inflation does one better because the corners of the thickened region are rounded, so its area is smaller than that of the $11 \times 11$ square.</p>
+</div>
+
+<div class="box example" data-title="covering with witness points">
+  <p><strong>Problem.</strong> Prove that an equilateral triangular region of side $1$ cannot be covered by two equilateral triangular regions with sides less than $1$.</p>
+  <p><strong>Solution.</strong> Any two points of an equilateral triangular region of side $a \lt 1$ are at distance at most $a$ (the farthest pair of points of the triangular region is a pair of vertices). The three vertices of the large triangle are pairwise at distance $1$, so a smaller triangular region can contain at most one of them. Two small triangles thus cover at most two vertices — the third is left out.</p>
+  <p><strong>Remark.</strong> An area bound would say nothing here: the total area of two triangles of side $0.99$ is almost twice that of the large one. The method of witness points is strong when the pieces are &ldquo;small&rdquo; (have small diameter) but there are many of them — area is strong when the pieces are &ldquo;fat.&rdquo;</p>
+</div>
+
+<h2>Points and Lines: An Olympiad Problem</h2>
+
+<div class="box example" data-title="IMO 2013/2">
+  <p><strong>Problem.</strong> There are $4027$ points in the plane in general position: $2013$ red and $2014$ blue. We draw some lines, none of which passes through any of the points; they divide the plane into regions. The arrangement is <em>good</em> if no region contains two points of different colors. What is the smallest $k$ such that for every such point set there is a good arrangement of $k$ lines?</p>
+  <p><strong>Answer:</strong> $k = 2013$.</p>
+  <p><strong>Observation.</strong> Two points are in the same region if and only if none of the lines meets the segment joining them. (If none meets it, the segment connects them within the region; if a line meets it, the two points are on different sides of that line.) So the arrangement is good if and only if, for every pair of points of different colors, some line meets the segment joining them.</p>
+  <p><strong>Lower bound: $2012$ lines are not always enough.</strong> Place the points on a circle, alternately red and blue; since there is one more blue point, at one place two blue points end up next to each other. The $4027$ chords joining adjacent points are the sides of a convex polygon, and $4026$ of them join points of different colors; each of these must be met by some line. A line meets the boundary of a convex polygon in at most two points, so it meets at most two sides. Therefore at least $\tfrac{4026}{2} = 2013$ lines are needed.</p>
+  <p><strong>Upper bound: $2013$ lines are always enough.</strong> The key step: any two points $A$ and $B$ can be &ldquo;cut out&rdquo; with two lines. Since no three points are collinear, all the other points are at positive distance from the line $AB$; let $\varepsilon$ be a positive number smaller than these distances. The strip between the two lines parallel to $AB$ at distance $\varepsilon$ from it contains only $A$ and $B$; every other point is outside the strip, that is, on the &ldquo;other&rdquo; side of one of the two lines.</p>
+  <ul>
+    <li><em>If the convex hull has a red vertex</em> $R_0$, then by the theorem on the hull there is a line through $R_0$ with all the other points on one open side of it; shifting it slightly, we get a line that separates $R_0$ from all the other points. Split the remaining $2012$ red points into $1006$ pairs, and cut out each pair with two lines. That makes $1 + 2012 = 2013$ lines in total. This is good: each red point is separated from every blue point either by the first line or by the strip of its own pair.</li>
+    <li><em>If every vertex of the hull is blue,</em> let $K_1$ and $K_2$ be two adjacent vertices. By the theorem on the hull (item 3) and general position, the other points lie on one open side of the line $K_1K_2$, so a slightly shifted parallel line separates $\{K_1, K_2\}$ from the rest. Splitting the remaining $2012$ blue points into $1006$ pairs and cutting them out, we again get $1 + 2012 = 2013$ lines, and now every blue point is separated from every red point.</li>
+  </ul>
+  <p><strong>How could we come up with this?</strong> With small cases: for $1$ red and $2$ blue points, $1$ line is needed; with $2$ red and $3$ blue, the alternating arrangement on a circle already demands $2$. Placing the points on a circle is &ldquo;the worst case&rdquo;: each line can &ldquo;cut&rdquo; at most two color changes. For the upper bound, pairing is the natural idea — two lines cut out a pair — but when pairing up the $2013$ red points one point is left over, and cutting it out separately would cost more lines. A red vertex of the convex hull, however, can be cut off with a single line — this saves the difference; and if there is no red vertex, we cut off two adjacent blue vertices with one line and pair up the blue points.</p>
+  <p><strong>On grading.</strong> For the lower bound, you must state why every adjacent pair of different colors has to be met by a line (the observation), and why a line meets at most two sides (convexity). For the upper bound, the two cases according to the colors of the hull vertices must be handled separately — this is the part of the solution most often left out.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 180" role="img" aria-label="Two red points cut out from the other points by a narrow strip between two lines parallel to the line joining them">
+    <line x1="10" y1="113.6" x2="290" y2="67" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="10" y1="137.6" x2="290" y2="91" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="10" y1="125.6" x2="290" y2="79" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="100" cy="110.6" r="6" fill="var(--red)"/><circle cx="210" cy="92.3" r="6" fill="var(--red)"/>
+    <g fill="var(--blue)">
+      <circle cx="60" cy="40" r="6"/><circle cx="150" cy="150" r="6"/><circle cx="255" cy="140" r="6"/><circle cx="235" cy="30" r="6"/><circle cx="40" cy="160" r="6"/><circle cx="150" cy="62" r="6"/>
+    </g>
+    <circle cx="105" cy="30" r="6" fill="var(--red)"/>
+    <text x="92" y="93" font-size="16" font-style="italic" fill="var(--red)">A</text>
+    <text x="203" y="75" font-size="16" font-style="italic" fill="var(--red)">B</text>
+  </svg>
+  <figcaption>Cutting out two points of the same color, $A$ and $B$: they are the only points in the narrow strip between the two parallel lines.</figcaption>
+</figure>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the hypotheses of Helly's theorem">
+  <p>Helly's theorem requires <em>convex</em> sets, <em>finitely</em> many sets (or closed, bounded sets), and that <em>any three</em> of them intersect. If the problem is about circles, annuli, or &ldquo;points of a curve within a given distance,&rdquo; convexity is easily lost. In a parameter space (Example 2), convexity has to be checked where the sets live.</p>
+</div>
+<div class="box warn" data-title="general position and degenerate cases">
+  <p>Statements about convex position assume general position. If the problem does not rule out three collinear points, the degenerate cases must be examined separately (we started the proof of Radon's theorem with them, too). Another common mistake is to call four points a &ldquo;convex quadrilateral&rdquo; just because joining them in <em>some</em> order gives a non-self-intersecting quadrilateral — a triangle with an interior point also has this property, yet it is not in convex position.</p>
+</div>
+<div class="box warn" data-title="bound or construction?">
+  <p>In an extremal question (at least / at most how many), the solution consists of two parts, and both are mandatory. An area bound on its own is rarely sharp (for disks it never is: the gaps between the disks are lost), and a construction on its own proves nothing. In a written solution, the &ldquo;there cannot be fewer/more&rdquo; part and the &ldquo;this many suffice/fit&rdquo; part should go into separate paragraphs.</p>
+</div>
+<div class="box warn" data-title="Pick's theorem">
+  <p>$B$ is the number of all lattice points on the boundary (including the interior lattice points of the sides); the formula does not hold for polygons with holes or in space, and it applies only to polygons whose vertices are lattice points.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1" data-tag="Pick's theorem">
+  <p>How many lattice points lie in the interior of the triangle with vertices $(0,\,0)$, $(7,\,2)$, $(3,\,5)$?</p>
+  <div class="check" data-answer="14" data-label="$I=$"></div>
+  <details class="hint"><p>Compute the area with the coordinate formula, count the boundary lattice points with the gcd, and use Pick's theorem!</p></details>
+  <details class="solution">
+    <p><strong>Area.</strong> From the vectors $(7,\,2)$ and $(3,\,5)$, $T = \tfrac12\abs{7 \cdot 5 - 2 \cdot 3} = \tfrac{29}{2}$.</p>
+    <p><strong>Boundary.</strong> Each side contains $\gcd(\abs{\Delta x},\,\abs{\Delta y}) + 1$ lattice points, endpoints included: $\gcd(7,\,2) = 1$, $\gcd(4,\,3) = 1$, $\gcd(3,\,5) = 1$, so there are no lattice points on the boundary other than the vertices, and $B = 3$.</p>
+    <p><strong>Pick.</strong> $\tfrac{29}{2} = I + \tfrac32 - 1$, so $I = 14$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1" data-tag="Helly's theorem">
+  <p>Any two of four convex sets have a common point. What follows from this for certain?</p>
+  <ul class="mc">
+    <li>All four sets have a common point.</li>
+    <li>Any three of the sets have a common point, but the four need not.</li>
+    <li data-correct>Neither: there may be three sets with no common point.</li>
+  </ul>
+  <details class="solution">
+    <p>Let three of the sets be the three side lines of a triangle and the fourth the whole plane. All of them are convex, and any two have a common point (two side lines meet at their common vertex, and the plane contains each of them), but the three side lines have no common point, so neither do the four sets. In the plane, Helly's theorem requires the condition for <em>three</em> sets; pairwise intersection is enough only on a line (for intervals).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2" data-tag="Pick's theorem">
+  <p>a) Prove that there is no regular hexagon all of whose vertices are lattice points.</p>
+  <p>b) A lattice triangle has no lattice points in its interior, and its boundary contains exactly two lattice points other than the vertices. What is its area $T$? Give an example of such a triangle.</p>
+  <div class="check" data-answer="3/2" data-label="$T=$"></div>
+  <details class="solution">
+    <p><strong>a)</strong> If every vertex of the regular hexagon $A_1A_2\ldots A_6$ were a lattice point, then so would every vertex of the triangle $A_1A_3A_5$. This is an equilateral triangle: the $120^\circ$ rotation about the center of the hexagon maps the vertices around the cycle $A_1 \to A_3 \to A_5 \to A_1$, so the sides are equal. In the section on Pick's theorem we saw that there is no equilateral lattice triangle: the square of its side is an integer, so its area $\tfrac{\sqrt3}{4}a^2$ is irrational, whereas by Pick's formula it is rational. A contradiction.</p>
+    <p><strong>b)</strong> $I = 0$ and $B = 3 + 2 = 5$, so by Pick's theorem $T = 0 + \tfrac52 - 1 = \tfrac32$. Example: the triangle with vertices $(0,\,0)$, $(3,\,0)$, $(0,\,1)$. Its bottom side contains the lattice points $(1,\,0)$ and $(2,\,0)$, the other two sides contain no lattice points besides the vertices ($\gcd(3,\,1) = \gcd(0,\,1) = 1$), and its area is indeed $\tfrac12 \cdot 3 \cdot 1 = \tfrac32$. (So there are no lattice points in its interior — Pick's theorem gives this, but it is also directly visible: the triangle lies in the strip $0 \le y \le 1$, and its interior points have $0 \lt y \lt 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="coloring">
+  <p>Every point of the plane has been colored red or blue. Prove that there are three distinct points of the same color such that one of them is the midpoint of the segment joining the other two.</p>
+  <details class="hint"><p>Start from two points of the same color, $P$ and $Q$, and look at three &ldquo;critical&rdquo; points of the line $PQ$!</p></details>
+  <details class="solution">
+    <p>Let $P$ and $Q$ be two distinct points of the same color, say red (such points exist: among any three points, two have the same color). Suppose, for contradiction, that there is no monochromatic triple of the kind described in the problem. Consider the following three points of the line $PQ$:</p>
+    <ul>
+      <li>$X$: the reflection of $Q$ through $P$ (so $P$ is the midpoint of $\seg{XQ}$);</li>
+      <li>$Y$: the reflection of $P$ through $Q$ (so $Q$ is the midpoint of $\seg{PY}$);</li>
+      <li>$M$: the midpoint of $\seg{PQ}$.</li>
+    </ul>
+    <p>If $X$ were red, then $X, P, Q$ would be a monochromatic triple ($P$ is the midpoint); likewise, neither $Y$ nor $M$ can be red. So $X$, $Y$, $M$ are all blue. But $M$ is also the midpoint of $\seg{XY}$: if the coordinates of $P$ and $Q$ on the line $PQ$ are $0$ and $1$, then the coordinates of $X$, $M$, $Y$ are $-1$, $\tfrac12$, $2$, and $\tfrac{-1 + 2}{2} = \tfrac12$. So $X, M, Y$ is a monochromatic (blue) triple — a contradiction.</p>
+    <p><strong>Remark.</strong> The statement can also be phrased like this: with two colors, every line contains a monochromatic three-term arithmetic progression (points following each other at equal intervals). This is an easy, &ldquo;continuous&rdquo; relative of van der Waerden's theorem; we do not discuss the theorem on colorings of the integers here. The proof used only five points: $X, P, M, Q, Y$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="Helly's theorem">
+  <p>Finitely many closed half-planes cover the whole plane. Prove that one can choose at most three of them that already cover the plane.</p>
+  <details class="hint"><p>Look at the complements of the half-planes! What kind of sets are they, and what does it mean that they have no common point?</p></details>
+  <details class="solution">
+    <p>If there are at most three half-planes, there is nothing to prove. Let the number of half-planes be $n \ge 4$, and let $G_i$ denote the complement of the $i$th closed half-plane: this is an open half-plane, so it is convex. A point is not covered by the half-planes $i_1, \ldots, i_m$ if and only if it lies in $G_{i_1} \cap \cdots \cap G_{i_m}$.</p>
+    <p>Suppose, for contradiction, that no three of the half-planes cover the plane. Then any three of the $G_i$ have a common point. By Helly's theorem (which holds for arbitrary, not necessarily closed, convex sets as long as there are finitely many of them), all the $G_i$ have a common point — this point lies in none of the half-planes, contradicting the fact that the half-planes cover the plane.</p>
+    <p><strong>Remark.</strong> &ldquo;Three&rdquo; cannot be improved to two. The closed half-planes $x \ge 0$, $y \ge 0$, $x + y \le 1$ cover the plane: if a point has $x \lt 0$ and $y \lt 0$, then $x + y \lt 0 \le 1$. No two of them are enough, because any two of their complements intersect: the point $(-1,\,3)$ lies neither in the half-plane $x \ge 0$ nor in $x + y \le 1$; the point $(3,\,-1)$ lies neither in $y \ge 0$ nor in $x + y \le 1$; and the point $(-1,\,-1)$ lies neither in $x \ge 0$ nor in $y \ge 0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="packing">
+  <p>Prove that $106$ pairwise nonoverlapping disks of diameter $1$ can be placed in a square of side $10$.</p>
+  <details class="hint"><p>In the hexagonal arrangement, use distance $1$ instead of $\tfrac{\sqrt3}{2}$ between some of the rows: two rows of ten can also sit directly on top of each other. How many hexagonal and how many square &ldquo;steps&rdquo; fit into the height?</p></details>
+  <details class="solution">
+    <p><strong>Idea.</strong> A row of ten holds more than a row of nine, but a hexagonal step always alternates the row type. If we put two rows of ten directly on top of each other (at distance $1$), we lose a little height but gain a row of ten.</p>
+    <p><strong>Construction.</strong> Let $h = \tfrac{\sqrt3}{2}$. We place $11$ rows from the bottom up: the center lines of the first three rows of ten are at heights $\tfrac12$, $\tfrac32$, $\tfrac52$ (square steps), and then, with $8$ hexagonal steps, rows of nine and ten follow alternately:
+    $$\underbrace{10, 10, 10}_{\text{square}},\ 9,\ 10,\ 9,\ 10,\ 9,\ 10,\ 9,\ 10.$$
+    The number of disks is $7 \cdot 10 + 4 \cdot 9 = 106$.</p>
+    <p><strong>Does it fit?</strong> The center line of the top row is at height $\tfrac52 + 8h = \tfrac52 + 4\sqrt3 \approx 9.43$, which is at most $9.5$, so the disks lie in the square; horizontally, the centers have first coordinates $\tfrac12, \tfrac32, \ldots, \tfrac{19}{2}$ in the rows of ten and $1, 2, \ldots, 9$ in the rows of nine.</p>
+    <p><strong>Do they overlap?</strong> Within a row, the centers are at distance $1$. In two adjacent square rows, the nearest centers are at distance $1$; in two adjacent hexagonal rows, the centers are shifted by half a unit, so the nearest ones are at distance $\sqrt{\tfrac14 + h^2} = 1$. The center lines of nonadjacent rows are at distance at least $\min(2,\ 1 + h,\ 2h) = \sqrt3 \gt 1$. So any two centers are at distance at least $1$, and the disks do not overlap.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 276 276" role="img" aria-label="106 disks in the square: three rows of ten stacked at the bottom, and above them rows of nine and ten alternating in a hexagonal arrangement">
+        <rect x="8" y="8" width="260" height="260" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="21.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      </svg>
+      <figcaption>$106$ disks: three square rows at the bottom, and eight hexagonal steps above them.</figcaption>
+    </figure>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="convex position">
+  <p>a) We are given $n \ge 4$ points in general position such that any four of them form a convex quadrilateral. Prove that the points are the vertices of a convex $n$-gon.</p>
+  <p>b) Prove that among $n \ge 5$ points in general position there are at least
+  $$\frac{1}{n-4}\binom{n}{5}$$
+  convex quadrilaterals.</p>
+  <details class="solution">
+    <p><strong>a)</strong> It suffices to show that every point is a vertex of the convex hull. If a point $P$ is not a vertex, then by the theorem on the hull (item 4) it lies in a triangle whose vertices $X, Y, Z$ are hull vertices; $P$ cannot lie on a side of this triangle, because then three points would be collinear. Then the four points $X, Y, Z, P$ are not in convex position (the lemma on four points), contradicting the hypothesis.</p>
+    <p><strong>b) Double counting.</strong> Count the pairs $(Q, F)$ where $F$ is a five-element set of the points and $Q$ is a convex quadrilateral formed by four points of $F$. By Esther Klein's theorem, every $F$ has at least one such $Q$, so the number of pairs is at least $\binom n5$. On the other hand, a fixed quadrilateral $Q$ belongs to exactly $n - 4$ five-element sets $F$ (the fifth point can be any of the remaining $n - 4$). If $q$ is the number of convex quadrilaterals, then $q(n - 4) \ge \binom n5$, which is the claim.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="coloring, Moser spindle">
+  <p>Prove that if every point of the plane is colored with one of three colors, then there are two points of the same color at distance exactly $1$.</p>
+  <details class="hint"><p>Two unit equilateral triangles sharing a side form a rhombus. What can you say about the colors of the two &ldquo;acute&rdquo; vertices of the rhombus? Rotating two such rhombi suitably about a common vertex…</p></details>
+  <details class="solution">
+    <p><strong>The rhombus.</strong> Let $ABC$ and $BCD$ be two unit equilateral triangles with the common side $\seg{BC}$ ($A$ and $D$ on opposite sides of the line $BC$). Suppose, for contradiction, that there is no monochromatic pair of points at distance $1$. Then $A$, $B$, $C$ have three different colors, and so do $B$, $C$, $D$. Since the color of $D$ differs from the colors of $B$ and $C$, it can only be the color of $A$: $D$ and $A$ have the same color. The longer diagonal of the rhombus is $AD = 2 \cdot \tfrac{\sqrt3}{2} = \sqrt3$.</p>
+    <p><strong>The Moser spindle.</strong> Rotate the rhombus about the vertex $A$ through an angle such that the image $G$ of the vertex $D$ ends up at distance exactly $1$ from $D$. Such a rotation exists: $AD = AG = \sqrt3$, and for the angle of rotation $\varphi$, in the isosceles triangle $DAG$ (the altitude from $A$ bisects the base and the apex angle) we have $DG = 2\sqrt3\sin\tfrac\varphi2$. Choose $\varphi$ so that $\sin\tfrac\varphi2 = \tfrac{1}{2\sqrt3}$; such an angle with $0^\circ \lt \tfrac\varphi2 \lt 90^\circ$ exists, since $0 \lt \tfrac{1}{2\sqrt3} \lt 1$. Then $DG = 2\sqrt3 \cdot \tfrac{1}{2\sqrt3} = 1$. Let the rotated rhombus be $AEGF$ ($G$ is the image of $D$, and $E$ and $F$ are the images of $B$ and $C$, respectively). By the argument above, $G$ also has the color of $A$. So $D$ and $G$ have the same color and $DG = 1$ — a contradiction.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 300 210" role="img" aria-label="The Moser spindle: two unit rhombi with common vertex A, with vertices D and G at distance 1">
+        <g stroke="var(--fg-muted)" stroke-width="2">
+          <line x1="150" y1="185" x2="84.4" y2="123.4"/><line x1="150" y1="185" x2="170.6" y2="97.4"/><line x1="84.4" y1="123.4" x2="170.6" y2="97.4"/>
+          <line x1="84.4" y1="123.4" x2="105" y2="35.8"/><line x1="170.6" y1="97.4" x2="105" y2="35.8"/>
+          <line x1="150" y1="185" x2="129.4" y2="97.4"/><line x1="150" y1="185" x2="215.6" y2="123.4"/><line x1="129.4" y1="97.4" x2="215.6" y2="123.4"/>
+          <line x1="129.4" y1="97.4" x2="195" y2="35.8"/><line x1="215.6" y1="123.4" x2="195" y2="35.8"/>
+        </g>
+        <line x1="105" y1="35.8" x2="195" y2="35.8" stroke="var(--red)" stroke-width="3.5"/>
+        <g fill="currentColor">
+          <circle cx="84.4" cy="123.4" r="4.5"/><circle cx="170.6" cy="97.4" r="4.5"/><circle cx="129.4" cy="97.4" r="4.5"/><circle cx="215.6" cy="123.4" r="4.5"/>
+        </g>
+        <circle cx="150" cy="185" r="6" fill="var(--red)"/><circle cx="105" cy="35.8" r="6" fill="var(--red)"/><circle cx="195" cy="35.8" r="6" fill="var(--red)"/>
+        <g font-size="16" font-style="italic" fill="currentColor">
+          <text x="156" y="203">A</text><text x="64" y="128">B</text><text x="176" y="90">C</text><text x="86" y="30">D</text>
+          <text x="110" y="90">E</text><text x="222" y="128">F</text><text x="200" y="30">G</text>
+        </g>
+      </svg>
+      <figcaption>The Moser spindle: seven points, eleven unit distances. With three colors, $A$, $D$, and $G$ would all have the same color, but $DG = 1$.</figcaption>
+    </figure>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="Jung's theorem (1901)">
+  <p>In a finite set of points in the plane, any two points are at distance at most $1$. Prove that the set can be covered by a closed disk of radius $\tfrac{1}{\sqrt3}$. Show that the radius cannot be decreased.</p>
+  <details class="hint"><p>By Helly's theorem it suffices to prove this for three points. For three points, separate the cases of an acute triangle and a non-acute triangle!</p></details>
+  <details class="solution">
+    <p><strong>Reduction to three points.</strong> Let $r = \tfrac{1}{\sqrt3}$, and for every point $P$ let $D_P$ be the closed disk of radius $r$ centered at $P$. A disk of radius $r$ with center $X$ covers $P$ if and only if $X \in D_P$. The sets $D_P$ are convex and there are finitely many of them, so by Helly's theorem it suffices to show that any three of the points can be covered by a disk of radius $r$ (for fewer than two points this is obvious; for two points, the disk of radius $\tfrac12$ centered at the midpoint of their segment works).</p>
+    <p><strong>Three points $A$, $B$, $C$.</strong> If they are collinear, the disk having the segment between the two outer points as a diameter covers them; its radius is at most $\tfrac12 \lt r$. Otherwise they form a triangle; let $\alpha$ be its largest angle and $a \le 1$ the side opposite it.</p>
+    <ul>
+      <li><em>If $\alpha \ge 90^\circ$:</em> the Thales disk on the opposite side (the disk having that side as a diameter) contains the vertex (the side subtends an angle of at least $90^\circ$ at the vertex), and its radius is $\tfrac a2 \le \tfrac12 \lt r$.</li>
+      <li><em>If $\alpha \lt 90^\circ$:</em> the largest angle is at least $60^\circ$ (the angles add up to $180^\circ$), so $60^\circ \le \alpha \lt 90^\circ$ and $\sin\alpha \ge \tfrac{\sqrt3}{2}$. By the law of sines, the circumradius is
+      $$R = \frac{a}{2\sin\alpha} \le \frac{1}{2 \cdot \frac{\sqrt3}{2}} = \frac{1}{\sqrt3},$$
+      and the circumscribed disk covers the triangle.</li>
+    </ul>
+    <p>In both cases there is a covering disk of radius at most $r$, and hence one of radius exactly $r$ (a smaller disk can be enclosed in the disk of radius $r$ with the same center).</p>
+    <p><strong>Sharpness.</strong> Let $X$ be the center of a disk covering the three vertices of the unit equilateral triangle; we show that at least one of the three vertices is at distance at least the circumradius $\tfrac{1}{\sqrt3}$ from $X$. Let $O$ be the center of the triangle (the circumcenter, which is also the centroid). The sum of the vectors from $O$ to the three vertices is $\vec 0$, so if $\vec u = \vect{OX}$, then
+    $$\begin{aligned} \sum_{V} \abs{\vect{XV}}^2 &= \sum_V \abs{\vect{OV} - \vec u}^2 \\ &= 3R^2 + 3\abs{\vec u}^2 \ge 3R^2, \end{aligned}$$
+    so some vertex is at distance at least $R = \tfrac{1}{\sqrt3}$ from $X$. Hence a smaller radius is not enough.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="projection">
+  <p>A unit square contains finitely many circles (each circle lies inside the square), and the sum of their circumferences is $10$. Prove that there is a line that meets at least $4$ of the circles.</p>
+  <details class="hint"><p>Project the circles onto one side of the square! What is the total length of the projections?</p></details>
+  <details class="solution">
+    <p><strong>Projection.</strong> A circle of circumference $c$ has diameter $\tfrac c\pi$, and projecting perpendicularly onto the side $\seg{AB}$ of the square, the projection of the circle is a segment of length $\tfrac c\pi$ lying on $\seg{AB}$. The total length of the projections is $\tfrac{10}{\pi} \approx 3.18 \gt 3$.</p>
+    <p><strong>A point in the interior of at least four projections.</strong> All the endpoints of the projections (together with $A$ and $B$) cut the side $\seg{AB}$ into finitely many small segments; the interior of a small segment contains no endpoint of a projection, so every projection is a union of such small segments. Let $m(s)$ denote the number of projections containing the small segment $s$. Then the total length of the projections is
+    $$\sum_{s} \abs{s} \cdot m(s) = \frac{10}{\pi} \gt 3 = 3\sum_s \abs{s},$$
+    so $m(s) \le 3$ cannot hold for every small segment. Hence there is a small segment $s$ with $m(s) \ge 4$; let $X$ be an interior point of $s$ — it lies in the interior of at least four projections (it is an endpoint of none of them).</p>
+    <p><strong>The line.</strong> The line through $X$ perpendicular to $AB$ meets every circle whose projection contains $X$ in its interior in two points: the center of such a circle is at a distance from the line smaller than its radius. So the line meets at least $4$ circles.</p>
+    <p><strong>Remark.</strong> The essence of the bound is that the total length of the projections is &ldquo;measurable,&rdquo; and it &ldquo;fits&rdquo; at most three times without overlap on a unit segment. This is the <em>projection pigeonhole principle</em>: here the pigeonholes are the points of the segment, and the &ldquo;objects&rdquo; are lengths.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="lattice points, infinite descent">
+  <p>For which integers $n \ge 3$ is there a regular $n$-gon all of whose vertices are lattice points?</p>
+  <div class="check" data-answer="4" data-label="$n=$"></div>
+  <details class="hint"><p>We have already seen the cases $n = 3$ and $n = 6$. Otherwise, from a regular $n$-gon with lattice point vertices, build a smaller one using the points $B_i = A_i + \vect{A_{i+1}A_{i+2}}$!</p></details>
+  <details class="solution">
+    <p><strong>$n = 4$:</strong> the unit square works. <strong>$n = 3$ and $n = 6$:</strong> there is none (we saw this in the section on Pick's theorem and in Problem 3).</p>
+    <p><strong>$n = 5$ and $n \ge 7$: infinite descent.</strong> Suppose that there is a regular $n$-gon with lattice point vertices. The square of its side length is a positive integer, so we can choose one with the smallest possible side length: $A_1A_2\ldots A_n$, with center $O$, positively oriented, with side $s$. Let $\theta = \tfrac{360^\circ}{n}$ and $\vec v_i = \vect{A_iA_{i+1}}$ (indices are taken cyclically modulo $n$). The rotation $\rho$ about $O$ through the angle $\theta$ maps $A_i$ to $A_{i+1}$, so it rotates the vector $\vec v_i$ into $\vec v_{i+1}$.</p>
+    <p>Let $B_i = A_i + \vec v_{i+1}$, that is, $\vect{OB_i} = \vect{OA_i} + \vect{A_{i+1}A_{i+2}}$. Its coordinates are sums and differences of integers, so $B_i$ is a lattice point. The rotation $\rho$ maps $B_i$ to $A_{i+1} + \vec v_{i+2} = B_{i+1}$, so the points $B_1, B_2, \ldots, B_n$ form a regular $n$-gon with center $O$ — provided that their side is not zero.</p>
+    <p><strong>The side length.</strong> $\vect{B_iB_{i+1}} = \vec v_i - \vec v_{i+1} + \vec v_{i+2}$. The vectors $\vec v_i$ and $\vec v_{i+2}$ arise from $\vec v_{i+1}$ by rotation through $-\theta$ and $+\theta$, respectively, so their sum points in the direction of $\vec v_{i+1}$ and has length $2s\cos\theta$: $\vec v_i + \vec v_{i+2} = 2\cos\theta \cdot \vec v_{i+1}$. Hence
+    $$\begin{gathered} \vect{B_iB_{i+1}} = (2\cos\theta - 1)\,\vec v_{i+1}, \\ B_iB_{i+1} = s\,\abs{2\cos\theta - 1}. \end{gathered}$$</p>
+    <ul>
+      <li>$n = 5$: $\theta = 72^\circ$, $\cos 72^\circ \approx 0.309$, so $\abs{2\cos\theta - 1} \approx 0.382$.</li>
+      <li>$n \ge 7$: $0^\circ \lt \theta \le \tfrac{360^\circ}{7} \lt 60^\circ$, so $\tfrac12 \lt \cos\theta \lt 1$ and $0 \lt 2\cos\theta - 1 \lt 1$.</li>
+    </ul>
+    <p>In both cases $0 \lt B_iB_{i+1} \lt s$: we have obtained a regular $n$-gon with lattice point vertices and side smaller than $s$, contradicting the minimality of $s$.</p>
+    <p><strong>Answer:</strong> only $n = 4$.</p>
+    <p><strong>Remark.</strong> For $n = 4$, $2\cos 90^\circ - 1 = -1$, and the new square is the same size; for $n = 6$, $2\cos 60^\circ - 1 = 0$, and the points $B_i$ coincide — the descent fails exactly where it must.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="Pick's theorem, angle sum">
+  <p>A convex lattice polygon has been cut into elementary triangles so that the vertices of the triangles are exactly the lattice points of the polygon (every lattice point is a vertex of some triangle), and no triangle contains a lattice point other than its vertices. Prove that the number of triangles is $2I + B - 2$. How does Pick's theorem follow from this?</p>
+  <details class="hint"><p>Count all the angles of the triangles in two ways!</p></details>
+  <details class="solution">
+    <p><strong>Setup.</strong> A vertex of one triangle cannot be an interior point of a side of another triangle: that lattice point is not a vertex of the other triangle, yet it would lie in it. So the triangulation is &ldquo;vertex-to-vertex,&rdquo; and around every lattice point the angles of the triangles fill the angular region around the point without gaps or overlaps.</p>
+    <p><strong>Double counting.</strong> Let $t$ be the number of triangles and $n$ the number of vertices of the polygon. The sum of the angles of the triangles is $t \cdot 180^\circ$. On the other hand, group the angles by their vertices:</p>
+    <ul>
+      <li>around an interior lattice point the angles add up to $360^\circ$, giving $I \cdot 360^\circ$;</li>
+      <li>at a lattice point on the boundary that is not a vertex (in the interior of a side) they add up to $180^\circ$, giving $(B - n) \cdot 180^\circ$;</li>
+      <li>at the vertices of the polygon, the sum of the interior angles is $(n - 2) \cdot 180^\circ$.</li>
+    </ul>
+    <p>So $t \cdot 180^\circ = (2I + B - n + n - 2) \cdot 180^\circ$, that is, $t = 2I + B - 2$.</p>
+    <p><strong>Pick's theorem.</strong> Every elementary triangle has area $\tfrac12$ (this follows from Pick's theorem proved for triangles, with $I = 0$, $B = 3$). So the area of the polygon is $\tfrac t2 = I + \tfrac B2 - 1$. Thus this proof gets the case of polygons from the case of triangles — provided we know that a triangulation into elementary triangles always exists. (It does: cut the polygon into triangles with diagonals, and then, as long as there is a nonelementary triangle, cut it further at an additional lattice point in it — into three parts at an interior point, and into two parts at a point on a side, also cutting in two the neighboring triangle on the other side of that side. The number of triangles increases at every step, but it cannot exceed $2T$, where $T$ is the area of the polygon, because by the coordinate formula for area twice the area of every lattice triangle is a positive integer, so its area is at least $\tfrac12$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 2011/2">
+  <p>Let $S$ be a finite set of at least two points in the plane, no three of which are collinear. A <em>windmill</em> is the following process: a line $\ell$ initially passes through a single point $P \in S$. The line rotates clockwise about the <em>pivot</em> $P$ until it first meets another point $Q$ of $S$. Then $Q$ becomes the new pivot, and the line keeps rotating in the same direction about $Q$ until it meets another point of $S$, and so on, indefinitely. Prove that one can choose $P \in S$ and $\ell$ so that in the resulting windmill every point of $S$ is a pivot infinitely many times.</p>
+  <details class="hint"><p>Give the line a direction (an arrow), and watch how many points are on its left and how many on its right. What happens to these two numbers at a change of pivot?</p></details>
+  <details class="solution">
+    <p>Let $\abs S = n$. We give the line a direction, which rotates along with it; so at every moment we can speak of its <em>left</em> and <em>right</em> sides. Call the directed line <strong>balanced</strong> if it passes through exactly one point of $S$ and has $\lceil \tfrac{n-1}{2} \rceil$ points on its left side and $\lfloor \tfrac{n-1}{2} \rfloor$ points on its right side. (For odd $n = 2m + 1$ there are $m$ on each side; for even $n = 2m$ there are $m$ on the left and $m - 1$ on the right.) Let $L = \lceil \tfrac{n-1}{2} \rceil$.</p>
+    <p><strong>1. The number of points on each side is invariant.</strong> Between two pivot changes, the line sweeps over no point. Consider a change: the line rotating about $P$ hits $Q$. In a clockwise rotation, the directed &ldquo;front&rdquo; of the line turns to the right and its &ldquo;back&rdquo; to the left. If $Q$ is <em>in front of</em> $P$, then the front reached it, so it came from the right; after the change $P$ is <em>behind</em> $Q$, and the back of the line rotating about $Q$ moves off $P$ to the left, that is, $P$ ends up on the right side. If $Q$ is behind $P$, everything is reversed: $Q$ came from the left, and $P$ (which is now in front of $Q$) ends up on the left side. In both cases one point leaves the side that the other point enters: the numbers of points on the left and on the right are unchanged. So if the initial line is balanced, then the line is balanced whenever it passes through only one point.</p>
+    <p><strong>2. In a given direction there is exactly one balanced line.</strong> Let $\vec d$ be a direction not parallel to any line joining two points of $S$. Through a given point there is exactly one line with direction $\vec d$; we can order the points by how far &ldquo;to the left&rdquo; they are (by their signed distance in the leftward direction perpendicular to $\vec d$), and no two points get the same place. The line with direction $\vec d$ through $X$ has on its left side the points that are &ldquo;further left&rdquo; than $X$; there are exactly $L$ of them if and only if $X$ is $(L+1)$st in the order. So for every such direction $\vec d$ there is exactly one $X \in S$ through which the line with direction $\vec d$ is balanced. In particular, a balanced initial line exists; we start the windmill with it.</p>
+    <p><strong>3. Every point has a direction of its &ldquo;own.&rdquo;</strong> Let $Y \in S$. Take a directed line through $Y$ containing no other point of $S$; let it have $k$ points on its left and $n - 1 - k$ on its right. Rotate it through $180^\circ$ about $Y$: at the end the sides are swapped, and there are $n - 1 - k$ points on the left. Meanwhile the line sweeps over the points one at a time (no three points are collinear), so the number of points on the left changes by one at a time and takes every value between $k$ and $n - 1 - k$. The value $L$ is among these (for odd $n$, $m$ is between $k$ and $2m - k$; for even $n$, one of $k$ and $2m - 1 - k$ is at least $m$ and the other at most $m - 1$). The value $L$ is taken on an open interval of rotation angles, so we can choose there a direction $\vec d_Y$ that is not parallel to any connecting line. The line through $Y$ with direction $\vec d_Y$ is balanced.</p>
+    <p><strong>4. The line takes every direction infinitely many times.</strong> Consider the rotation between two consecutive pivot changes. If at the change the line passes through the points $P$ and $Q$, and $Q$ is the new pivot, then the angle turned until the next hit is determined by the ordered pair $(P, Q)$ alone: the line turns about $Q$ from the position $PQ$ until the first position that passes through another point of $S$ (at the latest after $180^\circ$, when it hits $P$ again). This angle is positive, because the line $PQ$ contains no third point of $S$. There are finitely many ordered pairs, so there are finitely many possible rotation angles, all positive; let $\varepsilon \gt 0$ be the smallest. In each phase the line turns by at least $\varepsilon$, always in the same direction, so after finitely many changes the total rotation exceeds $360^\circ$, and then any multiple of it. While rotating, the line also passes through all the intermediate directions, so it takes every direction — in particular the direction $\vec d_Y$ — infinitely many times.</p>
+    <p><strong>5. Conclusion.</strong> When the direction of the line is $\vec d_Y$, then (since $\vec d_Y$ is not parallel to any connecting line) it passes only through the pivot, so by step 1 it is balanced, and hence by step 2 it is the unique such line, namely the line through $Y$: the pivot is $Y$. Since $Y$ was arbitrary, every point is a pivot infinitely many times.</p>
+    <p><strong>On grading.</strong> The heart of the solution is a precise justification of the invariant (step 1) and showing that the balanced position is reachable for <em>every</em> point. Common gaps: not keeping careful track of the sides at a pivot change (front/back), not handling the asymmetric counts for even $n$, and not stating that every direction occurs during the rotation.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 2006/2">
+  <p>Let $P$ be a regular $2006$-gon. A diagonal of $P$ is called <em>good</em> if its endpoints divide the boundary of $P$ into two parts, each consisting of an odd number of sides. The sides of $P$ are also considered good. $P$ has been dissected into triangles by $2003$ diagonals, no two of which have a common point in the interior of $P$. What is the maximum number of isosceles triangles with two good sides that can occur in such a dissection?</p>
+  <div class="check" data-answer="1003"></div>
+  <details class="hint"><p>Show that the two good sides of such a triangle are its two legs, and that each leg &ldquo;cuts off&rdquo; an odd number of sides of the polygon. Try to assign to each such triangle two polygon sides of its own!</p></details>
+  <details class="solution">
+    <p><strong>Notation.</strong> The endpoints of a chord $XY$ (a side or a diagonal) divide the boundary into two arcs; the <em>length</em> of an arc is the number of polygon sides on it. The lengths of the two arcs add up to $2006$, so the chord is good if and only if (either) one of its arcs has odd length. A triangle $XYZ$ of the dissection has three arcs: the arc $XY$ not containing $Z$, and the arcs $YZ$, $ZX$ defined similarly; their lengths are $a, b, c \ge 1$, and $a + b + c = 2006$. The chord belonging to an arc of length $j$ has length $2r\sin\bigl(j \cdot \tfrac{180^\circ}{2006}\bigr)$, where $r$ is the circumradius; so two chords are equal if and only if their arcs are equal or add up to $2006$.</p>
+    <p><strong>1. The shape of such triangles.</strong> Call the triangles in the problem <em>good-legged</em>. The sum of two arcs of a triangle is less than $2006$, so equal sides correspond to equal arcs: let $a = b$. Since $a + b + c = 2006$ is even, the number of odd arcs is even. If $a = b$ were even, then at most $c$ could be odd, so none would be, and there would not be two good sides. So $a = b = k$ is odd, and $c = 2006 - 2k$ is even. The two good sides are the two legs; call their common vertex the <em>apex</em> of the triangle, and the third side its <em>base</em>. Since $2k \lt 2006$ and $k$ is odd, $k \le 1001$. The union of the arcs of the two legs is the arc of length $2k$ between the endpoints of the base that contains the apex; denote it by $\text{arc}(T)$.</p>
+    <p><strong>2. Lemma.</strong> <em>If every vertex of the good-legged triangle $T'$ lies on an arc $\gamma$ of length at most $1001$, then $\text{arc}(T') \subseteq \gamma$.</em> Let the vertices be $X, Y, Z$ in this order along $\gamma$. The arcs $XY$ and $YZ$ lie in $\gamma$, while the arc $ZX$ contains the complement of $\gamma$, so its length is at least $2006 - 1001 = 1005 \gt 1001$. This cannot be the arc of a leg, so it belongs to the base; the arcs of the two legs are $XY$ and $YZ$, so $\text{arc}(T') \subseteq \gamma$.</p>
+    <p><strong>3. Every good-legged triangle gets two sides of its own.</strong> Let $T = ABC$ be good-legged with apex $B$, and let $\gamma$ be the arc $AB$ not containing $C$ (of length $k \le 1001$, with $k$ odd). The chord $AB$ is an edge of the dissection; the part of $P$ on the side of the chord $AB$ opposite to $C$ (bounded by the chord $AB$ and $\gamma$) consists of some triangles of the dissection — call it the <em>pocket</em>. The vertices of the good-legged triangles in the pocket lie on $\gamma$, so by the lemma the arc of each of them is a subarc of $\gamma$ whose endpoints are the endpoints of its base. Two such bases are two noncrossing edges of the dissection, so their endpoints do not alternate along $\gamma$: the two arcs are either nested or have no side in common. The arcs that are maximal with respect to inclusion thus do not overlap pairwise, and each has even length, so together they cover an even number of sides of $\gamma$. Since $\gamma$ has odd length, $\gamma$ has a side that lies in the arc of no good-legged triangle in the pocket. Assign this side to $T$, and in the same way a side from the arc of the leg $BC$. The two are different, because the arcs $AB$ and $BC$ have no side in common.</p>
+    <p><strong>4. Different triangles get different sides.</strong> Suppose that the side $s$ was assigned to the triangle $T$ via its leg $AB$, and also to another triangle $T'$ via its leg $A'B'$. Then $s$ is a side of both the arc $AB$ and the arc $A'B'$. If $T'$ were in the pocket of $T$ belonging to $AB$, then because $s \in \text{arc}(T')$, $T$ could not have been assigned $s$. So $T'$ lies on the side of the chord $AB$ toward $C$, and hence its vertices, among them $A'$ and $B'$, are not in the interior of the arc $AB$. The arc $A'B'$ contains $s$, and its endpoints are outside the interior of the arc $AB$, so it contains the whole arc $AB$. Repeating this from the point of view of $T'$, the arc $AB$ also contains the arc $A'B'$. So the two arcs are the same, $\{A, B\} = \{A', B'\}$, and both $T$ and $T'$ lie on the side of the common edge $AB$ opposite to the pocket. In a dissection there is only one triangle on one side of an edge, so $T = T'$ — a contradiction.</p>
+    <p><strong>5. Upper bound.</strong> By steps 3 and 4, each good-legged triangle has two sides of its own, and these are different for different triangles. The polygon has $2006$ sides, so there can be at most $\tfrac{2006}{2} = 1003$ good-legged triangles.</p>
+    <p><strong>6. Construction.</strong> Label the vertices $A_1, \ldots, A_{2006}$ and draw the diagonals $A_1A_3, A_3A_5, \ldots, A_{2005}A_1$ ($1003$ of them), then dissect the resulting convex $1003$-gon $A_1A_3\ldots A_{2005}$ into triangles with $1000$ diagonals drawn from one of its vertices. In total we have drawn $2003$ diagonals. The triangles $A_{2i-1}A_{2i}A_{2i+1}$ ($i = 1, \ldots, 1003$, $A_{2007} = A_1$) are isosceles, and their two legs are two sides of the polygon, which are good. So $1003$ is attainable.</p>
+    <p><strong>Answer:</strong> $1003$.</p>
+    <p><strong>Why does this idea work?</strong> The inequality comes from a &ldquo;witness point&rdquo;-like assignment: the sides of the polygon are the pigeonholes, and every good-legged triangle occupies two pigeonholes of its own. Parity (an odd arc, inner arcs of even length) guarantees that a free side always remains.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Convex set:</strong> together with any two of its points, it contains the segment joining them; the intersection of convex sets is convex. The <strong>convex hull</strong> is the smallest convex set containing the given set; for a finite set it is a convex polygon whose vertices (its extreme points) are points of the set, and a point is a vertex if and only if some line through it has all the other points on one side.</li>
+    <li><strong>Radon:</strong> four points in the plane can be split into two parts with intersecting convex hulls (an interior point in a triangle, or the two diagonals of a convex quadrilateral).</li>
+    <li><strong>Helly:</strong> if any three of finitely many convex sets in the plane have a common point, then all of them do. Application: look for the desired object (a center, the parameters of a line) as a common point of the convex sets of &ldquo;good positions.&rdquo;</li>
+    <li><strong>Esther Klein:</strong> among five points in general position, four form a convex quadrilateral (cases by the number of hull vertices). <strong>Erdős–Szekeres:</strong> among sufficiently many points there is a convex $n$-gon, $2^{n-2} + 1 \le N(n) \le \binom{2n-4}{n-2} + 1$.</li>
+    <li><strong>Pick's theorem:</strong> for a lattice polygon, the area is $T = I + \tfrac B2 - 1$; proof: additivity, rectangle, right triangle, bounding rectangle, triangulation. Consequences: an elementary triangle has area $\tfrac12$, and there is no equilateral lattice triangle.</li>
+    <li><strong>Colorings:</strong> in a two-coloring of the plane, every distance is attained by a monochromatic pair of points (equilateral triangle); for three colors, too (Moser spindle); two colors no longer force an equilateral triangle.</li>
+    <li><strong>Covering and packing:</strong> a bound (area, inflation, witness points, projection) and a construction — both are needed.</li>
+  </ul>
+</div>
+</main>
+</body>
+</html>

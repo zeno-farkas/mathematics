@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Probabilistic Method</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-probability-01">
+<main class="lesson">
+
+<h1>The Probabilistic Method</h1>
+<p class="lead">How do you prove that a good coloring, partition, or subset exists when you cannot exhibit a single one? You choose at random and show that the probability of getting a good one is positive. We learn the three basic tools of Paul Erdős's method (the union bound, the expectation argument, and the deletion method), use them to prove the bound $R(k,k) \gt 2^{k/2}$ and Turán-type bounds, and solve olympiad problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In the lesson <a href="7-combinatorics-02.html">Ramsey's Theorem</a> we showed that $R(k,k) \le \binom{2k-2}{k-1} \lt 4^{k-1}$. So in every red–blue coloring of the edges of the complete graph $K_n$ there is a monochromatic $K_k$ as soon as $n = 4^{k-1}$. From below, however, we only know a modest construction. Split the vertices into $k - 1$ groups of $k - 1$ vertices each, color the edges inside the groups red and the edges between groups blue; then there is no monochromatic $K_k$. This gives only $R(k,k) \gt (k-1)^2$.</p>
+<p>The upper bound is exponential, the lower bound only quadratic. Which one is closer to the truth? Many people tried to find cleverer, “more disordered” colorings, but the explicit constructions all fall far short of exponential. In 1947 Paul Erdős took an entirely different route. He did not construct anything. He showed that if the edges are colored by <em>tossing a coin</em>, then for $n = 2^{k/2}$ vertices the probability that a monochromatic $K_k$ appears is less than $1$. But then there must be a coloring with no monochromatic $K_k$. Moreover, the computation also shows that for large $k$ the overwhelming majority of colorings are like this.</p>
+<p>The situation is paradoxical. We know that almost every coloring is good, yet we cannot write down a single one. To this day no explicit construction is known that gives a lower bound of order $c^k$ for some $c \gt 1$. The literature jokingly calls this “finding hay in a haystack,” a twist on “finding a needle in a haystack”: good objects are everywhere, yet we cannot point to a single one.</p>
+<p>This is the <strong>probabilistic method</strong>. We prove that an object exists by designing a random experiment whose outcomes are the candidate objects and showing that we get a good object with positive probability. The lesson builds on <a href="../6/6-probability-01.html">Linearity of Expectation</a> (indicators, “some case is at least average”), as well as on the lessons <a href="7-combinatorics-02.html">Ramsey's Theorem</a> and <a href="7-combinatorics-03.html">Turán's Theorem and Extremal Graph Theory</a>.</p>
+
+<h2>The Basic Principle: Positive Probability Implies Existence</h2>
+<p>Throughout, we work with finite sample spaces. To each element $\omega$ (outcome) of a finite set $\Omega$ we assign a number $\P(\{\omega\}) \ge 0$ so that these numbers add up to $1$. The probability of an event $A \subseteq \Omega$ is then
+$$\P(A) = \sum_{\omega \in A} \P(\{\omega\}).$$
+In the classical model all outcomes are equally likely, and there $\P(A) = \frac{|A|}{|\Omega|}$.</p>
+
+<div class="box thm" data-title="existence principle">
+  <p>If the event $A$ has positive probability, then $A$ is nonempty: there is an outcome $\omega \in A$ (in fact, there is one with positive probability).</p>
+</div>
+<div class="box proof">
+  <p>If $A$ were empty, $\P(A)$ would be an empty sum, that is, $0$. And if every element of $A$ had probability $0$, the sum would also be $0$.</p>
+</div>
+
+<p>The principle is trivial; its power lies in how we apply it. Here is the recipe.</p>
+<ol>
+  <li>Let the elements of the sample space be <em>the candidate objects themselves</em> (colorings, partitions, subsets, orderings). Specify how we choose one of them at random.</li>
+  <li>Show that the set of “good” objects has positive probability. Often we show instead that the probability of the “bad” objects is less than $1$.</li>
+  <li>By the existence principle, a good object exists.</li>
+</ol>
+<p>In the classical model, $\P(\text{good}) \gt 0$ simply means that the number of good objects is at least $1$. So there is nothing mysterious about the method: it is counting. Its strength is that the probability of the <em>bad</em> cases is often easy to bound from above, even when counting the good cases directly (or constructing a good case) is hopeless.</p>
+
+<h2>The Union Bound</h2>
+<p>The “bad” event is usually the union of many small bad events. A coloring is bad if <em>some</em> subgraph on $k$ vertices is monochromatic. Computing the probability of the union exactly is hard, because the events overlap. Bounding it from above, however, is very easy.</p>
+
+<div class="box thm" data-title="union bound">
+  <p>For any events $A_1, A_2, \dots, A_m$,
+  $$\begin{aligned}&\P(A_1 \cup A_2 \cup \dots \cup A_m) \\ &\quad\le \P(A_1) + \P(A_2) + \dots + \P(A_m).\end{aligned}$$
+  Equality holds if and only if the intersection of any two of the events has probability $0$ (for example, if the events are pairwise mutually exclusive).</p>
+</div>
+<div class="box proof">
+  <p>By induction on $m$. The case $m = 1$ is obvious. For two events, the identity $\P(A \cup B) = \P(A) + \P(B) - \P(A \cap B)$, familiar from the classical model and proved the same way on any finite sample space, gives
+  $$\P(A \cup B) \le \P(A) + \P(B),$$
+  since $\P(A \cap B) \ge 0$. If the statement holds for $m$ events, then applying it to the events $A = A_1 \cup \dots \cup A_m$ and $B = A_{m+1}$ gives
+  $$\begin{aligned}&\P(A_1 \cup \dots \cup A_{m+1}) \\ &\quad\le \P(A_1 \cup \dots \cup A_m) + \P(A_{m+1}) \\ &\quad\le \P(A_1) + \dots + \P(A_{m+1}).\end{aligned}$$
+  For the equality case, note that in the sum on the right the probability of each outcome $\omega$ is counted as many times as the number of $A_i$ containing it, while on the left it is counted once (if it lies in any of them). So equality holds if and only if every outcome of positive probability lies in at most one $A_i$, that is, if $\P(A_i \cap A_j) = 0$ for all $i \ne j$.</p>
+</div>
+
+<div class="box cor" data-title="the method in its basic form">
+  <p>If $\P(A_1) + \dots + \P(A_m) \lt 1$, then with positive probability <em>none</em> of the $A_i$ occurs, since
+  $$\begin{aligned}\P(\text{none}) &= 1 - \P(A_1 \cup \dots \cup A_m) \\ &\ge 1 - \sum_{i=1}^m \P(A_i) \gt 0.\end{aligned}$$
+  So there is an outcome that avoids every “bad” event.</p>
+</div>
+
+<p>The union bound is so useful because we need to know <em>nothing</em> about how the events are related. Overlaps only help: the more the bad events overlap, the smaller their union is compared with the bound. If the bad events are individually small and there are not too many of them, the union bound alone is enough.</p>
+
+<div class="box example" data-title="two-colorable family of sets (Erdős, 1963)">
+  <p><strong>Problem.</strong> Let $X$ be a finite set, and let $\mathcal F$ be a family of $m$ subsets of $X$, each with $k$ elements ($k \ge 1$). Prove that if $m \lt 2^{k-1}$, then the elements of $X$ can be colored red and blue so that no set in $\mathcal F$ is monochromatic.</p>
+  <p><strong>How could we come up with this?</strong> The sets may overlap arbitrarily, so constructing a clever coloring is hopeless. In a random coloring, however, a fixed $k$-element set is monochromatic only with small probability: all $k$ elements must get the same color. If this probability is less than $\frac1m$, the union bound is enough.</p>
+  <p><strong>Solution.</strong> Let $|X| = N$, and color each element of $X$ red or blue independently, with probability $\frac12$ each. This is the same as choosing one of the $2^N$ colorings uniformly at random. For a set $F \in \mathcal F$ let $A_F$ be the event that $F$ is monochromatic. There are $2^k$ equally likely ways to color the elements of $F$ (each goes with $2^{N-k}$ colorings of the remaining $N - k$ elements), and two of them are monochromatic. Hence
+  $$\P(A_F) = \frac{2}{2^k} = 2^{1-k}.$$
+  By the union bound,
+  $$\begin{aligned}\P(\text{some set is monochromatic}) &\le \sum_{F \in \mathcal F} \P(A_F) \\ &= m \cdot 2^{1-k} \lt 1.\end{aligned}$$
+  So with positive probability no set is monochromatic; that is, such a coloring exists.</p>
+  <p><strong>What should we watch out for?</strong> The events $A_F$ are not independent when the sets overlap, but that does not matter: the union bound does not need independence. The bound is not sharp: for $k = 3$ the theorem guarantees a good coloring only for $m \le 3$ sets, whereas in fact any $6$ three-element sets are two-colorable, but there are $7$ three-element sets for which this fails (the Fano plane; see Problem 7).</p>
+</div>
+
+<p>The union bound is often enough in olympiad problems, too. In the next problem the “bad” events are the arithmetic sequences, and the whole work lies in counting them exactly.</p>
+
+<div class="box example" data-title="ISL 1987">
+  <p><strong>Problem.</strong> Prove that the elements of the set $\{1, 2, \dots, 1987\}$ can be colored with four colors so that no $10$-term arithmetic sequence in the set is monochromatic. (A $10$-term arithmetic sequence has the form $a,\ a + d,\ \dots,\ a + 9d$, where $a$ and $d$ are positive integers.)</p>
+  <p><strong>How could we come up with this?</strong> The arithmetic sequences overlap densely, and in a regular (for example, periodic) coloring a monochromatic sequence easily appears. In a random coloring, however, a fixed $10$-term sequence is monochromatic only with very small probability: $4 \cdot \left(\frac14\right)^{10} = 4^{-9}$. If the number of sequences is less than $4^9 = 262{,}144$, the union bound is enough. Let's count!</p>
+  <p><strong>Solution.</strong> Color each of the numbers $1, \dots, 1987$ independently with one of the four colors, each with equal probability (all $4^{1987}$ colorings are equally likely). For a fixed arithmetic sequence $S$ let $A_S$ be the event that $S$ is monochromatic. For this, the color can be chosen in $4$ ways and the colors of the other $1977$ numbers are arbitrary, so
+  $$\P(A_S) = \frac{4 \cdot 4^{1977}}{4^{1987}} = 4^{-9}.$$</p>
+  <p><em>The number of sequences.</em> A sequence is determined by its first term $a$ and its common difference $d$, subject to $a \ge 1$ and $a + 9d \le 1987$. For fixed $d$ there are $1987 - 9d$ choices for $a$ if this is positive, that is, if $d \le 220$. So the number of sequences is
+  $$\begin{aligned}&\sum_{d=1}^{220} (1987 - 9d) \\ &\quad= 220 \cdot 1987 - 9 \cdot \frac{220 \cdot 221}{2} \\ &\quad= 437{,}140 - 218{,}790 \\ &\quad= 218{,}350.\end{aligned}$$</p>
+  <p><em>The union bound.</em>
+  $$\begin{aligned}&\P(\text{some sequence is monochromatic}) \\ &\quad\le \sum_S \P(A_S) = \frac{218{,}350}{262{,}144} \lt 1.\end{aligned}$$
+  So with positive probability no sequence is monochromatic; that is, a suitable coloring exists.</p>
+  <p><strong>What should we watch out for?</strong> The crude estimate (“at most $220$ differences, each with at most $1987$ first terms”) gives $437{,}140$ sequences, which is already more than $4^9$: the method works only with the exact count. For $N$ elements the number of sequences is about $\frac{N^2}{18}$, so the same argument works all the way up to $N = 2176$. Thus $1987$ is comfortably below the limit. The proof, however, does not reveal what a good coloring looks like.</p>
+</div>
+
+<h2>Erdős's Theorem: $R(k,k) \gt 2^{k/2}$</h2>
+<p>Recall that $R(k,k)$ is the smallest $n$ such that <em>every</em> red–blue coloring of the edges of $K_n$ contains a monochromatic $K_k$. So the statement $R(k,k) \gt n$ means that there <em>is</em> a coloring of the edges of $K_n$ with no monochromatic $K_k$. We will prove this with a random coloring.</p>
+
+<div class="box lemma" data-title="Erdős's condition">
+  <p>Let $k \ge 2$ and $n \ge 1$. If
+  $$\binom{n}{k} \cdot 2^{1 - \binom{k}{2}} \lt 1,$$
+  then $R(k,k) \gt n$.</p>
+</div>
+<div class="box proof">
+  <p>Color each edge of $K_n$ red or blue independently, with probability $\frac12$ each; that is, choose one of the $2^{\binom n2}$ colorings uniformly at random.</p>
+  <p>For a fixed $k$-element set $S$ of vertices, let $A_S$ be the event that $S$ spans a monochromatic $K_k$, that is, all $\binom k2$ edges between the vertices of $S$ have the same color. There are $2^{\binom k2}$ ways to color the edges of $S$, and each goes with the same number, $2^{\binom n2 - \binom k2}$, of colorings of the other edges, so these are equally likely. Two of them are monochromatic (all red and all blue), so
+  $$\P(A_S) = \frac{2}{2^{\binom k2}} = 2^{1 - \binom k2}.$$
+  The number of $k$-element sets $S$ is $\binom nk$, so by the union bound
+  $$\P(\text{there is a monochromatic } K_k) \le \binom nk\, 2^{1-\binom k2} \lt 1.$$
+  So with positive probability there is no monochromatic $K_k$: such a coloring exists, and hence $R(k,k) \gt n$.</p>
+</div>
+
+<p>Now all that remains is computation: how large an $n$ satisfies the condition?</p>
+
+<div class="box thm" data-title="Paul Erdős, 1947">
+  <p>For every integer $k \ge 3$, $R(k,k) \gt 2^{k/2}$.</p>
+</div>
+<div class="box proof">
+  <p>Let $n = \floor{2^{k/2}}$. If $n \lt k$, then $K_n$ contains no $K_k$ at all, so $R(k,k) \gt n$ is obvious. If $n \ge k$, we check the condition of the previous lemma. Since $n(n-1)\cdots(n-k+1) \le n^k$,
+  $$\begin{aligned}\binom nk &= \frac{n(n-1)\cdots(n-k+1)}{k!} \\ &\le \frac{n^k}{k!} \le \frac{2^{k^2/2}}{k!},\end{aligned}$$
+  because $n \le 2^{k/2}$. On the other hand, $1 - \binom k2 = 1 - \frac{k^2}{2} + \frac k2$, so
+  $$\begin{aligned}\binom nk\, 2^{1 - \binom k2} &\le \frac{2^{k^2/2}\cdot 2^{1 - k^2/2 + k/2}}{k!} \\ &= \frac{2^{1 + k/2}}{k!}.\end{aligned}$$
+  It therefore suffices to show that $2^{1+k/2} \lt k!$ for all $k \ge 3$. This holds for $k = 3$, since $2^{5/2} = \sqrt{32} \lt \sqrt{36} = 6 = 3!$. And if it holds for $k$, it also holds for $k + 1$: the left side is multiplied by $\sqrt2 \lt 2$, the right side by $(k+1) \ge 4$. So by the lemma, $R(k,k) \gt n$.</p>
+  <p>Finally, $R(k,k)$ is an integer greater than the integer $n = \floor{2^{k/2}}$, so $R(k,k) \ge \floor{2^{k/2}} + 1 \gt 2^{k/2}$.</p>
+</div>
+
+<div class="box note" data-title="almost every coloring is good">
+  <p>The proof tells us even more. For $n = \floor{2^{k/2}}$, the probability that a random coloring is bad is at most $\frac{2^{1+k/2}}{k!}$. For $k = 10$ this is about $0.00002$, and for $k = 20$ about $8 \cdot 10^{-16}$. So the colorings do not merely <em>include</em> a good one; almost all of them are good. Yet we cannot write down a single one: if someone proposes an explicit coloring, checking it would require going through all $\binom nk$ vertex sets, and the “natural,” regular constructions invariably contain too many monochromatic cliques.</p>
+</div>
+
+<p>The theorem is asymptotic in nature: for small $k$ the bound is weak ($R(3,3) = 6 \gt 2^{3/2} \approx 2.83$), and for $k \le 15$ even the $(k-1)^2$ of the block construction beats it. If, however, we use the condition of the lemma to the full, that is, we look for the largest $n$ with $\binom nk 2^{1-\binom k2} \lt 1$, then the random coloring wins from $k = 9$ on. Sooner or later the exponential function outruns every polynomial. You can see this in the figure below.</p>
+
+<figure class="geo" data-bbox="0,37.5,21,-19.5" data-keepaspect="false" data-ratio="1" data-hint="Drag the slider: k = 3, …, 20. The vertical axis has a logarithmic scale.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+    const bigC = (n, k) => { let r = 1n; for (let i = 0n; i < BigInt(k); i++) r = r * (BigInt(n) - i) / (i + 1n); return r; };
+    const D = {};
+    for (let k = 3; k <= 20; k++) {
+      const e = k * (k - 1) / 2;
+      let n = k;
+      while (bigC(n + 1, k) * 2n < 2n ** BigInt(e)) n++;
+      D[k] = {cons: (k - 1) * (k - 1), erd: Math.floor(Math.pow(2, k / 2)), uni: n, up: Math.round(binom(2 * k - 2, k - 1))};
+    }
+    const fmt = (x) => x.toLocaleString('en-US');
+    for (const j of [0, 10, 20, 30]) {
+      b.create('segment', [[2.6, j], [20.6, j]], {strokeColor: C.grid, strokeWidth: 1, layer: 0, ...T});
+      b.create('text', [2.4, j, j === 0 ? '1' : '2' + ({10: '¹⁰', 20: '²⁰', 30: '³⁰'})[j]], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[2.6, 0], [20.6, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    for (const k of [3, 5, 10, 15, 20]) {
+      b.create('segment', [[k, -0.5], [k, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+      b.create('text', [k, -1.8, String(k)], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('text', [20.6, 1.6, 'k'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-style:italic', ...T});
+    const series = [
+      {key: 'up', col: C.red, dash: 0},
+      {key: 'uni', col: C.blue, dash: 0},
+      {key: 'erd', col: C.green, dash: 2},
+      {key: 'cons', col: C.orange, dash: 0}
+    ];
+    const ks = [];
+    for (let k = 3; k <= 20; k++) ks.push(k);
+    for (const s of series) {
+      b.create('curve', [ks, ks.map((k) => Math.log2(D[k][s.key]))], {strokeColor: s.col, strokeWidth: 2.5, dash: s.dash, ...T});
+    }
+    for (const [k, v] of [[3, 6], [4, 18], [5, 43], [5, 46]]) {
+      b.create('point', [k, Math.log2(v)], {name: '', size: 3, strokeColor: C.purple, fillColor: C.purple, showInfobox: false, ...T});
+    }
+    const sk = b.create('slider', [[3, -16.8], [20, -16.8], [3, 10, 20]], {name: 'k', snapWidth: 1, precision: 0, withLabel: false});
+    const K = () => Math.round(sk.Value());
+    b.create('segment', [[() => K(), 0], [() => K(), 36]], {strokeColor: C.muted, strokeWidth: 1, dash: 2, ...T});
+    for (const s of series) {
+      b.create('point', [() => K(), () => Math.log2(D[K()][s.key])], {name: '', size: 4, strokeColor: s.col, fillColor: s.col, showInfobox: false, ...T});
+    }
+    const lines = [
+      [C.red, () => 'k = ' + K() + ':  R(k,k) ≤ ' + fmt(D[K()].up) + (narrow ? '' : '  (binomial upper bound)')],
+      [C.blue, () => 'R(k,k) > ' + fmt(D[K()].uni) + '  (optimized union bound)'],
+      [C.green, () => 'R(k,k) > ' + fmt(D[K()].erd) + '  (⌊√2ᵏ⌋, Erdős’s theorem)'],
+      [C.orange, () => 'R(k,k) > ' + fmt(D[K()].cons) + '  (block construction)']
+    ];
+    lines.forEach(([col, f], i) => b.create('text', [0.4, -4.4 - 2.9 * i, f], {anchorY: 'middle', fontSize: fs, strokeColor: col, cssStyle: 'font-weight:600', ...T}));
+  </script>
+  <figcaption>Bounds on $R(k,k)$ for $k = 3, \dots, 20$, on a logarithmic vertical scale (one gridline step is a factor of $2^{10} \approx 1000$). At the top, in red, is the upper bound $\binom{2k-2}{k-1}$; below it, in blue, the largest $n$ satisfying Erdős's condition; in green (dashed), $2^{k/2}$; and in orange, the $(k-1)^2$ of the block construction. The small purple dots are the known values: $R(3,3) = 6$, $R(4,4) = 18$, $43 \le R(5,5) \le 46$. The orange curve keeps flattening out (its slope tends to zero), while the green one is a straight line and the blue and red ones are nearly straight (their slopes do not decrease to zero): this is the difference between polynomial and exponential growth.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>Paul Erdős's 1947 paper, just three pages long (“Some remarks on the theory of graphs”), is regarded as the birth of the probabilistic method, although there Erdős still wrote the proof without probabilities, by counting. The first argument of this kind was published by Tibor Szele in 1943: he showed that there is a round-robin tournament on $n$ teams with at least $\frac{n!}{2^{n-1}}$ Hamiltonian paths (this was one of the problems in the lesson Linearity of Expectation). Over the following decades Erdős developed the method into one of the most powerful tools of combinatorics, and together with Alfréd Rényi he founded the theory of random graphs. Surprisingly, no one has managed to improve the base $\sqrt2$ of the lower bound $2^{k/2} = \sqrt2^{\,k}$ since 1947. Improvements have come only in the constant factor (see “Going further” below), and, for the upper bound, in its base $4$ in 2023.</p>
+</div>
+
+<h2>Expected Value: Some Object Is at Least Average</h2>
+<p>We already met the second basic tool in the lesson <a href="../6/6-probability-01.html">Linearity of Expectation</a>.</p>
+
+<div class="box thm" data-title="the averaging principle">
+  <p>If $X$ is a random variable on a finite sample space, then there is an outcome $\omega$ of positive probability with $X(\omega) \ge \E(X)$, and there is also one with $X(\omega) \le \E(X)$. If $X$ is not constant on the outcomes of positive probability, then there is also one with $X(\omega) \gt \E(X)$.</p>
+</div>
+<div class="box proof">
+  <p>We proved the first two statements in the lesson <a href="../6/6-probability-01.html">Linearity of Expectation</a>. For the third, suppose, for contradiction, that $X(\omega) \le \E(X)$ for every outcome of positive probability. These values cannot all equal $\E(X)$, because $X$ is not constant on the outcomes of positive probability. So there is an $\omega_0$ of positive probability with $X(\omega_0) \lt \E(X)$. In the sum $\E(X) = \sum_\omega X(\omega)\P(\{\omega\})$ every term is at most $\E(X)\P(\{\omega\})$ (the terms of outcomes with probability $0$ are $0$), and the term for $\omega_0$ is strictly smaller, because $\P(\{\omega_0\}) \gt 0$. Adding up gives $\E(X) \lt \E(X) \cdot 1$, a contradiction.</p>
+</div>
+
+<p>The power of the principle comes from linearity. By splitting a complicated quantity (the number of cut edges, of covered elements) into indicators, we can compute its expected value easily, without knowing its distribution. The classic example is the following.</p>
+
+<div class="box thm" data-title="bipartite subgraph">
+  <p>Every graph with $e$ edges has a bipartite subgraph with at least $\frac e2$ edges. In other words, the vertices can be split into two classes so that at least half of the edges join vertices in different classes.</p>
+</div>
+<div class="box proof">
+  <p>Let $V$ be the vertex set of the graph, $|V| = n$. Put each vertex into class $A$ or class $B$ independently, with probability $\frac12$ each (all $2^n$ partitions are equally likely). Call an edge $uv$ <em>cut</em> if $u$ and $v$ land in different classes. There are four equally likely possibilities for the positions of $u$ and $v$ ($AA$, $AB$, $BA$, $BB$), and in two of them the edge is cut, so
+  $$\P(uv \text{ is cut}) = \frac12.$$
+  The number $X$ of cut edges is the sum of the indicators of the edges, so by linearity $\E(X) = e \cdot \frac12$. By the averaging principle there is a partition with $X \ge \frac e2$. The cut edges, together with the classes $A$ and $B$, form a bipartite graph.</p>
+</div>
+
+<p>If $e \ge 1$, then $X$ is not constant: if every vertex goes into $A$, then $X = 0$. So by the third part of the principle there is also a bipartite subgraph with <em>more than $\frac e2$</em> edges. A random partition into two equal halves gives an even better bound (see Problem 5).</p>
+
+<figure class="geo small" data-bbox="-2.7,2.45,2.7,-4.05" data-hint="Click (tap) a vertex to move it to the other class. Use the buttons to draw random partitions.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 330, fs = narrow ? 11 : 13;
+    const T = {fixed: true, highlight: false};
+    const V = [];
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; V.push([1.95 * Math.cos(a), 1.95 * Math.sin(a)]); }
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; V.push([0.95 * Math.cos(a), 0.95 * Math.sin(a)]); }
+    const E = [];
+    for (let i = 0; i < 5; i++) E.push([i, (i + 1) % 5], [i, i + 5], [5 + i, 5 + (i + 2) % 5]);
+    const side = [0, 1, 0, 1, 1, 1, 0, 1, 0, 0];
+    let trials = 0, total = 0, best = 0;
+    const cut = () => E.reduce((s, [u, v]) => s + (side[u] !== side[v] ? 1 : 0), 0);
+    const segs = E.map(([u, v]) => b.create('segment', [V[u], V[v]], {strokeWidth: 2, ...T}));
+    const pts = V.map((p) => b.create('point', p, {name: '', withLabel: false, size: 8, strokeWidth: 2, showInfobox: false, layer: 9, ...T}));
+    const paint = () => {
+      E.forEach(([u, v], i) => {
+        const c = side[u] !== side[v];
+        segs[i].setAttribute({strokeColor: c ? C.green : C.muted, strokeWidth: c ? 4 : 1.5, dash: c ? 0 : 2});
+      });
+      pts.forEach((p, i) => p.setAttribute({fillColor: side[i] ? C.blue : C.red, strokeColor: side[i] ? C.blue : C.red}));
+      best = Math.max(best, cut());
+      b.update();
+    };
+    const fmt = (x) => x.toFixed(2);
+    b.create('text', [-2.55, -2.3, () => 'cut edges: ' + cut() + ' / 15   (best so far: ' + best + ')'], {anchorY: 'middle', fontSize: fs, strokeColor: C.green, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-2.55, -2.75, () => trials ? 'random partitions: ' + trials + ', mean: ' + fmt(total / trials) : 'no random partitions yet'], {anchorY: 'middle', fontSize: fs, strokeColor: C.fg, ...T});
+    b.create('text', [-2.55, -3.2, 'expected value: e/2 = 7.5'], {anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const rnd = () => { for (let i = 0; i < 10; i++) side[i] = Math.random() < 0.5 ? 0 : 1; trials++; total += cut(); };
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -3.75, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.2, 'Random', () => { rnd(); paint(); });
+    btn(1.2, '+100 random', () => { for (let j = 0; j < 100; j++) rnd(); paint(); });
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (c[1] < -2.05) return;
+      for (let i = 0; i < 10; i++) {
+        if (Math.hypot(c[0] - V[i][0], c[1] - V[i][1]) < 0.32) { side[i] = 1 - side[i]; paint(); return; }
+      }
+    });
+    paint();
+  </script>
+  <figcaption>A partition of the Petersen graph ($10$ vertices, $15$ edges): red and blue are the two classes, and the thick green lines are the cut edges. The mean of the random partitions is around $7.5$, so there is a partition with at least $8$ cut edges. Click to try to get as many as possible! The maximum is $12$.</figcaption>
+</figure>
+
+<div class="box note" data-title="there is a deterministic proof, too">
+  <p>The theorem also has a constructive proof. Start from any partition, and as long as some vertex has more edges going into its own class than into the other one, move it to the other class. Each step increases the number of cut edges, so the process ends. At the end, at least half of the edges at each vertex are cut, and adding up (counting every edge twice) gives $2X \ge e$. The probabilistic proof, however, is shorter, and its idea (an edge is cut with probability $\frac12$) applies more generally.</p>
+</div>
+
+<p>Next comes an olympiad problem in which the random choice is not a coin toss but a random shift.</p>
+
+<div class="box example" data-title="ISL 1999, C4">
+  <p><strong>Problem.</strong> Let $N$ be a positive integer, and let $A$ be a set of $N$ distinct residues modulo $N^2$. Prove that there is a set $B$ of $N$ distinct residues such that the set
+  $$A + B = \{a + b : a \in A,\ b \in B\}$$
+  (with sums taken modulo $N^2$) contains at least half of all $N^2$ residues.</p>
+  <p><strong>How could we come up with this?</strong> For a fixed $b$, the shifted set $A + b$ has $N$ elements. $N$ shifts would cover all $N^2$ residues if they were pairwise disjoint. In general no such $B$ exists, but random shifts do not overlap too much either. A single random shift misses a fixed residue $x$ with probability $1 - \frac1N$, and $N$ independent shifts miss it with probability $\left(1 - \frac1N\right)^N$. This is about $\frac1e \approx 0.37$, so on average only about $37\%$ of the elements are missed.</p>
+  <p><strong>Solution.</strong> Let $Z = \{0, 1, \dots, N^2 - 1\}$ denote the set of residues. Choose the numbers $b_1, b_2, \dots, b_N \in Z$ independently and uniformly at random (the sample space is the set of ordered $N$-tuples from $Z$, all $(N^2)^N$ of them equally likely), and let $B_0 = \{b_1, \dots, b_N\}$.</p>
+  <p><em>The probability that a residue is missed.</em> Fix a residue $x \in Z$. The condition $x \in A + b_i$ means that $x - b_i \equiv a$ for some $a \in A$, that is, $b_i$ falls into the set $\{x - a : a \in A\}$ (as residues). This set has $N$ elements, because the map $a \mapsto x - a$ sends distinct residues to distinct residues. So
+  $$\P(x \notin A + b_i) = 1 - \frac{N}{N^2} = 1 - \frac1N.$$
+  The choices $b_1, \dots, b_N$ are independent, and each event depends only on its own $b_i$, so
+  $$\P(x \notin A + B_0) = \left(1 - \frac1N\right)^N.$$
+  (By counting: in the bad $N$-tuples each coordinate can take $N^2 - N$ values, so there are $(N^2 - N)^N$ such $N$-tuples.)</p>
+  <p><em>A bound without $e$.</em> By Bernoulli's inequality, $\left(1 + \frac1N\right)^N \ge 1 + N\cdot\frac1N = 2$, and
+  $$\begin{aligned}&\left(1 - \frac1N\right)^N\left(1 + \frac1N\right)^N \\ &\quad= \left(1 - \frac1{N^2}\right)^N \le 1.\end{aligned}$$
+  Therefore $\left(1 - \frac1N\right)^N \le \frac{1}{(1 + 1/N)^N} \le \frac12$.</p>
+  <p><em>Expected value.</em> Let $Y$ be the number of uncovered residues; it is the sum, over the residues $x \in Z$, of the indicators of “$x \notin A + B_0$.” By linearity,
+  $$\E(Y) = N^2\left(1 - \frac1N\right)^N \le \frac{N^2}{2}.$$
+  So there is a choice with $Y \le \frac{N^2}2$; that is, $A + B_0$ contains at least $\frac{N^2}{2}$ residues.</p>
+  <p><em>Conclusion.</em> $B_0$ may contain repetitions, in which case it has fewer than $N$ elements. Extend it with arbitrary further residues to an $N$-element set $B \supseteq B_0$. This can only enlarge $A + B$, so $B$ works.</p>
+  <p><strong>What should we watch out for?</strong> The random object must also satisfy the conditions of the problem. Here $B$ must consist of exactly $N$ distinct elements, which is why we needed the extension. Graders do check details like this. Note also that the probabilistic argument gives more than what was asked: the covered part is about $63\%$ ($1 - \frac1e$) on average.</p>
+</div>
+
+<h2>The Deletion Method</h2>
+<p>Sometimes the random object is <em>almost</em> good: it has a few defects, but few in expectation. In that case our goal is not to get a flawless object by chance, but to fix the defects afterward, one by one, for example by deleting one element for each. If the random object has size $X$, the number of defects is $Y$, and each defect can be eliminated by one deletion, then
+$$\E(X - Y) = \E(X) - \E(Y),$$
+and there is an outcome in which, after the repairs, a flawless object of size at least $\E(X) - \E(Y)$ remains. This is the <strong>deletion method</strong> (also called alteration). Often we choose at random with a parameter $p$ and optimize $p$ at the end.</p>
+
+<div class="box def" data-title="independent set, independence number">
+  <p>A set $I$ of vertices of a graph $G$ is <strong>independent</strong> if no two vertices of $I$ are adjacent. The size of a largest independent set is the <strong>independence number</strong> of the graph, denoted $\alpha(G)$.</p>
+</div>
+
+<p>The independent sets of $G$ are exactly the cliques of the complement graph $\overline G$, so $\alpha(G) = \omega(\overline G)$. (Here $\omega(G)$ is the clique number known from the lesson <a href="7-combinatorics-03.html">Turán's Theorem and Extremal Graph Theory</a>, the size of a largest clique, not an outcome.) Turán's theorem is about the clique number: if there is no large clique, then there are few edges; that is, with many edges there <em>is</em> a large clique. In “complementary” form it says that with few edges there is a large independent set. We now prove a bound of this kind, a so-called Turán-type bound, with the deletion method. The graph has $n$ vertices, $e$ edges, and average degree $d = \frac{2e}{n}$.</p>
+
+<div class="box thm" data-title="an independent set via deletion">
+  <p>If a graph on $n$ vertices has average degree $d \ge 1$, then
+  $$\alpha(G) \ge \frac{n}{2d}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $0 \le p \le 1$ be a number to be chosen later. Put each vertex into a set $S$ independently with probability $p$. (The sample space consists of the subsets of the vertex set, and a subset with $s$ elements has probability $p^s(1-p)^{n-s}$. This is the model of the binomial distribution.)</p>
+  <p>Let $X = |S|$, and let $Y$ be the number of edges with both endpoints in $S$. A vertex is in $S$ with probability $p$, so $\E(X) = np$. By independence, both endpoints of an edge $uv$ are in $S$ with probability $p^2$, so $\E(Y) = ep^2 = \frac{nd}{2}p^2$. By linearity,
+  $$\E(X - Y) = np - \frac{nd}{2}\,p^2.$$
+  So there is an $S$ with $X - Y \ge np - \frac{nd}{2}p^2$.</p>
+  <p><em>Deletion.</em> For each of the $Y$ edges inside $S$, delete one of its endpoints from $S$. We delete at most $Y$ vertices, and the remaining set $S'$ is independent: an edge inside $S'$ would also be inside $S$, but we deleted an endpoint of each of those. So
+  $$\alpha(G) \ge |S'| \ge X - Y \ge np - \frac{nd}{2}\,p^2.$$</p>
+  <p><em>The parameter.</em> The right side is a quadratic function of $p$ with its maximum at $p = \frac1d$. Since $d \ge 1$, this indeed lies between $0$ and $1$, and then
+  $$np - \frac{nd}{2}p^2 = \frac nd - \frac{n}{2d} = \frac{n}{2d}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 215" role="img" aria-label="The deletion method: on the left, a graph with the blue vertices of the random set S, with two red edges among them; on the right, after deleting their common endpoint, three green, pairwise nonadjacent vertices">
+    <g stroke="var(--fg-muted)" stroke-width="1.6" fill="none">
+      <line x1="40" y1="60" x2="120" y2="40"/><line x1="120" y1="40" x2="200" y2="65"/><line x1="40" y1="60" x2="55" y2="140"/>
+      <line x1="120" y1="40" x2="135" y2="110"/><line x1="55" y1="140" x2="135" y2="110"/><line x1="135" y1="110" x2="215" y2="150"/>
+      <line x1="200" y1="65" x2="215" y2="150"/><line x1="55" y1="140" x2="100" y2="172"/><line x1="215" y1="150" x2="100" y2="172"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="4" fill="none">
+      <line x1="200" y1="65" x2="135" y2="110"/><line x1="135" y1="110" x2="100" y2="172"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <circle cx="40" cy="60" r="9" fill="var(--blue)"/><circle cx="120" cy="40" r="9" fill="var(--bg-elev)"/>
+      <circle cx="200" cy="65" r="9" fill="var(--blue)"/><circle cx="55" cy="140" r="9" fill="var(--bg-elev)"/>
+      <circle cx="135" cy="110" r="9" fill="var(--blue)"/><circle cx="215" cy="150" r="9" fill="var(--bg-elev)"/>
+      <circle cx="100" cy="172" r="9" fill="var(--blue)"/>
+    </g>
+    <text x="128" y="205" text-anchor="middle" font-size="16" fill="currentColor">1. random <tspan font-style="italic">S</tspan></text>
+    <g transform="translate(270,0)">
+      <g stroke="var(--fg-muted)" stroke-width="1.6" fill="none">
+        <line x1="40" y1="60" x2="120" y2="40"/><line x1="120" y1="40" x2="200" y2="65"/><line x1="40" y1="60" x2="55" y2="140"/>
+        <line x1="120" y1="40" x2="135" y2="110"/><line x1="55" y1="140" x2="135" y2="110"/><line x1="135" y1="110" x2="215" y2="150"/>
+        <line x1="200" y1="65" x2="215" y2="150"/><line x1="55" y1="140" x2="100" y2="172"/><line x1="215" y1="150" x2="100" y2="172"/>
+        <line x1="200" y1="65" x2="135" y2="110"/><line x1="135" y1="110" x2="100" y2="172"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.6">
+        <circle cx="40" cy="60" r="9" fill="var(--green)"/><circle cx="120" cy="40" r="9" fill="var(--bg-elev)"/>
+        <circle cx="200" cy="65" r="9" fill="var(--green)"/><circle cx="55" cy="140" r="9" fill="var(--bg-elev)"/>
+        <circle cx="135" cy="110" r="9" fill="var(--bg-elev)" stroke-dasharray="3 2"/><circle cx="215" cy="150" r="9" fill="var(--bg-elev)"/>
+        <circle cx="100" cy="172" r="9" fill="var(--green)"/>
+      </g>
+      <g stroke="var(--red)" stroke-width="2.5">
+        <line x1="128" y1="103" x2="142" y2="117"/><line x1="142" y1="103" x2="128" y2="117"/>
+      </g>
+      <text x="128" y="205" text-anchor="middle" font-size="16" fill="currentColor">2. after deletion</text>
+    </g>
+  </svg>
+  <figcaption>One outcome of the deletion method. Left: the four vertices of the random set $S$ (blue), with $Y = 2$ internal edges (red). Right: we deleted the common endpoint of the internal edges (crossed out). The three remaining green vertices form an independent set. In general we need to delete at most $Y$ vertices, so at least $X - Y$ vertices remain.</figcaption>
+</figure>
+
+<div class="box note" data-title="why not just take a random set?">
+  <p>A set $S$ chosen with probability $p$ is independent only with very small probability, since it must avoid every edge. The deletion method does not demand this of chance. It is content with the expected number of defects ($\frac{nd}{2}p^2$) being substantially smaller than the expected size ($np$). As $p$ decreases, the number of defects drops quadratically, while the size drops only linearly. That is why it pays to choose a small $p$.</p>
+</div>
+
+<p>The same idea also improves Erdős's Ramsey bound. There the “defects” are the monochromatic copies of $K_k$: we do not need there to be none, it is enough if there are few, because we can remove one vertex from each.</p>
+
+<div class="box example" data-title="a Ramsey bound via deletion">
+  <p><strong>Claim.</strong> For all $n \ge k \ge 2$,
+  $$R(k,k) \gt n - \binom nk 2^{1 - \binom k2}.$$</p>
+  <p><strong>Proof.</strong> Color the edges of $K_n$ at random, as in Erdős's theorem, and let $X$ be the number of monochromatic copies of $K_k$. This is the sum of the indicators of the events $A_S$, so
+  $$\E(X) = \binom nk 2^{1-\binom k2}.$$
+  There is a coloring with $X \le \E(X)$. In it, remove one vertex from each monochromatic $K_k$ (the same vertex may “spoil” several copies of $K_k$). At least $n - X$ vertices remain, and the restriction of the original coloring to them contains no monochromatic $K_k$. Indeed, if it did, that would have been a monochromatic $K_k$ in the original coloring, and we would have removed one of its vertices. So $R(k,k) \gt n - X \ge n - \E(X)$.</p>
+  <p><strong>How much did we gain?</strong> Since $X$ is an integer, even $X \le \floor{\E(X)}$ holds. For example, for $k = 10$ and $n = 126$ we get $\E(X) \approx 10.95$, so there is a coloring with at most $10$ monochromatic copies of $K_{10}$, and $R(10,10) \gt 126 - 10 = 116$. The union bound gives at best only $R(10,10) \gt 100$. The gap keeps growing as $k$ increases:</p>
+  <table class="compact">
+    <thead><tr><th>$k$</th><th>$\floor{2^{k/2}}$</th><th>union bound</th><th>deletion</th><th>upper bound</th></tr></thead>
+    <tbody>
+      <tr><td>$6$</td><td>$8$</td><td>$17$</td><td>$18$</td><td>$252$</td></tr>
+      <tr><td>$8$</td><td>$16$</td><td>$42$</td><td>$47$</td><td>$3432$</td></tr>
+      <tr><td>$10$</td><td>$32$</td><td>$100$</td><td>$116$</td><td>$48{,}620$</td></tr>
+      <tr><td>$12$</td><td>$64$</td><td>$231$</td><td>$276$</td><td>$705{,}432$</td></tr>
+      <tr><td>$15$</td><td>$181$</td><td>$792$</td><td>$980$</td><td>$40{,}116{,}600$</td></tr>
+    </tbody>
+  </table>
+  <p>(The table lists the values of the lower bounds $R(k,k) \gt \ldots$ and of the upper bound $R(k,k) \le \binom{2k-2}{k-1}$. For the lower bounds, $n$ was chosen as well as possible.)</p>
+</div>
+
+<div class="box warn" data-title="the deletion must not break anything">
+  <p>The deletion method works only if (1) each defect can be eliminated by a single step, and (2) the repair step creates no new defect and does not spoil the properties that were already good. For the independent set and for the Ramsey bound we delete vertices, and no new edge or new monochromatic clique can appear in a subset. If, for example, the problem requires the set to have <em>exactly</em> a given size, or the coloring must extend to every vertex, then one more step is needed after the deletion. Always write down these two checks in your solution!</p>
+</div>
+
+<h2>Random Orderings: The Caro–Wei Theorem</h2>
+<p>The bound $\frac{n}{2d}$ obtained by deletion is roughly a factor of two weaker than the sharp one. Another random model, a random ordering of the vertices, gives a sharp bound. For this we need a simple symmetry fact.</p>
+
+<div class="box lemma" data-title="who comes first?">
+  <p>Choose an ordering of the elements of an $n$-element set $V$ at random (all $n!$ orderings equally likely). Then each element of a fixed $s$-element subset $T \subseteq V$ comes first among the elements of $T$ with probability $\frac1s$.</p>
+</div>
+<div class="box proof">
+  <p>Let $t, t' \in T$. Swapping the positions of $t$ and $t'$ in an ordering gives another ordering, and doing it again gives back the original. So this is a bijection from the set of orderings to itself. It maps the orderings in which $t$ comes first among the elements of $T$ exactly onto those in which $t'$ comes first. So the two sets have the same size. Thus every one of the $s$ elements of $T$ gets the same number of orderings, and in each ordering exactly one element comes first, so each probability is $\frac1s$.</p>
+</div>
+
+<div class="box thm" data-title="Caro–Wei theorem">
+  <p>If vertex $v$ of the graph $G$ has degree $d(v)$, then
+  $$\alpha(G) \ge \sum_{v \in V} \frac{1}{d(v) + 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Take a random ordering of the vertices, and let $I$ be the set of vertices $v$ that precede all of their neighbors in the ordering.</p>
+  <p><em>$I$ is independent.</em> If $u, v \in I$ were adjacent, then $u$ would precede $v$ (because $u \in I$), and $v$ would also precede $u$ (because $v \in I$). This is impossible.</p>
+  <p><em>The chance of a vertex.</em> The vertex $v$ is in $I$ if and only if $v$ comes first in the $(d(v) + 1)$-element set consisting of $v$ and its neighbors. By the lemma, this has probability $\frac{1}{d(v)+1}$.</p>
+  <p><em>Expected value.</em> By linearity, $\E(|I|) = \sum_v \frac1{d(v)+1}$. So there is an ordering in which $|I|$ is at least this large, and since $I$ is always independent, $\alpha(G)$ is at least this large too.</p>
+</div>
+
+<div class="box cor" data-title="a Turán-type bound">
+  <p>If the graph $G$ on $n$ vertices has average degree $d$, then
+  $$\alpha(G) \ge \frac{n}{d+1}.$$
+  The bound is sharp: if $d + 1$ divides $n$, then the union of $\frac{n}{d+1}$ disjoint copies of $K_{d+1}$ has $\alpha = \frac{n}{d+1}$.</p>
+</div>
+<div class="box proof">
+  <p>By the inequality between the harmonic and arithmetic means, for positive numbers $x_1, \dots, x_n$ we have $\sum \frac1{x_i} \ge \frac{n^2}{\sum x_i}$. Choosing $x_v = d(v) + 1$, we get $\sum_v x_v = 2e + n = n(d + 1)$, so
+  $$\sum_{v} \frac1{d(v)+1} \ge \frac{n^2}{n(d+1)} = \frac{n}{d+1}.$$
+  In the example, an independent set can contain at most one vertex from each clique, and one vertex from each can indeed be chosen.</p>
+</div>
+
+<figure class="geo small" data-bbox="-2.7,2.65,2.7,-4.45" data-hint="Use the buttons to draw a new random ordering, or a thousand at once.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 330, fs = narrow ? 11 : 13;
+    const T = {fixed: true, highlight: false};
+    const P = [[0, 0]];
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; P.push([1.15 * Math.cos(a), 1.15 * Math.sin(a)]); }
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; P.push([2.15 * Math.cos(a), 2.15 * Math.sin(a)]); }
+    const E = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1], [1, 6], [2, 7], [3, 8], [4, 9]];
+    const n = P.length;
+    const nb = P.map(() => []);
+    for (const [u, v] of E) { nb[u].push(v); nb[v].push(u); b.create('segment', [P[u], P[v]], {strokeColor: C.muted, strokeWidth: 2, ...T}); }
+    const rank = [3, 7, 1, 9, 5, 10, 2, 6, 8, 4];
+    let trials = 0, total = 0;
+    const inI = (v) => nb[v].every((u) => rank[v] < rank[u]);
+    const size = () => { let s = 0; for (let v = 0; v < n; v++) if (inI(v)) s++; return s; };
+    const rad = narrow ? 11 : 13;
+    const pts = P.map((p) => b.create('point', p, {name: '', withLabel: false, size: rad, strokeWidth: 2, showInfobox: false, layer: 9, ...T}));
+    P.forEach((p, v) => b.create('text', [p[0], p[1], () => String(rank[v])], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.fg, layer: 10, cssStyle: 'font-weight:700', ...T}));
+    const paint = () => {
+      pts.forEach((pt, v) => pt.setAttribute(inI(v) ? {fillColor: C.green, strokeColor: C.green, fillOpacity: 0.55} : {fillColor: C.bg, strokeColor: C.fg, fillOpacity: 1}));
+      b.update();
+    };
+    const fmt = (x, d) => x.toFixed(d);
+    const shuffle = () => {
+      const a = [];
+      for (let i = 1; i <= n; i++) a.push(i);
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      for (let v = 0; v < n; v++) rank[v] = a[v];
+      trials++; total += size();
+    };
+    b.create('text', [-2.6, -2.6, () => 'green (independent) vertices: ' + size()], {anchorY: 'middle', fontSize: fs, strokeColor: C.green, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-2.6, -3.05, () => trials ? 'mean over ' + trials + ' orderings: ' + fmt(total / trials, 2) : 'no random orderings yet'], {anchorY: 'middle', fontSize: fs, strokeColor: C.fg, ...T});
+    b.create('text', [-2.6, -3.5, 'Σ 1/(d(v)+1) ≈ 3.217;   α(G) = 5'], {anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -4.1, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.2, 'New ordering', () => { shuffle(); paint(); });
+    btn(1.2, '+1000 orderings', () => { for (let j = 0; j < 1000; j++) shuffle(); paint(); });
+    paint();
+  </script>
+  <figcaption>The proof of the Caro–Wei theorem in action. The number written in each vertex is its position in the random ordering. A vertex is green if it comes before all of its neighbors: the green vertices always form an independent set. The central vertex of degree five is green with probability only $\frac16$, a “leaf” of degree one with probability $\frac12$. The mean number of green vertices is around $\sum \frac{1}{d(v)+1} = \frac16 + 4\cdot\frac15 + \frac14 + 4\cdot\frac12 \approx 3.22$.</figcaption>
+</figure>
+
+<div class="box note" data-title="comparing the two bounds">
+  <p>The Caro–Wei theorem gives $\frac{n}{d+1}$, the deletion method $\frac{n}{2d}$. The former is sharp, and it also exploits unequal degrees: in the figure $\frac{n}{d+1} \approx 2.63$, whereas the sum $\sum\frac1{d(v)+1}$ is $3.22$. The advantage of the deletion method is that it is far more general. It works just as well for triples, lines, and cliques (see Problems 8 and 9), whereas the random-ordering argument relies on the special structure of graphs. Applying the Caro–Wei theorem to the complement graph $\overline G$ gives back <a href="7-combinatorics-03.html">Turán's theorem</a> (Problem 10).</p>
+</div>
+
+<h2>Without Probability: Averaging and Double Counting</h2>
+<p>Every proof so far can be rewritten so that the word “probability” never appears. This is not just a matter of principle: it helps us understand what is really going on, and if the problem statement or the grader requires it, we can write the solution this way too.</p>
+<ul>
+  <li><strong>The union bound</strong> in the classical model is simply $|A_1 \cup \dots \cup A_m| \le |A_1| + \dots + |A_m|$. In Erdős's theorem it reads: the number of bad colorings is at most $\binom nk \cdot 2 \cdot 2^{\binom n2 - \binom k2}$, and this is less than the total number $2^{\binom n2}$ of colorings (Problem 4).</li>
+  <li><strong>The expected value</strong> in the classical model is an average: $\E(X) = \frac{1}{|\Omega|}\sum_{\omega} X(\omega)$. So the averaging principle says that the largest number in a list is at least as large as their average.</li>
+  <li><strong>Linearity</strong> is double counting. In the bipartite subgraph theorem we count the pairs $(\text{partition},\ \text{cut edge})$ in two ways. Each edge is cut by $2^{n-1}$ of the $2^n$ partitions, so the number of pairs is $e \cdot 2^{n-1}$, and the average per partition is $\frac{e}{2}$. In the Caro–Wei theorem we count the pairs $(\text{ordering},\ v)$ in which $v$ precedes its neighbors: there are $\sum_v \frac{n!}{d(v)+1}$ such pairs.</li>
+  <li><strong>The parameter $p$.</strong> In a nonuniform model the expected value is a <em>weighted</em> average. If $p = \frac ab$ is rational (like $p = \frac1d$), the model can even be made uniform: each vertex draws a number from $1$ to $b$ and goes into $S$ if it drew at most $a$. This gives $b^n$ equally likely outcomes.</li>
+</ul>
+<p>Why use the language of probability, then? Because independence lets us multiply, linearity lets us add, and the “random object” viewpoint helps us find the right model. What is the chance that a fixed part is bad? For what $p$ are the size and the number of defects balanced? These questions can also be asked in the language of counting, only much more clumsily.</p>
+
+<div class="box method" data-title="how could we come up with this?">
+  <ul>
+    <li><strong>The signs.</strong> You need to prove existence, any construction would be hopelessly irregular, and the required bound looks “average” ($\frac e2$, $\frac{N^2}{2}$, $\frac{n}{d+1}$) or exponential. Another sign is that the problem asks for a proof only for “sufficiently large $n$,” or that the constant is clearly not sharp.</li>
+    <li><strong>The model.</strong> The most common ones: independent coin tosses (colorings, partitions), each element included with probability $p$ (subsets), a random ordering, a random shift. The outcomes must be <em>admissible</em> objects.</li>
+    <li><strong>Bad events or a counting variable.</strong> If “nothing bad may happen”: bad events and the union bound. If “there must be at least this many good things”: split the number of good things into indicators and compute its expected value.</li>
+    <li><strong>If that is not enough.</strong> Deletion: it suffices that the <em>expected number</em> of defects be small. At the end, optimize the parameter (often by maximizing a quadratic or cubic expression).</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="how do you write it up for full credit?">
+  <ul>
+    <li><strong>Specify the sample space precisely.</strong> “We color each edge red independently with probability $\frac12$” or “we regard all $2^{\binom n2}$ colorings as equally likely.” “We choose at random” by itself is not enough.</li>
+    <li><strong>Justify every probability</strong> by counting or by naming the independence precisely. Use independence only for events that depend on different data drawn independently of each other.</li>
+    <li><strong>State the conclusion.</strong> “Since $\P(\ldots) \gt 0$, there is a coloring in which…” or “Since $\E(X) \ge c$, there is an outcome in which $X \ge c$.” Pay attention to the strict inequality (the condition $\lt 1$).</li>
+    <li><strong>Rounding.</strong> If the quantity is an integer, then $X \ge \E(X)$ implies $X \ge \ceil{\E(X)}$, and $X \le \E(X)$ implies $X \le \floor{\E(X)}$. This often supplies exactly the missing one.</li>
+    <li><strong>For deletion,</strong> write down that the repair eliminates every defect and creates no new one (see the warning above). Check that the chosen $p$ really lies between $0$ and $1$.</li>
+    <li><strong>If you are unsure,</strong> rewrite the argument as a counting argument. On a finite sample space the two are equivalent, and both are complete proofs.</li>
+  </ul>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="a sum of probabilities is not a probability">
+  <p>The sum $\sum \P(A_i)$ is only an <em>upper</em> bound on the probability of the union. If this sum is at least $1$, nothing follows: the chance that none of the $A_i$ occurs may still be positive (this is where the deletion method can come in), and it may also be zero. Likewise, it is false that “$\sum \P(A_i) \ge 1$, so one of them surely occurs.”</p>
+</div>
+<div class="box warn" data-title="unjustified independence">
+  <p>In Erdős's proof it is tempting to write $\P(\text{no monochromatic } K_k) = \bigl(1 - 2^{1-\binom k2}\bigr)^{\binom nk}$. This is <em>wrong</em>: multiplying would require the mutual independence of all the events $A_S$, and that does not hold. For two copies of $K_k$ that share at least three vertices (and hence at least three edges), the events that they are monochromatic are not independent: if one is monochromatic, the other is more likely to be as well. (A single shared edge does not yet make the two events dependent, but three or more events together can still be dependent.) The formula is wrong already for $k = 3$, $n = 4$: it would give $\left(\frac34\right)^4 = \frac{81}{256}$, whereas only $18$ of the $64$ colorings of the edges of $K_4$ have no monochromatic triangle, which is $\frac{72}{256}$. The union bound is good precisely because it holds without independence. Use independence only where the events depend on different data drawn independently of each other (like the games of different teams in Problem 6).</p>
+</div>
+<div class="box warn" data-title="“at least average,” not “better than average”">
+  <p>From $\E(X) \ge c$ it follows only that $X \ge c$ for a suitable outcome, not $X \gt c$ (for that, $X$ must not be constant). Nor did we claim that $X \ge c$ in the <em>majority</em> of outcomes. The expected value gives existence, not typical behavior.</p>
+</div>
+<div class="box warn" data-title="the random object must be admissible">
+  <p>If the problem asks for $N$ <em>distinct</em> elements, independent choices may produce repetitions. If the problem requires the two classes of a partition to have equal size, the coin-toss partition is not the right model. Either choose a model all of whose outcomes are admissible (Problem 5), or repair the outcome afterward (ISL 1999, C4).</p>
+</div>
+
+<details class="more"><summary>Going further: the local lemma and the constants</summary>
+  <p>In Erdős's theorem the bad events are “almost independent”: whether a $K_k$ is monochromatic can depend only on those events $A_T$ whose set $T$ meets $S$ in at least two vertices. The <strong>local lemma</strong>, proved by Paul Erdős and László Lovász in 1975, says that if each bad event depends on only a few others and each has small enough probability, then the chance that none of them occurs is positive, even if the sum of the probabilities is much larger than $1$.</p>
+  <p>Asymptotically the three methods give the following lower bounds on $R(k,k)$: the union bound about $\frac{1}{e\sqrt2}\,k\,2^{k/2}$, the deletion method about $\frac1e\,k\,2^{k/2}$, and the local lemma about $\frac{\sqrt2}{e}\,k\,2^{k/2}$. All three grow with the same base $\sqrt2$; only the constant factor improves. The method is treated in detail in the book <em>The Probabilistic Method</em> by Noga Alon and Joel Spencer.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $A_1, \dots, A_m$ be events in the same finite sample space, and let $X$ be an integer-valued random variable. Which statements are <em>always</em> true?</p>
+  <ul class="mc">
+    <li data-correct>$\P(A_1 \cup \dots \cup A_m) \le \P(A_1) + \dots + \P(A_m)$</li>
+    <li>$\P(A_1 \cup \dots \cup A_m) = \P(A_1) + \dots + \P(A_m)$</li>
+    <li data-correct>If $\P(A_1) + \dots + \P(A_m) \lt 1$, then there is an outcome in which none of the $A_i$ occurs.</li>
+    <li>If $\P(A_1) + \dots + \P(A_m) \ge 1$, then in every outcome at least one $A_i$ occurs.</li>
+    <li data-correct>If $\E(X) = 7.5$, then there is an outcome in which $X \ge 8$.</li>
+    <li>If $\E(X) = 7.5$, then $\P(X \ge 8) \ge \frac12$.</li>
+  </ul>
+  <details class="solution">
+    <p>The first is the union bound, and the third is its corollary. The second holds only for pairwise mutually exclusive events. The fourth is false: if $A_1 = A_2$ is an event of probability $\frac12$, then the sum is $1$, yet with probability $\frac12$ neither occurs. The fifth is true: there is an outcome in which $X \ge 7.5$, and since $X$ is an integer, $X \ge 8$ there. The sixth is false: if $X$ equals $6$ with probability $\frac34$ and $12$ with probability $\frac14$, then $\E(X) = 4.5 + 3 = 7.5$, but $\P(X \ge 8) = \frac14$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the smallest $N$ for which the expectation argument guarantees that the edges of $K_{10}$ can be colored red and blue with at most $N$ monochromatic copies of $K_4$? Prove it, too!</p>
+  <div class="check" data-answer="6" data-label="$N =$"></div>
+  <details class="hint"><p>What is the probability that four fixed vertices span a monochromatic $K_4$ in a random coloring? How many four-element vertex sets are there?</p></details>
+  <details class="solution">
+    <p>Color at random, each edge red independently with probability $\frac12$. Of the $2^6$ equally likely colorings of the $6$ edges of a fixed quadruple, $2$ are monochromatic, so the quadruple spans a monochromatic $K_4$ with probability $2^{-5} = \frac1{32}$. There are $\binom{10}{4} = 210$ quadruples, so for the number $X$ of monochromatic copies of $K_4$,
+    $$\E(X) = \frac{210}{32} = 6.5625.$$
+    There is a coloring with $X \le 6.5625$, and since $X$ is an integer, this coloring has at most $6$ monochromatic copies of $K_4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>By Erdős's condition, if $\binom nk 2^{1-\binom k2} \lt 1$, then $R(k,k) \gt n$. What is the largest $n$ for which this condition holds when $k = 5$? Compare it with the value $2^{5/2}$.</p>
+  <div class="check" data-answer="11" data-label="$n =$"></div>
+  <details class="solution">
+    <p>For $k = 5$ we have $\binom 52 = 10$, so the condition is $\binom n5 \cdot 2^{-9} \lt 1$, that is, $\binom n5 \lt 512$. Since $\binom{10}{5} = 252$, $\binom{11}{5} = 462$, and $\binom{12}{5} = 792$, and $\binom n5$ increases with $n$, the largest such $n$ is $11$. So $R(5,5) \gt 11$, that is, $R(5,5) \ge 12$. This is much more than what the rounded form of the theorem gives ($2^{5/2} \approx 5.66$), but the block construction is even better ($R(5,5) \gt 16$). The true value lies between $43$ and $46$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="without probability">
+  <p>(a) Write up the proof of Erdős's condition (if $\binom nk 2^{1-\binom k2} \lt 1$, then $R(k,k) \gt n$) without using the word “probability,” by counting colorings.<br>(b) In the same way, prove by double counting that every graph with $e$ edges has a bipartite subgraph with at least $\frac e2$ edges.</p>
+  <details class="solution">
+    <p><strong>(a)</strong> The edges of $K_n$ have $2^{\binom n2}$ colorings in all. Fix a $k$-element vertex set $S$. The colorings in which $S$ is monochromatic are obtained as follows: choose the color of $S$ ($2$ possibilities), and color the other $\binom n2 - \binom k2$ edges arbitrarily. So there are $2 \cdot 2^{\binom n2 - \binom k2}$ such colorings. A coloring is bad if <em>some</em> $S$ is monochromatic in it. The set of bad colorings is the union of the sets obtained for each $S$, and the size of a union is at most the sum of the sizes of its members:
+    $$\begin{aligned}\#\text{bad} &\le \binom nk \cdot 2 \cdot 2^{\binom n2 - \binom k2} \\ &= 2^{\binom n2}\cdot \binom nk 2^{1-\binom k2} \lt 2^{\binom n2}.\end{aligned}$$
+    So there are fewer bad colorings than colorings in all, hence there is a good coloring, that is, $R(k,k) \gt n$.</p>
+    <p><strong>(b)</strong> Consider all partitions $(A, B)$ of the vertex set, where $B = V \setminus A$ and $A$ is an arbitrary (possibly empty) subset: there are $2^n$ partitions. Count the pairs $\bigl((A,B),\ uv\bigr)$ in which the edge $uv$ is cut by the partition $(A, B)$. For a fixed edge $uv$ there are two choices for the side of $u$; that of $v$ is then determined (the other class), and the sides of the other $n - 2$ vertices are arbitrary. So $2 \cdot 2^{n-2} = 2^{n-1}$ partitions cut it, and the number of pairs is $e \cdot 2^{n-1}$. If every partition cut fewer than $\frac e2$ edges, the number of pairs would be less than $2^n \cdot \frac e2 = e\cdot 2^{n-1}$. This is a contradiction. So there is a partition that cuts at least $\frac e2$ edges.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $G$ be a graph with $2m$ vertices and $e$ edges. Prove that the vertices can be split into two classes of $m$ elements each so that at least $\frac{em}{2m-1}$ edges join vertices in different classes. What is this number for $K_{10}$? Show that $K_{10}$ has no bipartite subgraph with more edges than this.</p>
+  <div class="check" data-answer="25" data-label="$K_{10}$:"></div>
+  <details class="hint"><p>This time choose uniformly at random among the $\binom{2m}{m}$ sets $A$ with $m$ elements. How many such sets $A$ contain $u$ but not $v$?</p></details>
+  <details class="solution">
+    <p>Choose an $m$-element set $A$ uniformly at random among the $\binom{2m}{m}$ such sets, and let $B$ be its complement. For an edge $uv$, the sets $A$ that contain $u$ but not $v$ contain $m - 1$ more of the remaining $2m - 2$ vertices: there are $\binom{2m-2}{m-1}$ such sets $A$. The same number contain $v$ but not $u$. So
+    $$\begin{aligned}&\P(uv \text{ is cut}) = \frac{2\binom{2m-2}{m-1}}{\binom{2m}{m}} \\ &\quad= \frac{2\, m \cdot m}{2m(2m-1)} = \frac{m}{2m-1}.\end{aligned}$$
+    (In the computation, $\binom{2m}{m} = \frac{2m(2m-1)}{m\cdot m}\binom{2m-2}{m-1}$.) By linearity, the expected number of cut edges is $\frac{em}{2m-1}$, so there is a partition that cuts at least this many edges. This is slightly more than $\frac e2$.</p>
+    <p>For $K_{10}$ we have $m = 5$, $e = 45$, and $\frac{45 \cdot 5}{9} = 25$. There cannot be more: the two classes of a bipartite subgraph can be extended to a partition of the whole vertex set into parts of sizes $a$ and $10 - a$, and then the subgraph has at most $a(10 - a) \le 25$ edges, by the AM–GM inequality. In general, for $K_{2m}$ we get $\frac{m(2m-1)\cdot m}{2m-1} = m^2$, and this is sharp.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Erdős, 1963">
+  <p>In a round-robin tournament with $n$ teams, every team plays every other team once, and there are no ties. Prove that if $\binom n2\left(\frac34\right)^{n-2} \lt 1$, then the results of the games can be such that for any two teams there is a third team that beat both of them. What is the smallest $n \ge 3$ for which this condition holds?</p>
+  <div class="check" data-answer="21" data-label="$n =$"></div>
+  <details class="hint"><p>Decide the result of each game by a coin toss. When is a pair $\{u, v\}$ bad? Why are the events for different teams $w$ independent?</p></details>
+  <details class="solution">
+    <p>We decide the result of each game by an independent coin toss (all $2^{\binom n2}$ possible sets of results are equally likely). Call a pair $\{u, v\}$ <em>bad</em> if no third team beat both of them. For a fixed team $w \ne u, v$, the chance that $w$ beat both is $\frac14$, since this depends only on the games $wu$ and $wv$. The events for different $w$ depend on different games, so they are independent, and
+    $$\P(\{u,v\} \text{ is bad}) = \left(\frac34\right)^{n-2}.$$
+    By the union bound, $\P(\text{there is a bad pair}) \le \binom n2\left(\frac34\right)^{n-2} \lt 1$, so with positive probability there is no bad pair, and a suitable set of results exists.</p>
+    <p>The computation. Let $f(n) = \binom n2 0.75^{n-2}$. Then for $n \ge 2$,
+    $$\frac{f(n+1)}{f(n)} = \frac{n+1}{n-1}\cdot\frac34,$$
+    and this is greater than $1$ if and only if $3(n+1) \gt 4(n-1)$, that is, $n \lt 7$; for $n = 7$ it is exactly $1$, and for $n \gt 7$ it is less than $1$. So $f$ is nondecreasing for $2 \le n \le 8$ and strictly decreasing afterward. Since $f(3) = 3 \cdot 0.75 = 2.25$ and, for $n = 20$, $f(20) = 190 \cdot 0.75^{18} \approx 1.07$, we have $f(n) \ge f(3) \gt 1$ for $3 \le n \le 8$ and $f(n) \ge f(20) \gt 1$ for $8 \le n \le 20$: here the condition never holds. However, $f(21) = 210 \cdot 0.75^{19} \approx 0.89 \lt 1$, and $f$ decreases from here on, so the condition always holds for $n \ge 21$. Thus the smallest such $n \ge 3$ is $21$. (The restriction $n \ge 3$ is needed because $f(1) = 0 \lt 1$, but with a single team there are not even two teams, so the statement is vacuously true; for $n = 2$, $f(2) = 1$.)</p>
+    <p>Remark: the method does not give the sharp answer. Already with $7$ teams such a set of results exists: number the teams $0$ through $6$, and let $i$ beat $j$ if $j - i$ leaves remainder $1$, $2$, or $4$ when divided by $7$. The general question for $k$ teams (any $k$ teams are all beaten by some other team) was raised by Schütte, and in 1963 Erdős showed with this same method that such a tournament exists for every $k$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="Fano plane">
+  <p>On the set of points $1, 2, \dots, 7$, consider the following seven triples (“lines”):
+  $$\begin{gathered}\{1,2,4\},\ \{2,3,5\},\ \{3,4,6\},\ \{4,5,7\}, \\ \{5,6,1\},\ \{6,7,2\},\ \{7,1,3\}.\end{gathered}$$
+  Prove that every red–blue coloring of the seven points has a monochromatic triple. What does this show about the bound in the example on two-colorable families of sets?</p>
+  <details class="hint"><p>Check that any two points lie together in exactly one triple and that every point lies in exactly three triples. How many points can the larger color class have?</p></details>
+  <details class="solution">
+    <p><em>Two properties.</em> From the list one can read off that every point lies in exactly $3$ triples. The seven triples contain $7 \cdot 3 = 21$ pairs of points in all, and checking them shows that they are all different. Since there are $\binom72 = 21$ pairs of points in all, any two points lie together in exactly one triple.</p>
+    <p><em>Proof by contradiction.</em> Suppose there is a coloring with no monochromatic triple. One of the colors, say red, gets at least $4$ points. A triple contains at most $2$ red points, hence at most one red pair. If there were at least $5$ red points, the $\binom52 = 10$ red pairs would lie in $10$ different triples, but there are only $7$ triples. So there are exactly $4$ red and $3$ blue points.</p>
+    <p>The $\binom42 = 6$ red pairs lie in $6$ different triples, and the third point of each of these triples is blue (otherwise it would have three red points). So these $6$ triples contain $6$ blue “occurrences.” Every blue point lies in $3$ triples, so the total number of blue occurrences is $3 \cdot 3 = 9$. That leaves $9 - 6 = 3$ blue occurrences for the seventh triple: all three of its points are blue. This is a contradiction.</p>
+    <p><em>Conclusion.</em> For triples ($k = 3$) the example guarantees a good coloring for up to $m \lt 2^{2} = 4$ sets, and the Fano plane shows that with $7$ sets a good coloring does not always exist. The truth lies in between: one can show that any $6$ triples are two-colorable.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="deletion method">
+  <p>We are given $300$ points, and we have marked $900$ three-element subsets (triples) of them. A set of points is <em>triple-free</em> if it contains no marked triple entirely. Using the deletion method, the existence of a triple-free set of at least what size can be proved? In general: for $n$ points and $m \ge \frac n3$ triples, show that there is a triple-free set with at least $\frac{2n}{3}\sqrt{\frac{n}{3m}}$ elements.</p>
+  <div class="check" data-answer="67"></div>
+  <details class="hint"><p>Include each point with probability $p$. What is the expected number of triples included entirely? Try the value $p = \sqrt{\frac{n}{3m}}$.</p></details>
+  <details class="solution">
+    <p>Put each point into a set $S$ independently with probability $p$, let $X = |S|$, and let $Y$ be the number of marked triples lying entirely in $S$. By independence, all three points of a triple are included with probability $p^3$, so
+    $$\E(X - Y) = np - mp^3.$$
+    There is an $S$ with $X - Y \ge np - mp^3$. Delete one point from each triple in $S$. We delete at most $Y$ points, and deleting points cannot create a new triple lying entirely inside, so the rest is triple-free and has at least $np - mp^3$ elements.</p>
+    <p>The choice $p = \sqrt{\frac{n}{3m}}$ is allowed, because $m \ge \frac n3$ implies $p \le 1$. Then $mp^2 = \frac n3$, and
+    $$\begin{aligned}np - mp^3 &= p\left(n - mp^2\right) = \frac{2n}{3}\,p \\ &= \frac{2n}{3}\sqrt{\frac{n}{3m}}.\end{aligned}$$
+    (This $p$ is the best: if $q$ also lies between $0$ and $1$, then $mq^3 - 3mp^2q + 2mp^3 = m(q-p)^2(q+2p) \ge 0$, that is, $nq - mq^3 \le np - mp^3$.)</p>
+    <p>For $n = 300$, $m = 900$ we get $p = \sqrt{\frac{300}{2700}} = \frac13$, $\E(X) = 100$, $\E(Y) = \frac{900}{27} = 33.\overline{3}$, so $\E(X - Y) = 66.\overline{6}$. There is an outcome with $X - Y \ge 66.\overline{6}$, and since $X - Y$ is an integer, $X - Y \ge 67$. So there is a triple-free set with at least $67$ elements.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="IMO 2014/6, weakened version">
+  <p>We are given $n \ge 1$ lines in the plane <em>in general position</em>: no two are parallel and no three pass through a point. The lines divide the plane into regions, some of which have finite area (are bounded). Prove that at least $\frac{\sqrt n}{2}$ of the lines can be colored blue so that no bounded region has a completely blue boundary.</p>
+  <details class="hint"><p>First show that there are at most $\binom n2$ bounded regions: rotate the plane so that no line is horizontal, and look at the lowest point of each bounded region. Then: color each line blue with probability $p = \frac1{\sqrt n}$, and use the deletion method.</p></details>
+  <details class="hint"><p>A bounded region is a convex polygon with at least $3$ sides, and each of its sides lies on a different line.</p></details>
+  <details class="solution">
+    <p><strong>1. There are at most $\binom n2$ bounded regions.</strong> Choose the coordinate system so that no line is horizontal (we need to avoid finitely many directions). A bounded region is an intersection of half-planes, hence a convex polygon. Since it has no horizontal side, it has a unique lowest point, and this is a vertex: the intersection point of two lines. Assign this intersection point to the region. Exactly two lines pass through an intersection point $P$ (general position), and they divide a small neighborhood of $P$ into four angular sectors. Exactly one of these lies above the horizontal line through $P$: the one bounded by the two rays of the lines starting upward from $P$. If $P$ is the lowest point of a region, then near $P$ the region lies in this sector, so each $P$ belongs to at most one region. The number of intersection points is $\binom n2$, so the number of bounded regions is at most $\binom n2 \lt \frac{n^2}{2}$.</p>
+    <p><strong>2. Random coloring.</strong> Color each line blue independently with probability $p = \frac{1}{\sqrt n}$. Let $X$ be the number of blue lines, and $Y$ the number of bounded regions whose boundary is completely blue. The $s \ge 3$ sides of a bounded region lie on $s$ different lines (two sides of a convex polygon cannot lie on the same line), so its boundary is completely blue with probability $p^s \le p^3$. Therefore
+    $$\begin{aligned}\E(X - Y) &\ge np - \frac{n^2}{2}p^3 \\ &= \sqrt n - \frac{\sqrt n}{2} = \frac{\sqrt n}{2}.\end{aligned}$$
+    So there is a coloring with $X - Y \ge \frac{\sqrt n}{2}$.</p>
+    <p><strong>3. Deletion.</strong> For each region with a completely blue boundary, uncolor one line of the boundary (make it not blue). We uncolor at most $Y$ lines, so at least $X - Y \ge \frac{\sqrt n}{2}$ blue lines remain. The regions do not change (all the lines remain; only their colors change), and uncoloring blue lines cannot make the boundary of a region completely blue. So at the end no bounded region has a completely blue boundary.</p>
+    <p><strong>Remark.</strong> The original IMO problem asked for at least $\sqrt n$ blue lines for sufficiently large $n$. That requires a deterministic argument instead of a random choice: we start from a <em>maximal</em> suitable blue set and show by double counting that it has at least $\sqrt n$ elements. The probabilistic method quickly gives a bound of the right order of magnitude, which is why it is worth starting with it in a competition too: the order of magnitude is correct, and only the constant needs improving.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="Turán's theorem via probability">
+  <p>(a) Prove that for every graph $G$ on $n$ vertices, the clique number $\omega(G)$ satisfies
+  $$\omega(G) \ge \sum_{v \in V} \frac{1}{n - d(v)}.$$
+  (b) Derive from this the bound of Turán's theorem: if $G$ contains no $K_{r+1}$, then it has at most $\left(1 - \frac1r\right)\frac{n^2}{2}$ edges.</p>
+  <details class="hint"><p>Apply the Caro–Wei theorem to the complement graph! For part (b) you need the inequality between the harmonic and arithmetic means.</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> In the complement graph $\overline G$ the degree of $v$ is $n - 1 - d(v)$, and the independent sets of $\overline G$ are exactly the cliques of $G$. Applying the Caro–Wei theorem to $\overline G$,
+    $$\begin{aligned}\omega(G) = \alpha(\overline G) &\ge \sum_v \frac{1}{(n - 1 - d(v)) + 1} \\ &= \sum_v \frac{1}{n - d(v)}.\end{aligned}$$
+    (This can also be seen directly: in a random ordering, the vertices that precede all of their <em>non</em>neighbors form a clique.)</p>
+    <p><strong>(b)</strong> By the inequality between the harmonic and arithmetic means applied to the numbers $n - d(v) \ge 1$,
+    $$\begin{aligned}\sum_v \frac{1}{n - d(v)} &\ge \frac{n^2}{\sum_v (n - d(v))} \\ &= \frac{n^2}{n^2 - 2e},\end{aligned}$$
+    since the degrees add up to $2e$. (The denominator is positive, because $2e \le n(n-1)$.) If $G$ contains no $K_{r+1}$, then $\omega(G) \le r$, so
+    $$r \ge \frac{n^2}{n^2 - 2e}, \quad\text{that is,}\quad n^2 - 2e \ge \frac{n^2}{r},$$
+    and hence $e \le \left(1 - \frac1r\right)\frac{n^2}{2}$.</p>
+    <p><strong>Remark.</strong> This is one of the shortest proofs of Turán's theorem, but it gives only the bound $\left(1 - \frac1r\right)\frac{n^2}{2}$. For the exact value $t_r(n)$ (when $r$ does not divide $n$) and for the equality case, you need the methods of the lesson on Turán's theorem.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="balancing the signs">
+  <p>We are given unit vectors $\mathbf v_1, \dots, \mathbf v_n$ in the plane. Prove that signs $\varepsilon_1, \dots, \varepsilon_n \in \{-1,\ 1\}$ can be chosen so that
+  $$\abs{\varepsilon_1\mathbf v_1 + \dots + \varepsilon_n\mathbf v_n} \le \sqrt n,$$
+  and also so that this length is at least $\sqrt n$.</p>
+  <details class="hint"><p>Choose the signs at random, and compute the <em>square</em> of the length of the sum vector using the dot product. What is the expected value of $\varepsilon_i\varepsilon_j$ when $i \ne j$?</p></details>
+  <details class="solution">
+    <p>We choose the signs independently, each with probability $\frac12$ (all $2^n$ sign sequences are equally likely). Let $\mathbf w = \sum_i \varepsilon_i\mathbf v_i$ and $Q = \abs{\mathbf w}^2 = \mathbf w \cdot \mathbf w$. By the properties of the dot product,
+    $$Q = \sum_{i=1}^n \varepsilon_i^2\, \mathbf v_i \cdot \mathbf v_i + \sum_{i \ne j} \varepsilon_i\varepsilon_j\, \mathbf v_i\cdot\mathbf v_j.$$
+    Here $\varepsilon_i^2 = 1$ and $\mathbf v_i\cdot\mathbf v_i = 1$, so the first sum is $n$. If $i \ne j$, then the four equally likely values of $(\varepsilon_i, \varepsilon_j)$ are $(1,1)$, $(1,-1)$, $(-1,1)$, $(-1,-1)$, with products $1, -1, -1, 1$, so $\E(\varepsilon_i\varepsilon_j) = 0$. By linearity (the numbers $\mathbf v_i\cdot\mathbf v_j$ are constants),
+    $$\E(Q) = n + \sum_{i\ne j}\E(\varepsilon_i\varepsilon_j)\,\mathbf v_i\cdot\mathbf v_j = n.$$
+    By the averaging principle there is a sign sequence with $Q \le n$, and also one with $Q \ge n$. Taking square roots: $\abs{\mathbf w} \le \sqrt n$ and $\abs{\mathbf w} \ge \sqrt n$, respectively.</p>
+    <p><strong>What should we watch out for?</strong> The expected value of the length $\abs{\mathbf w}$ is hard to compute, but that of its <em>square</em> is easy, because the square is a quadratic expression in the $\varepsilon_i$. The bound $\sqrt n$ cannot be improved in general: if $n = 2$ and $\mathbf v_1 = (1,\,0)$, $\mathbf v_2 = (0,\,1)$, then $\abs{\mathbf w} = \sqrt2$ for every choice of signs. (Likewise in space, with three pairwise perpendicular unit vectors, $\abs{\mathbf w} = \sqrt3$ for every choice of signs.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="Béla Bollobás, 1965">
+  <p>Let $(A_1, B_1), \dots, (A_m, B_m)$ be pairs of sets such that $|A_i| = a$, $|B_i| = b$, and $A_i \cap B_i = \emptyset$ for every $i$, while $A_i \cap B_j \ne \emptyset$ for $i \ne j$. Prove that
+  $$m \le \binom{a+b}{a}.$$</p>
+  <details class="hint"><p>Take a random ordering of all the elements that occur. Let $E_i$ be the event that every element of $A_i$ precedes every element of $B_i$. What is $\P(E_i)$? Can $E_i$ and $E_j$ occur at the same time?</p></details>
+  <details class="solution">
+    <p>Let $U$ be the union of all the $A_i$ and $B_i$, and choose a random ordering of the elements of $U$ (all $|U|!$ orderings equally likely). Let $E_i$ be the event that every element of $A_i$ precedes every element of $B_i$.</p>
+    <p><em>$\P(E_i)$.</em> The set $A_i \cup B_i$ has $a + b$ elements. All $(a+b)!$ relative orders of these $a + b$ elements are equally likely. Indeed, if $|U| = N$ and $s = a + b$, then a prescribed relative order is obtained by choosing the positions of the $s$ elements ($\binom Ns$ ways), writing them there in the prescribed order, and filling the other positions with the other elements in any order ($(N-s)!$ ways). This gives the same number, $\frac{N!}{s!}$, of orderings for every relative order. Among these relative orders, $E_i$ occurs in those where the $a$ elements of $A_i$ come first (in some order), followed by the $b$ elements of $B_i$: there are $a!\,b!$ such orders. So
+    $$\P(E_i) = \frac{a!\,b!}{(a+b)!} = \frac{1}{\binom{a+b}{a}}.$$</p>
+    <p><em>The events are mutually exclusive.</em> Suppose that $i \ne j$ and both $E_i$ and $E_j$ occur. By hypothesis there are $x \in A_i \cap B_j$ and $y \in A_j \cap B_i$, and $x \ne y$, because $x \in A_i$, $y \in B_i$, and these are disjoint. By $E_i$, $x$ ($\in A_i$) precedes $y$ ($\in B_i$). By $E_j$, $y$ ($\in A_j$) precedes $x$ ($\in B_j$). This is a contradiction.</p>
+    <p><em>Conclusion.</em> The probabilities of pairwise mutually exclusive events add up to at most $1$ (the equality case of the union bound), so
+    $$\begin{aligned}\frac{m}{\binom{a+b}{a}} &= \sum_{i=1}^m \P(E_i) \\ &= \P(E_1 \cup \dots \cup E_m) \le 1.\end{aligned}$$
+    The bound is sharp: all the $a$-element subsets $A_i$ of an $(a + b)$-element set, together with their complements $B_i$, satisfy the conditions ($A_i \cap B_j \ne \emptyset$, because $A_i \ne A_j$ and they have the same size, so $A_i \not\subseteq A_j$).</p>
+    <p><strong>What should we watch out for?</strong> Here we used the “reverse” of the union bound: if the events are mutually exclusive, then their probabilities add up to at most $1$, and this gives an upper bound on <em>how many</em> there are. The same idea gives Lubell's proof of Sperner's theorem.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Iran TST 2008">
+  <p>In a round-robin tournament with $799$ teams, every team plays every other team once, and there are no ties. Prove that there are two disjoint groups $A$ and $B$ of $7$ teams each such that every team in $A$ beat every team in $B$.</p>
+  <details class="hint"><p>Choose a random $7$-element set $B$ of teams uniformly, and compute the expected number of teams that beat every member of $B$. If this is more than $6$, you are done.</p></details>
+  <details class="hint"><p>If team $t$ won $d_t$ games, then $\sum_t d_t = \binom{799}{2} = 799 \cdot 399$. For the lower bound, show that $\binom d7 \ge \binom{399}{7} + (d - 399)\binom{399}{6}$ for every integer $d$.</p></details>
+  <details class="solution">
+    <p><em>The model.</em> Choose one of the $\binom{799}{7}$ seven-element sets of teams, $B$, uniformly at random. If team $t$ beat $d_t$ teams, then $t$ beat every member of $B$ if and only if $B$ is drawn from the $d_t$ teams beaten by $t$. (Then $t \notin B$, since a team does not beat itself.) This has probability $\binom{d_t}{7} \big/ \binom{799}{7}$. If $Z$ is the number of teams that beat every member of $B$, then by linearity
+    $$\E(Z) = \frac{1}{\binom{799}{7}} \sum_t \binom{d_t}{7}.$$</p>
+    <p><em>A lower bound on the sum.</em> Every game has one winner, so $\sum_t d_t = \binom{799}{2} = 799 \cdot 399$: the numbers $d_t$ have average $399$. Let $g(d) = \binom d7$. Then $g(j+1) - g(j) = \binom j6$, which is nondecreasing in $j$. If $d \gt 399$, then
+    $$\begin{aligned}g(d) - g(399) &= \sum_{j=399}^{d-1}\binom j6 \\ &\ge (d - 399)\binom{399}{6}.\end{aligned}$$
+    If $d \lt 399$, then $g(399) - g(d) = \sum_{j=d}^{398}\binom j6 \le (399 - d)\binom{399}{6}$, which gives the same inequality. So $g(d) \ge g(399) + (d - 399)\binom{399}{6}$ for every $d$. Adding this up over all teams, the second terms sum to $\binom{399}{6}\sum_t (d_t - 399) = 0$, so
+    $$\sum_t \binom{d_t}{7} \ge 799\binom{399}{7}.$$</p>
+    <p><em>The computation.</em> It suffices to show that $799\binom{399}{7} \gt 6\binom{799}{7}$, that is,
+    $$\prod_{i=0}^{6} \frac{799 - i}{399 - i} \lt \frac{799}{6} \approx 133.17.$$
+    Here $\frac{799 - i}{399 - i} = 2\left(1 + a_i\right)$, where $a_i = \frac{i + 1}{2(399 - i)} \le \frac{i+1}{786}$. Since $(1 + a)(1 - a) \le 1$, we have $1 + a_i \le \frac{1}{1 - a_i}$, and an easy induction shows that for numbers in $[0,\,1]$, $(1 - a_0)\cdots(1 - a_6) \ge 1 - (a_0 + \dots + a_6)$. The sum of the $a_i$ is at most $\frac{1 + 2 + \dots + 7}{786} = \frac{28}{786}$, so
+    $$\begin{aligned}\prod_{i=0}^{6} \frac{799 - i}{399 - i} &\le \frac{2^7}{1 - \frac{28}{786}} = \frac{128 \cdot 786}{758} \\ &\lt 132.8.\end{aligned}$$</p>
+    <p><em>Conclusion.</em> So $\E(Z) \gt 6$, and by the averaging principle there is a $B$ with $Z \ge 7$ (since $Z$ is an integer). Let $A$ be seven teams that beat every member of $B$. These are not in $B$, so $A$ and $B$ are disjoint, and they work.</p>
+    <p><strong>What should we watch out for?</strong> The “random $B$” here is not a coin toss but a uniform choice among the $7$-element sets. Because the function $\binom{d}{7}$ is “convex,” the worst case is when every team won the same number of games. The bound given by the tangent line ($g(399) + (d - 399)\binom{399}{6}$) is often useful in similar situations.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Erdős, 1965">
+  <p>Prove that every set $A$ of $n$ distinct positive integers has a sum-free subset with more than $\frac n3$ elements. (A set is <em>sum-free</em> if it contains no elements $x, y, z$, not necessarily distinct, with $x + y = z$; see Schur's theorem in the lesson <a href="7-combinatorics-02.html">Ramsey's Theorem</a>.)</p>
+  <details class="hint"><p>Let $p = 3k + 2$ be a prime larger than every element of $A$ (why does one exist?). The “middle third” of the residues modulo $p$, $C = \{k + 1, \dots, 2k + 1\}$, is sum-free even as a set of residues. Multiply the elements of $A$ by a random number $x \in \{1, \dots, p - 1\}$!</p></details>
+  <details class="solution">
+    <p><em>1. There are arbitrarily large primes of the form $3k + 2$.</em> If there were only finitely many, $p_1, \dots, p_r$, let $M = 3p_1 p_2 \cdots p_r - 1$. This leaves remainder $2$ when divided by $3$, so it is not divisible by $3$. If all of its prime factors left remainder $1$ when divided by $3$, then their product $M$ would also leave remainder $1$. So $M$ has a prime factor $q$ of the form $3k + 2$, and $q$ equals none of the $p_i$, because $p_i$ divides $M + 1$ and hence does not divide $M$. This is a contradiction. So choose a prime $p = 3k + 2$ larger than every element of $A$.</p>
+    <p><em>2. The middle third.</em> Let $C = \{k + 1, k + 2, \dots, 2k + 1\}$; these are $k + 1$ residues. If $u, v \in C$, then $2k + 2 \le u + v \le 4k + 2$. If $u + v \le 3k + 1$, then $u + v$ is its own residue, and this is greater than $2k + 1$. If $u + v \ge 3k + 2 = p$, then its residue is $u + v - p$, which lies between $0$ and $k$. In neither case is the residue in $C$: there are no $u, v, w \in C$ with $u + v \equiv w \pmod p$.</p>
+    <p><em>3. A random multiplier.</em> Choose $x$ uniformly at random from the set $\{1, \dots, p - 1\}$, and let $r(y)$ denote the remainder of the number $y$ modulo $p$. For a fixed $a \in A$ we have $0 \lt a \lt p$, so $p \nmid a$. The map $x \mapsto r(xa)$ sends distinct $x$ to distinct residues: if $r(xa) = r(x'a)$, then $p \mid (x - x')a$, and since $p$ is a prime that does not appear in the prime factorization of $a$, we get $p \mid x - x'$, which, because $\abs{x - x'} \lt p$, is possible only if $x = x'$. None of the $p - 1$ values is $0$ (since $p \nmid x$ and $p \nmid a$), so $r(xa)$ takes each value in $\{1, \dots, p - 1\}$ for exactly one $x$. Therefore
+    $$\P\bigl(r(xa) \in C\bigr) = \frac{k + 1}{3k + 1} \gt \frac13.$$</p>
+    <p><em>4. Expected value.</em> Let $B = \{a \in A : r(xa) \in C\}$. By linearity, $\E(\abs B) = n\cdot\frac{k+1}{3k+1} \gt \frac n3$, so there is an $x$ with $\abs B \gt \frac n3$.</p>
+    <p><em>5. $B$ is sum-free.</em> If $a + b = c$ for some elements $a, b, c \in B$, then $xa + xb = xc$, and so $r(xa) + r(xb) \equiv r(xc) \pmod p$, where all three residues lie in $C$. By Step 2 this is impossible.</p>
+    <p><strong>Remark.</strong> The random multiplier preserves the <em>structure</em> (the relation $x + y = z$) but scrambles the <em>position</em>: every element lands in the good third with probability greater than $\frac13$. In 2014 Eberhard, Green, and Manners showed that the constant $\frac13$ cannot be improved.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Existence principle:</strong> if $\P(\text{good}) \gt 0$ in a random experiment, then a good object exists. The outcomes should be the candidate objects themselves.</li>
+    <li><strong>Union bound:</strong> $\P(A_1 \cup \dots \cup A_m) \le \sum \P(A_i)$, even without independence. If $\sum \P(A_i) \lt 1$, then with positive probability none of the bad events occurs (two-colorable families of sets; ISL 1987: four-coloring without monochromatic arithmetic sequences). The bad events must be counted exactly.</li>
+    <li><strong>Erdős's theorem:</strong> if $\binom nk 2^{1-\binom k2} \lt 1$, then $R(k,k) \gt n$. Hence $R(k,k) \gt 2^{k/2}$ for $k \ge 3$. Thus $\sqrt2^{\,k} \lt R(k,k) \lt 4^{k}$, and no explicit construction of this order of magnitude is known.</li>
+    <li><strong>Expected value:</strong> some outcome is at least (and some at most) average. This gives the bipartite subgraph with at least $\frac e2$ edges, and with it we solved ISL 1999, C4 (random shifts, Bernoulli's inequality).</li>
+    <li><strong>Deletion method:</strong> if each defect can be repaired by one deletion, then a flawless object of size $\E(X) - \E(Y)$ exists. This gives the bound $\alpha(G) \ge \frac{n}{2d}$ (with the choice $p = \frac1d$) and the improvement $R(k,k) \gt n - \binom nk 2^{1-\binom k2}$.</li>
+    <li><strong>Caro–Wei:</strong> in a random ordering, the vertices that precede their neighbors form an independent set, so $\alpha(G) \ge \sum \frac1{d(v)+1} \ge \frac{n}{d+1}$. This is the complementary form of Turán's theorem.</li>
+    <li><strong>Without probability:</strong> on a finite sample space every argument is counting or double counting. The language of probability is convenient because of independence and linearity, but the model and every probability must be specified precisely.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

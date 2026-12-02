@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rearrangement and Chebyshev Inequalities</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-06">
+<main class="lesson">
+
+<h1>The Rearrangement and Chebyshev Inequalities</h1>
+<p class="lead">If we pair up the terms of two sequences of numbers and add up the products of the pairs, the sum is largest when we pair large with large and small with small, and smallest when we pair large with small. We will prove this almost self-evident observation rigorously, in two different ways, and then derive a whole series of inequalities from it: Chebyshev's sum inequality, the AM–GM inequality, the inequality between the quadratic mean and the arithmetic mean, Nesbitt's inequality, and a few classic IMO problems. Along the way we will meet Abel summation, also known as “summation by parts.”</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>The grand prize of a game show: four piles of banknotes, one of $1000$-forint notes, one of $2000$-forint notes, one of $5000$-forint notes, and one of $10{,}000$-forint notes. The winner may take $2$, $3$, $5$, and $6$ notes from the piles—a different number from each pile—and gets to decide which number goes with which pile. Nobody has to think long: take $6$ of the $10{,}000$-forint notes, $5$ of the $5000$-forint notes, and so on, for a total of
+$$\begin{aligned}&6 \cdot 10{,}000 + 5 \cdot 5000\\ &\quad+ 3 \cdot 2000 + 2 \cdot 1000 = 93{,}000 \text{ forints}.\end{aligned}$$
+The worst choice (the most notes of the smallest denomination) would bring in only $51{,}000$&nbsp;forints.</p>
+<p>Everyone “feels” that this is right. But why? And how does it become <em>mathematics</em>? Surprisingly, this simple principle is the common root of many inequalities that at first glance look completely different. For example, we will use it to prove in a few lines that for positive $a$, $b$, $c$,
+$$\frac{a}{b+c} + \frac{b}{c+a} + \frac{c}{a+b} \ge \frac32,$$
+even though nothing here resembles banknotes. The key will be to see a sum as <em>a sum of products of the terms of two sequences</em> and to ask: are the terms paired up well?</p>
+
+<h2>Experimenting with Small Cases</h2>
+<p>Take the numbers $1, 2, 3$ and $4, 5, 6$. We leave the first three in this order, write the second three next to them in every possible order, and compute the sum of the products of the pairs. The numbers $4, 5, 6$ have $3!$, that is, $6$ orders (permutations), so we get $6$ sums. The second column of the table shows the sum of the three products; for example, the first row has $4 + 10 + 18$ (the sum of $1 \cdot 4$, $2 \cdot 5$, and $3 \cdot 6$).</p>
+
+<table class="compact">
+  <thead><tr><th>partners of $1, 2, 3$</th><th>sum of the products</th><th>“bad” pairs</th></tr></thead>
+  <tbody>
+    <tr><td>$4, 5, 6$</td><td>$4 + 10 + 18 = 32$</td><td>$0$</td></tr>
+    <tr><td>$4, 6, 5$</td><td>$4 + 12 + 15 = 31$</td><td>$1$</td></tr>
+    <tr><td>$5, 4, 6$</td><td>$5 + 8 + 18 = 31$</td><td>$1$</td></tr>
+    <tr><td>$5, 6, 4$</td><td>$5 + 12 + 12 = 29$</td><td>$2$</td></tr>
+    <tr><td>$6, 4, 5$</td><td>$6 + 8 + 15 = 29$</td><td>$2$</td></tr>
+    <tr><td>$6, 5, 4$</td><td>$6 + 10 + 12 = 28$</td><td>$3$</td></tr>
+  </tbody>
+</table>
+
+<p>In the third column we counted how many pairs in the rearrangement of $4, 5, 6$ shown in the first column are “out of order”: the larger number comes first (for example, in $5, 6, 4$ these are the pairs $(5, 4)$ and $(6, 4)$). Two things stand out.</p>
+<ul>
+  <li>The largest sum ($32$) comes out when both sequences are increasing, and the smallest ($28$) when one is increasing and the other is decreasing.</li>
+  <li>The more “bad” pairs there are, the smaller the sum—at least in this example. If we swap two <em>adjacent</em> numbers that are out of order, the number of bad pairs drops by one, and the sum increases (or at least does not decrease).</li>
+</ul>
+<p>This last observation will be the engine of the proof. Try it in the figure below: the widths of the rectangles are $1, 2, 3, 4$, and their heights are the numbers $1, 2, 3, 5$ in some order. The sum of the areas of the rectangles is exactly the sum of products. The buttons let you swap the heights of two adjacent rectangles.</p>
+
+<figure class="geo wide" data-bbox="-0.7,8.9,12.3,-2.6" data-hint="Use the ⇄ buttons to swap the heights of two adjacent bars.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 15;
+    const W = [1, 2, 3, 4];
+    const START = [5, 3, 2, 1];
+    let c = START.slice();
+    let last = null;
+    const GAP = 0.5;
+    const left = i => i * GAP + W.slice(0, i).reduce((s, x) => s + x, 0);
+    const T = {fixed: true, highlight: false};
+    const S = () => W.reduce((s, w, i) => s + w * c[i], 0);
+    const inv = () => { let k = 0; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (c[i] > c[j]) k++; return k; };
+    // the rectangles
+    const cu = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.blue, strokeWidth: 2, fillColor: C.blue, fillOpacity: C.fill * 1.6}, T));
+    cu.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let i = 0; i < 4; i++) {
+        const x = left(i), w = W[i], h = c[i];
+        this.dataX.push(x, x + w, x + w, x, x, NaN);
+        this.dataY.push(0, 0, h, h, 0, NaN);
+      }
+    };
+    b.create('segment', [[-0.4, 0], [11.9, 0]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, T));
+    for (let i = 0; i < 4; i++) {
+      b.create('text', [left(i) + W[i] / 2, -0.45, 'a = ' + W[i]], Object.assign({fontSize: fs - 1, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, T));
+      b.create('text', [left(i) + W[i] / 2, () => c[i] + 0.4, () => String(c[i])], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.blue}, T));
+    }
+    b.create('text', [-0.4, 8.2, () => 'S = ' + W.map((w, i) => w + '·' + c[i]).join(' + ') + ' = ' + S()], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-0.4, 7.35, () => 'bad pairs (inversions): ' + inv() + '   (max S = 34, min S = 21)'], Object.assign({fontSize: fs - 1, strokeColor: C.muted}, T));
+    b.create('text', [-0.4, 6.5, () => last === null ? 'Swap two adjacent bars!' :
+      ('last swap: ' + (last > 0 ? '+' : last < 0 ? '−' : '±') + Math.abs(last) + (last < 0 ? ' (that made it worse: you swapped a pair that was not bad)' : ''))],
+      Object.assign({fontSize: fs - 1, strokeColor: () => (last !== null && last < 0 ? C.red : C.green)}, T));
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -1.6, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    for (let k = 0; k < 3; k++) {
+      btn(left(k + 1) - GAP / 2, '⇄', () => {
+        const before = S();
+        [c[k], c[k + 1]] = [c[k + 1], c[k]];
+        last = S() - before;
+        b.update();
+      });
+    }
+    btn(9.9, 'Shuffle', () => {
+      for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+      last = null; b.update();
+    });
+  </script>
+  <figcaption>The sum of products as a sum of areas. At the start, the tallest bar is the narrowest: this is the worst pairing ($S = 21$). If you always swap an adjacent pair that is “bad” (out of order), the sum never decreases, and after at most $6$ steps you reach the best one ($S = 34$).</figcaption>
+</figure>
+
+<h2>Similarly and Oppositely Ordered Sequences</h2>
+<p>To state the observation precisely, we need some terminology. Here a sequence always means a finite sequence of $n$ real numbers: $a_1, a_2, \ldots, a_n$; some of the terms may be equal.</p>
+
+<div class="box def" data-title="similarly and oppositely ordered sequences">
+  <p>The sequences $(a_1, \ldots, a_n)$ and $(b_1, \ldots, b_n)$ are <strong>similarly ordered</strong> if for any two indices $i$, $j$
+  $$(a_i - a_j)(b_i - b_j) \ge 0,$$
+  that is, if $a_i \lt a_j$, then $b_i \le b_j$: a larger $a$ can never go with a smaller $b$. The two sequences are <strong>oppositely ordered</strong> if for any $i$, $j$
+  $$(a_i - a_j)(b_i - b_j) \le 0.$$</p>
+</div>
+
+<p>If both sequences are increasing (more precisely, nondecreasing: $a_1 \le a_2 \le \dots \le a_n$ and $b_1 \le \dots \le b_n$), then they are similarly ordered; if one is nondecreasing and the other is nonincreasing, then they are oppositely ordered. The definition, however, does not require the terms to be in order: for example,
+$$(3, 1, 2) \text{ and } (30, 10, 20)$$
+are similarly ordered, while $(3, 1, 2)$ and $(-3, -1, -2)$ are oppositely ordered. A sequence is always similarly ordered with itself. A sequence of positive numbers and the sequence of their reciprocals are oppositely ordered, since $0 \lt x \lt y$ implies $\tfrac1x \gt \tfrac1y$. Nonnegative numbers and their squares (cubes, $k$th powers) are similarly ordered, because $0 \le x \lt y$ implies $x^k \lt y^k$. The latter fails for negative numbers: $(-2, 1)$ and $(4, 1)$ are oppositely ordered.</p>
+
+<p>We describe the “pairings” with permutations, which you learned about in the lesson <a href="../3/3-combinatorics-01.html">Arrangements</a>. If $b_1, \ldots, b_n$ are given numbers, then a <strong>rearrangement</strong> (permutation) of them is another ordering of the same numbers; we denote it by $c_1, c_2, \ldots, c_n$, or with indices by $b_{\sigma(1)}, b_{\sigma(2)}, \ldots, b_{\sigma(n)}$, where $\sigma(1), \ldots, \sigma(n)$ is an ordering of the numbers $1, 2, \ldots, n$. When values repeat, we still rearrange the <em>terms</em>, so every value occurs as many times as it did originally.</p>
+
+<div class="box def" data-title="inversion">
+  <p>In the sequence $c_1, \ldots, c_n$, the index pair $(i, j)$ is an <strong>inversion</strong> (a bad pair) if $i \lt j$ but $c_i \gt c_j$. A sequence of $n$ terms has at most ${n(n-1)}/2$ inversions, since that is the number of index pairs with $i \lt j$: each of the $n$ indices can be paired with each of the other $n-1$ indices, and this counts every pair twice. There are no inversions at all exactly when $c_1 \le c_2 \le \dots \le c_n$.</p>
+</div>
+
+<p>One direction of the last statement is obvious, and so is the other: if there is no inversion, then in particular $c_k \le c_{k+1}$ for every adjacent pair. In fact, something more is worth remembering: <em>if the chain $c_1 \le c_2 \le \dots \le c_n$ fails, then the sequence also has an adjacent inversion</em>, that is, a $k$ with $c_k \gt c_{k+1}$—since some link of the chain must be broken.</p>
+
+<h2>The Rearrangement Inequality</h2>
+
+<div class="box thm" data-title="rearrangement inequality">
+  <p>Let $a_1 \le a_2 \le \dots \le a_n$ and $b_1 \le b_2 \le \dots \le b_n$ be real numbers, and let $c_1, \ldots, c_n$ be any rearrangement of the numbers $b_1, \ldots, b_n$. Then
+  $$\begin{gathered}
+  a_1 b_n + a_2 b_{n-1} + \dots + a_n b_1\\
+  \le\; a_1 c_1 + a_2 c_2 + \dots + a_n c_n\\
+  \le\; a_1 b_1 + a_2 b_2 + \dots + a_n b_n.
+  \end{gathered}$$
+  The first line is the sum for the <em>opposite</em> pairing, and the last is the sum for the <em>similar</em> pairing.
+  Equality holds in the second (upper) bound exactly when $(a_i)$ and $(c_i)$ are similarly ordered, and in the first (lower) bound exactly when they are oppositely ordered.</p>
+</div>
+
+<p>In short: <em>the sum of products is largest for the similar ordering and smallest for the opposite ordering.</em> Notice that the theorem <strong>requires no sign condition at all</strong>: the numbers may be negative. This is one of the great advantages of the rearrangement inequality.</p>
+
+<h3>The Key Step: The Effect of a Swap</h3>
+<div class="box lemma" data-title="swap">
+  <p>If we swap the terms $c_i$ and $c_j$ ($i \lt j$) in the sequence $c_1, \ldots, c_n$, then the change in the sum $a_1 c_1 + \dots + a_n c_n$ (new minus old) is
+  $$\begin{aligned}&(a_i c_j + a_j c_i) - (a_i c_i + a_j c_j)\\ &\quad= (a_j - a_i)(c_i - c_j).\end{aligned}$$
+  Hence if $a_i \le a_j$ and $(i, j)$ is an inversion ($c_i \gt c_j$), then the swap does not decrease the sum; if moreover $a_i \lt a_j$, then it strictly increases it.</p>
+</div>
+<div class="box proof">
+  <p>The other terms do not change, and
+  $$\begin{aligned}&a_i c_j + a_j c_i - a_i c_i - a_j c_j\\ &\quad= a_j(c_i - c_j) - a_i(c_i - c_j)\\ &\quad= (a_j - a_i)(c_i - c_j).\end{aligned}$$
+  If $a_j - a_i \ge 0$ and $c_i - c_j \gt 0$, the product is nonnegative; if both factors are positive, it is positive.</p>
+</div>
+
+<p>Intuitively: write the $a$'s in a row and the $b$'s below them, both in increasing order, and connect the paired terms with lines. An inversion is exactly two lines that cross each other; the swap “untangles” the crossing.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 175" role="img" aria-label="Two pairings drawn with lines: on the left two lines cross each other, on the right, after the swap, the lines are parallel">
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="130" y="18" fill="var(--fg-muted)" font-size="13">before the swap</text>
+      <text x="390" y="18" fill="var(--fg-muted)" font-size="13">after the swap</text>
+      <!-- left panel -->
+      <line x1="40" y1="50" x2="40" y2="128" stroke="currentColor" stroke-width="2"/>
+      <line x1="100" y1="50" x2="160" y2="128" stroke="var(--red)" stroke-width="2.5"/>
+      <line x1="160" y1="50" x2="100" y2="128" stroke="var(--red)" stroke-width="2.5"/>
+      <line x1="220" y1="50" x2="220" y2="128" stroke="currentColor" stroke-width="2"/>
+      <!-- right panel -->
+      <line x1="300" y1="50" x2="300" y2="128" stroke="currentColor" stroke-width="2"/>
+      <line x1="360" y1="50" x2="360" y2="128" stroke="var(--green)" stroke-width="2.5"/>
+      <line x1="420" y1="50" x2="420" y2="128" stroke="var(--green)" stroke-width="2.5"/>
+      <line x1="480" y1="50" x2="480" y2="128" stroke="currentColor" stroke-width="2"/>
+      <g fill="currentColor">
+        <circle cx="40" cy="50" r="4"/><circle cx="100" cy="50" r="4"/><circle cx="160" cy="50" r="4"/><circle cx="220" cy="50" r="4"/>
+        <circle cx="40" cy="128" r="4"/><circle cx="100" cy="128" r="4"/><circle cx="160" cy="128" r="4"/><circle cx="220" cy="128" r="4"/>
+        <circle cx="300" cy="50" r="4"/><circle cx="360" cy="50" r="4"/><circle cx="420" cy="50" r="4"/><circle cx="480" cy="50" r="4"/>
+        <circle cx="300" cy="128" r="4"/><circle cx="360" cy="128" r="4"/><circle cx="420" cy="128" r="4"/><circle cx="480" cy="128" r="4"/>
+      </g>
+      <g font-style="italic">
+        <text x="40" y="40">a<tspan font-size="11" dy="3">1</tspan></text>
+        <text x="100" y="40">a<tspan font-size="11" dy="3">2</tspan></text>
+        <text x="160" y="40">a<tspan font-size="11" dy="3">3</tspan></text>
+        <text x="220" y="40">a<tspan font-size="11" dy="3">4</tspan></text>
+        <text x="40" y="150">b<tspan font-size="11" dy="3">1</tspan></text>
+        <text x="100" y="150">b<tspan font-size="11" dy="3">2</tspan></text>
+        <text x="160" y="150">b<tspan font-size="11" dy="3">3</tspan></text>
+        <text x="220" y="150">b<tspan font-size="11" dy="3">4</tspan></text>
+        <text x="300" y="40">a<tspan font-size="11" dy="3">1</tspan></text>
+        <text x="360" y="40">a<tspan font-size="11" dy="3">2</tspan></text>
+        <text x="420" y="40">a<tspan font-size="11" dy="3">3</tspan></text>
+        <text x="480" y="40">a<tspan font-size="11" dy="3">4</tspan></text>
+        <text x="300" y="150">b<tspan font-size="11" dy="3">1</tspan></text>
+        <text x="360" y="150">b<tspan font-size="11" dy="3">2</tspan></text>
+        <text x="420" y="150">b<tspan font-size="11" dy="3">3</tspan></text>
+        <text x="480" y="150">b<tspan font-size="11" dy="3">4</tspan></text>
+      </g>
+      <text x="260" y="94" font-size="20" fill="var(--fg-muted)">⟶</text>
+    </g>
+  </svg>
+  <figcaption>On the left, $a_2$ is paired with $b_3$ and $a_3$ with $b_2$: the two red lines cross each other (one inversion). After the swap, the gain is $(a_3 - a_2)(b_3 - b_2) \ge 0$.</figcaption>
+</figure>
+
+<h3>First Proof: Swapping Adjacent Inversions</h3>
+<div class="box proof">
+  <p><strong>The upper bound.</strong> Start from the sequence $c_1, \ldots, c_n$. If the chain $c_1 \le c_2 \le \dots \le c_n$ does not hold for it, then there is a $k$ with $c_k \gt c_{k+1}$ (an adjacent inversion). Swap these two terms. By the lemma (since $a_k \le a_{k+1}$), the sum does not decrease. The number of inversions decreases by exactly one: the pair $(k, k+1)$ is put in order, and for every other pair the relative order of the two numbers stays the same—a term in any third position has the same numbers before it and after it as before; only the two neighbors changed places with each other.</p>
+  <p>Since there are at most $\frac{n(n-1)}{2}$ inversions at the start, and each step decreases their number by one, they run out after finitely many steps. At that point the sequence is nondecreasing and consists of the same numbers as $b_1, \ldots, b_n$—so it coincides with it term by term: the $k$th position holds the $k$th smallest number. The sum never decreased along the way, so
+  $$a_1 c_1 + \dots + a_n c_n \le a_1 b_1 + \dots + a_n b_n.$$</p>
+  <p><strong>The lower bound.</strong> Apply the part already proved to the sequence $-b_n \le -b_{n-1} \le \dots \le -b_1$, of which $-c_1, \ldots, -c_n$ is a rearrangement:
+  $$\begin{gathered}a_1(-c_1) + \dots + a_n(-c_n)\\ \le a_1(-b_n) + a_2(-b_{n-1}) + \dots + a_n(-b_1).\end{gathered}$$
+  Multiplying by $(-1)$ gives exactly $a_1 c_1 + \dots + a_n c_n \ge a_1 b_n + \dots + a_n b_1$.</p>
+  <p><strong>The equality case (upper bound).</strong> If $(a_i)$ and $(c_i)$ are <em>not</em> similarly ordered, then there are $i \lt j$ with $(a_i - a_j)(c_i - c_j) \lt 0$; since $a_i \le a_j$, this is possible only if $a_i \lt a_j$ and $c_i \gt c_j$. By the lemma, swapping $c_i$ and $c_j$ strictly increases the sum, and by what we have already proved, the resulting sum is at most $\sum a_k b_k$. Hence $\sum a_k c_k \lt \sum a_k b_k$.</p>
+  <p>Conversely, if $(a_i)$ and $(c_i)$ are similarly ordered, then at every adjacent inversion $c_k \gt c_{k+1}$ we have $(a_k - a_{k+1})(c_k - c_{k+1}) \ge 0$, so $a_k \ge a_{k+1}$, and therefore $a_k = a_{k+1}$. In this case the swap does not change the sum (the gain is $0 \cdot (c_k - c_{k+1}) = 0$), and the collection of pairs $(a_i, c_i)$ does not change either (we swapped the $c$'s belonging to two equal $a$'s), so the sequences remain similarly ordered. Thus at the end of the swaps we arrive at $\sum a_k b_k$ with the sum unchanged.</p>
+  <p>The equality case of the lower bound follows in the same way, applied to the $-c_i$.</p>
+</div>
+
+<p>In practice we often use the theorem when the numbers are not sorted; in that case the following form is convenient.</p>
+
+<div class="box cor" data-title="the form without sorting">
+  <p>If the sequences $(x_1, \ldots, x_n)$ and $(y_1, \ldots, y_n)$ are similarly ordered, and $z_1, \ldots, z_n$ is any rearrangement of the $y$'s, then
+  $$x_1 z_1 + \dots + x_n z_n \le x_1 y_1 + \dots + x_n y_n.$$
+  If they are oppositely ordered, the inequality is reversed: $x_1 z_1 + \dots + x_n z_n \ge x_1 y_1 + \dots + x_n y_n$. Equality holds exactly when $(x_i)$ and $(z_i)$ are also similarly ordered (in the opposite case: oppositely ordered).</p>
+</div>
+<div class="box proof">
+  <p>By renumbering the indices, we may assume that $x_1 \le \dots \le x_n$ (we move the pairs $(x_i, y_i)$ and $(x_i, z_i)$ together, so the sums do not change, and the similar ordering is preserved as well). By the theorem, $\sum x_i z_i \le \sum x_i y^*_i$, where $y^*_1 \le \dots \le y^*_n$ is the increasing ordering of the $y$'s; and by the equality condition, $\sum x_i y_i = \sum x_i y^*_i$, because $(x_i)$ and $(y_i)$ are similarly ordered. The same equality condition also tells us that $\sum x_i z_i = \sum x_i y^*_i$—that is, $\sum x_i z_i = \sum x_i y_i$—exactly when $(x_i)$ and $(z_i)$ are similarly ordered. (The renumbering moves the pairs together, so it does not change how either pair of sequences is ordered.) The opposite case works the same way.</p>
+</div>
+
+<div class="box history">
+  <p>The rearrangement inequality is so “natural” that it is hard to say who used it first. It is treated as a theorem, with proofs and generalizations, in the book <em>Inequalities</em> by G. H. Hardy, J. E. Littlewood, and George Pólya, published in 1934, and it has been one of the most important tools of competition mathematics ever since. One of the book's authors, George Pólya, was a Hungarian mathematician born in Budapest; his books on problem solving (for example, <em>How to Solve It</em>) are still basic reading for competitors today.</p>
+</div>
+
+<h2>First Consequences</h2>
+<p>The power of the theorem lies in writing a familiar expression as <em>the sum of products of two sequences</em>. The simplest trick: let one sequence be the same as the other, only shifted.</p>
+
+<div class="box thm" data-title="$a^2 + b^2 + c^2 \ge ab + bc + ca$">
+  <p>For any real $a$, $b$, $c$, we have $a^2 + b^2 + c^2 \ge ab + bc + ca$, with equality only if $a = b = c$. More generally, for any real $x_1, \ldots, x_n$,
+  $$\begin{gathered}x_1^2 + x_2^2 + \dots + x_n^2\\ \ge x_1 x_2 + x_2 x_3 + \dots + x_{n-1}x_n + x_n x_1.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>The sequence $(a, b, c)$ is similarly ordered with itself, and $(b, c, a)$ is a rearrangement of it. By the form without sorting,
+  $$a \cdot a + b \cdot b + c \cdot c \ge a \cdot b + b \cdot c + c \cdot a.$$
+  The same works for $n$ variables: $(x_1, \ldots, x_n)$ is similarly ordered with itself, and $(x_2, x_3, \ldots, x_n, x_1)$ is a rearrangement of it.</p>
+  <p>The equality case for $n = 3$: by the equality condition of the form without sorting, equality is possible only if $(a, b, c)$ and $(b, c, a)$ are similarly ordered, that is,
+  $$\begin{gathered}(a - b)(b - c) \ge 0,\\ (b - c)(c - a) \ge 0,\\ (c - a)(a - b) \ge 0.\end{gathered}$$
+  Expanded, the sum of these three products is $ab + bc + ca - a^2 - b^2 - c^2$, which is $\le 0$ by the inequality we just proved. A sum of nonnegative numbers can be $\le 0$ only if all three are $0$. Then $a^2 + b^2 + c^2 = ab + bc + ca$, that is, $\tfrac12\big((a-b)^2 + (b-c)^2 + (c-a)^2\big) = 0$, so $a = b = c$.</p>
+</div>
+
+<p>We also proved this inequality with a sum of squares in the lesson <a href="6-algebra-04.html">The AM–GM Inequality at the Competition Level</a>; the takeaway now is that the rearrangement inequality <em>sees</em> why it is true: $ab + bc + ca$ is a “worse” pairing than $a\cdot a + b \cdot b + c\cdot c$.</p>
+
+<div class="box thm" data-title="$a^3 + b^3 + c^3 \ge a^2 b + b^2 c + c^2 a$">
+  <p>If $a, b, c \ge 0$, then
+  $$a^3 + b^3 + c^3 \ge a^2 b + b^2 c + c^2 a$$
+  and
+  $$a^3 + b^3 + c^3 \ge a^2 c + b^2 a + c^2 b.$$
+  In both, equality holds only if $a = b = c$.</p>
+</div>
+<div class="box proof">
+  <p>For nonnegative numbers, $(a^2, b^2, c^2)$ and $(a, b, c)$ are similarly ordered, since $0 \le x \lt y$ implies $x^2 \lt y^2$. Both $(b, c, a)$ and $(c, a, b)$ are rearrangements of $(a, b, c)$, so
+  $$a^2\cdot a + b^2 \cdot b + c^2 \cdot c \ge a^2 \cdot b + b^2 \cdot c + c^2 \cdot a,$$
+  and in the same way the rearrangement $(c, a, b)$ gives the second inequality.</p>
+  <p>In the case of equality, by the equality condition of the form without sorting, $(a^2, b^2, c^2)$ and $(b, c, a)$ are similarly ordered. Since $a^2 - b^2$ has the same sign as $a - b$ (for nonnegative numbers), this means that $(a, b, c)$ and $(b, c, a)$ are also similarly ordered, and we saw in the proof of the previous theorem that this implies $a = b = c$.</p>
+</div>
+
+<div class="box note">
+  <p>In the same way one can prove, for every positive integer $k$ and nonnegative numbers $a$, $b$, $c$, that $a^{k+1} + b^{k+1} + c^{k+1} \ge a^k b + b^k c + c^k a$: the sequences $(a^k, b^k, c^k)$ and $(a, b, c)$ are similarly ordered.</p>
+</div>
+
+<h2>Chebyshev's Sum Inequality</h2>
+<p>The rearrangement inequality compares one pairing at a time with the best one. If we write down <em>many</em> pairings at once and add them up, the sum of products turns into a product of two sums. This is Chebyshev's inequality.</p>
+
+<div class="box thm" data-title="Chebyshev's sum inequality">
+  <p>If the real sequences $(a_1, \ldots, a_n)$ and $(b_1, \ldots, b_n)$ are similarly ordered, then
+  $$\begin{gathered}n\,(a_1 b_1 + a_2 b_2 + \dots + a_n b_n)\\ \ge (a_1 + a_2 + \dots + a_n)(b_1 + b_2 + \dots + b_n).\end{gathered}$$
+  If they are oppositely ordered, the inequality is reversed. Equality holds exactly when at least one of the two sequences is constant.</p>
+</div>
+
+<p>In terms of averages: for similarly ordered sequences, <em>the average of the products is at least the product of the averages</em>:
+$$\begin{gathered}\frac{a_1 b_1 + \dots + a_n b_n}{n}\\ \ge \frac{a_1 + \dots + a_n}{n} \cdot \frac{b_1 + \dots + b_n}{n}.\end{gathered}$$</p>
+
+<div class="box proof">
+  <p><strong>First proof (with cyclic shifts).</strong> We read the indices “cyclically”: $b_{n+1} = b_1$, $b_{n+2} = b_2$, etc. For each $k = 0, 1, \ldots, n-1$, the sequence $(b_{1+k}, b_{2+k}, \ldots, b_{n+k})$ is a rearrangement of the $b$'s (the sequence rotated by $k$ places), so by the form without sorting
+  $$\begin{gathered}a_1 b_1 + \dots + a_n b_n\\ \ge a_1 b_{1+k} + a_2 b_{2+k} + \dots + a_n b_{n+k}.\end{gathered}$$
+  Write this down for all $n$ values of $k$ and add. The left-hand side is $n\,\sum a_i b_i$. On the right-hand side, every $a_i$ is multiplied by every $b_j$ exactly once (as $k$ runs through the values $0, \ldots, n-1$, $b_{i+k}$ runs through all the $b$'s), so the right-hand side adds up to
+  $$\sum_{i=1}^n \sum_{j=1}^n a_i b_j = (a_1 + \dots + a_n)(b_1 + \dots + b_n).$$</p>
+  <p><strong>Second proof (with a double sum).</strong> By the similar ordering, $(a_i - a_j)(b_i - b_j) \ge 0$ for every pair $i$, $j$. Add these up over all $n^2$ ordered pairs $(i, j)$:
+  $$\begin{aligned}0 &\le \sum_{i=1}^n \sum_{j=1}^n (a_i - a_j)(b_i - b_j)\\ &= \sum_{i,j} \big(a_i b_i + a_j b_j - a_i b_j - a_j b_i\big).\end{aligned}$$
+  The term $a_i b_i$ occurs once for each $j$, giving $n \sum a_i b_i$; the terms $a_j b_j$ add up to the same amount. The terms $a_i b_j$ add up to $\sum a_i \cdot \sum b_j$, and so do the terms $a_j b_i$. Therefore
+  $$0 \le 2n \sum_{i=1}^n a_i b_i - 2 \sum_{i=1}^n a_i \sum_{j=1}^n b_j,$$
+  which is exactly the claim. For opposite ordering every term is $\le 0$, so the inequality is reversed.</p>
+  <p><strong>Equality case.</strong> By the second proof, equality holds exactly when every product $(a_i - a_j)(b_i - b_j)$ is $0$. If one of the sequences is constant, this clearly holds. Conversely, suppose that every product is $0$ and the $a$'s are not all equal: let $a_p$ be the smallest and $a_q$ the largest, so $a_p \lt a_q$. Then $(a_p - a_q)(b_p - b_q) = 0$ gives $b_p = b_q$. For any other index $m$, either $a_m \ne a_p$ or $a_m \ne a_q$ (it cannot equal both); in the first case $b_m = b_p$, in the second $b_m = b_q$. In both cases $b_m = b_p$, so the $b$'s are constant.</p>
+</div>
+
+<div class="box example" data-title="Chebyshev for three numbers">
+  <p>Prove that for nonnegative $a$, $b$, $c$, we have $(a + b + c)(a^2 + b^2 + c^2) \le 3(a^3 + b^3 + c^3)$.</p>
+  <p><em>Idea:</em> the right-hand side contains a sum of products ($a \cdot a^2 + b \cdot b^2 + c \cdot c^2$), and the left-hand side a product of two sums—this is exactly the shape of Chebyshev's inequality. The sequences $(a, b, c)$ and $(a^2, b^2, c^2)$ are similarly ordered (nonnegative numbers!), so
+  $$\begin{gathered}3(a \cdot a^2 + b \cdot b^2 + c \cdot c^2)\\ \ge (a + b + c)(a^2 + b^2 + c^2).\end{gathered}$$
+  Equality holds only if $a = b = c$ (then both sequences are constant).</p>
+</div>
+
+<h2>Deriving the Means from Rearrangement</h2>
+<p>In the lesson <a href="../5/5-algebra-07.html">Classical Means and Their Inequalities</a>, we proved the AM–GM inequality with Cauchy's forward–backward induction. The rearrangement inequality gives a completely different, very short proof; and the quadratic mean falls out of it immediately as well.</p>
+
+<div class="box thm" data-title="quadratic mean and arithmetic mean">
+  <p>For any real $a_1, \ldots, a_n$,
+  $$\sqrt{\frac{a_1^2 + \dots + a_n^2}{n}} \ge \frac{a_1 + \dots + a_n}{n}.$$</p>
+</div>
+<div class="box proof">
+  <p>Chebyshev's inequality for the sequence $(a_1, \ldots, a_n)$, which is similarly ordered with itself: $n(a_1^2 + \dots + a_n^2) \ge (a_1 + \dots + a_n)^2$. Dividing both sides by $n^2$ and taking square roots,
+  $$\begin{aligned}\sqrt{\frac{a_1^2 + \dots + a_n^2}{n}} &\ge \left|\frac{a_1 + \dots + a_n}{n}\right|\\ &\ge \frac{a_1 + \dots + a_n}{n}.\end{aligned}$$
+  Equality (with a nonnegative average) holds only if the sequence is constant.</p>
+</div>
+
+<div class="box thm" data-title="arithmetic mean and geometric mean">
+  <p>If $x_1, \ldots, x_n$ are positive numbers and $G = \sqrt[n]{x_1 x_2 \cdots x_n}$, then $\dfrac{x_1 + \dots + x_n}{n} \ge G$.</p>
+</div>
+
+<p><em>How could we come up with this?</em> We want to show that $\frac{x_1}{G} + \dots + \frac{x_n}{G} \ge n$. The rearrangement inequality easily yields a sum that is at least $n$: positive $a_1, \ldots, a_n$ and their reciprocals are oppositely ordered, so the pairing $a_i \cdot \frac{1}{a_i}$—whose sum is exactly $n$—is the smallest; that is, for any rearrangement,
+$$\frac{a_1}{a_{\sigma(1)}} + \frac{a_2}{a_{\sigma(2)}} + \dots + \frac{a_n}{a_{\sigma(n)}} \ge n.$$
+So it is enough to write the numbers $\frac{x_k}{G}$ as <em>quotients of consecutive terms of a sequence</em>. A “telescoping product” makes this possible: if $a_k$ is the product of the first $k$ factors, then $a_k / a_{k-1}$ is exactly the $k$th factor.</p>
+
+<div class="box proof">
+  <p>Let
+  $$a_k = \frac{x_1 x_2 \cdots x_k}{G^k} \qquad (k = 1, 2, \ldots, n),$$
+  and $a_0 = 1$. Then $a_n = \frac{x_1 \cdots x_n}{G^n} = 1 = a_0$, and for every $k = 1, \ldots, n$ we have $\dfrac{a_k}{a_{k-1}} = \dfrac{x_k}{G}$.</p>
+  <p>The positive sequences $(a_1, \ldots, a_n)$ and $\left(\frac{1}{a_1}, \ldots, \frac{1}{a_n}\right)$ are oppositely ordered. Since $a_0 = a_n$, the sequence $\left(\frac{1}{a_0}, \frac{1}{a_1}, \ldots, \frac{1}{a_{n-1}}\right)$ is a rearrangement of the reciprocals (the last term has moved to the front). By the form without sorting (for oppositely ordered sequences, the “own” pairing is the smallest),
+  $$\begin{gathered}a_1 \cdot \frac{1}{a_1} + \dots + a_n \cdot \frac{1}{a_n}\\ \le a_1 \cdot \frac{1}{a_0} + a_2 \cdot \frac{1}{a_1} + \dots + a_n \cdot \frac{1}{a_{n-1}},\end{gathered}$$
+  that is,
+  $$n \le \frac{x_1}{G} + \frac{x_2}{G} + \dots + \frac{x_n}{G}.$$
+  Multiplying by $G$ and dividing by $n$ finishes the proof.</p>
+</div>
+
+<p>The equality case—that equality holds only for equal $x_i$—can also be read off from the equality condition of the form without sorting; we do this in Problem 11.</p>
+
+<h2>Cyclic Expressions</h2>
+<p>An expression is <strong>cyclic</strong> if it does not change when the variables are permuted cyclically ($a \to b \to c \to a$), but it is not necessarily symmetric (it may change when two variables are swapped). Examples are $a^2 b + b^2 c + c^2 a$ and $\frac{a}{b} + \frac{b}{c} + \frac{c}{a}$. For cyclic expressions we cannot assume that $a \ge b \ge c$ (only that, say, $a$ is the largest), so many methods become clumsy here. The rearrangement inequality, however, does not need to know the order: it is enough to know that two sequences are <em>similarly</em> ordered—in whatever order their terms happen to stand.</p>
+
+<div class="box method" data-title="applying the rearrangement inequality">
+  <ol>
+    <li><strong>Spot the two sequences.</strong> Write every term of the sum as a product: $\frac{a^2}{b} = a^2 \cdot \frac1b$, $\frac{a}{b+c} = a \cdot \frac{1}{b+c}$, etc.</li>
+    <li><strong>Decide how they are ordered.</strong> Which factor grows together with which? (A positive number and its reciprocal: opposite; a nonnegative number and its powers: similar; for positive numbers, $a$ and $\frac{1}{b+c}$ are always similarly ordered, since $b + c = s - a$, where $s = a + b + c$ is the same in every term.)</li>
+    <li><strong>Compare.</strong> The sum for the best (or worst) pairing is often simple, for example $a + b + c$ or $n$.</li>
+    <li><strong>Add several rearrangements.</strong> If one rearrangement is not enough, the sum of two or more cyclic shifts often simplifies (see Nesbitt). The “complete” version of this idea is Chebyshev's inequality.</li>
+    <li><strong>Check the equality case.</strong> If the inequality you used is not sharp in the expected equality case (e.g., $a = b = c$), you are on the wrong track.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="Nesbitt's inequality (1903)">
+  <p>Prove that for positive $a$, $b$, $c$,
+  $$S = \frac{a}{b+c} + \frac{b}{c+a} + \frac{c}{a+b} \ge \frac32.$$</p>
+  <p><strong>First solution (two rearrangements).</strong> Let $s = a + b + c$. Then $\frac{1}{b+c} = \frac{1}{s-a}$, and if $a \lt b$, then $s - a \gt s - b \gt 0$, so $\frac{1}{s-a} \lt \frac{1}{s-b}$. Thus the sequences
+  $$(a, b, c) \quad\text{and}\quad \left(\frac{1}{b+c}, \frac{1}{c+a}, \frac{1}{a+b}\right)$$
+  are similarly ordered, and $S$ is the sum for the similar pairing. We can also write down two other rearrangements (cyclic shifts):
+  $$\begin{gathered}S \ge \frac{b}{b+c} + \frac{c}{c+a} + \frac{a}{a+b},\\ S \ge \frac{c}{b+c} + \frac{a}{c+a} + \frac{b}{a+b}.\end{gathered}$$
+  Adding the two and grouping the right-hand side by denominators, every fraction becomes $1$:
+  $$2S \ge \frac{b+c}{b+c} + \frac{c+a}{c+a} + \frac{a+b}{a+b} = 3.$$
+  Hence $S \ge \frac32$, with equality when $a = b = c$.</p>
+  <p><strong>Second solution (Chebyshev).</strong> Chebyshev's inequality for the same two similarly ordered sequences:
+  $$3S \ge (a + b + c)\left(\frac{1}{b+c} + \frac{1}{c+a} + \frac{1}{a+b}\right).$$
+  Here $a + b + c = \frac12\big((b+c) + (c+a) + (a+b)\big)$, and by the inequality between the harmonic and arithmetic means, the product of the sum of three positive numbers and the sum of their reciprocals is at least $9$. So $3S \ge \frac12 \cdot 9$, that is, $S \ge \frac32$.</p>
+</div>
+
+<div class="box history">
+  <p>A. M. Nesbitt posed this problem in 1903 in the English journal <em>Educational Times</em>. Many proofs of it are known by now; the two above are among the shortest. Various versions of the problem regularly turn up at competitions, often in disguise, for example after the substitution $a = y + z$, $b = z + x$, $c = x + y$.</p>
+</div>
+
+<h2>Abel Summation</h2>
+<p>Finally, we meet a tool that gives a second, completely different proof of the rearrangement inequality and is also very useful as a method in its own right. The idea: in a sum of products $\sum a_k b_k$, we work with the <em>partial sums</em> of the $b_k$ instead of the $b_k$ themselves.</p>
+
+<div class="box def" data-title="partial sum">
+  <p>The $k$th <strong>partial sum</strong> of the sequence $b_1, \ldots, b_n$ is $B_k = b_1 + b_2 + \dots + b_k$ ($k = 1, \ldots, n$); in addition, $B_0 = 0$. Then $b_k = B_k - B_{k-1}$ for every $k$.</p>
+</div>
+
+<div class="box thm" data-title="Abel summation (summation by parts)">
+  <p>For arbitrary real $a_1, \ldots, a_n$ and $b_1, \ldots, b_n$, with the notation $B_k = b_1 + \dots + b_k$,
+  $$\sum_{k=1}^{n} a_k b_k = \sum_{k=1}^{n-1} (a_k - a_{k+1}) B_k + a_n B_n.$$</p>
+</div>
+<div class="box proof">
+  <p>Substitute $b_k = B_k - B_{k-1}$ and split into two sums:
+  $$\begin{aligned}
+  \sum_{k=1}^{n} a_k b_k &= \sum_{k=1}^{n} a_k B_k - \sum_{k=1}^{n} a_k B_{k-1}\\
+  &= \sum_{k=1}^{n} a_k B_k - \sum_{k=1}^{n-1} a_{k+1} B_k\\
+  &= a_n B_n + \sum_{k=1}^{n-1} (a_k - a_{k+1}) B_k.
+  \end{aligned}$$
+  In the second line we replaced $k$ by $k + 1$ in the second sum (the $k = 1$ term was $a_1 B_0 = 0$), and in the third we combined the common terms $k = 1, \ldots, n-1$ of the two sums.</p>
+</div>
+
+<p>Intuitively (for positive $b$'s and increasing positive $a$'s): draw bars of width $b_k$ and height $a_k$ side by side. Then $\sum a_k b_k$ is the area under the staircase. We can also get this area by subtracting the horizontal strips above the staircase from the $a_n \times B_n$ rectangle; the $k$th strip has height $a_{k+1} - a_k$ and length $B_k$. Thus $\sum a_k b_k = a_n B_n - \sum (a_{k+1} - a_k) B_k$, which is exactly Abel's form.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 450 240" role="img" aria-label="Staircase bar chart: the area under the staircase is the sum of the bars, and the areas of the horizontal strips above it are the products of the differences and the partial sums">
+    <rect x="50" y="40" width="360" height="150" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <!-- strips above the staircase -->
+    <rect x="50" y="130" width="90" height="30" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+    <rect x="50" y="85" width="150" height="45" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+    <rect x="50" y="40" width="270" height="45" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+    <!-- bars -->
+    <rect x="50" y="160" width="90" height="30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="140" y="130" width="60" height="60" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="200" y="85" width="120" height="105" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="320" y="40" width="90" height="150" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <line x1="50" y1="190" x2="420" y2="190" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="50" y1="190" x2="50" y2="30" stroke="currentColor" stroke-width="1.5"/>
+    <g font-size="16" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="95" y="180">a<tspan font-size="11.5" dy="3">1</tspan><tspan dy="-3">b</tspan><tspan font-size="11.5" dy="3">1</tspan></text>
+      <text x="170" y="165">a<tspan font-size="11.5" dy="3">2</tspan><tspan dy="-3">b</tspan><tspan font-size="11.5" dy="3">2</tspan></text>
+      <text x="260" y="143">a<tspan font-size="11.5" dy="3">3</tspan><tspan dy="-3">b</tspan><tspan font-size="11.5" dy="3">3</tspan></text>
+      <text x="365" y="120">a<tspan font-size="11.5" dy="3">4</tspan><tspan dy="-3">b</tspan><tspan font-size="11.5" dy="3">4</tspan></text>
+    </g>
+    <g font-size="14.5" fill="var(--warn)" text-anchor="middle">
+      <text x="95" y="151">(<tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">2</tspan><tspan dy="-3">−</tspan><tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">1</tspan><tspan dy="-3">)</tspan><tspan font-style="italic">B</tspan><tspan font-size="10.5" dy="3">1</tspan></text>
+      <text x="125" y="112">(<tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">3</tspan><tspan dy="-3">−</tspan><tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">2</tspan><tspan dy="-3">)</tspan><tspan font-style="italic">B</tspan><tspan font-size="10.5" dy="3">2</tspan></text>
+      <text x="185" y="67">(<tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">4</tspan><tspan dy="-3">−</tspan><tspan font-style="italic">a</tspan><tspan font-size="10.5" dy="3">3</tspan><tspan dy="-3">)</tspan><tspan font-style="italic">B</tspan><tspan font-size="10.5" dy="3">3</tspan></text>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="140" y="208">B<tspan font-size="10.5" dy="3">1</tspan></text>
+      <text x="200" y="208">B<tspan font-size="10.5" dy="3">2</tspan></text>
+      <text x="320" y="208">B<tspan font-size="10.5" dy="3">3</tspan></text>
+      <text x="410" y="208">B<tspan font-size="10.5" dy="3">4</tspan></text>
+      <text x="36" y="164">a<tspan font-size="10.5" dy="3">1</tspan></text>
+      <text x="36" y="134">a<tspan font-size="10.5" dy="3">2</tspan></text>
+      <text x="36" y="89">a<tspan font-size="10.5" dy="3">3</tspan></text>
+      <text x="36" y="44">a<tspan font-size="10.5" dy="3">4</tspan></text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.2">
+      <line x1="140" y1="186" x2="140" y2="194"/><line x1="200" y1="186" x2="200" y2="194"/>
+      <line x1="320" y1="186" x2="320" y2="194"/><line x1="410" y1="186" x2="410" y2="194"/>
+    </g>
+  </svg>
+  <figcaption>The total area of the blue bars is $\sum a_k b_k$; the area of the dashed rectangle is $a_4 B_4$; the areas of the red-outlined strips are $(a_{k+1} - a_k) B_k$. Subtracting the strips from the rectangle leaves the bars.</figcaption>
+</figure>
+
+<p>Abel summation is useful when we know more about the partial sums $B_k$ than about the terms $b_k$, and the $a_k$ are nonincreasing or nondecreasing (so that the sign of $a_k - a_{k+1}$ is constant). Its most important consequence:</p>
+
+<div class="box cor" data-title="Abel's inequality">
+  <p>If $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$ and $m \le B_k \le M$ for every $k$, then
+  $$a_1 m \le a_1 b_1 + a_2 b_2 + \dots + a_n b_n \le a_1 M.$$</p>
+</div>
+<div class="box proof">
+  <p>In Abel's form, the coefficients of the $B_k$ are $a_1 - a_2, \ldots, a_{n-1} - a_n, a_n$; these are nonnegative, and their sum (by telescoping) is $a_1$. Bounding each $B_k$ from above by $M$ gives $a_1 M$; bounding from below by $m$ gives $a_1 m$.</p>
+</div>
+
+<div class="box example" data-title="an alternating sum">
+  <p>Let $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$ and
+  $$V = a_1 - a_2 + a_3 - \dots + (-1)^{n+1} a_n.$$
+  Prove that $0 \le V \le a_1$.</p>
+  <p>Here $b_k = (-1)^{k+1}$, that is, $b = (1, -1, 1, -1, \ldots)$. The partial sums are $1, 0, 1, 0, \ldots$, so $0 \le B_k \le 1$ for every $k$. Abel's inequality with $m = 0$, $M = 1$ gives exactly the claim.</p>
+  <p><em>Why does this work?</em> Bounding the terms directly is hopeless, because the signs alternate; the partial sums, however, are very “tame.” This is the typical situation in which Abel summation is used.</p>
+</div>
+
+<h3>A Second Proof of the Rearrangement Inequality</h3>
+<p>Abel summation also gives the rearrangement inequality immediately; all it takes is one simple observation.</p>
+
+<div class="box lemma" data-title="the sum of the smallest terms">
+  <p>If $b_1 \le b_2 \le \dots \le b_n$ and $c_1, \ldots, c_n$ is a rearrangement of them, then for every $k$
+  $$c_1 + c_2 + \dots + c_k \ge b_1 + b_2 + \dots + b_k.$$
+  In other words, the sum of any $k$ terms is at least the sum of the $k$ smallest ones.</p>
+</div>
+<div class="box proof">
+  <p>Sort the numbers $c_1, \ldots, c_k$ in increasing order: $e_1 \le e_2 \le \dots \le e_k$. We show that $e_j \ge b_j$ for every $j \le k$; adding these up finishes the proof. If $e_j \lt b_j$ for some $j$, then $e_1, \ldots, e_j$ would be $j$ different terms of the sequence, all smaller than $b_j$. But there are at most $j - 1$ terms smaller than $b_j$ (they can only come from among $b_1, \ldots, b_{j-1}$, since $b_j \le b_{j+1} \le \dots$). Contradiction.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Second proof of the rearrangement inequality (upper bound).</strong> Let $a_1 \le \dots \le a_n$, $b_1 \le \dots \le b_n$, and let $c_1, \ldots, c_n$ be a rearrangement of the $b$'s. Let $d_k = b_k - c_k$ and $D_k = d_1 + \dots + d_k$. By the lemma, $D_k \le 0$ for every $k$, and $D_n = 0$, because the $b$'s and the $c$'s have the same sum. By Abel summation,
+  $$\begin{aligned}&\sum_{k=1}^n a_k b_k - \sum_{k=1}^n a_k c_k = \sum_{k=1}^n a_k d_k\\ &\quad= \sum_{k=1}^{n-1} \underbrace{(a_k - a_{k+1})}_{\le 0}\,\underbrace{D_k}_{\le 0} + a_n \cdot 0 \;\ge\; 0.\end{aligned}$$
+  This is exactly the claim. (The lower bound again follows by applying this to the $-b_i$.)</p>
+</div>
+
+<div class="box note">
+  <p>The two proofs show two different points of view. The first is <em>local</em>: it improves step by step and shows that every improving step leads “in the right direction.” The second is <em>global</em>: with a single identity, it writes the whole difference as a sum of nonnegative terms. Both ideas also come up frequently on their own in competition problems: the idea “swap two elements that are out of order,” for example, is the key to many extremal problems in combinatorics.</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="IMO 1975/1">
+  <p>Let $x_1 \ge x_2 \ge \dots \ge x_n$ and $y_1 \ge y_2 \ge \dots \ge y_n$ be real numbers, and let $z_1, \ldots, z_n$ be a rearrangement of the $y$'s. Prove that
+  $$\sum_{i=1}^n (x_i - y_i)^2 \le \sum_{i=1}^n (x_i - z_i)^2.$$</p>
+  <p><em>How could we come up with this?</em> This is about sums of squares, not sums of products—but when we expand the squares, sums of products appear. Expand both sides:
+  $$\begin{gathered}\sum x_i^2 - 2\sum x_i y_i + \sum y_i^2\\ \le \sum x_i^2 - 2\sum x_i z_i + \sum z_i^2.\end{gathered}$$
+  Since the $z$'s are a rearrangement of the $y$'s, $\sum z_i^2 = \sum y_i^2$. So the claim is equivalent to the inequality
+  $$\sum_{i=1}^n x_i z_i \le \sum_{i=1}^n x_i y_i,$$
+  and this is the rearrangement inequality, because $(x_i)$ and $(y_i)$ are similarly ordered (both are nonincreasing).</p>
+  <p><em>Takeaway:</em> intuitively, the problem says that the “distance” between two sorted sequences of numbers is smallest when both are ordered the same way. The solution is a single idea: the sum of squares can change only because of the sum of products.</p>
+</div>
+
+<div class="box example" data-title="rearrangement twice">
+  <p>Prove that for any real $a$, $b$, $c$, we have $a^4 + b^4 + c^4 \ge abc(a + b + c)$.</p>
+  <p><em>Idea:</em> the right-hand side is $a^2 bc + ab^2 c + abc^2$, which is not a rearrangement of the terms on the left—we cannot get there in one step. Let's look for an intermediate expression! The first consequence for the numbers $x = a^2$, $y = b^2$, $z = c^2$:
+  $$\begin{aligned}a^4 + b^4 + c^4 &= x^2 + y^2 + z^2\\ &\ge xy + yz + zx\\ &= a^2 b^2 + b^2 c^2 + c^2 a^2.\end{aligned}$$
+  Now the same for the numbers $u = ab$, $v = bc$, $w = ca$:
+  $$\begin{aligned}a^2b^2 + b^2c^2 + c^2a^2 &= u^2 + v^2 + w^2\\ &\ge uv + vw + wu\\ &= ab^2c + bc^2a + ca^2b\\ &= abc(a + b + c).\end{aligned}$$
+  Chaining the two inequalities together finishes the proof. (It holds for negative numbers too, because the first consequence is valid for all real numbers.)</p>
+  <p><em>Equality.</em> In a chain $L \ge K \ge R$, we can have $L = R$ only if both steps hold with equality. In the first step this requires $a^2 = b^2 = c^2$, and in the second $ab = bc = ca$. If $a^2 = b^2 = c^2 = 0$, then $a = b = c = 0$. Otherwise all three numbers are nonzero, and $ab = bc$ gives $a = c$, while $bc = ca$ gives $b = a$. So equality holds exactly when $a = b = c$. (Careful: it is not enough for <em>one</em> of the steps to be sharp—for example, for $a = b = 0$, $c = 1$ the second step holds with equality, $0 = 0$, but the first does not: $1 \gt 0$.)</p>
+</div>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="comparing two “bad” pairings">
+  <p>The rearrangement inequality compares the best and the worst pairing with all the others—it says nothing about two pairings in between. For example, neither of $a^2 b + b^2 c + c^2 a$ and $ab^2 + bc^2 + ca^2$ is always the larger one: for $a = 1$, $b = 2$, $c = 3$ the first is $23$ and the second is $25$; for $a = 3$, $b = 2$, $c = 1$ it is the other way around.</p>
+</div>
+
+<div class="box warn" data-title="forgetting about signs">
+  <p>The rearrangement inequality itself holds for negative numbers too, but whether two sequences are similarly ordered may depend on the signs. In the proof of $a^3 + b^3 + c^3 \ge a^2 b + b^2 c + c^2 a$ we used the fact that $(a^2, b^2, c^2)$ and $(a, b, c)$ are similarly ordered—which is true only for nonnegative numbers. Indeed: for $a = -2$, $b = c = 0$ the left-hand side is $-8$ and the right-hand side is $0$.</p>
+</div>
+
+<div class="box warn" data-title="“we may assume that $a \ge b \ge c$”">
+  <p>For a cyclic (not symmetric) expression, we cannot assume this without loss of generality: the value of $a^2 b + b^2 c + c^2 a$ may change if we swap the roles of $b$ and $c$. Fortunately, the rearrangement inequality does not need it—it is enough to show the similar ordering, which does not depend on the particular order.</p>
+</div>
+
+<div class="box warn" data-title="the direction of Chebyshev's inequality">
+  <p>In Chebyshev's inequality, what matters is not whether the sequences are “sorted” but whether they are <em>similarly</em> or <em>oppositely</em> ordered. For the sequences $(1, 2, 3)$ and $(3, 2, 1)$, we get $3(3 + 4 + 3) = 30 \lt 36 = 6 \cdot 6$: for opposite ordering, $n$ times the sum of products is the <em>smaller</em> side.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>We pair the numbers $1, 2, \ldots, 10$ with the numbers $1, 2, \ldots, 10$ (each with exactly one), and add up the products of the pairs. What are the largest and the smallest possible sums?</p>
+  <div class="check" data-answer="385" data-label="largest:"></div>
+  <div class="check" data-answer="220" data-label="smallest:"></div>
+  <details class="hint"><p>The largest sum is $1^2 + 2^2 + \dots + 10^2$. For the smallest, the partner of $k$ is $11 - k$.</p></details>
+  <details class="solution">
+    <p>By the rearrangement inequality, the largest sum comes from the similar pairing and the smallest from the opposite one. The largest:
+    $$1^2 + 2^2 + \dots + 10^2 = \frac{10 \cdot 11 \cdot 21}{6} = 385.$$
+    For the smallest, the partner of the number $k$ is $11 - k$:
+    $$\begin{aligned}\sum_{k=1}^{10} k(11 - k) &= 11 \sum_{k=1}^{10} k - \sum_{k=1}^{10} k^2\\ &= 11 \cdot 55 - 385 = 220.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which statements are true for all numbers satisfying the condition? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$(a + b + c)^2 \le 3(a^2 + b^2 + c^2)$ for all real $a$, $b$, $c$.</li>
+    <li>$a^3 + b^3 + c^3 \ge a^2 b + b^2 c + c^2 a$ for all real $a$, $b$, $c$.</li>
+    <li data-correct>$\dfrac{a}{b} + \dfrac{b}{c} + \dfrac{c}{a} \ge 3$ for all positive $a$, $b$, $c$.</li>
+    <li>$a^2 b + b^2 c + c^2 a \ge ab^2 + bc^2 + ca^2$ for all positive $a$, $b$, $c$.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>First:</strong> true; this is Chebyshev's inequality for the sequence $(a, b, c)$, which is similarly ordered with itself (or the inequality between the quadratic and arithmetic means).</p>
+    <p><strong>Second:</strong> false; $a = -2$, $b = c = 0$ is a counterexample ($-8 \lt 0$). It holds only for nonnegative numbers.</p>
+    <p><strong>Third:</strong> true; $(a, b, c)$ and $\left(\frac1a, \frac1b, \frac1c\right)$ are oppositely ordered, so the pairing $a \cdot \frac1a + b \cdot \frac1b + c \cdot \frac1c = 3$ is the smallest, and $a \cdot \frac1b + b \cdot \frac1c + c \cdot \frac1a$ is another pairing.</p>
+    <p><strong>Fourth:</strong> false; for $a = 1$, $b = 2$, $c = 3$ the left-hand side is $2 + 12 + 9 = 23$ and the right-hand side is $4 + 18 + 3 = 25$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Use Abel summation to compute the sum
+  $$1 \cdot 2 + 2 \cdot 2^2 + 3 \cdot 2^3 + \dots + 10 \cdot 2^{10}.$$</p>
+  <div class="check" data-answer="18434"></div>
+  <details class="hint"><p>Let $a_k = k$ and $b_k = 2^k$. The partial sum is $B_k = 2 + 4 + \dots + 2^k = 2^{k+1} - 2$, and $a_k - a_{k+1} = -1$.</p></details>
+  <details class="solution">
+    <p>Let $a_k = k$ and $b_k = 2^k$. The partial sums are $B_k = 2 + 2^2 + \dots + 2^k = 2(1 + 2 + \dots + 2^{k-1}) = 2(2^k - 1) = 2^{k+1} - 2$ (here we used the identity $x^k - 1 = (x - 1)(x^{k-1} + \dots + 1)$ with $x = 2$). Since $a_k - a_{k+1} = -1$, Abel's form gives
+    $$\begin{aligned}
+    \sum_{k=1}^{n} k\, 2^k &= -\sum_{k=1}^{n-1} (2^{k+1} - 2)\\
+    &\quad+ n(2^{n+1} - 2)\\
+    &= -(2^{n+1} - 4) + 2(n - 1)\\
+    &\quad+ n\,2^{n+1} - 2n\\
+    &= (n - 1)\,2^{n+1} + 2.
+    \end{aligned}$$
+    (In the second step, $\sum_{k=1}^{n-1} 2^{k+1} = B_n - b_1 = 2^{n+1} - 4$.) For $n = 10$: $9 \cdot 2^{11} + 2 = 9 \cdot 2048 + 2 = 18{,}434$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="proof">
+  <p>a) Prove that for positive $a$, $b$, $c$,
+  $$\frac{a^2}{b} + \frac{b^2}{c} + \frac{c^2}{a} \ge a + b + c.$$
+  b) Is it true for all positive $a$, $b$, $c$ that
+  $$\frac{a^2}{b} + \frac{b^2}{c} + \frac{c^2}{a} \ge \frac{a^2}{c} + \frac{b^2}{a} + \frac{c^2}{b}\,?$$</p>
+  <details class="hint"><p>Write the terms as products: $\frac{a^2}{b} = a^2 \cdot \frac1b$. How are the sequences $(a^2, b^2, c^2)$ and $\left(\frac1a, \frac1b, \frac1c\right)$ ordered? In part b), try some specific numbers!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> The sequences $(a^2, b^2, c^2)$ and $\left(\frac1a, \frac1b, \frac1c\right)$ are oppositely ordered (for positive numbers, the larger one has the larger square and the smaller reciprocal). By the form without sorting, for oppositely ordered sequences the “own” pairing is the smallest:
+    $$\begin{aligned}&a^2 \cdot \frac1b + b^2 \cdot \frac1c + c^2 \cdot \frac1a\\ &\quad\ge a^2 \cdot \frac1a + b^2 \cdot \frac1b + c^2 \cdot \frac1c = a + b + c,\end{aligned}$$
+    since $\left(\frac1b, \frac1c, \frac1a\right)$ is a rearrangement of the reciprocals. Equality holds only if $a = b = c$.</p>
+    <p><strong>b)</strong> Not always: both sides are “in-between” pairings, and the rearrangement inequality does not decide between them. For example, for $a = 1$, $b = 2$, $c = 4$ the left-hand side is $\frac12 + 1 + 16 = 17.5$ and the right-hand side is $\frac14 + 4 + 8 = 12.25$—here it is true; but for $a = 4$, $b = 2$, $c = 1$ the left-hand side is $8 + 4 + \frac14 = 12.25$ and the right-hand side is $16 + 1 + \frac12 = 17.5$—here it is false. (Both sides are greater than or equal to $a + b + c$, but either one can be the larger of the two.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that if $a, b, c \ge 0$ and $n$ is a positive integer, then
+  $$\frac{a^n + b^n + c^n}{3} \ge \left(\frac{a + b + c}{3}\right)^n.$$</p>
+  <details class="hint"><p>Use induction on $n$; in the inductive step, apply Chebyshev's inequality to the sequences $(a, b, c)$ and $(a^n, b^n, c^n)$!</p></details>
+  <details class="solution">
+    <p>The claim is more convenient in the form $3^{n-1}(a^n + b^n + c^n) \ge (a + b + c)^n$. We use induction.</p>
+    <p>For $n = 1$ both sides equal $a + b + c$, so equality holds.</p>
+    <p>Suppose the claim holds for $n$. Since $a, b, c \ge 0$, the sequences $(a, b, c)$ and $(a^n, b^n, c^n)$ are similarly ordered, so by Chebyshev's inequality
+    $$\begin{gathered}3(a^{n+1} + b^{n+1} + c^{n+1})\\ \ge (a + b + c)(a^n + b^n + c^n).\end{gathered}$$
+    Multiplying this by $3^{n-1}$ and using the inductive hypothesis (as well as $a + b + c \ge 0$):
+    $$\begin{aligned}&3^{n}(a^{n+1} + b^{n+1} + c^{n+1})\\ &\quad\ge (a + b + c)\cdot 3^{n-1}(a^n + b^n + c^n)\\ &\quad\ge (a + b + c)^{n+1}.\end{aligned}$$
+    This is the claim for $n + 1$. For $n \ge 2$, equality holds only if $a = b = c$.</p>
+    <p>Remark: the same proof works for any number of nonnegative numbers; the result says that the average of the $n$th powers of the numbers is at least the $n$th power of their average.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="IMO 1978/5">
+  <p>Let $a_1, a_2, \ldots, a_n$ be distinct positive integers. Prove that
+  $$\frac{a_1}{1^2} + \frac{a_2}{2^2} + \dots + \frac{a_n}{n^2} \ge \frac11 + \frac12 + \dots + \frac1n.$$</p>
+  <details class="hint"><p>Sort the $a_k$ in increasing order: $b_1 \lt b_2 \lt \dots \lt b_n$. What do you know about $b_k$? And how is the sequence $\frac{1}{k^2}$ ordered?</p></details>
+  <details class="solution">
+    <p>Let $b_1 \lt b_2 \lt \dots \lt b_n$ be the numbers $a_1, \ldots, a_n$ in increasing order. Since they are distinct positive integers, $b_1 \ge 1$ and $b_{k+1} \ge b_k + 1$, so by induction $b_k \ge k$ for every $k$.</p>
+    <p>The sequence $\frac{1}{1^2} \gt \frac{1}{2^2} \gt \dots \gt \frac{1}{n^2}$ is decreasing and $(b_k)$ is increasing, so they are oppositely ordered. The sequence $(a_1, \ldots, a_n)$ is a rearrangement of $(b_k)$, and by the rearrangement inequality the opposite pairing is the smallest, so
+    $$\sum_{k=1}^n \frac{a_k}{k^2} \ge \sum_{k=1}^n \frac{b_k}{k^2} \ge \sum_{k=1}^n \frac{k}{k^2} = \sum_{k=1}^n \frac1k.$$
+    Equality holds, for example, when $a_k = k$.</p>
+    <p><em>How could we come up with this?</em> The sum to be bounded is a sum of products ($a_k \cdot \frac{1}{k^2}$), and we know exactly how one of the factors (the $\frac{1}{k^2}$) is ordered. We know nothing about the individual values of the $a_k$, but we do know something about their <em>sorted</em> sequence: $b_k \ge k$. The rearrangement inequality bridges exactly this gap: we may assume that they stand in the worst possible order.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Let $x_1, \ldots, x_n$ be positive numbers whose sum is $1$. Prove that
+  $$\frac{x_1}{2 - x_1} + \frac{x_2}{2 - x_2} + \dots + \frac{x_n}{2 - x_n} \ge \frac{n}{2n - 1}.$$</p>
+  <details class="hint"><p>Chebyshev, then the inequality between the harmonic and arithmetic means.</p></details>
+  <details class="solution">
+    <p>Since $0 \lt x_i \le 1$, every denominator is positive. If $x_i \lt x_j$, then $2 - x_i \gt 2 - x_j \gt 0$, so $\frac{1}{2 - x_i} \lt \frac{1}{2 - x_j}$: the sequences $(x_i)$ and $\left(\frac{1}{2 - x_i}\right)$ are similarly ordered. By Chebyshev's inequality,
+    $$\begin{aligned}n \sum_{i=1}^n \frac{x_i}{2 - x_i} &\ge \Big(\sum_{i=1}^n x_i\Big)\Big(\sum_{i=1}^n \frac{1}{2 - x_i}\Big)\\ &= \sum_{i=1}^n \frac{1}{2 - x_i}.\end{aligned}$$
+    For the positive numbers $2 - x_i$, the inequality between the harmonic and arithmetic means gives
+    $$\frac{n}{\sum \frac{1}{2 - x_i}} \le \frac{\sum (2 - x_i)}{n} = \frac{2n - 1}{n},$$
+    that is,
+    $$\sum_{i=1}^n \frac{1}{2 - x_i} \ge \frac{n^2}{2n - 1}.$$
+    Combining the two gives $n \sum \frac{x_i}{2 - x_i} \ge \frac{n^2}{2n - 1}$, and dividing by $n$ finishes the proof. Equality holds when $x_1 = \dots = x_n = \frac1n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="KöMaL B. 5097">
+  <p>The product of the positive numbers $x_1, x_2, \ldots, x_n$ is $1$. Prove that
+  $$x_1^4 + x_2^4 + \dots + x_n^4 \ge x_1^3 + x_2^3 + \dots + x_n^3.$$</p>
+  <details class="hint"><p>Write the terms on the left-hand side in the form $x_i \cdot x_i^3$: what does Chebyshev's inequality say? After that, it is enough to show that $x_1 + \dots + x_n \ge n$.</p></details>
+  <details class="solution">
+    <p>For positive numbers, $0 \lt x \lt y$ implies $x^3 \lt y^3$, so the sequences $(x_1, \ldots, x_n)$ and $(x_1^3, \ldots, x_n^3)$ are similarly ordered. By Chebyshev's inequality,
+    $$\begin{gathered}n\,(x_1^4 + \dots + x_n^4)\\ \ge (x_1 + \dots + x_n)(x_1^3 + \dots + x_n^3).\end{gathered}$$
+    By the AM–GM inequality,
+    $$x_1 + \dots + x_n \ge n\sqrt[n]{x_1 x_2 \cdots x_n} = n.$$
+    Since $x_1^3 + \dots + x_n^3 \gt 0$, this gives
+    $$\begin{gathered}(x_1 + \dots + x_n)(x_1^3 + \dots + x_n^3)\\ \ge n\,(x_1^3 + \dots + x_n^3).\end{gathered}$$
+    Chaining the two bounds together and dividing by $n$ gives exactly the claim.</p>
+    <p><em>Equality.</em> For equality, the second step must also be sharp, that is, the arithmetic and geometric means must be equal, so $x_1 = \dots = x_n$; since the product is $1$, they are all $1$. Then both sides are indeed $n$.</p>
+    <p><em>Why does this idea work?</em> The condition (the product is $1$) is about a product, while the claim is about sums. Chebyshev “splits off” the sum of the $x_i$, to which the product condition applies directly via the AM–GM inequality.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="IMO 1964/2">
+  <p>Let $a$, $b$, $c$ be the sides of a triangle. Prove that
+  $$\begin{gathered}a^2(b + c - a) + b^2(c + a - b)\\ {}+ c^2(a + b - c) \le 3abc.\end{gathered}$$</p>
+  <details class="hint"><p>Write the left-hand side in the form $a \cdot a(b + c - a) + b \cdot b(c + a - b) + c \cdot c(a + b - c)$. If $a \ge b \ge c$, how is the sequence $a(b + c - a)$, $b(c + a - b)$, $c(a + b - c)$ ordered?</p></details>
+  <details class="hint"><p>The opposite pairing is the smallest. Write it down with two cyclic shifts and add!</p></details>
+  <details class="solution">
+    <p>The expression is symmetric (it does not change when any two sides are swapped), so we may assume that $a \ge b \ge c$. Let
+    $$\begin{gathered}u = a(b + c - a),\quad v = b(c + a - b),\\ w = c(a + b - c).\end{gathered}$$
+    Then
+    $$\begin{aligned}u - v &= ab + ac - a^2 - bc - ab + b^2\\ &= (b - a)(a + b) + c(a - b)\\ &= (a - b)(c - a - b) \le 0,\end{aligned}$$
+    because $a - b \ge 0$ and, by the triangle inequality, $c \lt a + b$. Similarly, $v - w = (b - c)(a - b - c) \le 0$. So $u \le v \le w$, while $a \ge b \ge c$: the sequences $(a, b, c)$ and $(u, v, w)$ are oppositely ordered.</p>
+    <p>The left-hand side $L = au + bv + cw$ is the opposite pairing, so it is the smallest. Hence, for two cyclic shifts,
+    $$\begin{gathered}L \le av + bw + cu,\\ L \le aw + bu + cv.\end{gathered}$$
+    Adding these and grouping by $u$, $v$, $w$:
+    $$2L \le u(b + c) + v(c + a) + w(a + b).$$
+    Here $u(b + c) = a(b + c)^2 - a^2(b + c)$, and similarly for the others. Introduce the notation
+    $$\begin{aligned}P &= a(b+c)^2 + b(c+a)^2 + c(a+b)^2,\\ Q &= a^2(b+c) + b^2(c+a) + c^2(a+b);\end{aligned}$$
+    then $u(b + c) + v(c + a) + w(a + b) = P - Q$. Expanding the squares in $P$,
+    $$\begin{aligned}P = {}&a(b^2+c^2) + b(c^2+a^2)\\ &+ c(a^2+b^2) + 6abc,\end{aligned}$$
+    and here the sum of the first three terms consists of the same six terms ($a^2b$, $a^2c$, $b^2a$, $b^2c$, $c^2a$, $c^2b$) as $Q$. So $P - Q = 6abc$, hence $2L \le 6abc$, that is, $L \le 3abc$. Equality holds for an equilateral triangle.</p>
+    <p><em>Takeaway:</em> the trick “add two cyclic shifts” that we saw with Nesbitt's inequality works here too; the hard part is recognizing that the second sequence is <em>oppositely</em> ordered with the first, and that requires the triangle inequality.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>The real numbers $a_1, a_2, \ldots, a_n$ satisfy, for every $k = 1, \ldots, n$,
+  $$a_1 + a_2 + \dots + a_k \ge 1 + 2 + \dots + k.$$
+  Prove that
+  $$\frac{a_1}{1} + \frac{a_2}{2} + \dots + \frac{a_n}{n} \ge n.$$</p>
+  <details class="hint"><p>The condition is about partial sums, and the weights $\frac1k$ are decreasing: this calls for Abel summation. Remember: $\frac1k - \frac{1}{k+1} = \frac{1}{k(k+1)}$.</p></details>
+  <details class="solution">
+    <p>Let $A_k = a_1 + \dots + a_k$; by the condition, $A_k \ge \frac{k(k+1)}{2}$. Applying Abel summation to the weights $\frac1k$ and the terms $a_k$:
+    $$\begin{aligned}\sum_{k=1}^{n} \frac{a_k}{k} &= \sum_{k=1}^{n-1} \left(\frac1k - \frac{1}{k+1}\right) A_k + \frac{1}{n} A_n\\ &= \sum_{k=1}^{n-1} \frac{A_k}{k(k+1)} + \frac{A_n}{n}.\end{aligned}$$
+    Every coefficient is positive, so we can bound the $A_k$ from below:
+    $$\begin{aligned}\sum_{k=1}^{n} \frac{a_k}{k} &\ge \sum_{k=1}^{n-1} \frac{k(k+1)}{2\,k(k+1)} + \frac{n(n+1)}{2n}\\ &= \frac{n-1}{2} + \frac{n+1}{2} = n.\end{aligned}$$
+    Equality holds exactly when $A_k = \frac{k(k+1)}{2}$ for all $k$, that is, $a_k = k$ for every $k$.</p>
+    <p><em>Why doesn't the “term-by-term” bound work?</em> The condition does not imply that $a_k \ge k$: for example, $a_1 = 3$, $a_2 = 0$ is allowed ($3 \ge 1$, $3 \ge 3$). About the partial sums, however, we know everything, and Abel summation brings out precisely the partial sums—with positive coefficients, thanks to the decreasing weights.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Using the notation of the proof of the AM–GM inequality by rearrangement ($a_k = \frac{x_1 \cdots x_k}{G^k}$, $a_0 = a_n = 1$), show that if $x_1 + \dots + x_n = nG$, then $x_1 = x_2 = \dots = x_n$. (Use only the rearrangement inequality and its equality condition!)</p>
+  <details class="hint"><p>In the case of equality, the sequences $(a_k)$ and $\left(\frac{1}{a_{k-1}}\right)$ are oppositely ordered, that is, $(a_k)$ and $(a_{k-1})$ are similarly ordered. Let $S$ be the set of indices where $a_k$ takes its largest value. What can you say about the indices obtained by stepping back one from $S$?</p></details>
+  <details class="solution">
+    <p>If $\sum x_k = nG$, then the rearrangement inequality in the proof holds with equality, so by the equality condition of the form without sorting (the sequences $(a_k)$ and $\left(\frac{1}{a_k}\right)$ are oppositely ordered, and $\left(\frac{1}{a_{k-1}}\right)$ is a rearrangement of the latter), the sequences $(a_1, \ldots, a_n)$ and $\left(\frac{1}{a_0}, \ldots, \frac{1}{a_{n-1}}\right)$ are oppositely ordered: for all $k$, $l$,
+    $$(a_k - a_l)\left(\frac{1}{a_{k-1}} - \frac{1}{a_{l-1}}\right) \le 0.$$
+    Since $\frac1p - \frac1q = \frac{q - p}{pq}$ and $pq \gt 0$, this means that $(a_k - a_l)(a_{k-1} - a_{l-1}) \ge 0$. In particular:
+    $$\text{if } a_k \gt a_l, \text{ then } a_{k-1} \ge a_{l-1}. \tag{$*$}$$
+    We read the indices cyclically: $n$ comes before $1$ (since $a_0 = a_n$).</p>
+    <p>Suppose, for contradiction, that the $a_k$ are not all equal. Let $M$ be their largest value, $S$ the set of indices $k$ with $a_k = M$, and $s$ the number of its elements; then $1 \le s \lt n$. Let $S'$ be the set of indices obtained by stepping back one from the elements of $S$ (for $k \in S$, we have $k - 1 \in S'$, read cyclically); $S'$ also has $s$ elements.</p>
+    <p>If $k \in S$ and $l \notin S$, then $a_k = M \gt a_l$, so by $(*)$, $a_{k-1} \ge a_{l-1}$. Hence the value at every position in $S'$ is at least as large as the value at any position outside $S'$.</p>
+    <p>If $S' \ne S$, then (since they have the same number of elements) there would be $p \in S' \setminus S$ and $q \in S \setminus S'$. By the above, $a_p \ge a_q = M$, so $a_p = M$, that is, $p \in S$—a contradiction. Thus $S' = S$: if $k \in S$, then $k - 1 \in S$ as well. Starting from an index in $S$ and stepping backward cyclically, we reach every index, so $S$ is the set of all indices and $s = n$—a contradiction.</p>
+    <p>So the $a_k$ are all equal; since $a_n = 1$, they all equal $1$, and so does $a_0$. Then $\frac{x_k}{G} = \frac{a_k}{a_{k-1}} = 1$, that is, $x_k = G$ for every $k$.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>Two sequences are <strong>similarly ordered</strong> if $(a_i - a_j)(b_i - b_j) \ge 0$ for every pair $i$, $j$, and <strong>oppositely ordered</strong> if it is $\le 0$.</li>
+    <li><strong>Rearrangement inequality:</strong> the sum of products $\sum a_i c_i$ (where $c$ is a rearrangement of the $b$'s) is largest for the similar pairing and smallest for the opposite one. No sign condition is needed.</li>
+    <li><strong>Proof by swapping:</strong> swapping an adjacent inversion increases the sum by $(a_{k+1} - a_k)(c_k - c_{k+1}) \ge 0$ and decreases the number of inversions by one.</li>
+    <li><strong>Consequences:</strong> $a^2 + b^2 + c^2 \ge ab + bc + ca$; for nonnegative numbers, $a^3 + b^3 + c^3 \ge a^2 b + b^2 c + c^2 a$; for positive numbers, $\frac{a_1}{a_{\sigma(1)}} + \dots + \frac{a_n}{a_{\sigma(n)}} \ge n$, and from this the AM–GM inequality.</li>
+    <li><strong>Chebyshev:</strong> for similarly ordered sequences, $n \sum a_i b_i \ge \sum a_i \cdot \sum b_i$; for oppositely ordered ones, the reverse. A special case is the inequality between the quadratic and arithmetic means.</li>
+    <li><strong>For cyclic expressions</strong> there is no need to assume an order; the sum of two cyclic shifts often gives the solution (Nesbitt, IMO 1964/2).</li>
+    <li><strong>Abel summation:</strong> $\sum a_k b_k = \sum_{k \lt n} (a_k - a_{k+1}) B_k + a_n B_n$; useful when we know more about the partial sums than about the terms. It also yields a second proof of the rearrangement inequality.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

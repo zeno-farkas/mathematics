@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Similarity and the Miquel Point</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometry-01">
+<main class="lesson">
+
+<h1>Spiral Similarity and the Miquel Point</h1>
+<p class="lead">When two circles meet at two points, the second intersection point is almost always the center of a hidden spiral similarity. In this lesson we build up the theory of spiral similarity with complex numbers and directed angles, learn how to construct its center, prove Miquel's theorem for a triangle and for a complete quadrilateral, and finally practice recognizing this structure in olympiad problems and writing it up.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Two circles, $\omega_1$ and $\omega_2$, meet at points $P$ and $Q$. Draw a line through $P$. It meets $\omega_1$ again at a point $A$ and $\omega_2$ again at a point $B$. Now rotate the line about $P$! Points $A$ and $B$ travel around the circles, and both the length and the direction of segment $AB$ change, yet the angles of triangle $QAB$ do <em>not change at all</em>. Try it!</p>
+
+<figure class="geo" data-bbox="-3.4,3.9,5.6,-2.8" data-hint="Drag point A along circle ω₁. The top two rows show the angles of triangles QAB and QO₁O₂.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f1 = (v) => v.toFixed(1);
+    const o1 = [0, 0], r1 = 2.3, o2 = [3.3, 0.5], r2 = 1.8;
+    const dd = Math.hypot(o2[0], o2[1]), aa = (r1 * r1 - r2 * r2 + dd * dd) / (2 * dd), hh = Math.sqrt(r1 * r1 - aa * aa);
+    const mx = aa * o2[0] / dd, my = aa * o2[1] / dd;
+    const qx = mx - hh * o2[1] / dd, qy = my + hh * o2[0] / dd, px = mx + hh * o2[1] / dd, py = my - hh * o2[0] / dd;
+    const w1 = b.create('circle', [o1, r1], {strokeColor: C.blue, strokeWidth: 2, ...nofix});
+    const w2 = b.create('circle', [o2, r2], {strokeColor: C.green, strokeWidth: 2, ...nofix});
+    b.create('text', [-2.25, -2.15, 'ω₁'], {color: C.blue, fontSize: 16, ...nofix});
+    b.create('text', [4.75, -1.25, 'ω₂'], {color: C.green, fontSize: 16, ...nofix});
+    const O1 = b.create('point', o1, {name: 'O₁', size: 2, color: C.orange, ...nofix, label: {offset: [-22, -10]}});
+    const O2 = b.create('point', o2, {name: 'O₂', size: 2, color: C.orange, ...nofix, label: {offset: [6, -12]}});
+    const P = b.create('point', [px, py], {name: 'P', size: 2.5, color: C.fg, ...nofix, label: {offset: [6, -12]}});
+    const Q = b.create('point', [qx, qy], {name: 'Q', size: 3, color: C.red, ...nofix, label: {offset: [-6, 14]}});
+    const A = b.create('glider', [-1.9, 1.3, w1], {name: 'A', size: 4});
+    const Bxy = () => {
+      const ux = A.X() - px, uy = A.Y() - py, n = Math.hypot(ux, uy) || 1;
+      const t = 2 * ((o2[0] - px) * ux + (o2[1] - py) * uy) / n;
+      return [px + t * ux / n, py + t * uy / n];
+    };
+    const B = b.create('point', [() => Bxy()[0], () => Bxy()[1]], {name: 'B', size: 3, color: C.green, ...nofix});
+    b.create('line', [A, P], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('polygon', [Q, O1, O2], {fillColor: C.orange, fillOpacity: 0.25, ...nofix, borders: {strokeColor: C.orange, strokeWidth: 1.5, ...nofix}});
+    b.create('polygon', [Q, A, B], {fillColor: C.blue, fillOpacity: 0.2, ...nofix, borders: {strokeColor: C.blue, strokeWidth: 2, ...nofix}});
+    const xy = (p) => [p.X(), p.Y()];
+    const ang = (V, U, W) => {
+      const ux = U[0] - V[0], uy = U[1] - V[1], wx = W[0] - V[0], wy = W[1] - V[1];
+      const c = (ux * wx + uy * wy) / (Math.hypot(ux, uy) * Math.hypot(wx, wy));
+      return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+    };
+    b.create('text', [-3.25, 3.55, () => '∠A, ∠B, ∠Q:  ' + f1(ang(xy(A), xy(Q), xy(B))) + '°,  ' + f1(ang(xy(B), xy(Q), xy(A))) + '°,  ' + f1(ang(xy(Q), xy(A), xy(B))) + '°'], {fontSize: 14, color: C.blue, ...nofix});
+    b.create('text', [-3.25, 3.0, () => '∠O₁, ∠O₂, ∠Q:  ' + f1(ang(o1, [qx, qy], o2)) + '°,  ' + f1(ang(o2, [qx, qy], o1)) + '°,  ' + f1(ang([qx, qy], o1, o2)) + '°'], {fontSize: 14, color: C.orange, ...nofix});
+  </script>
+  <figcaption>As the line through $P$ rotates, the angles of triangle $QAB$ (blue) do not change, and they equal the corresponding angles of triangle $QO_1O_2$ (orange): the angle at $A$ equals the angle at $O_1$, and the angle at $B$ equals the angle at $O_2$.</figcaption>
+</figure>
+
+<p>So the triangle always has the same shape. This means that there is a transformation centered at $Q$—a rotation and a scaling combined—that takes every point $A$ to the corresponding point $B$. Such a transformation is called a <strong>spiral similarity</strong> (also known as a <em>rotational homothety</em> or a <em>stretch rotation</em>).</p>
+<p>This is one of the most common hidden structures in competition geometry. If a problem involves the second intersection point of two circles, or two similar triangles with a common vertex, or four lines forming four triangles, then there is a good chance that a spiral similarity is working in the background. Its center is often a <em>Miquel point</em>: a single point that lies on four circles simultaneously, and from which every similarity in the problem can be seen at once.</p>
+
+<h2>What We Build On</h2>
+<ul>
+  <li>$\varrho(O,\,\alpha)$ denotes the rotation about $O$ through angle $\alpha$, and $H(O,\,\lambda)$ denotes the homothety with center $O$ and ratio $\lambda$. The notation $g\circ f$ means that we apply $f$ first and then $g$ (see the competition lessons <a href="../6/6-geometry-07.html">Transformations in Competition Problems</a> and <a href="../6/6-geometry-08.html">Homothety at the Competition Level</a>).</li>
+  <li>In the complex plane, multiplication by the number $w = \lambda(\cos\alpha + i\sin\alpha)$ is the spiral similarity with center at the origin, angle $\alpha$, and ratio $\lambda$ (see <a href="../5/5-numbers-03.html">Trigonometric Form of Complex Numbers</a>). We denote points by capital letters and their complex coordinates by the corresponding lowercase letters: the coordinate of point $A$ is $a$.</li>
+  <li>The inscribed angle theorem, cyclic quadrilaterals, and the signed power of a point with respect to a circle: if a line through $P$ meets circle $k$ at $A$ and $B$, then $\vect{PA}\cdot\vect{PB} = p_k(P) = PO^2 - r^2$.</li>
+  <li>$(XYZ)$ denotes the circle through points $X$, $Y$, $Z$. The positive orientation is counterclockwise.</li>
+</ul>
+
+<h2>A Tool: Directed Angles</h2>
+<p>The Miquel point often lies outside the triangle, and the four lines can meet in many different orders. With ordinary angles we would have to think through every configuration separately: the same step gives “equal angles&rdquo; in one case and “supplementary angles&rdquo; in another. Directed angles let us avoid this. (Here we state and justify every fact we need, so no other lesson is required. If you have already met directed angles in the lesson <a href="../6/6-geometry-06.html">Ptolemy's Theorem and the Simson Line</a>, this section is a review.)</p>
+
+<div class="box def" data-title="directed angle">
+  <p>The <strong>directed angle</strong> of lines $e$ and $f$, written $\measuredangle(e,f)$, is the angle through which $e$ must be rotated in the positive direction to become parallel to $f$. A line rotated by $180^\circ$ is parallel to itself, so directed angles are taken <strong>mod $180^\circ$</strong>: $-30^\circ$ and $150^\circ$ are the same. For points, $\measuredangle ABC = \measuredangle(BA,\,BC)$, where $BA$ and $BC$ denote the <em>lines</em> through the points.</p>
+</div>
+
+<div class="box lemma" data-title="rules of computation">
+  <ol>
+    <li>$\measuredangle(e,f) + \measuredangle(f,g) = \measuredangle(e,g)$ and $\measuredangle(f,e) = -\measuredangle(e,f)$.</li>
+    <li>$e\parallel f \iff \measuredangle(e,f) = 0^\circ$; $\ e\perp f \iff \measuredangle(e,f) = 90^\circ$.</li>
+    <li>$A$, $B$, $C$ are collinear if and only if $\measuredangle ABC = 0^\circ$. A line may be named by any two of its points: if $X\ne B$ lies on line $BC$, then $\measuredangle ABX = \measuredangle ABC$.</li>
+    <li>In every triangle $ABC$, $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+    <li><strong>In complex form:</strong> $\measuredangle(AB,\,CD) \equiv \arg\dfrac{d-c}{b-a} \pmod{180^\circ}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Rules 1–3 follow from the definition. Rule 4: $\measuredangle(AB,BC) + \measuredangle(BC,CA) + \measuredangle(CA,AB) = \measuredangle(AB,AB) = 0^\circ$ by rule 1. Rule 5: the direction of line $AB$ is given by the number $b-a$. Rotating $AB$ through angle $\varphi$ gives the direction $(\cos\varphi + i\sin\varphi)(b-a)$. This is parallel to $CD$ if and only if $d-c$ is a real multiple of it, that is, if $\arg\frac{d-c}{b-a}$ and $\varphi$ differ by a multiple of $180^\circ$.</p>
+</div>
+
+<p>The most important rule concerns cyclic quadrilaterals: with directed angles, the inscribed angle theorem and the cyclic quadrilateral theorem become one and the same statement.</p>
+
+<div class="box thm" data-title="cyclic quadrilaterals with directed angles">
+  <p>If $A$, $B$, $C$, $D$ are four distinct points, no three of which are collinear, then
+  $$\begin{gathered}A, B, C, D \text{ are concyclic}\\ \iff \measuredangle ACB = \measuredangle ADB.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $\theta_1 = \angle ACB$ and $\theta_2 = \angle ADB$ be the ordinary angles. The directed angle $\measuredangle ACB$ equals $+\theta_1$ or $-\theta_1$ according to whether the orientation $C\to A\to B$ is positive or negative. This depends on which side of line $AB$ the point $C$ lies on.</p>
+  <p><em>If $C$ and $D$ lie on the same side of $AB$,</em> the signs agree, so the equality of the directed angles means $\theta_1 = \theta_2$. By the theorem on constant-angle arcs (the arc of points from which $AB$ subtends a given angle), this is equivalent to $D$ lying on the arc of circle $(ABC)$ on the side of $C$. <em>If they lie on opposite sides,</em> the signs are opposite, so the equality means $\theta_1 + \theta_2 = 180^\circ$. By the cyclic quadrilateral theorem and its converse, this is equivalent to $D$ lying on the other arc of the circle.</p>
+</div>
+<p><strong>Limiting case.</strong> If point $D$ “slides into&rdquo; point $A$, then line $DA$ is replaced by the tangent to the circle at $A$. By the tangent–chord angle theorem, we still have $\measuredangle(t_A,\,AB) = \measuredangle ACB$, where $t_A$ is the tangent.</p>
+
+<p>For similarity we must distinguish whether the two triangles have the same orientation or opposite orientations. A spiral similarity produces only the former.</p>
+
+<div class="box def" data-title="direct similarity">
+  <p>Triangles $ABC$ and $A'B'C'$ are <strong>directly similar</strong>, written $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$, if they are similar under the correspondence $A\leftrightarrow A'$, $B\leftrightarrow B'$, $C\leftrightarrow C'$ and also have the same orientation.</p>
+</div>
+
+<div class="box lemma" data-title="three equivalent conditions">
+  <p>The following statements are equivalent:</p>
+  <ol>
+    <li>$\triangle ABC\overset{+}{\sim}\triangle A'B'C'$;</li>
+    <li>$\dfrac{c-a}{b-a} = \dfrac{c'-a'}{b'-a'}$;</li>
+    <li>$\measuredangle BAC = \measuredangle B'A'C'$ and $\measuredangle ABC = \measuredangle A'B'C'$ (the directed angles are equal at two vertices).</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>The absolute value of the number $\frac{c-a}{b-a}$ is $\frac{AC}{AB}$, and its argument is the rotation angle that turns ray $AB$ into ray $AC$. The absolute value of this angle (chosen between $-180^\circ$ and $180^\circ$) is the ordinary angle $\angle BAC$, and its sign is the orientation.</p>
+  <p>(1)$\Rightarrow$(2): the two numbers have the same absolute value ($AC/AB = A'C'/A'B'$) and the same argument (equal angles, same orientation). (2)$\Rightarrow$(1): the angles at $A$ and $A'$ are equal, and so are the ratios of the sides enclosing them ($AC : AB = A'C' : A'B'$). By the SAS similarity criterion the triangles are similar, and by the sign of the argument they have the same orientation.</p>
+  <p>(1)$\Rightarrow$(3): equal ordinary angles with the same sign. (3)$\Rightarrow$(1): if the orientations are the same, then $\angle A = \angle A'$ and $\angle B = \angle B'$, so the triangles are similar. If the orientations were opposite, then $\angle A \equiv -\angle A'$ (mod $180^\circ$), so $\angle A + \angle A' = 180^\circ$, and likewise $\angle B + \angle B' = 180^\circ$. Adding these would give $360^\circ$, although $\angle A + \angle B \lt 180^\circ$ and $\angle A' + \angle B' \lt 180^\circ$. This is a contradiction.</p>
+</div>
+
+<h2>Spiral Similarity</h2>
+
+<div class="box def" data-title="spiral similarity">
+  <p>Let $O$ be a point, $\lambda \gt 0$ a real number, and $\alpha$ a rotation angle. The <strong>spiral similarity with center $O$, ratio $\lambda$, and angle $\alpha$</strong>, $S(O,\,\lambda,\,\alpha)$, fixes $O$ and sends every other point $P$ to the point $P'$ for which
+  $$OP' = \lambda\cdot OP,$$
+  and ray $OP'$ is obtained from ray $OP$ by a rotation through angle $\alpha$. In other words, $S(O,\,\lambda,\,\alpha) = H(O,\,\lambda)\circ\varrho(O,\,\alpha) = \varrho(O,\,\alpha)\circ H(O,\,\lambda)$.</p>
+  <p>With complex numbers: if $w = \lambda(\cos\alpha + i\sin\alpha)$, then
+  $$p' - o = w\,(p - o).$$</p>
+</div>
+
+<p>We already know the case where the center is the origin (multiplication by $w$). The general case follows by a translation: the number $p - o$ is the coordinate of point $P$ in the coordinate system whose origin is $O$. Special cases:</p>
+<ul>
+  <li>$\lambda = 1$: a rotation, $\varrho(O,\,\alpha)$;</li>
+  <li>$\alpha = 0^\circ$: a homothety, $H(O,\,\lambda)$; $\ \alpha = 180^\circ$: a homothety with negative ratio, $H(O,\,-\lambda)$ ($w = -\lambda$);</li>
+  <li>$\lambda = 1$, $\alpha = 0^\circ$: the identity (we exclude this case from now on).</li>
+</ul>
+<p>So every rotation and every homothety (with positive or negative ratio) is a spiral similarity.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 -8 300 300" role="img" aria-label="The spiral similarity with center O takes triangle ABC to triangle A'B'C'; angle AOA' is alpha, and OA' = lambda times OA">
+    <polygon points="30,275 190,267 170.2,89.8" fill="var(--note-soft)" stroke="none"/>
+    <line x1="30" y1="275" x2="190" y2="267" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <line x1="30" y1="275" x2="170.2" y2="89.8" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <line x1="30" y1="275" x2="254" y2="255" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="30" y1="275" x2="216.6" y2="7.5" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <polygon points="190,267 254,255 206,215" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <polygon points="170.2,89.8 216.6,7.5 127.4,23.6" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <path d="M 84.9 272.3 A 55 55 0 0 0 63.2 231.2" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <g fill="currentColor">
+      <circle cx="30" cy="275" r="3.5"/><circle cx="190" cy="267" r="3"/><circle cx="254" cy="255" r="3"/><circle cx="206" cy="215" r="3"/>
+      <circle cx="170.2" cy="89.8" r="3"/><circle cx="216.6" cy="7.5" r="3"/><circle cx="127.4" cy="23.6" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="12" y="282">O</text>
+      <text x="184" y="287">A</text><text x="260" y="268">B</text><text x="196" y="208">C</text>
+      <text x="178" y="98">A′</text><text x="224" y="16">B′</text><text x="106" y="24">C′</text>
+    </g>
+    <text x="90" y="246" font-size="17" fill="var(--warn)" font-style="italic">α</text>
+  </svg>
+  <figcaption>The spiral similarity $S(O,\,\lambda,\,\alpha)$: $OA' = \lambda\cdot OA$, and ray $OA$ must be rotated through $\alpha$ to reach $OA'$. The same holds for $B$ and $C$. The image triangle is directly similar to the original, and triangles $OAA'$, $OBB'$, $OCC'$ are all directly similar to one another.</figcaption>
+</figure>
+
+<div class="box thm" data-title="basic properties of a spiral similarity">
+  <p>Let $S = S(O,\,\lambda,\,\alpha)$ be different from the identity, and let $X'$ denote the image of a point $X$.</p>
+  <ol>
+    <li>For all points $P$, $Q$ we have $P'Q' = \lambda\cdot PQ$, and for every triangle, $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$: $S$ is an orientation-preserving similarity transformation.</li>
+    <li>The image of a line is a line, the image of a circle is a circle, and $\measuredangle(e,\,e') = \alpha$ for every line $e$.</li>
+    <li>For every point $P\ne O$ we have $\dfrac{p'-o}{p-o} = w$; that is, the triangles $OPP'$ all have the same shape: they have angle $\alpha$ at $O$, and $OP' : OP = \lambda$. If $\alpha \ne 0^\circ, 180^\circ$, then $\triangle OPP'\overset{+}{\sim}\triangle OQQ'$ for any $P, Q \ne O$.</li>
+    <li>$S$ has exactly one fixed point, namely $O$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>From the formula $p' - o = w(p-o)$ we get $p' - q' = w(p - q)$, so $\abs{p'-q'} = \lambda\abs{p-q}$. From the same formula,
+  $$\frac{c'-a'}{b'-a'} = \frac{w(c-a)}{w(b-a)} = \frac{c-a}{b-a},$$
+  so $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$ by the lemma. If $e$ is the line through $P$ with direction $u$, then its points are $p + tu$ ($t$ real), and their images are $p' + t\,wu$: this is the line through $P'$ with direction $wu$. By rule 5, $\measuredangle(e,e') = \arg\frac{wu}{u} = \arg w = \alpha$. The image of a circle with center $K$ and radius $r$ is the circle with center $K'$ and radius $\lambda r$, because all distances are multiplied by $\lambda$. Property 3 is a restatement of the definition, and the “$\overset{+}{\sim}$&rdquo; comes from the lemma. Finally, $p' = p$ means $(w-1)(p-o) = 0$, and since $w\ne 1$, we get $p = o$.</p>
+</div>
+
+<p>Property 3 is the one used most often: <strong>a spiral similarity takes every point to its image “via the same triangle.&rdquo;</strong> So if two directly similar triangles share a vertex ($\triangle OPP'\overset{+}{\sim}\triangle OQQ'$), then the spiral similarity with center $O$ that sends $P\mapsto P'$ also sends $Q$ to $Q'$.</p>
+
+<h2>Complex Form: $z\mapsto az+b$</h2>
+
+<div class="box thm" data-title="the maps $z\mapsto az+b$">
+  <p>Let $a\ne 0$ and $b$ be complex numbers, and let $f(z) = az + b$.</p>
+  <ul>
+    <li>If $a = 1$, then $f$ is the translation by the vector $b$.</li>
+    <li>If $a \ne 1$, then $f$ is a spiral similarity with center $z_0 = \dfrac{b}{1-a}$, ratio $\abs{a}$, and angle $\arg a$.</li>
+  </ul>
+  <p>Conversely, the formula of $S(O,\,\lambda,\,\alpha)$ is $z\mapsto wz + (1-w)\,o$, so every spiral similarity has this form.</p>
+</div>
+<div class="box proof">
+  <p>If $a\ne1$, then $z_0 = \frac{b}{1-a}$ satisfies the equation $z_0 = az_0 + b$. Subtracting: $f(z) - z_0 = a(z - z_0)$, which is exactly the spiral similarity with center $z_0$ and coefficient $a$. For the converse: $p' = o + w(p-o) = wp + (1-w)o$.</p>
+</div>
+
+<p>The composition of two such maps is again such a map: $a_2(a_1z + b_1) + b_2 = a_1a_2\,z + (a_2b_1 + b_2)$. This immediately gives:</p>
+<div class="box cor" data-title="composition of spiral similarities">
+  <p>The composition of $S(O_1,\,\lambda_1,\,\alpha_1)$ and $S(O_2,\,\lambda_2,\,\alpha_2)$ is a spiral similarity with ratio $\lambda_1\lambda_2$ and angle $\alpha_1 + \alpha_2$—except when $\lambda_1\lambda_2 = 1$ and $\alpha_1 + \alpha_2$ is a multiple of $360^\circ$, in which case it is a translation. So if we perform rotations, translations, and homotheties one after another in any order, the result is always a translation or a spiral similarity.</p>
+</div>
+<p>This generalizes, in one stroke, the theorems we learned about the composition of two rotations and of two homotheties. The most important consequence, however, is that a spiral similarity is uniquely determined by <em>two pairs of points</em>.</p>
+
+<div class="box thm" data-title="two segments, one spiral similarity">
+  <p>Let $A\ne B$ and $C\ne D$. There is exactly one map of the form $z\mapsto pz+q$ that takes $A$ to $C$ and $B$ to $D$:
+  $$p = \frac{d-c}{b-a},\qquad q = c - pa.$$
+  It is a translation if $\vect{AB} = \vect{CD}$. In every other case it is a spiral similarity: its ratio is $\frac{CD}{AB}$, its angle is the angle between the vectors $\vect{AB}$ and $\vect{CD}$, and its center is
+  $$o = \frac{ad - bc}{a + d - b - c}.$$</p>
+</div>
+<div class="box proof">
+  <p>Subtracting the conditions $pa + q = c$ and $pb + q = d$ gives $p(b-a) = d - c$, so $p$, and then $q$, are uniquely determined, and these values do work. We have $p = 1$ if and only if $d - c = b - a$. Otherwise the center is
+  $$\begin{aligned} o = \frac{q}{1-p} &= \frac{c(b-a) - (d-c)a}{(b-a)-(d-c)}\\ &= \frac{bc - ad}{b + c - a - d}, \end{aligned}$$
+  which becomes the stated form after multiplying the numerator and the denominator by $-1$.</p>
+</div>
+<p>Since every spiral similarity has the form $z\mapsto pz+q$, the theorem also says that <strong>for two segments (unless they are equal as vectors) there is exactly one spiral similarity taking the first to the second with a given correspondence of the endpoints.</strong> From now on we call its center, for short, “the center of the spiral similarity $AB\to CD$.&rdquo; The order matters: the map $AB\to DC$ ($A\mapsto D$, $B\mapsto C$) is a different spiral similarity.</p>
+
+<div class="box note" data-title="a spiral similarity preserves ratios">
+  <p>The map $z\mapsto pz+q$ commutes with weighted averaging: if $e = (1-t)a + td$ with real $t$, then
+  $$pe + q = (1-t)(pa+q) + t(pd+q).$$
+  So if $S$ takes $A$ to $B$ and $D$ to $C$, then it takes the point dividing segment $AD$ in the ratio $t : (1-t)$ to the point dividing segment $BC$ in the same ratio. In competition problems, a condition of the type “$AE : ED = BF : FC$&rdquo; almost always points to this.</p>
+</div>
+
+<div class="box example" data-title="finding the center by computation">
+  <p><strong>Problem.</strong> Which spiral similarity takes the points $A(0,\,0)$ and $B(4,\,0)$ to the points $A'(1,\,-1)$ and $B'(5,\,3)$, respectively?</p>
+  <p><strong>Solution.</strong> Here $a = 0$, $b = 4$, $a' = 1-i$, $b' = 5+3i$. The coefficient is
+  $$\begin{aligned}p = \frac{b'-a'}{b-a} &= \frac{4+4i}{4} = 1+i\\ &= \sqrt2\,(\cos 45^\circ + i\sin45^\circ),\end{aligned}$$
+  so the ratio is $\sqrt2$ and the angle is $45^\circ$. Then $q = a' - p\,a = 1-i$, and the center is
+  $$z_0 = \frac{q}{1-p} = \frac{1-i}{-i} = \frac{(1-i)\,i}{1} = 1+i.$$
+  So the map we are looking for is $S\big(O,\,\sqrt2,\,45^\circ\big)$, where $O(1,\,1)$.</p>
+  <p><strong>Check.</strong> $(1+i) + (1+i)\big(0 - (1+i)\big) = 1 + i - 2i = 1 - i$ is indeed $a'$, and $(1+i) + (1+i)(3-i) = 1 + i + 4 + 2i = 5 + 3i$ is indeed $b'$.</p>
+  <p><strong>Observe:</strong> the center of the spiral similarity $A\mapsto B$, $A'\mapsto B'$ is the same point $O$! Indeed, $\frac{b-o}{a-o} = \frac{3-i}{-1-i} = -1+2i$ and $\frac{b'-o}{a'-o} = \frac{4+2i}{-2i} = -1+2i$. However, its ratio is $\abs{-1+2i} = \sqrt5$ and its angle is about $116.6^\circ$: this is a different spiral similarity with the same center. We will soon state this phenomenon as a theorem.</p>
+</div>
+
+<h2>Constructing the Center</h2>
+<p>In a competition problem we rarely compute with coordinates. We find the center with two circles, and this method is also the key to recognizing the configuration by angle chasing.</p>
+
+<div class="box thm" data-title="the center is an intersection point of two circles">
+  <p>Let the spiral similarity $S$ take $A$ to $A'$ and $B$ to $B'$, and let $O$ be its center. Suppose that lines $AB$ and $A'B'$ are distinct and meet at a point $X$ that is different from the four points. Then
+  $$O \in (XAA') \quad\text{and}\quad O \in (XBB').$$
+  The two circles are distinct. If they meet at two points, then $O$ is their second intersection point (the one different from $X$). If they are tangent, then $O = X$.</p>
+</div>
+<div class="box proof">
+  <p>Lines $AB$ and $A'B'$ are not parallel, so by property 2 of the basic properties, $\alpha\ne 0^\circ, 180^\circ$, since $\measuredangle(AB,\,A'B') = \alpha$.</p>
+  <p>If $O = X$, then $O$ clearly lies on both circles. Now let $O\ne X$. Since $X$ lies on both lines,
+  $$\measuredangle AXA' = \measuredangle(AB,\,A'B') = \alpha.$$
+  On the other hand, rotating ray $OA$ through $\alpha$ gives $OA'$, so the directed angle of their lines is also $\alpha$: $\measuredangle AOA' = \alpha$. The two directed angles are equal. To apply the cyclic quadrilateral theorem, we check that no three of the four points are collinear. $O, A, A'$ are not collinear, because $\alpha \ne 0^\circ, 180^\circ$. If $X, A, A'$ were collinear, then $A'$ would also lie on line $AB$, so $A' = X$, which we have excluded. If $O$ lay on line $AB$, then its image, $O$, would also lie on line $A'B'$, that is, $O = X$; similarly, $O$ does not lie on $A'B'$ either. Therefore $O\in (XAA')$, and likewise $O\in(XBB')$.</p>
+  <p>If the two circles coincided, then the distinct collinear points $X$, $A$, $B$ would lie on one circle, which is impossible. Two distinct circles have at most two common points. So if the circles also meet at a point $Y$ other than $X$, then $O\in\{X, Y\}$. Finally, we show that if $O = X$, then the circles are tangent. In that case $B$ lies on line $OA$, that is, $b - o = t(a-o)$ for some real $t$. Then $b' - o = w(b-o) = t\,w(a-o) = t(a'-o)$. So the homothety $H(O,\,t)$ takes triangle $OAA'$ to triangle $OBB'$, and with it, one circle to the other. A homothety whose center lies on both circles connects tangent circles. Hence if the circles intersect, then $O\ne X$, so $O = Y$.</p>
+</div>
+
+<div class="box method" data-title="constructing the center">
+  <ol>
+    <li>Intersect lines $AB$ and $A'B'$: call the point $X$.</li>
+    <li>Draw circles $(XAA')$ and $(XBB')$.</li>
+    <li>Their second intersection point is the center (in the case of tangency, $X$ itself).</li>
+  </ol>
+  <p>If $AB\parallel A'B'$, then the map is a homothety (or a translation), and the center is the intersection point of lines $AA'$ and $BB'$. If $X$ coincides with one of the four points, use the “paired&rdquo; version from the next theorem: the same center can also be constructed from the intersection point of lines $AA'$ and $BB'$.</p>
+</div>
+
+<p>Let's check this on the previous example: $AB$ is the $x$-axis, and $A'B'$ is the line $y = x - 2$, so $X(2,\,0)$. Circle $(XAA')$ has center $(1,\,0)$ and radius $1$. Circle $(XBB')$ has center $(3,\,2)$ and radius $\sqrt5$. Subtracting the equations of the two circles gives $x + y = 2$, and the intersection points are $(2,\,0) = X$ and $(1,\,1) = O$. This agrees with the computation.</p>
+
+<h2>The Pairing Property</h2>
+
+<div class="box thm" data-title="pairing property">
+  <p>Let $A, B, C, D$ be distinct points. If $O$ is the center of the spiral similarity $A\mapsto C$, $B\mapsto D$, then $O$ is also the center of the spiral similarity $A\mapsto B$, $C\mapsto D$. In short:
+  $$\begin{gathered}\triangle OAB\overset{+}{\sim}\triangle OCD\\ \iff \triangle OAC\overset{+}{\sim}\triangle OBD.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>$O \ne A$, since otherwise $C = S(A) = S(O) = O = A$. Similarly, $O\ne B$. By hypothesis, $c - o = w(a-o)$ and $d - o = w(b-o)$, so
+  $$\frac{c-o}{a-o} = \frac{d-o}{b-o}\ \iff\ \frac{b-o}{a-o} = \frac{d-o}{c-o}.$$
+  Denoting the common value in the equality on the right by $w'$, the spiral similarity with center $O$ and coefficient $w'$ takes $A$ to $B$ and $C$ to $D$. The form stated for triangles follows from part (2) of the lemma.</p>
+  <p><em>Synthetically:</em> from $\triangle OAB\overset{+}{\sim}\triangle OCD$ we get $OA : OC = OB : OD$ and $\angle AOC = \angle BOD$ (both are the angle of rotation), with the same orientation. So in triangles $OAC$ and $OBD$ the ratio of two sides and the included angle are the same.</p>
+</div>
+
+<div class="box warn" data-title="same center, but a different ratio and angle">
+  <p>The two spiral similarities are <em>not the same</em>. The ratio of the first is $\frac{OC}{OA} = \frac{CD}{AB}$, and the ratio of the second is $\frac{OB}{OA} = \frac{BD}{AC}$. Their angles are also different in general. Only their center is shared.</p>
+</div>
+
+<p>Applying the two theorems together yields four circles. The center of the spiral similarity $AB\to CD$ lies on circles $(XAC)$ and $(XBD)$, where $X = AB\cap CD$. The center of the paired spiral similarity $AC\to BD$—the same point—lies on circles $(YAB)$ and $(YCD)$, where $Y = AC\cap BD$. So these four circles pass through a single point!</p>
+
+<figure class="geo" data-bbox="-3.6,4.7,5.8,-4.5" data-hint="Drag points A, B, C, D. The four circles always pass through point O.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f2 = (v) => v.toFixed(2);
+    const f1 = (v) => v.toFixed(1).replace('-', '−');
+    const A = b.create('point', [2.5, -3.2], {name: 'A', size: 4});
+    const B = b.create('point', [3.5, 2.8], {name: 'B', size: 4});
+    const Cc = b.create('point', [-2.5, -1.6], {name: 'C', size: 4, label: {offset: [-14, -10]}});
+    const D = b.create('point', [1, -0.4], {name: 'D', size: 4, label: {offset: [4, 12]}});
+    const ln = {strokeColor: C.muted, strokeWidth: 1, dash: 2, ...nofix};
+    const lAB = b.create('line', [A, B], ln), lCD = b.create('line', [Cc, D], ln);
+    const lAC = b.create('line', [A, Cc], ln), lBD = b.create('line', [B, D], ln);
+    b.create('segment', [A, B], {strokeColor: C.blue, strokeWidth: 3, ...nofix});
+    b.create('segment', [Cc, D], {strokeColor: C.red, strokeWidth: 3, ...nofix});
+    const X = b.create('intersection', [lAB, lCD, 0], {name: 'X', size: 2, color: C.teal, ...nofix, label: {offset: [6, 8]}});
+    const Y = b.create('intersection', [lAC, lBD, 0], {name: 'Y', size: 2, color: C.purple, ...nofix, label: {offset: [-6, -14]}});
+    const cz = (P) => [P.X(), P.Y()];
+    const ctr = () => {
+      const [a1, a2] = cz(A), [b1, b2] = cz(B), [c1, c2] = cz(Cc), [d1, d2] = cz(D);
+      const n1 = (a1 * d1 - a2 * d2) - (b1 * c1 - b2 * c2), n2 = (a1 * d2 + a2 * d1) - (b1 * c2 + b2 * c1);
+      const m1 = a1 + d1 - b1 - c1, m2 = a2 + d2 - b2 - c2, mm = m1 * m1 + m2 * m2;
+      return [(n1 * m1 + n2 * m2) / mm, (n2 * m1 - n1 * m2) / mm];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 4, color: C.green, ...nofix, label: {offset: [-16, 10]}});
+    const cc = (P, Q, R, col) => b.create('circumcircle', [P, Q, R], {strokeColor: col, strokeWidth: 1.3, ...nofix, center: {visible: false}});
+    cc(X, A, Cc, C.teal); cc(X, B, D, C.teal); cc(Y, A, B, C.purple); cc(Y, Cc, D, C.purple);
+    b.create('polygon', [O, A, B], {fillColor: C.blue, fillOpacity: 0.15, ...nofix, borders: {visible: false}});
+    b.create('polygon', [O, Cc, D], {fillColor: C.red, fillOpacity: 0.15, ...nofix, borders: {visible: false}});
+    const sp = (P, Q) => { // ratio and angle of the spiral similarity with center O that sends P -> Q
+      const o = ctr(), u1 = P.X() - o[0], u2 = P.Y() - o[1], v1 = Q.X() - o[0], v2 = Q.Y() - o[1];
+      return [Math.hypot(v1, v2) / Math.hypot(u1, u2), Math.atan2(u1 * v2 - u2 * v1, u1 * v1 + u2 * v2) * 180 / Math.PI];
+    };
+    b.create('text', [-3.45, 4.3, () => { const s = sp(A, Cc); return 'A→C, B→D:  λ = ' + f2(s[0]) + ',  α = ' + f1(s[1]) + '°'; }], {fontSize: 14, color: C.teal, ...nofix});
+    b.create('text', [-3.45, 3.75, () => { const s = sp(A, B); return 'A→B, C→D:  λ = ' + f2(s[0]) + ',  α = ' + f1(s[1]) + '°'; }], {fontSize: 14, color: C.purple, ...nofix});
+  </script>
+  <figcaption>Point $O$ is the center of the spiral similarity $A\mapsto C$, $B\mapsto D$ (the blue and red triangles are directly similar). The teal circles pass through $X = AB\cap CD$, and the purple circles pass through $Y = AC\cap BD$. All four circles pass through $O$. The two spiral similarities have different ratios and angles, but a common center.</figcaption>
+</figure>
+
+<h2>Two Intersecting Circles: The Hidden Spiral Similarity</h2>
+<p>Now we can explain the phenomenon from the introduction. Reading the center-construction theorem “backward&rdquo; gives the most common way spiral similarities show up.</p>
+
+<div class="box thm" data-title="two intersecting circles">
+  <p>Circles $\omega_1$ with center $O_1$ and $\omega_2$ with center $O_2$ meet at two distinct points $P$ and $Q$. Let $S$ be the spiral similarity with center $Q$ that takes $O_1$ to $O_2$. Then</p>
+  <ol>
+    <li>$S(\omega_1) = \omega_2$;</li>
+    <li>if a line through $P$, different from $PQ$, meets $\omega_1$ again at $A$ and $\omega_2$ again at $B$, then $S(A) = B$; that is, $\triangle QAB\overset{+}{\sim}\triangle QO_1O_2$.</li>
+  </ol>
+  <p>(If the line is tangent to $\omega_1$ at $P$, then $A = P$.)</p>
+</div>
+<div class="box proof">
+  <p>1. The ratio of $S$ is $\frac{QO_2}{QO_1} = \frac{r_2}{r_1}$, so the image of $\omega_1$ is the circle with center $O_2$ and radius $r_1\cdot\frac{r_2}{r_1} = r_2$, that is, $\omega_2$.</p>
+  <p>2. Take two such lines: one meets $\omega_1$ at $A_1$ and $\omega_2$ at $B_1$, the other at $A_2$ and $B_2$. The points $A_1, A_2 \ne P, Q$ lie on $\omega_1$, and $A_1, P, B_1$ are collinear, so by the cyclic quadrilateral theorem
+  $$\measuredangle QA_1B_1 = \measuredangle QA_1P = \measuredangle QA_2P = \measuredangle QA_2B_2.$$
+  Similarly, on $\omega_2$ we get $\measuredangle QB_1A_1 = \measuredangle QB_2A_2$. The triangles $QA_iB_i$ are genuine (nondegenerate) triangles, because if $Q$ lay on line $A_iB_i$, that line would be $PQ$. By part (3) of the lemma, $\triangle QA_1B_1\overset{+}{\sim}\triangle QA_2B_2$; that is, the quotient $w = \frac{b-q}{a-q}$ is the same for every such line.</p>
+  <p>Let $T$ be the spiral similarity $z \mapsto q + w(z-q)$. By the above, $T$ takes infinitely many points of $\omega_1$ into $\omega_2$. $T(\omega_1)$ is a circle with infinitely many points in common with $\omega_2$, so $T(\omega_1) = \omega_2$, and therefore $T(O_1) = O_2$. The spiral similarity with center $Q$ that sends $O_1\mapsto O_2$ is unique, so $T = S$. In the tangent case, the tangent–chord angle theorem gives the same equality of angles.</p>
+</div>
+
+<p>This solves the mystery of the introductory figure: $\triangle QAB\overset{+}{\sim}\triangle QO_1O_2$ for every line through $P$. A nice consequence: $AB = \frac{QA}{QO_1}\cdot O_1O_2 = \frac{QA}{r_1}\cdot O_1O_2$. This is largest when $QA$ is a diameter of $\omega_1$, and then $AB = 2\,O_1O_2$. This solves a classic optimization problem.</p>
+
+<div class="box method" data-title="three readings of the theorem">
+  <p>If $\omega_1$ and $\omega_2$ meet at $P$ and $Q$, and $A, A^*\in\omega_1$, $B, B^*\in\omega_2$ are such that $A, P, B$ are collinear and $A^*, P, B^*$ are collinear, then the point $Q$ is simultaneously</p>
+  <ul>
+    <li>the center of the spiral similarity $\omega_1\to\omega_2$ ($A\mapsto B$, $A^*\mapsto B^*$, $O_1\mapsto O_2$);</li>
+    <li>by the pairing property, also the center of the spiral similarity $AB\to A^*B^*$ ($A\mapsto A^*$, $B\mapsto B^*$);</li>
+    <li>and, by the center-construction theorem, the second intersection point of circles $(PAA^*) = \omega_1$ and $(PBB^*) = \omega_2$.</li>
+  </ul>
+  <p>So if a problem involves the second intersection point of two circles together with lines crossing the circles, ask yourself: which segment does this spiral similarity take to which?</p>
+</div>
+
+<h2>Miquel's Theorem for a Triangle</h2>
+
+<div class="box thm" data-title="Miquel's theorem">
+  <p>Let points $D$, $E$, $F$ lie on the side lines $BC$, $CA$, $AB$ of triangle $ABC$, different from the vertices. Then circles $(AEF)$, $(BFD)$, and $(CDE)$ pass through a common point. This point is the <strong>Miquel point</strong> of $D$, $E$, $F$.</p>
+</div>
+<div class="box proof">
+  <p>Let $M$ be the second intersection point of circles $(AEF)$ and $(BFD)$ (in the case of tangency, $M = F$). $M$ cannot be a vertex: for example, if $B\in(AEF)$, then line $AB$ would meet the circle at three distinct points ($A$, $F$, $B$). Similarly, $A\notin(BFD)$ and $C\notin(AEF)$. If $M = D$ or $M = E$, then $M$ clearly lies on circle $(CDE)$. So assume that $M \ne D, E$, and for now also that $M\ne F$. (If $M = F$, the two circles are tangent at $F$, and in steps (b)–(d) line $MF$ is replaced by the common tangent, by the tangent–chord angle theorem.) Using directed angles, and applying rule 3 (the points of a line are interchangeable) and the cyclic quadrilateral theorem alternately:
+  $$\begin{aligned}
+  \measuredangle MDC &= \measuredangle MDB &&\text{(a)}\\
+  &= \measuredangle MFB &&\text{(b)}\\
+  &= \measuredangle MFA &&\text{(c)}\\
+  &= \measuredangle MEA &&\text{(d)}\\
+  &= \measuredangle MEC &&\text{(e)}
+  \end{aligned}$$
+  Reasons: (a) $B$, $D$, $C$ are collinear; (b) $M$, $B$, $D$, $F$ are concyclic; (c) $A$, $F$, $B$ are collinear; (d) $M$, $A$, $F$, $E$ are concyclic; (e) $A$, $E$, $C$ are collinear. Therefore $\measuredangle MDC = \measuredangle MEC$.</p>
+  <p>To apply the cyclic quadrilateral theorem, we still check that no three of the points $M$, $D$, $E$, $C$ are collinear. $D$, $E$, $C$ are not collinear, because $E$ does not lie on line $BC$. If $M$ lay on line $BC$, then $\measuredangle MDC = 0^\circ$, so $\measuredangle MEC = 0^\circ$, and $M$ would also lie on line $CA$, that is, $M = C$, which we have excluded; similarly, $M$ does not lie on line $CA$ either. Finally, if $M$, $D$, $E$ lay on a line $\ell$, then the chain would give $\measuredangle(\ell,\,BC) = \measuredangle(\ell,\,CA)$, that is, $BC\parallel CA$, a contradiction. So by the cyclic quadrilateral theorem, $M$, $D$, $E$, $C$ are concyclic.</p>
+</div>
+
+<p>The proof did not use a figure at all. It remains valid when the points lie on the extensions of the sides, or when $M$ lies outside the triangle. With ordinary angles we would have to distinguish at least three cases. An important consequence can also be read off from the chain in the proof:</p>
+
+<div class="box cor" data-title="equal Miquel angles">
+  <p>For the Miquel point $M$, $\measuredangle(MD,\,BC) = \measuredangle(ME,\,CA) = \measuredangle(MF,\,AB)$. So the lines joining $M$ to the points $D$, $E$, $F$ make equal angles with the corresponding side lines.</p>
+</div>
+
+<figure class="geo" data-bbox="-4,4.75,5,-3.4" data-hint="Drag points D, E, F along the side lines (even outside the triangle), or drag the vertices.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f1 = (v) => v.toFixed(1);
+    const A = b.create('point', [-0.5, 3], {name: 'A', size: 4, label: {offset: [-6, 12]}});
+    const B = b.create('point', [-3, -1.5], {name: 'B', size: 4, label: {offset: [-14, -8]}});
+    const Cc = b.create('point', [3.5, -1.5], {name: 'C', size: 4, label: {offset: [6, -8]}});
+    const ln = {strokeColor: C.muted, strokeWidth: 1, ...nofix};
+    const lBC = b.create('line', [B, Cc], ln), lCA = b.create('line', [Cc, A], ln), lAB = b.create('line', [A, B], ln);
+    b.create('polygon', [A, B, Cc], {fillColor: C.gray, fillOpacity: 0.12, ...nofix, borders: {strokeColor: C.fg, strokeWidth: 2, ...nofix}});
+    const g = {size: 3.5, color: C.purple, label: {strokeColor: C.purple}};
+    const D = b.create('glider', [0.58, -1.5, lBC], {name: 'D', ...g, label: {offset: [2, -14], strokeColor: C.purple}});
+    const E = b.create('glider', [1.7, 0.52, lCA], {name: 'E', ...g, label: {offset: [8, 4], strokeColor: C.purple}});
+    const F = b.create('glider', [-1.5, 1.2, lAB], {name: 'F', ...g, label: {offset: [-16, 6], strokeColor: C.purple}});
+    const k1 = b.create('circumcircle', [A, E, F], {strokeColor: C.blue, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    const k2 = b.create('circumcircle', [B, F, D], {strokeColor: C.green, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    b.create('circumcircle', [Cc, D, E], {strokeColor: C.orange, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    b.create('circumcircle', [A, B, Cc], {strokeColor: C.gray, strokeWidth: 1, dash: 3, ...nofix, center: {visible: false}});
+    const mxy = () => { // reflection of F across the line through the two centers
+      const ux = k1.center.X(), uy = k1.center.Y(), dx = k2.center.X() - ux, dy = k2.center.Y() - uy;
+      const t = ((F.X() - ux) * dx + (F.Y() - uy) * dy) / (dx * dx + dy * dy);
+      return [2 * (ux + t * dx) - F.X(), 2 * (uy + t * dy) - F.Y()];
+    };
+    const M = b.create('point', [() => mxy()[0], () => mxy()[1]], {name: 'M', size: 4, color: C.red, ...nofix, label: {offset: [6, 8], strokeColor: C.red}});
+    const sg = {strokeColor: C.red, strokeWidth: 1.2, dash: 1, ...nofix};
+    b.create('segment', [M, D], sg); b.create('segment', [M, E], sg); b.create('segment', [M, F], sg);
+    const la = (P, Q, R, S) => { // angle between lines PQ and RS (between 0 and 90 degrees)
+      const ux = Q.X() - P.X(), uy = Q.Y() - P.Y(), vx = S.X() - R.X(), vy = S.Y() - R.Y();
+      return Math.acos(Math.min(1, Math.abs(ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)))) * 180 / Math.PI;
+    };
+    b.create('text', [-3.85, 4.4, () => 'angles with the sides: ' + f1(la(M, D, B, Cc)) + '°, ' + f1(la(M, E, Cc, A)) + '°, ' + f1(la(M, F, A, B)) + '°'], {fontSize: 14, color: C.red, cssStyle: 'background: var(--bg-elev); padding: 0 4px; border-radius: 3px;', ...nofix});
+  </script>
+  <figcaption>Miquel's theorem: the blue, green, and orange circles always pass through one point, $M$. The top row shows the angles that lines $MD$, $ME$, $MF$ make with the side lines $BC$, $CA$, $AB$: the three angles are equal. Try to make points $D$, $E$, $F$ collinear: then $M$ moves onto the dashed circumcircle (see the next theorem).</figcaption>
+</figure>
+
+<h2>The Complete Quadrilateral and Its Miquel Point</h2>
+
+<div class="box def" data-title="complete quadrilateral">
+  <p>Four lines are in <strong>general position</strong> if no two of them are parallel and no three of them pass through one point. Four such lines form a <strong>complete quadrilateral</strong>. It has $6$ vertices (the pairwise intersection points). Any three of its lines determine a triangle, so a complete quadrilateral contains $4$ triangles.</p>
+</div>
+
+<div class="box thm" data-title="Miquel's theorem for a complete quadrilateral">
+  <p>The circumcircles of the four triangles of a complete quadrilateral pass through a common point. This point is the <strong>Miquel point</strong> of the complete quadrilateral.</p>
+</div>
+<div class="box proof">
+  <p>Let the lines be $\ell_1, \ell_2, \ell_3, \ell_4$. The first three form triangle $ABC$: $A = \ell_2\cap\ell_3$, $B = \ell_3\cap\ell_1$, $C = \ell_1\cap\ell_2$. The fourth line meets the side lines at the points $D = \ell_4\cap\ell_1$, $E = \ell_4\cap\ell_2$, $F = \ell_4\cap\ell_3$. These differ from the vertices, because no three of the lines pass through one point. By Miquel's theorem, circles $(AEF)$, $(BFD)$, and $(CDE)$ pass through a point $M$. These are exactly the circumcircles of the triangles formed by the lines $\{\ell_2, \ell_3, \ell_4\}$, $\{\ell_3, \ell_1, \ell_4\}$, and $\{\ell_1, \ell_2, \ell_4\}$.</p>
+  <p>First we rule out coincidences. The points $D$, $E$, $F$ are distinct (no three of the lines pass through one point), and all of them lie on line $\ell_4$. $M$ lies on all three circles, so if $M = D$, then $D$ would lie on $(AEF)$; if $M = E$, then $E$ would lie on $(BFD)$; if $M = F$, then $F$ would lie on $(CDE)$; and in each case line $\ell_4$ would meet that circle at three distinct points ($D$, $E$, $F$). Hence $M\ne D, E, F$. In the proof of Miquel's theorem we saw that $M$ is none of the vertices $A$, $B$, $C$. A line meets a circle in at most two points: line $\ell_1 = BC$ meets circle $(BFD)$ only at $B$ and $D$, while circle $(AEF)$ is met by line $\ell_2 = CA$ only at $A$ and $E$, by $\ell_3 = AB$ only at $A$ and $F$, and by $\ell_4$ only at $E$ and $F$. So the point $M$ <strong>coincides with none of the vertices of the complete quadrilateral and lies on none of its lines</strong>.</p>
+  <p>The fourth circle, $(ABC)$, remains. Now we use the fact that $D$, $E$, $F$ are collinear:
+  $$\begin{aligned}
+  \measuredangle MBC &= \measuredangle MBD &&\text{(a)}\\
+  &= \measuredangle MFD &&\text{(b)}\\
+  &= \measuredangle MFE &&\text{(c)}\\
+  &= \measuredangle MAE &&\text{(d)}\\
+  &= \measuredangle MAC &&\text{(e)}
+  \end{aligned}$$
+  Reasons: (a) $B$, $D$, $C$ are collinear; (b) $M$, $B$, $D$, $F$ are concyclic; (c) $D$, $E$, $F$ are collinear; (d) $M$, $A$, $F$, $E$ are concyclic; (e) $A$, $E$, $C$ are collinear. In steps (b) and (d) the four points are distinct, as we have just seen. Therefore $\measuredangle MBC = \measuredangle MAC$. No three of the points $M$, $A$, $B$, $C$ are collinear, because $M$ lies on none of the side lines. So by the cyclic quadrilateral theorem, $M$, $A$, $B$, $C$ are concyclic.</p>
+</div>
+<p>Along the way we have also shown that if $D$, $E$, $F$ are collinear, then their Miquel point lies on the circumcircle. (The argument can also be reversed, as the dashed circle in the previous figure shows.)</p>
+
+<p>Most important, however, is that the Miquel point is also the center of a spiral similarity. In the next theorem the complete quadrilateral is formed by the side lines of a quadrilateral $ABCD$.</p>
+
+<div class="box thm" data-title="the Miquel point as the center of a spiral similarity">
+  <p>Let $A$, $B$, $C$, $D$ be four points, no three of which are collinear. Let lines $AB$ and $CD$ meet at $E$, and lines $AD$ and $BC$ at $F$. Let $M$ be the Miquel point of the complete quadrilateral formed by lines $AB$, $BC$, $CD$, $DA$; it lies on the circles
+  $$(EAD),\quad (EBC),\quad (FAB),\quad (FCD).$$
+  Then $M$ is the center of the spiral similarity $A\mapsto B$, $D\mapsto C$, and, by the pairing property, also of the spiral similarity $A\mapsto D$, $B\mapsto C$. Conversely, the center of the spiral similarity $AB\to DC$ is always the Miquel point.</p>
+</div>
+<div class="box proof">
+  <p>In the proof of the complete quadrilateral theorem we saw that $M$ coincides with none of the six vertices ($A$, $B$, $C$, $D$, $E$, $F$) and lies on none of the four lines. So $M\ne E$, and neither line $AB$ nor line $DC$ is the same as line $EM$. Circles $(EAD)$ and $(EBC)$ are distinct (a common circle would meet line $AB$ at three points: $E$, $A$, and $B$), so they meet at two distinct points, $E$ and $M$. Line $AB$ through $E$ meets the first circle at $A$ and the second at $B$, and line $DC$ through $E$ meets them at $D$ and $C$, respectively. By the theorem on two intersecting circles, the spiral similarity $(EAD)\to(EBC)$ with center $M$ takes $A$ to $B$ and $D$ to $C$. The pairing property gives the other claim, and uniqueness gives the converse.</p>
+</div>
+
+<h2>The Miquel Points of a Complete Quadrangle</h2>
+<p>Now let's start from four <em>points</em>. Four points, no three of which are collinear, form a <strong>complete quadrangle</strong>. It has $6$ side lines, which fall into three pairs of opposite sides:
+$$\{AB,\,CD\},\qquad \{AC,\,BD\},\qquad \{AD,\,BC\}.$$
+Keeping two pairs (and dropping the third) gives a complete quadrilateral, provided the four lines are in general position. So a complete quadrangle has at most <em>three</em> Miquel points. By the previous two theorems, these are exactly the centers of the “segment-to-segment&rdquo; spiral similarities among the four points:</p>
+
+<table class="compact">
+  <thead><tr><th>lines kept</th><th>the Miquel point is the center of</th></tr></thead>
+  <tbody>
+    <tr><td>$AB,\ CD,\ AD,\ BC$</td><td>$A\mapsto B,\ D\mapsto C$ and $A\mapsto D,\ B\mapsto C$</td></tr>
+    <tr><td>$AB,\ CD,\ AC,\ BD$</td><td>$A\mapsto C,\ B\mapsto D$ and $A\mapsto B,\ C\mapsto D$</td></tr>
+    <tr><td>$AC,\ BD,\ AD,\ BC$</td><td>$A\mapsto C,\ D\mapsto B$ and $A\mapsto D,\ C\mapsto B$</td></tr>
+  </tbody>
+</table>
+<p>If we fix the image of $A$ ($B$, $C$, or $D$) and decide which of the remaining two points goes to which, we get $3\cdot 2 = 6$ spiral similarities. The pairing property groups them into pairs, and the three centers of the three pairs are the three Miquel points. (The figure for the pairing property shows the case of the second row.)</p>
+
+<p>The situation is especially nice when the four points lie on a circle. This theorem is used very often.</p>
+
+<div class="box thm" data-title="the Miquel point of a cyclic quadrilateral">
+  <p>The distinct points $A$, $B$, $C$, $D$ lie on a circle $\Gamma$ with center $O$ and radius $r$. Lines $AB$ and $CD$ meet at $E$, and lines $AD$ and $BC$ meet at $F$. $M$ is the Miquel point of lines $AB$, $BC$, $CD$, $DA$. Let $p_\Gamma$ denote the power with respect to $\Gamma$. Then</p>
+  <ol>
+    <li>$E$, $M$, $F$ are collinear;</li>
+    <li>$\vect{EM}\cdot\vect{EF} = p_\Gamma(E)$ and $\vect{FM}\cdot\vect{FE} = p_\Gamma(F)$; consequently
+    $$EF^2 = p_\Gamma(E) + p_\Gamma(F);$$</li>
+    <li>if $M\ne O$, then $OM\perp EF$. If $ABCD$ is a convex quadrilateral, then $M$ is an interior point of segment $EF$, and $M\ne O$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> By the proof of the complete quadrilateral theorem, $M \notin\{A, B, C, D, E, F\}$. On circles $(EBCM)$ and $(FABM)$:
+  $$\begin{aligned}
+  \measuredangle EMB &= \measuredangle ECB = \measuredangle DCB,\\
+  \measuredangle BMF &= \measuredangle BAF = \measuredangle BAD.
+  \end{aligned}$$
+  On circle $\Gamma$ we have $\measuredangle DCB = \measuredangle DAB = -\measuredangle BAD$ (chord $DB$ seen from $C$ and from $A$). Adding: $\measuredangle EMF = \measuredangle EMB + \measuredangle BMF = 0^\circ$, so $E$, $M$, $F$ are collinear.</p>
+  <p><strong>2.</strong> Point $E$ lies on line $CD$ and on line $FM$. Write its power with respect to circle $(FCDM)$ along both secants: $\vect{EC}\cdot\vect{ED} = \vect{EM}\cdot\vect{EF}$. The left side is also the power of $E$ with respect to $\Gamma$, since $C, D\in\Gamma$. So $\vect{EM}\cdot\vect{EF} = p_\Gamma(E)$. Similarly, the power of $F$ with respect to circle $(EBCM)$ gives $\vect{FB}\cdot\vect{FC} = \vect{FM}\cdot\vect{FE} = p_\Gamma(F)$. Adding:
+  $$\begin{aligned}
+  &p_\Gamma(E) + p_\Gamma(F)\\
+  &= \vect{EF}\cdot\left(\vect{EM} - \vect{FM}\right)\\
+  &= \vect{EF}\cdot\left(\vect{EM} + \vect{MF}\right) = EF^2.
+  \end{aligned}$$</p>
+  <p><strong>3.</strong> Subtracting the two equalities:
+  $$\begin{aligned}
+  OE^2 - OF^2 &= p_\Gamma(E) - p_\Gamma(F)\\
+  &= \vect{EF}\cdot\left(\vect{EM} + \vect{FM}\right).
+  \end{aligned}$$
+  On the other hand, $ME^2 - MF^2 = \left(\vect{ME} - \vect{MF}\right)\cdot\left(\vect{ME} + \vect{MF}\right) = \vect{FE}\cdot\left(\vect{ME} + \vect{MF}\right)$, which is the same. Therefore $OE^2 - OF^2 = ME^2 - MF^2$. With the position vectors $\mathbf e$, $\mathbf f$, $\mathbf m$ measured from $O$,
+  $$\begin{aligned}
+  &OE^2 - OF^2 - ME^2 + MF^2\\
+  &= \mathbf e^2 - \mathbf f^2 - (\mathbf e - \mathbf m)^2 + (\mathbf f - \mathbf m)^2\\
+  &= 2\,\mathbf m\cdot(\mathbf e - \mathbf f) = 2\,\vect{OM}\cdot\vect{FE},
+  \end{aligned}$$
+  which is therefore $0$: if $M\ne O$, then $OM\perp EF$.</p>
+  <p><em>The convex case.</em> In a convex cyclic quadrilateral, sides $AB$ and $CD$ do not intersect, so the intersection point of their lines lies outside the circle. (The part of a line inside the disk is exactly the chord, so a common interior point would lie on both sides.) Hence $p_\Gamma(E)\gt0$, and likewise $p_\Gamma(F)\gt 0$. So $\vect{EM}\cdot\vect{EF}\gt0$ and $\vect{FM}\cdot\vect{FE}\gt 0$: seen from $E$, the point $M$ lies toward $F$, and seen from $F$, it lies toward $E$; that is, $M$ is in the interior of segment $EF$. If $M = O$, then $p_\Gamma(E) = OE\cdot EF$, that is, $OE^2 - r^2 = OE\,(OE + OF)$, which gives $-r^2 = OE\cdot OF$, a contradiction.</p>
+</div>
+
+<figure class="geo" data-bbox="-4.6,4.4,3.8,-4.3" data-hint="Drag points A, B, C, D along the circle. EF² always equals the sum of the powers of E and F with respect to Γ, and OM is perpendicular to EF.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f2 = (v) => v.toFixed(2);
+    const deg = Math.PI / 180, r = 2;
+    const G = b.create('circle', [[0, 0], r], {strokeColor: C.fg, strokeWidth: 2, ...nofix});
+    const O = b.create('point', [0, 0], {name: 'O', size: 2.5, color: C.fg, ...nofix, label: {offset: [6, -10]}});
+    const gp = (t, s, off) => b.create('glider', [r * Math.cos(t * deg), r * Math.sin(t * deg), G], {name: s, size: 4, label: {offset: off}});
+    const A = gp(105, 'A', [-2, 12]), B = gp(140, 'B', [-14, 8]), Cc = gp(200, 'C', [-14, -10]), D = gp(305, 'D', [6, -10]);
+    const ln = {strokeColor: C.muted, strokeWidth: 1, ...nofix};
+    const lAB = b.create('line', [A, B], ln), lCD = b.create('line', [Cc, D], ln), lAD = b.create('line', [A, D], ln), lBC = b.create('line', [B, Cc], ln);
+    b.create('polygon', [A, B, Cc, D], {fillColor: C.blue, fillOpacity: 0.12, ...nofix, borders: {strokeColor: C.blue, strokeWidth: 1.5, ...nofix}});
+    const E = b.create('intersection', [lAB, lCD, 0], {name: 'E', size: 3, color: C.purple, ...nofix, label: {offset: [-16, -6]}});
+    const F = b.create('intersection', [lAD, lBC, 0], {name: 'F', size: 3, color: C.purple, ...nofix, label: {offset: [-16, 4]}});
+    const cs = {strokeWidth: 1, ...nofix, center: {visible: false}};
+    const k1 = b.create('circumcircle', [E, B, Cc], {strokeColor: C.teal, ...cs});
+    const k2 = b.create('circumcircle', [F, A, B], {strokeColor: C.orange, ...cs});
+    b.create('circumcircle', [E, A, D], {strokeColor: C.teal, dash: 2, ...cs});
+    b.create('circumcircle', [F, Cc, D], {strokeColor: C.orange, dash: 2, ...cs});
+    const mxy = () => {
+      const ux = k1.center.X(), uy = k1.center.Y(), dx = k2.center.X() - ux, dy = k2.center.Y() - uy;
+      const t = ((B.X() - ux) * dx + (B.Y() - uy) * dy) / (dx * dx + dy * dy);
+      return [2 * (ux + t * dx) - B.X(), 2 * (uy + t * dy) - B.Y()];
+    };
+    const M = b.create('point', [() => mxy()[0], () => mxy()[1]], {name: 'M', size: 4, color: C.red, ...nofix, label: {offset: [-22, 6], strokeColor: C.red}});
+    b.create('line', [E, F], {strokeColor: C.red, strokeWidth: 2, ...nofix});
+    b.create('segment', [O, M], {strokeColor: C.green, strokeWidth: 2, ...nofix});
+    b.create('nonreflexangle', [O, M, E], {type: 'square', radius: 0.25, name: '', fillColor: C.green, strokeColor: C.green, fillOpacity: 0.3, ...nofix});
+    const pw = (P) => P.X() * P.X() + P.Y() * P.Y() - r * r;
+    b.create('text', [-1.0, -3.55, () => 'EF² = ' + f2((E.X() - F.X()) ** 2 + (E.Y() - F.Y()) ** 2)], {fontSize: 14, ...nofix});
+    b.create('text', [-1.0, -4.0, () => 'p<sub>Γ</sub>(E) + p<sub>Γ</sub>(F) = ' + f2(pw(E) + pw(F))], {fontSize: 14, ...nofix});
+  </script>
+  <figcaption>The Miquel point of a cyclic quadrilateral. The four thin circles (teal: $(EBC)$, $(EAD)$; orange: $(FAB)$, $(FCD)$) meet at point $M$. $M$ lies on line $EF$, and $OM\perp EF$.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>We will see later that line $EF$ is the so-called polar of the intersection point $P$ of diagonals $AC$ and $BD$, and that $M$ is the inverse of $P$ with respect to circle $\Gamma$. We do not need these notions here: the theorem and Problem 11 (points $O$, $P$, $M$ are collinear) can be proved with the elementary tools above.</p>
+</div>
+
+<h2>How Do We Recognize It?</h2>
+<div class="box method" data-title="when should you suspect a spiral similarity?">
+  <ul>
+    <li><strong>Two circles meet at two points</strong>, and lines pass through one of the intersection points: the other intersection point is the center of a spiral similarity (the theorem on two intersecting circles).</li>
+    <li><strong>Two directly similar triangles share a vertex</strong> ($\triangle OAB\overset{+}{\sim}\triangle OCD$): immediately write down the paired similarity as well ($\triangle OAC\overset{+}{\sim}\triangle OBD$).</li>
+    <li><strong>Points dividing segments in proportional ratios</strong> ($E\in AD$, $F\in BC$, $AE : ED = BF : FC$): the spiral similarity $AD\to BC$ ($A\mapsto B$, $D\mapsto C$) takes $E$ to $F$. <strong>Equal segments marked off on equal segments</strong> ($BC = DA$, $E\in BC$, $F\in DA$, $BE = DF$): the rotation $BC\to DA$ ($B\mapsto D$, $C\mapsto A$) takes $E$ to $F$.</li>
+    <li><strong>A moving figure and a fixed point:</strong> “prove that the circles pass through a fixed point.&rdquo; The fixed point is almost always the center of a spiral similarity that does not depend on the moving elements.</li>
+    <li><strong>Four lines and four triangles</strong>, or a quadrilateral together with the intersection points of its opposite sides: a Miquel point.</li>
+    <li><strong>With complex numbers:</strong> if one point is a function of the form $z\mapsto az+b$ of another, then the first point is the image of the second under a spiral similarity. For example, the image of a circle is a circle.</li>
+  </ul>
+</div>
+
+<h2>Worked Competition Problems</h2>
+
+<div class="box example" data-title="USAMO 2006/6">
+  <p><strong>Problem.</strong> In quadrilateral $ABCD$, point $E$ lies on side $AD$ and point $F$ lies on side $BC$ so that $AE : ED = BF : FC$. Ray $FE$ meets ray $BA$ at $S$ and ray $CD$ at $T$. Prove that the circumcircles of triangles $SAE$, $SBF$, $TCF$, and $TDE$ pass through a common point.</p>
+  <p><strong>How could we come up with this?</strong> Four circles and a common point, and on top of that, points dividing segments in proportional ratios. The spiral similarity $AD\to BC$ takes $E$ to $F$. The circles pass through $S$ and $T$, respectively, where the lines of the segments meet, so these are exactly the circles of the center construction, just paired up appropriately.</p>
+  <p><strong>Solution.</strong> If $\vect{AD} = \vect{BC}$, then $ABCD$ would be a parallelogram, and since $EF \parallel AB$, the point $S$ would not exist. So there is a spiral similarity with some center $M$ that takes $A$ to $B$ and $D$ to $C$. Let $t = \frac{AE}{AD} = \frac{BF}{BC}$. Then $e = (1-t)a + td$ and $f = (1-t)b + tc$, and since the map $z\mapsto pz + q$ commutes with weighted averaging, the image of $E$ is $F$.</p>
+  <p>So the map with center $M$ sends $A\mapsto B$ and $E\mapsto F$. By the pairing property, the spiral similarity with center $M$ sending $A\mapsto E$, $B\mapsto F$ also exists. Its segment ($AB$) and that segment's image ($EF$) lie on lines meeting at $S$, so by the center-construction theorem, $M\in (SAE)$ and $M \in (SBF)$. Similarly, from $D\mapsto C$, $E\mapsto F$ the pairing property gives $D\mapsto E$, $C\mapsto F$. Lines $DC$ and $EF$ meet at $T$, so $M\in(TDE)$ and $M\in(TCF)$. ($S$ and $T$ differ from the four points involved in each case, because $E$ and $F$ are interior points of the sides.)</p>
+  <p><strong>Remark.</strong> The point $M$ depends only on the points $A$, $B$, $C$, $D$, not on the ratio $t$. So if $E$ and $F$ move together, all four circles keep passing through a fixed point. The problem is really a “fixed point&rdquo; problem.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 20 410 320" role="img" aria-label="Quadrilateral ABCD, the division points E and F, the points S and T, and the four circles passing through point M">
+    <polygon points="150.0,212.0 90.0,300.0 330.0,300.0 282.0,164.0" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="149.1" cy="147.9" r="64.1" fill="none" stroke="var(--blue)" stroke-width="1.4"/>
+    <circle cx="126.0" cy="196.6" r="109.5" fill="none" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <circle cx="246.0" cy="177.9" r="148.2" fill="none" stroke="var(--orange)" stroke-width="1.4"/>
+    <circle cx="211.4" cy="113.6" r="86.7" fill="none" stroke="var(--orange)" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <line x1="150.0" y1="212.0" x2="209.1" y2="125.4" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="282.0" y1="164.0" x2="234.7" y2="30.1" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="162.0" y1="300.0" x2="234.7" y2="30.1" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g fill="currentColor"><circle cx="150.0" cy="212.0" r="3"/><circle cx="90.0" cy="300.0" r="3"/><circle cx="330.0" cy="300.0" r="3"/><circle cx="282.0" cy="164.0" r="3"/><circle cx="189.6" cy="197.6" r="3"/><circle cx="162.0" cy="300.0" r="3"/><circle cx="209.1" cy="125.4" r="3"/><circle cx="234.7" cy="30.1" r="3"/></g>
+    <circle cx="128.8" cy="87.2" r="4.5" fill="var(--red)"/>
+    <g font-size="16" fill="currentColor" font-style="italic" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3" stroke-linejoin="round">
+      <text x="132" y="216">A</text><text x="74" y="318">B</text><text x="334" y="318">C</text><text x="289" y="166">D</text>
+      <text x="195" y="214">E</text><text x="160" y="320">F</text><text x="190" y="124">S</text><text x="242" y="36">T</text>
+    </g>
+    <text x="108" y="80" font-size="16" fill="var(--red)" font-style="italic" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3">M</text>
+  </svg>
+  <figcaption>USAMO 2006/6 (USA Mathematical Olympiad). The blue circles are $(SAE)$ (solid) and $(SBF)$ (dashed); the orange circles are $(TDE)$ (dashed) and $(TCF)$ (solid). All of them pass through the center $M$ of the spiral similarity $AD\to BC$.</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 2005/5">
+  <p><strong>Problem.</strong> In a convex quadrilateral $ABCD$, $BC = DA$, and $BC$ is not parallel to $AD$. Points $E$ and $F$ are interior points of sides $BC$ and $DA$, respectively, such that $BE = DF$. Lines $AC$ and $BD$ meet at $P$, lines $BD$ and $EF$ meet at $Q$, and lines $EF$ and $AC$ meet at $R$. Prove that as $E$ and $F$ vary, the circumcircles of the triangles $PQR$ have a common point other than $P$.</p>
+  <p><strong>How could we come up with this?</strong> Equal segments marked off on equal segments: the map $BC\to DA$ is a rotation, and it takes $E$ to $F$. The center of the rotation does not depend on $E$; this will be the common point. That it lies on circle $(PQR)$ follows from Miquel's theorem.</p>
+  <p><strong>Solution.</strong> $\vect{BC}\ne\vect{DA}$, since the two segments are not parallel. So there is a spiral similarity taking $B$ to $D$ and $C$ to $A$. Its ratio is $\frac{DA}{BC} = 1$, so it is a rotation $\varrho$; let $O$ be its center. If $t = \frac{BE}{BC} = \frac{DF}{DA}$, then $e = (1-t)b + tc$ and $f = (1-t)d + ta$, so $\varrho(E) = F$. The point $O$ does not depend on $E$ and $F$.</p>
+  <p>We write down three pairings and apply the center-construction theorem to each:</p>
+  <ul>
+    <li>$B\mapsto D$, $C\mapsto A$ $\Rightarrow$ $B\mapsto C$, $D\mapsto A$; lines $BD$ and $CA$ meet at $P$, so $O\in(PBC)$;</li>
+    <li>$B\mapsto D$, $E\mapsto F$ $\Rightarrow$ $B\mapsto E$, $D\mapsto F$; lines $BD$ and $EF$ meet at $Q$, so $O\in(QBE)$;</li>
+    <li>$C\mapsto A$, $E\mapsto F$ $\Rightarrow$ $C\mapsto E$, $A\mapsto F$; lines $CA$ and $EF$ meet at $R$, so $O\in(RCE)$.</li>
+  </ul>
+  <p>Now consider the complete quadrilateral formed by lines $BC$, $BD$, $AC$, $EF$ (the problem assumes that $P$, $Q$, $R$ exist and that triangle $PQR$ is nondegenerate). Its vertices are $B$, $C$, $E$, $P$, $Q$, $R$, and its four triangles are $PBC$, $QBE$, $RCE$, and $PQR$. Its Miquel point $M$ lies on all four circles. The common points of circles $(PBC)$ and $(QBE)$ are $B$ and $M$ (the two circles are distinct, since otherwise the collinear points $B$, $C$, $E$ would lie on one circle). The point $O$ lies on both circles, and $O\ne B$, because the rotation takes $B$ to $D\ne B$. Hence $O = M$, and so $O\in(PQR)$.</p>
+  <p>Finally, $O\ne P$: if $P$ were the center of the rotation, then $PB = PD$ and $PC = PA$ would hold, and since $P$ is an interior point of the diagonals $BD$ and $AC$, $P$ would be the midpoint of both diagonals. Then $ABCD$ would be a parallelogram and $BC\parallel AD$, a contradiction.</p>
+</div>
+
+<div class="box example" data-title="IMO 2013/4 (ISL 2013 G1)">
+  <p><strong>Problem.</strong> Let $ABC$ be an acute triangle with orthocenter $H$, and let $W$ be an interior point of side $BC$. Let $M$ and $N$ be the feet of the altitudes from $B$ and $C$, respectively. Let $\omega_1$ be the circumcircle of triangle $BWN$, and let $X$ be the point on $\omega_1$ such that $WX$ is a diameter. Similarly, let $\omega_2$ be the circumcircle of triangle $CWM$, and let $WY$ be its diameter. Prove that $X$, $Y$, $H$ are collinear.</p>
+  <p><strong>How could we come up with this?</strong> Two of the Miquel circles of the points $W\in BC$, $M\in CA$, $N\in AB$ are given. Let's draw the third one too, circle $(AMN)$! Its diameter is $AH$, because $\angle ANH = \angle AMH = 90^\circ$. Three diameters, three right angles at the common point $Z$.</p>
+  <p><strong>Solution.</strong> Let $Z$ be the Miquel point of $W$, $M$, $N$. It lies on $\omega_1$, on $\omega_2$, and on circle $(AMN)$. By Thales's theorem, the diameter of circle $(AMN)$ is $AH$. Let $L$ be the foot of the altitude from $A$. In an acute triangle, $H$ is an interior point of segment $AL$, so the center of the circle (the midpoint of $AH$) is at distance $AL - \frac{AH}{2} \gt \frac{AH}{2}$ from line $BC$. So the circle does not reach line $BC$; hence $W$ is not on it, so $Z\ne W$, and $Z$ is the second intersection point of circles $\omega_1$ and $\omega_2$.</p>
+  <p>Points $B$, $C$, $M$, $N$ lie on the circle with diameter $BC$ (Thales), so the power of $A$ with respect to this circle is $AN\cdot AB = AM\cdot AC$. Here $AN\cdot AB$ is the power of $A$ with respect to $\omega_1$, and $AM\cdot AC$ is its power with respect to $\omega_2$. So $A$ lies on the radical axis of the two circles, which is line $WZ$. Also $Z\ne A$, because line $AB$ meets $\omega_1$ only at $B$ and $N$. Therefore:</p>
+  <ul>
+    <li>$\angle AZH = 90^\circ$ (if $Z\ne H$), because $AH$ is a diameter of circle $(AMN)$;</li>
+    <li>$\angle WZX = 90^\circ$ (if $Z\ne X$), because $WX$ is a diameter of $\omega_1$;</li>
+    <li>$\angle WZY = 90^\circ$ (if $Z\ne Y$), because $WY$ is a diameter of $\omega_2$.</li>
+  </ul>
+  <p>Since $A$, $Z$, $W$ are collinear, lines $ZH$, $ZX$, $ZY$ are all perpendicular to this line at $Z$. Therefore $X$, $Y$, $H$ all lie on the line perpendicular to $AW$ at $Z$. (If one of these points coincides with $Z$, it lies on this line as well.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="10 30 325 275" role="img" aria-label="IMO 2013/4: triangle ABC, circles omega1 and omega2, the circle with diameter AH; X, Z, H, Y are collinear">
+    <polygon points="116.8,48.4 40,250 299.2,250" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="95.2" cy="221.7" r="62.1" fill="none" stroke="var(--blue)" stroke-width="1.5"/>
+    <circle cx="224.8" cy="200.1" r="89.6" fill="none" stroke="var(--orange)" stroke-width="1.5"/>
+    <circle cx="116.8" cy="114.5" r="66.1" fill="none" stroke="var(--green)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="40" y1="250" x2="182.5" y2="121.0"/><line x1="299.2" y1="250" x2="72.8" y2="163.8"/>
+      <line x1="116.8" y1="48.4" x2="150.4" y2="250" stroke-dasharray="4 3"/>
+      <line x1="150.4" y1="250" x2="40" y2="193.3" stroke-dasharray="2 3"/><line x1="150.4" y1="250" x2="299.2" y2="150.1" stroke-dasharray="2 3"/>
+    </g>
+    <line x1="40" y1="193.3" x2="299.2" y2="150.1" stroke="var(--red)" stroke-width="2"/>
+    <g fill="currentColor"><circle cx="116.8" cy="48.4" r="3"/><circle cx="40" cy="250" r="3"/><circle cx="299.2" cy="250" r="3"/><circle cx="150.4" cy="250" r="3"/><circle cx="182.5" cy="121.0" r="3"/><circle cx="72.8" cy="163.8" r="3"/></g>
+    <g fill="var(--red)"><circle cx="116.8" cy="180.5" r="3.5"/><circle cx="40" cy="193.3" r="3.5"/><circle cx="299.2" cy="150.1" r="3.5"/><circle cx="138.2" cy="176.9" r="3.5"/></g>
+    <g font-size="15" fill="currentColor" font-style="italic" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3" stroke-linejoin="round">
+      <text x="111" y="42">A</text><text x="24" y="266">B</text><text x="303" y="266">C</text><text x="145" y="268">W</text>
+      <text x="188" y="118">M</text><text x="57" y="160">N</text>
+      <text x="121" y="201">H</text><text x="22" y="194">X</text><text x="305" y="148">Y</text><text x="141" y="166">Z</text>
+    </g>
+    <g font-size="15" font-style="italic"><text x="54" y="294" fill="var(--blue)">ω₁</text><text x="296" y="212" fill="var(--orange)">ω₂</text></g>
+  </svg>
+  <figcaption>IMO 2013/4 (International Mathematical Olympiad). Circles $\omega_1$ (blue), $\omega_2$ (orange), and the circle with diameter $AH$ (green, dashed) pass through the Miquel point $Z$. $Z$ lies on line $AW$, and the points $X$, $Z$, $H$, $Y$ lie on the line perpendicular to $AW$ at $Z$ (red).</figcaption>
+</figure>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="mixing up the two paired maps">
+  <p>The spiral similarities $A\mapsto C$, $B\mapsto D$ and $A\mapsto B$, $C\mapsto D$ have the same center, but different ratios and angles. Whenever you read off a ratio of lengths or an angle in a proof, always state which map you are using.</p>
+</div>
+<div class="box warn" data-title="opposite orientation">
+  <p>There is a spiral similarity between two similar triangles only if they have the same orientation. If the orientations are opposite, the similarity involves a reflection, and the “common center&rdquo; arguments collapse. Check the orientation, for example with the complex quotient or with directed angles.</p>
+</div>
+<div class="box warn" data-title="the point $X$ is not the center">
+  <p>The intersection point $X$ of lines $AB$ and $A'B'$ is only an auxiliary point of the construction. The center is the <em>second</em> intersection point of circles $(XAA')$ and $(XBB')$. The center can coincide with $X$, but only when the two circles are tangent.</p>
+</div>
+<div class="box warn" data-title="degenerate cases">
+  <p>If $\vect{AB} = \vect{CD}$, the map is a translation and has no center. If $AB\parallel CD$, the map is a homothety, and the circles cannot be drawn. In the theorem on two intersecting circles, line $PQ$ must be excluded. A full-credit solution addresses these cases, if only in a sentence.</p>
+</div>
+<div class="box warn" data-title="ordinary angles from a “nice&rdquo; figure">
+  <p>A proof of Miquel's theorem with ordinary angles is valid only for the given figure (for example, when $M$ lies inside the triangle). With directed angles it is valid for every configuration at once. If you do work with ordinary angles, state which configuration you are assuming and why it is general.</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it up?">
+  <ol>
+    <li><strong>Specify the map precisely:</strong> “Let $S$ be the spiral similarity that takes $A$ to $C$ and $B$ to $D$. It exists because $\vect{AB}\ne\vect{CD}$, and it is unique.&rdquo; If the center falls on a known point, this must be proved; reading it off the figure is not enough.</li>
+    <li><strong>Name the theorem you use:</strong> the pairing property, the theorem on two intersecting circles, the center construction, Miquel's theorem. Check the hypotheses (distinct points, nonparallel lines).</li>
+    <li><strong>Directed angles:</strong> say at the beginning of the solution, “$\measuredangle$ denotes the directed angle between lines, mod $180^\circ$.&rdquo; Then give the reason at every step (which four points are concyclic, which three are collinear), as in the proof of Miquel's theorem.</li>
+    <li><strong>Ruling out coincidences:</strong> “$M\ne E$ because …,&rdquo; “the two circles are distinct because ….&rdquo; Each of these fits on one line, but leaving them out costs points.</li>
+    <li><strong>In a fixed-point problem</strong>, state that the point you found does not depend on the varying elements (for example, it is determined by $A$, $B$, $C$, $D$ alone).</li>
+    <li><strong>In a complex-number computation</strong>, specify the coordinate system and give the map in the form $z\mapsto pz+q$. This is short and completely verifiable.</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>The theorem for a triangle was published by the French mathematician Auguste Miquel in 1838. The version for a complete quadrilateral (the common point of the four circumcircles) was already known to Jakob Steiner. Steiner also noticed that the centers of the four circles and the Miquel point lie on one circle. The name “spiral similarity&rdquo; comes from the fact that if you apply a spiral similarity to a point again and again, the images lie on a spiral (a logarithmic spiral).</p>
+</div>
+
+<details class="more"><summary>Going further: Steiner's circle and Miquel's pentagon theorem</summary>
+  <p><strong>Steiner's theorem.</strong> The circumcenters of the four triangles of a complete quadrilateral and the Miquel point lie on one circle. The proof sketch uses the converse of the <a href="../6/6-geometry-06.html">Simson line</a> theorem (if the feet of the perpendiculars dropped from a point to the side lines of a triangle are collinear, then the point lies on the circumcircle).</p>
+  <p>Let the lines be $\ell_1, \ell_2, \ell_3, \ell_4$, and let $O_i$ be the circumcenter of the triangle obtained by omitting $\ell_i$. Any two of these circles meet at $M$ and at the common vertex $V$ of the two triangles. The line joining their centers is the perpendicular bisector of the common chord $MV$, so the projection of $M$ onto this line is the midpoint of segment $MV$. For triangle $O_1O_2O_3$, the common vertices in question (the intersection points of $\ell_1$, $\ell_2$, $\ell_3$ with $\ell_4$) all lie on line $\ell_4$. So the feet of the perpendiculars dropped from $M$ to the side lines of triangle $O_1O_2O_3$ lie on the image of line $\ell_4$ under $H\big(M,\,\tfrac12\big)$, which is a line, and by the converse of the Simson line theorem, $M\in(O_1O_2O_3)$. Similarly, $M\in(O_1O_2O_4)$, and these two circles pass through three common points ($O_1$, $O_2$, $M$), so they coincide.</p>
+  <p><strong>Miquel's pentagon theorem.</strong> A five-pointed star (the extended sides of a convex pentagon) determines five “tip triangles.&rdquo; Among their circumcircles, neighboring ones meet at one more point besides their common vertex (a vertex of the inner pentagon); the five points obtained this way lie on one circle. The proof applies Miquel's theorem for the complete quadrilateral several times.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which statements about the map $f(z) = (1 + i\sqrt3)\,z - 2\sqrt3\,i$ are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>It is a spiral similarity, and its center is the number $2$.</li>
+    <li data-correct>Its ratio is $2$.</li>
+    <li data-correct>Its angle is $60^\circ$.</li>
+    <li>Its ratio is $4$.</li>
+    <li>It is a translation, because it has a constant term.</li>
+    <li>Its center is the number $-2\sqrt3\,i$.</li>
+  </ul>
+  <details class="solution"><p>$a = 1 + i\sqrt3 = 2(\cos 60^\circ + i\sin60^\circ)$, so the ratio is $\abs{a} = 2$ and the angle is $60^\circ$. Since $a\ne1$, the map is a spiral similarity, and its center is
+  $$z_0 = \frac{b}{1-a} = \frac{-2\sqrt3\,i}{-i\sqrt3} = 2.$$
+  Check: $f(2) = 2 + 2\sqrt3\,i - 2\sqrt3\,i = 2$. The constant term $b$ determines the center; it is not the center itself. The map would be a translation only if $a = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>A spiral similarity takes the point $A(0,\,0)$ to $A'(5,\,-5)$ and the point $B(2,\,0)$ to $B'(5,\,-1)$. Where is its center, and what is its ratio? What is the ratio of the spiral similarity that takes $A$ to $B$ and $A'$ to $B'$? (You can enter a radical as <code>sqrt(…)</code>.)</p>
+  <div class="check" data-answer="3" data-label="$x$-coordinate of the center:"></div>
+  <div class="check" data-answer="1" data-label="$y$-coordinate of the center:"></div>
+  <div class="check" data-answer="2" data-label="the ratio:"></div>
+  <div class="check" data-answer="1/sqrt(5)" data-tol="1e-3" data-label="the paired ratio:"></div>
+  <details class="hint"><p>Compute the coefficient $p = \frac{b'-a'}{b-a}$, and then the center.</p></details>
+  <details class="solution"><p>$p = \frac{(5 - i) - (5 - 5i)}{2 - 0} = \frac{4i}{2} = 2i$: the ratio is $2$ and the angle is $90^\circ$. Then $q = a' - pa = 5 - 5i$, so
+  $$\begin{aligned}z_0 = \frac{5-5i}{1-2i} &= \frac{(5-5i)(1+2i)}{5}\\ &= \frac{15 + 5i}{5} = 3 + i.\end{aligned}$$
+  So the center is $O(3,\,1)$. This can also be checked by construction: $AB$ is the $x$-axis and $A'B'$ is the line $x = 5$, so $X(5,\,0)$. Lines $XA$ and $XA'$ are perpendicular, so circle $(XAA')$ has diameter $AA'$ and center $(2.5,\,-2.5)$, and the distance of $O$ from this center is $\sqrt{0.25 + 12.25} = \sqrt{12.5}$, which is exactly the radius.</p>
+  <p>The coefficient of the paired map is $\frac{b - o}{a - o} = \frac{-1 - i}{-3 - i} = \frac{(1+i)(3-i)}{10} = \frac{4 + 2i}{10}$, so its ratio is $\frac{\sqrt{20}}{10} = \frac{1}{\sqrt5}\approx 0.447$. (Check: $\frac{b'-o}{a'-o} = \frac{2-2i}{2-6i}$ is the same.) The center is shared, but the ratio is not.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>In the complex plane, $O_1 = 0$ and $O_2 = 2$. First we apply the spiral similarity $S(O_1,\,2,\,90^\circ)$, and then $S\big(O_2,\,\tfrac12,\,90^\circ\big)$. What kind of transformation is the result, and where is its center?</p>
+  <div class="check" data-answer="1" data-label="real part of the center:"></div>
+  <div class="check" data-answer="-0.5|-1/2" data-label="imaginary part of the center:"></div>
+  <details class="solution"><p>$S_1(z) = 2i\,z$ and $S_2(z) = 2 + \tfrac{i}{2}(z - 2)$. Their composition is
+  $$\begin{aligned}S_2\big(S_1(z)\big) &= 2 + \tfrac{i}{2}(2iz - 2)\\ &= -z + 2 - i.\end{aligned}$$
+  The coefficient is $-1$: the ratio is $2\cdot\frac12 = 1$, and the angle is $90^\circ + 90^\circ = 180^\circ$. This is a point reflection (a half-turn) with center $z_0 = \frac{2-i}{1-(-1)} = 1 - \frac{i}{2}$, that is, the point $(1,\,-0.5)$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>If $S$ is a spiral similarity with center $O$, then the triangles $OPS(P)$ ($P\ne O$) all have the same shape.</li>
+    <li>The spiral similarities $A\mapsto C$, $B\mapsto D$ and $A\mapsto B$, $C\mapsto D$ always have equal ratios.</li>
+    <li data-correct>If $AB \parallel CD$ but $\vect{AB}\ne\vect{CD}$, then the map $A\mapsto C$, $B\mapsto D$ is a homothety.</li>
+    <li data-correct>If $\vect{AB} = \vect{CD}$, then there is no spiral similarity that takes $A$ to $C$ and $B$ to $D$.</li>
+    <li>If $\omega_1$ and $\omega_2$ meet at $P$ and $Q$, then the spiral similarity $\omega_1\to\omega_2$ with center $Q$ takes every point $A\in\omega_1$ to the second intersection point of line $AQ$ with $\omega_2$.</li>
+    <li data-correct>The circumcircles of the four triangles of a complete quadrilateral pass through one point.</li>
+  </ul>
+  <details class="solution"><p>1. True: $\frac{s(p) - o}{p - o} = w$ is constant (basic properties, property 3).</p>
+  <p>2. False: the ratios are $\frac{CD}{AB}$ and $\frac{BD}{AC}$, which are different in general (see Problem 2).</p>
+  <p>3. True: in this case $\frac{d-c}{b-a}$ is real (because of the parallelism) and $\ne 1$ (because $\vect{AB}\ne\vect{CD}$), and that is the coefficient of a homothety (possibly with negative ratio).</p>
+  <p>4. True: the only map of the form $z\mapsto pz+q$ with $A\mapsto C$, $B\mapsto D$ is then the translation, and a spiral similarity would have to be of this form.</p>
+  <p>5. False: the relevant line is $AP$, not $AQ$ (line $AQ$ in general does not meet $\omega_2$ at the image point).</p>
+  <p>6. True: this is Miquel's theorem for a complete quadrilateral.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="classic">
+  <p>Points $D$ and $E$ are interior points of sides $AB$ and $AC$ of triangle $ABC$, respectively, such that $BD = CE$. Circles $(ADE)$ and $(ABC)$ meet again at $K$. Prove that $KB = KC$; in fact, $K$ is the midpoint of the arc $BC$ of the circumcircle that contains $A$.</p>
+  <details class="hint"><p>The two circles meet at $A$ and $K$. The two lines through $A$ are $AB$ and $AC$. Which segment does the spiral similarity with center $K$ take to which? Then apply the pairing property.</p></details>
+  <details class="solution"><p>If the two circles are tangent at $A$, then $K = A$. In that case $DE\parallel BC$, and since $BD = CE$, we get $AB = AC$, so the claim holds. Otherwise, apply the theorem on two intersecting circles to circles $(ADE)$ and $(ABC)$, which meet at $A$ and $K$. Line $AB$ through $A$ meets the first circle at $D$ and the second at $B$, and line $AC$ meets them at $E$ and $C$, respectively. So the spiral similarity with center $K$ sends $D\mapsto B$, $E\mapsto C$. By the pairing property, the spiral similarity with center $K$ sending $D\mapsto E$, $B\mapsto C$ also exists. It takes segment $DB$ to segment $EC$, so its ratio is $\frac{EC}{DB} = 1$: it is a rotation. Therefore $KB = KC$.</p>
+  <p>The angle of the rotation is the angle between the vectors $\vect{DB}$ and $\vect{EC}$. Since $D$ is an interior point of side $AB$ and $E$ is an interior point of side $AC$, these vectors point in the directions of $\vect{AB}$ and $\vect{AC}$, respectively. So the angle is the rotation angle $\theta$ that turns ray $AB$ into ray $AC$, with $\abs{\theta} = \angle BAC$. Rotating ray $KB$ by the same $\theta$ gives $KC$. The sign of $\theta$ tells us which side of line $BC$ the point lies on. So $K$ and $A$ lie on the same side of line $BC$; hence $K$ is a point of the arc containing $A$, and since $KB = KC$, it is the midpoint of that arc.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Circles $\omega_1$ and $\omega_2$ with centers $O_1$ and $O_2$ meet at points $P$ and $Q$. A line $\ell$ through $P$ meets $\omega_1$ again at $A$ and $\omega_2$ again at $B$, and $N$ is the midpoint of segment $AB$. Prove that</p>
+  <ol>
+    <li>$N$ lies on the circle through $P$ and $Q$ centered at the midpoint $K$ of segment $O_1O_2$;</li>
+    <li>the perpendicular bisector of segment $AB$ passes through a fixed point, independent of $\ell$.</li>
+  </ol>
+  <details class="hint"><p>Let $Q$ be the origin. By the theorem on two intersecting circles, $b = wa$. What is $n$?</p></details>
+  <details class="solution"><p>1. Let $Q$ be the origin of the complex plane, and let $w = \frac{o_2}{o_1}$. By the theorem, $b = wa$ for every $\ell$, so $n = \frac{1+w}{2}\,a$. Here $w\ne-1$: otherwise $Q$ would be an interior point of segment $O_1O_2$, and because $O_1O_2 = QO_1 + QO_2 = r_1 + r_2$, the circles would be tangent. So the map $T(z) = \frac{1+w}{2}\,z$ is a spiral similarity (or a homothety) with center $Q$, and $N = T(A)$. Hence $N$ lies on the circle $T(\omega_1)$. Its center is $T(O_1)$, that is, $\frac{o_1 + o_2}{2}$, the point $K$, and it passes through $T(Q) = Q$. $K$ lies on the perpendicular bisector of $PQ$, which is line $O_1O_2$, so $KP = KQ$: the circle also passes through $P$.</p>
+  <p>2. Let $P^*$ be the reflection of $P$ across $K$. This is the point of circle $k = T(\omega_1)$ diametrically opposite $P$. The perpendicular bisector of $AB$ is the line through $N$ perpendicular to $\ell$. If $N\ne P$, then $N\in k$, and by Thales's theorem $NP^*\perp NP = \ell$, so $P^*$ lies on the perpendicular bisector. If $N = P$, then $PA = PB$, and $A$ and $B$ lie on opposite sides of $P$. Then the projections of $O_1$ and $O_2$ onto $\ell$ are the midpoints of $PA$ and $PB$, respectively, and these are symmetric about $P$. So the projection of $K$ is $P$, that is, $KP\perp\ell$, and $P^*$ lies on line $KP$. So the fixed point is always $P^*$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Triangles $ABC$ and $A'B'C'$ are directly similar. The midpoints of segments $AA'$, $BB'$, $CC'$ are $A_0$, $B_0$, $C_0$. Prove that triangle $A_0B_0C_0$ is also directly similar to triangle $ABC$, or else the three midpoints coincide. When does the latter case occur?</p>
+  <details class="solution"><p>Let $z\mapsto pz+q$ be the map that takes $A$ to $A'$ and $B$ to $B'$. By part (2) of the lemma, $\frac{c'-a'}{b'-a'} = \frac{c-a}{b-a}$, so $c' = a' + p(c-a) = pc + q$: the map takes $C$ to $C'$. The midpoints are given by
+  $$m(z) = \frac{z + pz + q}{2} = \frac{1+p}{2}\,z + \frac q2,$$
+  that is, $a_0 = m(a)$, $b_0 = m(b)$, $c_0 = m(c)$. If $p\ne-1$, then $m$ is a translation or a spiral similarity, in either case an orientation-preserving similarity, so $\triangle A_0B_0C_0\overset{+}{\sim}\triangle ABC$. If $p = -1$, then $m$ is constant, and the three midpoints coincide at the point $\frac q2$. This happens exactly when $A'B'C'$ is the image of $ABC$ under a point reflection.</p>
+  <p><em>Generalization:</em> in the same way, the points dividing segments $AA'$, $BB'$, $CC'$ in the same ratio $t : (1-t)$ also form a directly similar triangle (or coincide).</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="proof">
+  <p>Points $D$, $E$, $F$, different from the vertices, lie on the side lines $BC$, $CA$, $AB$ of triangle $ABC$, and their Miquel point $M$ lies on none of the side lines. The feet of the perpendiculars from $M$ to the side lines are $D_0$, $E_0$, $F_0$ (this is the <em>pedal triangle</em> of $M$). Prove that there is a spiral similarity with center $M$ (or, if $D = D_0$, $E = E_0$, $F = F_0$, the identity) that takes $D_0$ to $D$, $E_0$ to $E$, and $F_0$ to $F$. Consequence: for a fixed $M$, all such triangles $DEF$ are directly similar.</p>
+  <details class="hint"><p>Use the corollary on equal Miquel angles, and then let $M$ be the origin. What form does the quotient $\frac{d}{d_0}$ have?</p></details>
+  <details class="solution"><p>By the equal Miquel angles, $\measuredangle(MD,\,BC) = \measuredangle(ME,\,CA) = \measuredangle(MF,\,AB) =: \varphi$. Here $\varphi\ne 0^\circ$, since otherwise $M$ would lie on line $BC$, which is parallel to $MD$. If $\varphi = 90^\circ$, then $D = D_0$, $E = E_0$, $F = F_0$; this will be the case $w = 1$ of the computation below, the identity, which the problem statement exceptionally allows here.</p>
+  <p>Let $M$ be the origin. For the foot $D_0$ we have $d_0\ne0$, and the direction of line $BC$ is $i\,d_0$ (perpendicular to $MD_0$). $D$ lies on this line, so $d = d_0 + s\,i\,d_0$ for some real $s$, that is, $\frac{d}{d_0} = 1 + si$. By rule 5, the angle condition reads
+  $$\varphi \equiv \arg\frac{i\,d_0}{d} = \arg\frac{i}{1+si}\pmod{180^\circ}.$$
+  The reciprocal of the number $\frac{i}{1+si}$ is $\frac{1+si}{i} = s - i$, so the direction of the vector $(s,\,-1)$ is exactly $-\varphi$ mod $180^\circ$. So this vector is parallel to the vector $(\cos\varphi,\,-\sin\varphi)$, which gives $s = \cot\varphi$. This depends only on $\varphi$. The same computation for $E$ and $F$ gives the same $s$, so
+  $$\frac{d}{d_0} = \frac{e}{e_0} = \frac{f}{f_0} = 1 + i\cot\varphi =: w.$$
+  So the map $z\mapsto wz$ is the desired spiral similarity with center $M$ (with ratio $\abs w = \frac{1}{\abs{\sin\varphi}}$). Since a spiral similarity is an orientation-preserving similarity, $\triangle DEF\overset{+}{\sim}\triangle D_0E_0F_0$, and the right-hand side depends only on $M$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="USAMO 2013/1">
+  <p>Points $P$, $Q$, $R$ lie on sides $BC$, $CA$, $AB$ of triangle $ABC$, respectively. Let $\omega_A$, $\omega_B$, $\omega_C$ be the circumcircles of triangles $AQR$, $BRP$, $CPQ$. Segment $AP$ meets $\omega_A$, $\omega_B$, and $\omega_C$ (a second time) at $X$, $Y$, $Z$, respectively. Prove that $\dfrac{YX}{XZ} = \dfrac{BP}{PC}$.</p>
+  <details class="hint"><p>Let $M$ be the Miquel point of $P$, $Q$, $R$. Circles $\omega_B$ and $\omega_C$ meet at $P$ and $M$, and the two lines through $P$ are $BC$ and $AP$. Which spiral similarity takes line $BC$ to line $AP$, and where does it send $P$?</p></details>
+  <details class="solution"><p>Let $M$ be the Miquel point; it lies on all three circles. First we dispose of two limiting cases. If $M = P$, then $P\in\omega_A$, so $X = P$. In this case $\omega_B$ and $\omega_C$ are tangent at $P$. Indeed, if they also met at a point $P_2\ne P$, then by the proof of Miquel's theorem (applied to these two circles) we would have $P_2\in\omega_A$. Circles $\omega_A$ and $\omega_B$ are distinct (a common circle would meet line $AB$ at $A$, $R$, and $B$), and their common points are $R$ and $M = P$, so $P_2 = R$. Then $\omega_A$ and $\omega_C$ would both pass through $P$, $Q$, $R$, that is, they would coincide, and this circle would meet line $AC$ at three distinct points ($A$, $Q$, $C$), which is impossible. Because of the tangency, the homothety with center $P$ that takes $\omega_B$ to $\omega_C$ takes $B$ to $C$ and $Y$ to $Z$ along the lines through $P$. Hence $\frac{YX}{XZ} = \frac{YP}{PZ} = \frac{BP}{PC}$. If, on the other hand, $M\ne P$ lay on line $AP$, then (since $M$ lies on all three circles and $M\ne A$) we would have $X = Y = Z = M$, and the ratio $\frac{YX}{XZ}$ would be meaningless; the problem tacitly excludes this. From now on, therefore, $M\ne P$ and $M\notin AP$.</p>
+  <p><em>Step 1.</em> Circles $\omega_B$ and $\omega_C$ meet at $P$ and $M$. Line $BC$ through $P$ meets $\omega_B$ at $B$ and $\omega_C$ at $C$, and line $AP$ meets them at $Y$ and $Z$, respectively. By the theorem on two intersecting circles, the spiral similarity $\omega_B\to\omega_C$ with center $M$ sends $B\mapsto C$, $Y\mapsto Z$. By the pairing property, there is a spiral similarity $\tau$ with center $M$ such that $\tau(B) = Y$ and $\tau(C) = Z$. It takes line $BC$ to line $YZ$, that is, to line $AP$. Let $P' = \tau(P)$. The map $\tau$ preserves ratios of distances between collinear points, so $\frac{YP'}{P'Z} = \frac{BP}{PC}$. So it suffices to show that $P' = X$.</p>
+  <p><em>Step 2.</em> By property 3 of the basic properties, $\triangle MPB\overset{+}{\sim}\triangle MP'Y$. Hence $\measuredangle MP'Y = \measuredangle MPB$, that is, $\measuredangle(P'M,\,AP) = \measuredangle(PM,\,BC)$.</p>
+  <p><em>Step 3.</em> Now we compute for the point $X$, with directed angles:
+  $$\begin{aligned}
+  \measuredangle MXA &= \measuredangle MQA &&\text{(a)}\\
+  &= \measuredangle MQC &&\text{(b)}\\
+  &= \measuredangle MPC &&\text{(c)}\\
+  &= \measuredangle MPB &&\text{(d)}
+  \end{aligned}$$
+  Reasons: (a) $M, X, Q, A\in\omega_A$; (b) $A$, $Q$, $C$ are collinear; (c) $M, Q, P, C\in\omega_C$; (d) $B$, $P$, $C$ are collinear. (If $M = Q$, then by the argument we saw in the case $M = P$, circles $\omega_A$ and $\omega_C$ are tangent at $Q$, and in steps (a)–(c) line $MQ$ is replaced by the common tangent, by the tangent–chord angle theorem.) Therefore $\measuredangle(XM,\,AP) = \measuredangle(PM,\,BC) = \measuredangle(P'M,\,AP)$. Lines $MX$ and $MP'$ make the same directed angle with $AP$, so they are parallel, and since both pass through $M$, they coincide. This line meets $AP$ at a single point (because $M\notin AP$), so $X = P'$. This proves $\frac{YX}{XZ} = \frac{BP}{PC}$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="IMO 1985/5">
+  <p>A circle with center $O$ passes through the vertices $A$ and $C$ of triangle $ABC$ and meets segments $AB$ and $BC$ again at distinct points $K$ and $N$, respectively. The circumcircles of triangles $ABC$ and $KBN$ meet at exactly two points, $B$ and $M$. Prove that $\angle OMB = 90^\circ$.</p>
+  <details class="hint"><p>The points $A$, $K$, $N$, $C$ are concyclic. Which quadrilateral has $M$ as its Miquel point, and what are its points “$E$&rdquo; and “$F$&rdquo;?</p></details>
+  <details class="solution"><p>The points $A$, $K$, $N$, $C$ lie on the circle $\Gamma$ with center $O$, and $AKNC$ is a convex quadrilateral: line $KN$ cuts vertex $B$ off triangle $ABC$. Apply the theorem on the Miquel point of a cyclic quadrilateral to the quadrilateral with vertices in the order $A$, $K$, $N$, $C$. The side lines $AK$ and $NC$ meet at $E = B$. Let $F$ be the intersection point of lines $AC$ and $KN$. It exists: if $KN\parallel AC$, then the homothety with center $B$ would take triangle $KBN$ to triangle $ABC$, and the two circumcircles would be tangent at $B$, contrary to the hypothesis.</p>
+  <p>The Miquel point of the four lines ($AK$, $KN$, $NC$, $CA$) lies on the circumcircles of the two triangles containing $B$, namely $BKN$ and $BAC$. Their only common points are $B$ and $M$, and the Miquel point is different from $E = B$ (we saw this in the proof of the theorem). So the Miquel point is exactly $M$. By the theorem, $M$ lies on line $EF = BF$, and since the quadrilateral is convex, $M\ne O$ and $OM\perp EF$. Since $M\ne B$, line $MB$ is exactly line $EF$, so $OM\perp MB$, that is, $\angle OMB = 90^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>The circumcircle of the convex cyclic quadrilateral $ABCD$ is $\Gamma$, with center $O$. Opposite sides are not parallel. Let $E = AB\cap CD$, $F = AD\cap BC$, $P = AC\cap BD$, and let $M$ be the Miquel point of lines $AB$, $BC$, $CD$, $DA$. Let $p_\Gamma$ denote the power with respect to $\Gamma$. Prove that</p>
+  <ol>
+    <li>$EP^2 = p_\Gamma(E) + p_\Gamma(P)$ and $FP^2 = p_\Gamma(F) + p_\Gamma(P)$;</li>
+    <li>$OP\perp EF$ (if $P\ne O$);</li>
+    <li>$O$, $P$, $M$ are collinear.</li>
+  </ol>
+  <details class="hint"><p>The proof of parts 1 and 2 of the theorem on the Miquel point of a cyclic quadrilateral did not use convexity. Apply it to the (self-intersecting) quadrilaterals with vertices in the orders $A, B, D, C$ and $A, C, B, D$.</p></details>
+  <details class="solution"><p>1. The proof of parts 1–2 of the theorem was carried out with directed angles and signed powers. It used only that the four points are concyclic and that the lines in question intersect. In the order $A, B, D, C$, the “side lines&rdquo; are $AB$, $BD$, $DC$, $CA$. The two intersection points are $AB\cap DC = E$ and $AC\cap BD = P$. These four lines are in general position ($AB\nparallel CD$, the diagonals intersect, and no three of the lines can pass through one point, since then three vertices would be collinear). So part 2 of the theorem gives $EP^2 = p_\Gamma(E) + p_\Gamma(P)$. In the order $A, C, B, D$, the lines are $AC$, $CB$, $BD$, $DA$, and the intersection points are $AC\cap BD = P$ and $AD\cap CB = F$, so $PF^2 = p_\Gamma(P) + p_\Gamma(F)$.</p>
+  <p>2. Subtracting: $PE^2 - PF^2 = p_\Gamma(E) - p_\Gamma(F) = OE^2 - OF^2$. By the identity from the proof of part 3 of the theorem (with $P$ in place of $M$),
+  $$\begin{aligned}&OE^2 - OF^2 - PE^2 + PF^2\\ &= 2\,\vect{OP}\cdot\vect{FE},\end{aligned}$$
+  so $\vect{OP}\cdot\vect{FE} = 0$, and if $P\ne O$, then $OP\perp EF$.</p>
+  <p>3. In the convex case, the theorem gives $M\ne O$ and $OM\perp EF$. If $P = O$, the claim is obvious. Otherwise, lines $OP$ and $OM$ are both the line through $O$ perpendicular to $EF$, so they coincide: $O$, $P$, $M$ are collinear.</p>
+  <p><em>Remark.</em> Part 2 is one form of Brocard's theorem. The result can also be phrased as follows: each of the points $E$, $F$, $P$ lies on the line through $O$ perpendicular to the line determined by the other two; that is, $O$ is the orthocenter of triangle $EFP$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="ISL 2006 G9">
+  <p>Points $A_1$, $B_1$, $C_1$, different from the vertices, are chosen on sides $BC$, $CA$, $AB$ of triangle $ABC$, respectively. The circumcircles of triangles $AB_1C_1$, $BC_1A_1$, $CA_1B_1$ meet the circumcircle of triangle $ABC$ a second time at points $A_2$, $B_2$, $C_2$, respectively ($A_2\ne A$, $B_2\ne B$, $C_2\ne C$). Points $A_3$, $B_3$, $C_3$ are the reflections of $A_1$, $B_1$, $C_1$ across the midpoints of sides $BC$, $CA$, $AB$, respectively. Prove that triangles $A_2B_2C_2$ and $A_3B_3C_3$ are similar.</p>
+  <details class="hint"><p>Circles $(AB_1C_1)$ and $(ABC)$ meet at $A$ and $A_2$, and the two lines through $A$ are $AB$ and $AC$. What does the spiral similarity with center $A_2$ do with the points $C_1$ and $B_1$? Then apply the pairing property.</p></details>
+  <details class="hint"><p>Show that $\triangle A_2BC\overset{+}{\sim}\triangle AC_3B_3$. The complex form of the reflection is $c_3 = a + b - c_1$. Finally, compare the angles of the two triangles using directed angles, with the decomposition $\measuredangle B_2A_2C_2 = \measuredangle B_2A_2C + \measuredangle CA_2C_2$.</p></details>
+  <details class="solution"><p><em>Step 1: ruling out coincidences.</em> $A_2\ne B$, because if $B$ lay on circle $(AB_1C_1)$, then line $AB$ would meet this circle at three distinct points ($A$, $C_1$, $B$). Likewise $A_2\ne C$, and similarly $B_2\ne C, A$ and $C_2\ne A, B$. The problem speaks of triangle $A_2B_2C_2$, so $A_2$, $B_2$, $C_2$ are distinct points; since they lie on a circle, they are not collinear. The points $A_3$, $B_3$, $C_3$ are interior points of the corresponding sides, so they are not collinear either: a line that does not contain a side meets the boundary of the triangle in at most two points.</p>
+  <p><em>Step 2: a similarity about $A_2$.</em> Circles $(AB_1C_1)$ and $(ABC)$ meet at the distinct points $A$ and $A_2$. Line $AB$ through $A$ meets the first circle at $C_1$ and the second at $B$, and line $AC$ meets them at $B_1$ and $C$, respectively. (Neither is line $AA_2$, because $A_2\ne B, C$.) By the theorem on two intersecting circles, the spiral similarity with center $A_2$ takes $C_1$ to $B$ and $B_1$ to $C$. By the pairing property, there is a spiral similarity with center $A_2$ and coefficient $w$ that takes $B$ to $C$ and $C_1$ to $B_1$:
+  $$\begin{gathered}c - a_2 = w\,(b - a_2),\\ b_1 - a_2 = w\,(c_1 - a_2).\end{gathered}$$
+  Subtracting: $c - b_1 = w\,(b - c_1)$. By the complex form of the reflection across a point, $b_3 = a + c - b_1$ and $c_3 = a + b - c_1$, that is, $c - b_1 = b_3 - a$ and $b - c_1 = c_3 - a$. Therefore
+  $$\frac{c - a_2}{b - a_2} = w = \frac{b_3 - a}{c_3 - a},$$
+  and by part (2) of the lemma on three equivalent conditions, $\triangle A_2BC\overset{+}{\sim}\triangle AC_3B_3$. By cyclically permuting the letters ($A\to B\to C\to A$) we likewise get
+  $$\begin{gathered}\triangle B_2CA\overset{+}{\sim}\triangle BA_3C_3,\\ \triangle C_2AB\overset{+}{\sim}\triangle CB_3A_3.\end{gathered}$$</p>
+  <p><em>Step 3: angles.</em> Corresponding directed angles of directly similar triangles are equal, so
+  $$\begin{gathered}\measuredangle B_2AC = \measuredangle BC_3A_3,\\ \measuredangle C_2BA = \measuredangle CA_3B_3.\end{gathered}$$
+  The points $A_2$, $B_2$, $C_2$, $A$, $B$, $C$ lie on the circumcircle, and by Step 1 the quadruples used below consist of distinct points. So by the cyclic quadrilateral theorem, $\measuredangle B_2A_2C = \measuredangle B_2AC$ (chord $B_2C$) and $\measuredangle CA_2C_2 = \measuredangle CBC_2$ (chord $CC_2$). Using rule 1, and then rule 4 for triangle $BC_3A_3$ ($BA_3$ and $A_3C$ are both line $BC$):
+  $$\begin{aligned}
+  &\measuredangle B_2A_2C_2\\
+  &= \measuredangle B_2A_2C + \measuredangle CA_2C_2\\
+  &= \measuredangle B_2AC + \measuredangle CBA + \measuredangle ABC_2\\
+  &= \measuredangle BC_3A_3 + \measuredangle A_3BC_3 - \measuredangle CA_3B_3\\
+  &= -\measuredangle C_3A_3B - \measuredangle CA_3B_3\\
+  &= \measuredangle BA_3C_3 + \measuredangle B_3A_3C\\
+  &= \measuredangle B_3A_3C_3.
+  \end{aligned}$$
+  In the last step we used $\measuredangle(BC,\,A_3C_3) + \measuredangle(A_3B_3,\,BC) = \measuredangle(A_3B_3,\,A_3C_3)$. By cyclic permutation, $\measuredangle C_2B_2A_2 = \measuredangle C_3B_3A_3$, that is, $\measuredangle A_2B_2C_2 = \measuredangle A_3B_3C_3$. By part (3) of the lemma, $\triangle A_2B_2C_2\overset{+}{\sim}\triangle A_3B_3C_3$: the two triangles are similar, and in fact they have the same orientation.</p>
+  <p><em>Remark.</em> We did not even need the common point of the three small circles, the Miquel point, here. The key was to understand $A_2$ as the center of the spiral similarity $(AB_1C_1)\to(ABC)$, and to use the pairing property to look for a similarity in which the reflected points appear.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A <strong>spiral similarity</strong> $S(O,\,\lambda,\,\alpha)$ is a rotation and a homothety with a common center. Its complex form is $z' - o = w(z-o)$, $w = \lambda(\cos\alpha + i\sin\alpha)$. Every map $z\mapsto az+b$ with $a\ne1$ is of this kind, with center $\frac{b}{1-a}$.</li>
+    <li>For two segments (if $\vect{AB}\ne\vect{CD}$) there is exactly one spiral similarity $AB\to CD$. Its center is $\frac{ad-bc}{a+d-b-c}$. By construction: with $X = AB\cap CD$, the center is the second intersection point of circles $(XAC)$ and $(XBD)$.</li>
+    <li><strong>Pairing property:</strong> $\triangle OAB\overset{+}{\sim}\triangle OCD \iff \triangle OAC\overset{+}{\sim}\triangle OBD$. The two maps share a center, but not their ratio and angle.</li>
+    <li><strong>Two intersecting circles</strong> ($P$, $Q$): the spiral similarity with center $Q$ takes $\omega_1$ to $\omega_2$, and every point $A\in\omega_1$ to the second intersection point of line $AP$ with $\omega_2$.</li>
+    <li><strong>Miquel's theorem:</strong> circles $(AEF)$, $(BFD)$, $(CDE)$ pass through one point. In a complete quadrilateral, the circumcircles of the four triangles pass through one point, the Miquel point. It is the center of the spiral similarities $AB\to DC$ and $AD\to BC$. A complete quadrangle has three Miquel points.</li>
+    <li><strong>Cyclic quadrilateral:</strong> $M$ lies on line $EF$, $EF^2 = p_\Gamma(E) + p_\Gamma(F)$, and $OM\perp EF$.</li>
+    <li>We avoid dependence on the configuration by using <strong>directed angles</strong>. In the write-up, name the map and the theorem you use, and rule out the degenerate cases.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

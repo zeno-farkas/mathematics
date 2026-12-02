@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induction at the Competition Level</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-logic-01">
+<main class="lesson">
+
+<h1>Induction at the Competition Level</h1>
+<p class="lead">You already know the pattern of mathematical induction: base case, inductive step, conclusion. In a competition problem, however, that is rarely all there is to it—the real question is <em>what</em> to prove by induction, <em>on what</em> to induct, and how much information to carry over from one case to the next. In this lesson we learn the advanced forms of induction: strong induction, generalization (proving a stronger statement), the minimal counterexample, and induction on graphs, on boards, on polygons, and on two variables.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider three statements that all “smell like induction,&rdquo; yet the standard pattern does not work smoothly for any of them.</p>
+<ol>
+  <li><strong>A bound on a sum.</strong> Is it true that $1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} \lt 2$ for every $n$? If the inductive hypothesis says only that the sum of the first $k$ terms is less than $2$, then after adding one more positive term we can say nothing—we might just cross $2$. The hypothesis is <em>too weak</em>.</li>
+  <li><strong>Prime factorization.</strong> Every integer greater than $1$ is a product of primes. Knowing that $35 = 5 \cdot 7$ does not help at all with factoring $36$. To factor $36 = 4 \cdot 9$ we need to know about $4$ and $9$—that is, about much <em>earlier</em> cases, not the immediately preceding one.</li>
+  <li><strong>Graphs.</strong> Is it true that the vertices of any graph can be split into two groups so that at least half of the edges run <em>between</em> the two groups? There is no “$n$th term&rdquo; here: we must decide ourselves what to induct on (the number of vertices? of edges?) and how to get a smaller graph from an arbitrary one.</li>
+</ol>
+<p>The takeaway: induction is not a recipe but a <strong>framework</strong>. We choose the statement, the “size&rdquo; along which we proceed, and what the inductive hypothesis should contain. In this lesson we learn to make these choices deliberately.</p>
+
+<h2>Review: Induction and the Minimal Counterexample</h2>
+<p>In the lesson <a href="../4/4-logic-04.html">Mathematical Induction</a> we saw that if $A(n_0)$ is true, and for every integer $k \ge n_0$ the statement $A(k)$ implies $A(k+1)$, then $A(n)$ is true for every integer $n \ge n_0$. We derived this from the well-ordering principle: every nonempty set of positive integers has a least element, so if there were a counterexample, there would also be a <em>minimal</em> counterexample (<a href="../4/4-logic-03.html">Methods of Proof in High School</a>). The “left neighbor&rdquo; of the minimal counterexample is fine, and by the inductive step the counterexample itself would then be fine too—a contradiction.</p>
+<p>This proof gives more than we used: below the minimal counterexample <em>every</em> case is fine, not just its left neighbor. This observation gives rise to the first new tool of the lesson.</p>
+
+<h2>Strong Induction</h2>
+<p>In ordinary induction the step uses only $A(k)$. In many problems, however, the $m$th case “looks back&rdquo; further: for the Fibonacci sequence to the two previous terms, for prime factorization to any smaller number, in halving arguments to somewhere around $m/2$. In the <a href="../4/4-combinatorics-03.html">lesson on recursion</a> we handled this by “bundling&rdquo; two neighboring statements together. Strong induction makes this trick general: we bundle together all the earlier cases.</p>
+
+<div class="box def" data-title="strong induction">
+  <p>Let $n_0 \le n_1$ be two integers, and for every integer $n \ge n_0$ let $A(n)$ be a statement. If</p>
+  <ol>
+    <li>(<strong>base cases</strong>) $A(n_0), A(n_0+1), \ldots, A(n_1)$ are all true, and</li>
+    <li>(<strong>inductive step</strong>) for every integer $m \gt n_1$: if $A(n_0), A(n_0 + 1), \ldots, A(m-1)$ are all true, then $A(m)$ is also true,</li>
+  </ol>
+  <p>then $A(n)$ is true for every integer $n \ge n_0$. Here the inductive hypothesis is that the statement holds in all cases smaller than $m$.</p>
+  <p>We also allow the step to be proved starting from $m = n_0$; then there is no separate base case. Indeed, for $m = n_0$ the hypothesis asserts nothing (there is no case smaller than $n_0$), so in this case the step proves $A(n_0)$ with no hypothesis at all—that is, the step itself takes care of checking the base case.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 205" role="img" aria-label="Top: ordinary induction, where the mth case is supported only by the (m−1)st. Bottom: strong induction, where the mth case is supported by all the earlier cases.">
+    <text x="10" y="16" font-size="14" fill="currentColor">ordinary induction</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="36" y="46">n<tspan font-size="10" dy="3">0</tspan></text>
+      <rect x="72" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="98" y="46">n<tspan font-size="10" dy="3">0</tspan><tspan dy="-3">+1</tspan></text>
+      <text x="160" y="46">…</text>
+      <rect x="196" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="222" y="46">m − 2</text>
+      <rect x="258" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="284" y="46">m − 1</text>
+      <rect x="320" y="26" width="52" height="30" rx="5" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="346" y="46">m</text>
+    </g>
+    <path d="M284,56 Q315,80 346,58" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    <path d="M340,62 L346,57 L348,65" fill="none" stroke="var(--blue)" stroke-width="2"/>
+
+    <text x="10" y="112" font-size="14" fill="currentColor">strong induction</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="36" y="142">n<tspan font-size="10" dy="3">0</tspan></text>
+      <rect x="72" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="98" y="142">n<tspan font-size="10" dy="3">0</tspan><tspan dy="-3">+1</tspan></text>
+      <text x="160" y="142">…</text>
+      <rect x="196" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="222" y="142">m − 2</text>
+      <rect x="258" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="284" y="142">m − 1</text>
+      <rect x="320" y="122" width="52" height="30" rx="5" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="346" y="142">m</text>
+    </g>
+    <g fill="none" stroke="var(--orange)" stroke-width="2">
+      <path d="M284,152 Q315,172 343,154"/>
+      <path d="M222,152 Q284,184 345,155"/>
+      <path d="M98,152 Q222,198 347,155"/>
+      <path d="M36,152 Q190,212 349,155"/>
+      <path d="M342,160 L348,154 L351,162"/>
+    </g>
+  </svg>
+  <figcaption>In ordinary induction the $m$th “domino&rdquo; is knocked over only by the one right before it; in strong induction, by all the earlier ones together. The hypothesis thus carries much more information.</figcaption>
+</figure>
+
+<div class="box thm" data-title="strong induction is valid">
+  <p>If the two conditions in the definition hold, then $A(n)$ is true for every integer $n \ge n_0$.</p>
+</div>
+<div class="box proof">
+  <p>We reduce it to ordinary induction. For every integer $n \ge n_1$, let $B(n)$ be the statement “$A(n_0), A(n_0+1), \ldots, A(n)$ are all true.&rdquo;</p>
+  <p><strong>Base case.</strong> $B(n_1)$ is true, because it is exactly the condition on the base cases.</p>
+  <p><strong>Inductive step.</strong> Suppose that $B(k)$ is true for some $k \ge n_1$, that is, $A(n_0), \ldots, A(k)$ are all true. Applying the strong inductive step with $m = k + 1 \gt n_1$, we get that $A(k+1)$ is also true, so $B(k+1)$ is true.</p>
+  <p>By the principle of ordinary induction, $B(n)$ is true for every $n \ge n_1$. Since $B(n)$ includes $A(n)$, and the cases $n_0 \le n \lt n_1$ are among the base cases, $A(n)$ is true for every $n \ge n_0$. (If the step was proved starting from $m = n_0$, then the case $m = n_0$ proves $A(n_0)$; treating this as a base case, the same proof works with $n_1 = n_0$.)</p>
+</div>
+<p>We can prove the same thing with a minimal counterexample: if there were a counterexample, the smallest one, $m$, cannot be a base case, so $m \gt n_1$; every smaller case is true, so by the step $A(m)$ is true as well—a contradiction. Strong induction and the minimal counterexample are thus <strong>two formulations of the same idea</strong>; we always choose the one in which the proof sounds more natural.</p>
+
+<div class="box method" data-title="how many base cases do you need?">
+  <p>Look at <em>which</em> earlier cases the inductive step uses for the $m$th case, and for which $m$ it does not work (because it would reach below $n_0$, or because the construction used in the step does not exist there). Exactly these cases must be checked separately as base cases.</p>
+  <ul>
+    <li>If the step uses $m-1$ and $m-2$ for $m$ (Fibonacci type): <strong>two</strong> base cases.</li>
+    <li>If the step uses $m-4$ (for example, “one more $4$-forint stamp&rdquo;): <strong>four</strong> consecutive base cases; otherwise only every fourth number inherits the property.</li>
+    <li>If for certain $m$ the step does not refer to any earlier case at all (for example, “if $m$ is prime, we are done&rdquo;), then in those cases the step itself does the checking. If this already happens for $m = n_0$, then stating the step from $m = n_0$ on, no separate base case is needed (see the last paragraph of the definition)—but do make sure that the step really covers <em>every</em> $m$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="every integer $n \ge 2$ is a product of primes">
+  <p>We already proved this with a minimal counterexample in the lesson on <a href="../4/4-logic-03.html">methods of proof</a>; now we phrase the same argument as a strong induction.</p>
+  <p><strong>Claim.</strong> $A(n)$: $n$ can be written as a product of primes (a prime is itself a product with one factor). $n_0 = n_1 = 2$.</p>
+  <p><strong>Base case.</strong> $2$ is prime.</p>
+  <p><strong>Step.</strong> Let $m \ge 3$, and suppose that $A(2), \ldots, A(m-1)$ are true. If $m$ is prime, we are done. If not, it is composite: $m = a \cdot b$, where $2 \le a \le m-1$ and $2 \le b \le m - 1$. By the hypothesis, $a$ and $b$ are both products of primes, and multiplying the two products together shows that $m$ is one too.</p>
+  <p><strong>What should we watch out for?</strong> Ordinary induction is hopeless here: $a$ and $b$ can be <em>anywhere</em> between $2$ and $m - 1$ ($36 = 2 \cdot 18 = 4 \cdot 9 = 6 \cdot 6$), and the immediately preceding case, $m - 1$, says nothing about the divisors of $m$. As the box “How many base cases do you need?&rdquo; says, checking the base case is really the same as the “prime&rdquo; branch of the step: if we state the step for $m \ge 2$, no separate base case is needed.</p>
+</div>
+
+<h3>Bounds on Fibonacci numbers</h3>
+<p>Recall that $F_1 = F_2 = 1$ and $F_{n+2} = F_{n+1} + F_n$, so the sequence is $1, 1, 2, 3, 5, 8, 13, 21, \ldots$ How fast does it grow? Since every term is the sum of the two previous ones, $F_{n+1} \le 2F_n$, and we may roughly guess that $F_n$ behaves like some power $q^n$. Let’s find the right $q$!</p>
+
+<div class="box example" data-title="how could we find the right base?">
+  <p>Let’s try to prove that $F_n \le q^{n-1}$ for every $n \ge 1$, for some number $q \ge 1$. The step uses two earlier cases (strong induction):</p>
+  $$\begin{aligned}F_{m} &= F_{m-1} + F_{m-2}\\ &\le q^{m-2} + q^{m-3} = q^{m-3}(q + 1).\end{aligned}$$
+  <p>This is at most $q^{m-1} = q^{m-3}\cdot q^2$ if $q + 1 \le q^2$. Similarly, the lower bound $F_n \ge q^{n-2}$ requires the condition $q + 1 \ge q^2$. Let’s try some values:</p>
+  <ul>
+    <li>$q = 2$: $3 \le 4$, so the upper bound works ($F_n \le 2^{n-1}$), but it is crude.</li>
+    <li>$q = \frac74$: $\frac{11}{4} = \frac{44}{16} \le \frac{49}{16}$, so the upper bound still works.</li>
+    <li>$q = \frac85$: $\frac{13}{5} = \frac{65}{25} \gt \frac{64}{25}$, so it no longer works for the upper bound—but it does for the lower one.</li>
+    <li>$q = \frac32$: $\frac52 = \frac{40}{16} \ge \frac{36}{16}$, so the lower bound works.</li>
+  </ul>
+  <p>The borderline case is the $q$ for which $q^2 = q + 1$: it works in both directions!</p>
+</div>
+
+<p>The number $\varphi = \frac{1 + \sqrt5}{2} \approx 1.618$ (the golden ratio) is such a number; by direct computation,</p>
+$$\begin{aligned}\varphi^2 &= \frac{1 + 2\sqrt5 + 5}{4} = \frac{3 + \sqrt5}{2}\\ &= 1 + \frac{1 + \sqrt5}{2} = 1 + \varphi.\end{aligned}$$
+
+<div class="box thm" data-title="Fibonacci bounds">
+  <p>For every positive integer $n$,
+  $$\varphi^{\,n-2} \le F_n \le \varphi^{\,n-1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Strong induction; the step uses two earlier cases, so we need two base cases.</p>
+  <p><strong>Base cases.</strong> $n = 1$: $\varphi^{-1} \lt 1 = F_1 = \varphi^0$. $n = 2$: $\varphi^0 = 1 = F_2 \lt \varphi$.</p>
+  <p><strong>Step.</strong> Let $m \ge 3$, and suppose that the statement holds for every positive integer less than $m$, in particular for $m - 1$ and $m - 2$ (both are at least $1$). Because $\varphi^2 = \varphi + 1$, we have $\varphi^{j} + \varphi^{j-1} = \varphi^{j-1}(\varphi + 1) = \varphi^{j+1}$ for every integer $j$. Hence
+  $$\begin{aligned}F_m &= F_{m-1} + F_{m-2}\\ &\le \varphi^{m-2} + \varphi^{m-3} = \varphi^{m-1},\\[4pt] F_m &\ge \varphi^{m-3} + \varphi^{m-4} = \varphi^{m-2}.\end{aligned}$$
+  This is the statement for $m$. By the principle of strong induction, it holds for every $n \ge 1$.</p>
+</div>
+<p>For example, $F_{30} = 832{,}040$, and indeed $\varphi^{28} \approx 710{,}647$ and $\varphi^{29} \approx 1{,}149{,}851$. So the Fibonacci numbers grow <em>exponentially</em>: at each step they get multiplied by roughly $1.618$. This bound is often used to limit the number of steps an algorithm takes.</p>
+
+<div class="box note" data-title="two earlier cases—strong induction or “paired&rdquo; induction?">
+  <p>In the lesson on recursion we bundled the statements about two neighboring terms into a single statement ($A(n)$: “$a_n = \ldots$ and $a_{n+1} = \ldots$&rdquo;) and used ordinary induction. This is the same as strong induction with two base cases—there we just did the bundling by hand. The advantage of strong induction is that it remains convenient even when the step looks back a varying distance (as with prime factorization).</p>
+</div>
+
+<h2>If You Get Stuck, Prove Something Stronger!</h2>
+<p>Let’s return to the first question from the introduction. Let
+$$s_n = 1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} = \sum_{i=1}^{n} \frac{1}{i^2}.$$
+The inductive step for the statement “$s_n \lt 2$&rdquo; gets stuck: $s_{k+1} = s_k + \frac{1}{(k+1)^2}$, and from the hypothesis $s_k \lt 2$ all that follows is $s_{k+1} \lt 2 + \frac{1}{(k+1)^2}$. The trouble is that the hypothesis does not tell us <em>how far</em> $s_k$ is below $2$—so we do not know whether one more term still fits.</p>
+<p>The idea: prove a <strong>stronger</strong> statement that quantifies the “reserve&rdquo;: $s_n \le 2 - f(n)$ for some positive $f(n)$. What does the inductive step need for this?
+$$s_{k+1} \le 2 - f(k) + \frac{1}{(k+1)^2} \overset{?}{\le} 2 - f(k+1).$$
+That is, $f(k) - f(k+1) \ge \frac{1}{(k+1)^2}$: at each step the reserve must shrink by at least the term being added. Since
+$$\frac{1}{(k+1)^2} \lt \frac{1}{k(k+1)} = \frac1k - \frac{1}{k+1},$$
+the choice $f(n) = \frac1n$ works.</p>
+
+<div class="box thm" data-title="the sum of the reciprocals of the perfect squares">
+  <p>For every positive integer $n$ we have $s_n \le 2 - \frac1n$, and for $n \ge 2$ the inequality is strict:
+  $$1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} \lt 2 - \frac1n \qquad (n \ge 2).$$
+  Consequently, $s_n \lt 2$ for every $n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: $s_1 = 1 = 2 - \frac11$, so the inequality holds with equality.</p>
+  <p><strong>Step.</strong> Suppose that $s_k \le 2 - \frac1k$ for some $k \ge 1$. Then
+  $$\begin{aligned}s_{k+1} &= s_k + \frac{1}{(k+1)^2} \le 2 - \frac1k + \frac{1}{(k+1)^2}\\ &\lt 2 - \frac1k + \frac{1}{k(k+1)}\\ &= 2 - \frac1k + \frac1k - \frac{1}{k+1} = 2 - \frac{1}{k+1}.\end{aligned}$$
+  The strict inequality holds because $k(k+1) \lt (k+1)^2$. Hence $s_{k+1} \lt 2 - \frac{1}{k+1}$, which is even more than the statement for $k+1$. By the principle of induction, the statement holds for every $n \ge 1$, and the step shows that it is strict for $n \ge 2$.</p>
+</div>
+<p>A numerical example: $s_{10} \approx 1.5498 \lt 1.9 = 2 - \frac{1}{10}$. The paradox: we could not prove the <em>weaker</em> statement ($s_n \lt 2$) directly, but we could prove the <em>stronger</em> one ($s_n \le 2 - \frac1n$). The stronger statement also has a stronger inductive hypothesis—and that is exactly what we needed.</p>
+
+<div class="box history">
+  <p>George Pólya called this phenomenon “the inventor’s paradox&rdquo; in his book <em>How to Solve It</em> (1945): the more ambitious plan often has the better chance of success. The exact value of the sum $\sum \frac{1}{i^2}$—the “Basel problem&rdquo;—was found by Leonhard Euler in 1734: as the number of terms grows, the sum approaches $\frac{\pi^2}{6} \approx 1.6449$.</p>
+</div>
+
+<div class="box method" data-title="how to strengthen the statement">
+  <ol>
+    <li><strong>A sharper bound.</strong> Instead of a constant bound ($\lt 2$), use one that depends on $n$ and tells you the reserve ($\le 2 - \frac1n$). Look for the bound so that the step “just works out&rdquo;: write down what you need from the function $f$, and solve that condition.</li>
+    <li><strong>A more general object.</strong> An arbitrary $n$ instead of a specific number (every $n$ instead of $2026$); an arbitrary case instead of a specific one (any square may be missing instead of a corner square).</li>
+    <li><strong>Carrying over more information.</strong> Build into the statement what the step will need: the values of two neighboring terms, the value of an invariant, some extra property of a construction.</li>
+  </ol>
+  <p>The two pans of the balance: a stronger statement means a stronger hypothesis (which helps), but also a stronger goal to prove (which makes things harder). A good generalization is one where the step is exactly in balance.</p>
+</div>
+
+<div class="box example" data-title="only $1$s and $2$s as digits">
+  <p><strong>Problem</strong> (folklore). Is there a $2026$-digit number all of whose digits are $1$ or $2$ that is divisible by $2^{2026}$?</p>
+  <p><strong>How could we come up with this?</strong> The specific number $2026$ does not help; let’s try it for every $n$: is there an $n$-digit number, with every digit $1$ or $2$, that is divisible by $2^n$? Small cases: $n = 1$: $2$; $n = 2$: $12$; $n = 3$: $112$ ($= 8 \cdot 14$); $n = 4$: $2112$ ($= 16 \cdot 132$). We notice that each number arises from the previous one by writing a digit <em>in front of</em> it. That is the inductive step!</p>
+  <p><strong>Claim.</strong> For every $n \ge 1$ there is a number $N_n$ that has $n$ digits, all of whose digits are $1$ or $2$, and $2^n \mid N_n$.</p>
+  <p><strong>Base case.</strong> $N_1 = 2$.</p>
+  <p><strong>Step.</strong> Suppose that $N_k = 2^k \cdot q$ is suitable ($q$ an integer). Write a digit $d \in \{1, 2\}$ in front of it:
+  $$\begin{aligned}d\cdot 10^k + N_k &= d \cdot 2^k \cdot 5^k + 2^k q\\ &= 2^k\,(d \cdot 5^k + q).\end{aligned}$$
+  This is divisible by $2^{k+1}$ if $d\cdot 5^k + q$ is even. Since $5^k$ is odd, $d \cdot 5^k$ has the same parity as $d$. If $q$ is odd, choose $d = 1$; if it is even, choose $d = 2$: in both cases the sum is even. The new number has $k + 1$ digits, each of which is $1$ or $2$.</p>
+  <p>By the principle of induction there is such a number for every $n$, in particular for $n = 2026$. <strong>Why does the generalization help?</strong> There was no way to get a “direct&rdquo; grip on the existence of the $2026$-digit number; in the general statement, however, the hypothesis supplies ready-made raw material: the $k$-digit number, which only needs to be extended by one digit.</p>
+</div>
+
+<h2>An Invariant as the Inductive Hypothesis</h2>
+<p>In the lesson on <a href="../3/3-combinatorics-04.html">invariants</a> we saw that if some quantity does not change from step to step in a process, then it has the same value at the end. “It does not change from step to step, so it is always the same&rdquo; is really an induction proof <em>on the number of steps</em>, whose inductive hypothesis is the invariant itself. At the competition level it is worth saying this explicitly: then it is clear exactly what needs to be checked.</p>
+
+<div class="box example" data-title="numbers on the board">
+  <p><strong>Problem.</strong> The numbers $1, \frac12, \frac13, \ldots, \frac{1}{100}$ are written on the board. In one step we erase any two numbers $a$ and $b$ and write the number $a + b + ab$ in their place. After $99$ steps one number remains. What can it be?</p>
+  <p><strong>How could we come up with this?</strong> Let’s look for a quantity that does not change under the operation $a + b + ab$. The expression is “almost&rdquo; a product: $a + b + ab + 1 = (a+1)(b+1)$. So if we add $1$ to every number, the step replaces a product of two factors with a single factor—the <strong>product</strong> of the values $x + 1$ over the numbers $x$ on the board does not change.</p>
+  <p><strong>Claim (by induction on $j$).</strong> $A(j)$: after $j$ steps, if we add $1$ to each of the $100 - j$ numbers on the board, the product of the resulting numbers is $101$.</p>
+  <p><strong>Base case.</strong> $j = 0$:
+  $$\begin{aligned}&(1+1)\Bigl(1 + \frac12\Bigr)\Bigl(1 + \frac13\Bigr)\cdots\Bigl(1 + \frac{1}{100}\Bigr)\\ &= \frac21 \cdot \frac32 \cdot \frac43 \cdots \frac{101}{100} = 101.\end{aligned}$$</p>
+  <p><strong>Step.</strong> Suppose that after $j$ steps the product is $101$, and in the $(j+1)$st step the numbers $a$, $b$ are replaced by $a + b + ab$. The pair of factors $(a+1)(b+1)$ disappears from the product, and $(a + b + ab) + 1 = (a+1)(b+1)$ comes in instead—the product does not change, so $A(j+1)$ is true.</p>
+  <p>After $99$ steps a single number $x$ remains, and by $A(99)$ we have $x + 1 = 101$. So at the end—regardless of the order of the steps—the board <strong>always shows $100$</strong>.</p>
+</div>
+
+<p>An invariant plays the role of the inductive hypothesis not only in “what happens at the end&rdquo; questions but also in games: it tells us which positions are losing.</p>
+
+<div class="box example" data-title="the pebble game">
+  <p><strong>Problem.</strong> A pile contains $n$ pebbles. Two players take turns removing $1$, $2$, or $3$ pebbles; whoever takes the last pebble wins. Which player has a winning strategy?</p>
+  <p><strong>Small cases.</strong> $n = 1, 2, 3$: the first player takes everything and wins. $n = 4$: whatever the first player takes, the other takes the rest—the first player loses. $n = 5, 6, 7$: the first player takes enough to leave $4$, putting the other player in the losing position. Conjecture: the player to move loses exactly when $4 \mid n$.</p>
+  <p><strong>Claim.</strong> $A(n)$: with $n$ pebbles, if $4 \mid n$, then the opponent of the player to move wins (with correct play); if $4 \nmid n$, then the player to move wins. (The position with $0$ pebbles: the player to move can no longer move; the previous player took the last pebble, so that player has won.)</p>
+  <p><strong>Proof by strong induction.</strong> $n = 0$: true, the player to move has lost. Let $m \ge 1$, and suppose that $A(0), \ldots, A(m-1)$ are true.</p>
+  <ul>
+    <li>If $4 \nmid m$, let $r \in \{1, 2, 3\}$ be the remainder of $m$ when divided by $4$. Removing $r$ pebbles leaves $m - r$, which is divisible by $4$ and less than $m$: by the hypothesis, in this position the player to move—the opponent—loses. So with $m$ pebbles the player to move wins.</li>
+    <li>If $4 \mid m$ (so $m \ge 4$), then after removing any $t \in \{1, 2, 3\}$ pebbles, $m - t$ remain, which is not divisible by $4$: by the hypothesis, there the player to move—the opponent—wins. So with $m$ pebbles the player to move loses.</li>
+  </ul>
+  <p><strong>What should we watch out for?</strong> The winning strategy itself comes from the invariant: always move so that the number left is divisible by $4$. We need strong induction because the step looks back $1$, $2$, or $3$ cases; the base case $0$ is enough, because for every $m \ge 1$ the step refers only to nonnegative cases smaller than $m$.</p>
+</div>
+
+<h2>The Minimal Counterexample and Forward–Backward Induction</h2>
+<p>If the natural step in a proof is to produce a <em>smaller</em> counterexample from a counterexample, then the language of the minimal counterexample is more convenient: if a smaller counterexample can be made from every counterexample, then there is no counterexample at all, since no smaller one can be made from the smallest. (In the number theory lesson on Diophantine equations you will also see this idea under the name “infinite descent.&rdquo;)</p>
+
+<div class="box example" data-title="the equation $x^3 + 3y^3 = 9z^3$">
+  <p><strong>Problem.</strong> Prove that the equation $x^3 + 3y^3 = 9z^3$ has no solution in positive integers.</p>
+  <p><strong>Setup.</strong> If an integer is not divisible by $3$, then neither is its cube: by what we learned about the remainder of a product, the cube of a number with remainder $1$ has remainder $1$, and the cube of a number with remainder $2$ has the remainder of $2 \cdot 2 \cdot 2 = 8$, that is, $2$. So $3 \mid t^3$ implies $3 \mid t$.</p>
+  <p><strong>Proof.</strong> Suppose there is a solution, and choose one in which $z$ is as small as possible (by the well-ordering principle, such a solution exists). Since $x^3 = 9z^3 - 3y^3 = 3(3z^3 - y^3)$, we get $3 \mid x^3$, so $3 \mid x$; let $x = 3a$. Substituting gives $27a^3 + 3y^3 = 9z^3$, and dividing by $3$,
+  $$9a^3 + y^3 = 3z^3.$$
+  From this, $y^3 = 3(z^3 - 3a^3)$, so $3 \mid y$; let $y = 3b$. Then $9a^3 + 27b^3 = 3z^3$, that is, $z^3 = 3a^3 + 9b^3 = 3(a^3 + 3b^3)$, so $3 \mid z$; let $z = 3c$. Substituting gives $27c^3 = 3a^3 + 9b^3$, and dividing by $3$,
+  $$a^3 + 3b^3 = 9c^3.$$
+  This is also a solution in positive integers, and $c = \frac{z}{3} \lt z$—contradicting the minimality of $z$.</p>
+  <p><strong>What should we watch out for?</strong> The argument can also be phrased as a strong induction (“if there is no solution for any $z' \lt z$, then there is none for $z$ either&rdquo;), but the minimal counterexample is much more natural here: we are not building up, but stepping down from an assumed solution.</p>
+</div>
+
+<p>Another “non-straight&rdquo; form of induction is <strong>forward–backward induction</strong>, which we saw in Cauchy’s proof in the lesson on <a href="../5/5-algebra-07.html">classical means</a>. It is useful when the step from $n$ to $2n$ is natural (splitting into two equal parts) but the step from $n$ to $n+1$ is not.</p>
+
+<div class="box method" data-title="the scheme of forward–backward induction">
+  <p>Let $P(n)$ be a statement about the integers $n \ge 2$. If</p>
+  <ol>
+    <li>$P(2)$ is true,</li>
+    <li>(forward) for every $m \ge 2$, $P(m)$ implies $P(2m)$, and</li>
+    <li>(backward) for every $m \ge 3$, $P(m)$ implies $P(m-1)$,</li>
+  </ol>
+  <p>then $P(n)$ is true for every $n \ge 2$. Indeed, by items 1–2 (using ordinary induction), $P(2^k)$ is true for every $k \ge 1$; for an arbitrary $n$, choose $2^k \ge n$, and applying item 3 a total of $2^k - n$ times, we step back down to $n$.</p>
+  <p>The typical idea of the “backward&rdquo; step: to the $m - 1$ given numbers, add a well-chosen $m$th one (for means, the arithmetic mean) that does not spoil what we want to know. You will find another application among the problems.</p>
+</div>
+
+<h2>Induction on Two Variables</h2>
+<p>Many statements depend on two integer parameters: they are about an $m \times n$ board, a position in a two-pile game with $m$ and $n$ pebbles, or a lattice point $(m,\,n)$. In such cases we must prove a statement $A(m, n)$ for every (allowed) <strong>ordered pair</strong>. There are three standard approaches:</p>
+<ul>
+  <li><strong>Induction on the sum.</strong> Let $B(s)$ be “$A(m, n)$ is true for every pair with $m + n = s$,&rdquo; and induct on $s$. If the step uses the pairs $(m-1, n)$ and $(m, n-1)$ for $(m, n)$, their sums are $s - 1$.</li>
+  <li><strong>Nested induction.</strong> We induct on $m$, and the inductive hypothesis is that $A(m, n)$ is true for <em>every</em> $n$ (inside, the outer hypothesis stands for a whole sequence of statements).</li>
+  <li><strong>Strong induction on some size</strong>, for example on the product $mn$ (the number of squares of the board).</li>
+</ul>
+<p>Whichever one we choose, the base cases now form a whole “edge&rdquo; of the grid of pairs, and we have to check that, by chains starting from the edges, the step reaches <em>every</em> pair.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 -14 300 276" role="img" aria-label="The lattice points (m, n) for m, n from 0 to 4. The points of the column m = 0 and of the row n = 0 are green (base cases). Arrows point to the point (2, 2) from the points (1, 2) and (2, 1). Dashed diagonals connect the points with the same sum m + n. Next to each point is the number of lattice paths leading to it.">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 4">
+      <line x1="40" y1="100" x2="150" y2="210"/>
+      <line x1="40" y1="55" x2="195" y2="210"/>
+      <line x1="40" y1="10" x2="240" y2="210"/>
+    </g>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="156" y="224">2</text><text x="201" y="224">3</text><text x="246" y="224">4</text>
+    </g>
+    <g fill="currentColor">
+      <circle cx="95" cy="155" r="5"/><circle cx="140" cy="155" r="5"/><circle cx="185" cy="155" r="5"/><circle cx="230" cy="155" r="5"/>
+      <circle cx="95" cy="110" r="5"/><circle cx="185" cy="110" r="5"/><circle cx="230" cy="110" r="5"/>
+      <circle cx="95" cy="65" r="5"/><circle cx="140" cy="65" r="5"/><circle cx="185" cy="65" r="5"/><circle cx="230" cy="65" r="5"/>
+      <circle cx="95" cy="20" r="5"/><circle cx="140" cy="20" r="5"/><circle cx="185" cy="20" r="5"/><circle cx="230" cy="20" r="5"/>
+    </g>
+    <g fill="var(--green)">
+      <circle cx="50" cy="200" r="6"/><circle cx="95" cy="200" r="6"/><circle cx="140" cy="200" r="6"/><circle cx="185" cy="200" r="6"/><circle cx="230" cy="200" r="6"/>
+      <circle cx="50" cy="155" r="6"/><circle cx="50" cy="110" r="6"/><circle cx="50" cy="65" r="6"/><circle cx="50" cy="20" r="6"/>
+    </g>
+    <circle cx="140" cy="110" r="7" fill="var(--orange)"/>
+    <g stroke="var(--orange)" stroke-width="2.2" fill="none">
+      <line x1="101" y1="110" x2="130" y2="110"/><path d="M124,105 L131,110 L124,115"/>
+      <line x1="140" y1="149" x2="140" y2="120"/><path d="M135,126 L140,119 L145,126"/>
+    </g>
+    <g font-size="11" fill="var(--accent)" text-anchor="start">
+      <text x="58" y="192">1</text> <text x="58" y="147">1</text> <text x="58" y="102">1</text> <text x="58" y="57">1</text> <text x="58" y="12">1</text>
+      <text x="103" y="192">1</text> <text x="103" y="147">2</text> <text x="103" y="102">3</text> <text x="103" y="57">4</text> <text x="103" y="12">5</text>
+      <text x="148" y="192">1</text> <text x="148" y="147">3</text> <text x="148" y="102">6</text> <text x="148" y="57">10</text> <text x="148" y="12">15</text>
+      <text x="193" y="192">1</text> <text x="193" y="147">4</text> <text x="193" y="102">10</text> <text x="193" y="57">20</text> <text x="193" y="12">35</text>
+      <text x="238" y="192">1</text> <text x="238" y="147">5</text> <text x="238" y="102">15</text> <text x="238" y="57">35</text> <text x="238" y="12">70</text>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+      <text x="50" y="248">0</text><text x="95" y="248">1</text><text x="140" y="248">2</text><text x="185" y="248">3</text><text x="230" y="248">4</text>
+      <text x="275" y="248" font-style="italic">m</text>
+      <text x="20" y="204">0</text><text x="20" y="159">1</text><text x="20" y="114">2</text><text x="20" y="69">3</text><text x="20" y="24">4</text>
+      <text x="20" y="0" font-style="italic">n</text>
+    </g>
+  </svg>
+  <figcaption>The lattice points $(m,\,n)$. Green: base cases ($m = 0$ or $n = 0$). The orange point $(2,\,2)$ inherits from the points $(1,\,2)$ and $(2,\,1)$, whose sums are one less. Along the dashed diagonals $m + n$ is constant ($2$, $3$, $4$): induction on the sum proceeds from diagonal to diagonal. The small numbers are the numbers of lattice paths from the next theorem: each is the sum of the numbers at its left and lower neighbors.</figcaption>
+</figure>
+
+<p>For the next theorem we will need a simple relation between binomial coefficients.</p>
+
+<div class="box lemma" data-title="Pascal's rule">
+  <p>If $a \ge 2$ and $1 \le c \le a - 1$ are integers, then
+  $$\binom{a}{c} = \binom{a-1}{c-1} + \binom{a-1}{c}.$$</p>
+</div>
+<div class="box proof">
+  <p>The left side is the number of $c$-element subsets of an $a$-element set. Fix an element $x$ of the set. A $c$-element subset containing $x$ is determined by the $c - 1$ elements chosen from the other $a - 1$ elements: there are $\binom{a-1}{c-1}$ of these. The subsets not containing $x$ are the $c$-element sets chosen from the other $a - 1$ elements: there are $\binom{a-1}{c}$ of these. The addition principle finishes the proof.</p>
+</div>
+
+<div class="box thm" data-title="the number of lattice paths">
+  <p>Let $m, n \ge 0$ be integers. From the point $(0,\,0)$ of the coordinate plane to the point $(m,\,n)$ there are exactly
+  $$\binom{m + n}{m}$$
+  paths consisting of unit steps to the right and unit steps up (<strong>lattice paths</strong>).</p>
+</div>
+<div class="box proof">
+  <p>Induction on the sum $m + n$; the statement $A(m, n)$ is the theorem for the point $(m,\,n)$.</p>
+  <p><strong>Base cases: $m = 0$ or $n = 0$</strong> (the two edges of the grid). Only one path leads to the point $(0,\,n)$ (all $n$ steps go up), and $\binom{n}{0} = 1$; only one leads to the point $(m,\,0)$ as well (all go right), and $\binom{m}{m} = 1$.</p>
+  <p><strong>Step.</strong> Let $m, n \ge 1$, and suppose that the statement holds for every point $(p,\,q)$ ($p, q \ge 0$) with $p + q = m + n - 1$. The last step of a lattice path to $(m,\,n)$ goes either to the right—in which case the path had reached the point $(m-1,\,n)$ before it—or up—in which case it had reached the point $(m,\,n-1)$. The two cases are mutually exclusive, and deleting the last step gives a one-to-one correspondence with the paths to $(m-1,\,n)$ and to $(m,\,n-1)$, respectively. Both points have coordinate sum $m + n - 1$, so by the hypothesis and Pascal’s rule (with $a = m + n$, $c = m$; here $1 \le c \le a - 1$ because $n \ge 1$), the number of paths is
+  $$\binom{m + n - 1}{m - 1} + \binom{m + n - 1}{m} = \binom{m+n}{m}.$$
+  By the principle of induction on the sum, the statement holds for every pair $m, n \ge 0$.</p>
+</div>
+<p>The same thing can also be seen directly: out of the $m + n$ steps of the path we must choose the $m$ steps that go to the right. The advantage of the inductive proof is that it works even when there is no such obvious count—what matters is the structure of the step, and that is the same in the next example too.</p>
+
+<div class="box note" data-title="what is the “right&rdquo; variable?">
+  <p>The step needs both the point $(m-1,\,n)$ and the point $(m,\,n-1)$: depending on the last step, sometimes one parameter decreases and sometimes the other. If we inducted only on $m$ with $n$ fixed, we would have no hypothesis for the point $(m,\,n-1)$. There are two ways out: induction on the sum handles both directions at once, while in nested induction the outer hypothesis (on $m$) covers every $n$, and the inner induction proceeds on $n$. In the lesson on Ramsey’s theorem, the same structure—after choosing an element we cannot know in advance which parameter decreases—will be the key to a famous party problem.</p>
+</div>
+
+<div class="box example" data-title="two piles, one king">
+  <p><strong>Problem.</strong> Two piles contain $m$ and $n$ pebbles, respectively. In one move we either remove one pebble from one of the piles or remove one pebble from each pile. A player who cannot move (because both piles are empty) loses. In which positions $(m,\,n)$ does the player to move lose?</p>
+  <p><strong>How could we come up with this?</strong> A position is a lattice point, and a move is like a chess king’s move to the left, down, or diagonally down and to the left, toward the corner $(0,\,0)$. Small cases: $(0,\,0)$ is losing; $(1,\,0)$, $(0,\,1)$, $(1,\,1)$ are winning (one move reaches the corner); $(2,\,0)$ is losing, because the only move is to $(1,\,0)$; $(2,\,1)$ is winning, because we can move to $(2,\,0)$; $(2,\,2)$ is losing, because every move leads to a winning position. Conjecture: the player to move loses exactly when $m$ and $n$ are both even.</p>
+  <p><strong>Proof by strong induction on the sum $m + n$.</strong> The position $(0,\,0)$ is losing, and both numbers are even. Let $m + n \ge 1$, and suppose that the conjecture holds for every position with a smaller sum. Every move leads to a position with a smaller sum (by one or by two), so the hypothesis applies to it.</p>
+  <ul>
+    <li>If $m$ and $n$ are both even: removing one pebble makes one of the piles odd, and removing one from each makes both odd. So after the move the two numbers are not both even, and by the hypothesis the opponent wins from there. Hence $(m,\,n)$ is losing.</li>
+    <li>If both are odd: removing one from each leaves two even piles. If exactly one is odd, removing one from that pile also leaves two even piles. (The odd pile is not empty, so the move can be made.) By the hypothesis the opponent is put in a losing position, so $(m,\,n)$ is winning.</li>
+  </ul>
+  <p><strong>What should we watch out for?</strong> Here the step may refer to three earlier points, including $(m-1,\,n-1)$, whose sum is smaller by <em>two</em>—that is why strong induction, in which the hypothesis covers every position with a smaller sum, is convenient. On the edges of the grid ($m = 0$ or $n = 0$) not every move is possible; the argument handles this by referring only to moves that exist.</p>
+</div>
+
+<h2>Induction on Graphs</h2>
+<p>For statements about graphs we can induct on the number of vertices or on the number of edges. In the step, from an arbitrary graph of size $k + 1$ we <strong>delete</strong> a well-chosen vertex (for example, a leaf, a vertex of minimum degree, or the two endpoints of an edge) or edge, apply the hypothesis to the smaller graph, and then put back what we removed.</p>
+
+<div class="box method" data-title="the inductive step on graphs">
+  <ol>
+    <li>Start from an <strong>arbitrary</strong> graph with $k + 1$ vertices (edges) that satisfies the conditions.</li>
+    <li>Choose cleverly what to delete—so that you keep control of the effect of putting it back.</li>
+    <li>Check that the smaller graph also satisfies the conditions of the theorem (this is the most frequently forgotten point!).</li>
+    <li>Apply the hypothesis, then account for what putting the piece back changes.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="tearing down instead of building up">
+  <p>In the lesson on <a href="../4/4-combinatorics-04.html">trees</a> we already saw the trap: if we <em>build up</em> a graph with $k + 1$ vertices from a graph with $k$ vertices, we get only the graphs that arise this way—not necessarily all of them. Here is a “proof&rdquo; of a false statement:</p>
+  <p><em>“If every vertex of a graph has degree at least $1$, then the graph is connected. It is true for two vertices (a single edge). Take a connected graph with $k$ vertices and add a new vertex with at least one edge: the resulting graph is connected, and every degree is at least $1$.&rdquo;</em></p>
+  <p>Two separate edges ($4$ vertices) form a counterexample. The mistake: this graph cannot be built up this way. If we try tearing down instead—deleting a vertex—we immediately see where it fails: the remaining graph may have a vertex of degree $0$, so the hypothesis <em>cannot be applied</em> to it (item 3 of the method).</p>
+</div>
+
+<p>Now a theorem that answers the third question from the introduction. When the vertices of a graph are split into two groups, we call an edge <strong>crossing</strong> if its two endpoints are in different groups. (One of the groups may be empty.)</p>
+
+<div class="box thm" data-title="half of the edges can cross">
+  <p>The vertices of any graph can be split into two groups so that at least half of the edges are crossing.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 235" role="img" aria-label="On the left the group X, on the right the group Y, each in a dashed ellipse with three vertices. At the bottom the vertex v: three of its neighbors are in X and one is in Y. Vertex v goes into group Y, so three of its edges are crossing (blue) and one is not (gray, dashed).">
+    <ellipse cx="85" cy="82" rx="68" ry="66" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-dasharray="5 4"/>
+    <ellipse cx="255" cy="82" rx="68" ry="66" fill="var(--example-soft)" stroke="var(--fg-muted)" stroke-dasharray="5 4"/>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="22" y="22">X</text><text x="318" y="22">Y</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3">
+      <line x1="55" y1="48" x2="62" y2="122"/>
+      <line x1="240" y1="40" x2="285" y2="88"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="1.8">
+      <line x1="55" y1="48" x2="240" y2="40"/>
+      <line x1="112" y1="72" x2="240" y2="122"/>
+      <line x1="112" y1="72" x2="285" y2="88"/>
+      <line x1="62" y1="122" x2="240" y2="122"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="3">
+      <line x1="232" y1="205" x2="55" y2="48"/>
+      <line x1="232" y1="205" x2="112" y2="72"/>
+      <line x1="232" y1="205" x2="62" y2="122"/>
+    </g>
+    <line x1="232" y1="205" x2="285" y2="88" stroke="var(--fg-muted)" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <g fill="currentColor">
+      <circle cx="55" cy="48" r="5.5"/><circle cx="112" cy="72" r="5.5"/><circle cx="62" cy="122" r="5.5"/>
+      <circle cx="240" cy="40" r="5.5"/><circle cx="285" cy="88" r="5.5"/><circle cx="240" cy="122" r="5.5"/>
+    </g>
+    <circle cx="232" cy="205" r="7" fill="var(--red)"/>
+    <text x="246" y="212" font-size="15" fill="currentColor"><tspan font-style="italic">v</tspan> → <tspan font-style="italic">Y</tspan></text>
+  </svg>
+  <figcaption>The step: by the hypothesis, the graph without $v$ has already been split well (into $X$ and $Y$). Vertex $v$ has $3$ neighbors in $X$ and $1$ in $Y$, so we put it into $Y$: $3$ of its edges are crossing (blue), and only $1$ is not.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Induction on the number $n$ of vertices. Let $e$ denote the number of edges of the graph.</p>
+  <p><strong>Base case.</strong> $n = 1$: there are no edges, and we can put the vertex into either group; $0 \ge \frac02$.</p>
+  <p><strong>Step.</strong> Suppose that the statement holds for every graph with $k$ vertices, and let $G$ be an arbitrary graph with $k + 1$ vertices and $e$ edges. Pick an arbitrary vertex $v$, let $d$ be its degree, and delete it (together with its edges). The remaining graph with $k$ vertices has $e - d$ edges, and—since the theorem is about <em>every</em> graph—the hypothesis applies to it: its vertices can be split into two groups $X$ and $Y$ so that at least $\frac{e - d}{2}$ edges are crossing.</p>
+  <p>Now put $v$ back. Let $x$ be the number of its neighbors in $X$ and $y$ the number in $Y$; $x + y = d$. We put $v$ into the group where it has <em>fewer</em> neighbors: if $x \ge y$, into $Y$, and then $x \ge \frac d2$ of the edges at $v$ are crossing; if $x \lt y$, into $X$, and then $y \gt \frac d2$ are crossing. The status of the other edges has not changed, so the number of crossing edges is at least
+  $$\frac{e - d}{2} + \frac{d}{2} = \frac{e}{2}.$$
+  By the principle of induction, the statement holds for every graph.</p>
+</div>
+<p><strong>What should we watch out for?</strong> Item 3 of the method (“the smaller graph satisfies the conditions&rdquo;) causes no trouble here because the theorem has no conditions—that is why we could delete an <em>arbitrary</em> vertex. If the theorem has a condition (for example, “every degree is even&rdquo;), the part to be deleted must be chosen so that the condition is preserved; you will see an example among the problems. The proof is also an algorithm: taking the vertices one at a time, we put each into the group where it has fewer already-placed neighbors.</p>
+
+<h2>Induction on the Size of the Problem: Boards and Polygons</h2>
+<p>In board problems and geometric problems the “size&rdquo; can be the side length of the board, the number of squares, or the number of vertices of the polygon. The step: <strong>cut the large figure into smaller figures of the same type</strong>, to which the hypothesis applies.</p>
+
+<h3>The deficient board and L-trominoes</h3>
+<p>In the lesson on <a href="../4/4-logic-04.html">mathematical induction</a> we proved that if <em>any</em> square is removed from a $2^n \times 2^n$ board, the rest can be tiled with L-shaped pieces made of $3$ squares (L-trominoes). The step: cut the board into four $2^{k} \times 2^{k}$ quarters, and place an L-tromino at the center of the board so that it covers one square from each of the three quarters that do <em>not</em> contain the removed square—this way each of the four quarters becomes a smaller deficient board.</p>
+
+<figure class="geo" data-bbox="-0.3,8.4,13.4,-0.4" data-hint="Drag the blue point to another square—this becomes the removed square—and use the slider to set the size of the board.">
+  <script type="text/geo">
+    const L = 8, narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const s = b.create('slider', [[8.9, 7.6], [11.5, 7.6], [1, 3, 4]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false,
+      label: {fontSize: fs}});
+    const N = () => Math.pow(2, Math.round(s.Value()));
+    const P = b.create('point', [1.5, 5.5], {name: '', size: narrow ? 5 : 6, showInfobox: false});
+    const hole = () => {
+      const n = N(), c = L / n;
+      const cl = (t) => Math.max(0, Math.min(n - 1, Math.floor(t / c)));
+      return [cl(P.X()), cl(P.Y())];
+    };
+    let key = '', cache = [];
+    const tiling = () => {
+      const n = N(), h0 = hole(), k = n + ',' + h0[0] + ',' + h0[1];
+      if (k === key) return cache;
+      const out = [];
+      const rec = (x0, y0, size, mx, my, d) => {
+        if (size === 1) return;
+        const h = size / 2, cx = x0 + h - 1, cy = y0 + h - 1;
+        const qa = mx >= x0 + h ? 1 : 0, qb = my >= y0 + h ? 1 : 0;
+        out.push({x: cx, y: cy, qa, qb, d});
+        for (const a of [0, 1]) for (const bb of [0, 1]) {
+          const own = a === qa && bb === qb;
+          rec(x0 + a * h, y0 + bb * h, h, own ? mx : cx + a, own ? my : cy + bb, d + 1);
+        }
+      };
+      rec(0, 0, n, h0[0], h0[1], 0);
+      key = k; cache = out;
+      return out;
+    };
+    const corners = [[0, 0], [2, 0], [2, 2], [0, 2]];
+    const outline = (t, c, X, Y) => {
+      const mi = t.qb === 0 ? (t.qa === 0 ? 0 : 1) : (t.qa === 1 ? 2 : 3);
+      const pts = [];
+      for (let i = 0; i < 4; i++) {
+        const p = corners[i];
+        if (i === mi) {
+          const pr = corners[(i + 3) % 4], nx = corners[(i + 1) % 4];
+          pts.push([(pr[0] + p[0]) / 2, (pr[1] + p[1]) / 2], [1, 1], [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2]);
+        } else pts.push(p);
+      }
+      pts.push(pts[0]);
+      for (const p of pts) { X.push((t.x + p[0]) * c); Y.push((t.y + p[1]) * c); }
+      X.push(NaN); Y.push(NaN);
+    };
+    // grid lines
+    const grid = b.create('curve', [[0], [0]], {strokeColor: C.muted, strokeWidth: 0.6, highlight: false, fixed: true});
+    grid.updateDataArray = function () {
+      const n = N(), c = L / n, X = [], Y = [];
+      for (let i = 0; i <= n; i++) { X.push(i * c, i * c, NaN, 0, L, NaN); Y.push(0, L, NaN, i * c, i * c, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    // the removed square
+    const holeC = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 1, fillColor: C.gray, fillOpacity: 0.85, highlight: false, fixed: true});
+    holeC.updateDataArray = function () {
+      const c = L / N(), h = hole(), x = h[0] * c, y = h[1] * c;
+      this.dataX = [x, x + c, x + c, x, x]; this.dataY = [y, y, y + c, y + c, y];
+    };
+    // trominoes colored by recursion level
+    const cols = [C.red, C.orange, C.green, C.blue];
+    cols.forEach((col, d) => {
+      const cu = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: narrow ? 1.2 : 1.6, fillColor: col,
+        fillOpacity: (d === 0 ? 0.6 : 0.42) + (C.dark ? 0.2 : 0), highlight: false, fixed: true});
+      cu.updateDataArray = function () {
+        const c = L / N(), X = [], Y = [];
+        for (const t of tiling()) if (t.d === d) outline(t, c, X, Y);
+        this.dataX = X; this.dataY = Y;
+      };
+    });
+    // the board outline and the division into quarters
+    b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 3, highlight: false, fixed: true}).updateDataArray = function () {
+      this.dataX = [0, L, L, 0, 0, NaN, L / 2, L / 2, NaN, 0, L];
+      this.dataY = [0, 0, L, L, 0, NaN, 0, L, NaN, L / 2, L / 2];
+    };
+    const txt = (y, f) => b.create('text', [8.9, y, f], {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    txt(6.3, () => N() + ' × ' + N() + ' board');
+    txt(5.4, () => (N() * N() - 1) + ' squares remain');
+    txt(4.5, () => { const t = (N() * N() - 1) / 3; return t + (t === 1 ? ' L-tromino' : ' L-trominoes'); });
+    P.on('up', () => { const c = L / N(), h = hole(); P.moveTo([(h[0] + 0.5) * c, (h[1] + 0.5) * c]); });
+    s.on('up', () => { const c = L / N(), h = hole(); P.moveTo([(h[0] + 0.5) * c, (h[1] + 0.5) * c]); });
+  </script>
+  <figcaption>The recursive tiling. Red: the piece placed at the center of the whole board (the last inductive step); orange: the pieces placed at the centers of the four quarters; green and blue: those of the even smaller parts. The gray square is the removed one. Wherever you drag it, the red piece always faces the three “empty&rdquo; quarters.</figcaption>
+</figure>
+
+<p><strong>How could we come up with this step?</strong> Halving the side length gives four smaller boards of the same shape—but the hypothesis applies only to <em>deficient</em> boards, and only one of the four quarters is deficient. In each of the other three we have to “create&rdquo; a missing square, and a single tromino at the center does exactly that. Notice also that in the statement the removed square is <em>arbitrary</em>: this generality is what lets us apply the same hypothesis to the quarters, in which the hole is in different places.</p>
+
+<details class="more"><summary>Going further: why exactly $2^n$?</summary>
+  <p>The induction is based on halving, so it says something only about boards with side $2^n$. For other sizes the question is of a completely different nature. For example, on the $5 \times 5$ board there is a square whose removal leaves a board that <em>cannot</em> be tiled: color the squares whose row number and column number are both odd ($9$ squares). Every $2 \times 2$ square contains exactly one colored square, so a tromino covers at most one colored square. If, for example, we remove the second square of the first row (which is not colored), then $24$ squares remain, so $8$ trominoes would be needed—but $9$ colored squares would have to be covered. So here it is not induction but coloring (an invariant) that decides.</p>
+</details>
+
+<h3>Dissecting polygons</h3>
+<p>A convex polygon can be cut into triangles by a few diagonals that do not cross one another (meeting only at vertices); this is called a <strong>triangulation</strong>. A heptagon can be triangulated in many ways—but is the number of triangles always the same?</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 225" role="img" aria-label="A triangulation of a convex heptagon. The thick diagonal joining vertices A and B cuts the heptagon into a quadrilateral and a pentagon; both are cut into triangles by further diagonals.">
+    <polygon points="150,17 224.3,52.8 242.6,133.1 191.2,197.6" fill="var(--def-soft)" stroke="none"/>
+    <polygon points="191.2,197.6 108.8,197.6 57.4,133.1 75.7,52.8 150,17" fill="var(--example-soft)" stroke="none"/>
+    <polygon points="150,17 224.3,52.8 242.6,133.1 191.2,197.6 108.8,197.6 57.4,133.1 75.7,52.8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <g stroke="currentColor" stroke-width="1.3">
+      <line x1="150" y1="17" x2="242.6" y2="133.1"/>
+      <line x1="191.2" y1="197.6" x2="57.4" y2="133.1"/>
+      <line x1="191.2" y1="197.6" x2="75.7" y2="52.8"/>
+    </g>
+    <line x1="150" y1="17" x2="191.2" y2="197.6" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="currentColor">
+      <circle cx="150" cy="17" r="4"/><circle cx="224.3" cy="52.8" r="4"/><circle cx="242.6" cy="133.1" r="4"/><circle cx="191.2" cy="197.6" r="4"/>
+      <circle cx="108.8" cy="197.6" r="4"/><circle cx="57.4" cy="133.1" r="4"/><circle cx="75.7" cy="52.8" r="4"/>
+    </g>
+    <text x="140" y="16" font-size="15" fill="currentColor" text-anchor="end" font-style="italic">A</text>
+    <text x="200" y="216" font-size="15" fill="currentColor" font-style="italic">B</text>
+  </svg>
+  <figcaption>The diagonal $AB$ cuts the heptagon into a quadrilateral (on the right) and a pentagon (on the left): $4 + 5 = 7 + 2$, because $A$ and $B$ are vertices of both parts. The number of triangles is $2 + 3 = 5 = 7 - 2$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="triangulation">
+  <p>Every triangulation of a convex $n$-gon ($n \ge 3$) has exactly $n - 2$ triangles and $n - 3$ diagonals.</p>
+</div>
+<div class="box proof">
+  <p>Strong induction on $n$. <strong>Base case:</strong> $n = 3$: the triangle itself is the only triangle, and there are no diagonals: $1 = 3 - 2$, $0 = 3 - 3$.</p>
+  <p><strong>Step.</strong> Let $n \ge 4$, and suppose that the statement holds for every convex polygon with $p$ vertices, $3 \le p \lt n$. A triangulation of an $n$-gon contains at least one diagonal, since without diagonals the “dissection&rdquo; would be just the $n$-gon itself, which is not a triangle. Let $AB$ be a diagonal that is used. It cuts the polygon into two convex polygons; if one has $p$ vertices and the other has $q$, then $p + q = n + 2$ ($A$ and $B$ belong to both), and $p, q \ge 3$, so $p, q \le n - 1$. The other diagonals do not cross $AB$, so each runs inside one of the parts, and every triangle lies in one of the parts: we get a triangulation of each of the two parts. By the hypothesis, the number of triangles is
+  $$(p - 2) + (q - 2) = n + 2 - 4 = n - 2,$$
+  and the number of diagonals is $(p - 3) + (q - 3) + 1 = n - 3$ (counting $AB$ too).</p>
+  <p><strong>What should we watch out for?</strong> The sizes of the two parts can be <em>anything</em> between $3$ and $n - 1$—that is why we need strong induction. An ordinary step “from $n - 1$ to $n$&rdquo; would work only if we could always find a triangle to “clip off&rdquo; (such a triangle does in fact always exist, but this would have to be proved separately).</p>
+</div>
+<p>As a check, using the angle sum: the angles of the triangles together make up exactly the angles of the polygon (every vertex of a triangle is a vertex of the polygon), so $t \cdot 180^\circ = (n - 2) \cdot 180^\circ$, that is, $t = n - 2$, where $t$ is the number of triangles. The advantage of the inductive proof is that it works purely combinatorially, without angles—and the same cut is the key to many other statements (see the problems).</p>
+
+<h2>Typical Mistakes</h2>
+<div class="box warn" data-title="where induction goes wrong">
+  <ul>
+    <li><strong>A missing base case.</strong> Strong induction needs one too! If the step reaches back from $m$ to $m - 5$ (“one more $5$-forint stamp&rdquo;) and you checked only one base case, then you have proved the statement only for every fifth number: you need five consecutive base cases (see the stamp problem).</li>
+    <li><strong>A step that does not cover every case.</strong> The step must work for every $m \gt n_1$. Be suspicious if the step involves an “obvious&rdquo; construction: for small $m$ it may not exist (in the “all horses are the same color&rdquo; argument, for $k = 1$ the two groups have no common element; for the stamps, $m - 5$ may fall below the starting value).</li>
+    <li><strong>The step refers below the starting value.</strong> If the step uses $m - 2$ for $m$, then for $m = n_0 + 1$ it would need $n_0 - 1$—which is not in the hypothesis. In that case $n_0 + 1$ is also a base case.</li>
+    <li><strong>Building up instead of tearing down.</strong> For graphs and boards, always start from an arbitrary large case, and check that the smaller case satisfies the conditions.</li>
+    <li><strong>A strengthened statement, a weak conclusion.</strong> If you use the stronger statement as the hypothesis, you must also obtain the stronger one at the end of the step (e.g., $s_{k+1} \le 2 - \frac{1}{k+1}$, not just $s_{k+1} \lt 2$)—otherwise the chain breaks at the next step.</li>
+    <li><strong>The wrong order with two variables.</strong> You may refer only to a pair that comes “earlier&rdquo; in the chosen ordering (for example, one with a smaller sum). The pair $(m-1,\,n+1)$ has the same sum as $(m,\,n)$—in induction on the sum you cannot refer to it.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1" data-tag="strong induction">
+  <p>We want to break a rectangular $6 \times 8$ chocolate bar into its unit squares. In one step we break one piece along a straight line (along the boundaries of the squares) into two smaller rectangles; pieces stacked on top of each other may not be broken at the same time. How many breaks are needed in total? Prove that the answer does not depend on how the breaks are made.</p>
+  <div class="check" data-answer="47" data-unit="breaks"></div>
+  <details class="hint"><p>Strong induction on the number of squares in the piece. Or: how does the number of pieces change with each break?</p></details>
+  <details class="solution">
+    <p>Claim: breaking a rectangular piece made of $N$ squares apart in any way takes exactly $N - 1$ breaks. Strong induction on $N$.</p>
+    <p>$N = 1$: there is nothing to break, $0$ breaks. Let $N \ge 2$, and suppose that the statement holds for every smaller piece. The first break splits the piece into pieces of $N_1$ and $N_2$ squares ($N_1 + N_2 = N$, $N_1, N_2 \ge 1$, so both are smaller than $N$). Every further break breaks a part of one of these pieces, so the further breaks split into two groups: those that break pieces coming from the first piece and those that break pieces coming from the second. By the hypothesis, the first group has $N_1 - 1$ breaks and the second has $N_2 - 1$, so the total is $1 + (N_1 - 1) + (N_2 - 1) = N - 1$.</p>
+    <p>The $6 \times 8$ chocolate bar has $N = 48$, so $47$ breaks are needed.</p>
+    <p>With an invariant: every break increases the number of pieces by exactly one; $1$ piece becomes $48$ pieces, so $47$ breaks are needed. The two proofs are the same—the invariant (“after $j$ breaks there are $j + 1$ pieces&rdquo;) is the hypothesis of the induction on the number of steps.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1" data-tag="graphs">
+  <p>Among the $21$ students of a class there are $45$ friendships. We want to split the class into two teams so that as many pairs of friends as possible end up on different teams (the team sizes are arbitrary). By the theorem about graphs, at least how many such pairs of friends can we be sure to achieve? Also describe the procedure that comes from the proof of the theorem.</p>
+  <div class="check" data-answer="23" data-unit="pairs of friends"></div>
+  <details class="solution">
+    <p>The students are the vertices and the friendships are the edges. By the theorem, the vertices can be split into two groups so that at least $\frac{45}{2} = 22.5$ edges are crossing. Since the number of crossing edges is an integer, this means at least $23$ pairs of friends.</p>
+    <p>The procedure (the proof “unrolled&rdquo;): take the students one at a time, and put each into the team containing fewer of the friends already assigned (in case of a tie, into either one). Each student makes at least half of the pairs formed with already-assigned friends “crossing,&rdquo; and every pair of friends is examined exactly once—when its later-assigned member is placed—so in total at least half of the pairs are crossing.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="find the error">
+  <p>“<strong>Claim.</strong> If $a \ne 0$ is a real number, then $a^n = 1$ for every integer $n \ge 0$. <strong>Proof</strong> by strong induction. For $n = 0$, $a^0 = 1$. Suppose that for some $k \ge 0$ we have $a^j = 1$ for every integer $0 \le j \le k$. Then
+  $$a^{k+1} = \frac{a^k \cdot a^k}{a^{k-1}} = \frac{1 \cdot 1}{1} = 1.\text{\textquotedblright}$$
+  Where is the mistake?</p>
+  <ul class="mc">
+    <li>The base case is wrong, because $a^0$ is not $1$.</li>
+    <li data-correct>For $k = 0$ the step refers to $a^{-1}$, which the hypothesis does not cover.</li>
+    <li>In strong induction you may not use two earlier cases at once.</li>
+    <li>The identity $a^{k+1} = \frac{a^k \cdot a^k}{a^{k-1}}$ is false.</li>
+  </ul>
+  <details class="solution">
+    <p>The identity is true (because $a \ne 0$), and the base case is fine too. For $k = 0$, however, the step uses $a^{-1}$, and $-1$ is not among the cases $0 \le j \le k$. The step is correct only for $k \ge 1$, so $n = 1$ would also have to be a base case—but $a^1 = a$, which is generally not $1$. So the chain breaks at the very first link. This is the “step refers below the starting value&rdquo; mistake.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="game">
+  <p>A pile contains $2025$ pebbles. Two players take turns removing $1$, $2$, or $4$ pebbles; whoever takes the last pebble wins. Which player has a winning strategy? Prove it by strong induction.</p>
+  <ul class="mc">
+    <li>The first player.</li>
+    <li data-correct>The second player.</li>
+    <li>Neither; the outcome of the game depends on luck.</li>
+  </ul>
+  <details class="hint"><p>Work out, for small piles, which positions are losing for the player to move. What remainders do the moves leave when divided by $3$?</p></details>
+  <details class="solution">
+    <p>Small cases: $0$ is losing (for the player to move), $1$ and $2$ are winning, $3$ is losing ($1$ or $2$ remains, and $4$ cannot be taken), $4$ is winning (take all of them), $5$ is winning (take $2$, leaving $3$), $6$ is losing … Conjecture: a position with $n$ pebbles is losing for the player to move exactly when $3 \mid n$.</p>
+    <p>Strong induction on $n$. $n = 0$: losing, and $3 \mid 0$. Let $m \ge 1$, and suppose that the conjecture holds for every smaller nonnegative integer. The amounts that can be removed leave remainders $1$, $2$, $1$ when divided by $3$, so none of them is divisible by $3$.</p>
+    <ul>
+      <li>If $3 \mid m$: after any move, $m - t$ pebbles remain, which is not divisible by $3$ (and is less than $m$); by the hypothesis this is a winning position for the opponent. So $m$ is losing.</li>
+      <li>If $m$ has remainder $1$: removing $1$ pebble leaves a position divisible by $3$; if it has remainder $2$: then $m \ge 2$, and removing $2$ pebbles does the same. By the hypothesis this is losing for the opponent, so $m$ is winning.</li>
+    </ul>
+    <p>Since $2025 = 3 \cdot 675$, the first player starts from a losing position: the <strong>second player</strong> wins by always moving so that the number left is divisible by $3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="strong induction">
+  <p>We have only $5$-forint and $8$-forint stamps (any number of each). What is the largest positive integer amount that cannot be paid exactly? Prove by strong induction that every larger amount can be paid. How many base cases are needed?</p>
+  <div class="check" data-answer="27" data-unit="HUF"></div>
+  <details class="solution">
+    <p>The amount $27$ cannot be paid: the number of $8$-forint stamps can be $0$, $1$, $2$, or $3$, and the rest is then $27$, $19$, $11$, or $3$—none of which is divisible by $5$.</p>
+    <p>We show that every $n \ge 28$ can be paid. The step will be “one more $5$-forint stamp,&rdquo; which looks back by $5$, so we need <strong>five</strong> consecutive base cases:
+    $$\begin{aligned}28 &= 4\cdot 5 + 8, & 29 &= 5 + 3 \cdot 8,\\ 30 &= 6 \cdot 5, & 31 &= 3 \cdot 5 + 2 \cdot 8,\\ 32 &= 4 \cdot 8.\end{aligned}$$
+    Step: let $m \ge 33$, and suppose that every amount $28 \le j \lt m$ can be paid. Then $28 \le m - 5 \lt m$, so $m - 5$ can be paid, and with one more $5$-forint stamp so can $m$. By the principle of strong induction, every $n \ge 28$ can be paid, so the largest amount that cannot be paid is $27$ forints.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Josephus problem">
+  <p>$n$ people stand in a circle, numbered $1$ to $n$ clockwise. Person $1$ starts the count: person $2$ is eliminated, person $3$ stays, person $4$ is eliminated, and so on—around the circle, every second person is always eliminated until one person remains. Let $J(n)$ denote the number of the survivor. Prove that $J(2m) = 2J(m) - 1$ and $J(2m+1) = 2J(m) + 1$ ($m \ge 1$), and then deduce by strong induction that if $n = 2^a + r$, where $0 \le r \lt 2^a$, then $J(n) = 2r + 1$. What is $J(100)$?</p>
+  <div class="check" data-answer="73"></div>
+  <details class="hint"><p>Follow the first round! With $2m$ people, all the even numbers are eliminated in the first round, and then it is person $1$’s turn again.</p></details>
+  <details class="solution">
+    <p><strong>Even case.</strong> With $2m$ people, the people numbered $2, 4, \ldots, 2m$ are eliminated in the first round, and the count continues again from person $1$. The remaining people $1, 3, \ldots, 2m - 1$ continue exactly as $m$ people would, if the person in the $j$th place is given the number $2j - 1$. Hence $J(2m) = 2J(m) - 1$.</p>
+    <p><strong>Odd case.</strong> With $2m + 1$ people ($m \ge 1$), the people $2, 4, \ldots, 2m$ are eliminated in the first round; person $2m+1$ stays, and after that person $1$ is eliminated. The remaining people $3, 5, \ldots, 2m + 1$, starting from person $3$, continue as $m$ people would, where the person in the $j$th place has the number $2j + 1$. Hence $J(2m+1) = 2J(m) + 1$.</p>
+    <p><strong>The formula.</strong> Strong induction on $n$. $n = 1 = 2^0 + 0$: $J(1) = 1 = 2\cdot 0 + 1$. Let $n \ge 2$, $n = 2^a + r$ ($a \ge 1$, $0 \le r \lt 2^a$), and suppose that the formula holds for every smaller positive integer.</p>
+    <ul>
+      <li>If $n$ is even, then $r$ is also even, and $\frac n2 = 2^{a-1} + \frac r2$, where $0 \le \frac r2 \lt 2^{a-1}$. By the hypothesis, $J\bigl(\frac n2\bigr) = r + 1$, so $J(n) = 2(r + 1) - 1 = 2r + 1$.</li>
+      <li>If $n$ is odd, then $r$ is also odd, and $\frac{n-1}{2} = 2^{a-1} + \frac{r-1}{2}$, where $0 \le \frac{r-1}{2} \lt 2^{a-1}$. By the hypothesis, $J\bigl(\frac{n-1}{2}\bigr) = r$, so $J(n) = 2r + 1$.</li>
+    </ul>
+    <p>In both cases the step looks back to a case about half as large—that is why strong induction is needed. $J(100)$: $100 = 64 + 36$, so $J(100) = 2 \cdot 36 + 1 = 73$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="USAMO 2003/1">
+  <p>Prove that for every positive integer $n$ there exists an $n$-digit number divisible by $5^n$ all of whose digits are odd.</p>
+  <details class="hint"><p>Follow the worked example “only $1$s and $2$s as digits&rdquo;: write a digit in front of the $k$-digit number. What can you say about the remainders mod $5$ of the numbers obtained for the five possible digits?</p></details>
+  <details class="solution">
+    <p>Induction on $n$. $n = 1$: the number $5$ works.</p>
+    <p>Suppose that $N_k = 5^k \cdot q$ is a $k$-digit number all of whose digits are odd. Write a digit $d \in \{1, 3, 5, 7, 9\}$ in front of it:
+    $$\begin{aligned}d \cdot 10^k + N_k &= d \cdot 2^k \cdot 5^k + 5^k q\\ &= 5^k\,(d \cdot 2^k + q).\end{aligned}$$
+    It suffices to find a $d$ for which $5 \mid d \cdot 2^k + q$. Among the five numbers $2^k + q$, $3 \cdot 2^k + q$, …, $9 \cdot 2^k + q$, the difference of any two is $(d - d')\cdot 2^k$, where $d - d' \in \{\pm 2, \pm 4, \pm 6, \pm 8\}$. This is not divisible by $5$. Indeed, $\abs{d - d'}$ is $2$, $4$, $6$, or $8$, whose remainders mod $5$ are $2$, $4$, $1$, $3$—none of them $0$. The remainder of $2^k$ when divided by $5$ (since the remainders of powers repeat periodically) is $2$, $4$, $3$, or $1$, which is not $0$ either. The remainder of a product is the remainder of the product of the remainders of the factors, and none of the pairwise products of the remainders $1$, $2$, $3$, $4$ ($1, 2, 3, 4, 6, 8, 9, 12, 16$) is divisible by $5$. Hence $\abs{d - d'} \cdot 2^k$, and with it the difference, is not divisible by $5$. So the five numbers leave five different remainders when divided by $5$—that is, all five remainders ($0, 1, 2, 3, 4$) occur, including $0$. With the corresponding $d$, the $(k+1)$-digit number $d\cdot 10^k + N_k$ has only odd digits and is divisible by $5^{k+1}$.</p>
+    <p>By the principle of induction, there is such a number for every $n$. (For example, $5$, $75$, $375$, $9375$, ….)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="Eötvös 1932/1">
+  <p>Let $a$, $b$, and $n$ be positive integers. Prove that if $b$ is divisible by $a^n$, then $(a+1)^b - 1$ is divisible by $a^{n+1}$.</p>
+  <details class="hint"><p>Induction on $n$—but let the hypothesis cover <em>every</em> $b$! In the step, write $b$ in the form $b = a\,c$, and use the identity $x^a - 1 = (x - 1)(x^{a-1} + x^{a-2} + \dots + x + 1)$.</p></details>
+  <details class="solution">
+    <p>If $a = 1$, every number is divisible by $a^{n+1} = 1$; so let $a \ge 2$. For every integer $n \ge 0$, let</p>
+    <p>$A(n)$: for every positive integer $b$ divisible by $a^n$, $a^{n+1} \mid (a+1)^b - 1$.</p>
+    <p><strong>Base case.</strong> $n = 0$: $a^0 = 1$ divides every $b$, and we need to see that $a \mid (a+1)^b - 1$. The remainder of $a + 1$ when divided by $a$ is $1$, so by what we learned about the remainder of a product, the remainder of $(a+1)^b$ is also $1$.</p>
+    <p><strong>Step.</strong> Suppose that $A(n)$ is true, and let $b$ be such that $a^{n+1} \mid b$, that is, $b = a^{n+1} t$. Then $b = a\,c$, where $c = a^n t$ is divisible by $a^n$. Let $x = (a+1)^c$; applying the hypothesis $A(n)$ to the number $c$ gives $a^{n+1} \mid x - 1$. On the other hand,
+    $$\begin{aligned}&(a+1)^b - 1 = x^a - 1\\ &\quad= (x - 1)\,(x^{a-1} + \dots + x + 1).\end{aligned}$$
+    The second factor consists of $a$ terms. Since $x = (a+1)^c$ has remainder $1$ when divided by $a$ (by the base case), every $x^j$ also has remainder $1$, so the second factor has the same remainder as the number $a \cdot 1 = a$, namely $0$: the second factor is divisible by $a$. So the product is divisible by $a^{n+1} \cdot a = a^{n+2}$, that is, $A(n+1)$ is true.</p>
+    <p>By the principle of induction, $A(n)$ is true for every $n \ge 0$, in particular for every positive $n$. (For example, $a = 2$, $b = 8$, $n = 3$: $3^8 - 1 = 6560 = 2^5 \cdot 205$, which is indeed divisible by $2^4$.)</p>
+    <p><strong>Why must the hypothesis cover every $b$?</strong> In the step we apply it not to the original $b$ but to the number $c = \frac ba$. Had we stated the claim for a single fixed $b$, the hypothesis would have been useless—this, too, is a form of the “prove something stronger&rdquo; principle.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="prove something stronger">
+  <p>a) Show that the inductive step for the statement
+  $$P_n = \frac12 \cdot \frac34 \cdot \frac56 \cdots \frac{2n-1}{2n} \le \frac{1}{\sqrt{3n}}$$
+  does not work directly.<br>
+  b) Instead, prove the stronger statement $P_n \le \frac{1}{\sqrt{3n+1}}$ for every positive integer $n$.</p>
+  <details class="hint"><p>In the step, $P_{k+1} = P_k \cdot \frac{2k+1}{2k+2}$. After squaring, compare the bound you get with the goal.</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> From the hypothesis $P_k \le \frac{1}{\sqrt{3k}}$ we get $P_{k+1} \le \frac{2k+1}{(2k+2)\sqrt{3k}}$. This would be at most $\frac{1}{\sqrt{3k+3}}$ if (squaring the positive sides and then cross-multiplying)
+    $$(2k+1)^2 \cdot 3(k+1) \le (2k+2)^2 \cdot 3k,$$
+    that is, after dividing by $3(k+1)$, $4k^2 + 4k + 1 \le 4k(k+1) = 4k^2 + 4k$. This is false: the step <em>never</em> works, even though the statement is true (by part b)).</p>
+    <p><strong>b)</strong> $n = 1$: $P_1 = \frac12 = \frac{1}{\sqrt4}$. Suppose that $P_k \le \frac{1}{\sqrt{3k+1}}$. Then $P_{k+1} \le \frac{2k+1}{(2k+2)\sqrt{3k+1}}$, and this is at most $\frac{1}{\sqrt{3k+4}}$ if
+    $$(2k+1)^2(3k+4) \le (2k+2)^2(3k+1).$$
+    Expanding:
+    $$\begin{aligned}&(4k^2 + 4k + 1)(3k + 4)\\ &\quad= 12k^3 + 28k^2 + 19k + 4,\\[4pt] &(4k^2 + 8k + 4)(3k + 1)\\ &\quad= 12k^3 + 28k^2 + 20k + 4,\end{aligned}$$
+    and $19k \le 20k$ is true. Hence $P_{k+1} \le \frac{1}{\sqrt{3(k+1)+1}}$, and by the principle of induction the statement holds for every $n$. Since $3n + 1 \gt 3n$, the statement of part a) follows as well.</p>
+    <p>The lesson is the same as for the sum $\sum \frac{1}{i^2}$: the bound $\frac{1}{\sqrt{3n}}$ has “no reserve,&rdquo; and the $+1$ is exactly as much as the step needs. (Numerical example: $P_{10} \approx 0.1762$, $\frac{1}{\sqrt{31}} \approx 0.1796$, $\frac{1}{\sqrt{30}} \approx 0.1826$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="Zeckendorf's theorem">
+  <p>Prove by strong induction that every positive integer can be written as a sum of <em>distinct</em> Fibonacci numbers in which no two Fibonacci numbers have consecutive indices (we use the numbers $F_2 = 1, F_3 = 2, F_4 = 3, \ldots$). Give such a representation of $100$ (separate the terms with semicolons).</p>
+  <div class="check" data-type="set" data-answer="89;8;3"></div>
+  <details class="hint"><p>Subtract from $n$ the largest Fibonacci number not exceeding it. How large can the remainder be?</p></details>
+  <details class="solution">
+    <p>Strong induction. $n = 1 = F_2$. Let $n \ge 2$, and suppose that every smaller positive integer can be written this way. Let $F_j$ ($j \ge 2$) be the largest Fibonacci number not exceeding $n$; so $F_j \le n \lt F_{j+1}$. If $n = F_j$, we are done. Otherwise $r = n - F_j$ is positive, less than $n$, and
+    $$r \lt F_{j+1} - F_j = F_{j-1}.$$
+    By the hypothesis, $r$ can be written as a sum of distinct Fibonacci numbers with no two consecutive indices. Each of these is at most $r \lt F_{j-1}$, so its index is at most $j - 2$: adding the term $F_j$ creates neither a repetition nor consecutive indices. So $n = F_j + r$ is a suitable representation.</p>
+    <p>$100$: the largest Fibonacci number not exceeding $100$ is $F_{11} = 89$, with $11$ left over; from this we take $F_6 = 8$, leaving $3 = F_4$. So $100 = 89 + 8 + 3$ (indices: $11$, $6$, $4$).</p>
+    <p>Remark: the representation is also unique (Zeckendorf’s theorem); to prove this, one has to show that a sum of Fibonacci numbers with distinct, nonconsecutive indices less than $j$ is always less than $F_{j}$—this also goes by induction.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="graphs">
+  <p>Prove that if every vertex of a graph has even degree, then the edges of the graph can be decomposed into (edge-)disjoint cycles, that is, into cycles no two of which share an edge and which together contain every edge exactly once.</p>
+  <details class="hint"><p>Induction on the number of edges. If there is an edge, find a cycle (longest path!), and delete its edges.</p></details>
+  <details class="solution">
+    <p>Strong induction on the number $e$ of edges. $e = 0$: there is nothing to decompose (the empty decomposition).</p>
+    <p>Let $e \ge 1$, and suppose that the statement holds for every graph with fewer edges in which all degrees are even. Delete the isolated vertices; in the remaining graph every degree is even and positive, hence at least $2$. This graph contains a cycle: take a longest path $v_0, v_1, \ldots, v_t$ ($t \ge 1$, because there is an edge). The degree of $v_0$ is at least $2$, so it has a neighbor $w$ different from $v_1$. If $w$ were not on the path, then $w, v_0, \ldots, v_t$ would be a longer path; so $w = v_i$ for some $i \ge 2$, and $v_0, v_1, \ldots, v_i$ is a cycle.</p>
+    <p>Delete the edges of the cycle. The degree of every vertex of the cycle decreases by $2$, and the degrees of the other vertices do not change, so every degree stays even, and the number of edges has decreased. By the hypothesis, the edges of the remaining graph can be decomposed into disjoint cycles; adding the deleted cycle to these gives a decomposition of the original graph.</p>
+    <p>Here tearing down is natural: in the step we delete something whose deletion preserves the condition (even degrees). Deleting a single edge would spoil it—that is why we need to take a whole cycle.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="polygon">
+  <p>A convex polygon has been cut into triangles by non-crossing diagonals. Prove that the vertices of the polygon can be colored with three colors so that the three vertices of every triangle get three different colors.</p>
+  <details class="hint"><p>Strong induction on the number of vertices, using the cut from the proof of the triangulation theorem. Color the two parts separately, then “match up&rdquo; the colors!</p></details>
+  <details class="solution">
+    <p>Strong induction on the number $n$ of vertices. $n = 3$: the three vertices get three different colors.</p>
+    <p>Let $n \ge 4$, and suppose that the statement holds for every triangulated convex polygon with fewer vertices. As in the theorem, there is a diagonal $AB$ that is used, which cuts the polygon into two convex polygons with fewer than $n$ vertices each, both triangulated by the other diagonals. By the hypothesis, the vertices of each part can be colored properly. The segment $AB$ is a side of both parts, so in each part it belongs to some triangle—hence $A$ and $B$ have different colors in both colorings.</p>
+    <p>In the coloring of the second part, swap the colors (by a permutation of the three colors) so that $A$ and $B$ get the same colors as in the first part—this is possible because they have different colors in both parts. Permuting the colors does not spoil the coloring of the second part. The two colorings now agree on the only common pair of vertices, $A$ and $B$, so together they give a coloring of the whole polygon. Every triangle lies in one of the parts, so its vertices got three different colors.</p>
+    <p>Remark: this coloring is the key to Steve Fisk’s short 1978 proof of the “art gallery theorem&rdquo; (Chvátal, 1975): an art gallery shaped like a polygon with $n$ vertices (not necessarily convex) can always be guarded by $\floor{n/3}$ guards.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Kürschák 1967/2">
+  <p>A convex polygon has been cut into triangles by non-crossing diagonals so that every vertex of the polygon is a vertex of an odd number of triangles. Prove that the number of sides of the polygon is divisible by $3$.</p>
+  <details class="hint"><p>First show (following the previous problem, by strong induction) that the triangles can be colored black and white so that triangles sharing a side have different colors. What does the condition say about the colors of the triangles around a vertex?</p></details>
+  <details class="solution">
+    <p><strong>Step 1: two colors for the triangles.</strong> By strong induction on the number $n$ of vertices, we show that the triangles of any triangulated convex $n$-gon can be colored black and white so that any two triangles sharing a side have different colors. $n = 3$: there is a single triangle; color it black. Let $n \ge 4$, and suppose that the statement holds for every triangulated convex polygon with fewer vertices. By the proof of the triangulation theorem, there is a diagonal $AB$ that is used, which cuts the polygon into two smaller triangulated convex polygons; by the hypothesis, each part can be colored properly. Two triangles in different parts can share only the side $AB$ (every other diagonal runs inside one of the parts, and on both of its sides there are triangles of that part). There is one triangle on each side of $AB$; if these have the same color, we swap the color of every triangle in the second part. This spoils nothing inside the second part, and now the coloring of the whole polygon is proper.</p>
+    <p><strong>Step 2: around the vertices.</strong> The diagonals from a vertex $V$ cut the angle at $V$ into “sectors,&rdquo; and each sector contains exactly one triangle with vertex $V$; the triangles in neighboring sectors share the diagonal between them as a side. So the colors of the triangles around $V$ alternate. Since there is an odd number of them, the first and the last—the two that contain the two sides of the polygon starting at $V$—have the same color. Thus at every vertex the two adjacent sides of the polygon belong to triangles of the same color, and going around the polygon we get: <em>every</em> side of the polygon is a side of a triangle of the same color, say black.</p>
+    <p><strong>Step 3: counting.</strong> Let $f$ be the number of black triangles, $w$ the number of white triangles, and $d$ the number of diagonals. Every side of the polygon is a side of exactly one triangle (and that triangle is black), and every diagonal is a side of exactly two triangles: one black and one white. Counting the sides of the black triangles gives $3f = n + d$, and counting the sides of the white ones gives $3w = d$. Subtracting, $n = 3(f - w)$, so $3 \mid n$.</p>
+    <p>Remark: here the induction proves an <em>auxiliary statement</em> (the 2-colorability), and the essential step is a double count. In competition problems it is common for induction to “only&rdquo; produce a well-chosen structure.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="folklore">
+  <p>There are $n$ gas stations along a circular track. Together the stations hold exactly as much gas as a car needs for one full lap. Prove that there is a station from which the car, starting with an empty tank (and always taking all the gas at each station), can go all the way around in one direction. (The tank can hold any amount of gas.)</p>
+  <details class="hint"><p>Induction on $n$. There is a station whose gas is enough to reach the next station. What happens if we “merge&rdquo; this station with the next one?</p></details>
+  <details class="solution">
+    <p>Induction on $n$. $n = 1$: at the only station we take all the gas, which is exactly enough for one lap.</p>
+    <p>Let $n \ge 2$, and suppose that the statement holds for $n - 1$ stations (in any arrangement). There is a station $A$ whose gas is enough to reach the next station $B$ in the direction of travel: indeed, if every station had less gas than the distance to the next station requires, then adding these up, the total gas would be less than one full lap—a contradiction.</p>
+    <p>Set up a new problem with $n - 1$ stations: eliminate station $B$, and move its gas to $A$. The total amount of gas has not changed, so by the hypothesis there is a station $S$ (not $B$) from which one can go all the way around in the new problem. We show that in the original problem one can also start from $S$. The two trips are identical up to station $A$. If in the new problem we arrive at $A$ with $f \ge 0$ gas, the same holds in the original; there, after taking $A$’s gas, we have at least as much gas as $A$ held, which is enough to reach $B$. Taking $B$’s gas there, we will have the same amount of gas as in the new problem at the same point (there, we took both supplies at $A$, and since then we have used the same amount). From there on the two trips are identical again. (If $S = A$, the same argument works with $f = 0$.) So in the original problem, too, one can go all the way around starting from $S$.</p>
+    <p>Here the induction reduces <em>the size of the problem</em> by a clever merge that preserves the condition (total gas = one lap).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="forward–backward induction">
+  <p>Let $a_1, a_2, \ldots, a_n \ge 0$, and let $G = \sqrt[n]{a_1 a_2 \cdots a_n}$ be their geometric mean. Prove by forward–backward induction that
+  $$(1 + a_1)(1 + a_2)\cdots(1 + a_n) \ge (1 + G)^n.$$</p>
+  <details class="hint"><p>For $n = 2$, expand both sides. In the “backward&rdquo; step, add their geometric mean to the $n - 1$ numbers as the $n$th number!</p></details>
+  <details class="solution">
+    <p>Let $P(n)$ denote the statement for $n$ numbers. $P(1)$ is obvious (equality).</p>
+    <p><strong>$P(2)$.</strong> $(1 + a)(1 + b) = 1 + a + b + ab$ and $\bigl(1 + \sqrt{ab}\bigr)^2 = 1 + 2\sqrt{ab} + ab$, and by the AM–GM inequality for two numbers, $a + b \ge 2\sqrt{ab}$.</p>
+    <p><strong>Forward: $P(m) \Rightarrow P(2m)$.</strong> Let $a_1, \ldots, a_{2m} \ge 0$, and $c_j = \sqrt{a_{2j-1}a_{2j}}$ ($j = 1, \ldots, m$). By $P(2)$, $(1 + a_{2j-1})(1 + a_{2j}) \ge (1 + c_j)^2$, so (the symbol $\prod$ denotes a product, just as $\sum$ denotes a sum: $\prod_{i=1}^{n} x_i = x_1 x_2 \cdots x_n$)
+    $$\begin{aligned}\prod_{i=1}^{2m}(1 + a_i) &\ge \Bigl(\prod_{j=1}^{m}(1 + c_j)\Bigr)^2\\ &\ge (1 + G_c)^{2m},\end{aligned}$$
+    where in the last step we applied $P(m)$ to the numbers $c_j$ (squaring an inequality between nonnegative sides), and $G_c$ is the geometric mean of the $c_j$. By the rules for radicals, $G_c = \sqrt[m]{\sqrt{a_1 a_2 \cdots a_{2m}}} = \sqrt[2m]{a_1 \cdots a_{2m}} = G$.</p>
+    <p><strong>Backward: $P(m) \Rightarrow P(m-1)$ ($m \ge 2$).</strong> Let $a_1, \ldots, a_{m-1} \ge 0$ with geometric mean $G$, and let $a_m = G$. Then $a_1 \cdots a_m = G^{m-1}\cdot G = G^m$, so the geometric mean of the $m$ numbers is also $G$. By $P(m)$,
+    $$\prod_{i=1}^{m-1}(1 + a_i)\cdot(1 + G) \ge (1 + G)^m,$$
+    and dividing by $1 + G \gt 0$ gives $\prod_{i=1}^{m-1}(1 + a_i) \ge (1 + G)^{m-1}$, which is $P(m-1)$.</p>
+    <p>By the scheme of forward–backward induction, $P(n)$ is true for every $n \ge 2$ (and for $n = 1$ as well).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="Kürschák 1960/2">
+  <p>In the infinite sequence $a_1, a_2, a_3, \ldots$ of positive integers, $a_1 = 1$, and for every $k \ge 2$,
+  $$a_k \le 1 + a_1 + a_2 + \dots + a_{k-1}.$$
+  Prove that every positive integer can be written as a sum of some terms of the sequence with distinct indices (a single term is also allowed).</p>
+  <details class="hint"><p>Prove something stronger! Let $S_k = a_1 + \dots + a_k$. Show by induction on $k$ that each of the numbers $1, 2, \ldots, S_k$ can be written as a sum of distinct terms chosen from the first $k$ terms.</p></details>
+  <details class="solution">
+    <p>A direct induction “on $n$&rdquo; is hard to get going: if we have already written $n - 1$ as such a sum, it is not clear how to write $n$. So we prove a stronger statement, which also tells us <em>which</em> terms the number is made from. Let $S_k = a_1 + a_2 + \dots + a_k$, and let</p>
+    <p>$B(k)$: each of the numbers $1, 2, \ldots, S_k$ can be written as a sum of distinct terms chosen from $a_1, \ldots, a_k$.</p>
+    <p><strong>Base case.</strong> $k = 1$: $S_1 = 1 = a_1$.</p>
+    <p><strong>Step.</strong> Suppose that $B(k)$ is true, and let $1 \le t \le S_{k+1} = S_k + a_{k+1}$. If $t \le S_k$, then by the hypothesis $t$ can be written using the first $k$ terms. If $S_k \lt t \le S_k + a_{k+1}$, then consider the number $t - a_{k+1}$. For it, $t - a_{k+1} \le S_k$, and by the condition $a_{k+1} \le 1 + S_k$, so
+    $$t - a_{k+1} \ge (S_k + 1) - (1 + S_k) = 0.$$
+    If $t - a_{k+1} = 0$, then $t = a_{k+1}$ is a one-term sum. Otherwise $1 \le t - a_{k+1} \le S_k$, so by the hypothesis $t - a_{k+1}$ can be written as a sum of distinct terms chosen from the first $k$ terms; adding $a_{k+1}$ to this gives a representation of $t$, and the terms still have distinct indices. So $B(k+1)$ is true.</p>
+    <p>By the principle of induction, $B(k)$ is true for every $k$. Since every term is at least $1$, we have $S_k \ge k$, so for any positive integer $n$ there is a $k$ with $n \le S_k$ (for example, $k = n$), and by $B(k)$, $n$ can be written in the required way.</p>
+    <p>Remark: the sequence $a_k = 2^{k-1}$ is the borderline case of the condition (equality always holds); for it, the statement says that every positive integer can be written as a sum of distinct powers of two—this is the binary number system.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Strong induction:</strong> the inductive hypothesis is all the earlier cases. You need as many base cases as there are values of $m$ for which the step does not work (where it would reach below $n_0$). It is equivalent to the method of the minimal counterexample.</li>
+    <li><strong>If you get stuck, prove something stronger:</strong> a stronger statement has a stronger hypothesis. A sharper bound ($s_n \le 2 - \frac1n$), a more general object (every $n$; any removed square), more information carried over.</li>
+    <li><strong>An invariant as the hypothesis:</strong> the statement “it does not change from step to step&rdquo; is an induction on the number of steps; in games, the hypothesis is the characterization of the losing positions.</li>
+    <li><strong>The minimal counterexample:</strong> if from every counterexample we can produce a smaller one, there is no counterexample ($x^3 + 3y^3 = 9z^3$). Forward–backward induction: $m \to 2m$ and $m \to m - 1$.</li>
+    <li><strong>Two variables:</strong> induction on the sum, nested induction, or induction on some size (e.g., the product); the base cases are the edges of the grid of pairs (the number of lattice paths, the two-pile king game).</li>
+    <li><strong>Graphs, boards, polygons:</strong> always start from an arbitrary large case and <em>tear it down</em>, and check that the smaller case satisfies the conditions (half of the edges crossing, L-trominoes, triangulation).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

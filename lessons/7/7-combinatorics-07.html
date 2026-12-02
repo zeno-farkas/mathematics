@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processes and Algorithms</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-07">
+<main class="lesson">
+
+<h1>Processes and Algorithms</h1>
+<p class="lead">About a system that changes step by step, olympiad problems usually ask three questions: Does it terminate? What is the final state (and does it depend on our choices)? Can a desired state be produced? In this lesson we give tools for all three: monovariants and lexicographic order for termination, the diamond property for independence of order, greedy algorithms and algorithms broken into smaller steps for constructions, and finally the pigeonhole principle for cyclic processes.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Place $N$ chips on the point $0$ of the number line. In one step, we choose an integer point holding at least two chips and move one chip from it to the left neighboring point and one to the right neighboring point. We say that the point <strong>fires</strong> (this is known as <em>chip-firing</em>). When no point holds two chips anymore, the process stops.</p>
+<p>Three questions suggest themselves. Does the process always stop? Is the final state the same no matter how we choose the points that fire? And how many steps does it take? Try it!</p>
+
+<figure class="geo" data-bbox="-7.7,8.4,7.7,-2.4" data-hint="Click a column holding at least two chips (shown in red). Use the slider to set the number of chips.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const XM = 7, NMAX = 13, DY = 0.5, Y0 = 0.38;
+    let cnt = {}, steps = 0, N = 0;
+    const sl = b.create('slider', [[-7.2, 7.6], [-3.6, 7.6], [1, 8, NMAX]], {snapWidth: 1, withLabel: false, size: narrow ? 6 : 8});
+    b.create('text', [-3.1, 7.6, () => 'N = ' + Math.round(sl.Value())], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('segment', [[-XM - 0.5, 0], [XM + 0.5, 0]], {...T, strokeColor: C.fg, strokeWidth: 2});
+    for (let s = -XM; s <= XM; s++) {
+      b.create('segment', [[s, -0.12], [s, 0.12]], {...T, strokeColor: C.muted, strokeWidth: 1.5});
+      b.create('text', [s, -0.55, String(s).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 2, strokeColor: C.muted});
+    }
+    const ur = Math.max(3, Math.round(0.2 * b.unitX));
+    const chips = [];
+    for (let i = 0; i < NMAX; i++) chips.push(b.create('point', [0, Y0 + i * DY], {...T, name: '', withLabel: false, size: ur, fillColor: C.blue, strokeColor: C.blue}));
+    const fireable = () => Object.keys(cnt).map(Number).filter((s) => cnt[s] >= 2);
+    const status = () => fireable().length ? 'firings: ' + steps : 'firings: ' + steps + ' · stable';
+    const st = b.create('text', [0.4, 7.6, status], {...T, anchorY: 'middle', fontSize: fs});
+    const draw = () => {
+      let i = 0;
+      for (let s = -XM; s <= XM; s++) {
+        const c = cnt[s] || 0;
+        for (let k = 0; k < c && i < NMAX; k++, i++) {
+          chips[i].setPosition(JXG.COORDS_BY_USER, [s, Y0 + k * DY]);
+          const col = c >= 2 ? C.red : C.blue;
+          chips[i].setAttribute({visible: true, fillColor: col, strokeColor: col});
+        }
+      }
+      for (; i < NMAX; i++) chips[i].setAttribute({visible: false});
+      st.setAttribute({strokeColor: fireable().length ? C.fg : C.green});
+      b.update();
+    };
+    const reset = () => { N = Math.round(sl.Value()); cnt = {0: N}; steps = 0; draw(); };
+    const fire = (s) => {
+      if ((cnt[s] || 0) < 2) return false;
+      cnt[s] -= 2; cnt[s - 1] = (cnt[s - 1] || 0) + 1; cnt[s + 1] = (cnt[s + 1] || 0) + 1; steps++;
+      return true;
+    };
+    const rnd = () => { const f = fireable(); if (!f.length) return false; return fire(f[Math.floor(Math.random() * f.length)]); };
+    b.on('down', (e) => {
+      const c = b.getUsrCoordsOfMouse(e);
+      if (c[1] < -0.25 || c[1] > 7.0) return;
+      if (fire(Math.round(c[0]))) draw();
+    });
+    sl.on('drag', () => { if (Math.round(sl.Value()) !== N) reset(); });
+    sl.on('up', () => { if (Math.round(sl.Value()) !== N) reset(); });
+    let bxx = -7.4;
+    const btn = (label, fn) => {
+      const e = b.create('button', [bxx, -1.6, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      const w = e.rendNode.getBoundingClientRect().width || (label.length * 0.62 * fs + 26);
+      bxx += (w + 10) / b.unitX;
+    };
+    btn('Random step', () => { rnd(); draw(); });
+    btn('Run to end', () => { let g = 0; while (rnd() && g < 5000) g++; draw(); });
+    btn('Reset', reset);
+    reset();
+  </script>
+  <figcaption>Chip-firing on the number line. A chip is red if its point can fire. Click the points to fire them in any order you like, or use random steps. Notice that the same starting position always leads to the same final state and the same number of firings.</figcaption>
+</figure>
+
+<p>After a few experiments we have a strong conjecture. The process always stops. At the end, every chip sits on its own point, on consecutive points (for even $N$ with a single hole, at the point $0$). And the number of steps is always the same as well. Experimenting cannot prove this, since the number of possible choices is enormous. One goal of this lesson is to prove all three claims rigorously.</p>
+<p>The other goal is the reverse. Often we do not have to analyze a given process; instead, we must devise an <em>algorithm</em> that produces a desired state. In IMO 2010/5, for example, starting from six boxes we must arrange for the last one to contain exactly $2010^{2010^{2010}}$ coins. Only a well-chosen algorithm built from “macro-steps&rdquo; can show this. By the end of the lesson we will have these tools at hand:</p>
+<ul>
+  <li><strong>termination</strong>: a nonnegative integer monovariant, a lexicographically decreasing pair of numbers, a boundedness lemma;</li>
+  <li><strong>independence of order</strong>: the diamond property and its consequence: “either it always ends in the same place, or it never ends&rdquo;;</li>
+  <li><strong>greedy algorithm</strong>: correctness proved by a certificate or by an exchange argument;</li>
+  <li><strong>algorithm as a proof</strong>: loop invariant, bounding the number of steps, breaking into smaller steps;</li>
+  <li><strong>cyclic processes</strong>: with finitely many states, the pigeonhole principle gives periodicity.</li>
+</ul>
+
+<h2>The Language of Processes</h2>
+<p>To make the proofs precise, let us fix the terminology.</p>
+
+<div class="box def" data-title="process, run, final state">
+  <p>A <strong>process</strong> is given by a set of states and the allowed <strong>moves</strong> (steps): for every state $X$ we specify which states $Y$ can be reached from it in one step. We write this as $X \to Y$.</p>
+  <p>A state is a <strong>final state</strong> if no move is allowed from it. A <strong>run</strong> starting from a state $X_0$ is a finite or infinite sequence of states $X_0 \to X_1 \to X_2 \to \dots$ in which every step is allowed and which cannot be continued: if it is finite, its last term is a final state. The <strong>length</strong> of a run is its number of steps.</p>
+  <p>The process is <strong>deterministic</strong> if from every state that is not final there is exactly one move. In that case exactly one run starts from each state.</p>
+</div>
+
+<p>Competition problems almost always ask one of the following questions:</p>
+<ol>
+  <li><strong>Termination.</strong> Is every run finite? (A weaker question: is there a finite run?) If so, how long can it be?</li>
+  <li><strong>Final state.</strong> Does every run end in the same final state? What is that state?</li>
+  <li><strong>Reachability.</strong> Can a given state be reached? A “yes&rdquo; answer requires a construction, that is, an algorithm; a “no&rdquo; answer requires an invariant or a semi-invariant.</li>
+  <li><strong>Long-term behavior.</strong> If the process does not stop, what happens to it? Does it return to the initial state?</li>
+</ol>
+
+<div class="box note" data-title="the toolkit so far">
+  <p>From the lesson <a href="../6/6-combinatorics-04.html">Advanced Invariants and Potential Functions</a> and the earlier lessons on monovariants, we use the following:</p>
+  <ul>
+    <li><strong>invariant</strong>: does not change in any single step; if its value in the target state is different, the target is unreachable;</li>
+    <li><strong>monovariant</strong>: a quantity that changes in one direction only; if it is a nonnegative integer that strictly decreases at every step, the process terminates;</li>
+    <li><strong>potential</strong>: a real-valued quantity that is bounded below and decreases by at least some fixed $\delta \gt 0$ at every step;</li>
+    <li><strong>lexicographic order</strong>: among $m$-tuples of nonnegative integers of fixed length, there is no infinite lexicographically strictly decreasing sequence.</li>
+  </ul>
+  <p>And the <a href="../6/6-combinatorics-06.html">extremal principle</a> says that a finite set always has a largest and a smallest element. This will be decisive for cyclic processes.</p>
+</div>
+
+<h2>Termination: A Monovariant and Lexicographic Decrease</h2>
+<p>We begin with a summary theorem that collects the three most common sources of termination in one place.</p>
+
+<div class="box thm" data-title="three sources of termination">
+  <p>Let a process and an initial state $X_0$ be given.</p>
+  <ol type="a">
+    <li>If there is a nonnegative integer-valued quantity $\Phi$ that every step decreases by at least $1$, then every run starting from $X_0$ consists of at most $\Phi(X_0)$ steps.</li>
+    <li>If we assign to every state an $m$-tuple $(\Phi_1, \dots, \Phi_m)$ of nonnegative integers of fixed length, and this tuple strictly decreases lexicographically at every step, then every run is finite.</li>
+    <li>If the set $H$ of states reachable from $X_0$ is finite, and there is a quantity $\Phi$ (possibly real-valued) that every step strictly increases, then every run consists of at most $\abs{H} - 1$ steps, where $\abs{H}$ is the number of elements of $H$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Parts a) and b) are known from earlier lessons. Proof of c): along a run, $\Phi$ strictly increases, so no state can occur in it twice. Every term of the run lies in $H$, so it has at most $\abs{H}$ terms, that is, at most $\abs{H} - 1$ steps.</p>
+</div>
+
+<p>Which one should we choose? If a quantity improves at every step, a) is the best, since it also bounds the number of steps. Often, however, the “natural&rdquo; quantity does not change in some steps. In that case those steps improve a <em>second</em> quantity, and we put the two into a lexicographically ordered pair: the more important one in the first position, and in the second position the one that matters only when the first did not change. This is the most common application of b).</p>
+
+<div class="box example" data-title="ISL 2012, C1">
+  <p><strong>Problem.</strong> Positive integers are written in a row. In one step we choose two adjacent numbers, $x$ and the number $y$ immediately to its right, with $x \gt y$, and replace the pair $(x, y)$ by either $(y + 1, x)$ or $(x - 1, x)$. Prove that only finitely many steps can be made.</p>
+  <p><strong>How could we come up with this?</strong> Let us see what a step does to the sum $S$ of the numbers. A step of the first kind increases $S$ by exactly $1$; a step of the second kind increases it by $(x - 1) - y \ge 0$. So the sum never decreases, but it does not always increase either: if $y = x - 1$, then a step of the second kind replaces the pair $(x,\, x - 1)$ by $(x - 1,\, x)$, that is, it simply swaps the two numbers. In that case some other quantity must improve. The swap “sorts,&rdquo; so the obvious candidate is the number of inversions.</p>
+  <p><strong>The numbers are bounded.</strong> Let $n$ be the number of numbers, $m$ the smallest and $M$ the largest initial number. We claim that throughout the process every number stays in the interval $\intcc{m}{M}$. If this holds before a step, it holds after it as well: the new numbers are $y + 1$, $x$, and $x - 1$, and here $m \le y \lt y + 1 \le x \le M$, and also $x - 1 \ge y \ge m$. Hence always $S \le nM$.</p>
+  <p><strong>The inversions.</strong> Call a pair of positions $(i, j)$ an inversion if $i \lt j$ and the number in the $i$th position is greater than the one in the $j$th. Let $I$ denote the number of inversions; it is a nonnegative integer. If we swap two different numbers in adjacent positions, $I$ changes by exactly $1$. Indeed, the relative order of the numbers in these two positions is reversed, while against any outside position the two positions together compare the same two numbers as before, only with their roles exchanged.</p>
+  <p><strong>The monovariant.</strong> Assign to every state the pair of nonnegative integers $(nM - S,\ I)$. If the step increases $S$, the first entry of the pair decreases. If it does not, then by the above $y = x - 1$, and the step is an adjacent swap that removes the inversion $(x,\, x - 1)$: the first entry does not change, and $I$ decreases by $1$. So the pair strictly decreases lexicographically at every step, and by part b) of the theorem the process terminates.</p>
+  <p><strong>Number of steps.</strong> The sum $S$ lies between $nm$ and $nM$, and every increasing step adds at least $1$ to it, so there are at most $n(M - m)$ increasing steps. Between two increasing steps (and before the first and after the last) only swaps occur, each of which decreases $I$, so each such stretch contains at most $\frac{n(n-1)}{2}$ swaps. In total, at most
+  $$\bigl(n(M - m) + 1\bigr)\left(\frac{n(n-1)}{2} + 1\right)$$
+  steps can occur.</p>
+  <p><strong>What should we watch out for?</strong> $S$ alone is not enough: all we know about it is that it does not decrease, and without a second coordinate the swaps could repeat forever. $I$ alone is not enough either, because a step of the first kind can increase it.</p>
+</div>
+
+<p>In the second example the monovariant is obvious, but it is not bounded by itself. In such cases we first have to prove a <em>boundedness lemma</em>. The typical tool for this is to examine the “last event.&rdquo;</p>
+
+<div class="box thm" data-title="chip-firing terminates">
+  <p>If finitely many chips sit on the integer points of the number line, then every run of chip-firing is finite.</p>
+</div>
+<div class="box proof">
+  <p>Let the number of chips be $N$, and suppose that initially all of them sit on integer points of the interval $\intcc{m}{M}$.</p>
+  <p><em>Observation 1.</em> If at some moment a chip sits at a point $p \gt M$, then every point $s$ with $M \le s \lt p$ has already fired. Indeed, initially there are no chips at points greater than $s$, and a chip can enter this range only when the point $s$ fires: firing a point $t$ puts chips on $t - 1$ and $t + 1$, and $t + 1 \gt s \ge t$ holds only for $t = s$.</p>
+  <p><em>Observation 2.</em> If two adjacent points $s$ and $s + 1$ have both fired, then from then on at least one of them always holds a chip. Indeed, consider the most recent firing of the two. If it was a firing of $s$, then it put a chip on $s + 1$, and $s + 1$ has not fired since, so it has not lost any chips: at least one chip sits there. If $s + 1$ fired last, then in the same way a chip sits on $s$.</p>
+  <p><em>The bound.</em> At a given moment, let the rightmost chip be at the point $p$, and suppose that $p \gt M$. By Observation 1, the points $M, M + 1, \dots, p - 1$ have all fired already. Divide these $p - M$ points into adjacent pairs, starting with the pair $p - 1, p - 2$. There are at least $\frac{p - M - 1}{2}$ disjoint pairs, and by Observation 2 each of them holds a chip. Together with the chip at $p$,
+  $$\begin{gathered} N \ge \frac{p - M - 1}{2} + 1, \\ \text{that is,}\quad p \le M + 2N - 1. \end{gathered}$$
+  Similarly, the leftmost chip cannot be farther left than $m - 2N$. So every chip always lies in the interval $\intcc{m - 2N}{M + 2N}$.</p>
+  <p><em>The monovariant.</em> Let $Q$ be the sum of the squares of the chips’ positions (each chip contributes the square of its own position). When the point $s$ fires, two chips move from $s$ to $s - 1$ and to $s + 1$, so the change in $Q$ is
+  $$(s - 1)^2 + (s + 1)^2 - 2s^2 = 2.$$
+  So $Q$ increases by exactly $2$ at every step. By the bound, $Q \le N K^2$, where $K = \max(\abs{m}, \abs{M}) + 2N$. The quantity $\Phi = NK^2 - Q$ is a nonnegative integer and decreases by $2$ at every step, so by part a) of the theorem the run consists of at most $\frac{NK^2}{2}$ steps.</p>
+</div>
+
+<p>The proof also yields an important by-product. Since $Q$ increases by exactly $2$ with every firing, the length of a run that terminates is</p>
+$$\frac{Q_{\text{final}} - Q_{\text{initial}}}{2}.$$
+<p>So if it turns out that the final state does not depend on the order, then neither does the number of steps. This is what we prove next.</p>
+
+<div class="box method" data-title="how to find a monovariant for termination">
+  <ol>
+    <li>Write down what <em>one</em> step does to the simplest quantities: the sum, the sum of squares, the count, the largest element, the number of inversions. For chip-firing the change in the sum of squares is constant, which is the best case.</li>
+    <li>If the quantity merely “does not get worse,&rdquo; find the steps in which it does not improve, and look for a second quantity for them. The two together form a lexicographic pair.</li>
+    <li>If the quantity increases but does not appear to be bounded, prove a boundedness lemma. It often works to look at the <em>last</em> change of a square or a point: we know a lot about what happens after it.</li>
+    <li>Always check <em>every</em> kind of step, and also check that the quantity really is an integer (or at least changes by a fixed $\delta$).</li>
+  </ol>
+</div>
+
+<h2>Independence of Order: The Diamond Property</h2>
+<p>Why is the final state of chip-firing always the same? If two different points can both fire, then firing one of them does not prevent the other from firing, since the other point can at most receive chips. Moreover, the result of the two firings does not depend on their order. This local property has global consequences.</p>
+
+<div class="box def" data-title="diamond property">
+  <p>A process has the <strong>diamond property</strong> if for every state $X$ and any two moves $X \to Y$ and $X \to Z$ with $Y \ne Z$, there is a state $W$ such that $Y \to W$ and $Z \to W$, each in a <em>single</em> step.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="On the left, the diamond: from X to Y and to Z, and from each of these to W in one step. On the right, a counterexample: a and b can step to each other, from a to c, and from b to d; c and d are final states.">
+    <defs><marker id="nyil7k-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <line x1="111.9" y1="36.9" x2="59.4" y2="94.6" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="128.1" y1="36.9" x2="180.6" y2="94.6" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="58.1" y1="113.9" x2="103.7" y2="164" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#nyil7k-a)" stroke-dasharray="5 4"/>
+    <line x1="181.9" y1="113.9" x2="136.3" y2="164" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#nyil7k-a)" stroke-dasharray="5 4"/>
+    <text x="120" y="34" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">X</text>
+    <text x="50" y="111" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">Y</text>
+    <text x="190" y="111" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">Z</text>
+    <text x="120" y="188" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">W</text>
+    <line x1="352" y1="43" x2="446" y2="43" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="448" y1="57" x2="354" y2="57" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="340" y1="62" x2="340" y2="151" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="460" y1="62" x2="460" y2="151" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <text x="340" y="56" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">a</text>
+    <text x="460" y="56" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">b</text>
+    <text x="340" y="171" text-anchor="middle" font-size="22" font-style="italic" fill="var(--warn)">c</text>
+    <text x="460" y="171" text-anchor="middle" font-size="22" font-style="italic" fill="var(--warn)">d</text>
+    <line x1="268" y1="15" x2="268" y2="190" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 4"/>
+  </svg>
+  <figcaption>On the left, the diamond property: after two different moves, one further move from each leads to a common state. On the right, a process in which “branches&rdquo; come back together only after many steps, and there are two different final states ($c$ and $d$); we return to this under <em>Common Mistakes</em>.</figcaption>
+</figure>
+
+<div class="box thm" data-title="diamond lemma">
+  <p>Suppose that the process has the diamond property and that from the state $X$ there is a run of $k$ steps ending in a final state. Then <strong>every</strong> run starting from $X$ consists of exactly $k$ steps and ends in the same final state.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $k$. If $k = 0$, then $X$ is a final state, and the only run is the one-term sequence $X$.</p>
+  <p>Let $k \ge 1$, and suppose the claim holds for $k - 1$. Let $X \to Y_1 \to \dots \to T$ be the given run of $k$ steps, where $T$ is a final state, and let $X \to Z_1 \to Z_2 \to \dots$ be an arbitrary run. (It has a first step, because $X$ is not a final state.) From $Y_1$ there is a run of $k - 1$ steps ending in $T$, so by the inductive hypothesis every run starting from $Y_1$ ends in $T$ after exactly $k - 1$ steps.</p>
+  <p>If $Z_1 = Y_1$, then the run $Z_1 \to Z_2 \to \dots$ starts from $Y_1$, so it ends in $T$ after $k - 1$ steps, and we are done.</p>
+  <p>If $Z_1 \ne Y_1$, then by the diamond property there is a $W$ with $Y_1 \to W$ and $Z_1 \to W$. (This cannot happen for $k = 1$, because then $Y_1 = T$ is a final state, and there is no move from it.) Take an arbitrary run starting from $W$. Prefixing it with the step $Y_1 \to W$ gives a run starting from $Y_1$, which therefore ends in $T$ after $k - 1$ steps. So the run starting from $W$ ends in $T$ after $k - 2$ steps. But then $Z_1 \to W \to \dots \to T$ is a run of $k - 1$ steps starting from $Z_1$ and ending in a final state. Applying the inductive hypothesis now to $Z_1$: the run $Z_1 \to Z_2 \to \dots$ also ends in $T$ after $k - 1$ steps. Hence the run $X \to Z_1 \to \dots$ ends in $T$ after $k$ steps.</p>
+</div>
+
+<div class="box cor" data-title="either always or never">
+  <p>In a process with the diamond property, from a given initial state either every run is finite, in which case all of them have the same length and end in the same final state, or every run is infinite.</p>
+</div>
+
+<p>The corollary is useful in two directions. If we want to show that the process <em>always</em> terminates, it suffices to exhibit a <em>single</em> terminating run. And if we are looking for the final state, we may carry out the steps in whatever order makes the computation most convenient.</p>
+
+<p>We now define chip-firing on an arbitrary graph as well, because circular arrangements also occur in the problems. Chips sit on the vertices of a graph. (We assume that every vertex has a neighbor and that each has only finitely many.) A vertex $v$ <strong>can fire</strong> if it holds at least as many chips as its degree; when it fires, it gives one chip to each of its neighbors. The number line is the special case in which the vertices are the integers and each vertex is joined to the two neighboring integers.</p>
+
+<div class="box thm" data-title="chip-firing is independent of order">
+  <p>On any graph, chip-firing has the diamond property. Hence from a given initial position either every run is finite, with the same number of firings and the same final state, or every run is infinite. On the number line with finitely many chips, the first case holds.</p>
+</div>
+<div class="box proof">
+  <p>In the position $X$, let $u$ and $v$ be two different vertices that can fire, and let $Y$ be the position after $u$ fires and $Z$ the position after $v$ fires. When $u$ fires, $v$ loses no chips (if it is a neighbor of $u$, it even gains one), so in $Y$ it still has at least as many chips as its degree: it can fire in $Y$. Similarly, $u$ can fire in $Z$. The same thing happens in both orders: $u$ loses as many chips as its degree, its neighbors gain one each, and then the same happens with $v$. The changes in the chip counts add up, so the two orders lead to the same position $W$. The diamond lemma and its corollary give the rest. On the number line, the existence of a finite run is guaranteed by the previous theorem.</p>
+</div>
+
+<div class="box example" data-title="$N$ chips at the point $0$">
+  <p><strong>Problem.</strong> Find the final state and the number of firings if initially $N$ chips sit at the point $0$.</p>
+  <p><strong>1. Symmetry for free.</strong> Reflect every position of a run in the point $0$. This is also a valid run, from the same initial position, and its final state is the mirror image of the original one. Since the final state is unique, it is <em>its own mirror image</em>: the final state is symmetric about $0$. Here uniqueness gave us a statement that would be hard to prove directly.</p>
+  <p><strong>2. A convenient order.</strong> By uniqueness, it suffices to compute a <em>single</em> run. For this we use the following lemma. A <em>block</em> is an interval $\intcc{a}{b}$ each of whose integer points holds exactly one chip, with no chips anywhere else.</p>
+  <div class="box lemma" data-title="a block with one extra chip">
+    <p>If we put one more chip on a point $c$ of the block $\intcc{a}{b}$ ($a \le c \le b$), then in the final state every integer point of the interval $\intcc{a - 1}{b + 1}$ holds one chip, except the point $a + b - c$, which is empty.</p>
+  </div>
+  <div class="box proof">
+    <p>Induction on the length $b - a + 1$ of the block. Let $c$ fire first, and then (if $c \gt a$) $c - 1, c - 2, \dots, a$ in turn. Let us follow what happens. After $c$ fires, $c$ is empty and $c - 1$ holds two chips (if $c \gt a$). When a point $j$ holding two chips fires while its right neighbor is empty, $j$ becomes empty, $j + 1$ gets its chip back, and $j - 1$ ends up with two chips. So the “two followed by the hole&rdquo; travels to the left, and finally $a$ fires: $a - 1$ receives a chip, $a$ becomes empty, and $a + 1$ gets its own chip back. At this point the point $a - 1$ holds one chip, $a$ is empty, and the points $a + 1, \dots, c$ hold one chip each.</p>
+    <p>Meanwhile, on the right side, the other chip from the first firing of $c$ is still there. If $c = b$, then it went to the point $b + 1$, and the position is stable: the points of $\intcc{a - 1}{b + 1}$ hold one chip each, except the point $a = a + b - c$. If $c \lt b$, then the point $c + 1$ holds two chips, that is, the block $\intcc{a + 1}{b}$ has an extra chip at its point $c + 1$. This block is shorter, so by the inductive hypothesis, on its own it leads to filling the interval $\intcc{a}{b + 1}$, with a single hole at the point $(a + 1) + b - (c + 1) = a + b - c$.</p>
+    <p>Why can we apply the inductive hypothesis when there is also a chip at the point $a - 1$? Consider the separate run in which only the block $\intcc{a + 1}{b}$ and the extra chip take part. In it the point $a$ never fires. Indeed, the leftmost point that ever holds a chip never fires (otherwise a chip would land even farther left), so it never loses its chip, and therefore it is occupied in the final state as well. This point cannot be to the left of $a$, because in the final state there are no chips to the left of $a$, and it cannot be to the right of $a$, because $a$ is occupied at the end. So this point is $a$, and $a$ never fires. Therefore the chip at the point $a - 1$ affects nothing: the same firing sequence is valid in the actual position as well, and at the end the points of $\intcc{a - 1}{b + 1}$ hold one chip each, except the point $a + b - c$. This is a stable position, so it is the final state.</p>
+  </div>
+  <p><strong>3. Induction on $N$.</strong> We claim: if $N = 2r + 1$, then in the final state the points $-r, \dots, r$ hold one chip each; if $N = 2r$, then the points $-r, \dots, r$ do, except $0$. This holds for $N = 1$. Suppose it holds for $N$, and put $N + 1$ chips at $0$. First carry out the run for $N$ chips, “setting aside&rdquo; the extra chip at $0$. This is valid, since every point holds at least as many chips as in the run with $N$ chips. Afterward we are left with the final state for $N$ chips plus one extra chip at $0$.</p>
+  <ul>
+    <li>If $N = 2r + 1$, this is the block $\intcc{-r}{r}$ plus one chip at $0$. By the lemma, the end result is one chip at every point of $\intcc{-r - 1}{r + 1}$, except the point $-r + r - 0 = 0$. This is exactly the form claimed for $N + 1 = 2(r + 1)$.</li>
+    <li>If $N = 2r$, the extra chip goes exactly into the hole at $0$, and the block $\intcc{-r}{r}$ is stable. This is the form claimed for $N + 1 = 2r + 1$.</li>
+  </ul>
+  <p><strong>4. The number of steps.</strong> In both cases (that is, for both $N = 2r$ and $N = 2r + 1$) $Q_{\text{final}} = 2(1^2 + 2^2 + \dots + r^2) = \frac{r(r+1)(2r+1)}{3}$, and $Q_{\text{initial}} = 0$. So the number of firings is
+  $$\frac{r(r+1)(2r+1)}{6},$$
+  in whatever order we fire. For example, for $N = 8$ we have $r = 4$, and $30$ firings are needed. You can check this in the figure.</p>
+  <p><strong>Why does this idea work?</strong> After the diamond lemma, we do not have to deal with “every possible order.&rdquo; We chose an order in which the process is transparent (we set the extra chip aside and made the hole travel in one direction), and its result automatically holds for every order.</p>
+</div>
+
+<div class="box note" data-title="the distribution of firings is unique, too">
+  <p>If we label the steps (by which vertex fires), then the two sides of the diamond use the same labels: $u$ followed by $v$, and $v$ followed by $u$. The proof of the diamond lemma shows, word for word, that every run contains the same labels, the same number of times each. So in chip-firing not only the number of firings is unique, but also how many times each vertex fires.</p>
+</div>
+
+<div class="box history">
+  <p>Chip-firing on the number line arose in a study of vector balancing by J. Spencer. Its complete analysis (termination, unique final state, number of steps) was given in 1989 by R. J. Anderson, László Lovász, P. Shor, J. Spencer, Éva Tardos, and M. Winograd. A. Björner, László Lovász, and P. Shor studied it on arbitrary graphs in 1991. Today the topic is a research area in its own right, connected to the “sandpile model&rdquo; known from physics and to algebraic graph theory.</p>
+</div>
+
+<h2>Greedy Algorithms and the Exchange Argument</h2>
+
+<div class="box def" data-title="greedy algorithm">
+  <p>An algorithm is <strong>greedy</strong> if it builds a solution step by step, in each step making the choice that looks best at the moment, and never undoes a choice.</p>
+</div>
+
+<p>The greedy algorithm is tempting because it is simple, but it is often wrong: with coins of $1$, $4$, and $6$ forints, the greedy method pays $8$ forints as $6 + 1 + 1$, with three coins, even though $4 + 4$ also works. So its correctness must always be proved. There are two tried-and-true templates for this.</p>
+
+<div class="box method" data-title="two ways to prove a greedy algorithm correct">
+  <ol>
+    <li><strong>Certificate.</strong> Besides the solution, the greedy algorithm also produces an object showing that no better solution exists. For example, if $k$ points are needed, and we find $k$ parts of the problem any two of which must be covered by different points, then $k$ is optimal.</li>
+    <li><strong>Exchange argument.</strong> Take an optimal solution that differs from the greedy one “as little as possible&rdquo; (for example, it agrees with it in as many initial choices as possible, or it contains as few out-of-order pairs as possible). If it differs from the greedy solution, replace one of its elements with the greedy choice in such a way that the solution does not get worse. This contradicts the minimality of the difference, so the greedy solution is also optimal.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="points and intervals">
+  <p><strong>Problem.</strong> Finitely many closed intervals are given on the number line. What is the minimum number of points that must be marked so that every interval contains a marked point? Prove that the answer is the maximum number of pairwise disjoint intervals.</p>
+  <p><strong>The easy direction.</strong> If $k$ intervals are pairwise disjoint, then a point covers at most one of them, so at least $k$ points are needed. So the minimum number of points is at least the maximum number of disjoint intervals.</p>
+  <p><strong>The greedy algorithm.</strong> Let $I_1$ be the interval whose right endpoint $r_1$ is the smallest. Mark the point $r_1$, and discard all intervals containing it. Repeat for the rest: $I_2$ is the remaining interval with the smallest right endpoint, its right endpoint is $r_2$, and so on, until the intervals run out. Since at least one interval (namely $I_j$) is used up in each round, the procedure terminates, say after $k$ rounds.</p>
+  <p><strong>The certificate.</strong> We claim that $I_1, \dots, I_k$ are pairwise disjoint. After the first round, every remaining interval $J$ has its left endpoint greater than $r_1$. Indeed, the right endpoint of $J$ is at least $r_1$ ($r_1$ was the smallest), so if its left endpoint were at most $r_1$, then $J$ would contain $r_1$ and we would have discarded it. Similarly, after the $j$th round all remaining intervals start to the right of $r_j$. Therefore $I_{j+1}$ lies entirely to the right of $r_j$, while the right endpoints of $I_1, \dots, I_j$ are at most $r_j$: $I_{j+1}$ is disjoint from each of them.</p>
+  <p>So the algorithm marked $k$ points and found $k$ pairwise disjoint intervals. Hence the minimum number of points is at most $k$, and the maximum number of disjoint intervals is at least $k$. Together with the easy direction, both are exactly $k$.</p>
+  <p><strong>What should we watch out for?</strong> The greedy choice is made according to the <em>right</em> endpoint. Choosing by the smallest <em>left</em> endpoint is wrong: for the intervals $\intcc{0}{10}$, $\intcc{1}{2}$, $\intcc{3}{4}$, the interval $\intcc{0}{10}$ would come first, and if we put the point at its right endpoint, three points would be needed, even though two suffice.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 232" role="img" aria-label="Seven intervals sorted by their right endpoints; the greedy algorithm marks the points 3, 7, and 10, and the green intervals are pairwise disjoint.">
+    <g stroke="var(--red)" stroke-width="1.6" stroke-dasharray="5 4">
+      <line x1="144" y1="16" x2="144" y2="200"/>
+      <line x1="296" y1="16" x2="296" y2="200"/>
+      <line x1="410" y1="16" x2="410" y2="200"/>
+    </g>
+    <g stroke-width="4" stroke-linecap="round">
+      <line x1="30" y1="30" x2="144" y2="30" stroke="var(--green)"/>
+      <line x1="106" y1="54" x2="182" y2="54" stroke="currentColor"/>
+      <line x1="68" y1="78" x2="220" y2="78" stroke="currentColor"/>
+      <line x1="182" y1="102" x2="296" y2="102" stroke="var(--green)"/>
+      <line x1="258" y1="126" x2="372" y2="126" stroke="currentColor"/>
+      <line x1="334" y1="150" x2="410" y2="150" stroke="var(--green)"/>
+      <line x1="372" y1="174" x2="486" y2="174" stroke="currentColor"/>
+    </g>
+    <line x1="20" y1="200" x2="500" y2="200" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g fill="var(--fg-muted)" font-size="16" text-anchor="middle">
+      <text x="30" y="221">0</text><text x="68" y="221">1</text><text x="106" y="221">2</text><text x="144" y="221">3</text>
+      <text x="182" y="221">4</text><text x="220" y="221">5</text><text x="258" y="221">6</text><text x="296" y="221">7</text>
+      <text x="334" y="221">8</text><text x="372" y="221">9</text><text x="410" y="221">10</text><text x="448" y="221">11</text><text x="486" y="221">12</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.2">
+      <line x1="30" y1="196" x2="30" y2="204"/><line x1="68" y1="196" x2="68" y2="204"/><line x1="106" y1="196" x2="106" y2="204"/><line x1="144" y1="196" x2="144" y2="204"/>
+      <line x1="182" y1="196" x2="182" y2="204"/><line x1="220" y1="196" x2="220" y2="204"/><line x1="258" y1="196" x2="258" y2="204"/><line x1="296" y1="196" x2="296" y2="204"/>
+      <line x1="334" y1="196" x2="334" y2="204"/><line x1="372" y1="196" x2="372" y2="204"/><line x1="410" y1="196" x2="410" y2="204"/><line x1="448" y1="196" x2="448" y2="204"/><line x1="486" y1="196" x2="486" y2="204"/>
+    </g>
+  </svg>
+  <figcaption>The intervals $\intcc{0}{3}$, $\intcc{2}{4}$, $\intcc{1}{5}$, $\intcc{4}{7}$, $\intcc{6}{9}$, $\intcc{8}{10}$, $\intcc{9}{12}$ sorted by their right endpoints. The greedy algorithm marks the points $3$, $7$, and $10$ (red dashed lines). The green intervals $\intcc{0}{3}$, $\intcc{4}{7}$, and $\intcc{8}{10}$ are pairwise disjoint: this is the certificate that two points are not enough.</figcaption>
+</figure>
+
+<div class="box example" data-title="shorter jobs first">
+  <p><strong>Problem.</strong> A machine must process $n$ jobs one after another, without breaks; the $i$th job takes time $t_i \gt 0$. The <em>completion time</em> of a job is the moment it is finished (measured from the start). In what order is the sum of the completion times as small as possible?</p>
+  <p><strong>Conjecture.</strong> The greedy rule: always do the shortest remaining job, that is, process the jobs in increasing order of time. For two jobs this is obvious: if $t_1 \lt t_2$, then $t_1 + (t_1 + t_2) \lt t_2 + (t_2 + t_1)$.</p>
+  <p><strong>The exchange.</strong> Consider an order in which, of two adjacent jobs, the earlier one, $i$, takes longer than the one right after it, $j$: $t_i \gt t_j$. Swap them. The completion times of the jobs before the two do not change. Neither do those of the jobs after them, because the total time of the two jobs is the same. If time $T$ has elapsed before the pair, then the completion times of the pair are $T + t_i$ and $T + t_i + t_j$ before the swap, and $T + t_j$ and $T + t_j + t_i$ after it. So the sum decreases by $t_i - t_j \gt 0$.</p>
+  <p><strong>Conclusion.</strong> There are finitely many orders; choose an optimal one. It contains no adjacent pair that is “bad&rdquo; in the above sense, because swapping it would improve the order. An order in which no job takes longer than the one immediately after it is exactly the nondecreasing order. So the optimal order is nondecreasing in time. If there are several such orders (equal times), they differ only by swapping jobs of equal length, and they give the same sum.</p>
+  <p><strong>Why does this idea work?</strong> We did not have to examine every one of the $n!$ orders. It was enough to analyze one local swap and to finish with the extremal principle (an optimal order has no improving swap). Problem 9 follows the same structure.</p>
+</div>
+
+<p>At the olympiad, a greedy algorithm rarely stands on its own. Usually the problem has to be simplified first, and the greedy step works only in the “cleaned-up&rdquo; situation. A nice example of this is a problem from the 2014 olympiad.</p>
+
+<div class="box example" data-title="IMO 2014/5">
+  <p><strong>Problem.</strong> For each positive integer $n$, the Bank of Cape Town issues coins of value $\frac1n$. Given a finite collection of such coins (not necessarily of different values) with total value at most $99 + \frac12$, prove that it is possible to split this collection into $100$ or fewer groups, such that each group has total value at most $1$.</p>
+  <p><strong>Generalization.</strong> We prove for every integer $N \ge 1$: if the total value is at most $N - \frac12$, then there is a good split into at most $N$ groups. We use induction on the number of coins, for all $N$ simultaneously. (If there are no coins, there is nothing to prove.)</p>
+  <p><strong>Simplification 1: pairing.</strong> If there are two coins of value $\frac{1}{2k}$, replace them with a single coin of value $\frac1k$. The total value does not change and the number of coins decreases, so by the inductive hypothesis the new collection has a good split. Then we exchange the coin of value $\frac1k$ back for the two original ones, in the same group: the value of the group does not change.</p>
+  <p><strong>Simplification 2: a full group.</strong> If for some integer $k \ge 0$ there are at least $2k + 1$ coins of value $\frac{1}{2k+1}$, then $2k + 1$ of them form a group of value exactly $1$. In this case $N \ge 2$, since for $N = 1$ the total value is at most $\frac12$. Set this group aside. The rest has total value at most $(N - 1) - \frac12$ and fewer coins, so by the inductive hypothesis it can be split into at most $N - 1$ good groups. Together with the group set aside, this makes at most $N$ groups.</p>
+  <p><strong>The cleaned-up case.</strong> If neither simplification applies, then for each value $\frac{1}{2k}$ there is at most one coin, for each value $\frac{1}{2k+1}$ there are at most $2k$ coins, and there is no coin of value $1$. Form $N$ groups: into the group $G_i$ ($i = 1, \dots, N$) put all coins of values $\frac{1}{2i-1}$ and $\frac{1}{2i}$. Its value is at most
+  $$\frac{2i - 2}{2i - 1} + \frac{1}{2i} = 1 - \frac{1}{2i-1} + \frac{1}{2i} \lt 1.$$</p>
+  <p><strong>The greedy step.</strong> The remaining coins all have value at most $\frac{1}{2N+1}$. Put them one by one into some group where they still fit (that is, the group’s value together with the coin is at most $1$). Suppose that at some point a coin of value $x \le \frac{1}{2N+1}$ fits nowhere. Then every group has value greater than $1 - x \ge 1 - \frac{1}{2N+1}$, so the total value is
+  $$\begin{aligned} &\gt N\left(1 - \frac{1}{2N+1}\right) \\ &= N - \frac{N}{2N+1} \gt N - \frac12, \end{aligned}$$
+  which contradicts the hypothesis. So every coin fits, and we have obtained $N$ good groups.</p>
+  <p><strong>Why does this idea work?</strong> The greedy step works only for small coins: a small coin always fits as long as the groups are not yet “almost full.&rdquo; So we handled the large coins in advance, with simplifications and an exact placement. This is “breaking into smaller steps&rdquo;: we reduced the hard case to a simpler one (fewer coins), and worked directly only in the case that can no longer be simplified.</p>
+</div>
+
+<h2>An Algorithm as a Proof</h2>
+<p>We often prove an existence statement by giving a procedure that produces the desired object. Such a constructive proof is complete when it establishes four things.</p>
+
+<div class="box method" data-title="four ingredients of a correct algorithm">
+  <ol>
+    <li><strong>Executability:</strong> every step makes sense, that is, whatever has to be chosen exists, and whatever has to be removed is there.</li>
+    <li><strong>Loop invariant:</strong> a statement that is true at the start and is preserved by every step.</li>
+    <li><strong>Termination</strong> (preferably with a bound on the number of steps).</li>
+    <li><strong>Result:</strong> at termination, the invariant and the stopping condition together give the statement to be proved.</li>
+  </ol>
+</div>
+
+<p>In a round-robin tournament, every two players play each other exactly once, and there are no draws. We model this with a <strong>tournament</strong>: a graph in which there is exactly one edge between any two vertices, and every edge is directed. The edge $u \to v$ means that $u$ beat $v$. A <strong>Hamiltonian path</strong> is an ordering $v_1, v_2, \dots, v_n$ of the vertices in which every vertex appears exactly once and $v_1 \to v_2 \to \dots \to v_n$, that is, everyone beat the next one in line.</p>
+
+<div class="box thm" data-title="László Rédei, 1934">
+  <p>Every tournament has a Hamiltonian path.</p>
+</div>
+<div class="box proof">
+  <p><strong>The algorithm.</strong> List the vertices in an arbitrary order: $x_1, \dots, x_n$. We build a directed path $P$, inserting the vertices into it one at a time. Initially $P$ consists of the single vertex $x_1$. Let $P = v_1 \to \dots \to v_k$, and insert the vertex $x = x_{k+1}$:</p>
+  <ul>
+    <li>if $x \to v_1$, put $x$ at the beginning of the path;</li>
+    <li>otherwise $v_1 \to x$. If $v_k \to x$, put $x$ at the end of the path;</li>
+    <li>otherwise $v_1 \to x$ and $x \to v_k$. Let $i$ be the largest index with $v_i \to x$. Such an index exists ($i = 1$ works), and $i \lt k$. Since $i$ is the largest, $v_{i+1}$ did not beat $x$, so $x \to v_{i+1}$. Insert $x$ between $v_i$ and $v_{i+1}$.</li>
+  </ul>
+  <p><strong>Invariant.</strong> After the $k$th insertion, $P$ is a directed path passing through exactly the vertices $x_1, \dots, x_{k+1}$. This holds initially, and all three cases preserve it, because the inserted vertex $x$ is joined to both of its new neighbors by edges in the right direction.</p>
+  <p><strong>Termination and result.</strong> Exactly $n - 1$ insertions take place. At the end, by the invariant, $P$ is a directed path through all the vertices, that is, a Hamiltonian path.</p>
+</div>
+
+<p><strong>Number of steps.</strong> Suppose that we have to query the results of the games one at a time. Inserting into a path of $k$ vertices in the way above requires at most $k$ queries, so in total at most $1 + 2 + \dots + (n - 1) = \frac{n(n-1)}{2}$ queries are needed. This is the total number of games, so the bound gains nothing. With binary search, however, far fewer suffice: at most $(n - 1)\ceil{\log_2 n}$ queries (see Problem 12). Here $\ceil{x}$ is the smallest integer not less than $x$ (the ceiling), and $\floor{x}$ is the largest integer not greater than $x$ (the floor); for example, $\ceil{\log_2 5} = 3$ and $\floor{\frac 72} = 3$. So a constructive proof can also answer the question “how much work is needed?&rdquo;</p>
+
+<p>The next problem is the central example of the lesson. Here the desired state is so far away that it would be hopeless to reach it with a sequence described step by step. So we build the algorithm from <strong>macro-steps</strong>: simple, proven lemmas that we then nest inside one another.</p>
+
+<div class="box example" data-title="IMO 2010/5">
+  <p><strong>Problem.</strong> Six boxes $B_1, \dots, B_6$ stand in a row, each initially containing one coin. Two kinds of moves are allowed:</p>
+  <ul>
+    <li><em>Type 1:</em> remove a coin from a nonempty box $B_j$ ($1 \le j \le 5$) and add two coins to the box $B_{j+1}$;</li>
+    <li><em>Type 2:</em> remove a coin from a nonempty box $B_k$ ($1 \le k \le 4$) and swap the contents of the (possibly empty) boxes $B_{k+1}$ and $B_{k+2}$.</li>
+  </ul>
+  <p>Is there a finite sequence of moves after which the boxes $B_1, \dots, B_5$ are empty and $B_6$ contains exactly $A = 2010^{2010^{2010}}$ coins?</p>
+  <p><strong>Answer:</strong> yes. We describe a state by the $6$-tuple of coin counts $(a_1, \dots, a_6)$, and $U \Rightarrow V$ means that $V$ can be reached from $U$ in finitely many moves. This relation is transitive. A lemma that concerns only the contents of a few consecutive boxes can be applied in any situation, provided that its moves touch only those boxes. The lemmas below are of this kind.</p>
+  <p><strong>Lemma 1.</strong> If $a \ge 1$, then for three consecutive boxes $(a, 0, 0) \Rightarrow (0, 2^a, 0)$.</p>
+  <p><em>Proof.</em> One Type 1 move on the first box: $(a, 0, 0) \to (a - 1, 2, 0)$. Next we show that for $1 \le j \lt a$, $(a - j, 2^j, 0) \Rightarrow (a - j - 1, 2^{j+1}, 0)$:
+  $$\begin{aligned}
+  (a - j,\ 2^j,\ 0) &\Rightarrow (a - j,\ 0,\ 2^{j+1}) \\
+  &\to (a - j - 1,\ 2^{j+1},\ 0).
+  \end{aligned}$$
+  The first arrow is $2^j$ Type 1 moves on the middle box, and the second is a Type 2 move on the first box (which is nonempty, since $a - j \ge 1$). Applying this for $j = 1, 2, \dots, a - 1$ in turn, we arrive at $(0, 2^a, 0)$.</p>
+  <p><strong>Lemma 2.</strong> Let $P_1 = 2$ and $P_{j+1} = 2^{P_j}$ (so $P_2 = 4$, $P_3 = 16$, $P_4 = 65{,}536$: ever taller “power towers&rdquo; of $2$s). If $a \ge 1$, then for four consecutive boxes $(a, 0, 0, 0) \Rightarrow (0, P_a, 0, 0)$.</p>
+  <p><em>Proof.</em> First $(a, 0, 0, 0) \to (a - 1, P_1, 0, 0)$ by a Type 1 move. Then for $1 \le j \lt a$,
+  $$\begin{aligned}
+  (a - j,\ P_j,\ 0,\ 0) &\Rightarrow (a - j,\ 0,\ 2^{P_j},\ 0) \\
+  &\to (a - j - 1,\ P_{j+1},\ 0,\ 0).
+  \end{aligned}$$
+  The first arrow is Lemma 1 applied to boxes $2\text{–}4$ ($P_j \ge 1$), and the second is a Type 2 move on the first box. At the end we have $(0, P_a, 0, 0)$.</p>
+  <p><strong>The main sequence of moves.</strong> From the initial state:
+  $$\begin{aligned}
+  (1,1,1,1,1,1) &\to (1,1,1,1,0,3) \\
+  &\to (1,1,1,0,3,0) \\
+  &\to (1,1,0,3,0,0) \\
+  &\to (1,0,3,0,0,0) \\
+  &\to (0,3,0,0,0,0).
+  \end{aligned}$$
+  The first move is Type 1 on $B_5$; the others are Type 2, on the boxes $B_4$, $B_3$, $B_2$, $B_1$ in turn. Then Lemma 2 applied to the boxes $B_2\text{–}B_5$ gives $(0, 0, 16, 0, 0, 0)$, and then applied to the boxes $B_3\text{–}B_6$ gives $(0, 0, 0, P_{16}, 0, 0)$.</p>
+  <p><strong>Trimming the overshoot.</strong> We show that $P_{16} \gt A$. Since $2010 \lt 2^{11}$,
+  $$\begin{aligned}
+  A &\lt 2^{11 \cdot 2010^{2010}} \lt 2^{11 \cdot 2^{22{,}110}} \\
+  &\lt 2^{2^{22{,}114}},
+  \end{aligned}$$
+  because $2010^{2010} \lt 2^{11 \cdot 2010} = 2^{22{,}110}$ and $11 \lt 2^4$. On the other hand, $P_4 = 65{,}536 \gt 22{,}114$, so $P_5 = 2^{P_4} \gt 2^{22{,}114}$ and $P_6 = 2^{P_5} \gt 2^{2^{22{,}114}} \gt A$. The sequence $P_j$ is strictly increasing, so $P_{16} \gt A \gt \frac A4$.</p>
+  <p>We can now remove coins from $B_4$ one at a time with Type 2 moves: each one swaps the contents of $B_5$ and $B_6$ (two empty boxes), so nothing else changes. Doing this $P_{16} - \frac A4$ times produces $(0, 0, 0, \frac A4, 0, 0)$; here $\frac A4$ is an integer, because $4 \mid 2010^2$. Finally, $\frac A4$ Type 1 moves on $B_4$ give $(0, 0, 0, 0, \frac A2, 0)$, and then $\frac A2$ of them on $B_5$ give $(0, 0, 0, 0, 0, A)$.</p>
+  <p><strong>What should we watch out for?</strong> Three ideas worked together. In Lemma 1, the Type 2 move “brings back&rdquo; the contents of the boxes, so the same box can be doubled again: this is exponential growth. Lemma 2 repeats the same trick one level higher and arrives at a tower. At the end, to set the exact number, we trimmed off the excess coins, since next to empty boxes a Type 2 move is an “empty move.&rdquo;</p>
+</div>
+
+<div class="box method" data-title="breaking into smaller steps">
+  <ul>
+    <li><strong>Macro-steps.</strong> State lemmas of the form “$U \Rightarrow V$&rdquo; with precisely specified states. A lemma is a package of moves with a compact effect that can be used many times.</li>
+    <li><strong>Local effect.</strong> State which boxes (squares, numbers) the lemma touches. Only then can it be embedded in a larger situation.</li>
+    <li><strong>Iteration.</strong> Ask: if a macro-step can double, what happens if we repeat it at a higher level? This is how addition becomes multiplication, multiplication becomes a power, and a power becomes a tower.</li>
+    <li><strong>Reduction.</strong> We reduce a hard case to a smaller case (fewer coins, a shorter block) and finish by induction, as in IMO 2014/5 and in the block lemma.</li>
+    <li><strong>Fine-tuning.</strong> If an exact target value is needed, first overshoot, then trim back with a move that changes nothing anywhere else.</li>
+  </ul>
+</div>
+
+<h2>Cyclic Processes</h2>
+<p>In a deterministic process, each state uniquely determines the next one. If the number of states is finite, the process cannot “run away&rdquo;: sooner or later it must repeat.</p>
+
+<div class="box thm" data-title="periodicity of a finite deterministic process">
+  <p>Let $H$ be a finite set, $f \colon H \to H$ a function, and let $x_{t+1} = f(x_t)$ for every integer $t \ge 0$.</p>
+  <ol type="a">
+    <li>There are integers $\mu \ge 0$ and $p \ge 1$ such that $x_{t+p} = x_t$ for all $t \ge \mu$. (The sequence is <strong>eventually periodic</strong>.)</li>
+    <li>If $f$ is injective, then the sequence is <strong>purely periodic</strong>: there is a $p \ge 1$ with $x_p = x_0$, and hence $x_{t+p} = x_t$ for all $t \ge 0$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) Let $h$ be the number of elements of $H$. There are $h + 1$ terms $x_0, x_1, \dots, x_h$, so by the pigeonhole principle two of them are equal: $x_i = x_j$ with $i \lt j$. Applying $f$, by induction $x_{i+t} = x_{j+t}$ for all $t \ge 0$. The choice $\mu = i$ and $p = j - i$ works.</p>
+  <p>b) Choose $i$ as small as possible such that $x_i = x_j$ for some $j \gt i$. If $i \ge 1$, then $f(x_{i-1}) = x_i = x_j = f(x_{j-1})$, and by injectivity $x_{i-1} = x_{j-1}$, contradicting the minimality of $i$. So $i = 0$, and $p = j$ works.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 190" role="img" aria-label="A rho-shaped orbit: a tail of three steps, followed by a cycle of five states.">
+    <defs><marker id="nyil7k-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <line x1="38" y1="95" x2="80" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="98" y1="95" x2="140" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="158" y1="95" x2="198" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="212.7" y1="88.5" x2="245" y2="44.1" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="258.4" y1="38.5" x2="310.6" y2="55.5" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="320.2" y1="66.6" x2="320.2" y2="121.4" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="312.6" y1="133.9" x2="260.4" y2="150.9" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="246.1" y1="147.5" x2="213.9" y2="103.1" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <circle cx="30" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="90" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="150" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="208" cy="95" r="4.5" fill="var(--accent)"/>
+    <circle cx="250.8" cy="36" r="4.5" fill="var(--accent)"/>
+    <circle cx="320.2" cy="58.6" r="4.5" fill="var(--accent)"/>
+    <circle cx="320.2" cy="131.4" r="4.5" fill="var(--accent)"/>
+    <circle cx="250.8" cy="154" r="4.5" fill="var(--accent)"/>
+    <g font-size="15" font-style="italic" fill="currentColor" text-anchor="middle">
+      <text x="30" y="120">x<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="90" y="120">x<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="150" y="120">x<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="196" y="80">x<tspan font-size="11" dy="4">3</tspan></text>
+      <text x="251" y="22">x<tspan font-size="11" dy="4">4</tspan></text>
+      <text x="345" y="60">x<tspan font-size="11" dy="4">5</tspan></text>
+      <text x="345" y="138">x<tspan font-size="11" dy="4">6</tspan></text>
+      <text x="251" y="178">x<tspan font-size="11" dy="4">7</tspan></text>
+    </g>
+    <text x="90" y="150" font-size="13" fill="var(--fg-muted)" text-anchor="middle">tail: μ = 3</text>
+    <text x="268" y="100" font-size="13" fill="var(--fg-muted)" text-anchor="middle">p = 5</text>
+  </svg>
+  <figcaption>The orbit of a finite deterministic process is “$\rho$-shaped&rdquo;: after a tail it enters a cycle, and from then on it repeats periodically ($x_8 = x_3$). If the step is injective, then every state has at most one predecessor, so there can be no tail: two arrows cannot both lead into $x_3$.</figcaption>
+</figure>
+
+<p>When using part b) of the theorem, the decisive step is checking injectivity: we must show that the previous state can be <em>recovered</em> from the state after the step. For this, we often have to define the state more broadly than the problem statement does.</p>
+
+<div class="box example" data-title="IMO 1993/6 (a)">
+  <p><strong>Problem.</strong> Let $n \ge 2$. There are $n$ lamps $L_0, L_1, \dots, L_{n-1}$ in a circle; indices are taken mod $n$, so $L_{-1} = L_{n-1}$. Initially all lamps are on. We perform the steps $S_0, S_1, S_2, \dots$ one after another. Step $S_j$ affects the lamp $L_j$: if the lamp $L_{j-1}$ is on, then $L_j$ changes its status (from on to off, or from off to on); if $L_{j-1}$ is off, nothing happens. Prove that there is an $M \ge 1$ such that after $M$ steps all lamps are on again.</p>
+  <p><strong>The state.</strong> The configuration of the lamps alone does not determine how the process continues, since it also matters which step comes next. So let the state be the configuration of the lamps together with the index $j \bmod n$ of the next step. There are at most $n \cdot 2^n$ such states, and each determines the next state uniquely: the process is deterministic.</p>
+  <p><strong>Injectivity.</strong> Suppose we know the state after step $S_j$. From the index of the next step we know $j$. Step $S_j$ did not change the lamp $L_{j-1}$ (since $n \ge 2$, $L_{j-1} \ne L_j$), so its current status is also its status before the step. From this we know whether $L_j$ was switched, so the earlier status of $L_j$ can also be computed, and the other lamps did not change. So the previous state can be recovered uniquely: the step is injective.</p>
+  <p><strong>Conclusion.</strong> By part b) of the periodicity theorem, there is a $p \ge 1$ such that after $p$ steps the state is the same as at the start: all lamps are on (and $S_0$ would come next again). $M = p$ works.</p>
+  <p><strong>What should we watch out for?</strong> If the state does not include the index of the step, then “the next state&rdquo; does not even make sense, and the theorem cannot be applied. Parts b) and c) of the original problem also ask for the exact value: for $n = 2^k$ all lamps are on again after $n^2 - 1$ steps, and for $n = 2^k + 1$ after $n^2 - n + 1$ steps. This requires algebraic tools; for part a), the pigeonhole principle was enough.</p>
+</div>
+
+<p>The periodicity theorem also lets us handle a termination question by contradiction. If the process did not stop, it would enter a cycle, and within the cycle we can apply the extremal principle.</p>
+
+<div class="box example" data-title="Conway’s card game">
+  <p><strong>Problem.</strong> Cards labeled with the numbers $1, 2, \dots, n$ lie in a row in an arbitrary order. If the first card shows the number $k$, we reverse the order of the first $k$ cards. We repeat this until the card $1$ comes to the front. Prove that the process always terminates.</p>
+  <p><strong>Solution.</strong> The process is deterministic, and there are only $n!$ orders. Suppose it does not terminate. By the periodicity theorem, from some step $\mu$ on the states repeat periodically; call these the states of the cycle. After step $\mu$, only states of the cycle occur, each of them infinitely many times. In none of them is the $1$ in front.</p>
+  <p>Let $m$ be the largest number that is in front in some state of the cycle; then $m \ge 2$. Take such a state. The next step reverses the first $m$ cards, so the card $m$ moves to the $m$th position. From then on, the $m$th position could change only in a step that reverses at least $m$ cards, that is, when a number not less than $m$ is in front. A number greater than $m$ is never in front in the cycle. And $m$ itself cannot come to the front while it is in the $m$th position, because $m \ge 2$. So the card $m$ stays in the $m$th position forever and is never in front again. This is a contradiction, since the cycle state in which $m$ was in front would have to occur again.</p>
+  <p><strong>Why does this idea work?</strong> It is hard to find a monovariant directly, because a reversal mixes up a lot. The cycle, however, is a finite, “closed&rdquo; world: it has a largest number that appears in front, and we know exactly what happens to this extremal element. (In Problem 10 we also see a proof with a monovariant, including a bound on the number of steps.)</p>
+</div>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="“does not increase&rdquo; is not yet termination">
+  <p>If all we know about a quantity is that it does not increase in any single step, termination does not follow: the steps that leave it unchanged might repeat forever. In ISL 2012 C1 the quantity $nM - S$ on its own was of this kind: the sum $S$ never decreased, but the adjacent swaps removing an inversion left it unchanged. One must show that the steps that do not improve it improve a second quantity, and form a lexicographic pair from the two.</p>
+</div>
+
+<div class="box warn" data-title="“they meet sooner or later&rdquo; is not enough">
+  <p>The diamond property requires branches to meet after <em>a single</em> step each. A weaker condition is that two branches meet only “after some number of steps.&rdquo; By itself, this does not guarantee a unique final state. In the process on the right side of the figure, the moves are $a \to b$, $b \to a$, $a \to c$, and $b \to d$, and $c$ and $d$ are final states. Any two branches can be brought to a common state after some number of steps (for example, from $a$ toward $b$ and toward $c$: $b \to a \to c$), yet there are two different final states. The trouble is that the process does not always terminate. If termination is guaranteed, the weaker condition is also enough (this is Newman’s lemma; see the “going further&rdquo; section), but that has to be proved separately.</p>
+</div>
+
+<div class="box warn" data-title="a greedy algorithm without proof">
+  <p>“We always choose the largest; this is obviously optimal&rdquo;—that is not a proof. The example of $1$-, $4$-, and $6$-forint coins shows that the greedy choice can be wrong. You need a certificate or an exchange argument.</p>
+</div>
+
+<div class="box warn" data-title="the state is incomplete">
+  <p>In a periodicity argument, the state must determine the entire future. In the lamp problem, the index of the step is needed in addition to the configuration of the lamps. If something is left out, the process is not deterministic on the states so defined, and the theorem cannot be applied.</p>
+</div>
+
+<div class="box warn" data-title="eventually periodic or purely periodic?">
+  <p>A return to the initial state is guaranteed only for an injective step. Starting from $2$, the sequence $x_{t+1} = x_t^2 \bmod 10$ is $2, 4, 6, 6, 6, \dots$: it is eventually periodic, but it never returns to $2$. $4^2 = 16$ and $6^2 = 36$ leave the same remainder, so the step is not injective.</p>
+</div>
+
+<div class="box warn" data-title="executability of the moves">
+  <p>In a construction, you must check for every single move that it is legal. The Type 2 move of IMO 2010/5 can only start from a nonempty box. And when embedding a lemma, you must also check that its moves do not reach outside the boxes the lemma is about.</p>
+</div>
+
+<details class="more"><summary>Going further: Newman’s lemma</summary>
+  <p>In 1942 M. H. A. Newman proved the following. If every run of a process is finite, and at every branching $X \to Y$, $X \to Z$ a common state can be reached from $Y$ and from $Z$ in <em>some number of</em> steps, then from every state exactly one final state can be reached. The proof is similar to that of the diamond lemma, but since here the runs can have different lengths, the induction is not on the number of steps; instead we use the fact that every run of the process is finite (a smallest counterexample cannot exist). We do not need this in this lesson: in competition problems the strong, one-step diamond property almost always holds.</p>
+</details>
+
+<div class="box method" data-title="how to write it up for full credit">
+  <ul>
+    <li><strong>Termination:</strong> name the quantity, state that it is an integer (or at least changes by $\delta$) and bounded, and compute its change for <em>every</em> kind of step. If you use a lexicographic pair, write down the order of the coordinates and which step decreases which coordinate.</li>
+    <li><strong>Unique final state:</strong> verify the diamond property for two arbitrary different moves, paying special attention to the case where the two moves interact (adjacent vertices). Then cite the diamond lemma and exhibit a convenient run.</li>
+    <li><strong>Construction:</strong> state the lemmas with precise states, and prove them. In the main sequence, indicate the type and the box for every move. Carry out the estimates (for example, $P_{16} \gt A$) in detail.</li>
+    <li><strong>Greedy algorithm:</strong> state the choice rule precisely (including how ties are broken), and give a certificate or an exchange argument.</li>
+    <li><strong>Periodicity:</strong> define the complete state, show that there are finitely many states, and that the step is deterministic and (if needed) injective.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>There are $7$ chips at the point $0$ of the number line. After how many firings does chip-firing end?</p>
+  <div class="check" data-answer="14" data-label="number of firings:"></div>
+  <details class="hint"><p>What is the final state, and what is the sum of the squares of the positions in it?</p></details>
+  <details class="solution"><p>By the worked example, for $N = 7 = 2 \cdot 3 + 1$ the final state has one chip at each of the points $-3, -2, \dots, 3$, in whatever order we fire. The sum of the squares of the positions is $0$ initially and $2(1 + 4 + 9) = 28$ at the end. Every firing increases the sum of squares by exactly $2$, so the number of firings is $\frac{28}{2} = 14$. (By the formula: $r = 3$, $\frac{3 \cdot 4 \cdot 7}{6} = 14$.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The intervals $\intcc{1}{4}$, $\intcc{2}{6}$, $\intcc{3}{5}$, $\intcc{5}{9}$, $\intcc{7}{8}$, $\intcc{8}{12}$, $\intcc{10}{11}$, $\intcc{11}{14}$, $\intcc{13}{15}$ are given. What is the minimum number of points that must be marked so that every interval contains a marked point?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Run the greedy algorithm by right endpoints, and find the same number of pairwise disjoint intervals.</p></details>
+  <details class="solution"><p>Sorted by right endpoints: $\intcc{1}{4}$, $\intcc{3}{5}$, $\intcc{2}{6}$, $\intcc{7}{8}$, $\intcc{5}{9}$, $\intcc{10}{11}$, $\intcc{8}{12}$, $\intcc{11}{14}$, $\intcc{13}{15}$.</p>
+  <ul>
+    <li>The first point is $4$: it covers the intervals $\intcc{1}{4}$, $\intcc{3}{5}$, $\intcc{2}{6}$.</li>
+    <li>Among the remaining intervals, the one with the smallest right endpoint is $\intcc{7}{8}$; the point is $8$, which covers the intervals $\intcc{7}{8}$, $\intcc{5}{9}$, $\intcc{8}{12}$.</li>
+    <li>Next comes $\intcc{10}{11}$; the point is $11$, which covers the intervals $\intcc{10}{11}$ and $\intcc{11}{14}$.</li>
+    <li>Finally $\intcc{13}{15}$, with the point $15$.</li>
+  </ul>
+  <p>Four points suffice. Fewer do not, because the intervals $\intcc{1}{4}$, $\intcc{7}{8}$, $\intcc{10}{11}$, $\intcc{13}{15}$ are pairwise disjoint, and each needs its own point. The answer is $4$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2" data-tag="periodicity">
+  <p>Let $F_0 = 0$, $F_1 = 1$, and $F_{k+1} = F_k + F_{k-1}$ ($k \ge 1$). a) Prove that for every integer $m \ge 2$ there is an $n \ge 1$ with $m \mid F_n$. b) What is the smallest such $n$ for $m = 10$?</p>
+  <div class="check" data-answer="15" data-label="b) $n =$"></div>
+  <details class="hint"><p>Let the state be the pair $(F_k \bmod m,\ F_{k+1} \bmod m)$. Can the previous pair be recovered from it?</p></details>
+  <details class="solution"><p>a) Let the state be $x_k = (F_k \bmod m,\ F_{k+1} \bmod m)$. There are at most $m^2$ possible states, and $x_{k+1}$ is uniquely determined by $x_k$: if $x_k = (u, v)$, then $x_{k+1} = (v,\ (u + v) \bmod m)$. The step is injective, because from $(v, w)$ the previous pair is $\bigl((w - v) \bmod m,\ v\bigr)$. By part b) of the periodicity theorem, there is a $p \ge 1$ with $x_p = x_0 = (0, 1)$, that is, $F_p \equiv 0 \pmod m$. Then $n = p$ works.</p>
+  <p>b) The last digits of the Fibonacci numbers, starting from $F_1$: $1, 1, 2, 3, 5, 8, 3, 1, 4, 5, 9, 4, 3, 7, 0$. The first $0$ is in the $15$th position ($F_{15} = 610$), and none before it is $0$. The answer is $15$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="IMO 2010/5">
+  <p>Prove that with the boxes of IMO 2010/5, from <em>any</em> initial state, every sequence of moves is finite. Why does this not contradict the fact that an astonishingly long sequence of moves is possible from the state $(1,1,1,1,1,1)$?</p>
+  <details class="hint"><p>Which is the first box whose contents change in a move?</p></details>
+  <details class="solution"><p>Both kinds of moves remove a coin from a box $B_j$ and change only boxes with indices greater than $j$ besides it: Type 1 changes $B_{j+1}$, and Type 2 changes $B_{j+1}$ and $B_{j+2}$. So in the $6$-tuple $(a_1, \dots, a_6)$ the first coordinate that changes is $a_j$, and it decreases by $1$. The $6$-tuple strictly decreases lexicographically, and its coordinates are nonnegative integers, so by the theorem on lexicographic order every sequence of moves is finite.</p>
+  <p>There is no contradiction. The lexicographic argument gives only finiteness; it gives no usable bound on the number of moves: after a coordinate decreases by $1$, the coordinates behind it can grow enormously. This is exactly what Lemmas 1 and 2 exploit. In the main construction, trimming $B_4$ alone takes $P_{16} - \frac A4$ moves, which is far more than even $A$. So a run is always finite, but it can be astonishingly long.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="in the style of IMO 2010/5">
+  <p>There are only three boxes, $B_1$, $B_2$, $B_3$, each initially containing one coin. The allowed moves are: a Type 1 move on $B_1$ or on $B_2$, and a Type 2 move on $B_1$ (which swaps the contents of $B_2$ and $B_3$). For which values of $n$ can we reach a state in which $B_1$ and $B_2$ are empty and $B_3$ contains exactly $n$ coins? (Enter all possible values of $n$, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="3;6;7" data-placeholder="e.g. 1;2"></div>
+  <details class="hint"><p>We move from $B_1$ exactly once. What happens once $B_1$ is empty and the other two boxes contain $y$ and $z$ coins, respectively?</p></details>
+  <details class="solution"><p><strong>If $B_1$ is empty.</strong> Then only a Type 1 move on $B_2$ is possible: $(0, y, z) \to (0, y - 1, z + 2)$. This can be repeated until $B_2$ is empty, and the end is always $(0, 0, z + 2y)$.</p>
+  <p><strong>The move from $B_1$.</strong> $B_1$ contains one coin, so we move from it exactly once (and we must, since $B_1$ is empty at the end). Before that, we can only make Type 1 moves on $B_2$, so at that moment the state is $(1, 1, 1)$ or $(1, 0, 3)$. The four possibilities:</p>
+  <ul>
+    <li>$(1, 1, 1)$, Type 1: $(0, 3, 1)$, ending with $1 + 6 = 7$;</li>
+    <li>$(1, 1, 1)$, Type 2: $(0, 1, 1)$, ending with $1 + 2 = 3$;</li>
+    <li>$(1, 0, 3)$, Type 1: $(0, 2, 3)$, ending with $3 + 4 = 7$;</li>
+    <li>$(1, 0, 3)$, Type 2: $(0, 3, 0)$, ending with $0 + 6 = 6$.</li>
+  </ul>
+  <p>So the reachable values are $n = 3$, $6$, and $7$. (In each run, the end is uniquely determined from the state $(0, y, z)$ on, which shortens the complete enumeration of the possibilities.)</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Each of the points $0, 1, \dots, 9$ of the number line holds one chip, and the point $3$ holds one more (so it holds two). After how many firings does chip-firing end?</p>
+  <div class="check" data-answer="28" data-label="number of firings:"></div>
+  <details class="hint"><p>The block lemma gives the final state; the sum of squares gives the number of firings.</p></details>
+  <details class="solution"><p>By the block lemma (with $a = 0$, $b = 9$, $c = 3$), in the final state the points $-1, 0, \dots, 10$ hold one chip each, except the point $0 + 9 - 3 = 6$. The sum of the squares of the positions is initially
+  $$0^2 + 1^2 + \dots + 9^2 + 3^2 = 285 + 9 = 294,$$
+  and at the end
+  $$\begin{aligned} &(-1)^2 + 0^2 + 1^2 + \dots + 10^2 - 6^2 \\ &\quad = 1 + 385 - 36 = 350. \end{aligned}$$
+  Every firing increases the sum of squares by $2$, so the number of firings is $\frac{350 - 294}{2} = 28$, in any order. (In general, a block with one extra chip becomes stable after $(c - a + 1)(b - c + 1)$ firings; here $4 \cdot 7 = 28$.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="IMO 1993/6">
+  <p>In the lamp process of IMO 1993/6, let $n = 3$. What is the smallest number of steps after which all three lamps are on again?</p>
+  <div class="check" data-answer="7" data-label="number of steps:"></div>
+  <details class="solution"><p>Write the configuration of the lamps in the order $L_0 L_1 L_2$ ($1$: on, $0$: off). Step $S_j$ switches the lamp $L_{j \bmod 3}$ if the lamp before it is on:</p>
+  <table class="compact">
+    <tr><th>step</th><th>lamp affected</th><th>is the lamp before it on?</th><th>configuration after</th></tr>
+    <tr><td>$S_0$</td><td>$L_0$</td><td>$L_2$: yes</td><td>$011$</td></tr>
+    <tr><td>$S_1$</td><td>$L_1$</td><td>$L_0$: no</td><td>$011$</td></tr>
+    <tr><td>$S_2$</td><td>$L_2$</td><td>$L_1$: yes</td><td>$010$</td></tr>
+    <tr><td>$S_3$</td><td>$L_0$</td><td>$L_2$: no</td><td>$010$</td></tr>
+    <tr><td>$S_4$</td><td>$L_1$</td><td>$L_0$: no</td><td>$010$</td></tr>
+    <tr><td>$S_5$</td><td>$L_2$</td><td>$L_1$: yes</td><td>$011$</td></tr>
+    <tr><td>$S_6$</td><td>$L_0$</td><td>$L_2$: yes</td><td>$111$</td></tr>
+  </table>
+  <p>The initial configuration is $111$. All three lamps are on again for the first time after the $7$th step ($S_6$); before that, some lamp was always off. The answer is $7$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic">
+  <p>Four nonnegative integers $a, b, c, d$ are placed around a circle. In one step, each of them is simultaneously replaced by the absolute value of its difference with its right neighbor: $(a, b, c, d) \to (\abs{a - b}, \abs{b - c}, \abs{c - d}, \abs{d - a})$. a) Prove that after finitely many steps all four numbers are $0$. b) After how many steps does the quadruple $(0, 1, 3, 8)$ become all $0$s?</p>
+  <div class="check" data-answer="6" data-label="b) number of steps:"></div>
+  <details class="hint"><p>Track the parities over four steps: $\abs{x - y}$ and $x + y$ have the same parity. What happens if every number is even?</p></details>
+  <details class="solution"><p>a) Let $T$ denote the step, and let $T^k(v)$ denote the quadruple obtained from the quadruple $v$ after $k$ steps, that is, the result of applying $T$ $k$ times in succession (this is not exponentiation). Three observations:</p>
+  <ul>
+    <li>The largest number does not increase, because for nonnegative $x, y$ we have $\abs{x - y} \le \max(x, y)$. Let $M$ be the initial maximum.</li>
+    <li>$T$ commutes with doubling: $\abs{2x - 2y} = 2\abs{x - y}$, so if every number is even, $v = 2w$, then $T(v) = 2T(w)$.</li>
+    <li>After four steps every number is even. Indeed, mod $2$ we have $\abs{x - y} \equiv x + y$, so
+    $$\begin{aligned}
+    T(v) &\equiv (a+b,\ b+c,\ c+d,\ d+a),\\
+    T^2(v) &\equiv (a+c,\ b+d,\ a+c,\ b+d),\\
+    T^3(v) &\equiv (s,\ s,\ s,\ s),
+    \end{aligned}$$
+    where $v = (a, b, c, d)$ and $s = a + b + c + d$; finally $T^4(v) \equiv (2s, 2s, 2s, 2s) \equiv (0, 0, 0, 0)$.</li>
+  </ul>
+  <p>By induction: after $4k$ steps every number is divisible by $2^k$. The case $k = 1$ is the third observation. If after $4k$ steps the quadruple is $2^k w$, then by the second observation, after four more steps it is $2^k T^4(w)$, and every entry of $T^4(w)$ is even. The numbers are always at most $M$. If $2^k \gt M$, then a nonnegative integer at most $M$ that is divisible by $2^k$ can only be $0$. So after at most $4k$ steps, where $2^k \gt M$, all numbers are $0$.</p>
+  <p>b) $(0, 1, 3, 8) \to (1, 2, 5, 8) \to (1, 3, 3, 7) \to (2, 0, 4, 6) \to (2, 4, 2, 4) \to (2, 2, 2, 2) \to (0, 0, 0, 0)$: $6$ steps.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="exchange argument">
+  <p>A machine must process $n$ jobs one after another, without breaks; the $i$th job takes time $t_i \gt 0$ and has deadline $d_i$. If the job is finished at time $C_i$, its <em>lateness</em> is $C_i - d_i$ (this may be negative). a) Prove that the maximum lateness is smallest if the jobs are processed in increasing order of their deadlines. b) There are four jobs: $A$ ($t = 3$, $d = 5$), $B$ ($t = 2$, $d = 4$), $C$ ($t = 4$, $d = 12$), $D$ ($t = 1$, $d = 3$). What is the smallest possible value of the maximum lateness?</p>
+  <div class="check" data-answer="1" data-label="b)"></div>
+  <details class="hint"><p>Swap two adjacent jobs of which the earlier one has the later deadline. Whose lateness can increase?</p></details>
+  <details class="solution"><p>a) Call a pair of adjacent jobs bad if the deadline of the earlier one, $i$, is later than that of the next one, $j$: $d_i \gt d_j$. Swap them. The jobs before the pair do not change. Neither do those after it, because the total time of the two jobs is the same. If time $T$ has elapsed before the pair, then before the swap $C_j = T + t_i + t_j$. After the swap, $j$ is finished at time $T + t_j \lt C_j$, so its lateness decreases. And $i$ is finished at time $T + t_i + t_j = C_j$, with lateness
+  $$C_j - d_i \lt C_j - d_j.$$
+  Both new latenesses of the pair are smaller than the lateness $C_j - d_j$ before the swap, so the maximum lateness does not increase.</p>
+  <p>There are finitely many orders. Among the optimal ones (with the smallest possible maximum lateness), choose one with as few <em>inverted pairs</em> as possible, where an inverted pair is a pair of jobs (not necessarily adjacent) whose earlier-scheduled member has the later deadline. If this order had a bad adjacent pair, then after the swap the order would still be optimal, but with one fewer inverted pair (the relative order of the two jobs is reversed, and that of every other pair is unchanged). This is a contradiction. So there is an optimal order with no bad adjacent pair, that is, in which the deadlines do not decrease. By the computation above (for $d_i = d_j$ we get $C_j - d_i = C_j - d_j$), an adjacent swap of jobs with equal deadlines does not increase the maximum lateness, and the same holds in the reverse direction, so it does not change it at all. Hence every order by increasing deadlines is optimal.</p>
+  <p>b) The order by deadlines is $D, B, A, C$. The completion times are $1, 3, 6, 10$, and the latenesses are $1 - 3 = -2$, $3 - 4 = -1$, $6 - 5 = 1$, $10 - 12 = -2$. The maximum lateness is $1$, and by a) this is the smallest possible.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="bounding the number of steps">
+  <p>Prove that in Conway’s card game with $n$ cards, from any initial order the card $1$ comes to the front after at most $2^{n-1} - 1$ steps.</p>
+  <details class="hint"><p>Assign to every order the sum $\sum 2^{i-2}$ over those numbers $2 \le i \le n$ for which the card $i$ is in the $i$th position. How does this change in one step?</p></details>
+  <details class="solution"><p>Say that the card $i$ is in place if it is in the $i$th position. Let
+  $$\Phi = \sum 2^{i-2},$$
+  where the sum runs over those numbers $2 \le i \le n$ for which the card $i$ is in place. This is a nonnegative integer, at most $1 + 2 + \dots + 2^{n-2} = 2^{n-1} - 1$.</p>
+  <p>Consider a step in which the card $k \ge 2$ is in front. Before the step, the card in the $k$th position is not the card $k$ (that one is in front, and $k \ne 1$), but after the step it is: the card $k$ moves into place, which increases $\Phi$ by $2^{k-2}$. The cards behind position $k$ do not move. In the positions before $k$, at most the cards $2, \dots, k - 1$ can be moved out of place. This means a decrease of at most
+  $$1 + 2 + \dots + 2^{k-3} = 2^{k-2} - 1.$$
+  Altogether, $\Phi$ increases by at least $1$.</p>
+  <p>So $\Phi$ increases by at least $1$ at every step and stays between $0$ and $2^{n-1} - 1$, so at most $2^{n-1} - 1$ steps are possible. This is a second proof of termination, using a monovariant. (The bound is not sharp: for $n = 4$ the longest run has $4$ steps, for example from the order $3142$: $3142 \to 4132 \to 2314 \to 3214 \to 1234$.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="chip-firing on a cycle">
+  <p>There are $n \ge 3$ children sitting around a circle with $N$ candies in total. A child who has at least two candies may give one candy to each of the two neighbors. This is chip-firing on the cycle graph (every vertex has degree $2$). Prove that: a) if $N \gt n$, the process never terminates; b) if $N \lt n$, the process always terminates; c) for $N = n$ both can happen.</p>
+  <details class="hint"><p>b) If a run is infinite, then everyone fires infinitely many times (why?). Once everyone has fired, look at the later firing in each adjacent pair.</p></details>
+  <details class="solution"><p>a) In a final state no one has two candies, so there are at most $n$ candies. If $N \gt n$, no final state exists, so the process never terminates.</p>
+  <p>b) Suppose that a run is infinite. Then someone fires infinitely many times. If $v$ fires infinitely many times but its neighbor $u$ fires only finitely many times, then after the last firing of $u$, $u$ receives candies infinitely many times and never loses any: its number of candies would grow without bound, but there are only $N$ candies in total. So the neighbors of $v$ also fire infinitely many times, and going around the circle, everyone fires infinitely many times.</p>
+  <p>Take a moment when everyone has already fired at least once. For each adjacent pair $\{u, v\}$, look at which of them fired <em>later</em> (comparing their most recent firings); say $u$. At that firing, $u$ gave a candy to $v$, and $v$ has not fired since, so it has not given any candy away. So every child $v$ has at least as many candies as the number of its neighbors that fired after the most recent firing of $v$. Adding up: every adjacent pair is counted exactly once, so $N \ge n$ (a cycle has $n$ adjacent pairs). This contradicts the assumption $N \lt n$. So every run is finite.</p>
+  <p>c) $n = 3$, $N = 3$. From the position $(3, 0, 0)$ the first child fires, and $(1, 1, 1)$ results: the process has ended. From the position $(2, 1, 0)$, however, exactly one child can fire at each moment: $(2,1,0) \to (0,2,1) \to (1,0,2) \to (2,1,0)$, and this repeats forever. By the corollary of the diamond lemma, in this case no finite run exists at all, since otherwise every run would be finite.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="bounding the number of steps">
+  <p>In a tournament with $n$ vertices, we may query the results of the games one at a time. Prove that a Hamiltonian path can be found with at most $(n - 1)\ceil{\log_2 n}$ queries.</p>
+  <details class="hint"><p>When inserting, imagine a “virtual&rdquo; vertex $v_0$ at the beginning of the path and a vertex $v_{k+1}$ at its end, with $v_0 \to x$ and $x \to v_{k+1}$. Halve the search range.</p></details>
+  <details class="solution"><p>Follow Rédei’s algorithm, but find the insertion point by halving. Let the path be $v_1 \to \dots \to v_k$, and let $x$ be the new vertex. Also imagine virtual vertices $v_0$ and $v_{k+1}$, with the convention that $v_0 \to x$ and $x \to v_{k+1}$ (we do not query these).</p>
+  <p><strong>Invariant:</strong> we keep track of two indices $\ell \lt r$ with $v_\ell \to x$ and $x \to v_r$. Initially $\ell = 0$ and $r = k + 1$. If $r - \ell \ge 2$, query the result of $x$ against $v_q$, where $q = \floor{\frac{\ell + r}{2}}$, so that $\ell \lt q \lt r$. If $v_q \to x$, set $\ell := q$; otherwise set $r := q$. The invariant is preserved, and the new value of the difference $r - \ell$ is at most $\ceil{\frac{r - \ell}{2}}$.</p>
+  <p><strong>Termination:</strong> when $r - \ell = 1$, we have $v_\ell \to x \to v_{\ell+1}$, and $x$ can be inserted between these two vertices. (If $\ell = 0$, it goes to the beginning of the path; if $r = k + 1$, to the end; this is fine too.) Initially $r - \ell$ is $k + 1$. If $2^{s-1} \lt k + 1 \le 2^s$, then after one query $r - \ell \le 2^{s-1}$, and so on; after $s$ queries $r - \ell \le 1$. So at most $\ceil{\log_2(k + 1)}$ queries are needed.</p>
+  <p><strong>Total:</strong> we insert into paths with $k = 1, 2, \dots, n - 1$ vertices, which requires a total of at most
+  $$\sum_{k=1}^{n-1} \ceil{\log_2(k + 1)} \le (n - 1)\ceil{\log_2 n}$$
+  queries, since $k + 1 \le n$. The result is a Hamiltonian path, as in Rédei’s proof.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 2019/5">
+  <p>There are $n$ coins in a row, each showing heads ($H$) or tails ($T$). In one step, if exactly $k \gt 0$ coins show heads, we flip the $k$th coin from the left. If no coin shows heads, we stop. Let $L(C)$ denote the number of steps from the initial configuration $C$. a) Prove that the process always terminates. b) What is the average of $L(C)$ over the $2^n$ possible initial configurations? Give it for $n = 10$.</p>
+  <div class="check" data-answer="55/2|27.5" data-label="b) average for $n = 10$:"></div>
+  <details class="hint"><p>Use induction on $n$, with a case split on the last coin. If the last coin is $H$, then the first $n - 1$ coins behave like another game with $n - 1$ coins: reverse their order and exchange heads and tails.</p></details>
+  <details class="solution"><p>We use induction on $n$; for $n = 1$, $L(H) = 1$ and $L(T) = 0$. Let $n \ge 2$, and write the initial configuration as $C = (\bar C, c_n)$, where $\bar C$ consists of the first $n - 1$ coins.</p>
+  <p><strong>If $c_n = T$.</strong> We would flip the $n$th coin only for $k = n$, which would require every coin to show heads. As long as the $n$th coin shows tails, this does not happen, so the $n$th coin is never flipped, and the process is exactly the $(n - 1)$-coin process on $\bar C$. So $L(C) = L(\bar C)$.</p>
+  <p><strong>If $c_n = H$.</strong> Let $h$ be the number of heads in $\bar C$. If $h \le n - 2$, then there are $k = h + 1 \le n - 1$ heads in total, and we flip the $(h + 1)$st coin, which lies in $\bar C$. Let $\bar C^{*}$ be the $(n - 1)$-coin configuration obtained from $\bar C$ by reversing the order and flipping every coin: the $i$th coin of $\bar C^{*}$ is the opposite of the $(n - i)$th coin of $\bar C$. There are $n - 1 - h$ heads in $\bar C^{*}$, so the $(n - 1)$-coin process would flip the $(n - 1 - h)$th coin from the left there. This corresponds exactly to the $(h + 1)$st coin of $\bar C$. So the two processes correspond to each other step by step until $\bar C$ becomes all heads, that is, $\bar C^{*}$ becomes all tails. By the inductive hypothesis, this happens after $L(\bar C^{*})$ steps. At that point all $n$ coins show heads, and the process flips the $n$th, $(n - 1)$st, …, $1$st coins in turn (always the last head), which takes $n$ more steps. So $L(C) = L(\bar C^{*}) + n$.</p>
+  <p>a) In both cases $L(C)$ is finite, which completes the induction.</p>
+  <p>b) Let $E_n$ be the average. The map $\bar C \mapsto \bar C^{*}$ is a bijection on the $(n - 1)$-coin configurations (applying it twice gives back $\bar C$), so the values $L(\bar C^{*})$ also have average $E_{n-1}$. Half of the initial configurations end in $T$ and half in $H$, so
+  $$E_n = \frac{E_{n-1} + (E_{n-1} + n)}{2} = E_{n-1} + \frac n2.$$
+  From $E_1 = \frac12$ we get $E_n = \frac12(1 + 2 + \dots + n) = \frac{n(n+1)}{4}$. For $n = 10$, $E_{10} = \frac{110}{4} = 27.5$.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Termination:</strong> a nonnegative integer quantity that decreases at every step (with a bound on the number of steps); a lexicographically decreasing $m$-tuple if a quantity improves only in some steps (ISL 2012 C1: $(nM - S,\ I)$); if necessary, first a boundedness lemma, for example by examining the “last firing.&rdquo;</li>
+    <li><strong>Chip-firing:</strong> the sum of the squares of the positions increases by exactly $2$ with each firing; on the number line with finitely many chips, the process always terminates.</li>
+    <li><strong>Diamond lemma:</strong> if after two different moves one further move from each leads to a common state, then either every run has the same length and ends in the same place, or every run is infinite. So it suffices to compute a single, conveniently chosen run, and symmetry comes for free.</li>
+    <li><strong>Greedy algorithm:</strong> its correctness is proved by a certificate (intervals: points = disjoint intervals) or by an exchange argument (an adjacent swap does not make things worse); at the olympiad, a preliminary simplification is often needed (IMO 2014/5).</li>
+    <li><strong>Algorithm as a proof:</strong> executability, loop invariant, termination and the number of steps, result (Rédei’s theorem by insertion).</li>
+    <li><strong>Breaking into smaller steps:</strong> macro-step lemmas of the form “$U \Rightarrow V$,&rdquo; iterated: doubling, power, tower; fine-tuning at the end (IMO 2010/5).</li>
+    <li><strong>Cyclic processes:</strong> with finitely many states, a deterministic process is eventually periodic, and purely periodic if the step is injective (IMO 1993/6). In the cycle of an infinite process, the extremal principle can lead to a contradiction (Conway’s card game).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

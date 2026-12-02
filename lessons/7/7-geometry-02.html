@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inversion: The Basics</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometry-02">
+<main class="lesson">
+
+<h1>Inversion: The Basics</h1>
+<p class="lead">Inversion is a transformation that takes circles and lines to one another while preserving angles and tangency. After a well-chosen inversion, a complicated figure of mutually tangent circles simplifies to two parallel lines and a few circles. In this lesson we build up the theory with proofs, and we see how to use it to solve a competition problem and how to write the solution up.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Take two circles that are internally tangent at the point $T$: $k_1$ has radius $2$, and $k_2$ has radius $1$. We are looking for the circle that is tangent to $k_1$, to $k_2$, and to the line through the two centers. A direct computation would lead to a system of three equations involving square roots. Yet the figure has a distinguished point, the point of tangency $T$, and both circles pass through it.</p>
+<p>Imagine a transformation that “straightens out” the circles through $T$ into lines but preserves tangency. Then the images of $k_1$ and $k_2$ are two lines. Since the two circles have no common point other than $T$, these two lines are <em>parallel</em>. The image of the circle we are looking for is a circle tangent to two parallel lines and a third line, which we can draw in our head. This transformation is <strong>inversion</strong>. We solve the problem completely in Worked Example 2.</p>
+
+<h2>The Definition of Inversion</h2>
+<div class="box def" data-title="inversion">
+  <p>Let $\omega$ be a circle with center $O$ and radius $r$. <strong>Inversion</strong> with respect to $\omega$ assigns to every point $P\ne O$ of the plane the point $P'$ that
+  $$\text{lies on the ray } OP \text{ and satisfies } OP\cdot OP' = r^2.$$
+  $O$ is the <strong>center</strong> of the inversion, $r$ is its <strong>radius</strong>, and $\omega$ is the <strong>circle of inversion</strong>. The point $P'$ is the <strong>inverse</strong> (image) of $P$. The point $O$ has no image, and $O$ is not the image of anything.</p>
+</div>
+
+<p>Thus $OP' = \dfrac{r^2}{OP}$: the closer $P$ is to $O$, the farther away its image is. If $O$ is the origin and $P(x,\,y)$, then
+$$P'\left(\frac{r^2x}{x^2+y^2},\ \frac{r^2y}{x^2+y^2}\right),$$
+because $P'$ is a positive multiple of the vector $\vect{OP}$ and its length is $r^2/\sqrt{x^2+y^2}$.</p>
+
+<figure class="geo" data-bbox="-4.5,4.5,7.5,-3.5" data-hint="Drag the point P and the blue point on the circle of inversion (it sets the radius).">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const R = b.create('point', [2.5, 0], {name: '', size: 2.5});
+    const w = b.create('circle', [O, R], {strokeColor: C.gray, strokeWidth: 2});
+    b.create('text', [-2.1, -2.3, 'ω'], {color: C.gray, fontSize: 16});
+    const r = () => O.Dist(R);
+    const P = b.create('point', [1.4, 0.9], {name: 'P'});
+    const k = () => r() * r() / (P.X() * P.X() + P.Y() * P.Y());
+    const P1 = b.create('point', [() => k() * P.X(), () => k() * P.Y()], {name: "P'", color: C.red, size: 3});
+    b.create('line', [O, P], {straightFirst: false, strokeColor: C.muted, strokeWidth: 1});
+    const inner = () => (O.Dist(P) < r() ? P : P1);
+    const outer = () => (O.Dist(P) < r() ? P1 : P);
+    const Q = b.create('point', [() => inner().X(), () => inner().Y()], {visible: false});
+    const U = b.create('point', [() => outer().X(), () => outer().Y()], {visible: false});
+    const tx = (s) => { const q = inner(), d = O.Dist(q), h = Math.sqrt(Math.max(r() * r() - d * d, 0)); return s === 0 ? q.X() - h * q.Y() / d : q.Y() + h * q.X() / d; };
+    const T = b.create('point', [() => tx(0), () => tx(1)], {name: 'T', color: C.green, size: 2, label: {offset: [4, 10]}});
+    b.create('segment', [O, T], {strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [Q, T], {strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    b.create('segment', [T, U], {strokeColor: C.green, strokeWidth: 1.5});
+    const f = (v) => v.toFixed(2);
+    b.create('text', [-4.2, 4.0, () => 'OP = ' + f(O.Dist(P)) + ',  OP′ = ' + f(O.Dist(P1))], {fontSize: 14});
+    b.create('text', [-4.2, 3.4, () => 'OP · OP′ = ' + f(O.Dist(P) * O.Dist(P1)) + ' = r²  (r = ' + f(r()) + ')'], {fontSize: 14});
+  </script>
+  <figcaption>Constructing the inverse point. If $P$ is inside the circle of inversion, the perpendicular to $OP$ at $P$ meets the circle of inversion at $T$, and the tangent at $T$ meets the ray $OP$ at $P'$. If $P$ is outside, we construct in the reverse order: $T$ is the point of tangency of one of the tangents from $P$, and $P'$ is the foot of the perpendicular from $T$ to $OP$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="basic properties of inversion">
+  <ol>
+    <li><strong>It is its own inverse:</strong> $(P')' = P$. So inversion is a bijection of the plane with $O$ removed: every point of this punctured plane has exactly one image, and every point of it is the image of exactly one point. If the image of $P$ is $P'$, then the image of $P'$ is $P$, so $P$ and $P'$ form a <em>pair of inverse points</em>.</li>
+    <li><strong>Fixed points:</strong> $P' = P$ if and only if $P\in\omega$.</li>
+    <li><strong>Inside and outside:</strong> the points inside the circle of inversion (other than $O$) go to points outside it, and the points outside go to points inside.</li>
+    <li>Lines through $O$ (with the point $O$ removed) are mapped to themselves. Only their two points on $\omega$ stay fixed; all their other points move.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. $P'$ lies on the ray $OP$, so $(P')'$ also lies on this ray, and $OP'\cdot O(P')' = r^2 = OP'\cdot OP$. Hence $O(P')' = OP$, that is, $(P')' = P$. A map that undoes itself is a bijection.</p>
+  <p>2. $P = P'$ holds if and only if $OP^2 = r^2$, that is, $OP = r$.</p>
+  <p>3. $OP \lt r \iff OP' = r^2/OP \gt r$.</p>
+  <p>4. A line through $O$, with $O$ removed, consists of two open rays, and the inversion maps each of them to itself.</p>
+</div>
+
+<div class="box method" data-title="constructing the inverse point">
+  <p>If $P$ is an interior point, let $T$ be one of the intersection points of $\omega$ with the perpendicular to $OP$ at $P$. The tangent at $T$ meets $OP$ at $P'$. <em>Justification:</em> the right triangles $OPT$ and $OTP'$ share the angle at $O$, so they are similar; hence $\dfrac{OP}{OT} = \dfrac{OT}{OP'}$, that is, $OP\cdot OP' = OT^2 = r^2$. If $P$ is an exterior point, the same figure, read in the reverse order, gives $P'$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>The radius can be chosen freely.</strong> Inversions with the same center and radii $r_1$ and $r_2$ differ only by a homothety with center $O$ and ratio $(r_2/r_1)^2$: $OP'_2 = \dfrac{r_2^2}{OP} = \left(\dfrac{r_2}{r_1}\right)^2 OP'_1$. A homothety takes lines to lines and circles to circles, and it preserves angles and tangency. So in a competition problem usually only the choice of the center matters. We choose the radius however is convenient, or we do not fix it at all.</p>
+</div>
+
+<h2>The Fundamental Lemma and the Distance Formula</h2>
+<p>Almost every property of inversion follows from a single similarity.</p>
+
+<div class="box lemma" data-title="fundamental lemma">
+  <p>If $A$ and $B$ are points different from $O$, and $O$, $A$, $B$ are not collinear, then
+  $$\triangle OAB \sim \triangle OB'A',$$
+  where the vertices correspond as $O\to O$, $A\to B'$, $B\to A'$. Consequently, $\angle OAB = \angle OB'A'$ and $\angle OBA = \angle OA'B'$. If, moreover, $A\ne A'$ and $B\ne B'$, then the points $A, B, B', A'$ are concyclic.</p>
+</div>
+<div class="box proof">
+  <p>$OA\cdot OA' = r^2 = OB\cdot OB'$, so $\dfrac{OA}{OB} = \dfrac{OB'}{OA'}$. The two triangles share the angle at $O$, because $A'$ lies on the ray $OA$ and $B'$ lies on the ray $OB$. Since the included angles are equal and the two pairs of sides are proportional, SAS similarity gives $\triangle OAB\sim\triangle OB'A'$, with the correspondence $A\leftrightarrow B'$, $B\leftrightarrow A'$. The four points are concyclic, because by the converse of the secant–secant theorem, the equality $OA\cdot OA' = OB\cdot OB'$ means exactly that.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 320 280" role="img" aria-label="Similarity of triangles OAB and OB'A'; the points A, B, A', B' are concyclic">
+    <path d="M147.8,211.2 A118,118 0 0 0 60.5,91.0" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <circle cx="179.2" cy="171.9" r="97.2" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <line x1="30" y1="205" x2="298" y2="143.1" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="30" y1="205" x2="163" y2="62.4" stroke="var(--fg-muted)" stroke-width="1"/>
+    <polygon points="30,205 273.6,148.8 145.9,80.7" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <polygon points="30,205 85.9,145.1 84.3,192.5" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <path d="M252.2,153.7 A22,22 0 0 1 254.2,138.4" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <path d="M75.0,156.8 A16,16 0 0 0 85.4,161.1" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="30" cy="205" r="3" fill="currentColor"/>
+    <circle cx="273.6" cy="148.8" r="3" fill="currentColor"/>
+    <circle cx="145.9" cy="80.7" r="3" fill="currentColor"/>
+    <circle cx="84.3" cy="192.5" r="3" fill="currentColor"/>
+    <circle cx="85.9" cy="145.1" r="3" fill="currentColor"/>
+    <text x="14" y="220" font-size="16" fill="currentColor" font-style="italic">O</text>
+    <text x="280" y="163" font-size="16" fill="currentColor" font-style="italic">A</text>
+    <text x="133" y="72" font-size="16" fill="currentColor" font-style="italic">B</text>
+    <text x="82" y="214" font-size="16" fill="currentColor" font-style="italic">A′</text>
+    <text x="64" y="140" font-size="16" fill="currentColor" font-style="italic">B′</text>
+    <text x="38" y="96" font-size="16" fill="var(--fg-muted)" font-style="italic">ω</text>
+  </svg>
+  <figcaption>The fundamental lemma: $\triangle OAB\sim\triangle OB'A'$. The two angles marked in red are equal ($\angle OAB = \angle OB'A'$), and the dotted circle passes through the points $A, B, B', A'$. Note the “swap”: $A$ corresponds to $B'$, not to $A'$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="distance formula">
+  <p>For any two points $A$, $B$ different from $O$,
+  $$A'B' = \frac{r^2\cdot AB}{OA\cdot OB}.$$</p>
+</div>
+<div class="box proof">
+  <p><em>If $O, A, B$ are not collinear,</em> then the ratio of the similarity in the fundamental lemma is $\dfrac{A'B'}{AB} = \dfrac{OA'}{OB} = \dfrac{r^2/OA}{OB}$, which is exactly the claim.</p>
+  <p><em>If they are collinear and $A$, $B$ lie on the same ray from $O$,</em> then $A'B' = \left|\dfrac{r^2}{OA} - \dfrac{r^2}{OB}\right| = \dfrac{r^2\,|OB-OA|}{OA\cdot OB} = \dfrac{r^2\,AB}{OA\cdot OB}$.</p>
+  <p><em>If they lie on opposite rays,</em> then $AB = OA + OB$ and $A'B' = \dfrac{r^2}{OA} + \dfrac{r^2}{OB} = \dfrac{r^2(OA+OB)}{OA\cdot OB} = \dfrac{r^2\,AB}{OA\cdot OB}$.</p>
+</div>
+<p>The formula “mixes up” lengths: the length $A'B'$ depends not only on $AB$ but also on the distances from $O$. So inversion does not, in general, preserve <em>ratios</em> of lengths. But if every point occurs in an expression as many times in the numerator as in the denominator, then the factors $OA$, $OB$, … cancel (see Worked Example 4 and Problem 10).</p>
+
+<h2>Images of Lines and Circles</h2>
+<p><strong>Convention.</strong> The point $O$ has no image, so the image of a figure, taken point by point, may have a “hole.” If the image is a circle or a line with only the point $O$ missing, we include the point $O$ in the image. (For example, the image of a line not through $O$ is a circle with $O$ removed; we simply call it “a circle through $O$.” Likewise, we regard the image of a line through $O$ as the whole line.)</p>
+
+<div class="box thm" data-title="images of lines and circles">
+  <ol>
+    <li>The image of a line through $O$ is the line itself.</li>
+    <li>The image of a line not through $O$ is a circle through $O$, and the tangent to this circle at $O$ is parallel to the original line.</li>
+    <li>The image of a circle through $O$ is a line not through $O$, parallel to the tangent to the circle at $O$.</li>
+    <li>The image of a circle not through $O$ is a circle not through $O$. If the circle has center $K$ and radius $\rho$, and $h = OK^2-\rho^2$ is the power of the point $O$ with respect to the circle, then the image circle is the image of the original circle under the homothety with center $O$ and ratio $\lambda = \dfrac{r^2}{h}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) We have already seen this.</p>
+  <p>(2) and (3) Let $\ell$ be a line not through $O$, let $F$ be the foot of the perpendicular from $O$ to it, and let $c$ be the circle with diameter $OF'$. <em>First:</em> the image of $\ell$ lies on $c$. The image of $F$ is $F'\in c$. If $P\in\ell$, $P\ne F$, then by the fundamental lemma $\angle OP'F' = \angle OFP = 90^\circ$, so by the converse of Thales's theorem $P'\in c$. <em>Second:</em> the image of $c$ lies on $\ell$. The image of $F'$ is $F\in\ell$. If $Q\in c$, $Q\ne O, F'$, then applying the fundamental lemma to $Q$ and $F'$ gives $\triangle OQF' \sim \triangle OFQ'$. Hence $\angle OFQ' = \angle OQF' = 90^\circ$ (Thales), so $Q'$ lies on the perpendicular to $OF$ at $F$, that is, on $\ell$. <em>Finally:</em> the two inclusions, together with the fact that inversion is its own inverse, give equality. Every point of $c\setminus\{O\}$ is the image of a point of $\ell$, because $Q = (Q')'$ and $Q'\in\ell$. The center of the circle $c$ lies on the line $OF$, so its tangent at $O$ is perpendicular to $OF$, that is, parallel to $\ell$. This is (2). Statement (3) is the same relationship in the opposite direction, since every circle through $O$ arises as such a $c$ (if $OG$ is its diameter, then $\ell$ is the perpendicular to $OG$ at $G'$).</p>
+  <p>(4) Let $P\in k$, and let $Q$ be the second intersection point of the line $OP$ with $k$ ($Q = P$ if the line is tangent to $k$). By the power of a point, $OP\cdot OQ = |h|$. If $O$ is outside $k$ ($h\gt 0$), then $P$ and $Q$ lie on the same ray from $O$. If $O$ is inside ($h\lt 0$), they lie on opposite rays. In both cases
+  $$\vect{OP'} = \frac{r^2}{OP}\cdot\frac{\vect{OP}}{OP}\quad\text{and}\quad OP' = \frac{r^2}{|h|}\,OQ,$$
+  from which
+  $$\vect{OP'} = \frac{r^2}{h}\,\vect{OQ},$$
+  where the sign is determined by whether $Q$ lies on the same ray as $P$ or on the opposite one. So $P'$ is the image of $Q$ under the homothety with center $O$ and ratio $\lambda = r^2/h$. As $P$ runs over $k$, $Q$ also runs over all points of $k$. Hence the image of $k$ is the image of $k$ under the homothety, that is, a circle whose center is $\lambda$ times the vector $\vect{OK}$ and whose radius is $|\lambda|\rho$. This circle does not pass through $O$, because $k$ does not either.</p>
+</div>
+
+<div class="box note" data-title="useful facts">
+  <ul>
+    <li>The image of a line at distance $d$ from $O$ is a circle of diameter $\dfrac{r^2}{d}$. Its center lies on the perpendicular from $O$ to the line.</li>
+    <li>The image of a circle through $O$ with radius $\rho$ and center $K$ is the line perpendicular to $OK$ at distance $\dfrac{r^2}{2\rho}$ from $O$, on the same side as $K$.</li>
+    <li>The image of a circle not through $O$ has radius $\dfrac{r^2\rho}{|h|}$, and its center lies on the line $OK$, at distance $\dfrac{r^2\cdot OK}{|h|}$ from $O$.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-5.5,4.5,6,-4" data-hint="Drag the two blue points of the line e, the center of the circle k and the blue point on k, and the two sliding points (X, Y).">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r2 = 6.76;
+    b.create('circle', [O, 2.6], {strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
+    b.create('text', [-2.45, -2.1, 'ω'], {color: C.gray, fontSize: 16});
+    // a line and its image
+    const A = b.create('point', [3.7, -3.4], {name: ''});
+    const B = b.create('point', [4.3, 2.4], {name: ''});
+    const e = b.create('line', [A, B], {strokeColor: C.blue});
+    const foot = () => { const ax = A.X(), ay = A.Y(), dx = B.X() - ax, dy = B.Y() - ay; const t = -(ax * dx + ay * dy) / (dx * dx + dy * dy); return [ax + t * dx, ay + t * dy]; };
+    const ec = (i) => { const f = foot(), s = f[0] * f[0] + f[1] * f[1]; return r2 * f[i] / s / 2; };
+    const E = b.create('point', [() => ec(0), () => ec(1)], {visible: false});
+    const erad = () => { const f = foot(); return r2 / (2 * Math.hypot(f[0], f[1])); };
+    b.create('circle', [E, erad], {strokeColor: C.red});
+    b.create('text', [() => B.X() + 0.2, () => B.Y() + 0.1, 'e'], {color: C.blue, fontSize: 16});
+    b.create('text', [() => E.X() + 0.15, () => E.Y() + erad() + 0.3, 'e′'], {color: C.red, fontSize: 16});
+    const X = b.create('glider', [3.8, -1.6, e], {name: 'X'});
+    const inv = (p, i) => { const s = p.X() * p.X() + p.Y() * p.Y(); return r2 * (i === 0 ? p.X() : p.Y()) / s; };
+    const X1 = b.create('point', [() => inv(X, 0), () => inv(X, 1)], {name: "X'", color: C.red, size: 3});
+    b.create('segment', [O, X], {strokeColor: C.muted, strokeWidth: 1, dash: 1});
+    // a circle and its image
+    const K = b.create('point', [-3.7, 2.2], {name: 'K'});
+    const M = b.create('point', [-2.7, 2.2], {name: ''});
+    const k = b.create('circle', [K, M], {strokeColor: C.green});
+    const rho = () => K.Dist(M);
+    const lam = () => { const h = K.X() * K.X() + K.Y() * K.Y() - rho() * rho(); return Math.abs(h) < 1e-9 ? 1e9 : r2 / h; };
+    const K1 = b.create('point', [() => lam() * K.X(), () => lam() * K.Y()], {visible: false});
+    b.create('circle', [K1, () => Math.abs(lam()) * rho()], {strokeColor: C.orange});
+    b.create('text', [() => K.X() - 0.25, () => K.Y() + rho() + 0.35, 'k'], {color: C.green, fontSize: 16});
+    b.create('text', [() => K1.X() - 0.3, () => K1.Y() + Math.abs(lam()) * rho() + 0.35, 'k′'], {color: C.orange, fontSize: 16});
+    const Y = b.create('glider', [-3.0, 1.2, k], {name: 'Y'});
+    const Y1 = b.create('point', [() => inv(Y, 0), () => inv(Y, 1)], {name: "Y'", color: C.orange, size: 3});
+    b.create('segment', [O, Y], {strokeColor: C.muted, strokeWidth: 1, dash: 1});
+  </script>
+  <figcaption>The image of the line $e$ is the circle $e'$ through $O$, and the image of the circle $k$ is the circle $k'$. Drag the circle $k$ so that it passes through $O$: the circle $k'$ grows larger and larger and “opens up” into a line. Notice also that the center of the circle $k'$ is <em>not</em> the image of the point $K$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="interior and exterior">
+  <p>Let $k$ be a circle.</p>
+  <ul>
+    <li>If $O$ is outside $k$, then the interior of $k$ is mapped to the interior of $k'$.</li>
+    <li>If $O$ is inside $k$, then the interior of $k$ (without $O$) is mapped to the exterior of $k'$, and the exterior of $k$ to the interior of $k'$.</li>
+    <li>If $O\in k$, then the interior of $k$ is mapped to the open half-plane bounded by the line $k'$ that does not contain $O$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Consider a ray from $O$. If $O$ is outside, and the ray meets $k$ at $Q_1$ and $Q_2$ ($OQ_1\le OQ_2$), then the points of the ray inside the circle satisfy $OQ_1\lt OP\lt OQ_2$. Because of the relation $OP' = r^2/OP$, this is equivalent to $OQ_2'\lt OP'\lt OQ_1'$. Since $Q_1'$ and $Q_2'$ are the intersection points of the ray with $k'$, this means exactly that $P'$ is an interior point of $k'$. Rays that do not reach $k$ do not reach $k'$ either. If $O$ is inside, then every ray meets $k$ at a single point $Q$, and $OP\lt OQ\iff OP'\gt OQ'$. Moreover, $O$ is also an interior point of $k'$, because the homothety with center $O$ that takes $k$ to $k'$ fixes $O$ and takes the interior of $k$ to the interior of $k'$. So the ray meets $k'$ only at $Q'$, and the points with $OP'\gt OQ'$ are outside. In the third case, the rays pointing into the interior of $k$ meet $k$ at one more point $Q$, and $0\lt OP\lt OQ\iff OP'\gt OQ'$, so $P'$ lies on the side of the line $k'$ opposite to $O$. The other rays reach $k$ only at $O$, so they do not meet $k'$ either.</p>
+</div>
+
+<details class="more"><summary>Going further: a second proof with coordinates, and the product of the powers</summary>
+  <p>Let $O$ be the origin. Every circle and every line has an equation of the form $A(x^2+y^2)+Dx+Ey+F = 0$: $A = 0$ for a line and $A\ne 0$ for a circle. The point $O$ lies on it if and only if $F = 0$. Substitute the inversion: $x = \dfrac{r^2X}{X^2+Y^2}$, $y = \dfrac{r^2Y}{X^2+Y^2}$, $x^2+y^2 = \dfrac{r^4}{X^2+Y^2}$. Multiplying through by the denominator, we get
+  $$F\,(X^2+Y^2) + r^2(DX+EY) + A\,r^4 = 0.$$
+  So in the equation, inversion <strong>swaps the roles of $A$ and $F$</strong> (and $D, E$ are replaced by $r^2D$, $r^2E$). All four cases of the theorem can be read off from this at once: $A = 0$ (a line) holds if and only if $F = 0$ for the image (it passes through $O$). If $A = 1$ and $F\ne 0$, then $F$ is exactly the power of the point $O$ with respect to $k$, and the normalized equation of the image circle gives $h_{k'}(O) = r^4/F$:
+  $$h_k(O)\cdot h_{k'}(O) = r^4.$$</p>
+</details>
+
+<div class="box warn">
+  <p><strong>The center of the image circle is not the image of the center!</strong> For example, in the inversion with radius $r = 2$ centered at the origin, the image of the circle $(x-5)^2+y^2 = 1$ has center $\left(\tfrac56,\,0\right)$, whereas the image of the center $K(5,\,0)$ is $\left(\tfrac45,\,0\right)$. Inversion is not a homothety, and it distorts the interior of a circle “unevenly”: it magnifies the part closer to $O$ more.</p>
+</div>
+
+<h2>Preservation of Angles and of Tangency</h2>
+
+<div class="box def" data-title="angle between two figures, tangency">
+  <p>Let each of $c_1$ and $c_2$ be a circle or a line, and let $P$ be a common point of them. The <strong>angle between</strong> the two figures at $P$ is the angle between their tangents at $P$ (the tangent to a line is the line itself); it is an angle between $0^\circ$ and $90^\circ$. The two figures are <strong>tangent</strong> at $P$ if this angle is $0^\circ$, that is, if they have a common tangent there.</p>
+  <p>Two distinct circles, or a circle and a line, are tangent if and only if they have <em>exactly one</em> common point. (If the only common point of two circles is $P$, then $P$ lies on the line of centers (the line through the two centers), since otherwise its reflection across the line of centers would also be a common point. So the perpendicular to the line of centers at $P$ is tangent to both circles. Conversely, if the two circles have a common tangent at $P$, then both centers lie on the perpendicular $m$ to the tangent at $P$, so both circles are symmetric about $m$. If they had another common point $Q$ with $Q\notin m$, then the reflection of $Q$ would also be a common point. They would have three common points, and since three points lie on at most one circle, the two circles would coincide. And if $Q\in m$, then $PQ$ is a diameter of both circles, so the two circles have the same center and the same radius. For a circle and its tangent line, every other point of the tangent is farther from the center than the radius, so they have only one common point. Conversely, if the only common point of a line and a circle is $P$, then $P$ is the foot of the perpendicular from the center to the line, since otherwise the reflection of $P$ across this perpendicular would also be a common point. So the line is perpendicular to the radius drawn to $P$, that is, it is a tangent.) Two lines are never tangent to each other.</p>
+</div>
+
+<div class="box thm" data-title="preservation of tangency">
+  <ol>
+    <li>If two circles or lines are tangent at a point $P\ne O$, then their images are tangent at the point $P'$.</li>
+    <li>If two circles are tangent at the point $O$, then their images are two parallel lines. If a circle is tangent to a line at $O$, then the image of the line is the line itself, and the image of the circle is a line parallel to it. Conversely, the images of two parallel lines not through $O$ are two circles tangent to each other at $O$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Inversion is a bijection of the plane with $O$ removed, so the common points of two figures other than $O$ correspond exactly to the common points of the images other than $O$.</p>
+  <p>(1) The two figures have a single common point, $P\ne O$. So at most one of them passes through $O$, and they cannot both be lines. By the previous theorem, the image of a figure (under our convention) passes through $O$ if and only if the figure is a line. Two lines are never tangent, so $O$ is not a common point of the images, and therefore the images have exactly one common point, $P'$. The image of a figure is a line if and only if the figure passes through $O$. So the images cannot both be lines, and hence they are tangent.</p>
+  <p>(2) Two figures tangent at $O$ have no common point other than $O$, so their images have no common point either. The images are lines, so they are parallel. Since the image of a line through $O$ is the line itself, we get the second statement in the same way. The converse follows from the fact that inversion is its own inverse.</p>
+</div>
+
+<div class="box lemma" data-title="the image of a tangent">
+  <p>Let $c$ be a circle or a line, $P\in c$, $P\ne O$, let $t$ be the tangent to $c$ at $P$, and let $u$ be the tangent to $c'$ at $P'$. Then $u$ is parallel to the reflection of $t$ across an (arbitrary) axis perpendicular to $OP$. Intuitively: $t$ and $u$ make the same angle with the line $OP$, but they “lean in opposite directions.”</p>
+</div>
+<div class="box proof">
+  <p>If two axes are both perpendicular to $OP$, then they are parallel, and the reflections across them take a line to parallel lines. So it does not matter which axis perpendicular to $OP$ we use. Denote the reflection by $\sigma$.</p>
+  <p><em>If $t$ passes through $O$,</em> then $t$ is the line $OP$, which is mapped to itself, and by the preservation of tangency it is tangent to $c'$ at $P'$. So $u = t$, and $\sigma(t)$ is also parallel to $t$, because $t$ is perpendicular to the axis.</p>
+  <p><em>If $t$ does not pass through $O$,</em> then $t'$ is a circle through $O$ and $P'$. Its tangent $t_0$ at $O$ is parallel to $t$, and by the preservation of tangency, $t'$ is tangent to $c'$ at $P'$, that is, $u$ is the tangent to the circle $t'$ at $P'$. The circle $t'$ is symmetric about the perpendicular bisector of the chord $OP'$, which is perpendicular to $OP$. Let $\sigma$ be the reflection across this axis. $\sigma$ maps the circle $t'$ to itself and $O$ to $P'$, so it takes the tangent $t_0$ at $O$ to the tangent $u$ at $P'$. Thus $u = \sigma(t_0)$, and since $t_0\parallel t$, we get $u\parallel\sigma(t)$.</p>
+</div>
+
+<div class="box thm" data-title="preservation of angles">
+  <p>Inversion preserves the angle between two circles or lines at any common point other than $O$ (it reverses orientation). The angle at $O$ between two circles through $O$ equals the angle between their image lines.</p>
+</div>
+<div class="box proof">
+  <p>Let the tangents to $c_1$ and $c_2$ at the common point $P$ be $t_1$ and $t_2$. By the previous lemma, the tangents to $c_1'$ and $c_2'$ at $P'$ are parallel to $\sigma(t_1)$ and $\sigma(t_2)$, respectively, for the same reflection $\sigma$. A reflection across a line preserves angles, so the angle does not change. The statement about $O$ follows from the fact that the image of a circle through $O$ is parallel to the tangent to the circle at $O$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.2,4.6,7.3,-3.6" data-hint="Drag the point P and one more blue point on each of the two lines.">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r2 = 6.25;
+    b.create('circle', [O, 2.5], {strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
+    const P = b.create('point', [3.4, 0.6], {name: 'P'});
+    const D1 = b.create('point', [4.4, 3.8], {name: ''});
+    const D2 = b.create('point', [6.0, -2.2], {name: ''});
+    const e1 = b.create('line', [P, D1], {strokeColor: C.blue});
+    const e2 = b.create('line', [P, D2], {strokeColor: C.green});
+    const foot = (Q) => { const ax = P.X(), ay = P.Y(), dx = Q.X() - ax, dy = Q.Y() - ay; const t = -(ax * dx + ay * dy) / (dx * dx + dy * dy); return [ax + t * dx, ay + t * dy]; };
+    const cen = (Q, i) => { const f = foot(Q), s = f[0] * f[0] + f[1] * f[1]; return r2 * f[i] / s / 2; };
+    const E1 = b.create('point', [() => cen(D1, 0), () => cen(D1, 1)], {visible: false});
+    const E2 = b.create('point', [() => cen(D2, 0), () => cen(D2, 1)], {visible: false});
+    b.create('circle', [E1, O], {strokeColor: C.red});
+    b.create('circle', [E2, O], {strokeColor: C.orange});
+    const s = () => P.X() * P.X() + P.Y() * P.Y();
+    const P1 = b.create('point', [() => r2 * P.X() / s(), () => r2 * P.Y() / s()], {name: "P'", color: C.fg, size: 3, label: {offset: [-22, -6]}});
+    // tangents at P'
+    const tan = (E, sg, i) => { const vx = P1.X() - E.X(), vy = P1.Y() - E.Y(), l = Math.hypot(vx, vy); const tx = -vy / l, ty = vx / l; return i === 0 ? P1.X() + sg * 1.3 * tx : P1.Y() + sg * 1.3 * ty; };
+    const T1a = b.create('point', [() => tan(E1, 1, 0), () => tan(E1, 1, 1)], {visible: false});
+    const T1b = b.create('point', [() => tan(E1, -1, 0), () => tan(E1, -1, 1)], {visible: false});
+    const T2a = b.create('point', [() => tan(E2, 1, 0), () => tan(E2, 1, 1)], {visible: false});
+    const T2b = b.create('point', [() => tan(E2, -1, 0), () => tan(E2, -1, 1)], {visible: false});
+    b.create('segment', [T1a, T1b], {strokeColor: C.red, strokeWidth: 1.5, dash: 2});
+    b.create('segment', [T2a, T2b], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2});
+    const ang = (ux, uy, vx, vy) => Math.acos(Math.min(1, Math.abs(ux * vx + uy * vy) / Math.hypot(ux, uy) / Math.hypot(vx, vy))) * 180 / Math.PI;
+    const f = (v) => v.toFixed(1);
+    b.create('text', [-3.0, -2.75, () => 'angle between e₁, e₂ at P: ' + f(ang(D1.X() - P.X(), D1.Y() - P.Y(), D2.X() - P.X(), D2.Y() - P.Y())) + '°'], {fontSize: 14});
+    b.create('text', [-3.0, -3.25, () => 'angle between e₁′, e₂′ at P′: ' + f(ang(T1a.X() - T1b.X(), T1a.Y() - T1b.Y(), T2a.X() - T2b.X(), T2a.Y() - T2b.Y())) + '°'], {fontSize: 14});
+    b.create('text', [() => D1.X() + 0.15, () => D1.Y() + 0.1, 'e₁'], {color: C.blue, fontSize: 15});
+    b.create('text', [() => D2.X() + 0.15, () => D2.Y() - 0.15, 'e₂'], {color: C.green, fontSize: 15});
+  </script>
+  <figcaption>The images of two lines ($e_1$, $e_2$) meeting at $P$ are two circles (red and orange) that meet at $O$ and at $P'$. The dashed lines are the tangents to the image circles at $P'$. The two displayed angles are always equal. At $O$, the tangents to the image circles are parallel to $e_1$ and $e_2$, so the angle there is the same as well.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>Not every “angle” is preserved!</strong> Preservation of angles concerns <em>angles between curves</em>. The angle $\angle ABC$ determined by three points is, in general, <em>not</em> equal to $\angle A'B'C'$, because the image of the segment $AB$ is not the segment $A'B'$ but an arc of the circle through $O, A', B'$. For angles computed from points, use the fundamental lemma: $\angle OA'B' = \angle OBA$.</p>
+</div>
+
+<h2>Orthogonal Circles and the Power of a Point</h2>
+<div class="box def" data-title="orthogonal circles">
+  <p>Two circles are <strong>orthogonal</strong> (they intersect at right angles) if they intersect and the angle between them at the intersection points is $90^\circ$. (The two intersection points are symmetric about the line of centers, so it is enough to check one of them.) A line is orthogonal to a circle if and only if it passes through the center of the circle.</p>
+</div>
+
+<div class="box thm" data-title="characterizations of orthogonality">
+  <p>Let $\omega$ be the circle of inversion (center $O$, radius $r$), and let $k\ne\omega$ be a circle with center $K$ and radius $\rho$. The following statements are equivalent:</p>
+  <ol>
+    <li>$k$ and $\omega$ are orthogonal;</li>
+    <li>$OK^2 = r^2 + \rho^2$;</li>
+    <li>the power of the point $O$ with respect to $k$ is $r^2$: $h_k(O) = r^2$;</li>
+    <li>the inversion with respect to $\omega$ maps $k$ to itself;</li>
+    <li>$k$ passes through a pair of inverse points $P\ne P'$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1)$\Leftrightarrow$(2): If $M$ is a common point, then the tangents at $M$ are perpendicular if and only if the radii $OM$ and $KM$, which are perpendicular to these tangents, are perpendicular. By the Pythagorean theorem and its converse, this is equivalent to $OK^2 = OM^2+KM^2 = r^2+\rho^2$. If (2) holds, then $(r-\rho)^2\lt r^2+\rho^2\lt (r+\rho)^2$ gives $|r-\rho|\lt OK\lt r+\rho$, so the circles really do intersect.</p>
+  <p>(2)$\Leftrightarrow$(3): $h_k(O) = OK^2-\rho^2$.</p>
+  <p>(3)$\Rightarrow$(4): $h = r^2\gt 0$, so $O$ is outside $k$, and the image circle is the image under the homothety with ratio $\lambda = r^2/h = 1$, that is, $k$ itself. (Directly: if a line through $O$ meets $k$ at $X$ and $Y$, then $OX\cdot OY = r^2$, so $Y = X'$.)</p>
+  <p>(4)$\Rightarrow$(5): Since $k\ne\omega$, at most two points of $k$ lie on $\omega$. For any other point $P\in k$ we have $P'\in k$ and $P'\ne P$.</p>
+  <p>(5)$\Rightarrow$(3): The line $OP$ meets $k$ exactly at $P$ and $P'$, and $O$ does not lie between them. So $O$ is an exterior point, since the two endpoints of a chord through an interior point lie on opposite sides of that point. Hence $h_k(O) = OP\cdot OP' = r^2$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.2,4.2,7.3,-3.8" data-hint="Drag the center K (outside the circle of inversion) and the point X sliding on the circle k.">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r = 2;
+    const w = b.create('circle', [O, r], {strokeColor: C.gray, strokeWidth: 2});
+    b.create('text', [-2.0, -1.9, 'ω'], {color: C.gray, fontSize: 16});
+    const K = b.create('point', [3.4, 1.1], {name: 'K'});
+    const rho = () => Math.sqrt(Math.max(K.X() * K.X() + K.Y() * K.Y() - r * r, 0.0004));
+    const k = b.create('circle', [K, rho], {strokeColor: C.green});
+    b.create('text', [() => K.X() + 0.1, () => K.Y() + rho() + 0.3, 'k'], {color: C.green, fontSize: 16});
+    const M = b.create('intersection', [w, k, 0], {name: 'M', color: C.fg, size: 2});
+    b.create('segment', [O, M], {strokeColor: C.gray, strokeWidth: 1.5});
+    b.create('segment', [K, M], {strokeColor: C.green, strokeWidth: 1.5});
+    b.create('nonreflexangle', [O, M, K], {radius: 0.35, name: ''});
+    const X = b.create('glider', [K.X() + 0.8, K.Y() - 2.8, k], {name: 'X'});
+    const s = () => X.X() * X.X() + X.Y() * X.Y();
+    const X1 = b.create('point', [() => r * r * X.X() / s(), () => r * r * X.Y() / s()], {name: "X'", color: C.red, size: 3});
+    b.create('line', [O, X], {straightFirst: false, strokeColor: C.muted, strokeWidth: 1});
+    const f = (v) => v.toFixed(2);
+    b.create('text', [-3.0, -3.0, () => 'OK² = ' + f(K.X() ** 2 + K.Y() ** 2) + ' = r² + ρ² = 4 + ' + f(rho() ** 2)], {fontSize: 14});
+    b.create('text', [-3.0, -3.5, () => 'OX · OX′ = ' + f(Math.sqrt(s()) * O.Dist(X1)) + ' = r²'], {fontSize: 14});
+  </script>
+  <figcaption>The radius of the circle $k$ is set so that $k$ meets the circle of inversion $\omega$ at right angles. The radius $OM$ is tangent to $k$, and the radius $KM$ is tangent to $\omega$. Then for every point $X$ of $k$, its inverse $X'$ also lies on $k$: $k$ is mapped to itself.</figcaption>
+</figure>
+
+<div class="box cor" data-title="consequences of orthogonality">
+  <ol>
+    <li><strong>Symmetry.</strong> Orthogonality is a symmetric relation. If $k\perp\omega$, then the inversion with respect to $k$ also maps $\omega$ to itself.</li>
+    <li><strong>The inverse point as an intersection point.</strong> If $P\notin\omega$, then every circle through $P$ and $P'$ is orthogonal to $\omega$, and $P'$ is the second common point of the circles through $P$ orthogonal to $\omega$ (and of the line $OP$).</li>
+    <li><strong>Connection with the radical axis.</strong> Let $k_1$ and $k_2$ be two nonconcentric circles, and let $O$ be a point of their radical axis at which the common power is $h\gt 0$. Then the circle with center $O$ and radius $\sqrt h$ is orthogonal to both circles, and the inversion with respect to it maps <em>both</em> circles to themselves. Likewise, if the radical center of three circles lies outside all three circles, then the circle centered at the radical center whose radius is the square root of the power is orthogonal to all three circles.</li>
+  </ol>
+</div>
+<p>Item 3 is the most common competition trick. If $k_1$ and $k_2$ meet at the points $A$ and $B$, and $O$ is a point of the line $AB$ outside the segment $AB$, then the inversion with center $O$ and radius $r = \sqrt{OA\cdot OB}$ fixes both circles and swaps $A$ and $B$. It also swaps the two intersection points of every line through $O$ with either circle. So most of the figure stays in place, and the problem reduces to swapping pairs of points.</p>
+
+<h2>Inversion as a Method</h2>
+<div class="box method" data-title="when and how to invert?">
+  <ul>
+    <li><strong>Telltale signs:</strong> many circles pass through the same point; there are many tangencies, especially at one point; circles and lines are mixed; the problem involves products of the form $OA\cdot OB$ or ratios like $\dfrac{AB}{OA\cdot OB}$.</li>
+    <li><strong>Center:</strong> a point through which as many circles as possible pass, ideally a <em>point of tangency</em>. Then the tangent circles become parallel lines.</li>
+    <li><strong>Radius:</strong> usually arbitrary. If we want to keep some circles fixed, let $r^2$ be the power of the center with respect to these circles.</li>
+    <li><strong>Translation:</strong> write down the “dictionary”: what is the image of what, and why (does it pass through $O$?). Solve the problem in the new figure, then translate the result back.</li>
+  </ul>
+</div>
+
+<table>
+  <thead><tr><th>In the original figure</th><th>After the inversion with center $O$</th></tr></thead>
+  <tbody>
+    <tr><td>a line through $O$</td><td>the line itself</td></tr>
+    <tr><td>a line not through $O$</td><td>a circle through $O$ (its tangent at $O$ is parallel to the line)</td></tr>
+    <tr><td>a circle through $O$</td><td>a line not through $O$ (parallel to the tangent to the circle at $O$)</td></tr>
+    <tr><td>a circle not through $O$</td><td>a circle not through $O$ (but the image of the center is not the center of the image circle)</td></tr>
+    <tr><td>a circle orthogonal to $\omega$</td><td>the circle itself</td></tr>
+    <tr><td>figures tangent at a point $P\ne O$</td><td>figures tangent at $P'$</td></tr>
+    <tr><td>circles tangent at $O$</td><td>parallel lines</td></tr>
+    <tr><td>the angle between two figures</td><td>the same angle</td></tr>
+    <tr><td>the distance $AB$</td><td>$A'B' = r^2 AB/(OA\cdot OB)$</td></tr>
+  </tbody>
+</table>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="computing images">
+  <p>Let $\omega$ be the circle with center at the origin and radius $r = 2$. Find the image of (a) the line $x = 1$, (b) the circle $(x-1)^2+y^2 = 1$, (c) the circle $(x-5)^2+y^2 = 1$.</p>
+  <p>(a) The distance of the line from $O$ is $d = 1$, so the image is the circle through $O$ with diameter $r^2/d = 4$. Its center lies on the $x$-axis: $(x-2)^2+y^2 = 4$. Check: the image of the foot $F(1,\,0)$ is $F'(4,\,0)$, the point of the circle diametrically opposite $O$.</p>
+  <p>(b) The circle passes through $O$, so its image is a line, namely one perpendicular to the $x$-axis. The point $G(2,\,0)$ diametrically opposite $O$ has image $G'(2,\,0)$ (it lies on $\omega$), so the image is the line $x = 2$. This agrees with the value $r^2/(2\rho) = 4/2 = 2$ from the “useful facts.”</p>
+  <p>(c) The circle does not pass through $O$. The power is $h = 25-1 = 24$, and the ratio is $\lambda = 4/24 = 1/6$. The image has center $\left(\tfrac56,\,0\right)$ and radius $\tfrac16$. Check: the images of the points $4$ and $6$ on the $x$-axis are $1$ and $\tfrac23$; their midpoint is $\tfrac56$, and half their distance is $\tfrac16$. A point off the axis: $(5,\,1)$ lies on the circle, its image is $\dfrac{4}{26}(5,\,1) = \left(\tfrac{10}{13},\,\tfrac{2}{13}\right)$, and indeed $\left(\tfrac{10}{13}-\tfrac56\right)^2+\left(\tfrac2{13}\right)^2 = \tfrac{25+144}{6084} = \tfrac1{36}$.</p>
+  <p><em>What should we watch out for?</em> In case (c), the image of the center would be $\tfrac45$, which is not the center of the image circle.</p>
+</div>
+
+<div class="box example" data-title="the introductory problem">
+  <p>The circles $k_1$ (radius $2$) and $k_2$ (radius $1$) are internally tangent at the point $T$. Find the radius of the circle that is tangent to $k_1$, to $k_2$, and to the line $t$ through their centers.</p>
+  <p><strong>Idea.</strong> Both circles pass through $T$, so let $T$ be the center of the inversion. Set up coordinates: $T(0,\,0)$, the center of $k_1$ is $(2,\,0)$, the center of $k_2$ is $(1,\,0)$, and $t$ is the $x$-axis. Let the radius of the inversion be $2$ ($r^2 = 4$).</p>
+  <p><strong>The dictionary.</strong> $k_1$ passes through $T$, so its image is the line $\ell_1$ perpendicular to the $x$-axis at distance $r^2/(2\cdot 2) = 1$ from $T$: $x = 1$. Likewise, the image of $k_2$ is $\ell_2$: $x = r^2/(2\cdot1) = 2$. The line $t$ passes through $T$, so it is mapped to itself. The circle $k_3$ we are looking for cannot pass through $T$. If it did, its only common point with $k_1$ would be $T$, that is, they would be tangent at $T$, and their images would be two parallel lines. The same would hold for $k_2$, so $k_3'$ would be parallel both to $\ell_1$ and—since it is also tangent to $t$—to $t$, which is impossible. So $k_3'$ is a circle tangent to $\ell_1$, $\ell_2$, and $t$.</p>
+  <p><strong>The new problem.</strong> A circle tangent to two parallel lines lies in the strip between them, and its diameter is the width of the strip. So $k_3'$ has radius $\tfrac12$, its center is at $x = \tfrac32$, and since it is also tangent to $t$, its center is $\left(\tfrac32,\,\pm\tfrac12\right)$. The two solutions are reflections of each other across $t$, so it is enough to consider one of them.</p>
+  <p><strong>Translating back.</strong> $k_3'$ does not pass through $T$, and the power of $T$ with respect to it is $h = \tfrac94+\tfrac14-\tfrac14 = \tfrac94$. The image of $k_3'$ (that is, $k_3$) is its image under the homothety with ratio $\lambda = r^2/h = \tfrac{16}9$, so its radius is $\tfrac12\cdot\tfrac{16}{9} = \tfrac89$. Its center is $\tfrac{16}9\left(\tfrac32,\,\tfrac12\right) = \left(\tfrac83,\,\tfrac89\right)$.</p>
+  <p><strong>Check.</strong> The distance of the center from $(2,\,0)$ is $\sqrt{\tfrac49+\tfrac{64}{81}} = \tfrac{10}9 = 2-\tfrac89$ (internal tangency), and from $(1,\,0)$ it is $\sqrt{\tfrac{25}9+\tfrac{64}{81}} = \tfrac{17}9 = 1+\tfrac89$ (external tangency). The second coordinate of the center is $\tfrac89$, so the circle is tangent to $t$. <strong>The radius is $\tfrac89$.</strong></p>
+  <p><em>Why does this idea work?</em> After the inversion we got not only the solution but also the fact that there are no other solutions: there are only two circles tangent to two parallel lines and to a third line perpendicular to them.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.3,2.6,4.6,-2.4" data-interactive="false">
+  <script type="text/geo">
+    const pt = (x, y) => b.create('point', [x, y], {visible: false, fixed: true});
+    const T = b.create('point', [0, 0], {name: 'T', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -12]}});
+    b.create('line', [pt(0, 0), pt(1, 0)], {strokeColor: C.muted, strokeWidth: 1.2, fixed: true});
+    b.create('circle', [pt(0, 0), 2], {strokeColor: C.gray, strokeWidth: 1.2, dash: 2, fixed: true});
+    b.create('circle', [pt(2, 0), 2], {strokeColor: C.blue, fixed: true});
+    b.create('circle', [pt(1, 0), 1], {strokeColor: C.blue, fixed: true});
+    b.create('line', [pt(1, 0), pt(1, 1)], {strokeColor: C.red, fixed: true});
+    b.create('line', [pt(2, 0), pt(2, 1)], {strokeColor: C.red, fixed: true});
+    b.create('circle', [pt(1.5, 0.5), 0.5], {strokeColor: C.red, strokeWidth: 2.5, fixed: true});
+    b.create('circle', [pt(8 / 3, 8 / 9), 8 / 9], {strokeColor: C.green, strokeWidth: 2.5, fixed: true});
+    b.create('text', [3.45, -1.7, 'k₁'], {color: C.blue, fontSize: 15, fixed: true});
+    b.create('text', [1.15, -1.3, 'k₂'], {color: C.blue, fontSize: 15, fixed: true});
+    b.create('text', [3.55, 1.75, 'k₃'], {color: C.green, fontSize: 15, fixed: true});
+    b.create('text', [1.5, 0.5, 'k₃′'], {color: C.red, fontSize: 15, fixed: true, anchorX: 'middle', anchorY: 'middle'});
+    b.create('text', [0.7, 2.3, 'ℓ₁'], {color: C.red, fontSize: 15, fixed: true});
+    b.create('text', [2.1, 2.3, 'ℓ₂'], {color: C.red, fontSize: 15, fixed: true});
+    b.create('text', [4.3, 0.15, 't'], {color: C.muted, fontSize: 15, fixed: true});
+    b.create('text', [-1.9, -1.55, 'ω'], {color: C.gray, fontSize: 15, fixed: true});
+  </script>
+  <figcaption>The introductory problem. In blue, the original circles $k_1$, $k_2$; in red, their images ($\ell_1$, $\ell_2$) and the circle $k_3'$ inscribed in the strip; in green, the circle $k_3$ we are looking for; dashed, the circle of inversion.</figcaption>
+</figure>
+
+<div class="box example" data-title="four tangent circles — a classic problem">
+  <p>Of the circles $k_1$, $k_2$, $k_3$, $k_4$, the circles $k_1$ and $k_2$ are externally tangent at $A$, $k_2$ and $k_3$ at $B$, $k_3$ and $k_4$ at $C$, and $k_4$ and $k_1$ at $D$ (four distinct points). Prove that $A, B, C, D$ are concyclic.</p>
+  <p><strong>Idea.</strong> Invert about $D$ (with any radius). Then $k_1$ and $k_4$ become two parallel lines. We need to show that $A'$, $B'$, $C'$ lie on a line <em>not through $D$</em>. Indeed, the image of such a line is a circle through $D$ that contains $A$, $B$, and $C$.</p>
+  <p><strong>1. The strip.</strong> $k_1$ and $k_4$ are tangent at $D$, so their images are two parallel lines, $\ell_1$ and $\ell_4$. Let $e$ be the common tangent at $D$. The interior of the circle $k_1$ is on one side of $e$, and that of $k_4$ is on the other. $\ell_1$ is on the side of $k_1$ (the image of a circle through $O$ lies on the side toward the center), and $\ell_4$ is on the other side. So $D$ lies in the open strip between $\ell_1$ and $\ell_4$. By the theorem on interiors and exteriors, the interior of $k_1$ is mapped to the far side of $\ell_1$ (the side not containing $D$), and similarly for the interior of $k_4$.</p>
+  <p><strong>2. The position of the circles $k_2'$ and $k_3'$.</strong> $k_2$ is externally tangent to $k_1$ at $A$, so the two closed disks have only $A$ in common. Since $D\in k_1$ and $D\ne A$, the point $D$ lies outside the closed disk of $k_2$. Hence $k_2'$ is a circle, and the closed disk of $k_2$ is mapped to the closed disk of $k_2'$. This disk reaches $\ell_1$ or beyond only at $A'$, that is, $k_2'$ is tangent to $\ell_1$ at $A'$ from the side of $D$. Likewise, $k_3'$ is tangent to $\ell_4$ at $C'$ from the side of $D$, and $k_2'$, $k_3'$ are externally tangent at $B'$ (the images of their closed disks have only $B'$ in common). Finally, $D$ lies in neither closed disk of the image circles. Since $D$ is outside $k_2$ ($h\gt 0$), the circle $k_2'$ is the image of $k_2$ under a homothety with center $D$ and positive ratio. This homothety fixes $D$ and takes the points outside the closed disk of $k_2$ to points outside the closed disk of $k_2'$, so $D$ lies outside the closed disk of $k_2'$. Likewise, $D$ lies outside the closed disk of $k_3'$.</p>
+  <p><strong>3. Collinearity.</strong> Let $\ell_1$ be at the “bottom” and $\ell_4$ at the “top,” and let the radii of $k_2'$ and $k_3'$ be $\rho_2$ and $\rho_3$. The homothety with center $B'$ and ratio $-\rho_3/\rho_2$ takes $k_2'$ to $k_3'$ (external tangency). The lowest point of $k_2'$ is $A'$. Because the ratio is negative, its image is the highest point of $k_3'$, and that is $C'$, since $k_3'$ is tangent to $\ell_4$ from below. A point, its image, and the center of the homothety are collinear, so $A'$, $B'$, $C'$ are collinear.</p>
+  <p><strong>4. The line does not pass through $D$.</strong> The part of the line $A'C'$ inside the closed strip is the segment $A'C'$, which is the union of the chords $A'B'$ and $B'C'$, so it lies in the two closed disks. $D$ is in the strip but in neither disk, so $D$ is not on the line. Hence the preimage of the line is a circle through $D$ that contains $A$, $B$, and $C$. $\blacksquare$</p>
+  <p><em>What should we watch out for?</em> The condition “externally” is not decoration. If, for example, $k_2'$ were tangent to $\ell_1$ from the far side of $\ell_1$, then in Step 3 the image of $A'$ would be the <em>lowest</em> point of $k_3'$, and the statement could become false. In a solution by inversion, such “which side is it on?” questions must always be justified.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 240" role="img" aria-label="The figure after inversion: two parallel lines, two tangent circles, and collinear points A', B', C'">
+    <rect x="20" y="40" width="320" height="160" fill="var(--note-soft)" stroke="none"/>
+    <line x1="20" y1="200" x2="340" y2="200" stroke="var(--def)" stroke-width="2"/>
+    <line x1="20" y1="40" x2="340" y2="40" stroke="var(--def)" stroke-width="2"/>
+    <circle cx="100" cy="150" r="50" fill="none" stroke="var(--example)" stroke-width="2"/>
+    <circle cx="156.6" cy="80" r="40" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <line x1="100" y1="200" x2="100" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="156.6" y1="40" x2="156.6" y2="80" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="100" y1="150" x2="156.6" y2="80" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="95" y1="214.1" x2="161.6" y2="25.9" stroke="var(--thm)" stroke-width="2"/>
+    <circle cx="100" cy="200" r="3" fill="currentColor"/>
+    <circle cx="131.4" cy="111.1" r="3" fill="currentColor"/>
+    <circle cx="156.6" cy="40" r="3" fill="currentColor"/>
+    <circle cx="100" cy="150" r="2" fill="var(--fg-muted)"/>
+    <circle cx="156.6" cy="80" r="2" fill="var(--fg-muted)"/>
+    <circle cx="285" cy="120" r="3.5" fill="currentColor"/>
+    <text x="294" y="125" font-size="16" fill="currentColor" font-style="italic">D</text>
+    <text x="106" y="222" font-size="15" fill="currentColor" font-style="italic">A′</text>
+    <text x="139" y="113" font-size="15" fill="currentColor" font-style="italic">B′</text>
+    <text x="166" y="33" font-size="15" fill="currentColor" font-style="italic">C′</text>
+    <text x="300" y="194" font-size="15" fill="var(--def)" font-style="italic">ℓ₁</text>
+    <text x="300" y="58" font-size="15" fill="var(--def)" font-style="italic">ℓ₄</text>
+    <text x="34" y="128" font-size="15" fill="var(--example)" font-style="italic">k₂′</text>
+    <text x="202" y="96" font-size="15" fill="var(--warn)" font-style="italic">k₃′</text>
+  </svg>
+  <figcaption>Example 3 after the inversion: $D$ lies in the strip, $k_2'$ is tangent to the lower edge of the strip ($\ell_1$) and $k_3'$ to the upper edge ($\ell_4$), both from inside the strip. The homothety with center $B'$ and negative ratio takes $A'$ to $C'$.</figcaption>
+</figure>
+
+<div class="box example" data-title="ISL 2003 G4">
+  <p><strong>Problem.</strong> Of the distinct circles $\Gamma_1,\Gamma_2,\Gamma_3,\Gamma_4$, the circles $\Gamma_1$ and $\Gamma_3$ are externally tangent at the point $P$, and $\Gamma_2$ and $\Gamma_4$ are also externally tangent at the same point $P$. The second intersection point of $\Gamma_1$ and $\Gamma_2$ is $A$, that of $\Gamma_2$ and $\Gamma_3$ is $B$, that of $\Gamma_3$ and $\Gamma_4$ is $C$, and that of $\Gamma_4$ and $\Gamma_1$ is $D$, and all of these are different from $P$. Prove that
+  $$\frac{AB\cdot BC}{AD\cdot DC} = \frac{PB^2}{PD^2}.$$</p>
+  <p><strong>Idea.</strong> Four circles pass through $P$, and there are two tangent pairs at $P$. After the inversion with center $P$ we get pairs of parallel lines, and the distance formula translates the lengths back.</p>
+  <p><strong>Solution.</strong> Invert about the circle with center $P$ and radius $r$. $\Gamma_1$ and $\Gamma_3$ are tangent at $P$, so their images are two parallel lines, $\ell_1\parallel\ell_3$. Likewise, $\ell_2\parallel\ell_4$. The lines are distinct, because the circles are distinct. $A$ is a common point of $\Gamma_1$ and $\Gamma_2$, so $A' = \ell_1\cap\ell_2$. Similarly, $B' = \ell_2\cap\ell_3$, $C' = \ell_3\cap\ell_4$, $D' = \ell_4\cap\ell_1$. The side $A'B'$ lies on $\ell_2$, $C'D'$ on $\ell_4$, $B'C'$ on $\ell_3$, and $D'A'$ on $\ell_1$. So $A'B'C'D'$ is a parallelogram, and $A'B' = C'D'$, $B'C' = A'D'$.</p>
+  <p>Inversion is its own inverse, so applying the distance formula to the primed points gives
+  $$AB = \frac{r^2 A'B'}{PA'\cdot PB'},\quad BC = \frac{r^2 B'C'}{PB'\cdot PC'},$$
+  $$AD = \frac{r^2 A'D'}{PA'\cdot PD'},\quad DC = \frac{r^2 D'C'}{PD'\cdot PC'}.$$
+  Hence $AB\cdot BC = \dfrac{r^4\,A'B'\cdot B'C'}{PA'\cdot PB'^2\cdot PC'}$ and $AD\cdot DC = \dfrac{r^4\,A'D'\cdot D'C'}{PA'\cdot PD'^2\cdot PC'}$. In their quotient, $r$, $PA'$, and $PC'$ cancel:
+  $$\frac{AB\cdot BC}{AD\cdot DC} = \frac{A'B'\cdot B'C'}{A'D'\cdot D'C'}\cdot\frac{PD'^2}{PB'^2} = \frac{PD'^2}{PB'^2}.$$
+  Finally, $PB = r^2/PB'$ and $PD = r^2/PD'$, so $\dfrac{PB^2}{PD^2} = \dfrac{PD'^2}{PB'^2}$. This is exactly the equality to be proved. $\blacksquare$</p>
+  <p><em>Remark.</em> The proof did not use the condition “externally,” only the tangency. In the original figure this is a hard problem about ratios, but after the inversion all we need is that opposite sides of a parallelogram are equal. The value of $r$ canceled, so we did not even have to fix it.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>The center does not go to the center</strong> (see above). If you need the center of the image circle, use the homothety with ratio $\lambda = r^2/h$, or the images of the two endpoints of a diameter.</li>
+    <li><strong>Forgetting the point $O$.</strong> $O$ has no image. The “image” of a circle through $O$ is a line, and if a point of the original figure happens to be $O$, it must be dealt with separately.</li>
+    <li><strong>Tangency at $O$ becomes parallelism, not tangency.</strong> The images of circles tangent at $O$ are parallel lines. The image of a pair of circles intersecting at $O$ is two intersecting lines whose angle is the angle of the circles at $O$.</li>
+    <li><strong>Angles determined by points are not preserved</strong>, only the angles between curves. In general, $\angle ABC\ne\angle A'B'C'$.</li>
+    <li><strong>The type of tangency can change.</strong> If $O$ is inside one of the circles, external tangency can become internal tangency (see Problem 7). Use the theorem on interiors and exteriors, not intuition.</li>
+    <li><strong>When translating back, forgetting to check whether the line obtained passes through $O$.</strong> If it does, its preimage is also a line, not a circle. So for statements of the type “four points are concyclic,” you must show that the image line does not pass through $O$.</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it up?">
+  <ol>
+    <li><strong>Specifying the inversion:</strong> “Invert about the circle with center $P$ and arbitrary radius $r$; denote the image of $X$ by $X'$.” If the radius matters (for example, $r^2 = PA\cdot PB$), state why it is positive.</li>
+    <li><strong>The dictionary, with justification:</strong> for every figure, say whether it passes through the center and, based on that, what its image is. For example: “$\Gamma_1$ and $\Gamma_3$ are tangent at $P$, so their images are parallel lines.”</li>
+    <li><strong>The position questions:</strong> on which side, in which strip, inside which circle an image lies. Justify these with the theorem on interiors and exteriors. This is where most points are lost!</li>
+    <li><strong>Solving the new problem:</strong> a complete, self-contained proof in the new figure.</li>
+    <li><strong>Translating back:</strong> state why the property obtained implies the original statement (line ↔ circle through $O$, the distance formula, preservation of angles). Check the degenerate cases.</li>
+  </ol>
+  <p>A good solution by inversion can be checked even if the grader does not draw the new figure: every statement comes with its justification.</p>
+</div>
+
+<div class="box history">
+  <p>Inversion was discovered independently by several people in the first half of the 19th century, among them Jakob Steiner and Julius Plücker. William Thomson (later Lord Kelvin) used it in 1845 to solve problems in electrostatics. Older Hungarian books also use the name “transformation by reciprocal radii,” which refers to the relation $OP' = r^2/OP$.</p>
+</div>
+
+<details class="more"><summary>Going further: the point at infinity</summary>
+  <p>If we add a single new point to the plane, the “point at infinity” ($\infty$), and agree that $O' = \infty$ and $\infty' = O$, then inversion becomes a bijection of the extended plane. Lines can then be regarded as circles through $\infty$. In this language the theorem says briefly: <em>the image of a circle is a circle</em>, and parallel lines are circles tangent at $\infty$. This is just a convenient way of speaking; in the lesson we proved everything without it. (This point at infinity is not the same as the points at infinity of projective geometry, where every direction has its own point at infinity.)</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>The circle of inversion has radius $3$. A point $P$ is $2$ units from the center $O$. How far from $O$ is the inverse point $P'$?</p>
+  <div class="check" data-answer="4.5|9/2" data-label="$OP' =$"></div>
+  <details class="solution"><p>$OP' = r^2/OP = 9/2 = 4.5$. Since $P$ is an interior point, $P'$ is an exterior point, as expected.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which statements are true for the inversion with center $O$ and circle of inversion $\omega$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>The image of a line through $O$ is the line itself.</li>
+    <li data-correct>The image of a line not through $O$ is a circle through $O$.</li>
+    <li>The image of a circle not through $O$ is always a line.</li>
+    <li>The image of the center $K$ of a circle is always the center of the image circle.</li>
+    <li data-correct>Every point of $\omega$ is a fixed point.</li>
+  </ul>
+  <details class="solution"><p>Statements 1, 2, and 5 follow from the theorems. The image of a circle not through $O$ is a circle (statement 3 is false). Statement 4 is also false: for example, in the inversion with radius $r = 2$ centered at the origin, the image of the circle $(x-5)^2+y^2 = 1$ has center $\tfrac56$, whereas the image of $K(5,\,0)$ is $\tfrac45$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The radius of the inversion is $6$. A circle through $O$ has radius $4$. The image of the circle is a line. How far is this line from $O$?</p>
+  <div class="check" data-answer="4.5|9/2"></div>
+  <details class="hint"><p>Which point of the circle is farthest from $O$, and what is its image?</p></details>
+  <details class="solution"><p>The point $G$ diametrically opposite $O$ is at distance $OG = 8$, and its image is at distance $OG' = 36/8 = 4.5$. The image line is perpendicular to the line $OG$ and passes through $G'$, because we saw in the proof that the image of the circle with diameter $OG$ is the perpendicular to $OG$ at $G'$. So the distance is $r^2/(2\rho) = 4.5$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>The radius of the inversion is $6$. The points $A$ and $B$ satisfy $OA = 3$, $OB = 8$, $AB = 7$. What is $A'B'$?</p>
+  <div class="check" data-answer="10.5|21/2"></div>
+  <details class="solution"><p>By the distance formula, $A'B' = \dfrac{r^2\cdot AB}{OA\cdot OB} = \dfrac{36\cdot 7}{24} = 10.5$. (Triangle $OAB$ exists, because $3+7\gt 8$.)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>The circle of inversion is the circle with center at the origin and radius $4$. What is the radius of the image of the circle with center $(6,\,0)$ and radius $2$? Where is the center of the image circle, and where does the point $(6,\,0)$ go?</p>
+  <div class="check" data-answer="1" data-label="radius of the image circle:"></div>
+  <details class="solution"><p>$h = 36-4 = 32$, $\lambda = r^2/h = 16/32 = \tfrac12$. The image circle has center $(3,\,0)$ and radius $2\cdot\tfrac12 = 1$. Check: the images of the points $4$ and $8$ on the $x$-axis are $16/4 = 4$ and $16/8 = 2$; their midpoint is $3$, and half their distance is $1$. The image of the point $(6,\,0)$, on the other hand, is $\left(\tfrac{16}6,\,0\right) = \left(\tfrac83,\,0\right)$, which is not the center of the image circle.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>The circle $\omega$ has center $O$ and radius $5$. The circle $k$ with center $K$ meets $\omega$ at right angles, and $OK = 13$. What is the radius of $k$? What is the power of the point $O$ with respect to $k$?</p>
+  <div class="check" data-answer="12" data-label="$\rho =$"></div>
+  <details class="solution"><p>For orthogonal circles $OK^2 = r^2+\rho^2$, so $\rho^2 = 169-25 = 144$ and $\rho = 12$. The power is $h_k(O) = OK^2-\rho^2 = 25 = r^2$, as the theorem says. The inversion with respect to $\omega$ maps $k$ to itself.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>The circles $k_1$ and $k_2$ are externally tangent at the point $Q$. The center $O$ of the inversion is inside $k_1$. What is the relative position of the circles $k_1'$ and $k_2'$?</p>
+  <ul class="mc">
+    <li>They are externally tangent.</li>
+    <li data-correct>They are internally tangent, and $k_2'$ is inside $k_1'$.</li>
+    <li>They are internally tangent, and $k_1'$ is inside $k_2'$.</li>
+    <li>They have no common point.</li>
+  </ul>
+  <details class="solution"><p>$O$ lies on neither circle, so both images are circles, and tangency is preserved: $k_1'$ and $k_2'$ are tangent at $Q'$. $O$ is inside $k_1$, so the exterior of $k_1$ is mapped to the interior of $k_1'$. The closed disk of $k_2$, except for $Q$, lies in the exterior of $k_1$, and $O$ is outside $k_2$, so the closed disk of $k_2$ is mapped to the closed disk of $k_2'$. Hence the disk of $k_2'$ lies in the closed disk of $k_1'$: internal tangency, with $k_2'$ inside.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>The circle $k_1$ of radius $3$ and the circle $k_2$ of radius $1$ are internally tangent at the point $T$. What is the radius of the circle that is tangent to $k_1$, to $k_2$, and to the line through the two centers?</p>
+  <div class="check" data-answer="1.5|3/2"></div>
+  <details class="hint"><p>Follow Worked Example 2. With the choice $r^2 = 6$, the image lines fall at integer positions.</p></details>
+  <details class="solution"><p>Let $T$ be the origin, let the centers be $(3,\,0)$ and $(1,\,0)$, and invert about $T$ with $r^2 = 6$. The image of $k_1$ is the line $x = r^2/(2\cdot 3) = 1$, the image of $k_2$ is the line $x = r^2/(2\cdot 1) = 3$, and the $x$-axis is mapped to itself. As in the example, the circle we are looking for cannot pass through $T$. Its image is a circle inscribed in a strip of width $2$ that is also tangent to the $x$-axis: its radius is $1$ and its center is $(2,\,1)$ (or the reflection of this point). The power of $T$ with respect to this circle is $4+1-1 = 4$, the ratio of the homothety is $\lambda = 6/4 = \tfrac32$, so the radius we want is $1\cdot\tfrac32 = \tfrac32$. The center is $(3,\,\tfrac32)$. Check: its distance from $(3,\,0)$ is $\tfrac32 = 3-\tfrac32$, its distance from $(1,\,0)$ is $\sqrt{4+\tfrac94} = \tfrac52 = 1+\tfrac32$, and its height is $\tfrac32$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>The circles $k_1$ and $k_2$ are externally tangent at the point $T$. One of their common external tangents touches $k_1$ at $A$ and $k_2$ at $B$. Prove by inversion that $\angle ATB = 90^\circ$.</p>
+  <details class="hint"><p>Invert about $T$. What is the image of the line $AB$, and where does it touch the two image lines?</p></details>
+  <details class="solution">
+    <p>Invert about the circle with center $T$ and arbitrary radius. $k_1$ and $k_2$ are tangent at $T$, so their images are two parallel lines, $\ell_1$ and $\ell_2$. The tangent $e = AB$ does not pass through $T$. If it did, its only common point with $k_1$, namely $A$, would equal $T$, and so would its common point with $k_2$, namely $B$. Then $A = B$, but the two points of tangency of a common external tangent are distinct. So $e'$ is a circle through $T$ that, by the preservation of tangency, is tangent to $\ell_1$ at $A'$ and to $\ell_2$ at $B'$.</p>
+    <p>If a circle is tangent to two parallel lines, then the radii drawn to the points of tangency are perpendicular to both lines, so they lie on one line. The points of tangency are therefore the endpoints of a diameter. Thus $A'B'$ is a diameter of $e'$, and $T\in e'$, so by Thales's theorem $\angle A'TB' = 90^\circ$. Since $A'$ lies on the ray $TA$ and $B'$ on the ray $TB$, we get $\angle ATB = \angle A'TB' = 90^\circ$. $\blacksquare$</p>
+    <p><em>Remark.</em> There is also an elementary solution: the common tangent at $T$ meets the segment $AB$ at a point $M$. Then $MA = MT = MB$ (tangent segments), so $T$ lies on the circle with diameter $AB$. The solution by inversion shows how tangencies turn into parallelism.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>None of the distinct points $A, B, C, D$ coincides with the center $O$ of the inversion. Prove that
+  $$\frac{A'C'\cdot B'D'}{A'D'\cdot B'C'} = \frac{AC\cdot BD}{AD\cdot BC}.$$</p>
+  <details class="solution"><p>By the distance formula, $A'C' = \dfrac{r^2 AC}{OA\cdot OC}$ and $B'D' = \dfrac{r^2 BD}{OB\cdot OD}$, and also $A'D' = \dfrac{r^2 AD}{OA\cdot OD}$ and $B'C' = \dfrac{r^2 BC}{OB\cdot OC}$. Multiplying these in pairs, we get
+  $$A'C'\cdot B'D' = \frac{r^4\,AC\cdot BD}{OA\cdot OB\cdot OC\cdot OD},$$
+  $$A'D'\cdot B'C' = \frac{r^4\,AD\cdot BC}{OA\cdot OB\cdot OC\cdot OD}.$$
+  The quotient of these two equalities is exactly the statement to be proved. This works because each of the four points occurs once in the numerator and once in the denominator, so the factors $OA,\dots,OD$ cancel. (This quantity plays an important role in later lessons.) $\blacksquare$</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>The point $O$ is inside the circle $k$, and $h = h_k(O)\lt 0$. Invert about the circle with center $O$ and radius $r = \sqrt{-h}$. Prove that the image of $k$ is the reflection of the circle $k$ through the point $O$. When does the image coincide with $k$?</p>
+  <details class="solution"><p>By the proof of part (4) of the theorem, the image circle is the image of $k$ under the homothety with center $O$ and ratio $\lambda = r^2/h = -h/h = -1$, and this is the point reflection through $O$. Directly: if $X$ and $Y$ are the endpoints of a chord through $O$, then $OX\cdot OY = -h = r^2$, and $X$, $Y$ lie on opposite rays. So $X'$ is the reflection of $Y$ through $O$. The reflection coincides with $k$ if and only if the reflection of the center $K$ is $K$ itself, that is, $K = O$. In that case $-h = \rho^2$, that is, $r = \rho$, so $k = \omega$, and it is indeed mapped to itself.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>The circles $k_1$, $k_2$, $k_3$ are pairwise externally tangent: $k_1$ and $k_2$ at the point $C$, $k_2$ and $k_3$ at $A$, and $k_3$ and $k_1$ at $B$. Prove by inversion that $A$, $B$, $C$ are not collinear and that the circle $ABC$ meets all three circles at right angles.</p>
+  <details class="hint"><p>Invert about $C$. What do you know about a circle tangent to two parallel lines and the line joining its points of tangency?</p></details>
+  <details class="solution">
+    <p>Invert about $C$. $k_1$ and $k_2$ are tangent at $C$, so their images are two parallel lines, $\ell_1$ and $\ell_2$. Because the tangency is external, $C$ lies in the open strip between the two lines (just as in Worked Example 3). Here $B\ne C$. Indeed, if $B = C$, then $k_2$ and $k_3$ would both be externally tangent to $k_1$ at the same point, so both of their centers would lie on the part of the ray $K_1C$ beyond $C$ ($K_1$ is the center of $k_1$). Then $k_2$ and $k_3$ would either coincide or be internally tangent at $C$, although they are externally tangent. Therefore $k_3$ does not pass through $C$, because $k_3\cap k_1 = \{B\}$ and $B\ne C$. Consequently, since $A\in k_3$, we also have $A\ne C$, so $A'$ and $B'$ exist. Hence $k_3'$ is a circle that is tangent to $\ell_1$ at $B'$ and to $\ell_2$ at $A'$. As in Problem 9, $A'B'$ is a diameter of $k_3'$ and is perpendicular to $\ell_1$ and $\ell_2$.</p>
+    <p><em>$C$ is not on the line $A'B'$.</em> The part of the line inside the closed strip is the diameter $A'B'$, which lies in the closed disk of $k_3'$. But $C$ is not in this disk: $C\in k_1$, and the closed disks of $k_1$ and $k_3$ have only $B$ in common, so $C$ lies outside the closed disk of $k_3$, and therefore $C$ also lies outside the closed disk of $k_3'$. (Just as in Step 2 of Worked Example 3: $k_3'$ is the image of $k_3$ under a homothety with center $C$ and positive ratio, which fixes $C$.) So the preimage of the line $A'B'$ is a circle through $C$ that also passes through $A$ and $B$. In particular, $A, B, C$ are not collinear, and this circle is the circle $ABC$.</p>
+    <p><em>Perpendicularity.</em> The line $A'B'$ is perpendicular to $\ell_1$ and $\ell_2$, and it passes through the center of $k_3'$, so it also meets $k_3'$ at right angles. By the preservation of angles, the circle $ABC$ meets $k_1$ at right angles at $B$, $k_2$ at $A$, and $k_3$ at $A$ and at $B$. For the circles $k_1$ and $k_2$ we also get perpendicularity at the point $C$, because the angle between two intersecting circles is the same at both intersection points. $\blacksquare$</p>
+    <p><em>Remark.</em> An elementary approach: the circle $ABC$ is the incircle of the triangle of centers $K_1K_2K_3$, because $K_1C = K_1B$, $K_2C = K_2A$, $K_3A = K_3B$ (these are radii), so $A, B, C$ are the points where the incircle touches the sides. The radius of the incircle to the point of tangency $C$ is perpendicular to $K_1K_2$, so $K_1C$ is tangent to the incircle: this is exactly the orthogonality.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="classic">
+  <p>The circle $k_2$ is internally tangent to the circle $k_1$ at the point $T$. A chord $AB$ of $k_1$ touches $k_2$ at the point $C$. Prove by inversion that the line $TC$ bisects the angle $ATB$.</p>
+  <details class="hint"><p>After the inversion about $T$, $k_1$ and $k_2$ become two parallel lines. The image of the line $AB$ is a circle one of whose tangents is parallel to its chord $A'B'$.</p></details>
+  <details class="solution">
+    <p>Invert about $T$ with radius $r$. Let the radius of $k_1$ be $R$, and that of $k_2$ be $\rho\lt R$. Both circles pass through $T$ and are tangent there, so their images are two parallel lines, $\ell_1$ and $\ell_2$, perpendicular to the (common) line $TK_1K_2$. The centers lie in the same direction from $T$, so $\ell_1$ and $\ell_2$ are on the same side of $T$, at distances $r^2/(2R)\lt r^2/(2\rho)$ from $T$. So the order is $T$, $\ell_1$, $\ell_2$.</p>
+    <p>The line $AB$ does not pass through $T$. If it did, then $T\in\{A, B\}$, and the common points of the line with $k_2$ would include both $T$ and $C$. But a tangent has only one common point with the circle, so $C = T$, and the line would be the common tangent at $T$, which does not cut a chord from $k_1$. Hence the image of $AB$ is a circle $c$ through $T$. This circle meets $\ell_1$ at $A'$ and $B'$ and is tangent to $\ell_2$ at $C'$.</p>
+    <p>The tangent to the circle $c$ at $C'$ is $\ell_2$, which is parallel to the chord $A'B'$ (which lies on $\ell_1$). The diameter through $C'$ is perpendicular to $\ell_2$, and hence also to the chord $A'B'$, so it is the perpendicular bisector of the chord. Hence $C'A' = C'B'$. The circle $c$ lies on the side of $\ell_2$ toward $T$, and $T$ is on one side of $\ell_1$, while $C'$ (on $\ell_2$) is on the other. So $T$ and $C'$ lie on the two different arcs determined by the chord $A'B'$. The arcs not containing $T$ that belong to the equal chords $C'A'$ and $C'B'$ are equal, and so are the inscribed angles subtending them: $\angle A'TC' = \angle C'TB'$. The ray $TC'$ lies inside the angle, because $C'$ lies on the arc $A'B'$ opposite $T$. So $TC'$ bisects the angle $A'TB'$.</p>
+    <p>Finally, $A'$, $B'$, $C'$ lie on the rays $TA$, $TB$, $TC$, respectively, so $\angle ATC = \angle A'TC' = \angle C'TB' = \angle CTB$. $\blacksquare$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="classic">
+  <p>The circles $k_1$ and $k_2$ have no common point and are not concentric. Prove that there is an inversion that takes them to concentric circles.</p>
+  <details class="hint"><p>First show that the power of the point $M$ where the radical axis meets the line of centers is positive. Then look at the circles centered at points of the radical axis that are orthogonal to both circles: they all pass through two fixed points.</p></details>
+  <details class="hint"><p>Invert about one of the common points. The images of the orthogonal circles are lines through one point, and each of them is perpendicular to $k_1'$ and $k_2'$.</p></details>
+  <details class="solution">
+    <p><strong>1. The power is positive.</strong> Let $K_1(0,\,0)$, $K_2(d,\,0)$, $d\gt 0$, and let the radii be $\rho_1$, $\rho_2$. The radical axis is the line $x = m$, where $m^2-\rho_1^2 = (m-d)^2-\rho_2^2$, that is, $m = \dfrac{d^2+\rho_1^2-\rho_2^2}{2d}$. The common power of the point $M(m,\,0)$ is
+    $$h = m^2-\rho_1^2 = \frac{(d^2+\rho_1^2-\rho_2^2)^2-4d^2\rho_1^2}{4d^2},$$
+    and factoring the numerator twice as a difference of two squares gives
+    $$\begin{aligned}h &= \frac{\big((d-\rho_1)^2-\rho_2^2\big)\big((d+\rho_1)^2-\rho_2^2\big)}{4d^2}\\ &= \frac{(d-\rho_1-\rho_2)(d-\rho_1+\rho_2)}{2d}\\ &\quad\cdot\frac{(d+\rho_1-\rho_2)(d+\rho_1+\rho_2)}{2d}.\end{aligned}$$
+    The circles are disjoint, so either $d\gt\rho_1+\rho_2$ (all four factors are positive) or $d\lt|\rho_1-\rho_2|$ (exactly two factors are negative). In both cases $h\gt 0$. Let $s = \sqrt h$.</p>
+    <p><strong>2. Orthogonal circles with two common points.</strong> For any point $N$ of the radical axis, the Pythagorean theorem gives $h_{k_1}(N) = NK_1^2-\rho_1^2 = NM^2+MK_1^2-\rho_1^2 = NM^2+h$, and the same holds for $k_2$. So by the characterization of orthogonality, the circle $c_N$ with center $N$ and radius $\sqrt{NM^2+h}$ is orthogonal to both circles. Let $X$ and $Y$ be the two points of the line of centers at distance $s$ from $M$. Then $NX^2 = NM^2+s^2$, that is, every $c_N$ passes through $X$ and $Y$.</p>
+    <p><strong>3. $X$ is not on our circles.</strong> If $X\in k_1$, then $X$ would be a common point of the circles $c_M$ and $k_1$, and the centers of both circles lie on the line of centers, which also contains $X$. Then the tangents to both circles at $X$ would be perpendicular to the line of centers, that is, the two circles would be tangent rather than orthogonal. This is a contradiction. Likewise, $X\notin k_2$.</p>
+    <p><strong>4. The inversion.</strong> Invert about $X$ with any radius. The circles $c_N$ pass through $X$, so their images are lines. They all pass through $Y'$ ($Y\ne X$, since $s\gt 0$). $k_1'$ and $k_2'$ are circles, because $X$ does not lie on them. By the preservation of angles, every line $c_N'$ is perpendicular to $k_1'$ (at the images of the intersection points of $c_N$ and $k_1$). A line perpendicular to a circle passes through the center of the circle, because at the intersection point it is perpendicular to the tangent, so it is the line of the radius. Hence the center of $k_1'$ lies on every line $c_N'$. Two distinct such lines ($c_N\ne c_{N'}$ when $N\ne N'$) have $Y'$ as their only common point, so the center of $k_1'$ is $Y'$. Likewise, the center of $k_2'$ is also $Y'$, so the images are concentric. $\blacksquare$</p>
+    <p><em>Remark.</em> This lemma is the starting point of many problems about chains of circles: between concentric circles, everything becomes symmetric.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="IMO 1993/2">
+  <p>The point $D$ lies inside the acute triangle $ABC$, $\angle ADB = \angle ACB + 90^\circ$, and $AC\cdot BD = AD\cdot BC$. Compute the ratio $\dfrac{AB\cdot CD}{AC\cdot BD}$.</p>
+  <div class="check" data-answer="sqrt(2)"></div>
+  <details class="hint"><p>Invert about $C$. Use the fundamental lemma to compute the angle $A'D'B'$, and the distance formula to compute the ratio of $A'D'$ to $B'D'$.</p></details>
+  <details class="solution">
+    <p><strong>1. Inversion.</strong> Invert about the circle with center $C$ and radius $r$. Since $D$ is inside the triangle, neither $C, A, D$ nor $C, B, D$ are collinear, so by the fundamental lemma $\triangle CAD\sim\triangle CD'A'$ and $\triangle CBD\sim\triangle CD'B'$. Hence $\angle CD'A' = \angle CAD$ and $\angle CD'B' = \angle CBD$.</p>
+    <p><strong>2. Rewriting the angle condition.</strong> The three angles around the interior point $D$ add up to $360^\circ$, so $\angle ADB = 360^\circ-\angle ADC-\angle BDC$. In triangles $ADC$ and $BDC$, $\angle ADC = 180^\circ-\angle CAD-\angle ACD$ and $\angle BDC = 180^\circ-\angle CBD-\angle BCD$; moreover, $\angle ACD+\angle BCD = \angle ACB$. Thus $\angle ADB = \angle CAD+\angle CBD+\angle ACB$, and the condition gives $\angle CAD+\angle CBD = 90^\circ$.</p>
+    <p><strong>3. A right angle.</strong> $A'$ lies on the ray $CA$, $B'$ on the ray $CB$, and $D'$ on the ray $CD$, and the ray $CD$ runs inside the angle $ACB$, so $A'$ and $B'$ lie on opposite sides of the line $CD'$. Then the angle between the rays $D'A'$ and $D'B'$ is either $\angle A'D'C+\angle CD'B'$ or (if the extension of the ray $D'C$ lies between them) $360^\circ-(\angle A'D'C+\angle CD'B')$. By Steps 1 and 2, the sum is $90^\circ$, and an angle cannot be $270^\circ$, so $\angle A'D'B' = 90^\circ$.</p>
+    <p><strong>4. Equal legs.</strong> By the distance formula, $A'D' = \dfrac{r^2\,AD}{CA\cdot CD}$ and $B'D' = \dfrac{r^2\,BD}{CB\cdot CD}$, so $\dfrac{A'D'}{B'D'} = \dfrac{AD\cdot BC}{AC\cdot BD} = 1$ by the second condition. So triangle $A'D'B'$ is an isosceles right triangle, and by the Pythagorean theorem $A'B' = \sqrt2\,A'D'$.</p>
+    <p><strong>5. Translating back.</strong> $A'B' = \dfrac{r^2\,AB}{CA\cdot CB}$, so
+    $$\frac{r^2\,AB}{CA\cdot CB} = \sqrt2\cdot\frac{r^2\,AD}{CA\cdot CD},$$
+    that is, $AB\cdot CD = \sqrt2\,AD\cdot BC = \sqrt2\,AC\cdot BD$. The ratio we want is $\sqrt2$.</p>
+    <p><em>Remark.</em> The inversion turned each of the two independent conditions into a simple property: the angle condition became a right angle, and the product condition became two equal segments.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="IMO 1996/2">
+  <p>The point $P$ lies inside triangle $ABC$, and $\angle APB-\angle ACB = \angle APC-\angle ABC$. Let $D$ and $E$ be the incenters of triangles $APB$ and $APC$, respectively. Prove that the lines $AP$, $BD$, $CE$ are concurrent.</p>
+  <details class="hint"><p>$BD$ is the bisector of the angle $ABP$. When do $BD$ and $CE$ meet the segment $AP$ at the same point? Think of the angle bisector theorem.</p></details>
+  <details class="hint"><p>Invert about $A$, and look at the angles of triangle $P'B'C'$.</p></details>
+  <details class="solution">
+    <p><strong>1. Reduction.</strong> The incenter lies on the angle bisectors, so $BD$ is the bisector of the angle at $B$ of triangle $ABP$. It meets the side $AP$ at a point $X$, and by the angle bisector theorem $AX:XP = AB:BP$. Likewise, $CE$ meets the side $AP$ at a point $Y$ with $AY:YP = AC:CP$. For every ratio there is exactly one point dividing the segment $AP$ in that ratio, so $X = Y$ if and only if $AB:BP = AC:CP$, that is, $AB\cdot PC = AC\cdot PB$. This is what we need to show.</p>
+    <p><strong>2. Rewriting the condition.</strong> Since $P$ is an interior point, $\angle BAC = \angle BAP+\angle PAC$ and $\angle ABC = \angle ABP+\angle PBC$. From the angle sums,
+    $$\begin{aligned}\angle APB &= 180^\circ-\angle BAP-\angle ABP,\\ \angle ACB &= 180^\circ-\angle BAC-\angle ABC,\end{aligned}$$
+    and substituting the decompositions above into their difference gives $\angle APB-\angle ACB = \angle PAC+\angle PBC\gt 0$. Likewise, $\angle APC-\angle ABC = \angle PAB+\angle PCB\gt 0$.</p>
+    <p><strong>3. Inversion.</strong> Invert about the circle with center $A$ and radius $r$. None of the triples $A, B, P$, $A, C, P$, and $A, B, C$ is collinear, so by the fundamental lemma ($\triangle ABP\sim\triangle AP'B'$, $\triangle ABC\sim\triangle AC'B'$, $\triangle ACP\sim\triangle AP'C'$)
+    $$\angle AB'P' = \angle APB,\quad \angle AB'C' = \angle ACB,$$
+    $$\angle AC'P' = \angle APC,\quad \angle AC'B' = \angle ABC.$$
+    $P'$ lies on the ray $AP$ and $C'$ on the ray $AC$, so $P'$ and $C'$ are on the same side of the line $AB$ as $P$ and $C$. So the rays $B'P'$ and $B'C'$ lie on the same side of the ray $B'A$, and the angle between them is the difference of the two angles: $\angle P'B'C' = |\angle AB'P'-\angle AB'C'| = \angle APB-\angle ACB$ (which is positive by Step 2). Likewise, $P'$ and $B'$ are on the same side of the line $AC$, and $\angle P'C'B' = \angle APC-\angle ABC$.</p>
+    <p><strong>4. An isosceles triangle.</strong> By hypothesis these two angles are equal, and both are positive. $P'$ is not on the line $B'C'$, since otherwise at least one of the two angles would be $0^\circ$. So triangle $P'B'C'$ has two equal angles, hence it is isosceles: $P'B' = P'C'$.</p>
+    <p><strong>5. Translating back.</strong> By the distance formula,
+    $$\frac{r^2\,PB}{AP\cdot AB} = P'B' = P'C' = \frac{r^2\,PC}{AP\cdot AC},$$
+    that is, $AC\cdot PB = AB\cdot PC$. By Step 1, the claim follows. $\blacksquare$</p>
+    <p><em>Remark.</em> After the inversion, the two angle differences in the condition became two angles of a single triangle. This is a typical use of the fundamental lemma: angles computed from points become, after the inversion, the angles of a new triangle, and the distance formula translates products of segments back.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Inversion with respect to the circle $\omega(O, r)$: $P'$ lies on the ray $OP$, and $OP\cdot OP' = r^2$. It is its own inverse, the points of $\omega$ are fixed, and the interior and exterior points trade places.</li>
+    <li><strong>Fundamental lemma:</strong> $\triangle OAB\sim\triangle OB'A'$. From it come the angle swap ($\angle OA'B' = \angle OBA$) and the <strong>distance formula</strong>: $A'B' = \dfrac{r^2 AB}{OA\cdot OB}$.</li>
+    <li>Line through $O$ ↔ itself; line not through $O$ ↔ circle through $O$; circle not through $O$ ↔ circle not through $O$ (via the homothety with ratio $\lambda = r^2/h$, but the image of the center is not the center of the image circle).</li>
+    <li>Inversion preserves angles and tangency. Circles tangent at $O$ become parallel lines.</li>
+    <li>$k\perp\omega$ $\iff$ $OK^2 = r^2+\rho^2$ $\iff$ $h_k(O) = r^2$ $\iff$ $k$ is mapped to itself. The inversion centered at an exterior point of the radical axis, with radius equal to the square root of the power, fixes both circles.</li>
+    <li>Method: the center is a point of tangency or a common point. Write down the dictionary, solve the new problem, and translate back. Always justify the position questions (on which side, in which disk an image lies).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

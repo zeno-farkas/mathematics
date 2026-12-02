@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linearity of Expectation</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-probability-01">
+<main class="lesson">
+
+<h1>Linearity of Expectation</h1>
+<p class="lead">The expected value of a sum is the sum of the expected values of the terms, even when the terms depend heavily on one another. This simple fact is one of the most powerful weapons in competition problems. If we break a complicated quantity into tiny yes-or-no questions (indicators), its expected value comes out with almost no computation. This is how we will compute the expected number of fixed points of a random permutation, of runs, and of records, and the waiting time of the coupon collector; finally, we will use expected value to prove existence.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>At a theater coat check, $n$ guests leave their coats, but the attendant mixes up the tickets, and after the show hands the coats back completely at random. Every guest gets a coat, and all $n!$ ways of handing them out are equally likely. <strong>On average, how many guests get their own coat back?</strong></p>
+<p>Let’s try to compute it “honestly,” straight from the definition. For that we would need the distribution of the number $X$ of guests who get the right coat. If $n = 4$, we can go through all $24$ assignments: in $9$ of them nobody gets their own coat, in $8$ exactly one guest does, in $6$ exactly two do, and in $1$ all four do. (Exactly three is impossible: if three guests get their own coats, so does the fourth.) Thus
+$$\begin{aligned}\E(X) &= \frac{0\cdot 9 + 1\cdot 8 + 2\cdot 6 + 4\cdot 1}{24} \\ &= \frac{24}{24} = 1.\end{aligned}$$
+What about $n = 10$ or $n = 100$? Computing the distribution becomes more and more hopeless. Surprisingly, the answer is always the same: <strong>on average exactly one</strong> guest gets their coat back, no matter how large $n$ is. By the end of the lesson this will be a one-line proof. Instead of computing the distribution, we take $X$ apart into simple pieces and add up the expected values of the pieces.</p>
+<p>The key is the fact that expected value is <em>linear</em>. In this lesson we will prove this and apply it in many different situations. The lesson builds on <a href="../5/5-probability-03.html">Random Variables and Expected Value</a>, and for waiting times we use results from the lesson <a href="../5/5-functions-09.html">Infinite Geometric Series</a>.</p>
+
+<h2>The Expected Value of a Sum</h2>
+<p>First we deal with finite sample spaces. Recall that if $\Omega = \{\omega_1,\ \dots,\ \omega_m\}$ is a finite sample space, then the expected value of any random variable $X$ can also be computed outcome by outcome:
+$$\E(X) = \sum_{j=1}^{m} X(\omega_j)\cdot\P\big(\{\omega_j\}\big).$$
+If $X$ and $Y$ are random variables defined on the <em>same</em> sample space, then their sum $X + Y$ is one too: it assigns to the outcome $\omega$ the number $X(\omega) + Y(\omega)$. The random variables $cX$, $X - Y$, $XY$, etc. are defined similarly.</p>
+
+<div class="box thm" data-title="linearity of expectation">
+  <p>Let $X$ and $Y$ be random variables defined on the same finite sample space, and let $c$ be a real number. Then
+  $$\begin{gathered}\E(X + Y) = \E(X) + \E(Y), \\ \E(cX) = c\,\E(X).\end{gathered}$$
+  These two equalities require <strong>no independence assumption whatsoever</strong>: $X$ and $Y$ may be related in any way.</p>
+</div>
+<div class="box proof">
+  <p>We apply the outcome-by-outcome formula to the variable $X + Y$ and then split the sum into two parts:
+  $$\begin{aligned}&\E(X + Y) \\ &\quad= \sum_{j=1}^{m} \big(X(\omega_j) + Y(\omega_j)\big)\,\P\big(\{\omega_j\}\big) \\ &\quad= \sum_{j=1}^{m} X(\omega_j)\,\P\big(\{\omega_j\}\big) \\ &\qquad + \sum_{j=1}^{m} Y(\omega_j)\,\P\big(\{\omega_j\}\big) \\ &\quad= \E(X) + \E(Y).\end{aligned}$$
+  Similarly, $\E(cX) = \sum c\,X(\omega_j)\,\P(\{\omega_j\}) = c\,\E(X)$.</p>
+</div>
+
+<p>Why is independence not needed? Because the proof adds within a single outcome: for each $\omega$, $X(\omega)$ and $Y(\omega)$ are two fixed numbers, and we weight their sum. How the values of $X$ and $Y$ “move together” never appears anywhere in this computation. Through the distributions the theorem would be harder to see, since the distribution of $X + Y$ depends on the joint behavior of $X$ and $Y$. Its expected value, however, does not!</p>
+
+<div class="box cor" data-title="many terms">
+  <p>If $X_1, X_2, \dots, X_n$ are random variables defined on the same finite sample space, and $c_1, \dots, c_n$ and $d$ are real numbers, then
+  $$\begin{aligned}&\E(c_1X_1 + \dots + c_nX_n + d) \\ &\quad = c_1\E(X_1) + \dots + c_n\E(X_n) + d.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>We prove the statement $\E(X_1 + \dots + X_n) = \E(X_1) + \dots + \E(X_n)$ by induction on $n$. The case $n = 1$ is obvious. If it holds for $n$ terms, then applying the theorem to the variables $X_1 + \dots + X_n$ and $X_{n+1}$, and then using the inductive hypothesis, we get
+  $$\begin{aligned}&\E(X_1 + \dots + X_{n+1}) \\ &\quad= \E(X_1 + \dots + X_n) + \E(X_{n+1}) \\ &\quad= \E(X_1) + \dots + \E(X_{n+1}).\end{aligned}$$
+  By the second part of the theorem, the coefficients $c_i$ can be pulled out. We regard the constant term $d$ as a variable that assigns the number $d$ to every outcome; its expected value is $d$.</p>
+</div>
+
+<div class="box example" data-title="strongly dependent terms">
+  <p>Roll a fair die, and let $X$ be the number on top and $Y$ the number on the bottom. On a standard die opposite faces add up to $7$, so $Y = 7 - X$. The two variables are as tightly dependent as possible: one determines the other. Still, $\E(X) = \E(Y) = 3.5$, and indeed $\E(X + Y) = \E(7) = 7 = 3.5 + 3.5$.</p>
+  <p>Another extreme case: $Y = X$. Then $\E(X + X) = \E(2X) = 2\E(X)$—we already knew this from the earlier lesson.</p>
+</div>
+
+<div class="box example" data-title="two dice: the larger and the smaller">
+  <p><strong>Problem.</strong> We roll two fair dice. Let $m$ be the smaller and $M$ the larger of the two numbers rolled (if the rolls are equal, both are that number). What is $\E(M)$?</p>
+  <p><strong>How could we come up with this?</strong> The distribution of the smaller number is easy to read off: $m = k$ exactly when both dice show at least $k$ and at least one of them shows exactly $k$. Among the $36$ equally likely pairs of rolls, there are $(7 - k)^2 - (6 - k)^2 = 13 - 2k$ such pairs. Thus
+  $$\begin{aligned}36\,\E(m) &= 1\cdot 11 + 2\cdot 9 + 3\cdot 7 \\ &\quad+ 4\cdot 5 + 5\cdot 3 + 6\cdot 1 = 91,\end{aligned}$$
+  that is, $\E(m) = \frac{91}{36}$. For the larger one there is no need to compute again! For every outcome, $m + M$ is the sum of the two numbers rolled, so $\E(m) + \E(M) = 3.5 + 3.5 = 7$, and
+  $$\E(M) = 7 - \frac{91}{36} = \frac{161}{36} \approx 4.47.$$</p>
+  <p><strong>Why does this idea work?</strong> $m$ and $M$ very much depend on each other (always $m \le M$), yet linearity can be used. We obtained an unknown expected value as the difference of a known sum and a term that is easier to compute.</p>
+</div>
+
+<div class="box warn" data-title="the product is different">
+  <p>Linearity applies only to sums and scalar multiples. For products it is in general <strong>not</strong> true that $\E(XY) = \E(X)\,\E(Y)$. For example, if $X$ is the result of a die roll and $Y = X$, then $\E(XY) = \E(X^2) = \frac{91}{6}$, which is not equal to $\E(X)^2 = \frac{49}{4}$. (For independent variables the product rule does hold, but we will not use it here.)</p>
+</div>
+
+<h2>Indicator Random Variables</h2>
+<p>Linearity becomes truly powerful when we can break the quantity we are studying into a sum of many simple terms. The simplest random variables are those that take only the values $0$ and $1$.</p>
+
+<div class="box def" data-title="indicator">
+  <p>Let $A$ be an event. The <strong>indicator</strong> of $A$ is the random variable $I_A$ that assigns $1$ to the outcomes in $A$ and $0$ to all others:
+  $$I_A(\omega) = \begin{cases} 1, & \text{if } \omega \in A, \\ 0, & \text{if } \omega \notin A. \end{cases}$$
+  In words: $I_A$ equals $1$ if $A$ occurs, and $0$ if it does not.</p>
+</div>
+
+<div class="box lemma" data-title="the expected value of an indicator">
+  <p>For every event $A$, $\E(I_A) = \P(A)$.</p>
+</div>
+<div class="box proof">
+  <p>The distribution of $I_A$: $\P(I_A = 1) = \P(A)$ and $\P(I_A = 0) = 1 - \P(A)$. By definition,
+  $$\E(I_A) = 1\cdot\P(A) + 0\cdot\big(1 - \P(A)\big) = \P(A).$$</p>
+</div>
+
+<p>Together with linearity, this gives the most important tool of the lesson.</p>
+
+<div class="box thm" data-title="the expected number of events that occur">
+  <p>Let $A_1, A_2, \dots, A_n$ be events of the same experiment, and let $X$ be the number of them that occur. Then
+  $$X = I_{A_1} + I_{A_2} + \dots + I_{A_n},$$
+  $$\E(X) = \P(A_1) + \P(A_2) + \dots + \P(A_n).$$</p>
+</div>
+<div class="box proof">
+  <p>For a fixed outcome $\omega$, among the terms $I_{A_k}(\omega)$ exactly those with $\omega \in A_k$ equal $1$, and the rest are $0$. So the sum is exactly the number of events that occur, that is, $X(\omega)$. By linearity and the lemma,
+  $$\E(X) = \sum_{k=1}^{n}\E(I_{A_k}) = \sum_{k=1}^{n}\P(A_k).$$</p>
+</div>
+
+<p>The events $A_k$ may be related in any way: they may overlap, exclude each other, or imply each other—the formula always holds. So we need not worry about how the pieces interact. It is enough to compute their probabilities <em>one at a time</em>.</p>
+
+<div class="box method" data-title="the indicator method: how could we come up with it?">
+  <ol>
+    <li><strong>The signal in the question.</strong> “On average, how many …?”, “What is the average number of …?” If the question asks for the expected value of a count, it is almost always worth thinking of indicators.</li>
+    <li><strong>Breaking it up.</strong> Write the counted quantity as the number of small events that occur: “the $i$th guest gets their own coat,” “a new run starts at position $i$,” “the $k$th element is a record.” Sometimes it pays to count not the things themselves but their <em>beginnings</em> or their <em>boundaries</em>.</li>
+    <li><strong>The probability of one piece.</strong> Compute $\P(A_k)$. Symmetry often gives it: “the $i$th guest’s coat is equally likely to go to anyone.”</li>
+    <li><strong>Adding up.</strong> $\E(X) = \sum \P(A_k)$. If all the terms are equal, this is a single multiplication.</li>
+    <li><strong>Don’t be scared of dependence!</strong> To compute the distribution you would need to know the dependence; for the expected value you don’t.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the expected value of the binomial and hypergeometric distributions">
+  <p><strong>Binomial case.</strong> We perform an experiment $n$ times, independently, and each trial succeeds with probability $p$. Let $A_k$ be the event that the $k$th trial is a success. The number of successes is $X = I_{A_1} + \dots + I_{A_n}$, and each $\P(A_k) = p$, so
+  $$\E(X) = \underbrace{p + p + \dots + p}_{n \text{ terms}} = np.$$
+  This is the shorter proof promised in the lesson <a href="../5/5-probability-03.html">Random Variables and Expected Value</a>: we needed neither the identity $k\binom nk = n\binom{n-1}{k-1}$ nor the binomial theorem. (Independence appears only in the description of the model; we did not use it in the computation. If the trials were dependent but each succeeded with probability $p$, the expected number of successes would still be $np$.)</p>
+  <p><strong>Hypergeometric case.</strong> Out of $N$ objects, $K$ are marked, and we draw $n$ of them without replacement. The draws are now <em>not</em> independent, yet the method still works. Number the marked objects from $1$ to $K$, and let $B_i$ be the event that the $i$th marked object is drawn. Among all $\binom Nn$ equally likely selections, this object appears in those where the other $n - 1$ elements are chosen from the remaining $N - 1$ objects:
+  $$\P(B_i) = \frac{\binom{N-1}{n-1}}{\binom Nn} = \frac nN.$$
+  The number of marked objects drawn is $X = I_{B_1} + \dots + I_{B_K}$, so
+  $$\E(X) = K\cdot\frac nN = \frac{nK}{N}.$$
+  This is the same as with replacement, with $p = \frac KN$: the expected value does not care whether we put the drawn object back.</p>
+</div>
+
+<h2>Fixed Points of a Random Permutation</h2>
+<p>Let’s return to the coat check! Number the guests and their coats from $1$ to $n$. A way of handing out the coats is a permutation $\sigma$: the $i$th guest gets coat number $\sigma(i)$. This is a bijection of the set $\{1,\ 2,\ \dots,\ n\}$ to itself. By a <strong>random permutation</strong> we mean that all $n!$ permutations are equally likely. The number $i$ is a <strong>fixed point</strong> of $\sigma$ if $\sigma(i) = i$, that is, the $i$th guest gets their own coat.</p>
+
+<div class="box thm" data-title="the expected number of fixed points">
+  <p>In a random permutation of an $n$-element set, the expected number of fixed points is $1$, for every $n \ge 1$.</p>
+</div>
+<div class="box proof">
+  <p>Let $A_i$ be the event that $i$ is a fixed point. If $\sigma(i) = i$ is fixed, the remaining $n - 1$ elements can be permuted arbitrarily, so there are $(n-1)!$ such permutations, and
+  $$\P(A_i) = \frac{(n-1)!}{n!} = \frac1n.$$
+  The number of fixed points is $X = I_{A_1} + \dots + I_{A_n}$, so $\E(X) = n\cdot\frac1n = 1$.</p>
+</div>
+
+<p>One half of the proof is symmetry: the $i$th guest’s coat is equally likely to be any of the $n$ coats, so it is theirs with probability $\frac1n$. The other half is linearity. The events $A_i$ are not independent: if the first $n - 1$ guests all got their own coats, the last one is certain to get theirs too. But this does not affect the expected value. The figure below shows that the <em>distribution</em> of the number of fixed points changes with $n$, while its expected value is always $1$.</p>
+
+<figure class="geo" data-bbox="-0.13,1.42,1.05,-0.6" data-keepaspect="false" data-ratio="1.4" data-hint="Drag the blue point of the n slider.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const MAXN = 10;
+    const sn = b.create('slider', [[0.1, -0.42], [0.62, -0.42], [1, 4, MAXN]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fs}});
+    const n = () => Math.round(sn.Value());
+    const D = [1, 0];
+    for (let m = 2; m <= MAXN; m++) D.push((m - 1) * (D[m - 1] + D[m - 2]));
+    const fact = [1];
+    for (let m = 1; m <= MAXN; m++) fact.push(fact[m - 1] * m);
+    const binom = (a, k) => fact[a] / (fact[k] * fact[a - k]);
+    const prob = (k) => { const N = n(); return k <= N ? binom(N, k) * D[N - k] / fact[N] : 0; };
+    const pmax = () => (n() === 1 ? 1 : 0.5);
+    const u = (k) => (k + 0.5) / (MAXN + 1);
+    const w = 0.33 / (MAXN + 1);
+    const fmt = (x, d) => x.toFixed(d);
+    for (let j = 1; j <= 4; j++) b.create('segment', [[0, j / 4], [1, j / 4]], {strokeColor: C.grid, strokeWidth: 1, layer: 0, ...T});
+    for (const j of [0, 2, 4]) {
+      b.create('text', [-0.015, j / 4, () => (j === 0 ? '0' : fmt(pmax() * j / 4, 2))], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    const pt = (fx, fy) => b.create('point', [fx, fy], {visible: false, withLabel: false});
+    for (let k = 0; k <= MAXN; k++) {
+      const yt = () => prob(k) / pmax();
+      b.create('polygon', [pt(u(k) - w, 0), pt(u(k) + w, 0), pt(u(k) + w, yt), pt(u(k) - w, yt)], {
+        fillColor: C.blue, fillOpacity: 0.35, highlight: false, fixed: true, layer: 3,
+        vertices: {visible: false}, borders: {strokeColor: C.blue, strokeWidth: 1.5, highlight: false, layer: 4}
+      });
+      b.create('text', [u(k), () => yt() + 0.045, () => (prob(k) >= 0.005 ? fmt(prob(k), narrow ? 2 : 3) : '')], {anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 10 : 13, strokeColor: C.fg, ...T});
+      b.create('text', [u(k), -0.06, () => (k <= n() ? String(k) : '')], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 0], [1, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    b.create('text', [0.5, -0.18, 'number of fixed points'], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const y1 = () => prob(1) / pmax();
+    b.create('segment', [[u(1), -0.02], [u(1), y1]], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...T});
+    b.create('segment', [[u(1), () => Math.min(y1() + 0.13, 1.1)], [u(1), 1.1]], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...T});
+    b.create('text', [0, 1.34, () => 'n = ' + n() + ':  P(no fixed point) = ' + fmt(prob(0), 4)], {anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.22, 'E(X) = 1 for every n (red line)'], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+  </script>
+  <figcaption>The distribution of the number of fixed points of a random permutation of $n$ elements, for $n = 1, \dots, 10$. The probabilities are shown above the bars. The number of fixed points can never be $n - 1$. The distribution changes with $n$, and from about $n = 6$ on it barely moves. The expected value, however, is exactly $1$ for every $n$.</figcaption>
+</figure>
+
+<div class="box warn" data-title="expected value is not probability">
+  <p>The fact that the expected number of fixed points is $1$ does not imply that “there is certainly a fixed point,” nor even that “there probably is one.” According to the figure, for $n = 10$ the probability that no guest at all gets their coat back is about $0.368$. Expected value is an average: over many assignments, the rare cases with many fixed points balance out the cases with none. This is true in general: if $X$ is the number of the events $A_1, \dots, A_n$ that occur, then
+  $$\P(\text{at least one } A_k) \le \E(X) = \sum_{k=1}^n \P(A_k),$$
+  since $X - I_{\{X \ge 1\}} \ge 0$, so its expected value is nonnegative as well. Equality holds exactly when, for every outcome of positive probability, at most one $A_k$ occurs.</p>
+</div>
+
+<div class="box history">
+  <p>The coat problem (also known as the “envelope” problem or the “matching” problem) was studied by the French mathematician Pierre Rémond de Montmort in 1708, in connection with a card game called “treize” (“thirteen”): the cards of a shuffled deck are turned over one by one while the players count from one to thirteen, watching for the moment when the value of the card matches the number called out. Montmort looked for the probability that there is at least one match. It is about $0.632$, and its complement is the value of about $0.368$ that also appears in the figure.</p>
+</div>
+
+<h2>Runs</h2>
+<p>We toss a coin $n$ times and write down the sequence of heads (H) and tails (T). A <strong>run</strong> of the sequence is a block of consecutive identical symbols that cannot be extended in either direction (before and after it there is either a different symbol or the end of the sequence). For example, the sequence $\text{HHTTTHTTHH}$ has five runs: $\text{HH}$, $\text{TTT}$, $\text{H}$, $\text{TT}$, $\text{HH}$.</p>
+<p>On average, how many runs are there? The runs are hard to break into indicators directly, because we don’t know in advance where they are. A run, however, is uniquely identified by its <em>beginning</em>. A run always begins at the first symbol, and at the $k$th symbol ($k \ge 2$) exactly when it differs from the $(k-1)$st symbol.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 140" role="img" aria-label="The five runs of the sequence HHTTTHTTHH; the indicator value 1 appears wherever the symbol changes">
+    <g font-size="20" text-anchor="middle" fill="currentColor">
+      <rect x="10" y="44" width="40" height="40" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-width="1.5"/>
+      <rect x="60" y="44" width="40" height="40" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-width="1.5"/>
+      <rect x="110" y="44" width="40" height="40" rx="4" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.5"/>
+      <rect x="160" y="44" width="40" height="40" rx="4" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.5"/>
+      <rect x="210" y="44" width="40" height="40" rx="4" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.5"/>
+      <rect x="260" y="44" width="40" height="40" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-width="1.5"/>
+      <rect x="310" y="44" width="40" height="40" rx="4" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.5"/>
+      <rect x="360" y="44" width="40" height="40" rx="4" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.5"/>
+      <rect x="410" y="44" width="40" height="40" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-width="1.5"/>
+      <rect x="460" y="44" width="40" height="40" rx="4" fill="var(--blue)" fill-opacity="0.18" stroke="var(--blue)" stroke-width="1.5"/>
+      <text x="30" y="71">H</text><text x="80" y="71">H</text><text x="130" y="71">T</text><text x="180" y="71">T</text><text x="230" y="71">T</text>
+      <text x="280" y="71">H</text><text x="330" y="71">T</text><text x="380" y="71">T</text><text x="430" y="71">H</text><text x="480" y="71">H</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <text x="30" y="30" fill="var(--red)" font-weight="700">1</text>
+      <text x="80" y="30" fill="var(--fg-muted)">0</text>
+      <text x="130" y="30" fill="var(--red)" font-weight="700">1</text>
+      <text x="180" y="30" fill="var(--fg-muted)">0</text>
+      <text x="230" y="30" fill="var(--fg-muted)">0</text>
+      <text x="280" y="30" fill="var(--red)" font-weight="700">1</text>
+      <text x="330" y="30" fill="var(--red)" font-weight="700">1</text>
+      <text x="380" y="30" fill="var(--fg-muted)">0</text>
+      <text x="430" y="30" fill="var(--red)" font-weight="700">1</text>
+      <text x="480" y="30" fill="var(--fg-muted)">0</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <path d="M12 96 v6 h86 v-6"/>
+      <path d="M112 96 v6 h136 v-6"/>
+      <path d="M262 96 v6 h36 v-6"/>
+      <path d="M312 96 v6 h86 v-6"/>
+      <path d="M412 96 v6 h86 v-6"/>
+    </g>
+    <g font-size="15" text-anchor="middle" fill="currentColor">
+      <text x="55" y="124">1st</text><text x="180" y="124">2nd</text><text x="280" y="124">3rd</text><text x="355" y="124">4th</text><text x="455" y="124">5th</text>
+    </g>
+  </svg>
+  <figcaption>The five runs of the sequence $\text{HHTTTHTTHH}$ (below). Above: the values of the “a run starts here” indicators: $1$ at the first position and at every change of symbol. The sum of the indicators is exactly the number of runs: $1 + 1 + 1 + 1 + 1 = 5$.</figcaption>
+</figure>
+
+<div class="box example" data-title="the expected number of runs">
+  <p><strong>Problem.</strong> A fair coin is tossed $n$ times. What is the expected number of runs?</p>
+  <p><strong>Solution.</strong> For $2 \le k \le n$, let $A_k$ be the event that the $k$th toss differs from the $(k-1)$st. The number of runs is
+  $$R = 1 + I_{A_2} + I_{A_3} + \dots + I_{A_n},$$
+  because the first run always starts with the first toss, and each of the others with a change of symbol. The $(k-1)$st and $k$th tosses can come out in four equally likely ways ($\text{HH}$, $\text{HT}$, $\text{TH}$, $\text{TT}$), two of which are changes, so $\P(A_k) = \frac12$. Thus
+  $$\E(R) = 1 + (n-1)\cdot\frac12 = \frac{n+1}{2}.$$</p>
+  <p><strong>Generalization.</strong> If the coin shows heads with probability $p$ (and tails with probability $q = 1 - p$), then $\P(A_k) = pq + qp = 2pq$, and $\E(R) = 1 + 2(n-1)pq$. This is largest at $p = \frac12$, because $pq \le \frac14$. If the coin is heavily “loaded,” changes are rare, and there are few but long runs.</p>
+</div>
+
+<div class="box example" data-title="runs without replacement">
+  <p><strong>Problem.</strong> We place $r$ red and $k$ blue balls in a row at random (each of the $\binom{r+k}{r}$ color orders is equally likely). On average, how many single-color runs are there?</p>
+  <p><strong>Solution.</strong> Let $N = r + k$. Again $R = 1 + \sum_{j=2}^{N} I_{A_j}$, where $A_j$ is the event that the $(j-1)$st and $j$th balls have different colors. The probability that the $(j-1)$st position holds a red ball and the $j$th a blue one: once the colors of these two positions are fixed, $r - 1$ red balls still have to be placed in the remaining $N - 2$ positions, so
+  $$\begin{aligned}\P(\text{red, blue}) &= \frac{\binom{N-2}{r-1}}{\binom{N}{r}} = \frac{rk}{N(N-1)}.\end{aligned}$$
+  The order “blue, red” has the same probability, so $\P(A_j) = \frac{2rk}{N(N-1)}$, and
+  $$\begin{aligned}\E(R) &= 1 + (N-1)\cdot\frac{2rk}{N(N-1)} \\ &= 1 + \frac{2rk}{r+k}.\end{aligned}$$
+  For example, for $r = k = 2$ we get $\E(R) = 3$. Check: the six orders ($\text{RRBB}$, $\text{RBRB}$, $\text{RBBR}$, $\text{BRRB}$, $\text{BRBR}$, $\text{BBRR}$) have $2, 4, 3, 3, 4, 2$ runs, and their average is indeed $3$.</p>
+  <p><strong>What should we watch out for?</strong> Here the colors of neighboring balls are no longer independent: if one is red, fewer red balls are left for the other positions. This does not bother the method at all. We only had to compute the probability for a single pair of neighbors exactly.</p>
+</div>
+
+<h2>Waiting for the First Success</h2>
+<p>Let’s roll a die until we get a six! On which roll does the first six come? This number can be arbitrarily large, so the random variable now has infinitely many possible values. For this we have to extend the definition of expected value as well.</p>
+
+<div class="box def" data-title="geometric distribution">
+  <p>We repeat an experiment independently, and each trial succeeds with probability $p$ ($0 \lt p \le 1$, $q = 1 - p$). Let $X$ be the index of the first successful trial. Then $X = k$ exactly when the first $k - 1$ trials fail and the $k$th succeeds, so by independence
+  $$\P(X = k) = q^{k-1}p, \qquad k = 1, 2, 3, \dots$$
+  Such a distribution is called a <strong>geometric distribution</strong> with parameter $p$. (The name comes from the fact that the probabilities form a geometric sequence.)</p>
+</div>
+
+<p>These probabilities form an infinite geometric series with first term $p$ and common ratio $q$. Since $p \gt 0$, we have $0 \le q \lt 1$, and the sum of the series is
+$$\sum_{k=1}^{\infty} q^{k-1}p = \frac{p}{1-q} = 1.$$
+This also shows that the probability that success <em>never</em> comes is $0$: the first $n$ trials all fail with probability $q^n$, and $q^n \to 0$.</p>
+
+<div class="box def" data-title="expected value with infinitely many values">
+  <p>If the random variable $X$ takes only nonnegative values, its possible values form a sequence $x_1, x_2, x_3, \dots$, and $p_k = \P(X = x_k)$, then the expected value of $X$ is the sum of the infinite series
+  $$\E(X) = \sum_{k=1}^{\infty} x_k p_k$$
+  if this series converges. If it diverges, we say that $X$ has no (finite) expected value.</p>
+</div>
+
+<p>This is the natural continuation of the finite definition: the finite sum $\sum x_k p_k$ is replaced by the limit of the partial sums. In the computation we will need one limit.</p>
+
+<div class="box lemma" data-title="$nq^n \to 0$">
+  <p>If $0 \le q \lt 1$, then $\lim\limits_{n\to\infty} n q^n = 0$.</p>
+</div>
+<div class="box proof">
+  <p>If $q = 0$, this is obvious. If $0 \lt q \lt 1$, then $\frac1q = 1 + h$ for some number $h \gt 0$. By the binomial theorem, for $n \ge 2$ every term in the expansion of $(1+h)^n$ is positive, so dropping all of them except the $h^2$ term gives
+  $$(1+h)^n \ge \binom n2 h^2 = \frac{n(n-1)}{2}h^2.$$
+  Hence
+  $$0 \lt nq^n = \frac{n}{(1+h)^n} \le \frac{2}{(n-1)h^2},$$
+  and the right-hand side tends to $0$. By the squeeze theorem, $nq^n \to 0$.</p>
+</div>
+
+<div class="box thm" data-title="the expected value of the geometric distribution">
+  <p>If $X$ has a geometric distribution with parameter $p \gt 0$, then
+  $$\E(X) = \sum_{k=1}^{\infty} k\,q^{k-1}p = \frac1p.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $S_n = \sum_{k=1}^{n} k\,q^{k-1}p$ be the $n$th partial sum of the series. Just as in the derivation of the formula for the sum of a geometric sequence, let’s subtract $q$ times $S_n$ from $S_n$! In the sum $qS_n$, the term $k\,q^{k}p$ has the same power as the term $(k+1)\,q^{k}p$ in $S_n$, so in the difference every power has coefficient $1$, except the highest one:
+  $$\begin{aligned}S_n - qS_n &= p\big(1 + q + q^2 + \dots + q^{n-1}\big) \\ &\quad - n\,q^n p.\end{aligned}$$
+  The left-hand side is $(1 - q)S_n = pS_n$. Inside the parentheses on the right is the sum of a geometric sequence, $\frac{1 - q^n}{1 - q} = \frac{1 - q^n}{p}$ (if $q = 0$, this can also be seen directly). Thus
+  $$\begin{gathered}pS_n = 1 - q^n - n q^n p, \\ S_n = \frac{1 - q^n}{p} - n q^n.\end{gathered}$$
+  Here $q^n \to 0$, and by the lemma $nq^n \to 0$, so $S_n \to \frac1p$.</p>
+</div>
+
+<p>The result agrees with intuition. If we repeat the trials for a long time, the proportion of successes will be around $p$, that is, on average every $\frac1p$th trial is a success. So between two successes there is, on average, a “distance” of $\frac1p$ trials. With a die we wait $6$ rolls on average for a six, and for the event “double six with two dice” ($p = \frac1{36}$), $36$ rolls on average.</p>
+
+<div class="box warn" data-title="trials or failures?">
+  <p>Pay attention to what you are counting! The expected number of trials up to and including the first success is $\frac1p$ (this includes the successful trial). The number of <em>failures</em> before the first success is $X - 1$, whose expected value is $\frac1p - 1 = \frac qp$. For the die this is $5$, not $6$.</p>
+</div>
+
+<details class="more"><summary>Going further: the tail-sum formula</summary>
+  <p>If a random variable $X$ can take only the values $0, 1, \dots, N$, then
+  $$X = I_{\{X \ge 1\}} + I_{\{X \ge 2\}} + \dots + I_{\{X \ge N\}},$$
+  since if $X = j$, then exactly the first $j$ indicators on the right-hand side equal $1$. By linearity,
+  $$\E(X) = \sum_{k=1}^{N}\P(X \ge k).$$
+  For the smaller number on two dice, for example, $\P(m \ge k) = \frac{(7-k)^2}{36}$, so $\E(m) = \frac{36 + 25 + 16 + 9 + 4 + 1}{36} = \frac{91}{36}$—the same as above.</p>
+  <p>For the geometric distribution, $\P(X \ge k) = q^{k-1}$ (the first $k - 1$ trials fail), and the infinite form of the formula is $\E(X) = \sum_{k=1}^{\infty} q^{k-1} = \frac1{1-q} = \frac1p$—a single geometric series. This form can also be justified rigorously: for the partial sums, $\sum_{k=1}^{n} k\,\P(X = k) = \sum_{k=1}^{n}\P(X \ge k) - n\,\P(X \gt n)$ (it is worth thinking through how many times the event $\{X = k\}$ appears on the right-hand side), and $n\,\P(X \gt n) = nq^n \to 0$.</p>
+</details>
+
+<h2>The Coupon Collector’s Problem</h2>
+<p>Every chocolate bar comes with a sticker, and there are $n$ kinds of stickers. In each bar the sticker is, independently of the others, equally likely to be any of the $n$ kinds. <strong>On average, how many chocolate bars do we have to buy until we have all $n$ kinds?</strong> (The same question: on average, how many times do we have to roll a die until all six numbers have come up?)</p>
+<p>The total number $T$ of purchases is hard to grasp all at once. Let’s break it into stages! Stage $i$ ($1 \le i \le n$) begins when we already have $i - 1$ different stickers, and ends when we get the $i$th new kind. Let $T_i$ denote the number of purchases in stage $i$. Then
+$$T = T_1 + T_2 + \dots + T_n.$$
+In stage $i$, each purchase—independently of the earlier ones—brings a new kind with probability $p_i = \frac{n - (i-1)}{n}$, since $n - i + 1$ kinds are still missing. So $T_i$ has a geometric distribution with parameter $p_i$, and $\E(T_i) = \frac{n}{n-i+1}$.</p>
+
+<div class="box def" data-title="harmonic numbers">
+  <p>The partial sums of the harmonic series are called the <strong>harmonic numbers</strong>:
+  $$H_n = 1 + \frac12 + \frac13 + \dots + \frac1n.$$</p>
+</div>
+
+<div class="box thm" data-title="coupon collector’s problem">
+  <p>If we collect $n$ kinds of equally likely stickers, the expected number of purchases needed for a complete collection is
+  $$\E(T) = n\left(1 + \frac12 + \dots + \frac1n\right) = n H_n.$$</p>
+</div>
+<div class="box proof">
+  <p>By linearity,
+  $$\begin{aligned}\E(T) &= \sum_{i=1}^{n}\E(T_i) = \sum_{i=1}^{n}\frac{n}{n-i+1} \\ &= n\left(\frac1n + \frac1{n-1} + \dots + \frac11\right) = nH_n.\end{aligned}$$</p>
+</div>
+
+<div class="box note" data-title="linearity with infinitely many values">
+  <p>The variables $T_i$ have infinitely many possible values, whereas we proved linearity on a finite sample space. The theorem still holds in this case, provided every nonnegative variable involved has an expected value: the proof is the same, except that the finite sums are replaced by infinite series with nonnegative terms, whose terms may be rearranged. We do not go into the precise justification here; in the rest of the lesson we take it for granted.</p>
+</div>
+
+<p>The structure of the result is instructive: the last stages are the most expensive. Almost every purchase brings one of the first few new stickers, but for the last one we have to wait $n$ purchases on average. In the sum for $\E(T)$, the last term ($\E(T_n) = n$) by itself is larger than the sum of the first $\frac n2$ terms combined (for even $n$): in these stages we wait fewer than $2$ purchases on average for each new kind, so we collect the first half of the collection in fewer than $n$ purchases on average.</p>
+
+<div class="box example" data-title="all six numbers on a die">
+  <p>On average, how many times do we have to roll a die until all six numbers have come up? Here $n = 6$:
+  $$\begin{aligned}\E(T) &= 6\left(1 + \frac12 + \frac13 + \frac14 + \frac15 + \frac16\right) \\ &= 6\cdot\frac{49}{20} = 14.7.\end{aligned}$$
+  Stage by stage:
+  $$\begin{aligned}&\frac66 + \frac65 + \frac64 + \frac63 + \frac62 + \frac61 \\ &\quad= 1 + 1.2 + 1.5 + 2 + 3 + 6.\end{aligned}$$
+  For the last missing number we wait $6$ rolls on average, which is about $41\%$ of the total wait.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.13,1.5,1.05,-0.66" data-keepaspect="false" data-ratio="1.3" data-hint="Drag the n slider and collect with the buttons. Changing n clears the statistics collected so far.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    let seed = 20261128;
+    const rnd = () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const sn = b.create('slider', [[0.1, -0.33], [0.62, -0.33], [2, 6, 20]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fs}});
+    const n = () => Math.round(sn.Value());
+    let curN = 0, runs = [], last = [0];
+    const runOnce = () => {
+      const N = curN, seen = new Array(N).fill(false);
+      let c = 0;
+      const path = [0];
+      while (c < N) { const k = Math.floor(rnd() * N); if (!seen[k]) { seen[k] = true; c++; } path.push(c); }
+      last = path; runs.push(path.length - 1);
+    };
+    const sync = () => { if (n() !== curN) { curN = n(); runs = []; runOnce(); } };
+    const H = (N) => { let s = 0; for (let k = 1; k <= N; k++) s += 1 / k; return s; };
+    const EH = () => { sync(); return curN * H(curN); };
+    const fmt = (x, d) => x.toFixed(d);
+    const steps = [2, 5, 10, 20, 25, 50, 100, 200];
+    const scale = () => {
+      sync();
+      const raw = Math.max(last.length - 1, 2.2 * EH());
+      const st = steps.find((s) => raw / s <= 5) || 500;
+      return {X: Math.ceil(raw / st) * st, st};
+    };
+    b.create('segment', [[0, 1], [1, 1]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+    b.create('segment', [[0, 0.5], [1, 0.5]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+    b.create('segment', [[0, 0], [1, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    b.create('segment', [[0, 0], [0, 1.03]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    b.create('text', [-0.015, 0, '0'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    b.create('text', [-0.015, 1, () => { sync(); return String(curN); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    b.create('text', [-0.015, 0.5, () => { sync(); return curN % 2 === 0 ? String(curN / 2) : fmt(curN / 2, 1); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    for (let j = 1; j <= 5; j++) {
+      const xv = () => { const s = scale(); return j * s.st <= s.X ? j * s.st / s.X : -5; };
+      b.create('text', [xv, -0.06, () => { const s = scale(); return String(j * s.st); }], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+      b.create('segment', [[xv, -0.015], [xv, 0.015]], {strokeColor: C.fg, strokeWidth: 1, ...T});
+    }
+    b.create('text', [0.5, -0.17, 'number of purchases'], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const exp = b.create('curve', [[0], [0]], {strokeColor: C.orange, strokeWidth: 2, dash: 2, ...T});
+    exp.updateDataArray = function () {
+      const s = scale(), N = curN, X = [0], Y = [0];
+      let e = 0;
+      for (let i = 1; i <= N; i++) { e += N / (N - i + 1); X.push(e / s.X, e / s.X); Y.push((i - 1) / N, i / N); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const cur = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 2.5, ...T});
+    cur.updateDataArray = function () {
+      const s = scale(), X = [0], Y = [0];
+      for (let t = 1; t < last.length; t++) { X.push(t / s.X, t / s.X); Y.push(last[t - 1] / curN, last[t] / curN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    b.create('segment', [[() => EH() / scale().X, 0], [() => EH() / scale().X, 1.08]], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...T});
+    const avg = () => { sync(); return runs.reduce((a, c) => a + c, 0) / runs.length; };
+    b.create('text', [0, 1.42, () => { sync(); return 'This collection: T = ' + (last.length - 1) + ' purchases'; }], {anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.31, () => { sync(); return 'Average of ' + runs.length + (runs.length === 1 ? ' collection: ' : ' collections: ') + fmt(avg(), 2); }], {anchorY: 'middle', fontSize: fs, strokeColor: C.fg, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.2, () => 'n·Hₙ = ' + fmt(EH(), 2) + ' (red line)'], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+    const unit = b.canvasWidth / 1.18;
+    let x = -0.11;
+    const mk = (label, fn) => {
+      const bt = b.create('button', [x, -0.53, label, () => { sync(); fn(); b.update(); }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      bt.rendNodeButton.className = 'btn';
+      bt.rendNodeButton.style.whiteSpace = 'nowrap';
+      const wpx = bt.rendNodeButton.offsetWidth || (label.length * fs * 0.62 + 30);
+      x += (wpx + (narrow ? 6 : 10)) / unit;
+    };
+    mk('collect 1', () => { runOnce(); });
+    mk('collect 100', () => { for (let r = 0; r < 100; r++) runOnce(); });
+    mk('clear', () => { runs = []; runOnce(); });
+  </script>
+  <figcaption>Simulated sticker collecting. The blue staircase shows the course of one collection: how many different kinds we have after each purchase. The dashed orange staircase is built from the expected lengths of the stages: the width of the $i$th step is $\frac{n}{n-i+1}$. Toward the end the steps get wider and wider, because the last missing kinds are the most expensive. After many collections the average gets close to $nH_n$.</figcaption>
+</figure>
+
+<h3>How fast does $H_n$ grow?</h3>
+<p>We know that the <a href="../5/5-functions-09.html">harmonic series</a> diverges, so $H_n$ grows beyond every bound, but very slowly. The grouping idea also gives a precise estimate.</p>
+
+<div class="box thm" data-title="bounds on the harmonic numbers">
+  <p>If $n \ge 1$ is an integer and $k$ is the nonnegative integer with $2^k \le n \lt 2^{k+1}$, then
+  $$1 + \frac k2 \le H_n \le 1 + k,$$
+  and therefore $H_n \le 1 + \log_2 n$.</p>
+</div>
+<div class="box proof">
+  <p>Let $k$ be the nonnegative integer with $2^k \le n \lt 2^{k+1}$. (There is exactly one such $k$, because the powers $2^0, 2^1, 2^2, \dots$ are strictly increasing and grow beyond every bound.)</p>
+  <p><strong>Upper bound.</strong> Since $n \le 2^{k+1} - 1$, every term of $H_n$ appears in the sum
+  $$1 + \Big(\frac12 + \frac13\Big) + \Big(\frac14 + \dots + \frac17\Big) + \dots$$
+  which contains $k$ groups in parentheses after the $1$: the $j$th group consists of the terms $\frac1{2^j}, \dots, \frac1{2^{j+1}-1}$, where $j = 1, \dots, k$. The $j$th group has $2^j$ terms, each at most $\frac1{2^j}$, so the value of the group is at most $1$. Thus $H_n \le 1 + k$, and since $2^k \le n$, that is, $k \le \log_2 n$, we get $H_n \le 1 + \log_2 n$.</p>
+  <p><strong>Lower bound.</strong> When we studied the harmonic series, we showed that $H_{2^k} \ge 1 + \frac k2$. Since the terms are positive and $n \ge 2^k$, we get $H_n \ge H_{2^k} \ge 1 + \frac k2$.</p>
+</div>
+
+<p>So the coupon collector’s waiting time is roughly of order $n\log_2 n$: substantially more than $n$, but much less than $n^2$. For example, with $n = 100$ kinds, $H_{100} \approx 5.19$, so on average about $519$ chocolate bars have to be bought—more than five times the number of kinds.</p>
+
+<details class="more"><summary>Going further: $H_n$ and the natural logarithm</summary>
+  <p>Using integration one can show that the difference $H_n - \log_e n$ tends to a number $\gamma \approx 0.5772$ (the Euler–Mascheroni constant), where $\log_e$ is the logarithm to base $e$. So the coupon collector’s waiting time is well approximated by $n\log_e n + 0.5772\,n$. Here $\log_e n$ is about $0.69\log_2 n$, which is consistent with the two bounds above.</p>
+</details>
+
+<h2>Records</h2>
+<p>In a high jump competition, $n$ contestants jump one after another, each once, and no two results are equal. We assume that the order of the results is random: all $n!$ orders of the $n$ different results are equally likely. A jump is a <strong>record</strong> if it is higher than every earlier one. The first jump is always a record. On average, how many records are set?</p>
+
+<div class="box thm" data-title="the expected number of records">
+  <p>In a random order of $n$ different numbers, the expected number of records is
+  $$H_n = 1 + \frac12 + \dots + \frac1n.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $A_k$ be the event that there is a record at position $k$, that is, the $k$th number is the largest of the first $k$. Let’s group the orders according to which $k$ numbers occupy the first $k$ positions and in what order the other $n - k$ numbers stand! Within one group the first $k$ positions can be filled in $k!$ ways, and among these there is a record at position $k$ in those where the largest of the $k$ numbers is there: there are $(k-1)!$ such fillings. So in every group a $\frac{(k-1)!}{k!} = \frac1k$ fraction of the orders is favorable, hence $\P(A_k) = \frac1k$. The number of records is $\sum_{k=1}^n I_{A_k}$, and by linearity
+  $$\E(\text{number of records}) = \sum_{k=1}^{n}\frac1k = H_n.$$</p>
+</div>
+
+<p>So records are very rare: even in a million jumps, only about $14.4$ records are set on average. The later a jump comes, the smaller its chance of being a record: the $k$th has chance $\frac1k$. This theorem also explains a practical phenomenon. If we watch a randomly fluctuating quantity (e.g., a city’s daily high temperature on a given date, year after year) and there is no trend in it, then over $100$ years only about $5$ records should be set on average. If there are many more, that is a sign of a trend.</p>
+
+<h2>Some Outcome Is at Least Average</h2>
+<p>Expected value is not only good for computing: we can also use it to prove <em>existence</em>. The idea is simple: an average cannot be larger than every one of the numbers being averaged.</p>
+
+<div class="box thm" data-title="the averaging principle">
+  <p>Let $X$ be a random variable defined on a finite sample space, and let $\mu = \E(X)$. Then there is an outcome $\omega$ of positive probability with $X(\omega) \ge \mu$, and there is also an outcome $\omega'$ of positive probability with $X(\omega') \le \mu$.</p>
+</div>
+<div class="box proof">
+  <p>Suppose, for contradiction, that $X(\omega) \lt \mu$ for every outcome $\omega$ of positive probability. In the outcome-by-outcome formula, the terms of the outcomes with probability $0$ are $0$, and for the rest $X(\omega)\,\P(\{\omega\}) \lt \mu\,\P(\{\omega\})$. There certainly is an outcome of positive probability (the probabilities add up to $1$), so adding up gives a strict inequality:
+  $$\mu = \E(X) \lt \mu\sum_{\omega}\P(\{\omega\}) = \mu.$$
+  This is a contradiction. The other statement follows in the same way (or from the first one applied to the variable $-X$).</p>
+</div>
+
+<div class="box method" data-title="proving existence with expected value">
+  <ol>
+    <li>We want to prove the existence of an object (a partition, an ordering, a coloring) in which some quantity is at least $c$.</li>
+    <li>Choose an object <strong>at random</strong> (for example, make every decision by a coin toss).</li>
+    <li>Compute the expected value of the quantity, typically with indicators and linearity.</li>
+    <li>If the expected value is at least $c$, then by the principle there is an object in which the quantity is at least $c$.</li>
+  </ol>
+  <p>In the classical model the expected value is the average over all cases, so this is really double counting in the language of probability. The advantage of the probabilistic language is that, thanks to indicators and linearity, the computation becomes extremely simple.</p>
+</div>
+
+<div class="box example" data-title="splitting a group in two">
+  <p><strong>Problem.</strong> In a group of people there are $m$ acquaintances (acquaintance is mutual, and one acquaintance means one pair of people who know each other). Prove that the group can be split into two subgroups so that for at least $\frac m2$ pairs of acquaintances the two people end up in different subgroups.</p>
+  <p><strong>How could we come up with this?</strong> Constructing a clever split is hard. But what happens with a <em>random</em> split? A given pair of acquaintances is separated “half the time.” From this we can already guess that on average $\frac m2$ pairs are separated.</p>
+  <p><strong>Solution.</strong> Everyone tosses a fair coin: those who toss heads go into the first subgroup, those who toss tails into the second. If the group has $t$ members, all $2^t$ splits are equally likely. A fixed pair of acquaintances $\{u,\, v\}$ is separated exactly when $u$ and $v$ toss different results, which has probability $\frac12$. The number of separated pairs of acquaintances is $X = \sum I_{A_e}$, where the sum runs over the $m$ acquaintances, and $A_e$ is the event that the pair of acquaintance $e$ is separated. Thus
+  $$\E(X) = m\cdot\frac12 = \frac m2.$$
+  By the averaging principle, there is a split with $X \ge \frac m2$.</p>
+  <p><strong>What should we watch out for?</strong> The principle guarantees only “at least average,” not “better than average.” Here that was enough. We did not claim, however, that at least $\frac m2$ pairs are separated in the <em>majority</em> of the splits.</p>
+</div>
+
+<div class="box example" data-title="a permutation without fixed points">
+  <p>The other direction of the principle is useful too. If $n \ge 2$, then the number of fixed points of the identity permutation ($\sigma(i) = i$ for every $i$) is $n \gt 1$. Since the average is $1$ and there is a value greater than $1$, there must also be a value less than $1$: otherwise every value would be at least $1$ and at least one would be greater, so the average would be greater than $1$. Hence there exists a permutation <strong>without fixed points</strong>. (Of course, we can also see this directly: $\sigma(i) = i + 1$ if $i \lt n$, and $\sigma(n) = 1$. The argument here only shows how the principle works.)</p>
+</div>
+
+<div class="box history">
+  <p>One of the first examples of an existence proof via expected value is the 1943 theorem of the Hungarian mathematician Tibor Szele on round-robin tournaments (see the Problems). Paul Erdős developed the method into one of the most powerful tools of combinatorics: this is the <em>probabilistic method</em>, which we will study in detail in a later lesson.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>“Linearity requires independence.”</strong> It does not. Independence would be needed for the product rule ($\E(XY) = \E(X)\E(Y)$), never for the theorem about sums.</li>
+    <li><strong>Taking a sum of probabilities for a probability.</strong> The sum $\sum \P(A_k)$ is the <em>expected number</em> of events that occur, not the probability that at least one occurs. It can even be greater than $1$.</li>
+    <li><strong>The expected value need not be a possible value,</strong> nor a “typical” value. The expected number of records is $H_n$, which is not an integer for $n \ge 2$.</li>
+    <li><strong>For coupon collecting, the answer is neither $n$ nor $n^2$,</strong> but $nH_n$. The stages are not equally long: the expected length of stage $i$ is $\frac n{n-i+1}$.</li>
+    <li><strong>For the geometric distribution, the index of the first success and the number of failures</strong> differ by one: $\frac1p$ and $\frac1p - 1$, respectively.</li>
+    <li><strong>Symmetry without justification.</strong> Sentences like “the $k$th element is equally likely to be anything” may be used only if all cases really are equally likely in the model. If you are not sure, compute it (as we did for records or for the hypergeometric case).</li>
+    <li><strong>Overrating the averaging principle.</strong> The principle gives existence, not that the majority of cases are like this, and it gives only $\ge \mu$, not $\gt \mu$.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $X$ and $Y$ be arbitrary random variables defined on the same finite sample space. Which statements are <em>always</em> true?</p>
+  <ul class="mc">
+    <li data-correct>$\E(X - Y) = \E(X) - \E(Y)$</li>
+    <li>$\E(XY) = \E(X)\,\E(Y)$</li>
+    <li data-correct>$\E(3X + 2Y - 5) = 3\E(X) + 2\E(Y) - 5$</li>
+    <li>$\E(X^2) = \E(X)^2$</li>
+    <li>If $\E(X) = 1$, then $\P(X \ge 1) \ge \frac12$.</li>
+  </ul>
+  <details class="solution">
+    <p>The first and the third are direct consequences of linearity ($c_1 = 1$, $c_2 = -1$, and $c_1 = 3$, $c_2 = 2$, $d = -5$, respectively).</p>
+    <p>The second is false: for a die roll with $Y = X$, $\E(XY) = \frac{91}{6} \ne \frac{49}{4}$. The same example refutes the fourth. The fifth is false too: if $X$ equals $10$ with probability $\frac1{10}$ and $0$ otherwise, then $\E(X) = 1$, but $\P(X \ge 1) = \frac1{10}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>A standard $52$-card deck ($26$ red and $26$ black cards) is shuffled thoroughly and laid out in a row. On average, how many pairs of neighboring cards are there in which both cards have the same color?</p>
+  <div class="check" data-answer="25"></div>
+  <details class="hint"><p>There are $51$ neighboring pairs. What is the chance that both cards of a fixed pair have the same color?</p></details>
+  <details class="solution">
+    <p>For $1 \le j \le 51$, let $A_j$ be the event that the $j$th and $(j+1)$st cards have the same color. By symmetry, the two cards in a fixed pair of positions form an (ordered) pair of cards chosen with equal probabilities, so
+    $$\P(A_j) = \frac{52\cdot 25}{52\cdot 51} = \frac{25}{51}.$$
+    (Whatever the first card is, $25$ of the remaining $51$ cards have the same color as it.) The number of single-color neighboring pairs is $\sum_{j=1}^{51} I_{A_j}$, so the expected value is
+    $$51\cdot\frac{25}{51} = 25.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>In the Hungarian lottery, $5$ numbers are drawn out of $90$. Someone plays one ticket (five different numbers). What is the expected number of matches? (You may give the answer as a fraction.)</p>
+  <div class="check" data-answer="5/18"></div>
+  <details class="solution">
+    <p>Let $A_i$ be the event that the player’s $i$th chosen number is drawn ($i = 1, \dots, 5$). A fixed number is contained in $\binom{89}{4}$ of the $\binom{90}{5}$ equally likely draws, so $$\P(A_i) = \frac{\binom{89}{4}}{\binom{90}{5}} = \frac{5}{90} = \frac1{18}.$$ The number of matches is $\sum_{i=1}^{5} I_{A_i}$, and its expected value is $$5\cdot\frac1{18} = \frac5{18} \approx 0.28.$$ This is a special case of the formula $\frac{nK}{N}$ for the hypergeometric distribution ($N = 90$, $K = n = 5$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>A fair die is rolled six times. What is the expected number of <em>different</em> numbers rolled? (Three decimal places are enough.)</p>
+  <div class="check" data-answer="31031/7776" data-tol="1e-3"></div>
+  <details class="hint"><p>For each number $j \in \{1,\ \dots,\ 6\}$, consider the event that $j$ occurs at least once. Its probability is best computed via the complementary event.</p></details>
+  <details class="solution">
+    <p>Let $A_j$ be the event that the number $j$ occurs at least once among the six rolls. The number of different numbers rolled is $\sum_{j=1}^{6} I_{A_j}$. The complementary event is that each of the six rolls is one of the five numbers different from $j$: by independence, its probability is $\left(\frac56\right)^6$. Thus
+    $$\P(A_j) = 1 - \left(\frac56\right)^6 = 1 - \frac{15625}{46656},$$
+    and the expected value we are looking for is
+    $$\begin{aligned}6\left(1 - \frac{15625}{46656}\right) &= \frac{31031}{7776} \\ &\approx 3.991.\end{aligned}$$
+    So in six rolls only about $4$ different numbers come up on average. The events $A_j$ are not independent (all six numbers cannot be missing at once), but that does not matter.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="classic">
+  <p>A shuffled $52$-card deck contains $4$ aces. The cards are turned over one by one. On average, at which position does the first ace appear? (You may give the answer as a fraction or a decimal.)</p>
+  <div class="check" data-answer="53/5|10.6"></div>
+  <details class="hint"><p>The position of the first ace is $1$ more than the number of non-ace cards turned over before it. What is the chance that a fixed non-ace card comes before all four aces?</p></details>
+  <details class="solution">
+    <p>The position of the first ace is $1 + Y$, where $Y$ is the number of non-ace cards before the first ace. Number the $48$ non-ace cards, and let $A_i$ be the event that the $i$th non-ace card comes before all four aces. Consider the $i$th non-ace card and the four aces: these are five cards, and by the symmetry of shuffling each of them is equally likely, with probability $\frac15$, to be the first among them. (More precisely: if we fix the five positions occupied by these five cards, then in $4!$ of the $5!$ arrangements of the cards the non-ace card is in the first of these positions.) Thus $\P(A_i) = \frac15$, and
+    $$\E(1 + Y) = 1 + 48\cdot\frac15 = \frac{53}{5} = 10.6.$$
+    An interesting check: on average the four aces split the deck into five equal parts, each containing $\frac{48}{5}$ non-ace cards, and the first ace comes right after the first such part.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="KöMaL B. 4864">
+  <p>A bag contains $100$ red and $100$ blue balls. We draw the balls one at a time, at random and without replacement, until all $100$ red balls have been drawn. What is the expected number of balls left in the bag? (You may give the answer as a fraction.)</p>
+  <div class="check" data-answer="100/101"></div>
+  <details class="hint"><p>Imagine that the drawing continues to the end! Which balls would have stayed in the bag? What is the chance that a fixed blue ball comes after all the red ones?</p></details>
+  <details class="solution">
+    <p>Number the balls, and imagine that we keep drawing even after stopping, until the bag is empty. This gives a random order of the $200$ balls, with all $200!$ orders equally likely. The balls left in the bag are exactly those that come after the last red ball in this order. These are all blue.</p>
+    <p>For $1 \le i \le 100$, let $A_i$ be the event that the $i$th blue ball comes after all $100$ red balls. The number of balls left in the bag is $\sum_{i=1}^{100} I_{A_i}$. Consider the $i$th blue ball and the $100$ red ones: these are $101$ balls. If we fix the $101$ positions they occupy, the $101!$ arrangements of the $101$ balls are equally likely, and in $100!$ of them the blue ball is in the very last position. Thus $\P(A_i) = \frac{1}{101}$, and by linearity
+    $$\E = 100\cdot\frac1{101} = \frac{100}{101} \approx 0.99.$$</p>
+    <p><strong>What should we watch out for?</strong> The blue balls do not stay in the bag independently of one another: if one of them stayed, the others are also more likely to stay. For the expected value this does not matter. The argument is the same as for the first ace in the previous problem, just viewed from the end of the order.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>A fair coin is tossed until, for the first time, a head is immediately followed by a tail (the pattern $\text{HT}$). On average, how many tosses are needed?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Wait for the first head! What is needed after that for the pattern $\text{HT}$?</p></details>
+  <details class="solution">
+    <p>Let $T_1$ be the index of the first head, and $T_2$ the number of tosses after it up to the first tail (counting the tail). Before the first head there are only tails, so $\text{HT}$ cannot occur there yet. After the first head every toss is a head until the first tail comes, and the first tail immediately follows a head. So the pattern $\text{HT}$ is first completed exactly at toss number $T_1 + T_2$. Both $T_1$ and $T_2$ have a geometric distribution with parameter $\frac12$ (after the first head, the tosses are independent of the earlier ones), so
+    $$\E(T_1 + T_2) = 2 + 2 = 4.$$</p>
+    <p>Remark: for the pattern $\text{HH}$ we have to wait $6$ tosses on average. There this simple decomposition does not work, because a $\text{T}$ after an “almost complete” $\text{H}$ spoils everything. Such questions are solved with recursion in a later lesson.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>A fair die is rolled $100$ times. A run of sixes is a maximal block of consecutive sixes (e.g., the sequence $3\,6\,6\,2\,6\,1$ has two runs of sixes). What is the expected number of runs of sixes? (You may give the answer as a fraction.)</p>
+  <div class="check" data-answer="167/12" data-tol="1e-4"></div>
+  <details class="hint"><p>Count the <em>beginnings</em> of the runs of sixes! When does a run of sixes begin at roll $k$?</p></details>
+  <details class="solution">
+    <p>A run of sixes begins at roll $k$ exactly when that roll is a six and either $k = 1$ or roll $k-1$ is not a six. Every run has exactly one beginning, so the number of runs is the number of these events that occur. The probabilities: for $k = 1$ it is $\frac16$, and for $2 \le k \le 100$, by independence, $\frac56\cdot\frac16 = \frac5{36}$. Thus
+    $$\begin{aligned}\E &= \frac16 + 99\cdot\frac{5}{36} = \frac{6 + 495}{36} \\ &= \frac{501}{36} = \frac{167}{12} \approx 13.92.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="classic">
+  <p>Five married couples sit down at random on the ten chairs around a round table (all $10!$ seating arrangements are equally likely). On average, how many couples sit next to each other? (You may give the answer as a fraction.)</p>
+  <div class="check" data-answer="10/9"></div>
+  <details class="solution">
+    <p>Let $A_i$ be the event that the $i$th couple sits next to each other. The wife sits anywhere; by symmetry the husband is equally likely to sit on any of the remaining $9$ chairs, and $2$ of these are next to his wife. (More precisely: for a fixed chair of the wife, there are $9$ possibilities for the husband’s chair, and each of them corresponds to the same number, $8!$, of arrangements.) Thus $\P(A_i) = \frac29$, and
+    $$\E = 5\cdot\frac29 = \frac{10}{9} \approx 1.11.$$
+    In general, for $n \ge 2$ couples it is $n\cdot\frac{2}{2n-1} = \frac{2n}{2n-1}$, which approaches $1$ as $n$ grows. (The case $n = 1$ is an exception: then the two chairs next to the wife coincide, the husband certainly sits next to her, and the expected value is $1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>A fair die is rolled until each of $1$, $2$, and $3$ has come up at least once (the other numbers do not matter). On average, how many rolls are needed?</p>
+  <div class="check" data-answer="11"></div>
+  <details class="hint"><p>Follow the coupon collector’s argument: how many “useful” numbers are still missing, and what is the chance that one of them comes up?</p></details>
+  <details class="solution">
+    <p>Split the collecting into three stages according to how many numbers of the set $\{1,\ 2,\ 3\}$ we already have. While we have none of them, a roll brings a new one with probability $\frac36$. If we have one, with probability $\frac26$; if we have two, with probability $\frac16$. The lengths of the stages have geometric distributions, so by linearity
+    $$\E(T) = \frac63 + \frac62 + \frac61 = 2 + 3 + 6 = 11.$$
+    It is worth comparing: all six numbers take $14.7$ rolls, so “half the collection” costs three quarters of the total work. The reason, again, is that the last missing number is the most expensive.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Putnam 2006, A4">
+  <p>The numbers $1, 2, \dots, n$ ($n \ge 2$) are put in random order. A number is a <em>local peak</em> if it is larger than its neighbors (a number at either end of the row has only one neighbor). What is the expected number of local peaks for $n = 10$? Give the formula for general $n$ as well.</p>
+  <div class="check" data-answer="11/3" data-label="$n = 10$:"></div>
+  <details class="hint"><p>A number in an interior position and its two neighbors are three different numbers. What is the chance that the largest of them is in the middle?</p></details>
+  <details class="solution">
+    <p>Let $A_k$ be the event that there is a local peak at position $k$.</p>
+    <p><strong>Interior position</strong> ($2 \le k \le n-1$). Fix which three numbers go to positions $k-1$, $k$, $k+1$, and how the other numbers are arranged! In these three positions the three numbers can be arranged in $3! = 6$ ways, and in $2$ of these the largest is in the middle. Thus $\P(A_k) = \frac13$.</p>
+    <p><strong>End position</strong> ($k = 1$ or $k = n$). In the same way, $1$ of the $2$ orders of the two numbers involved is favorable, so $\P(A_k) = \frac12$.</p>
+    <p>By linearity,
+    $$\E = 2\cdot\frac12 + (n-2)\cdot\frac13 = \frac{n+1}{3}.$$
+    For $n = 10$ this is $\frac{11}{3} \approx 3.67$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>In the permutation $(a_1, a_2, \dots, a_n)$, an <em>inversion</em> is a pair of indices $i \lt j$ with $a_i \gt a_j$.</p>
+  <p>a) What is the expected number of inversions in a random permutation of the set $\{1,\ \dots,\ 10\}$?</p>
+  <div class="check" data-answer="45/2|22.5" data-label="a)"></div>
+  <p>b) $n$ cards labeled $1, 2, \dots, n$ stand in a row in some order. We sort the cards into increasing order by repeatedly swapping two neighboring cards. For a given starting order, consider the <em>smallest</em> number of swaps needed for sorting. What is the average of this number over all ($n!$) starting orders? Prove that it is exactly $\frac{n(n-1)}{4}$.</p>
+  <details class="solution">
+    <p><strong>a)</strong> For each pair of indices $i \lt j$, let $A_{ij}$ be the event that $a_i \gt a_j$. Swapping the two numbers in positions $i$ and $j$ gives a bijection between the permutations in $A_{ij}$ and those not in it. Hence $\P(A_{ij}) = \frac12$. The number of index pairs is $\binom n2$, so the expected number of inversions is
+    $$\binom n2\cdot\frac12 = \frac{n(n-1)}{4},$$
+    which for $n = 10$ is $\frac{90}{4} = 22.5$.</p>
+    <p><strong>b)</strong> We show that for every starting order the smallest number of swaps needed is <em>exactly</em> the number $I$ of inversions. Then, by the general formula obtained in the solution of part a), the average is $\frac{n(n-1)}{4}$.</p>
+    <p><strong>The effect of one swap.</strong> Swapping two neighboring cards changes the number of inversions by exactly $1$. The relative order of the two swapped cards is reversed, so this pair turns from an inversion into a non-inversion, or vice versa. The order of every other pair (and whether it is an inversion) is unchanged, because every other card stays on the same side of each of the two swapped cards.</p>
+    <p><strong>At least $I$ swaps are needed.</strong> The increasing order has $0$ inversions, and one swap decreases the number of inversions by at most $1$. So eliminating $I$ inversions requires at least $I$ swaps.</p>
+    <p><strong>$I$ swaps are enough.</strong> If the row is not yet increasing, then there are two neighboring cards in the wrong order, that is, a position $k$ with $a_k \gt a_{k+1}$. (If every neighboring pair were in the right order, the row would be increasing.) Swapping these two cards eliminates one inversion, so the number of inversions decreases by exactly $1$. Repeating this, after $I$ swaps $0$ inversions remain, and the row is sorted.</p>
+    <p>So for every starting order the smallest number of swaps needed is $I$, and its average over all starting orders is the expected number of inversions, that is, $\frac{n(n-1)}{4}$. This shows that such “neighbor-swapping” sorting procedures take a number of steps of order $n^2$ not only in the worst case (the decreasing order needs $\binom n2$ swaps) but also <em>on average</em>.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1987/1">
+  <p>Let $p_n(k)$ denote the number of permutations of the set $\{1,\ 2,\ \dots,\ n\}$ that have exactly $k$ fixed points. Prove that
+  $$\sum_{k=0}^{n} k\cdot p_n(k) = n!.$$</p>
+  <details class="hint"><p>Divide both sides by $n!$. What does the quotient $\frac{p_n(k)}{n!}$ mean?</p></details>
+  <details class="solution">
+    <p><strong>First solution (with expected value).</strong> Take a random permutation, and let $X$ be the number of its fixed points. Since all $n!$ permutations are equally likely, $\P(X = k) = \frac{p_n(k)}{n!}$, so
+    $$\E(X) = \sum_{k=0}^{n} k\cdot\frac{p_n(k)}{n!}.$$
+    By the theorem on the expected number of fixed points, $\E(X) = 1$, and multiplying by $n!$ gives exactly the equality to be proved.</p>
+    <p><strong>Second solution (by double counting).</strong> Let’s count the pairs $(\sigma,\, i)$ in which $\sigma$ is a permutation and $i$ is a fixed point of it! Grouping by the permutation, a permutation with exactly $k$ fixed points gives $k$ pairs, so the number of pairs is $\sum_k k\,p_n(k)$. Grouping by $i$, for a fixed $i$ there are $(n-1)!$ permutations having $i$ as a fixed point, so the number of pairs is $n\cdot(n-1)! = n!$.</p>
+    <p>The two solutions are the same idea in two languages: linearity with indicators is really double counting, and the language of probability just makes the computation easier.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="Tibor Szele, 1943">
+  <p>$n$ players play a round-robin tournament ($n \ge 2$): everyone plays everyone else exactly once, and there are no draws. An ordering $P_1, P_2, \dots, P_n$ of the players is called a <em>winning chain</em> if $P_i$ beat $P_{i+1}$ for every $i = 1, \dots, n - 1$. Prove that there is a tournament outcome in which the number of winning chains is at least $\frac{n!}{2^{n-1}}$.</p>
+  <details class="hint"><p>Decide the result of every game by a coin toss, and compute the expected number of winning chains!</p></details>
+  <details class="solution">
+    <p>The winner of each game is decided by a fair coin, independently of the other games. Then each of the $2^{\binom n2}$ possible outcomes is equally likely. Fix one of the $n!$ orderings of the players, $\pi = (P_1, \dots, P_n)$, and let $A_\pi$ be the event that $\pi$ is a winning chain. For this, each of the $n - 1$ games $\{P_i,\, P_{i+1}\}$ has to be won by the right player. These are $n - 1$ <em>different</em> games (since they involve different pairs of players), so by the independence of the coins
+    $$\P(A_\pi) = \left(\frac12\right)^{n-1}.$$
+    The number of winning chains is $X = \sum_\pi I_{A_\pi}$, and by linearity
+    $$\E(X) = \frac{n!}{2^{n-1}}.$$
+    By the averaging principle, there is an outcome with $X \ge \frac{n!}{2^{n-1}}$.</p>
+    <p><strong>What should we watch out for?</strong> The events $A_\pi$ for different orderings depend heavily on one another (they share games), but this does not affect the expected value. Nor did we have to give a construction: an average guarantees existence. For example, for $n = 5$ we get $\frac{120}{16} = 7.5$, so there is an outcome with at least $8$ winning chains.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="KöMaL A. 759">
+  <p>A <em>subsequence</em> of a sequence of numbers consists of some of its terms (not necessarily adjacent) in their original order. A subsequence is <em>increasing</em> if its terms increase from left to right, and <em>decreasing</em> if they decrease from left to right. A permutation of the numbers $1, 2, \dots, n$ is chosen at random (all $n!$ permutations are equally likely). Prove that the expected length of the longest increasing subsequence of the permutation is at least $\sqrt n$.</p>
+  <details class="hint"><p>Study the longest <em>decreasing</em> subsequence as well! What can you say about the product of the two lengths in each permutation, and what about the expected values of the two lengths?</p></details>
+  <details class="hint"><p>At each position, write down the length of the longest increasing subsequence that ends at that position! What do you know about two positions to which you wrote the same length?</p></details>
+  <details class="solution">
+    <p>In a permutation $(a_1, a_2, \dots, a_n)$, let $L$ denote the length of the longest increasing subsequence and $D$ the length of the longest decreasing subsequence. Both are random variables defined on the same sample space (the set of permutations).</p>
+    <p><strong>Step 1: $L\cdot D \ge n$ in every permutation.</strong> To each position $k$, assign the label $\ell_k$: the length of the longest increasing subsequence ending at position $k$. Clearly $1 \le \ell_k \le L$. If $i \lt j$ and $a_i \lt a_j$, then an increasing subsequence of length $\ell_i$ ending at position $i$ can be extended by $a_j$, so $\ell_j \ge \ell_i + 1$. Hence if $i \lt j$ and $\ell_i = \ell_j$, then $a_i \gt a_j$. The numbers at positions with the same label therefore decrease from left to right, that is, they form a decreasing subsequence, so at most $D$ positions can get any one label. There are at most $L$ different labels, so $n \le L\cdot D$.</p>
+    <p><strong>Step 2.</strong> By the AM–GM inequality, in every permutation
+    $$L + D \ge 2\sqrt{L D} \ge 2\sqrt n.$$</p>
+    <p><strong>Step 3: $\E(L) = \E(D)$.</strong> Assign to each permutation its reversal, $(a_n, \dots, a_1)$! This is a bijection of the set of permutations to itself, and the increasing subsequences of a permutation are exactly the decreasing subsequences of its reversal. So the $L$-value of the reversed permutation is the $D$-value of the original. Hence the sum of the $L$-values over all $n!$ permutations equals the sum of the $D$-values, and dividing by $n!$ gives $\E(L) = \E(D)$.</p>
+    <p><strong>Step 4: linearity.</strong> Since $L + D \ge 2\sqrt n$ for every outcome, its average is at least this much too. By linearity,
+    $$\begin{aligned}2\E(L) &= \E(L) + \E(D) \\ &= \E(L + D) \ge 2\sqrt n,\end{aligned}$$
+    so $\E(L) \ge \sqrt n$.</p>
+    <p><strong>What should we watch out for?</strong> In an individual permutation $L$ can be very small (in the decreasing order $L = 1$), and $L$ and $D$ depend heavily on each other. For an individual permutation, Step 1 only implies that at least one of $L$ and $D$ reaches $\sqrt n$. Symmetry and linearity turn this, in a single line, into a bound on the expected value of $L$, without knowing the distribution.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Linearity:</strong> $\E(X + Y) = \E(X) + \E(Y)$ and $\E(cX) = c\,\E(X)$, even without independence. The proof adds outcome by outcome.</li>
+    <li><strong>Indicators:</strong> $\E(I_A) = \P(A)$. If $X$ is the number of the events $A_1, \dots, A_n$ that occur, then $\E(X) = \sum \P(A_k)$. Break the quantity into tiny events, compute their probabilities one at a time, and add them up!</li>
+    <li><strong>Fixed points:</strong> in a random permutation the expected number of fixed points is $1$, for every $n$.</li>
+    <li><strong>Runs:</strong> count the beginnings. For $n$ tosses of a fair coin the expected number is $\frac{n+1}{2}$.</li>
+    <li><strong>Geometric distribution:</strong> $\P(X = k) = q^{k-1}p$, and on average $\frac1p$ trials are needed up to the first success (via a geometric series and the limit $nq^n \to 0$).</li>
+    <li><strong>Coupon collector:</strong> for $n$ kinds, $nH_n$ purchases are needed on average. The stages have expected lengths $\frac{n}{n-i+1}$, and $H_n$ grows roughly in proportion to $\log_2 n$.</li>
+    <li><strong>Records:</strong> in a random order of $n$ elements, the $k$th element is a record with probability $\frac1k$, and the expected number of records is $H_n$.</li>
+    <li><strong>Existence:</strong> there is always an outcome that is at least average (and one that is at most average). With a random choice and expected value we can prove existence.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

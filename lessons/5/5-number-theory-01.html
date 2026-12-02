@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congruences in Competition Problems: Unsolvability and Remainders of Powers</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-number-theory-01">
+<main class="lesson">
+
+<h1>Congruences in Competition Problems: Unsolvability and Remainders of Powers</h1>
+<p class="lead">What is the last digit of $7^{7^7}$? Can $2023$ be written as the sum of three perfect squares? We answer both questions in a few lines using congruences. You will learn to reduce the exponent using the period of the remainders, to prove divisibility with congruences and induction, and to use the possible remainders of powers to prove that certain equations have no integer solutions.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Here are two problems that look hopeless at first glance:</p>
+<ol>
+  <li><strong>What is the last digit of $7^{7^7}$?</strong> Here $7^7 = 823{,}543$, so the number in question is $7^{823{,}543}$, a number with almost seven hundred thousand digits (it has $695{,}975$ digits). Computing it is hopeless, but you can find its last digit in your head.</li>
+  <li><strong>Are there integers $x$, $y$, $z$ such that $x^2 + y^2 + z^2 = 2023$?</strong> Since $45^2 = 2025 \gt 2023$, the absolute value of each of the three numbers is at most $44$, so we would “only” have to try a few thousand cases. We can do much better than that: in a single line we prove that there is <em>no</em> solution—and the same argument works for infinitely many right-hand sides at once.</li>
+</ol>
+<p>Both problems are typical competition applications of congruences. In the first, we use the periodicity of the remainders of powers, together with the fact that the period can be exploited in the <em>exponent</em>, too. In the second, we use the fact that a perfect square can leave only three different remainders when divided by $8$. This lesson builds on the lessons <a href="../4/4-number-theory-03.html">Congruences</a> and <a href="../4/4-logic-04.html">Mathematical Induction</a>: we take as known the rules of operations (adding, multiplying, and raising congruences to powers), the cancellation theorem, and how a proof by induction goes.</p>
+
+<h2>Review: The Remainders of Powers Are Periodic</h2>
+<p>In the lesson <a href="../3/3-number-theory-01.html">Arithmetic of Remainders</a> we saw that the remainders of the powers $a^1, a^2, a^3, \ldots$ modulo $m$ eventually repeat periodically, because each remainder depends only on the previous one, and there are only $m$ possible remainders. Here are a few examples (the table shows the remainders):</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr></thead>
+  <tbody>
+    <tr><th>$7^n \bmod 10$</th><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td></tr>
+    <tr><th>$2^n \bmod 10$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$6$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$6$</td></tr>
+    <tr><th>$3^n \bmod 7$</th><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td>$1$</td><td>$3$</td><td>$2$</td></tr>
+    <tr><th>$2^n \bmod 12$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$8$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>(Here the $\bmod$ notation is just shorthand: “$7^n \bmod 10$” means the remainder of $7^n$ when divided by $10$.) In the rows of $7^n$ and $3^n$, the repetition starts right at the beginning, and some power is congruent to $1$: $7^4 \equiv 1 \pmod{10}$, $3^6 \equiv 1 \pmod 7$. In the row $2^n \bmod 12$, however, the repetition starts only from the second term ($4, 8, 4, 8, \ldots$), and no power of $2$ with a positive exponent is congruent to $1$ (they are all even). In the language of congruences, we state this as follows:</p>
+
+<div class="box def" data-title="period">
+  <p>Let $a$ be an integer and $m$ a positive integer. If for some integers $s \ge 0$ and $p \ge 1$
+  $$a^{s+p} \equiv a^s \pmod m,$$
+  then we say that the remainders of the powers of $a$ modulo $m$ repeat with <strong>period</strong> $p$ starting from the exponent $s$. If $s = 0$ can be chosen, that is, $a^p \equiv 1 \pmod m$, then the remainders of the powers are <strong>purely periodic</strong>. The smallest such $p$ is the <strong>remainder period</strong> (the period in the earlier sense).</p>
+</div>
+<p>For example, $7^4 \equiv 1 \pmod{10}$, so $p = 4$ is a period (and so are $8$, $12$, …), and $2^{2+2} = 16 \equiv 4 = 2^2 \pmod{12}$, so the powers of $2$ modulo $12$ repeat with period $p = 2$ starting from the exponent $s = 2$. Here $s = 1$ cannot be chosen, because $2^{1+2} = 8 \not\equiv 2 = 2^1 \pmod{12}$: the remainder $2$ never comes back.</p>
+
+<p>The following theorem says why the period is useful: you may “reduce” the exponent according to the period. This is the most important computational tool of the lesson.</p>
+
+<div class="box thm" data-title="reducing the exponent">
+  <p>If $a^{s+p} \equiv a^s \pmod m$, then for all integers $n \ge s$ and $t \ge 0$,
+  $$a^{n + tp} \equiv a^n \pmod m.$$
+  Consequently, if $n, k \ge s$ and $n \equiv k \pmod p$, then $a^n \equiv a^k \pmod m$.</p>
+  <p>In particular, if $a^p \equiv 1 \pmod m$, then for every $n \ge 0$ we have $a^n \equiv a^r \pmod m$, where $r$ is the remainder of the exponent $n$ when divided by $p$.</p>
+</div>
+<div class="box proof">
+  <p>First let $t = 1$: if $n \ge s$, then $n - s \ge 0$, and multiplying the congruence $a^{s+p} \equiv a^s$ by $a^{n-s}$ gives
+  $$\begin{aligned}
+  a^{n+p} &= a^{n-s} \cdot a^{s+p}\\
+  &\equiv a^{n-s} \cdot a^s = a^n \pmod m.
+  \end{aligned}$$
+  The claim now follows by induction on $t$: for $t = 0$ it is obvious, and if $a^{n+tp} \equiv a^n$, then applying the previous step to the exponent $n + tp \ge s$ gives
+  $$\begin{aligned}
+  a^{n+(t+1)p} &= a^{(n+tp)+p}\\
+  &\equiv a^{n+tp} \equiv a^n \pmod m.
+  \end{aligned}$$</p>
+  <p>If $n, k \ge s$ and $n \equiv k \pmod p$, say $n \ge k$, then $n = k + tp$ for some integer $t \ge 0$, so $a^n = a^{k+tp} \equiv a^k$.</p>
+  <p>The special case $s = 0$: then $n = tp + r$, where $0 \le r \lt p$, and $a^n = a^{r + tp} \equiv a^r$. (Or directly: $a^n = (a^p)^t \cdot a^r \equiv 1^t \cdot a^r$.)</p>
+</div>
+
+<div class="box warn">
+  <p>In the lesson <a href="../4/4-number-theory-03.html">Congruences</a> we learned: <em>you may not replace the exponent by its remainder modulo the modulus.</em> This is still true! The theorem reduces the exponent not modulo $m$ but modulo the <strong>period</strong> $p$. Modulo $10$, the exponent of $7$ may be replaced modulo $4$ (not modulo $10$!), because $7^4 \equiv 1 \pmod{10}$.</p>
+</div>
+
+<p>When are the remainders purely periodic, that is, when is there a $p$ with $a^p \equiv 1$? The example $2^n \bmod 12$ shows that this is not always the case. The deciding condition is being relatively prime.</p>
+
+<div class="box lemma" data-title="relatively prime base">
+  <p>If $\gcd(a,\,m) = 1$, then there is an integer $1 \le p \le m$ such that $a^p \equiv 1 \pmod m$. So the remainders of the powers of $a$ are purely periodic.</p>
+</div>
+<div class="box proof">
+  <p>There are $m + 1$ numbers among $a^0, a^1, \ldots, a^m$, but only $m$ possible remainders ($0, 1, \ldots, m-1$), so two of them have the same remainder: $a^i \equiv a^j \pmod m$ for some exponents $0 \le i \lt j \le m$. If $i \ge 1$, then this has the form $a \cdot a^{i-1} \equiv a \cdot a^{j-1}$, and since $\gcd(a,\,m) = 1$, the cancellation theorem gives $a^{i-1} \equiv a^{j-1}$. Repeating this $i$ times, we get
+  $$a^0 \equiv a^{j-i}, \quad\text{that is,}\quad a^{j-i} \equiv 1 \pmod m,$$
+  and $p = j - i$ works: $1 \le p \le m$.</p>
+</div>
+<p>The condition cannot be dropped: if $\gcd(a,\,m) = d \gt 1$, then $a^p \equiv 1 \pmod m$ would mean that $a^p - 1$ is divisible by $m$, and hence by $d$; but $d \mid a^p$, so $d \mid a^p - (a^p - 1) = 1$, a contradiction. In this case we can only expect a sequence that is “eventually periodic,” as in the example $2^n \bmod 12$.</p>
+
+<div class="box note">
+  <p>In the theorem, <em>any</em> $p$ with $a^p \equiv 1$ works; you don’t need to find the smallest one. Modulo $10$, for example, $p = 4$ works for every base relatively prime to $10$: $1^4 = 1$, $3^4 = 81$, $7^4 = 2401$, $9^4 = 6561$ all end in $1$. Therefore the last digits of the powers of any odd number that does not end in $5$ repeat with period $4$ (for $9$, actually $2$ is already a period, but $4$ is correct, too).</p>
+</div>
+
+<h2>An Exponent in the Exponent: The Last Digit of $7^{7^7}$</h2>
+<p>The notation $7^{7^7}$ means $7^{(7^7)}$: the exponent is itself a power. (It does not mean $(7^7)^7 = 7^{49}$!) The last digit is the remainder modulo $10$. The idea: modulo $10$, the powers of $7$ repeat with period $4$, so <em>only the remainder of the exponent modulo $4$</em> matters. The exponent, $7^7$, is itself a power, so we compute its remainder modulo $4$ in the same way, using a second period.</p>
+
+<figure class="svg">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px" role="img" aria-label="Remainders of the powers of 7: modulo 10, the cycle 7, 9, 3, 1 with four classes of exponents; modulo 4, the cycle 3, 1">
+  <svg width="300" viewBox="4 0 300 276" aria-hidden="true">
+    <defs>
+      <marker id="nyil-sz1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <!-- 7^n mod 10 -->
+    <text x="140" y="24" text-anchor="middle" font-size="20" fill="currentColor"><tspan>7</tspan><tspan font-size="13" dy="-8" font-style="italic">n</tspan><tspan dy="8"> mod 10</tspan></text>
+    <g stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#nyil-sz1)">
+      <path d="M158,66 Q200,85 212,118"/>
+      <path d="M212,152 Q200,185 158,204"/>
+      <path d="M122,204 Q80,185 68,152"/>
+      <path d="M68,118 Q80,85 122,66"/>
+    </g>
+    <g font-size="18" text-anchor="middle" font-weight="600">
+      <circle cx="140" cy="55" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="140" y="61" fill="currentColor">7</text>
+      <circle cx="225" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="225" y="141" fill="currentColor">9</text>
+      <circle cx="140" cy="215" r="20" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="140" y="221" fill="var(--red)">3</text>
+      <circle cx="55" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="55" y="141" fill="currentColor">1</text>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)">
+      <text x="166" y="42" font-style="italic">n ≡ 1</text>
+      <text x="252" y="141" font-style="italic">n ≡ 2</text>
+      <text x="168" y="240" font-style="italic" fill="var(--red)">n ≡ 3</text>
+      <text x="14" y="179" font-style="italic">n ≡ 0</text>
+    </g>
+    <text x="140" y="266" text-anchor="middle" font-size="17" fill="var(--fg-muted)">(the exponent mod 4)</text>
+  </svg>
+  <svg width="206" viewBox="322 44 206 218" aria-hidden="true">
+    <defs>
+      <marker id="nyil-sz2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--purple)"/>
+      </marker>
+    </defs>
+    <!-- 7^n mod 4 -->
+    <text x="430" y="70" text-anchor="middle" font-size="20" fill="currentColor"><tspan>7</tspan><tspan font-size="13" dy="-8" font-style="italic">n</tspan><tspan dy="8"> mod 4</tspan></text>
+    <g stroke="var(--purple)" stroke-width="2" fill="none" marker-end="url(#nyil-sz2)">
+      <path d="M392,118 Q430,88 468,118"/>
+      <path d="M468,152 Q430,182 392,152"/>
+    </g>
+    <g font-size="18" text-anchor="middle" font-weight="600">
+      <circle cx="375" cy="135" r="20" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="375" y="141" fill="var(--red)">3</text>
+      <circle cx="485" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="485" y="141" fill="currentColor">1</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="375" y="182" fill="var(--red)"><tspan font-style="italic">n</tspan> odd</text>
+      <text x="485" y="182"><tspan font-style="italic">n</tspan> even</text>
+    </g>
+    <text x="430" y="226" text-anchor="middle" font-size="18" fill="currentColor">the exponent 7 is odd,</text>
+    <text x="430" y="251" text-anchor="middle" font-size="18" fill="var(--red)">so 7<tspan font-size="13" dy="-8">7</tspan><tspan dy="8"> ≡ 3 (mod 4)</tspan></text>
+  </svg>
+  </div>
+  <figcaption>Two periods build on each other. The smaller figure: the powers of $7$ modulo $4$ ($7 \equiv -1$, so the remainder is $3$ for an odd exponent and $1$ for an even one). The larger figure: the powers of $7$ modulo $10$, arranged by the remainder of the exponent modulo $4$. Since $7^7 \equiv 3 \pmod 4$, the number $7^{7^7}$ lands at the spot $n \equiv 3$ of the modulo $10$ cycle, that is, on $3$.</figcaption>
+</figure>
+
+<div class="box example" data-title="the last digit of $7^{7^7}$">
+  <p><strong>Problem.</strong> What is the last digit of $7^{7^7}$?</p>
+  <p><strong>Solution.</strong> <em>Step 1: a period modulo $10$.</em> $7^2 = 49 \equiv -1 \pmod{10}$, so $7^4 \equiv (-1)^2 = 1 \pmod{10}$. By the theorem on reducing the exponent, $7^N \equiv 7^r \pmod{10}$, where $r$ is the remainder of $N$ when divided by $4$.</p>
+  <p><em>Step 2: the remainder of the exponent modulo $4$.</em> Now $N = 7^7$. Modulo $4$ we have $7 \equiv -1$, so
+  $$7^7 \equiv (-1)^7 = -1 \equiv 3 \pmod 4.$$</p>
+  <p><em>Step 3: putting it together.</em> $N = 7^7 \equiv 3 \pmod 4$, so
+  $$7^{7^7} \equiv 7^3 = 343 \equiv 3 \pmod{10}.$$
+  The last digit is $3$.</p>
+  <p><em>Addendum: the last two digits.</em> It is also true that $7^4 = 2401 \equiv 1 \pmod{100}$! So the period is $4$ modulo $100$, too, and in the same way $7^{7^7} \equiv 7^3 = 343 \equiv 43 \pmod{100}$: the number ends in $43$.</p>
+  <p><em>What should we watch out for?</em> In Step 2 we had to examine the exponent modulo $4$, not modulo $10$. If you compute the last digit of $7^7$ (which is $3$) and put that into the exponent, you happen to get the right answer this time (because $3 \equiv 3 \pmod 4$), but that is pure luck: the method is wrong, and for $7^{2^4}$, for example, it already gives a wrong answer (see Common Mistakes).</p>
+</div>
+
+<div class="box method" data-title="the remainder of a power tower">
+  <p>We compute the remainder of $a^{b^c}$ modulo $m$ <strong>working from the top down</strong>:</p>
+  <ol>
+    <li>Find a period $p$: $a^p \equiv 1 \pmod m$ (if $\gcd(a,\,m) = 1$, such a $p$ exists by the lemma; if not, look for one of the form $a^{s+p} \equiv a^s$).</li>
+    <li>Compute the remainder of the exponent $b^c$ modulo $p$—this is itself the remainder of a power, so the same method works (with the new modulus $p$).</li>
+    <li>Replace the exponent with this remainder (if there is a preperiod, be careful: the reduced exponent must be at least $s$), and compute the small power.</li>
+  </ol>
+  <p>Each level of the tower brings a new, smaller modulus, so the tower quickly “runs out.”</p>
+</div>
+
+<div class="box example" data-title="preperiod: the last two digits of $2^{2026}$">
+  <p><strong>Problem.</strong> What are the last two digits of $2^{2026}$?</p>
+  <p><strong>Solution.</strong> We need the remainder modulo $100$. Since $\gcd(2,\,100) = 2$, no power of $2$ with a positive exponent is congruent to $1$ modulo $100$, so we look for a period of the form $a^{s+p} \equiv a^s$. Modulo $25$: $2^{10} = 1024 = 41 \cdot 25 - 1$, that is, $2^{10} \equiv -1 \pmod{25}$, so $2^{20} \equiv 1 \pmod{25}$; in other words, $25 \mid 2^{20} - 1$. Multiplying by $4$ gives
+  $$100 \mid 4\,(2^{20} - 1) = 2^{22} - 2^2,$$
+  so $2^{2+20} \equiv 2^2 \pmod{100}$: the powers of $2$ modulo $100$ repeat with period $p = 20$ starting from the exponent $s = 2$.</p>
+  <p>Now $2026 = 101 \cdot 20 + 6$, that is, $2026 \equiv 6 \pmod{20}$, and $2026 \ge 2$, $6 \ge 2$. By the theorem,
+  $$2^{2026} \equiv 2^6 = 64 \pmod{100}.$$
+  The last two digits are $64$.</p>
+  <p><em>What should we watch out for?</em> Because of the preperiod, the reduced exponent must also be at least $s = 2$. If, for example, we wanted $2^{2020}$, then instead of the remainder $2020 \equiv 0 \pmod{20}$ we would have to choose $20$: $2^{2020} \equiv 2^{20} \equiv 76 \pmod{100}$, and not $2^0 = 1$. (Indeed, $2^{2020}$ is even, so it cannot end in $01$.)</p>
+</div>
+
+<h2>Divisibility via Congruences and Induction</h2>
+<p>We usually prove the divisibility of exponential expressions in one of two ways: <strong>with congruences</strong> (we replace the bases of the powers by small numbers congruent to them) or <strong>by induction</strong> (we express the $(k+1)$st expression in terms of the $k$th). The two methods can also be combined: we carry out the inductive step with congruences. We show all three on the same problem.</p>
+
+<div class="box example" data-title="$13 \mid 4^{2n+1} + 3^{n+2}$ — three proofs">
+  <p><strong>Problem.</strong> Prove that $13 \mid 4^{2n+1} + 3^{n+2}$ for every nonnegative integer $n$.</p>
+  <p>First let’s check small values of $n$: $n = 0$: $4 + 9 = 13$; $n = 1$: $64 + 27 = 91 = 7 \cdot 13$; $n = 2$: $1024 + 81 = 1105 = 85 \cdot 13$. So the conjecture seems to be true.</p>
+  <p><strong>Proof 1 (with congruences).</strong> We want only $n$ to remain in the exponents: $4^{2n+1} = 4 \cdot 16^n$ and $3^{n+2} = 9 \cdot 3^n$. Modulo $13$ we have $16 \equiv 3$, so
+  $$\begin{aligned}
+  4^{2n+1} + 3^{n+2} &= 4 \cdot 16^n + 9 \cdot 3^n\\
+  &\equiv 4 \cdot 3^n + 9 \cdot 3^n\\
+  &= 13 \cdot 3^n \equiv 0 \pmod{13}.
+  \end{aligned}$$</p>
+  <p><strong>Proof 2 (by induction).</strong> Let $A(n) = 4^{2n+1} + 3^{n+2}$.</p>
+  <ul>
+    <li><em>Base case.</em> $A(0) = 13$, which is divisible by $13$.</li>
+    <li><em>Inductive step.</em> Suppose that $13 \mid A(k)$ for some $k \ge 0$. Since $4^{2k+3} = 16 \cdot 4^{2k+1}$ and $3^{k+3} = 3 \cdot 3^{k+2}$, splitting $16$ as $3 + 13$ gives
+    $$\begin{aligned}
+    A(k+1) &= 16 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+    &= 3\,\bigl(4^{2k+1} + 3^{k+2}\bigr) + 13 \cdot 4^{2k+1}\\
+    &= 3\,A(k) + 13 \cdot 4^{2k+1}.
+    \end{aligned}$$
+    The first term is divisible by $13$ by the inductive hypothesis, and the second one obviously is, so $13 \mid A(k+1)$.</li>
+  </ul>
+  <p>By the principle of induction, the statement holds for all $n \ge 0$.</p>
+  <p><strong>Proof 3 (induction with congruences).</strong> The inductive step is shorter this way: modulo $13$,
+  $$\begin{aligned}
+  A(k+1) &= 16 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+  &\equiv 3 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+  &= 3\,A(k),
+  \end{aligned}$$
+  and if $A(k) \equiv 0$, then $A(k+1) \equiv 3 \cdot 0 = 0 \pmod{13}$.</p>
+  <p><em>How could we come up with this?</em> All three proofs rest on the same observation: modulo $13$, the two terms get the same “multiplier” at each step ($16 \equiv 3$ and $3$). Once the two bases are congruent, the expression becomes a common power times a sum of coefficients ($13 \cdot 3^n$), and we only need to look at the sum of the coefficients.</p>
+</div>
+
+<p>Induction is really useful when $n$ also appears “outside” the power in the expression, because then congruences alone are not enough: the remainder of the term $8n$ depends on $n$.</p>
+
+<div class="box example" data-title="$64 \mid 9^{n+1} - 8n - 9$">
+  <p><strong>Problem.</strong> Prove that $64 \mid 9^{n+1} - 8n - 9$ for every nonnegative integer $n$.</p>
+  <p><strong>Solution by induction.</strong> Let $B(n) = 9^{n+1} - 8n - 9$.</p>
+  <ul>
+    <li><em>Base case.</em> $B(0) = 9 - 0 - 9 = 0$, and $64 \mid 0$.</li>
+    <li><em>Inductive step.</em> Suppose that $64 \mid B(k)$ for some $k \ge 0$. From the term $9^{k+2} = 9 \cdot 9^{k+1}$ we split off $9$ times $B(k)$:
+    $$\begin{aligned}
+    B(k+1) &= 9 \cdot 9^{k+1} - 8k - 17\\
+    &= 9\,(9^{k+1} - 8k - 9)\\
+    &\quad + 72k + 81 - 8k - 17\\
+    &= 9\,B(k) + 64k + 64.
+    \end{aligned}$$
+    All three terms are divisible by $64$, so $B(k+1)$ is, too.</li>
+  </ul>
+  <p><strong>Second solution (by factoring and congruences).</strong> By the identity $a^N - 1 = (a - 1)(a^{N-1} + \ldots + a + 1)$ with $N = n + 1$ and $a = 9$,
+  $$\begin{aligned}
+  B(n) &= (9^{n+1} - 1) - 8(n+1)\\
+  &= 8\,(9^n + \ldots + 9 + 1)\\
+  &\quad - 8(n+1)\\
+  &= 8\,\bigl[(9^n - 1) + \ldots\\
+  &\qquad + (9^1 - 1)\bigr].
+  \end{aligned}$$
+  (The parentheses contained $n + 1$ terms; we subtracted $1$ from each of them and dropped the term $9^0 - 1 = 0$.) Since $9 \equiv 1 \pmod 8$, we have $9^j \equiv 1 \pmod 8$ for every $j$, that is, $8 \mid 9^j - 1$. So the expression in square brackets is divisible by $8$, and $B(n)$ is divisible by $8 \cdot 8 = 64$.</p>
+  <p><em>What should we watch out for?</em> Working “directly” with congruences modulo $64$ would be hard here: the powers of $9$ modulo $64$ repeat only with period $8$, and the term $8n$ changes, too. In the induction, computing the step is mechanical: <em>split off the previous expression with the appropriate multiplier, and see what is left.</em></p>
+</div>
+
+<div class="box method" data-title="divisibility of an exponential expression">
+  <ul>
+    <li><strong>Congruences:</strong> rewrite the powers in the form $c \cdot q^n$ (only $n$ should remain in the exponent), and look for a modulus in which the bases are congruent to $1$, to $-1$, or to each other. This is fast, but it works directly only if the expression has no “free” term depending on $n$ (like $8n$).</li>
+    <li><strong>Induction:</strong> from $A(k+1)$, split off a suitable multiple of $A(k)$ (the multiplier is usually one of the bases), and prove that the remaining term is divisible. For problems of this type it almost always works—you just have to do the computation.</li>
+    <li><strong>Combined:</strong> carry out the inductive step modulo $m$: if $A(k+1) \equiv c \cdot A(k) \pmod m$, you are done.</li>
+  </ul>
+</div>
+
+<h2>Possible Remainders of Powers</h2>
+<p>Unsolvability proofs are based on the question: <em>what remainders can a perfect square (or a perfect cube) leave when divided by a given modulus?</em> Since there are infinitely many integers, we cannot get the answer by trying each of them. But we don’t need to: by the power rule, if $x \equiv r \pmod m$, then $x^k \equiv r^k \pmod m$, so the remainder of $x^k$ depends only on the remainder of $x$. So it is enough to try a single number from each residue class.</p>
+
+<div class="box def" data-title="complete residue system">
+  <p>A set of $m$ integers is a <strong>complete residue system modulo $m$</strong> if it contains exactly one element from each residue class, that is, if every integer is congruent modulo $m$ to exactly one of its elements.</p>
+</div>
+<p>For example, $\{0, 1, 2, \ldots, m-1\}$ is always a complete residue system. When studying powers, a <em>symmetric</em> choice is more convenient, because $(-r)^2 = r^2$ and $(-r)^3 = -r^3$, which saves half the work:</p>
+<ul>
+  <li>modulo $8$: $\{0, \pm 1, \pm 2, \pm 3, 4\}$;</li>
+  <li>modulo $9$: $\{0, \pm 1, \pm 2, \pm 3, \pm 4\}$;</li>
+  <li>modulo $7$: $\{0, \pm 1, \pm 2, \pm 3\}$.</li>
+</ul>
+
+<div class="box thm" data-title="checking every residue">
+  <p>Let $P(x_1, \ldots, x_j)$ be a polynomial with integer coefficients (an expression built using addition, subtraction, and multiplication). If $x_i \equiv r_i \pmod m$ for every $i$, then
+  $$P(x_1, \ldots, x_j) \equiv P(r_1, \ldots, r_j) \pmod m.$$
+  Therefore we get all possible remainders of $P$ modulo $m$ by substituting every element of a complete residue system for each variable.</p>
+</div>
+<div class="box proof">
+  <p>The terms of the polynomial are products of the form $c\, x_1^{e_1} \cdots x_j^{e_j}$. By the power rule and the multiplication rule, each such term is congruent to the term $c\, r_1^{e_1} \cdots r_j^{e_j}$, and by the addition rule their sums are congruent, too. As $x_i$ runs through all integers, $r_i$—the element of the complete residue system congruent to it—runs through all elements of the residue system, so no remainders other than the ones listed can occur, and each of them does occur (take the elements of the residue system themselves as the values of the $x_i$).</p>
+</div>
+
+<h3>Perfect squares modulo $8$</h3>
+<div class="box thm" data-title="perfect squares modulo $8$">
+  <p>For every integer $x$, $x^2 \equiv 0$, $1$, or $4 \pmod 8$. More precisely:</p>
+  <ul>
+    <li>if $x$ is odd, then $x^2 \equiv 1 \pmod 8$;</li>
+    <li>if $x \equiv 2 \pmod 4$, then $x^2 \equiv 4 \pmod 8$;</li>
+    <li>if $4 \mid x$, then $x^2 \equiv 0 \pmod 8$ (in fact, $16 \mid x^2$).</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>By checking every residue.</em> The squares of the elements of the complete residue system $\{0, \pm1, \pm2, \pm3, 4\}$ are:</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>$0$</th><th>$\pm 1$</th><th>$\pm 2$</th><th>$\pm 3$</th><th>$4$</th></tr></thead>
+    <tbody><tr><th>$r^2$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$9$</td><td>$16$</td></tr>
+    <tr><th>$r^2 \bmod 8$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$1$</td><td>$0$</td></tr></tbody>
+  </table>
+  <p>The odd remainders ($\pm1$, $\pm3$) give $1$ when squared, $\pm 2$ gives $4$, and $0$ and $4$ give $0$.</p>
+  <p><em>Directly, for the odd case.</em> If $x = 2k + 1$, then
+  $$x^2 = 4k^2 + 4k + 1 = 4k(k+1) + 1,$$
+  and $k(k+1)$ is the product of two consecutive integers, so it is even: $k(k+1) = 2l$. So $x^2 = 8l + 1$. If $x = 4k + 2$, then $x^2 = 16k^2 + 16k + 4 \equiv 4$; if $x = 4k$, then $x^2 = 16k^2$.</p>
+</div>
+<p>The statement “every odd perfect square has the form $8k + 1$” is one of the most frequently used facts in competition problems. It is worth comparing it with the weaker statement you already know: a perfect square modulo $4$ can only be $0$ or $1$ (this also follows from the modulo $8$ theorem). Modulo $3$, too, only $0$ or $1$ can occur—but this is different, independent information that does not follow from the modulo $8$ theorem. Modulo $5$, checking the complete residue system $\{0, \pm1, \pm2\}$ gives $0^2 = 0$, $(\pm1)^2 = 1$, $(\pm2)^2 = 4$: perfect squares leave only the remainders $0$, $1$, or $4$ when divided by $5$.</p>
+
+<h3>Perfect cubes modulo $9$ and modulo $7$</h3>
+<div class="box thm" data-title="perfect cubes modulo $9$ and $7$">
+  <p>For every integer $x$,</p>
+  <ul>
+    <li>$x^3 \equiv 0$, $1$, or $-1 \pmod 9$; more precisely, $x^3 \equiv 0$ if $3 \mid x$; $x^3 \equiv 1$ if $x \equiv 1 \pmod 3$; and $x^3 \equiv -1$ if $x \equiv -1 \pmod 3$;</li>
+    <li>$x^3 \equiv 0$, $1$, or $-1 \pmod 7$; more precisely, $x^3 \equiv 0$ if and only if $7 \mid x$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>Modulo $9$, by checking every residue.</em> It is enough to look at the remainders $0, 1, 2, 3, 4$, because $(-r)^3 = -r^3$:
+  $$\begin{gathered}
+  0^3 = 0,\quad 1^3 = 1,\quad 2^3 = 8 \equiv -1,\\
+  3^3 = 27 \equiv 0,\quad 4^3 = 64 = 63 + 1 \equiv 1.
+  \end{gathered}$$
+  So the cubes of $\pm1, \pm2, \pm3, \pm4$ are $\pm1$, $\mp1$, $0$, $\pm1$. Only $0$ and $\pm1$ occur.</p>
+  <p><em>Modulo $9$, directly.</em> If $3 \mid x$, then $27 \mid x^3$. If $x = 3k \pm 1$, then by the identity for $(a \pm b)^3$,
+  $$\begin{aligned}
+  (3k \pm 1)^3 &= 27k^3 \pm 27k^2 + 9k \pm 1\\
+  &\equiv \pm 1 \pmod 9.
+  \end{aligned}$$
+  This also gives the more precise statement: the remainder of the cube modulo $9$ depends only on the remainder of $x$ modulo $3$.</p>
+  <p><em>Modulo $7$.</em> The cubes of $0, 1, 2, 3$ are $0$, $1$, $8 \equiv 1$, $27 = 28 - 1 \equiv -1$. The cubes of the negatives are the opposites of these, so only $0$, $1$, $-1$ occur, and $0$ comes only from the remainder $0$.</p>
+</div>
+<p>This theorem is surprising: of the $9$ (or $7$) possible remainders, perfect cubes take only three! Similarly “sparse” sets of remainders also occur for other powers and moduli, and they are exactly what gives unsolvability proofs their power. You can discover this by experimenting with the figure below.</p>
+
+<figure class="geo" data-bbox="-6,6.4,6,-6.6" data-hint="Set the modulus (m) and the exponent (k) with the sliders.">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sm = b.create('slider', [[-5.4, 5.6], [0.6, 5.6], [2, 8, 16]], {
+      name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const sk = b.create('slider', [[-5.4, 4.7], [0.6, 4.7], [2, 2, 3]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: C.purple, strokeColor: C.purple, highline: {strokeColor: C.purple},
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const M = () => Math.round(sm.Value());
+    const K = () => Math.round(sk.Value());
+    let key = '', memo = null;
+    const D = () => {
+      const m = M(), k = K(), kk = m + ',' + k;
+      if (kk === key) return memo;
+      const img = [];
+      for (let x = 0; x < m; x++) { let r = 1; for (let i = 0; i < k; i++) r = (r * x) % m; img.push(r); }
+      const set = new Set(img);
+      key = kk; memo = {img, set};
+      return memo;
+    };
+    const R = 2.9, cy = -0.15;
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / M();
+    const P = (i, r) => [r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    b.create('circle', [[0, cy], R], {...fix, strokeColor: C.gray, strokeWidth: 1, dash: 2});
+    for (let x = 0; x < 16; x++) {
+      const ends = () => {
+        if (x >= M()) return null;
+        const y = D().img[x];
+        if (y === x) return null;
+        const p = P(x, R), q = P(y, R);
+        const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy), e = 0.3 / d;
+        return [p[0] + dx * e, p[1] + dy * e, q[0] - dx * e, q[1] - dy * e];
+      };
+      const g = (j) => () => { const e = ends(); return e ? e[j] : NaN; };
+      b.create('arrow', [[g(0), g(1)], [g(2), g(3)]], {...fix, strokeWidth: 1.6, strokeColor: C.blue, strokeOpacity: 0.75});
+      // loop: x^k ≡ x
+      const lp = () => x < M() && D().img[x] === x;
+      b.create('circle', [[() => (lp() ? P(x, R + 0.02)[0] : NaN), () => (lp() ? P(x, R + 0.02)[1] : NaN)], 0.3],
+        {...fix, strokeColor: C.blue, strokeWidth: 1.6});
+      const hit = () => D().set.has(x);
+      b.create('point', [() => (x < M() ? P(x, R)[0] : NaN), () => (x < M() ? P(x, R)[1] : NaN)], {
+        ...fix, name: '', withLabel: false, size: () => (hit() ? 6 : 3),
+        fillColor: () => (hit() ? C.red : C.gray), strokeColor: () => (hit() ? C.red : C.gray)
+      });
+      b.create('text', [() => (x < M() ? P(x, R + 0.72)[0] : 0), () => (x < M() ? P(x, R + 0.72)[1] : 0), () => (x < M() ? String(x) : '')], {
+        ...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 15,
+        strokeColor: () => (hit() ? C.red : C.muted), cssStyle: 'font-weight:600'
+      });
+    }
+    const sorted = () => [...D().set].sort((u, v) => u - v);
+    b.create('text', [-5.7, -4.75, () => 'occurring: ' + sorted().join(', ')],
+      {...fix, anchorY: 'middle', fontSize: 15, strokeColor: C.red});
+    b.create('text', [-5.7, -5.55, () => {
+      const out = [];
+      for (let x = 0; x < M(); x++) if (!D().set.has(x)) out.push(x);
+      if (out.length === 0) return 'missing: none';
+      return out.length <= 8 ? 'missing: ' + out.join(', ') : 'missing: ' + out.length + ' of the ' + M() + ' remainders';
+    }], {...fix, anchorY: 'middle', fontSize: 15, strokeColor: C.muted});
+    b.create('text', [-5.7, -6.3, () => 'remainders of ' + (K() === 2 ? 'squares' : 'cubes') + ' mod ' + M()],
+      {...fix, anchorY: 'middle', fontSize: 14, strokeColor: C.fg});
+  </script>
+  <figcaption>The points of the circle are the remainders $0, 1, \ldots, m-1$; from each remainder $x$, an arrow points to the remainder of $x^k$ (a small loop means that $x^k \equiv x$). The remainders taken by the $k$th powers are red. Try these: $k = 2$, $m = 8$ (only $0, 1, 4$); $k = 3$, $m = 9$ and $m = 7$ (only $0, 1, m-1$); $k = 3$, $m = 5$—here every remainder occurs, so checking modulo $5$ rules out nothing for cubes.</figcaption>
+</figure>
+
+<p>To sum up, here are the most frequently used sets of remainders:</p>
+<table class="compact">
+  <thead><tr><th>expression</th><th>modulus</th><th>possible remainders</th></tr></thead>
+  <tbody>
+    <tr><td>$x^2$</td><td>$3$</td><td>$0, 1$</td></tr>
+    <tr><td>$x^2$</td><td>$4$</td><td>$0, 1$</td></tr>
+    <tr><td>$x^2$</td><td>$5$</td><td>$0, 1, 4$</td></tr>
+    <tr><td>$x^2$</td><td>$8$</td><td>$0, 1, 4$</td></tr>
+    <tr><td>$x^3$</td><td>$7$</td><td>$0, 1, 6$</td></tr>
+    <tr><td>$x^3$</td><td>$9$</td><td>$0, 1, 8$</td></tr>
+  </tbody>
+</table>
+
+<h2>Unsolvability via Remainders</h2>
+<div class="box def" data-title="Diophantine equation">
+  <p>An equation for which we look only for <strong>integer</strong> solutions is called a <strong>Diophantine equation</strong> (named after the ancient Greek mathematician Diophantus). Unless the problem says otherwise, the variables may also take negative values.</p>
+</div>
+<p>The simplest and most common method for proving unsolvability is this: <em>if the two sides of an equation are equal, then they are also congruent modulo any modulus.</em> So if we find an $m$ for which the remainders of the two sides can never match, the equation has no integer solutions.</p>
+
+<div class="box thm" data-title="modular obstruction">
+  <p>Let $P$ and $Q$ be polynomials with integer coefficients. If the equation $P(x_1, \ldots, x_j) = Q(x_1, \ldots, x_j)$ has an integer solution, then for every modulus $m \ge 2$ the congruence $P \equiv Q \pmod m$ also has a solution in the complete residue system modulo $m$. <strong>Contrapositive:</strong> if there is an $m$ such that the congruence $P \equiv Q \pmod m$ fails in every case when the elements of the complete residue system are substituted for the variables, then the equation has no integer solutions.</p>
+</div>
+<div class="box proof">
+  <p>If $P(x_1, \ldots, x_j) = Q(x_1, \ldots, x_j)$, then the difference of the two sides is $0$, which is divisible by every $m$, so $P \equiv Q \pmod m$. Let $r_i$ be the element of the complete residue system that is congruent to $x_i$. By the theorem on checking every residue, $P(r_1, \ldots) \equiv P(x_1, \ldots)$ and $Q(r_1, \ldots) \equiv Q(x_1, \ldots)$, so by transitivity $P(r_1, \ldots) \equiv Q(r_1, \ldots) \pmod m$. The second statement is the contrapositive of this.</p>
+</div>
+
+<h3>Sums of three squares: $x^2 + y^2 + z^2 = 8k + 7$</h3>
+<div class="box thm" data-title="$8k + 7$ is not a sum of three squares">
+  <p>Numbers of the form $8k + 7$ ($k$ an integer) cannot be written as the sum of the squares of three integers: the equation
+  $$x^2 + y^2 + z^2 = 8k + 7$$
+  has no integer solutions.</p>
+</div>
+<div class="box proof">
+  <p>We work modulo $8$. By the theorem on perfect squares, every square leaves the remainder $0$, $1$, or $4$. Suppose that $i$ of the three numbers are odd (their squares are $\equiv 1$), $j$ of them are $\equiv 2 \pmod 4$ (their squares are $\equiv 4$), and the squares of the rest are $\equiv 0$; here $i + j \le 3$. Then
+  $$x^2 + y^2 + z^2 \equiv i + 4j \pmod 8.$$
+  Here are all the possibilities ($4j$ modulo $8$ is only $0$ or $4$):</p>
+  <table class="compact">
+    <thead><tr><th>$i \backslash j$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th></tr></thead>
+    <tbody>
+      <tr><th>$0$</th><td>$0$</td><td>$4$</td><td>$0$</td><td>$4$</td></tr>
+      <tr><th>$1$</th><td>$1$</td><td>$5$</td><td>$1$</td><td>–</td></tr>
+      <tr><th>$2$</th><td>$2$</td><td>$6$</td><td>–</td><td>–</td></tr>
+      <tr><th>$3$</th><td>$3$</td><td>–</td><td>–</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p>The remainder $7$ occurs nowhere. (In words: to get $i + 4j \equiv 7$ modulo $8$, $i$ would have to be odd, so $i = 1$ or $3$; for $i = 3$ we have $j = 0$ and the sum is $3$; for $i = 1$ the sum is $1$ or $5$.) The right-hand side, however, is $8k + 7 \equiv 7 \pmod 8$. By the modular obstruction theorem, there is no integer solution.</p>
+</div>
+
+<div class="box example" data-title="the opening question">
+  <p><strong>Problem.</strong> Are there integers $x$, $y$, $z$ such that $x^2 + y^2 + z^2 = 2023$?</p>
+  <p><strong>Solution.</strong> $2023 = 8 \cdot 252 + 7$, so $2023 \equiv 7 \pmod 8$. By the previous theorem, there are no such $x$, $y$, $z$. (Instead of checking a few thousand cases, a single division with remainder was enough!)</p>
+  <p><em>What should we watch out for?</em> The theorem only says that numbers of the form $8k + 7$ can<em>not</em> be written this way. It does not say that all the other numbers can. For example, $2022 \equiv 6 \pmod 8$ can be written as such a sum, but only a specific decomposition proves this: $2022 = 43^2 + 13^2 + 2^2 = 1849 + 169 + 4$. A congruence argument never shows that a solution exists—that must always be proved by exhibiting a specific solution.</p>
+</div>
+
+<div class="box history">
+  <p>Which positive integers can be written as the sum of three perfect squares? The complete answer was given by Adrien-Marie Legendre in $1798$ (and fully proved by Carl Friedrich Gauss in $1801$): <strong>exactly those that are not of the form $4^a(8b + 7)$.</strong> The “hard” direction of the theorem—that all the other numbers can be written this way—goes far beyond this lesson. The “easy” direction, however, can already be proved with our tools: we have just seen the case $8b + 7$, and you will take care of the factor $4^a$ in the problems.</p>
+</div>
+
+<h3>Sums of two cubes: $x^3 + y^3 = 9k + 4$</h3>
+<div class="box thm" data-title="sums of two cubes modulo $9$">
+  <p>The sum of the cubes of two integers can only be $0$, $\pm1$, or $\pm2$ modulo $9$. Therefore the equation
+  $$x^3 + y^3 = 9k + 4$$
+  has no integer solutions (and neither do the equations with right-hand sides $9k + 3$, $9k + 5$, $9k + 6$).</p>
+</div>
+<div class="box proof">
+  <p>By the theorem on perfect cubes, $x^3, y^3 \in \{0, 1, -1\}$ modulo $9$. The possible sums are:</p>
+  <table class="compact">
+    <thead><tr><th>$+$</th><th>$0$</th><th>$1$</th><th>$-1$</th></tr></thead>
+    <tbody>
+      <tr><th>$0$</th><td>$0$</td><td>$1$</td><td>$-1$</td></tr>
+      <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$0$</td></tr>
+      <tr><th>$-1$</th><td>$-1$</td><td>$0$</td><td>$-2$</td></tr>
+    </tbody>
+  </table>
+  <p>So the sum is congruent to one of $\{-2, -1, 0, 1, 2\}$, that is, to one of the remainders $7, 8, 0, 1, 2$. Since $9k + 4 \equiv 4$, and $4$ (like $3$, $5$, and $6$) is not among them, so by the modular obstruction theorem there is no solution.</p>
+</div>
+
+<div class="box example" data-title="$x^3 + y^3 = 2020$">
+  <p><strong>Problem.</strong> Solve in the integers: $x^3 + y^3 = 2020$.</p>
+  <p><strong>Solution.</strong> The digit sum of $2020$ is $4$, so $2020 \equiv 4 \pmod 9$. By the previous theorem, there is no integer solution.</p>
+  <p><em>Why isn’t modulo $7$ enough?</em> The sums of two cubes modulo $7$ are $\{0, \pm1\} + \{0, \pm1\} = \{0, \pm1, \pm2\}$, that is, the remainders $0, 1, 2, 5, 6$. Since $2020 = 7 \cdot 288 + 4$, we have $2020 \equiv 4 \pmod 7$—which is not possible either! So here $7$ also does the job. But a number of the form $9k + 4$ does not always leave the remainder $3$ or $4$ when divided by $7$ (e.g., $13 \equiv 6 \pmod 7$), so in general $9$ is the “right” modulus.</p>
+</div>
+
+<p>The same idea works for three cubes as well: the sum of three numbers from $\{0, \pm1\}$ lies in $\{0, \pm1, \pm2, \pm3\}$, so <strong>a number of the form $9k \pm 4$ cannot be written as the sum of three perfect cubes.</strong></p>
+
+<div class="box history">
+  <p>Can every other integer (one not of the form $9k \pm 4$) be written as the sum of the cubes of three integers? This is still an open question. For a long time, $33$ and $42$ were the two smallest “unknown” cases below $100$. Both were settled in $2019$ by huge computer searches (by Andrew Booker, and by Booker and Andrew Sutherland, respectively):
+  $$\begin{aligned}
+  42 = {}&(-80{,}538{,}738{,}812{,}075{,}974)^3\\
+  &+ 80{,}435{,}758{,}145{,}817{,}515^3\\
+  &+ 12{,}602{,}123{,}297{,}335{,}631^3.
+  \end{aligned}$$
+  The modular obstruction, on the other hand, can be proved in a minute—the two directions differ enormously in difficulty.</p>
+</div>
+
+<h3>How do we choose the modulus?</h3>
+<div class="box method" data-title="choosing the modulus">
+  <ul>
+    <li><strong>Look for a modulus in which the powers involved have few remainders.</strong> For squares: $3$, $4$, $5$, $8$ (modulo these, squares take only $2$, $2$, $3$, and $3$ remainders, respectively; $8$ rules out the most, $5$ of the $8$); for cubes: $7$, $9$.</li>
+    <li><strong>Let the coefficients “make terms disappear.”</strong> If the modulus divides a coefficient, that term vanishes modulo $m$: for example, in $15x^2 - 7y^2 = 9$, the first term is $0$ modulo $3$ or modulo $5$.</li>
+    <li><strong>Try several.</strong> If a modulus does not lead to a contradiction, nothing follows from that—try another one. If several small moduli don’t help, suspect that there is a solution, or that a different method is needed.</li>
+    <li>You don’t need to deal with negative or large numbers separately: the complete residue system covers <em>every</em> integer.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="$15x^2 - 7y^2 = 9$">
+  <p><strong>Problem.</strong> Prove that the equation $15x^2 - 7y^2 = 9$ has no integer solutions.</p>
+  <p><strong>First attempt: modulo $3$.</strong> $15x^2 \equiv 0$ and $9 \equiv 0$, so $-7y^2 \equiv 0$, that is, $-y^2 \equiv 0$, so $3 \mid y^2$—which is possible ($y = 0$, $y = 3$, …). There is no contradiction here.</p>
+  <p><strong>Second attempt: modulo $5$.</strong> $15x^2 \equiv 0$, $-7 \equiv 3$, and $9 \equiv 4$, so the congruence becomes
+  $$3y^2 \equiv 4 \pmod 5.$$
+  The squares modulo $5$ are $y^2 \in \{0, 1, 4\}$, and $3 \cdot 0 = 0$, $3 \cdot 1 = 3$, $3 \cdot 4 = 12 \equiv 2$. The remainder $4$ does not occur, so there is no integer solution.</p>
+  <p><em>What should we watch out for?</em> The first modulus led nowhere, but that does not mean there is a solution—only that this modulus is not enough. The second idea was to let another prime divisor ($5$) of the coefficient $15$ make that term vanish, so that the remaining one-variable congruence could be checked against the remainders of squares.</p>
+</div>
+
+<div class="box warn" data-title="the converse is false">
+  <p>If a congruence is solvable for one (or a few) moduli, it does not follow that the equation has an integer solution. For example, the equation $x^2 = 2$ is solvable modulo $7$ ($3^2 = 9 \equiv 2$), yet it has no integer (or even rational) solution, since $\sqrt2$ is irrational. (For this equation another modulus does the job: modulo $3$, squares leave only the remainder $0$ or $1$, never $2$.) In fact, there are even equations that are solvable modulo <em>every</em> modulus but have no integer solution—for example, $(x^2 - 2)(x^2 - 17)(x^2 - 34) = 0$; proving this goes beyond this lesson. So the modular method is good only for proving <em>unsolvability</em>.</p>
+</div>
+
+<details class="more"><summary>Going further: what comes at the competition level?</summary>
+  <p>In the lemma, we only saw that a period $p$ exists ($p \le m$). In competition-level number theory, we prove that for a prime modulus $q$ with $q \nmid a$, the period $p = q - 1$ <em>always</em> works (this is Fermat’s little theorem), and we generalize this to arbitrary moduli. With these results, you no longer have to find the period by experimenting. There we will also regularly use the remainders of higher powers (for example, fourth powers) in Diophantine equations.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="reducing the exponent by the wrong modulus">
+  <p>Modulo $10$, we reduce the exponent modulo $4$ (by the period), not modulo $10$. For example, $7^{2^4} = 7^{16}$: correctly, $16 \equiv 0 \pmod 4$, so $7^{16} = (7^4)^4 \equiv 1 \pmod{10}$, and the last digit is $1$. If you compute with the last digit of the exponent ($6$), you get $9$ from $7^6 = 117{,}649$—which is wrong. The last digit of the exponent does not determine its remainder modulo $4$: $16 \equiv 0$, but $26 \equiv 2 \pmod 4$.</p>
+</div>
+<div class="box warn" data-title="the remainder $0$ in the exponent">
+  <p>If the remainder of the exponent is $0$, then in the purely periodic case $a^0 = 1$ is correct (since $a^p \equiv 1$), but with a preperiod it is <em>not</em>: there, instead of $0$, you must put a multiple of $p$ that is at least $s$ into the exponent. A safe habit is to always compute with $a^p$ (or with such a multiple). The last digit of $2^{4}, 2^{8}, 2^{12}, \ldots$ is $6$, not $1$: the powers of $2$ modulo $10$ are not purely periodic ($\gcd(2,\,10) = 2$), and $2^0 = 1$ is not part of the repeating block $2, 4, 8, 6$.</p>
+</div>
+<div class="box warn" data-title="parenthesizing a power tower">
+  <p>$a^{b^c} = a^{(b^c)}$, not $(a^b)^c = a^{bc}$. For example, $2^{3^2} = 2^9 = 512$, but $(2^3)^2 = 64$.</p>
+</div>
+<div class="box warn" data-title="skipping a case when checking every residue">
+  <p>When checking every residue, you must examine <em>every</em> element of the complete residue system. If for squares modulo $8$ we look only at the remainders $0, 1, 2, 3$ (this is not a complete residue system!), we leave out $4$. Here, by chance, the set of possible remainders does not change ($4^2 = 16 \equiv 0$), but the more precise statement goes wrong: we might believe that $x^2 \equiv 0 \pmod 8$ is possible only if $8 \mid x$, and that the square of every other even number is $\equiv 4$—whereas, for example, for $x = 4$ we have $x^2 = 16 \equiv 0$. In another problem, the skipped element might even give a new remainder. The symmetric system ($0, \pm1, \pm2, \pm3, 4$) helps make sure nothing is left out.</p>
+</div>
+<div class="box warn" data-title="induction: base case and range">
+  <p>If the statement is about $n \ge 0$, the base case is $n = 0$, not $n = 1$. And in the inductive step, do not use what you are trying to prove; use the hypothesis about $k$: the goal is to express $A(k+1)$ in terms of $A(k)$.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>What remainders can a perfect square leave when divided by $7$? List all of them (separated by semicolons).</p>
+  <div class="check" data-type="set" data-answer="0;1;2;4"></div>
+  <details class="hint"><p>Check every element of the complete residue system $\{0, \pm1, \pm2, \pm3\}$.</p></details>
+  <details class="solution"><p>The set $\{0, \pm1, \pm2, \pm3\}$ is a complete residue system modulo $7$. The squares: $0^2 = 0$, $(\pm1)^2 = 1$, $(\pm2)^2 = 4$, $(\pm3)^2 = 9 \equiv 2$. By the theorem on checking every residue, every perfect square leaves the remainder $0$, $1$, $2$, or $4$, and all four actually occur. The remainders $3$, $5$, and $6$ never occur. (So, for example, $x^2 = 7k + 3$ has no integer solution.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the remainder of $2^{10^{10}}$ when divided by $7$?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>$2^3 = 8 \equiv 1 \pmod 7$, so you need the remainder of the exponent modulo $3$. What is the remainder of $10$ when divided by $3$?</p></details>
+  <details class="solution"><p>$2^3 = 8 \equiv 1 \pmod 7$, so by the theorem on reducing the exponent we can reduce the exponent modulo $3$. Modulo $3$ we have $10 \equiv 1$, so $10^{10} \equiv 1^{10} = 1 \pmod 3$. Therefore
+  $$2^{10^{10}} \equiv 2^1 = 2 \pmod 7.$$
+  The remainder is $2$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Does the equation $x^2 + y^2 = 2027$ have an integer solution?</p>
+  <ul class="mc">
+    <li>Yes, for example $x = 44$, $y = 9$.</li>
+    <li>Yes, but only with negative numbers.</li>
+    <li data-correct>No.</li>
+  </ul>
+  <details class="hint"><p>Work modulo $4$.</p></details>
+  <details class="solution"><p>A perfect square modulo $4$ is only $0$ or $1$, so a sum of two squares is $0$, $1$, or $2$. But $2027 = 4 \cdot 506 + 3 \equiv 3 \pmod 4$. By the modular obstruction theorem, there is no integer solution (not even a negative one, since the complete residue system covers every integer). The first answer cannot be right anyway, because $44^2 + 9^2 = 1936 + 81 = 2017$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>What is the last digit of $2^{2^{2026}}$?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>The last digits of the powers of $2$ are $2, 4, 8, 6, 2, \ldots$ (with period $4$ starting from the exponent $1$). What is the remainder of $2^{2026}$ when divided by $4$—and what do you need to watch out for if it is $0$?</p></details>
+  <details class="solution"><p>Modulo $10$: $2^5 = 32 \equiv 2 = 2^1$, so the powers of $2$ repeat with period $p = 4$ starting from the exponent $s = 1$. The exponent $N = 2^{2026}$ is divisible by $4$, so $N \equiv 0 \equiv 4 \pmod 4$. Since $N \ge 1$ and $4 \ge 1$, the theorem gives
+  $$2^{N} \equiv 2^4 = 16 \equiv 6 \pmod{10}.$$
+  The last digit is $6$. (If you wrote $2^0 = 1$ because of the remainder $0$, you would go wrong: the exponent $0$ is less than $s = 1$, where the periodicity starts.)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>For which of the following numbers does checking modulo $9$ prove that they can<em>not</em> be written as the sum of the cubes of three integers? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$2020$</li>
+    <li data-correct>$2021$</li>
+    <li>$2022$</li>
+    <li>$2023$</li>
+    <li>$2024$</li>
+  </ul>
+  <details class="hint"><p>The sum of three cubes modulo $9$ can only be $0, \pm1, \pm2, \pm3$. Compute the digit sums.</p></details>
+  <details class="solution"><p>The sum of three remainders from $\{0, \pm1\}$ lies in $\{0, \pm1, \pm2, \pm3\}$, so only $\pm4$, that is, the remainders $4$ and $5$, are ruled out. Using the digit sums, modulo $9$: $2020 \equiv 4$, $2021 \equiv 5$, $2022 \equiv 6 \equiv -3$, $2023 \equiv 7 \equiv -2$, $2024 \equiv 8 \equiv -1$. So $2020$ and $2021$ definitely cannot be written this way. About the others, checking modulo $9$ says nothing (this does not mean that they can be written this way—only that this argument does not rule them out).</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>What remainders can $x^3 + y^3$ ($x$, $y$ integers) leave when divided by $7$? List all of them between $0$ and $6$, separated by semicolons.</p>
+  <div class="check" data-type="set" data-answer="0;1;2;5;6"></div>
+  <details class="solution"><p>Perfect cubes modulo $7$ leave only the remainders $0$, $1$, $-1$ (and all three actually occur: $0^3$, $1^3$, $3^3 = 27 \equiv -1$). The sum of two of these is $0$, $\pm1$, or $\pm2$ (including $1 + (-1) = 0$). As remainders, these are $0, 1, 6, 2, 5$. So $(x^3 + y^3) \bmod 7 \in \{0, 1, 2, 5, 6\}$, and $3$ and $4$ never occur. Thus, for example, the equation $x^3 + y^3 = 7k + 3$ has no integer solutions either.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Prove in two ways—with congruences and by induction—that for every nonnegative integer $n$,
+  $$17 \mid 3 \cdot 5^{2n+1} + 2^{3n+1}.$$</p>
+  <details class="hint"><p>$5^{2n+1} = 5 \cdot 25^n$ and $2^{3n+1} = 2 \cdot 8^n$. What is the remainder of $25$ when divided by $17$?</p></details>
+  <details class="solution"><p>Let $C(n) = 3 \cdot 5^{2n+1} + 2^{3n+1}$.</p>
+  <p><strong>With congruences.</strong> $3 \cdot 5^{2n+1} = 15 \cdot 25^n$ and $2^{3n+1} = 2 \cdot 8^n$. Modulo $17$ we have $25 \equiv 8$, so
+  $$\begin{aligned}
+  C(n) &= 15 \cdot 25^n + 2 \cdot 8^n\\
+  &\equiv 15 \cdot 8^n + 2 \cdot 8^n\\
+  &= 17 \cdot 8^n \equiv 0 \pmod{17}.
+  \end{aligned}$$</p>
+  <p><strong>By induction.</strong> <em>Base case:</em> $C(0) = 15 + 2 = 17$. <em>Inductive step:</em> suppose that $17 \mid C(k)$. Since $5^{2k+3} = 25 \cdot 5^{2k+1}$ and $2^{3k+4} = 8 \cdot 2^{3k+1}$, splitting $25$ as $8 + 17$ gives
+  $$\begin{aligned}
+  C(k+1) &= 25 \cdot 3 \cdot 5^{2k+1} + 8 \cdot 2^{3k+1}\\
+  &= 8\,C(k) + 17 \cdot 3 \cdot 5^{2k+1}.
+  \end{aligned}$$
+  Both terms are divisible by $17$, so $C(k+1)$ is, too. By the principle of induction, the statement holds for all $n \ge 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that if $x$, $y$, $z$ are integers and $9 \mid x^3 + y^3 + z^3$, then at least one of the three numbers is divisible by $3$.</p>
+  <details class="hint"><p>Argue by contradiction: if none of them is divisible by $3$, then each of their cubes is $\pm 1$ modulo $9$.</p></details>
+  <details class="solution"><p>We argue by contradiction. Suppose that none of the numbers is divisible by $3$. Then by the theorem on perfect cubes, each of $x^3$, $y^3$, $z^3$ is congruent to $1$ or $-1$ modulo $9$. A sum of three terms $\pm1$ is an odd number between $-3$ and $3$: $-3$, $-1$, $1$, or $3$. None of these is congruent to $0$ modulo $9$ (since their absolute values are between $1$ and $8$). So $9 \nmid x^3 + y^3 + z^3$, a contradiction. Therefore at least one of the numbers is divisible by $3$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that $30 \mid n^5 - n$ for every integer $n$.</p>
+  <details class="hint"><p>It is enough to show that $2$, $3$, and $5$ all divide it (why?). For each of them, check every element of a complete residue system.</p></details>
+  <details class="solution"><p><strong>Modulo $2$ and $3$.</strong> $n^5 - n = n(n^4 - 1) = (n-1)\,n\,(n+1)(n^2 + 1)$. Here $(n-1)n(n+1)$ is the product of three consecutive integers, so it is divisible by $2$ and by $3$.</p>
+  <p><strong>Modulo $5$, by checking every residue.</strong> In the complete residue system $\{0, \pm1, \pm2\}$: $0^5 - 0 = 0$; $(\pm1)^5 \mp 1 = 0$; $(\pm2)^5 \mp 2 = \pm 32 \mp 2 = \pm30 \equiv 0$. By the theorem on checking every residue, $n^5 - n \equiv 0 \pmod 5$ for every integer $n$.</p>
+  <p><strong>Putting it together.</strong> Let $N = n^5 - n$. Since $2 \mid N$, we can write $N = 2u$. Since $3 \mid 2u$ and $\gcd(3,\,2) = 1$, we get $3 \mid u$, so $u = 3v$ and $N = 6v$. Finally, $5 \mid 6v$ and $\gcd(5,\,6) = 1$, so $5 \mid v$, and therefore $30 \mid N$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>For which nonnegative integers $n$ is $2^n + 3$ a perfect square? Enter all such $n$.</p>
+  <div class="check" data-type="set" data-answer="0"></div>
+  <details class="hint"><p>Check $n = 0$ and $n = 1$ separately, and work modulo $4$ for $n \ge 2$.</p></details>
+  <details class="solution"><p>$n = 0$: $2^0 + 3 = 4 = 2^2$, a perfect square. $n = 1$: $2 + 3 = 5$, not a perfect square. If $n \ge 2$, then $4 \mid 2^n$, so $2^n + 3 \equiv 3 \pmod 4$. A perfect square modulo $4$ is only $0$ or $1$, so for $n \ge 2$, $2^n + 3$ is not a perfect square. The only solution is $n = 0$.</p>
+  <p><em>Takeaway:</em> the modulo $4$ argument works only for $n \ge 2$; the small cases must be checked separately, and a solution is hiding exactly among them.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Prove by induction that for every positive integer $n$,
+  $$25 \mid 2^{n+2} \cdot 3^n + 5n - 4.$$</p>
+  <details class="hint"><p>$2^{k+3} \cdot 3^{k+1} = 6 \cdot 2^{k+2} \cdot 3^k$. Split off $6$ times the expression in the inductive hypothesis.</p></details>
+  <details class="solution"><p>Let $D(n) = 2^{n+2} \cdot 3^n + 5n - 4$.</p>
+  <p><em>Base case.</em> $D(1) = 8 \cdot 3 + 5 - 4 = 25$.</p>
+  <p><em>Inductive step.</em> Suppose that $25 \mid D(k)$ for some $k \ge 1$. Since $2^{k+3} \cdot 3^{k+1} = 6 \cdot 2^{k+2} \cdot 3^k$,
+  $$\begin{aligned}
+  D(k+1) &= 6 \cdot 2^{k+2} \cdot 3^k + 5k + 1\\
+  &= 6\,\bigl(2^{k+2} \cdot 3^k + 5k - 4\bigr)\\
+  &\quad - 30k + 24 + 5k + 1\\
+  &= 6\,D(k) - 25k + 25.
+  \end{aligned}$$
+  All three terms are divisible by $25$, so $25 \mid D(k+1)$. By the principle of induction, the statement holds for all $n \ge 1$.</p>
+  <p><em>Remark.</em> Using congruences directly is harder here: $2^{n+2} \cdot 3^n = 4 \cdot 6^n$, and the powers of $6$ modulo $25$ repeat only with period $5$ ($6^5 = 7776 \equiv 1$), while the term $5n - 4$ changes, too. Induction is the natural tool here.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>What are the last two digits of $3^{3^{2026}}$? (Enter the answer as a two-digit number.)</p>
+  <div class="check" data-answer="83"></div>
+  <details class="hint"><p>Modulo $100$: $3^{20} \equiv 1$ (check it: $3^{10} = 59{,}049$). You need the remainder of the exponent modulo $20$, and modulo $20$ we have $3^4 = 81 \equiv 1$.</p></details>
+  <details class="solution"><p><em>Level 1 of the tower: a period modulo $100$.</em> $3^{10} = 59{,}049 \equiv 49 \pmod{100}$, so
+  $$3^{20} \equiv 49^2 = 2401 \equiv 1 \pmod{100}.$$
+  So $3^N \equiv 3^r \pmod{100}$, where $r$ is the remainder of $N$ when divided by $20$.</p>
+  <p><em>Level 2 of the tower: the exponent modulo $20$.</em> $3^4 = 81 \equiv 1 \pmod{20}$, and $2026 = 4 \cdot 506 + 2$, so
+  $$3^{2026} \equiv 3^2 = 9 \pmod{20}.$$</p>
+  <p><em>Putting it together.</em> $N = 3^{2026} \equiv 9 \pmod{20}$, so
+  $$3^{3^{2026}} \equiv 3^9 = 19{,}683 \equiv 83 \pmod{100}.$$
+  The last two digits are $83$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Is there an integer $n$ for which $n^2 + 3n + 5$ is divisible by $121$?</p>
+  <ul class="mc">
+    <li>Yes, for example $n = 4$.</li>
+    <li>Yes, but only for negative $n$.</li>
+    <li data-correct>No, there is no such $n$.</li>
+  </ul>
+  <details class="hint"><p>Multiply by $4$ and use $(2n + 3)^2 = 4n^2 + 12n + 9$: this gives $4(n^2 + 3n + 5) = (2n + 3)^2 + 11$.</p></details>
+  <details class="solution"><p>Suppose, for contradiction, that $121 \mid n^2 + 3n + 5$. Then $121$ also divides $4$ times this number:
+  $$\begin{aligned}
+  4\,(n^2 + 3n + 5) &= 4n^2 + 12n + 20\\
+  &= (4n^2 + 12n + 9) + 11\\
+  &= (2n + 3)^2 + 11.
+  \end{aligned}$$
+  Since $11 \mid 121$, it follows that $11 \mid (2n+3)^2 + 11$, so $11 \mid (2n+3)^2$. Now $11$ is a prime, and if a prime divides a product, it divides one of the factors (if it did not divide $2n + 3$, it would be relatively prime to it, and then it would have to divide the other factor, which is the same $2n + 3$). So $11 \mid 2n + 3$, and hence $121 \mid (2n+3)^2$. But then
+  $$11 = \bigl[(2n + 3)^2 + 11\bigr] - (2n + 3)^2$$
+  is the difference of two numbers divisible by $121$, so $121 \mid 11$—a contradiction. There is no such $n$.</p>
+  <p>(The first answer is wrong: for $n = 4$ we get $16 + 12 + 5 = 33$, which is divisible by $11$ but not by $121$. In fact, $11 \mid n^2 + 3n + 5$ holds often—exactly when $n \equiv 4 \pmod{11}$—but divisibility by $121$ never does.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Prove that if $a \ge 0$ and $b \ge 0$ are integers, then the number $4^a(8b + 7)$ cannot be written as the sum of the squares of three integers.</p>
+  <details class="hint"><p>Use induction on $a$. If $x^2 + y^2 + z^2$ is divisible by $4$, what can you say about the parity of $x$, $y$, $z$? (Think of squares modulo $4$!)</p></details>
+  <details class="solution"><p>For a fixed $b$, we use induction on $a$.</p>
+  <p><em>Base case, $a = 0$.</em> $8b + 7$ is not a sum of three perfect squares—this is the theorem of the lesson.</p>
+  <p><em>Lemma.</em> If $4 \mid x^2 + y^2 + z^2$, then $x$, $y$, $z$ are all even. Indeed, modulo $4$ a square is $0$ (for an even number) or $1$ (for an odd one), so $x^2 + y^2 + z^2$ is congruent modulo $4$ to the number of odd ones among $x$, $y$, $z$. This number is $0$, $1$, $2$, or $3$, and it is divisible by $4$ only if it is $0$: none of them is odd.</p>
+  <p><em>Inductive step.</em> Suppose that $4^k(8b + 7)$ is not a sum of three perfect squares, and suppose, for contradiction, that $4^{k+1}(8b + 7) = x^2 + y^2 + z^2$. The left-hand side is divisible by $4$, so by the lemma $x = 2x'$, $y = 2y'$, $z = 2z'$. Substituting and dividing by $4$ gives
+  $$4^{k}(8b + 7) = x'^2 + y'^2 + z'^2,$$
+  which contradicts the inductive hypothesis. So $4^{k+1}(8b + 7)$ cannot be written this way either.</p>
+  <p>By the principle of induction, the statement holds for all $a \ge 0$. (For example, none of $28 = 4 \cdot 7$, $60 = 4 \cdot 15$, and $112 = 16 \cdot 7$ is a sum of three perfect squares.)</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>The positive integers $x$, $y$, $z$ satisfy $x^2 + y^2 = z^2$. Prove that $60 \mid xyz$.</p>
+  <details class="hint"><p>Prove separately that $3 \mid xy$ (squares mod $3$), $5 \mid xyz$ (mod $5$), and $4 \mid xy$ (mod $4$, then mod $8$). At the end, use the fact that $3$, $4$, $5$ are pairwise relatively prime.</p></details>
+  <details class="solution"><p><strong>$3 \mid xy$.</strong> If neither $x$ nor $y$ is divisible by $3$, then $x^2 \equiv y^2 \equiv 1 \pmod 3$, so $z^2 \equiv 2 \pmod 3$—but a square modulo $3$ is only $0$ or $1$. So $3 \mid x$ or $3 \mid y$.</p>
+  <p><strong>$5 \mid xyz$.</strong> A square modulo $5$ is $0$, $1$, or $4$. If $5 \nmid x$ and $5 \nmid y$, then $x^2, y^2 \in \{1, 4\}$, and the sum is $1 + 1 = 2$, $1 + 4 = 5 \equiv 0$, or $4 + 4 = 8 \equiv 3$. Neither $2$ nor $3$ can be the remainder of a perfect square modulo $5$, so the only possibility is $z^2 \equiv 0$, that is, $5 \mid z^2$, and since $5$ is a prime, $5 \mid z$.</p>
+  <p><strong>$4 \mid xy$.</strong> If $x$ and $y$ were both odd, then $x^2 + y^2 \equiv 2 \pmod 4$, but a perfect square leaves only the remainder $0$ or $1$ when divided by $4$. If both are even, then clearly $4 \mid xy$. The remaining case is that exactly one of them is even, say $x$ is odd and $y$ is even (the other way around works the same way); then $z$ is odd. If $y \equiv 2 \pmod 4$, then by the theorem on perfect squares modulo $8$,
+  $$z^2 = x^2 + y^2 \equiv 1 + 4 = 5 \pmod 8,$$
+  but $z$ is odd, so $z^2 \equiv 1 \pmod 8$—a contradiction. So $4 \mid y$, and hence $4 \mid xy$.</p>
+  <p><strong>Putting it together.</strong> Let $N = xyz$. By the above, $3 \mid N$, $4 \mid N$, and $5 \mid N$. Write $N = 4u$; since $3 \mid 4u$ and $\gcd(3,\,4) = 1$, we get $3 \mid u$, so $N = 12v$; since $5 \mid 12v$ and $\gcd(5,\,12) = 1$, we get $5 \mid v$. So $60 \mid N$. (Examples: $3 \cdot 4 \cdot 5 = 60$, $5 \cdot 12 \cdot 13 = 780 = 13 \cdot 60$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Period:</strong> if $a^{s+p} \equiv a^s \pmod m$, then for $n, k \ge s$ with $n \equiv k \pmod p$ we have $a^n \equiv a^k \pmod m$. If $a^p \equiv 1$, the exponent can be replaced by its remainder modulo $p$. If $\gcd(a,\,m) = 1$, such a $p$ with $1 \le p \le m$ always exists.</li>
+    <li><strong>We reduce the exponent by the period, not by the modulus.</strong> For a power tower, work from the top down: for $7^{7^7}$, $7^4 \equiv 1 \pmod{10}$ and $7^7 \equiv 3 \pmod 4$, so the last digit is that of $7^3$, namely $3$. With a preperiod (e.g., $2^n \bmod 100$), the reduced exponent must be at least $s$.</li>
+    <li><strong>Divisibility of an exponential expression:</strong> with congruences (by making the bases congruent, e.g., $13 \mid 4 \cdot 16^n + 9 \cdot 3^n$ because $16 \equiv 3$) or by induction ($A(k+1) = c \cdot A(k) + {}$a divisible term); if $n$ also appears “outside” (e.g., $9^{n+1} - 8n - 9$), induction is the natural route.</li>
+    <li><strong>Complete residue system:</strong> one element from each residue class. The remainder of the value of a polynomial depends only on the remainders of the variables, so the possible remainders can be found by checking every residue.</li>
+    <li><strong>Remainders of powers:</strong> $x^2 \equiv 0, 1, 4 \pmod 8$ (an odd square is $\equiv 1$); $x^3 \equiv 0, \pm1 \pmod 9$; $x^3 \equiv 0, \pm1 \pmod 7$.</li>
+    <li><strong>Modular obstruction:</strong> if the two sides of a Diophantine equation can never be congruent modulo $m$, there is no integer solution. Thus $x^2 + y^2 + z^2 \ne 8k + 7$; $x^3 + y^3 \ne 9k + 4$; a sum of three cubes is $\ne 9k \pm 4$. The converse is false: if a modulus gives no contradiction, that proves nothing.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

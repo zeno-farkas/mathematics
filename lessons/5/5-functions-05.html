@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequences and Their Properties</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-05">
+<main class="lesson">
+
+<h1>Sequences and Their Properties</h1>
+<p class="lead">For a sequence, it is not enough to compute the first few terms: we want to <em>prove</em> whether every term is larger than the one before, and whether the terms stay below some bound. In this lesson we give precise definitions of monotonic and bounded sequences, learn how to prove these properties (often by induction), and meet the sequence of partial sums and Bernoulli's inequality.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Type $0$ into a calculator, add $2$, and take the square root. Add $2$ to the result again and take the square root again—and so on. This gives the sequence
+$$a_1 = 0, \qquad a_{n+1} = \sqrt{2 + a_n}.$$</p>
+
+<table class="compact">
+  <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td></tr>
+  <tr><th>$a_n$</th><td>$0$</td><td>$1.4142$</td><td>$1.8478$</td><td>$1.9616$</td><td>$1.9904$</td><td>$1.9976$</td><td>$1.9994$</td></tr>
+</table>
+
+<p>The terms keep growing, and they never seem to reach $2$. But seven computed terms—or even seven hundred—do not prove that this will <em>always</em> be the case. One goal of this lesson is to state these two observations—“the sequence is increasing” and “the terms stay below $2$”—as precise statements and to prove them.</p>
+
+<p>Here is another, more surprising question. Keep adding up the numbers $1, \frac12, \frac13, \frac14, \ldots$, one after another. The sum of the first $40$ terms is about $4.28$; for the sum to exceed $10$, you need $12{,}367$ terms. The sum grows very slowly—does it stay below some bound, like the sums $\frac12 + \frac14 + \frac18 + \dots$, which never reach $1$? The answer is <strong>no</strong>: the sum of the numbers $\frac1k$ can grow as large as you like. We will prove this as well.</p>
+
+<h2>Review: Sequences and How to Define Them</h2>
+<p>A <strong>sequence</strong> is a function whose domain is the set of positive integers, $\N^+$. The number assigned to $n$ is the $n$th term of the sequence, denoted by $a_n$; the sequence itself is denoted by $(a_n)$. The graph of a sequence is the set of points $(n,\,a_n)$: separate points that we do not connect.</p>
+<p>We know two ways to define a sequence:</p>
+<ul>
+  <li><strong>by a formula</strong> (explicit definition): $a_n$ is an expression in $n$, for example $a_n = 2^n - 1$;</li>
+  <li><strong>recursively</strong>: we give the first term (or the first few terms) and a rule that produces the next term from the previous term(s), for example $a_1 = 1$, $a_{n+1} = 2a_n + 1$.</li>
+</ul>
+<p>A recursive definition determines the sequence uniquely because the first term is given, and once the $n$th term is uniquely determined, the rule uniquely determines the $(n+1)$st term too—this is itself an inductive argument. If two sequences have the same first term and satisfy the same recursion, then all their terms are equal.</p>
+
+<div class="box example" data-title="the same sequence defined in two ways">
+  <p><strong>Problem.</strong> Let $a_1 = 1$ and $a_{n+1} = 2a_n + 1$. Prove that $a_n = 2^n - 1$ for every positive integer $n$.</p>
+  <p><strong>Checking the conjecture.</strong> From the recursion, $a_2 = 3$, $a_3 = 7$, $a_4 = 15$, $a_5 = 31$; from the formula, $2^1 - 1 = 1$, $2^2 - 1 = 3$, $2^3 - 1 = 7$, $2^4-1 = 15$, $2^5 - 1 = 31$. They agree—but this is not yet a proof.</p>
+  <p><strong>Base case.</strong> $n = 1$: $a_1 = 1 = 2^1 - 1$. True.</p>
+  <p><strong>Inductive step.</strong> Suppose that $a_k = 2^k - 1$ for some $k \ge 1$. Then, by the recursion,
+  $$a_{k+1} = 2a_k + 1 = 2\bigl(2^k - 1\bigr) + 1 = 2^{k+1} - 1,$$
+  and this is exactly the statement for $n = k + 1$. By the principle of induction, $a_n = 2^n - 1$ for every $n \ge 1$.</p>
+  <p><strong>What is this good for?</strong> From the formula we see at once, for example, that $a_{20} = 2^{20} - 1 = 1{,}048{,}575$—with the recursion this would take $19$ steps. On the other hand, some properties are easier to see from the recursion: $a_{n+1} - a_n = a_n + 1 \gt 0$ if $a_n \gt -1$.</p>
+</div>
+
+<p>Not every recursion has an easy formula: even the sequence $a_{n+1} = \sqrt{2 + a_n}$ has no simple formula that we could write down with the tools we have so far. We can still prove its properties—directly from the recursion, by induction. To do so, we first have to say precisely what “increasing” and “staying below a bound” mean.</p>
+
+<h2>Monotonic Sequences</h2>
+<p>For functions, being strictly increasing meant that $x_1 \lt x_2$ implies $f(x_1) \lt f(x_2)$. For a sequence the inputs are integers, so it is enough to compare <em>consecutive</em> terms.</p>
+
+<div class="box def" data-title="monotonic sequence">
+  <p>The sequence $(a_n)$ is</p>
+  <ul>
+    <li><strong>strictly increasing</strong> if $a_{n+1} \gt a_n$ for every $n \in \N^+$;</li>
+    <li><strong>increasing</strong> (also called nondecreasing) if $a_{n+1} \ge a_n$ for every $n$;</li>
+    <li><strong>strictly decreasing</strong> if $a_{n+1} \lt a_n$ for every $n$;</li>
+    <li><strong>decreasing</strong> (also called nonincreasing) if $a_{n+1} \le a_n$ for every $n$.</li>
+  </ul>
+  <p>The sequence is <strong>monotonic</strong> if at least one of the above holds for it.</p>
+</div>
+
+<p>A strictly monotonic sequence is also monotonic ($\gt$ implies $\ge$). A constant sequence (e.g., $a_n = 5$) is both increasing and decreasing, but strictly in neither direction. Negation follows the rule for quantifiers: $(a_n)$ is <em>not</em> increasing if <strong>there is</strong> an $n$ with $a_{n+1} \lt a_n$—a single “step back” is enough to disprove it.</p>
+
+<p>Does comparing consecutive terms really give the same thing as the definition we learned for functions? Yes—and we can prove this by induction.</p>
+
+<div class="box thm" data-title="consecutive terms and arbitrary terms">
+  <p>If $a_n \lt a_{n+1}$ for every $n$, then $a_n \lt a_m$ for any positive integers $n \lt m$. (The same holds with $\le$, $\gt$, and $\ge$.)</p>
+</div>
+<div class="box proof">
+  <p>Fix $n$, and use induction on $m$ for the integers $m \ge n + 1$. <strong>Base case:</strong> for $m = n + 1$, $a_n \lt a_{n+1}$ is the hypothesis. <strong>Inductive step:</strong> if $a_n \lt a_m$ for some $m \ge n+1$, then by the hypothesis also $a_m \lt a_{m+1}$, so $a_n \lt a_m \lt a_{m+1}$. By the principle of induction, $a_n \lt a_m$ for every $m \gt n$.</p>
+</div>
+
+<div class="box cor">
+  <p>In an increasing sequence the first term is the smallest: $a_1 \le a_n$ for every $n$. In a decreasing sequence the first term is the largest.</p>
+</div>
+
+<h3>The Two Testing Methods</h3>
+<div class="box method" data-title="testing monotonicity">
+  <ol>
+    <li><strong>Difference.</strong> Compute the difference $a_{n+1} - a_n$, bring it to the simplest possible form (common denominator, factoring out, factoring), and examine its sign. If it is positive for every $n$, the sequence is strictly increasing; if it is negative for every $n$, the sequence is strictly decreasing.</li>
+    <li><strong>Quotient</strong>—<em>only for sequences with positive terms!</em> If every $a_n \gt 0$, then
+    $$\frac{a_{n+1}}{a_n} \gt 1 \iff a_{n+1} \gt a_n,$$
+    since multiplying by the positive number $a_n$ does not flip the inequality. The quotient is convenient when the terms contain powers or many factors, because then a lot of things cancel.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="by the difference: $a_n = \frac{2n-1}{n+1}$">
+  <p>The terms: $\frac12,\ 1,\ \frac54,\ \frac75,\ \ldots$ The sequence seems to be increasing. The $(n+1)$st term: $a_{n+1} = \frac{2(n+1) - 1}{(n+1) + 1} = \frac{2n+1}{n+2}$. The difference, over a common denominator:
+  $$\begin{aligned}
+  &a_{n+1} - a_n = \frac{2n+1}{n+2} - \frac{2n-1}{n+1}\\
+  &= \frac{(2n+1)(n+1) - (2n-1)(n+2)}{(n+1)(n+2)}\\
+  &= \frac{(2n^2 + 3n + 1) - (2n^2 + 3n - 2)}{(n+1)(n+2)}\\
+  &= \frac{3}{(n+1)(n+2)}.
+  \end{aligned}$$
+  Both the numerator and the denominator are positive, so $a_{n+1} - a_n \gt 0$ for every $n$: the sequence is <strong>strictly increasing</strong>.</p>
+  <p><strong>What should we watch out for?</strong> When computing $a_{n+1}$, <em>every</em> occurrence of $n$ is replaced by $n + 1$, in parentheses. A common mistake: $a_{n+1} = \frac{2n-1}{n+1} + 1$—this is not the next term, but the $n$th term plus one.</p>
+</div>
+
+<div class="box example" data-title="by the quotient: $a_n = \frac{n}{2^n}$">
+  <p>Every term is positive, and the terms contain a power, so we examine the quotient:
+  $$\frac{a_{n+1}}{a_n} = \frac{n+1}{2^{n+1}} \cdot \frac{2^n}{n} = \frac{n+1}{2n}.$$
+  This is at most $1$ if and only if $n + 1 \le 2n$, that is, $n \ge 1$—which always holds. Equality holds exactly for $n = 1$. So $a_{n+1} \le a_n$ for every $n$, and $a_{n+1} \lt a_n$ for $n \ge 2$.</p>
+  <p>So the sequence is <strong>decreasing</strong>, but <strong>not strictly</strong>: $a_1 = a_2 = \frac12$, then $a_3 = \frac38$, $a_4 = \frac14$, $\ldots$ From the second term on, however, it is strictly decreasing. A subtlety like this is easy to see from the quotient, and easy to miss when quickly computing a few terms.</p>
+</div>
+
+<div class="box example" data-title="a sequence that is not monotonic: $a_n = n^2 - 6n$">
+  <p>$a_{n+1} - a_n = (n+1)^2 - 6(n+1) - n^2 + 6n = 2n - 5$.</p>
+  <p>This is negative for $n = 1$ and $n = 2$, and positive for $n \ge 3$. So $a_1 \gt a_2 \gt a_3$, but $a_3 \lt a_4 \lt a_5 \lt \ldots$ The terms: $-5,\ -8,\ -9,\ -8,\ -5,\ 0,\ 7,\ \ldots$ The sequence is <strong>not monotonic</strong>, but it is strictly increasing from the $3$rd term on; its smallest term is $a_3 = -9$.</p>
+  <p>The graph consists of points of a parabola: $a_n = (n - 3)^2 - 9$, and the vertex of the parabola is at $x = 3$. Examining the sign of the difference did not require the graph, but the picture agrees with it well.</p>
+</div>
+
+<p>What we know about functions can also help. If $a_n = f(n)$, where $f$ is a function defined on the interval $\intco{1}{\infty}$, then:</p>
+
+<div class="box thm" data-title="monotonicity of a function and of a sequence">
+  <p>If $f$ is strictly increasing on the interval $\intco{1}{\infty}$, then the sequence $a_n = f(n)$ is also strictly increasing. (The same holds for the other kinds of monotonicity.) The converse is false.</p>
+</div>
+<div class="box proof">
+  <p>For any $n$ we have $n \lt n + 1$, and both lie in the interval $\intco{1}{\infty}$, so $f(n) \lt f(n+1)$, that is, $a_n \lt a_{n+1}$.</p>
+  <p>A counterexample to the converse: let $f(x) = \bigl(x - \frac75\bigr)^2$. This function is decreasing on the interval $\intcc{1}{\frac75}$, so it is not monotonic on $\intco{1}{\infty}$. Yet the sequence $a_n = f(n)$ is strictly increasing: $a_{n+1} - a_n = \bigl(n - \frac25\bigr)^2 - \bigl(n - \frac75\bigr)^2 = 2n - \frac95 \gt 0$ for every $n \ge 1$. The sequence only “sees” the function at the integers.</p>
+</div>
+
+<div class="box warn">
+  <p>The quotient method is misleading for negative terms. For the sequence $a_n = -\frac1n$ we have $\frac{a_{n+1}}{a_n} = \frac{n}{n+1} \lt 1$, and yet $-1 \lt -\frac12 \lt -\frac13 \lt \ldots$, that is, the sequence is strictly <em>increasing</em>. Multiplying by a negative $a_n$ flips the inequality! And a sequence with alternating signs (e.g., $a_n = \frac{(-1)^n}{n}$) is never monotonic, since of two consecutive terms, sometimes the larger one comes first and sometimes the smaller one.</p>
+</div>
+
+<h2>Bounded Sequences</h2>
+<p>We can apply boundedness, as we learned it for functions, to sequences too; in the definition, “$x \in D_f$” is replaced by “$n \in \N^+$.”</p>
+
+<div class="box def" data-title="bounded sequence">
+  <ul>
+    <li>The sequence $(a_n)$ is <strong>bounded above</strong> if $\exists K \in \R\ \forall n \in \N^+\colon\ a_n \le K$. Such a $K$ is an <strong>upper bound</strong> of the sequence.</li>
+    <li>$(a_n)$ is <strong>bounded below</strong> if $\exists k \in \R\ \forall n \in \N^+\colon\ a_n \ge k$. Such a $k$ is a <strong>lower bound</strong>.</li>
+    <li>$(a_n)$ is <strong>bounded</strong> if it is bounded both below and above; this is equivalent to the existence of an $M \ge 0$ with $|a_n| \le M$ for every $n$.</li>
+  </ul>
+</div>
+
+<p>Why are these equivalent? If $k \le a_n \le K$ for every $n$, then we can choose $M$ to be the larger of $|k|$ and $|K|$, since $a_n \le K \le |K| \le M$ and $a_n \ge k \ge -|k| \ge -M$. Conversely, if $|a_n| \le M$, then $-M \le a_n \le M$, so $-M$ is a lower bound and $M$ is an upper bound.</p>
+
+<p>The negation: $(a_n)$ is <strong>not</strong> bounded above if $\forall K \in \R\ \exists n \in \N^+\colon\ a_n \gt K$. Whatever number anyone names, we can show a term larger than it. If $K$ is an upper bound, then every number larger than $K$ is one too; so a sequence that is bounded above has infinitely many upper bounds.</p>
+
+<div class="box note">
+  <p>How monotonicity and boundedness are related: by the earlier corollary, <strong>an increasing sequence is always bounded below</strong>, and its first term is a lower bound. Above, however, it may be bounded ($\frac{2n-1}{n+1}$) or unbounded ($n^2$). Similarly, a decreasing sequence is bounded above, and $a_1$ is an upper bound.</p>
+</div>
+
+<div class="box example" data-title="proving boundedness">
+  <p><strong>a)</strong> $a_n = \frac{2n - 1}{n + 1}$. A clever rewriting:
+  $$\frac{2n-1}{n+1} = \frac{2(n+1) - 3}{n+1} = 2 - \frac{3}{n+1}.$$
+  Since $0 \lt \frac{3}{n+1} \le \frac32$, we get
+  $$\frac12 \le a_n \lt 2.$$
+  The sequence is bounded; $\frac12$ is a lower bound (and also the smallest term, $a_1$), and $2$ is an upper bound.</p>
+  <p><strong>b)</strong> $a_n = n^2 - 6n$ is bounded below, since $a_n = (n-3)^2 - 9 \ge -9$. It is not bounded above: let $K$ be any real number, and choose an integer $n$ that is larger than both $7$ and $K$. Then $n - 6 \ge 1$, so $a_n = n(n - 6) \ge n \gt K$.</p>
+  <p><strong>c)</strong> $a_n = \frac{\sqrt n}{2}$ is strictly increasing and not bounded above: for any $K \gt 0$, choose an integer $n$ larger than $4K^2$; then $\sqrt n \gt \sqrt{4K^2} = 2K$, that is, $a_n \gt K$. (The first $24$ terms are all below $2.5$—from a picture it would be easy to believe the sequence is bounded!)</p>
+</div>
+
+<h3>The Least Upper Bound</h3>
+<p>The sequence $a_n = 2 - \frac{3}{n+1}$ has upper bounds $2$, $2.5$, $100$—of all these upper bounds, $2$ seems to be the “best.” Indeed, no smaller number is an upper bound. For if $K \lt 2$, then
+$$\begin{aligned}a_n \gt K &\iff \frac{3}{n+1} \lt 2 - K\\ &\iff n + 1 \gt \frac{3}{2 - K},\end{aligned}$$
+and such an integer $n$ always exists. For example, for $K = 1.99$ we need $n + 1 \gt 300$, so $a_{300} \gt 1.99$ (indeed, $a_{300} = \frac{599}{301} \approx 1.99003$). So $2$ is the least upper bound—even though the sequence has no term equal to $2$; in fact, it <em>has no largest term at all</em>.</p>
+
+<div class="box def" data-title="least upper bound (supremum)">
+  <p>The number $L$ is the <strong>least upper bound</strong> of the sequence $(a_n)$ if</p>
+  <ol>
+    <li>$L$ is an upper bound: $a_n \le L$ for every $n$, and</li>
+    <li>no number smaller than $L$ is an upper bound: $\forall K \lt L\ \ \exists n\colon\ a_n \gt K$.</li>
+  </ol>
+  <p>Its Latin name is the <strong>supremum</strong> of the sequence. The <strong>greatest lower bound</strong> (infimum) is defined in the same way.</p>
+</div>
+
+<p>Intuitively: if we slowly lower a horizontal line drawn at height $K$, the last position where no term is above the line yet—lowering it any further, however slightly, some term “pokes through” it—is the least upper bound. It may be a term (then it is the largest term of the sequence), but it may also be a number that the terms only approach. We accept—this is one of the fundamental properties of the real numbers—that <strong>every sequence that is bounded above has a least upper bound</strong>.</p>
+
+<figure class="geo" id="fig-korlat" data-bbox="-1.6,3.3,25.6,-0.9" data-keepaspect="false" data-ratio="1.45" data-axis="true" data-hint="Choose a sequence with the buttons, and drag the orange point K up and down along the y-axis.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const N = 24;
+    if (b.canvasWidth < 480) b.setBoundingBox([-3.4, 3.3, 25.6, -0.9], false);
+    const fmt = (v, d) => { const p = Math.pow(10, d); const t = Math.round(v * p) / p; return (Math.abs(t) < 1e-12 ? 0 : t).toFixed(d).replace('-', '−'); };
+    const seqs = [
+      {btn: '(2n − 1)/(n + 1)', f: (n) => (2 * n - 1) / (n + 1), name: 'a<sub>n</sub> = (2n − 1)/(n + 1)',
+       mono: 'strictly increasing', sup: 2, supTxt: '2, but no term equals 2—there is no largest term',
+       infTxt: '1/2 = a<sub>1</sub> (the smallest term)'},
+      {btn: '1 + (−1)ⁿ/n', f: (n) => 1 + (n % 2 ? -1 : 1) / n, name: 'a<sub>n</sub> = 1 + (−1)<sup>n</sup>/n',
+       mono: 'not monotonic (alternately increases and decreases)', sup: 1.5, supTxt: '3/2 = a<sub>2</sub> (the largest term)',
+       infTxt: '0 = a<sub>1</sub> (the smallest term)'},
+      {btn: '6n/(n² + 9)', f: (n) => 6 * n / (n * n + 9), name: 'a<sub>n</sub> = 6n/(n² + 9)',
+       mono: 'not monotonic (increases up to the 3rd term, then decreases)', sup: 1, supTxt: '1 = a<sub>3</sub> (the largest term)',
+       infTxt: '0, but no term equals 0—there is no smallest term'},
+      {btn: '√n / 2', f: (n) => Math.sqrt(n) / 2, name: 'a<sub>n</sub> = √n / 2',
+       mono: 'strictly increasing', sup: Infinity, supTxt: 'none—the sequence is not bounded above',
+       infTxt: '1/2 = a<sub>1</sub> (the smallest term)'},
+    ];
+    let sel = 0;
+    const seq = () => seqs[sel];
+    const track = b.create('segment', [[0, -0.6], [0, 3.1]], {visible: false, fixed: true});
+    const Kp = b.create('glider', [0, 1.7, track], {name: 'K', size: 5, fillColor: C.orange, strokeColor: C.orange,
+      label: {strokeColor: C.orange, offset: [-24, 4], fontSize: 16}});
+    const Kv = () => Math.round(Kp.Y() * 100) / 100;
+    b.create('segment', [[-4, () => Kv()], [25.6, () => Kv()]], {...fx, strokeColor: C.orange, strokeWidth: 2});
+    const supLine = b.create('segment', [[0, () => Math.min(seq().sup, 50)], [25.6, () => Math.min(seq().sup, 50)]],
+      {...fx, strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    for (let n = 1; n <= N; n++) {
+      b.create('point', [n, () => seq().f(n)], {...fx, name: '', size: 3.5, showInfobox: false,
+        fillColor: () => (seq().f(n) > Kv() + 1e-12 ? C.red : C.blue),
+        strokeColor: () => (seq().f(n) > Kv() + 1e-12 ? C.red : C.blue)});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const s = seq(), K = Kv();
+      supLine.setAttribute({visible: isFinite(s.sup)});
+      let h = '<div><strong>' + s.name + '</strong>: ' + s.mono + '.</div>';
+      let first = 0;
+      if (K < s.sup) { for (let n = 1; n < 1e7; n++) { if (s.f(n) > K + 1e-12) { first = n; break; } } }
+      if (!first) {
+        h += '<div>' + col(C.green, '<strong>K = ' + fmt(K, 2) + ' is an upper bound:</strong>') + ' every term is at most ' + fmt(s.sup, 2) + ', so at most K.</div>';
+      } else {
+        h += '<div>' + col(C.red, '<strong>K = ' + fmt(K, 2) + ' is not an upper bound:</strong>') + ' the first term greater than K is a<sub>' + first + '</sub> ≈ ' + fmt(s.f(first), 4) +
+          (first > N ? ' (no longer visible in the figure).' : '.') + '</div>';
+      }
+      h += '<div>' + col(C.green, 'Least upper bound: ' + s.supTxt) + '.</div>';
+      h += '<div style="color:' + C.muted + '">Greatest lower bound: ' + s.infTxt + '.</div>';
+      info.innerHTML = h;
+    };
+    const buttons = seqs.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>The first $24$ terms of the sequence. The terms above the orange line at height $K$ are red. The green dashed line is the least upper bound. Try it with the first sequence: if you move $K$ below $2$, there will always be a term greater than $K$—possibly very far out. The fourth sequence looks bounded in the figure, but it is not.</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: why do we need the completeness of the real numbers for this?</summary>
+  <p>Within the rational numbers, a least upper bound does not always exist. Every term of the sequence $1,\ 1.4,\ 1.41,\ 1.414,\ 1.4142,\ \ldots$ (the decimal approximations of $\sqrt2$) is rational, and the sequence is bounded above (for example, $1.5$ is an upper bound), yet its least upper bound is $\sqrt2$, which is irrational. If we had only the rational numbers, this sequence would have no least upper bound. The real numbers are “complete” precisely in the sense that they have no such gaps. We will make use of this property in the lesson “Limits of Sequences.”</p>
+</details>
+
+<h2>A Recursive Sequence: $a_{n+1} = \sqrt{2 + a_n}$</h2>
+<p>Let's return to the sequence from the introduction: $a_1 = 0$, $a_{n+1} = \sqrt{2 + a_n}$. We made two observations: the terms stay below $2$, and they increase. For both we will need two simple properties of the square root.</p>
+
+<div class="box lemma" data-title="monotonicity of the square root">
+  <p><strong>a)</strong> If $0 \le u \lt v$, then $\sqrt u \lt \sqrt v$.</p>
+  <p><strong>b)</strong> If $x, y \ge 0$ and $x^2 \lt y^2$, then $x \lt y$.</p>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Since $v \gt 0$, we have $\sqrt v \gt 0$, so $\sqrt v + \sqrt u \gt 0$. By the difference of squares,
+  $(\sqrt v - \sqrt u)(\sqrt v + \sqrt u) = v - u \gt 0$, so dividing by the positive number $\sqrt v + \sqrt u$ gives $\sqrt v - \sqrt u \gt 0$.</p>
+  <p><strong>b)</strong> By contradiction: if we had $x \ge y \ge 0$, then multiplying the inequalities between nonnegative numbers ($x \ge y$ and $x \ge y$) would give $x^2 \ge y^2$, contradicting the hypothesis.</p>
+</div>
+
+<div class="box thm" data-title="the sequence $\sqrt{2 + a_n}$">
+  <p>Let $a_1 = 0$ and $a_{n+1} = \sqrt{2 + a_n}$ for every $n \ge 1$. Then</p>
+  <ol>
+    <li>$0 \le a_n \lt 2$ for every $n$ (the sequence is bounded);</li>
+    <li>the sequence is strictly increasing;</li>
+    <li>$2$ is the least upper bound of the sequence.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p><strong>1. Boundedness by induction.</strong> Let $A(n)$ be the statement $0 \le a_n \lt 2$.</p>
+  <p><em>Base case:</em> $a_1 = 0$, and $0 \le 0 \lt 2$. True.</p>
+  <p><em>Inductive step:</em> suppose that $0 \le a_k \lt 2$. Adding $2$ gives $2 \le 2 + a_k \lt 4$. By the monotonicity of the square root (part a) of the lemma),
+  $$\sqrt 2 \le \sqrt{2 + a_k} \lt \sqrt 4,$$
+  that is, $\sqrt2 \le a_{k+1} \lt 2$.
+  So $0 \le a_{k+1} \lt 2$ holds as well. By the principle of induction, $A(n)$ is true for every $n$.</p>
+
+  <p><strong>2. Monotonicity.</strong> Since every term is nonnegative, it is enough to show that $a_{n+1}^2 \gt a_n^2$ (part b) of the lemma). By the recursion, $a_{n+1}^2 = 2 + a_n$, so
+  $$\begin{aligned}a_{n+1}^2 - a_n^2 &= 2 + a_n - a_n^2\\ &= (2 - a_n)(1 + a_n).\end{aligned}$$
+  (You can check the factorization by expanding: $(2 - a_n)(1 + a_n) = 2 + 2a_n - a_n - a_n^2$.) By part 1, $2 - a_n \gt 0$ and $1 + a_n \ge 1 \gt 0$, so the product is positive. Hence $a_{n+1} \gt a_n$ for every $n$.</p>
+
+  <p><strong>3. $2$ is the least upper bound.</strong> By part 1, $2$ is an upper bound. We have to show that numbers $K$ less than $2$ are not upper bounds; to do this, we estimate how far the terms are from $2$. From the relation $a_{n+1}^2 = 2 + a_n$,
+  $$(2 - a_{n+1})(2 + a_{n+1}) = 4 - a_{n+1}^2 = 2 - a_n.$$
+  Hence
+  $$2 - a_{n+1} = \frac{2 - a_n}{2 + a_{n+1}}.$$
+  Here the numerator is positive by part 1, and the denominator is at least $2$, so $2 - a_{n+1} \le \frac{2 - a_n}{2}$: at each step, the distance from $2$ shrinks to at most half. By induction (base case: $2 - a_1 = 2 = \frac{4}{2^1}$),
+  $$2 - a_n \le \frac{4}{2^n} \quad (n \ge 1).$$
+  In the lesson “Mathematical Induction” we proved that $2^n \gt n$, so $2 - a_n \lt \frac4n$. Now if $K \lt 2$ is arbitrary and $n$ is an integer greater than $\frac{4}{2-K}$, then $\frac4n \lt 2 - K$, so
+  $$a_n \gt 2 - \frac4n \gt 2 - (2 - K) = K.$$
+  So $K$ is not an upper bound, and $2$ is indeed the least one.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Monotonicity can also be proved by induction</strong>—and this route does not even use the bound. <em>Base case:</em> $a_2 = \sqrt2 \gt 0 = a_1$. <em>Inductive step:</em> if $a_{k+1} \gt a_k \ge 0$, then $2 + a_{k+1} \gt 2 + a_k \ge 0$, and by the monotonicity of the square root, $\sqrt{2 + a_{k+1}} \gt \sqrt{2 + a_k}$, that is, $a_{k+2} \gt a_{k+1}$. (The terms are nonnegative because they are all square roots, except $a_1 = 0$.) The idea: the rule of the recursion, $x \mapsto \sqrt{2 + x}$, is an <em>increasing</em> function, so it “passes on” the order of the terms.</p>
+</div>
+
+<h3>The Cobweb Diagram</h3>
+<p>A recursion of the form $a_{n+1} = g(a_n)$ (here $g(x) = \sqrt{2 + x}$) can be visualized nicely. Draw the graph of $g$ and the line $y = x$. Starting from $a_1$ on the $x$-axis, go vertically up to the graph: the height there is $g(a_1) = a_2$. From there, moving horizontally to the line $y = x$, we arrive at the point $(a_2,\,a_2)$—that is, we have “projected” $a_2$ back above the $x$-axis. From there, go vertically to the graph again: this is $a_3$, and so on. The broken line climbs like a staircase toward the intersection point of the two curves, $(2,\,2)$.</p>
+
+<figure class="geo" id="fig-pokhalo" data-bbox="-0.7,5.0,5.0,-0.7" data-axis="true" data-hint="Drag the point a₁ along the x-axis. Try a starting value greater than 2, too.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const g = (x) => Math.sqrt(2 + x);
+    const fmt = (v) => { const t = Math.round(v * 10000) / 10000; return t.toFixed(4).replace('-', '−'); };
+    b.create('functiongraph', [(x) => x, -0.6, 4.9], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('functiongraph', [g, -0.6, 4.9], {...fx, strokeColor: C.blue, strokeWidth: 2.8});
+    b.create('text', [3.75, 4.45, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [3.2, 2.05, 'y = \\sqrt{2 + x}'], {...fx, useKatex: true, fontSize: 15, strokeColor: C.blue, anchorX: 'left', anchorY: 'top'});
+    b.create('point', [2, 2], {...fx, name: '(2, 2)', size: 3, fillColor: C.fg, strokeColor: C.fg, label: {offset: [-58, 14], strokeColor: C.fg, fontSize: 14}});
+    const track = b.create('segment', [[0, 0], [4.5, 0]], {visible: false, fixed: true});
+    const A1 = b.create('glider', [0, 0, track], {name: 'a₁', size: 5, label: {offset: [7, -14], fontSize: 15}});
+    A1.on('drag', () => { if (Math.abs(A1.X() - 2) < 0.03 && A1.X() !== 2) A1.moveTo([2, 0]); });
+    const web = b.create('curve', [[0], [0]], {...fx, strokeColor: C.red, strokeWidth: 2});
+    web.updateDataArray = function () {
+      let x = A1.X();
+      const X = [x], Y = [0];
+      for (let i = 0; i < 9; i++) {
+        const y = g(x);
+        X.push(x, y); Y.push(y, y);
+        x = y;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      let x = A1.X();
+      const t = [x];
+      for (let i = 0; i < 5; i++) { x = g(x); t.push(x); }
+      let h = '<div>' + t.map((v, i) => 'a<sub>' + (i + 1) + '</sub> ≈ ' + fmt(v)).join(', &nbsp;') + '</div>';
+      const a = t[0];
+      if (Math.abs(a - 2) < 1e-9) h += '<div style="color:' + C.muted + '">If a<sub>1</sub> = 2, every term is 2: the sequence is constant.</div>';
+      else if (a < 2) h += '<div style="color:' + C.green + '">a<sub>1</sub> &lt; 2: the sequence is strictly increasing, and all its terms stay below 2.</div>';
+      else h += '<div style="color:' + C.orange + '">a<sub>1</sub> &gt; 2: the sequence is strictly decreasing, and all its terms stay above 2.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>A cobweb diagram for the recursion $a_{n+1} = \sqrt{2 + a_n}$. The vertical segments of the red staircase reach up to the graph, and its horizontal segments reach the line $y = x$; the heights of the steps are the consecutive terms of the sequence.</figcaption>
+</figure>
+
+<p>The figure also shows how we could have known in advance that the bound would be exactly $2$. If the terms “accumulate” at some number $L$, then $L$ must also satisfy the rule of the recursion: $L = \sqrt{2 + L}$. Squaring gives $L^2 = 2 + L$, that is, $(L - 2)(L + 1) = 0$, and since $L \ge 0$, $L = 2$. This is the intersection point $(2,\,2)$. This reasoning only gives a <em>conjecture</em>—the proof is the theorem above. What “accumulating” (the limit) means precisely will be discussed in a later lesson.</p>
+
+<div class="box method" data-title="analyzing a recursive sequence">
+  <ol>
+    <li>Compute a few terms, and formulate a conjecture (is it increasing or decreasing, what might the bound be).</li>
+    <li>You can guess the possible bound from the equation $L = g(L)$.</li>
+    <li>Prove the bound <strong>by induction</strong>: if $a_k$ lies between the bounds, then so does $a_{k+1} = g(a_k)$.</li>
+    <li>For monotonicity, examine the sign of $a_{n+1} - a_n$ (for a recursion with a square root, rather $a_{n+1}^2 - a_n^2$), and use the bound you have already proved—or, if $g$ is increasing, pass the order of the terms on by induction.</li>
+  </ol>
+</div>
+
+<h2>The Sequence of Partial Sums</h2>
+<p>In the second question of the introduction we looked not at the terms but at the <em>sums</em> of the terms. These form a sequence themselves.</p>
+
+<div class="box def" data-title="sequence of partial sums">
+  <p>The $n$th <strong>partial sum</strong> of the sequence $(a_n)$ is the sum of its first $n$ terms:
+  $$S_n = a_1 + a_2 + \dots + a_n = \sum_{k=1}^{n} a_k.$$
+  The sequence $(S_n)$ is the <strong>sequence of partial sums</strong> of $(a_n)$.</p>
+</div>
+
+<p>The sequence $(S_n)$ can also be defined recursively: $S_1 = a_1$ and $S_{n+1} = S_n + a_{n+1}$ (splitting off the last term). Two useful consequences follow:</p>
+
+<div class="box thm" data-title="terms and partial sums">
+  <ol>
+    <li>The terms can be recovered from the partial sums: $a_1 = S_1$, and for $n \ge 2$, $a_n = S_n - S_{n-1}$.</li>
+    <li>$S_{n+1} - S_n = a_{n+1}$. So if every term of the sequence is positive, then $(S_n)$ is strictly increasing; if every term is nonnegative, then it is increasing.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the terms from the partial sums">
+  <p><strong>Problem.</strong> For every $n$, the sum of the first $n$ terms of a sequence is $S_n = n^2 + 3n$. What is the $n$th term?</p>
+  <p><strong>Solution.</strong> $a_1 = S_1 = 4$. If $n \ge 2$:
+  $$\begin{aligned}a_n &= S_n - S_{n-1}\\ &= n^2 + 3n - \bigl[(n-1)^2 + 3(n-1)\bigr]\\ &= 2n + 2.\end{aligned}$$
+  This formula also gives $4$ for $n = 1$, so $a_n = 2n + 2$ for every $n$.</p>
+  <p><strong>What should we watch out for?</strong> The relation $a_n = S_n - S_{n-1}$ is valid only for $n \ge 2$ (since $S_0$ is not defined), so the first term always has to be checked separately. For example, if $S_n = n^2 + 1$, then $a_n = 2n - 1$ for $n \ge 2$, but $a_1 = S_1 = 2$, not $1$.</p>
+</div>
+
+<div class="box example" data-title="a telescoping sum: $\frac{1}{k(k+1)}$">
+  <p>Let $a_k = \frac{1}{k(k+1)}$. The key: every term is the difference of two simple fractions,
+  $$\frac{1}{k(k+1)} = \frac{(k+1) - k}{k(k+1)} = \frac1k - \frac{1}{k+1}.$$
+  So in the sum, neighboring terms cancel each other:
+  $$\begin{aligned}
+  S_n &= \Bigl(1 - \frac12\Bigr) + \Bigl(\frac12 - \frac13\Bigr) + \dots\\
+  &\quad + \Bigl(\frac1n - \frac1{n+1}\Bigr)\\
+  &= 1 - \frac{1}{n+1} = \frac{n}{n+1}.
+  \end{aligned}$$
+  A sum that “collapses” like this is called a <strong>telescoping sum</strong> (like a collapsible telescope). Consequences: $(S_n)$ is strictly increasing (the terms are positive), bounded ($\frac12 \le S_n \lt 1$), and its least upper bound is $1$, since for $K \lt 1$ we have $S_n = 1 - \frac{1}{n+1} \gt K$ whenever $n + 1 \gt \frac{1}{1-K}$.</p>
+  <p>If we don't notice the telescoping form, we can also guess the formula ($S_1 = \frac12$, $S_2 = \frac23$, $S_3 = \frac34$) and prove it by induction: if $S_k = \frac{k}{k+1}$, then
+  $$\begin{aligned}S_{k+1} &= \frac{k}{k+1} + \frac{1}{(k+1)(k+2)}\\ &= \frac{k(k+2) + 1}{(k+1)(k+2)}\\ &= \frac{(k+1)^2}{(k+1)(k+2)} = \frac{k+1}{k+2}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="repeated halving: $\frac{1}{2^k}$">
+  <p>In the lesson “Mathematical Induction” we proved that $1 + 2 + 4 + \dots + 2^{n-1} = 2^n - 1$. Dividing both sides by $2^n$ and writing the terms in reverse order:
+  $$S_n = \frac12 + \frac14 + \dots + \frac{1}{2^n} = \frac{2^n - 1}{2^n} = 1 - \frac{1}{2^n}.$$
+  So $S_n \lt 1$ for every $n$, and the shortfall, $\frac{1}{2^n}$, is halved at each step.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 96" role="img" aria-label="Repeatedly halving a segment of length one: the parts 1/2, 1/4, 1/8, 1/16 one after another; what remains always equals the last part">
+    <rect x="20" y="20" width="400" height="34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="20" y="20" width="200" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="220" y="20" width="100" height="34" fill="var(--thm-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="320" y="20" width="50" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="370" y="20" width="25" height="34" fill="var(--thm-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="395" y="20" width="12.5" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1"/>
+    <text x="120" y="43" text-anchor="middle" font-size="16" fill="currentColor">1/2</text>
+    <text x="270" y="43" text-anchor="middle" font-size="16" fill="currentColor">1/4</text>
+    <text x="345" y="43" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <text x="440" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">…</text>
+    <line x1="20" y1="70" x2="420" y2="70" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="20" y1="64" x2="20" y2="76" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="420" y1="64" x2="420" y2="76" stroke="var(--fg-muted)" stroke-width="1"/>
+    <text x="20" y="91" text-anchor="middle" font-size="14" fill="var(--fg-muted)">0</text>
+    <text x="420" y="91" text-anchor="middle" font-size="14" fill="var(--fg-muted)">1</text>
+  </svg>
+  <figcaption>The partial sums of $\frac12 + \frac14 + \frac18 + \dots$: each step fills in half of the part that is still missing, so the sum never reaches $1$.</figcaption>
+</figure>
+
+<p>And now for the surprising claim from the introduction. The sequence $1, \frac12, \frac13, \ldots$ is called the <strong>harmonic sequence</strong>; its partial sums are denoted by $H_n$:
+$$H_n = 1 + \frac12 + \frac13 + \dots + \frac1n.$$</p>
+
+<div class="box thm" data-title="partial sums of the harmonic sequence">
+  <p>The sequence $(H_n)$ is strictly increasing and not bounded above. More precisely, for every integer $m \ge 0$,
+  $$H_{2^m} \ge 1 + \frac m2.$$</p>
+</div>
+<div class="box proof">
+  <p>Strict increase follows from the fact that every term is positive. We prove the estimate by induction on $m$.</p>
+  <p><em>Base case:</em> for $m = 0$, $H_1 = 1 \ge 1 + 0$. True.</p>
+  <p><em>Inductive step:</em> suppose that $H_{2^m} \ge 1 + \frac m2$. After its first $2^m$ terms, the sum $H_{2^{m+1}}$ contains $2^m$ more terms, from $\frac{1}{2^m + 1}$ to $\frac{1}{2^{m+1}}$. Each of these is at least as large as the smallest of them, $\frac{1}{2^{m+1}}$, so their sum is at least $2^m \cdot \frac{1}{2^{m+1}} = \frac12$. Hence
+  $$\begin{aligned}H_{2^{m+1}} &\ge H_{2^m} + \frac12 \ge 1 + \frac{m}{2} + \frac12\\ &= 1 + \frac{m+1}{2}.\end{aligned}$$</p>
+  <p><em>Unboundedness:</em> let $K$ be any number, and let $m$ be a positive integer greater than $2K$. Then $H_{2^m} \ge 1 + \frac m2 \gt 1 + K \gt K$. So $K$ is not an upper bound.</p>
+</div>
+
+<p>Here is what the grouping looks like:
+$$\begin{gathered}1 + \frac12 + \underbrace{\frac13 + \frac14}_{\ge\, 2\cdot\frac14} + \underbrace{\frac15 + \dots + \frac18}_{\ge\, 4\cdot \frac18}\\ + \underbrace{\frac19 + \dots + \frac1{16}}_{\ge\, 8 \cdot \frac1{16}} + \dots\end{gathered}$$
+Each group contributes at least $\frac12$, and there are infinitely many groups. Even though the terms get smaller and smaller, their sum grows beyond any bound—only very slowly: the estimate guarantees the inequality $H_n \ge 10$ only for $n \ge 2^{18}$ (that is, at least $262{,}144$ terms), whereas in reality $H_n \gt 10$ already for $n = 12{,}367$.</p>
+
+<figure class="geo" id="fig-reszlet" data-bbox="-2.2,4.8,42,-0.9" data-keepaspect="false" data-ratio="1.55" data-axis="true" data-hint="Choose a sequence with the buttons, and set the N slider.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const M = 40;
+    if (b.canvasWidth < 480) b.setBoundingBox([-4.6, 4.8, 42, -0.9], false);
+    const fmt = (v, d) => { const p = Math.pow(10, d); return (Math.round(v * p) / p).toFixed(d).replace('-', '−'); };
+    const opts = [
+      {btn: '1/2ᵏ', f: (k) => Math.pow(2, -k), bound: 1, txt: 'S<sub>N</sub> = 1 − 1/2<sup>N</sup> &lt; 1: bounded; the least upper bound is 1.'},
+      {btn: '1/(k(k + 1))', f: (k) => 1 / (k * (k + 1)), bound: 1, txt: 'S<sub>N</sub> = N/(N + 1) &lt; 1: bounded; the least upper bound is 1.'},
+      {btn: '1/k²', f: (k) => 1 / (k * k), bound: 2, txt: 'S<sub>N</sub> ≤ 2 − 1/N &lt; 2 (strict for N ≥ 2; see the problems): bounded.'},
+      {btn: '1/k', f: (k) => 1 / k, bound: NaN, txt: 'S<sub>N</sub> = H<sub>N</sub>: grows slowly, but without bound.'},
+    ];
+    let sel = 0;
+    const o = () => opts[sel];
+    const sN = b.create('slider', [[3, 4.35], [24, 4.35], [1, 10, M]], {name: 'N', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const Nv = () => Math.round(sN.Value());
+    const S = (n) => { let s = 0; for (let k = 1; k <= n; k++) s += o().f(k); return s; };
+    const bars = b.create('curve', [[0], [0]], {...fx, strokeColor: C.orange, strokeWidth: 3});
+    bars.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let k = 1; k <= Nv(); k++) { X.push(k, k, NaN); Y.push(0, o().f(k), NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const pts = [];
+    for (let n = 1; n <= M; n++) {
+      pts.push(b.create('point', [n, () => S(n)], {...fx, name: '', size: 3, fillColor: C.blue, strokeColor: C.blue, showInfobox: false}));
+    }
+    const bl = b.create('segment', [[0, () => (isFinite(o().bound) ? o().bound : 0)], [42, () => (isFinite(o().bound) ? o().bound : 0)]],
+      {...fx, strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    let busy = false;
+    const render = () => {
+      if (busy) return;
+      busy = true;
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const n = Nv();
+      pts.forEach((p, i) => p.setAttribute({visible: i < n}));
+      bl.setAttribute({visible: isFinite(o().bound)});
+      info.innerHTML = '<div>' + col(C.orange, 'terms: a<sub>k</sub> = ' + o().btn.replace('ᵏ', '<sup>k</sup>').replace('²', '²')) + ' &nbsp;·&nbsp; ' +
+        col(C.blue, 'S<sub>' + n + '</sub> ≈ ' + fmt(S(n), 4)) + '</div><div>' + o().txt + '</div>';
+      busy = false;
+    };
+    const buttons = opts.map((q, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = q.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); b.update(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Orange bars: the terms ($a_k$); blue points: the partial sums ($S_n$). The green dashed line is an upper bound. For the harmonic sequence ($\frac1k$) there is no such line: the blue points rise beyond every bound, although more and more slowly.</figcaption>
+</figure>
+
+<h2>Bernoulli's Inequality</h2>
+<p>If an amount is increased by $1\%$ every year, it is multiplied by $1.01$ each year. Is the sequence $1.01^n$ bounded? The first terms ($1.01$, $1.0201$, $1.0303$, $\ldots$) barely grow. The following inequality shows that the growth is nevertheless unbounded.</p>
+
+<div class="box thm" data-title="Bernoulli's inequality">
+  <p>If $h \ge -1$ is a real number and $n$ is a positive integer, then
+  $$(1 + h)^n \ge 1 + nh.$$
+  Equality holds if and only if $n = 1$ or $h = 0$.</p>
+</div>
+
+<div class="box proof">
+  <p>Fix the number $h \ge -1$, and use induction on $n$.</p>
+  <p><em>Base case:</em> for $n = 1$, $(1 + h)^1 = 1 + h = 1 + 1\cdot h$; equality holds.</p>
+  <p><em>Inductive step:</em> suppose that $(1 + h)^k \ge 1 + kh$. Multiply both sides by the number $1 + h$. <strong>This is where we need the hypothesis:</strong> since $h \ge -1$, we have $1 + h \ge 0$, so the multiplication does not flip the inequality:
+  $$\begin{aligned}
+  (1 + h)^{k+1} &= (1+h)^k(1+h)\\
+  &\ge (1 + kh)(1 + h)\\
+  &= 1 + (k+1)h + kh^2\\
+  &\ge 1 + (k+1)h,
+  \end{aligned}$$
+  since $kh^2 \ge 0$. By the principle of induction, the inequality holds for every $n \ge 1$.</p>
+  <p><em>The equality case:</em> if $h = 0$ or $n = 1$, both sides are the same. And if $h \ne 0$, then $kh^2 \gt 0$ in the chain above (since $k \ge 1$), so the last step is strict: $(1+h)^{k+1} \gt 1 + (k+1)h$. This gives a strict inequality for every $k \ge 1$, that is, for every $n = k + 1 \ge 2$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 250 220" role="img" aria-label="Dividing a square of side 1+h into a unit square, two 1-by-h rectangles, and a small square of side h">
+    <rect x="30" y="20" width="140" height="140" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="170" y="20" width="50" height="140" fill="var(--thm-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="30" y="160" width="140" height="50" fill="var(--thm-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="170" y="160" width="50" height="50" fill="var(--warn-soft)" stroke="currentColor" stroke-width="2"/>
+    <text x="100" y="96" text-anchor="middle" font-size="18" fill="currentColor">1</text>
+    <text x="195" y="96" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">h</text>
+    <text x="100" y="191" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">h</text>
+    <text x="195" y="191" text-anchor="middle" font-size="16" fill="var(--warn)" font-style="italic">h²</text>
+    <text x="100" y="14" text-anchor="middle" font-size="14" fill="var(--fg-muted)">1</text>
+    <text x="195" y="14" text-anchor="middle" font-size="14" fill="var(--fg-muted)" font-style="italic">h</text>
+  </svg>
+  <figcaption>$n = 2$, $h \gt 0$: $(1 + h)^2 = 1 + 2h + h^2$. The right-hand side of Bernoulli's inequality, $1 + 2h$, leaves out the square $h^2$ in the corner—that is why it is smaller.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>The condition $h \ge -1$ is not decoration: the proof needed it for multiplying by $1 + h$. For sufficiently negative $h$, the statement is not even true: for $h = -4$, $n = 3$ we get $(1 + h)^3 = (-3)^3 = -27$, while $1 + 3h = -11$, and $-27 \lt -11$.</p>
+</div>
+
+<h3>Applications</h3>
+
+<div class="box cor" data-title="the behavior of $q^n$">
+  <ol>
+    <li>If $q \gt 1$, then the sequence $(q^n)$ is strictly increasing and not bounded above.</li>
+    <li>If $0 \lt q \lt 1$, then the sequence $(q^n)$ is strictly decreasing, all its terms are positive, and its greatest lower bound is $0$: for every number $\varepsilon \gt 0$ there is an $n$ with $q^n \lt \varepsilon$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> $\frac{q^{n+1}}{q^n} = q \gt 1$, and the terms are positive, so the sequence is strictly increasing. Let $h = q - 1 \gt 0$. By Bernoulli's inequality,
+  $$q^n = (1 + h)^n \ge 1 + nh \gt nh.$$
+  If $K$ is arbitrary and $n$ is a positive integer greater than $\frac{K}{h}$, then $q^n \gt nh \gt K$.</p>
+  <p><strong>2.</strong> Strict decrease follows from the quotient in the same way ($q \lt 1$). Let $h = \frac1q - 1 \gt 0$; then $\frac1q = 1 + h$, and by Bernoulli's inequality,
+  $$\frac{1}{q^n} = (1 + h)^n \ge 1 + nh \gt nh,$$
+  that is, $q^n \lt \frac{1}{nh}$.
+  If $n \gt \frac{1}{\varepsilon h}$, then $q^n \lt \frac{1}{nh} \lt \varepsilon$. So $0$ is a lower bound, and by the above no positive number is one; hence $0$ is the greatest lower bound.</p>
+</div>
+
+<div class="box example" data-title="estimates with Bernoulli's inequality">
+  <p><strong>a)</strong> Show that $1.01^{100} \ge 2$. By Bernoulli's inequality with $h = 0.01$, $n = 100$, we get $1.01^{100} \ge 1 + 100 \cdot 0.01 = 2$. (Actually, $1.01^{100} \approx 2.705$.)</p>
+  <p><strong>b)</strong> Which is greater: $0.99^{50}$ or $\frac12$? This time $h = -0.01 \ge -1$, so $0.99^{50} \ge 1 - 50 \cdot 0.01 = \frac12$; moreover, since $n \ge 2$ and $h \ne 0$, it is strictly greater. (Its actual value is $\approx 0.605$.)</p>
+  <p><strong>c)</strong> From which term on is the sequence $1.05^n$ certainly greater than $1000$? By Bernoulli's inequality, $1.05^n \ge 1 + 0.05n$, and this is greater than $1000$ if $0.05n \gt 999$, that is, $n \gt 19{,}980$. Since the sequence is strictly increasing, every term from the $19{,}981$st on is above $1000$. This estimate is very crude—trying it on a calculator, already $1.05^{142} \gt 1000$—but it is perfect for a proof: it is certain, simple, and it shows that the sequence is unbounded.</p>
+</div>
+
+<div class="box history">
+  <p>The inequality is named after the Swiss mathematician Jakob Bernoulli (1655–1705), who used it in his treatise on infinite series, published in $1689$ (similar estimates had appeared even before him). The same work also contains a proof that the partial sums of the harmonic sequence grow without bound—a fact that, incidentally, the French scholar Nicole Oresme had already proved in the $14$th century, using precisely the grouping above.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>“The first few terms increase, so the sequence is increasing.”</strong> Computing a few terms gives a conjecture, not a proof. The sequence $6n/(n^2+9)$ increases up to the $3$rd term and then decreases; $\sqrt n/2$ looks bounded based on its first $24$ terms.</li>
+    <li><strong>The quotient with negative terms.</strong> $\frac{a_{n+1}}{a_n} \gt 1$ means growth only for a sequence with positive terms.</li>
+    <li><strong>Writing $a_{n+1}$ incorrectly.</strong> Every occurrence of $n$ must be replaced by $(n + 1)$, in parentheses: for $a_n = \frac{n}{2^n}$, $a_{n+1} = \frac{n+1}{2^{n+1}}$, not $\frac{n}{2^n} + 1$ and not $\frac{n+1}{2^n}$.</li>
+    <li><strong>The order of the quantifiers in boundedness.</strong> An upper bound is a single number that works for <em>every</em> term. “Every term is a finite number” is not boundedness: $n \le n$ for every $n$, but the sequence $(n)$ is not bounded.</li>
+    <li><strong>Confusing a bound with the largest term.</strong> A sequence that is bounded above does not always have a largest term ($2 - \frac{3}{n+1}$); the least upper bound is not necessarily a term.</li>
+    <li><strong>Using $a_n = S_n - S_{n-1}$ for $n = 1$ too.</strong> This is valid only for $n \ge 2$; $a_1 = S_1$ has to be checked separately.</li>
+    <li><strong>Bernoulli's inequality without its condition.</strong> In the inductive step we multiply by $1 + h \ge 0$; for $h \lt -1$ this is not allowed, and the statement may even fail.</li>
+    <li><strong>Assuming the theorem in the inductive step.</strong> For the recursive sequence we do not assume that “every term is below $2$,” only that <em>one</em> fixed term $a_k$ is, and from this we derive the same for $a_{k+1}$.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $a_n = \frac{3n + 2}{n + 4}$.</p>
+  <p>a) Which statements are true for the sequence? (There may be more than one.)</p>
+  <ul class="mc">
+    <li data-correct>It is strictly increasing.</li>
+    <li data-correct>It is bounded.</li>
+    <li data-correct>$3$ is an upper bound of it.</li>
+    <li>$2.9$ is an upper bound of it.</li>
+    <li>It has a largest term.</li>
+  </ul>
+  <p>b) Which is the first term that is greater than $2.9$?</p>
+  <div class="check" data-answer="97" data-label="$n=$"></div>
+  <details class="hint"><p>Write the difference $a_{n+1} - a_n$ over a common denominator, and rewrite $a_n$ in the form $3 - \frac{\ldots}{n+4}$.</p></details>
+  <details class="solution">
+    <p>a) $a_{n+1} = \frac{3n+5}{n+5}$, and
+    $$a_{n+1} - a_n = \frac{Z}{(n+4)(n+5)},$$
+    where the numerator is
+    $$\begin{aligned}Z &= (3n+5)(n+4) - (3n+2)(n+5)\\ &= (3n^2 + 17n + 20)\\ &\quad - (3n^2 + 17n + 10)\\ &= 10.\end{aligned}$$
+    So $a_{n+1} - a_n = \frac{10}{(n+4)(n+5)} \gt 0$. Hence the sequence is strictly increasing. Furthermore,
+    $$a_n = \frac{3(n+4) - 10}{n+4} = 3 - \frac{10}{n+4},$$
+    so $1 = a_1 \le a_n \lt 3$: the sequence is bounded, and $3$ is an upper bound. There is no largest term, because the sequence is strictly increasing (every term is followed by a larger one). $2.9$ is not an upper bound; see b).</p>
+    <p>b) $$\begin{aligned}a_n \gt 2.9 &\iff \frac{10}{n+4} \lt 0.1\\ &\iff n + 4 \gt 100\\ &\iff n \gt 96.\end{aligned}$$ The first such term is the $97$th: $a_{97} = \frac{293}{101} \approx 2.901$, while $a_{96} = \frac{290}{100} = 2.9$ exactly, which is not greater than $2.9$. (This also shows that $3$ is the least upper bound: for every $K \lt 3$ we find a term greater than $K$ in the same way.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Let $a_1 = 2$ and $a_{n+1} = \frac{1}{1 - a_n}$. Compute the first six terms. Is the sequence monotonic? Is it bounded? What is $a_{100}$?</p>
+  <div class="check" data-answer="2" data-label="$a_{100}=$"></div>
+  <details class="solution">
+    <p>$$\begin{aligned}a_2 &= \frac{1}{1-2} = -1,\\ a_3 &= \frac{1}{1-(-1)} = \frac12,\\ a_4 &= \frac{1}{1 - \frac12} = 2.\end{aligned}$$
+    Since $a_4 = a_1$ and each term depends only on the previous one, the sequence repeats from here on: $a_5 = -1$, $a_6 = \frac12$, and in general $a_{n+3} = a_n$ (this can be proved rigorously by induction). The terms: $2, -1, \frac12, 2, -1, \frac12, \ldots$</p>
+    <p>The sequence is not monotonic ($a_1 \gt a_2$, but $a_2 \lt a_3$), but it is bounded: $-1 \le a_n \le 2$. Since $100 = 3 \cdot 33 + 1$, we get $a_{100} = a_1 = 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>For every $n$, the sum of the first $n$ terms of a sequence is $S_n = 2n^2 - n$. Find the $n$th term of the sequence. What is $a_{10}$?</p>
+  <div class="check" data-answer="37" data-label="$a_{10}=$"></div>
+  <details class="solution">
+    <p>$a_1 = S_1 = 1$. If $n \ge 2$:
+    $$\begin{aligned}a_n &= S_n - S_{n-1}\\ &= 2n^2 - n - \bigl[2(n-1)^2 - (n - 1)\bigr]\\ &= 4n - 3.\end{aligned}$$
+    This also gives $1$ for $n = 1$, so $a_n = 4n - 3$ for every $n$. Hence $a_{10} = 37$. Check: $S_{10} - S_9 = 190 - 153 = 37$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1" data-tag="proof">
+  <p>Let $a_1 = 1$ and $a_{n+1} = 3a_n + 2$. Prove by induction that $a_n = 2 \cdot 3^{n-1} - 1$ for every positive integer $n$. What is $a_6$?</p>
+  <div class="check" data-answer="485" data-label="$a_6=$"></div>
+  <details class="solution">
+    <p><em>Base case:</em> $n = 1$: $2 \cdot 3^0 - 1 = 1 = a_1$. <em>Inductive step:</em> if $a_k = 2 \cdot 3^{k-1} - 1$, then
+    $$\begin{aligned}a_{k+1} &= 3\bigl(2 \cdot 3^{k-1} - 1\bigr) + 2\\ &= 2 \cdot 3^k - 3 + 2 = 2 \cdot 3^k - 1,\end{aligned}$$
+    which is the statement for $n = k+1$. So the formula holds for every $n$, and $a_6 = 2 \cdot 3^5 - 1 = 2 \cdot 243 - 1 = 485$. (With the recursion: $1, 5, 17, 53, 161, 485$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Examine the monotonicity of the sequence $a_n = n + \frac4n$. What is the smallest term of the sequence?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Bring the difference to the form $\frac{n(n+1) - 4}{n(n+1)}$.</p></details>
+  <details class="solution">
+    <p>$$\begin{aligned}a_{n+1} - a_n &= 1 + \frac{4}{n+1} - \frac4n\\ &= 1 - \frac{4}{n(n+1)}\\ &= \frac{n(n+1) - 4}{n(n+1)}.\end{aligned}$$
+    The denominator is positive. The numerator is $2 - 4 = -2 \lt 0$ for $n = 1$ and $6 - 4 = 2 \gt 0$ for $n = 2$, and since $n(n+1)$ increases as $n$ increases, it is always positive for $n \ge 2$. So $a_1 \gt a_2$, and $a_2 \lt a_3 \lt a_4 \lt \ldots$ The sequence is not monotonic, but it is strictly increasing from the second term on. The smallest term is $a_2 = 2 + 2 = 4$ (the terms: $5,\ 4,\ 4.33\ldots,\ 5,\ 5.8,\ \ldots$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Which is the largest term of the sequence $a_n = \frac{n^2}{2^n}$?</p>
+  <div class="check" data-answer="9/8" data-label="the largest term:"></div>
+  <details class="hint"><p>A sequence with positive terms that contain a power: it is worth examining the quotient.</p></details>
+  <details class="solution">
+    <p>Every term is positive; the quotient is
+    $$\frac{a_{n+1}}{a_n} = \frac{(n+1)^2}{2^{n+1}} \cdot \frac{2^n}{n^2} = \frac{(n+1)^2}{2n^2}.$$
+    This is greater than $1$ exactly when $(n+1)^2 \gt 2n^2$, that is, $2n^2 - (n+1)^2 = n^2 - 2n - 1 = n(n-2) - 1 \lt 0$. For $n = 1$ this is $-2 \lt 0$, and for $n = 2$ it is $-1 \lt 0$: here the sequence increases. For $n \ge 3$, $n(n-2) - 1 \ge 3 \cdot 1 - 1 = 2 \gt 0$: from here on it decreases. So $a_1 \lt a_2 \lt a_3 \gt a_4 \gt a_5 \gt \ldots$, and the largest term is $a_3 = \frac98$. (The terms: $\frac12,\ 1,\ \frac98,\ 1,\ \frac{25}{32},\ \ldots$) The sequence has the upper bound $\frac98$, and this is also the least upper bound, since it is a term.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>For which values of the real parameter $p$ is the following sequence strictly increasing?
+  $$a_n = \frac{pn + 1}{n + 2}$$</p>
+  <ul class="mc">
+    <li>$p \gt 0$</li>
+    <li data-correct>$p \gt \frac12$</li>
+    <li>$p \ge \frac12$</li>
+    <li>$p \gt 1$</li>
+    <li>for every real $p$</li>
+  </ul>
+  <details class="solution">
+    <p>$a_{n+1} = \frac{p(n+1) + 1}{n+3}$, and
+    $$a_{n+1} - a_n = \frac{Z}{(n+2)(n+3)},$$
+    where the numerator is
+    $$\begin{aligned}Z &= (pn + p + 1)(n+2)\\ &\quad - (pn+1)(n+3)\\ &= (pn^2 + 3pn + 2p + n + 2)\\ &\quad - (pn^2 + 3pn + n + 3)\\ &= 2p - 1.\end{aligned}$$ The denominator is positive, so for every $n$ the sign of the difference is the same as the sign of $2p - 1$. So the sequence is strictly increasing exactly when $p \gt \frac12$. (If $p = \frac12$, the sequence is constant: $a_n = \frac{n/2 + 1}{n+2} = \frac12$; if $p \lt \frac12$, it is strictly decreasing.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>From what value of $n$ on does Bernoulli's inequality guarantee that $1.02^n \ge 10$? Compare this with the actual threshold you get with a calculator.</p>
+  <div class="check" data-answer="450" data-label="$n \ge$"></div>
+  <details class="solution">
+    <p>By Bernoulli's inequality, $1.02^n \ge 1 + 0.02n$, and this is at least $10$ if $0.02n \ge 9$, that is, $n \ge 450$. So for $n \ge 450$, certainly $1.02^n \ge 10$. Trying it on a calculator, $1.02^{116} \approx 9.94$ and $1.02^{117} \approx 10.14$, so the actual threshold is $117$—the Bernoulli estimate is crude, because the right-hand side grows only “evenly,” by $0.02$ per step, while the left-hand side grows faster and faster.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Let $S_n = \displaystyle\sum_{k=1}^{n} \frac{1}{(2k-1)(2k+1)}$. Find a closed formula for $S_n$, and find its least upper bound. What is the smallest $n$ for which $S_n \gt 0.49$?</p>
+  <div class="check" data-answer="25" data-label="$n=$"></div>
+  <details class="hint"><p>$\frac{1}{2k-1} - \frac{1}{2k+1} = \frac{2}{(2k-1)(2k+1)}$.</p></details>
+  <details class="solution">
+    <p>By the hint,
+    $$\begin{aligned}&\frac{1}{(2k-1)(2k+1)} =\\ &= \frac12\Bigl(\frac{1}{2k-1} - \frac{1}{2k+1}\Bigr),\end{aligned}$$
+    so the sum telescopes:
+    $$\begin{aligned}S_n &= \frac12\Bigl(1 - \frac13 + \frac13 - \frac15 + \dots\\ &\qquad + \frac{1}{2n-1} - \frac{1}{2n+1}\Bigr)\\ &= \frac12\Bigl(1 - \frac{1}{2n+1}\Bigr) = \frac{n}{2n+1}.\end{aligned}$$
+    The terms are positive, so $(S_n)$ is strictly increasing, and $S_n \lt \frac12$. If $K \lt \frac12$, then
+    $$S_n = \frac12 - \frac{1}{2(2n+1)} \gt K$$ whenever $2n + 1 \gt \frac{1}{1 - 2K}$,
+    and such an $n$ exists—so $\frac12$ is the least upper bound.</p>
+    <p>$$\begin{aligned}S_n \gt 0.49 &\iff n \gt 0.49(2n + 1)\\ &\iff 0.02n \gt 0.49\\ &\iff n \gt 24.5.\end{aligned}$$ The smallest such $n$ is $25$: $S_{25} = \frac{25}{51} \approx 0.4902$, while $S_{24} = \frac{24}{49} \approx 0.4898$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Let $a_1 = 1$ and $a_{n+1} = \sqrt{6 + a_n}$. Prove that $1 \le a_n \lt 3$ for every $n$, and that the sequence is strictly increasing.</p>
+  <details class="hint"><p>For which nonnegative $L$ is $L = \sqrt{6 + L}$ true? For monotonicity, examine the difference $a_{n+1}^2 - a_n^2$, and factor it.</p></details>
+  <details class="solution">
+    <p><strong>The bound, by induction.</strong> $a_1 = 1$, and $1 \le 1 \lt 3$. If $1 \le a_k \lt 3$, then $7 \le 6 + a_k \lt 9$, and by the monotonicity of the square root, $\sqrt7 \le a_{k+1} \lt 3$; since $\sqrt 7 \gt 1$, we get $1 \le a_{k+1} \lt 3$. So $1 \le a_n \lt 3$ for every $n$.</p>
+    <p><strong>Monotonicity.</strong> The terms are positive, so it is enough to show that $a_{n+1}^2 \gt a_n^2$:
+    $$\begin{aligned}a_{n+1}^2 - a_n^2 &= 6 + a_n - a_n^2\\ &= (3 - a_n)(2 + a_n).\end{aligned}$$
+    (Check: $(3 - a_n)(2 + a_n) = 6 + 3a_n - 2a_n - a_n^2$.) Because of the bound, $3 - a_n \gt 0$ and $2 + a_n \gt 0$, so the difference is positive, and $a_{n+1} \gt a_n$. (The conjectured bound: $L^2 = 6 + L$, $(L - 3)(L + 2) = 0$, $L = 3$. Terms: $1,\ 2.6458,\ 2.9404,\ 2.9900,\ \ldots$)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>Now let $a_1 = 3$ and $a_{n+1} = \sqrt{2 + a_n}$. Prove that every term is greater than $2$ and that the sequence is strictly decreasing. What is an upper bound of the sequence?</p>
+  <details class="solution">
+    <p><strong>Lower bound, by induction.</strong> $a_1 = 3 \gt 2$. If $a_k \gt 2$, then $2 + a_k \gt 4$, so $a_{k+1} = \sqrt{2 + a_k} \gt \sqrt4 = 2$. So every term is greater than $2$.</p>
+    <p><strong>Monotonicity.</strong> $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n)$. Now $2 - a_n \lt 0$ and $1 + a_n \gt 0$, so the product is negative; hence $a_{n+1}^2 \lt a_n^2$, and since the terms are positive, $a_{n+1} \lt a_n$ (part b) of the lemma). The sequence is strictly decreasing, so it is bounded above; one upper bound (which is also its largest term) is $a_1 = 3$. So $2 \lt a_n \le 3$ for every $n$. (Terms: $3,\ 2.2361,\ 2.0582,\ 2.0145,\ \ldots$—you can also see this in the cobweb diagram by starting from $a_1 = 3$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that for every integer $n \ge 2$,
+  $$1 + \frac{1}{2^2} + \frac{1}{3^2} + \dots + \frac{1}{n^2} \lt 2 - \frac1n.$$
+  What does this tell us about the partial sums of the sequence $\frac{1}{k^2}$?</p>
+  <details class="hint"><p>By induction, the stronger statement is easier to prove than the statement “$\lt 2$”! In the inductive step you have to show that $\frac{1}{(k+1)^2} \lt \frac1k - \frac{1}{k+1}$.</p></details>
+  <details class="solution">
+    <p><em>Base case:</em> $n = 2$: the left-hand side is $1 + \frac14 = \frac54$, the right-hand side is $2 - \frac12 = \frac32$, and $\frac54 \lt \frac32$. True.</p>
+    <p><em>Inductive step:</em> suppose that $S_k \lt 2 - \frac1k$ for some $k \ge 2$, where $S_k$ is the sum of the first $k$ terms. Then
+    $$\begin{aligned}S_{k+1} &= S_k + \frac{1}{(k+1)^2}\\ &\lt 2 - \frac1k + \frac{1}{(k+1)^2}.\end{aligned}$$
+    It is enough to show that this is at most $2 - \frac{1}{k+1}$, that is, $$\frac{1}{(k+1)^2} \le \frac1k - \frac1{k+1} = \frac{1}{k(k+1)}.$$ This is true, since $k(k+1) \lt (k+1)^2$, and of two fractions with the same numerator, the one with the larger positive denominator is smaller. So $S_{k+1} \lt 2 - \frac{1}{k+1}$.</p>
+    <p><em>Consequence:</em> the partial sums of the sequence $\frac1{k^2}$ are strictly increasing and bounded above; $2$ is an upper bound. Compare this with the harmonic sequence: there the terms “shrink more slowly,” and the sum is unbounded.</p>
+    <p><em>Remark:</em> the direct statement “$S_n \lt 2$” could not be proved by induction: the assumption $S_k \lt 2$ does not imply $S_k + \frac{1}{(k+1)^2} \lt 2$. The stronger statement gives a stronger assumption—this is a common trick in induction.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>(Heron's method.) Let $a_1 = 2$ and
+  $$a_{n+1} = \frac12\Bigl(a_n + \frac{2}{a_n}\Bigr).$$</p>
+  <p>a) Prove that every term is a positive rational number and that $a_n^2 \gt 2$.</p>
+  <p>b) Prove that the sequence is strictly decreasing.</p>
+  <p>c) Compute $a_2$, $a_3$, and $a_4$ as fractions, and compare them with $\sqrt2$.</p>
+  <details class="hint"><p>Use a common denominator: $$a_{n+1}^2 - 2 = \frac{(a_n^2 - 2)^2}{4a_n^2}.$$</p></details>
+  <details class="solution">
+    <p>a) By induction: $a_1 = 2$ is a positive rational number. If $a_k$ is a positive rational number, then so is $a_k + \frac{2}{a_k}$, and so is half of it. Furthermore, $a_{k+1} = \frac{a_k^2 + 2}{2a_k}$, so
+    $$\begin{aligned}a_{k+1}^2 - 2 &= \frac{(a_k^2 + 2)^2 - 8a_k^2}{4a_k^2}\\ &= \frac{(a_k^2 - 2)^2}{4a_k^2} \ge 0.\end{aligned}$$
+    (In the numerator, $(a_k^2 + 2)^2 - 8a_k^2 = a_k^4 - 4a_k^2 + 4 = (a_k^2 - 2)^2$.) Equality could hold only if $a_k^2 = 2$, but $a_k$ is rational and $\sqrt2$ is irrational, so $a_k^2 \ne 2$. Hence $a_{k+1}^2 \gt 2$ (and $a_1^2 = 4 \gt 2$ is also true).</p>
+    <p>b) $$a_{n+1} - a_n = \frac{a_n^2 + 2}{2a_n} - a_n = \frac{2 - a_n^2}{2a_n}.$$ By a), the numerator is negative and the denominator is positive, so $a_{n+1} \lt a_n$.</p>
+    <p>c) $$\begin{aligned}a_2 &= \tfrac12(2 + 1) = \tfrac32,\\ a_3 &= \tfrac12\bigl(\tfrac32 + \tfrac43\bigr) = \tfrac{17}{12} \approx 1.41667,\\ a_4 &= \tfrac12\bigl(\tfrac{17}{12} + \tfrac{24}{17}\bigr) = \tfrac{577}{408} \approx 1.4142157,\end{aligned}$$ while $\sqrt2 \approx 1.4142136$. So the sequence stays above $\sqrt2$ (since $a_n^2 \gt 2$ and $a_n \gt 0$), is strictly decreasing, and approaches $\sqrt2$ extremely fast: $a_4$ is already accurate to $5$ decimal places. This is the square-root method of Heron of Alexandria, from antiquity.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Let $a_1 = 1$ and $a_{n+1} = a_n + \frac{1}{a_n}$.</p>
+  <p>a) Prove that every term of the sequence is positive and that the sequence is strictly increasing.</p>
+  <p>b) Prove that $a_n^2 \ge 2n - 1$ for every $n$.</p>
+  <p>c) Show that the sequence is not bounded above and that $a_{50} \gt 9.9$.</p>
+  <details class="hint"><p>Square the recursion: $a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2}$.</p></details>
+  <details class="solution">
+    <p>a) By induction: $a_1 = 1 \gt 0$, and if $a_k \gt 0$, then $\frac{1}{a_k} \gt 0$, so $a_{k+1} = a_k + \frac1{a_k} \gt 0$. Then $a_{n+1} - a_n = \frac{1}{a_n} \gt 0$, so the sequence is strictly increasing.</p>
+    <p>b) Squaring the recursion gives $a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2} \gt a_n^2 + 2$. Induction: $a_1^2 = 1 = 2 \cdot 1 - 1$. If $a_k^2 \ge 2k - 1$, then $a_{k+1}^2 \gt a_k^2 + 2 \ge 2k + 1 = 2(k+1) - 1$.</p>
+    <p>c) Since the terms are positive, $a_n \ge \sqrt{2n - 1}$. If $K \gt 0$ is arbitrary, choose an $n$ with $2n - 1 \gt K^2$; then $a_n \ge \sqrt{2n-1} \gt K$. So there is no upper bound. In particular, $a_{50}^2 \ge 99 \gt 98.01 = 9.9^2$, so (both numbers being positive) $a_{50} \gt 9.9$. (The actual value is $a_{50} \approx 10.08$.)</p>
+    <p><em>Fun fact:</em> the difference between consecutive terms, $\frac{1}{a_n}$, keeps getting smaller—yet the sequence grows without bound, just like the partial sums of the harmonic sequence.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>a) Prove that if $h \ge 0$, then for every positive integer $n$,
+  $$(1 + h)^n \ge 1 + nh + \frac{n(n-1)}{2}h^2.$$</p>
+  <p>b) Use this to show that the sequence $b_n = \frac{1.1^n}{n}$ is not bounded above.</p>
+  <details class="hint"><p>Part a) follows the pattern of the proof of Bernoulli's inequality: multiply the inductive hypothesis by $(1 + h)$, and drop the $h^3$ term. In part b), $h = 0.1$; drop the first two terms.</p></details>
+  <details class="solution">
+    <p>a) <em>Base case:</em> $n = 1$: $1 + h \ge 1 + h + 0$. True. <em>Inductive step:</em> if $(1 + h)^k \ge 1 + kh + \frac{k(k-1)}{2}h^2$, then multiplying by the nonnegative number $1 + h$:
+    $$\begin{aligned}
+    &(1+h)^{k+1}\\
+    &\ge \Bigl(1 + kh + \tfrac{k(k-1)}{2}h^2\Bigr)(1 + h)\\
+    &= 1 + (k+1)h + \Bigl(\tfrac{k(k-1)}{2} + k\Bigr)h^2\\
+    &\qquad + \tfrac{k(k-1)}{2}h^3\\
+    &\ge 1 + (k+1)h + \tfrac{(k+1)k}{2}h^2,
+    \end{aligned}$$
+    because $$\frac{k(k-1)}{2} + k = \frac{(k+1)k}{2},$$ and $\frac{k(k-1)}{2}h^3 \ge 0$ (here we used that $h \ge 0$). This is the statement for $n = k + 1$.</p>
+    <p>b) Choosing $h = 0.1$ and dropping the first two (positive) terms:
+    $$1.1^n \ge \frac{n(n-1)}{2}\cdot 0.01 = \frac{n(n-1)}{200},$$
+    so
+    $$b_n = \frac{1.1^n}{n} \ge \frac{n - 1}{200}.$$
+    If $K$ is arbitrary and $n \gt 200K + 1$, then $b_n \ge \frac{n-1}{200} \gt K$. So the sequence is not bounded above. (Plain Bernoulli's inequality would not have been enough for this: from it we only get $b_n \ge \frac1n + 0.1$.)</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>For a sequence it is enough to compare <strong>consecutive terms</strong>: $a_{n+1} \gt a_n$ for every $n$ $\iff$ the sequence is strictly increasing. We decide monotonicity from the sign of $a_{n+1} - a_n$ or—for positive terms—by comparing $\frac{a_{n+1}}{a_n}$ with $1$.</li>
+    <li>A sequence is <strong>bounded above</strong> if $\exists K\ \forall n\colon a_n \le K$; it is <strong>bounded</strong> if it is bounded both below and above. An increasing sequence is bounded below (by $a_1$).</li>
+    <li>The <strong>least upper bound</strong> is an upper bound such that no smaller number is an upper bound. It may be the largest term of the sequence, but it may also be a number that no term reaches (e.g., $2$ for $2 - \frac{3}{n+1}$).</li>
+    <li>For a recursive sequence we prove the bound <strong>by induction</strong> and use it to prove monotonicity: for $a_1 = 0$, $a_{n+1} = \sqrt{2 + a_n}$ we have $0 \le a_n \lt 2$, the sequence is strictly increasing, and its least upper bound is $2$.</li>
+    <li>The <strong>sequence of partial sums</strong> is $S_n = a_1 + \dots + a_n$; $a_n = S_n - S_{n-1}$ ($n \ge 2$), $a_1 = S_1$. For positive terms, $(S_n)$ is strictly increasing. The sums of $\frac{1}{k(k+1)}$ telescope and stay below $1$, whereas the partial sums of the harmonic sequence are unbounded.</li>
+    <li><strong>Bernoulli's inequality:</strong> for $h \ge -1$, $(1 + h)^n \ge 1 + nh$. Consequence: for $q \gt 1$, $q^n$ is unbounded; for $0 \lt q \lt 1$, $q^n$ eventually becomes smaller than any given positive number.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

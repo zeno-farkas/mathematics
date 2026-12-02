@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursions and the Catalan Numbers</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-combinatorics-10">
+<main class="lesson">
+
+<h1>Recursions and the Catalan Numbers</h1>
+<p class="lead">Four counting problems that seem to have nothing in common—parentheses, lattice paths, products, and cutting polygons into triangles—all have the same answer: $1, 1, 2, 5, 14, 42, \ldots$ In this lesson we will understand why: we set up a common recursion for them, derive a closed formula with the reflection principle, and also carry them into one another directly by bijections. Along the way we practice one of the most important tools for competition problems: setting up a recursion systematically.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's ask four questions, each for a small case.</p>
+<ol>
+  <li><strong>Parentheses.</strong> In how many ways can you write $3$ opening and $3$ closing parentheses in a row so that you get a “balanced&rdquo; sequence, that is, every closing parenthesis has a still-unclosed partner before it? The sequence $()(())$ is balanced; $())(()$ is not.</li>
+  <li><strong>Lattice paths.</strong> How many paths made of steps to the right and steps up lead from the point $(0,\,0)$ to the point $(3,\,3)$ without ever going above the main diagonal $y = x$?</li>
+  <li><strong>Products.</strong> In the expression $a - b - c - d$, we specify the order of the subtractions with parentheses, for example $(a - b) - (c - d)$ or $a - ((b - c) - d)$. How many parenthesizations are there? (Subtraction is not associative, so these generally give different values.)</li>
+  <li><strong>Polygons.</strong> In how many ways can a convex pentagon be cut into triangles by nonintersecting diagonals?</li>
+</ol>
+<p>All four answers are $5$. If we increase the size by one ($4$ pairs of parentheses, endpoint $(4,\,4)$, five factors, a hexagon), all four answers become $14$; at the next step, $42$. This can't be a coincidence. By the end of the lesson we will see that the four problems are four costumes of <em>the same structure</em>, and that the common answer also has a closed form:
+$$C_n = \frac{1}{n+1}\binom{2n}{n}.$$</p>
+
+<h2>Four Costumes, One Sequence</h2>
+
+<h3>Balanced parenthesis sequences and Dyck paths</h3>
+<div class="box def" data-title="balanced parenthesis sequence">
+  <p>A sequence of $n$ opening and $n$ closing parentheses is a <strong>balanced parenthesis sequence</strong> if each of its prefixes (its first few symbols) contains at least as many opening parentheses as closing ones.</p>
+</div>
+<p>The condition says that, reading from left to right, we never close a parenthesis that we have not yet opened; and at the end, since the two counts are equal, every parenthesis has been closed. The sequence $())(()$ is not balanced because its prefix $())$ contains two closing parentheses and only one opening one.</p>
+
+<p>Instead of parentheses we can also write letters: let the opening parenthesis be E and the closing one N. Then the condition is about an <strong>E–N word</strong>, and—as in the lesson <a href="../6/6-combinatorics-01.html">Bijections and Combinatorial Proofs</a>—we can draw the word as a lattice path: E is a step to the right (east), N a step up (north). In a prefix, the number of E's is the $x$-coordinate and the number of N's is the $y$-coordinate, so the condition says that $y \le x$ at every point the path reaches: the path never goes above the main diagonal.</p>
+
+<div class="box def" data-title="Dyck path, Catalan number">
+  <p>A <strong>Dyck path</strong> with $2n$ steps is an E–N word containing $n$ E's and $n$ N's in which every prefix contains at least as many E's as N's. (As a lattice path: a path from the point $(0,\,0)$ to the point $(n,\,n)$ that never goes above the main diagonal.)</p>
+  <p>The number of Dyck paths with $2n$ steps is denoted by $C_n$ and is called the $n$th <strong>Catalan number</strong>. By convention $C_0 = 1$: the empty word is the only Dyck path with $0$ steps.</p>
+</div>
+
+<p>A third picture, the <strong>mountain range</strong>, is often even more intuitive: for E we take one step up and to the right ($\nearrow$), for N one step down and to the right ($\searrow$). After a prefix, the <em>height</em> is the difference between the number of E's and the number of N's, $x - y$, that is, the “distance&rdquo; of the lattice path from the main diagonal. For a Dyck path, the mountain range starts on the baseline, ends on it, and never dips below it in between. (We get the mountain range from the lattice path by a rotation, a reflection, and a scaling; the main diagonal becomes the baseline.)</p>
+<figure class="svg">
+<svg viewBox="0 0 560 150" role="img" aria-label="The five mountain ranges for n = 3, each with its balanced parenthesis sequence and E–N word">
+  <line x1="4" y1="84" x2="108" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="4" y1="68" x2="108" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="4" y1="52" x2="108" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="4" y1="36" x2="108" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="8,84 24,68 40,52 56,36 72,52 88,68 104,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="8" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="24" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="40" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="56" cy="36" r="2.6" fill="var(--blue)"/>
+  <circle cx="72" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="88" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="104" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="56" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">((()))</text>
+  <text x="56" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">EEENNN</text>
+  <line x1="116" y1="84" x2="220" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="116" y1="68" x2="220" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="116" y1="52" x2="220" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="116" y1="36" x2="220" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="120,84 136,68 152,52 168,68 184,52 200,68 216,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="120" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="136" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="152" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="168" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="184" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="200" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="216" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="168" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">(()())</text>
+  <text x="168" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">EENENN</text>
+  <line x1="228" y1="84" x2="332" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="228" y1="68" x2="332" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="228" y1="52" x2="332" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="228" y1="36" x2="332" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="232,84 248,68 264,52 280,68 296,84 312,68 328,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="232" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="248" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="264" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="280" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="296" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="312" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="328" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="280" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">(())()</text>
+  <text x="280" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">EENNEN</text>
+  <line x1="340" y1="84" x2="444" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="340" y1="68" x2="444" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="340" y1="52" x2="444" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="340" y1="36" x2="444" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="344,84 360,68 376,84 392,68 408,52 424,68 440,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="344" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="360" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="376" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="392" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="408" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="424" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="440" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="392" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">()(())</text>
+  <text x="392" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">ENEENN</text>
+  <line x1="452" y1="84" x2="556" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="452" y1="68" x2="556" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="452" y1="52" x2="556" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="452" y1="36" x2="556" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="456,84 472,68 488,84 504,68 520,84 536,68 552,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="456" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="472" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="488" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="504" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="520" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="536" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="552" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="504" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">()()()</text>
+  <text x="504" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">ENENEN</text>
+</svg>
+  <figcaption>The $C_3 = 5$ Dyck paths with six steps, drawn as mountain ranges, with the corresponding balanced parenthesis sequence and E–N word below each. A parenthesis sequence and a Dyck path are <em>the same</em> object: “(&rdquo; becomes E, and “)&rdquo; becomes N.</figcaption>
+</figure>
+
+<p>The small cases: $C_1 = 1$ (EN), $C_2 = 2$ (EENN and ENEN), $C_3 = 5$ (in the figure). The simplest method, listing them all, is already tiresome for $n = 4$ and hopeless for $n = 10$—we need a recursion.</p>
+
+<h3>Full parenthesizations of products</h3>
+<p>Imagine a “multiplication&rdquo; that is not associative (like subtraction, division, or exponentiation). Then the expression $x_0 x_1 \cdots x_n$ makes sense only if we use parentheses to say in what order the operations are performed.</p>
+<div class="box def" data-title="full parenthesization">
+  <p>The full parenthesization of a single factor is the factor itself. A <strong>full parenthesization</strong> of the product $x_0 x_1 \cdots x_n$ ($n \ge 1$) has the form $(U)(V)$, where for some $0 \le k \lt n$, $U$ is a full parenthesization of $x_0 \cdots x_k$ and $V$ is a full parenthesization of $x_{k+1} \cdots x_n$. The product $U \cdot V$ is the <em>last multiplication</em>. We do not write the parentheses around a single letter or the outermost pair.</p>
+  <p>The number of full parenthesizations of a product of $n + 1$ factors is denoted by $Z_n$; $Z_0 = 1$.</p>
+</div>
+<p>For example, $Z_1 = 1$ ($ab$), $Z_2 = 2$ ($(ab)c$ and $a(bc)$), and the parenthesizations of a product of four factors are
+$$\begin{gathered}((ab)c)d,\quad (a(bc))d,\quad (ab)(cd),\\ a((bc)d),\quad a(b(cd)),\end{gathered}$$
+so $Z_3 = 5$. A product of $n + 1$ factors always involves exactly $n$ multiplications—the parenthesization only determines their order.</p>
+
+<h3>Triangulations of convex polygons</h3>
+<div class="box def" data-title="triangulation">
+  <p>A <strong>triangulation</strong> of a convex polygon is a choice of some of its diagonals such that no two of the chosen diagonals share an interior point (a common endpoint is allowed) and they cut the polygon into triangles. The number of triangulations of a convex $(n+2)$-gon is denoted by $T_n$. By convention $T_0 = 1$: the “2-gon&rdquo; is a segment, which has exactly one (empty) triangulation.</p>
+</div>
+<p>$T_1 = 1$ (the triangle itself), $T_2 = 2$ (either of the two diagonals of a quadrilateral), and for the pentagon $T_3 = 5$: the two diagonals from any one vertex work, and there are no others. It is useful to know how many pieces a triangulation consists of.</p>
+
+<div class="box lemma" data-title="the parts of a triangulation">
+  <p>Every triangulation of a convex $(n+2)$-gon ($n \ge 1$) contains exactly $n$ triangles and $n - 1$ diagonals.</p>
+</div>
+<div class="box proof">
+  <p>The vertices of the triangles are vertices of the polygon, and the angles of the triangles together fill exactly the angles of the polygon. If there are $t$ triangles, comparing angle sums gives $t \cdot 180° = (n + 2 - 2)\cdot 180°$, so $t = n$.</p>
+  <p>Counting the sides of the triangles gives $3n$. In this count every side of the polygon appears once (it belongs to one triangle), and every chosen diagonal appears twice (there is a triangle on each side of it). If there are $d$ diagonals, then $3n = (n+2) + 2d$, that is, $d = n - 1$.</p>
+</div>
+
+<h2>The Recursion by First Return</h2>
+<p>We already know the basic idea of recursive counting from the lesson <a href="../4/4-combinatorics-03.html">Recursion in Counting</a>: we break an object, according to a well-chosen distinguished element, into smaller objects of the same type. For climbing stairs, this was the first step. For a Dyck path the first step is always E, which by itself tells us nothing. Much more telling is <em>where the path first returns</em> to the baseline.</p>
+
+<div class="box thm" data-title="the Catalan recurrence">
+  <p>$C_0 = 1$, and for every integer $n \ge 0$,
+  $$\begin{aligned}C_{n+1} &= \sum_{k=0}^{n} C_k\, C_{n-k}\\ &= C_0 C_n + C_1 C_{n-1} + \dots + C_n C_0.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $w$ be a Dyck path with $2n + 2$ steps, and let $h_i$ denote the height after the first $i$ steps; $h_0 = 0$, $h_{2n+2} = 0$, and $h_i \ge 0$ for all $i$. Let $2m$ be the smallest positive index with $h_{2m} = 0$—this is the <strong>first return</strong>. (The height changes by $1$ at every step, so it can be $0$ only after an even number of steps.)</p>
+  <p>The first step is E (because $h_1 \ge 0$), and step $2m$ is N: $h_{2m-1}$ could be $1$ or $-1$, but it is not negative. During the $2m - 2$ steps in between, the height is at least $1$ (if it were $0$, that would be an earlier return). So $w$ can be written uniquely in the form
+  $$w = \text{E}\; A\; \text{N}\; B,$$
+  where $A$ consists of steps $2$ through $2m-1$ and $B$ is the part after step $2m$. Shifting $A$ down one level gives a Dyck path, since it starts at level $1$, ends there, and never goes below it; let the length of $A$ be $2k$, where $k = m - 1 \in \{0, 1, \ldots, n\}$. The part $B$ starts on the baseline, ends there, and never goes below it in between, so it is a Dyck path with $2n - 2k$ steps.</p>
+  <p>Conversely, if $0 \le k \le n$, $A$ is any Dyck path with $2k$ steps, and $B$ is any Dyck path with $2(n-k)$ steps, then $\mathrm{E}A\mathrm{N}B$ is a Dyck path with $2n + 2$ steps whose first return occurs exactly after step $2k+2$ (during $A$ the height is at least $1$). The two maps are inverses of each other, so the number of paths whose first return is at step $2k+2$ is $C_k C_{n-k}$. Since every path has exactly one first return, adding these up over $k = 0, 1, \ldots, n$ gives $C_{n+1}$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.8,7.3,16.8,-3.3" data-hint="The “Random path&rdquo; button draws a new path, and the “k + 1&rdquo; button moves the position of the first return; use the slider to set the length of the path.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const H = 5, NMAX = 8, sw = narrow ? 3 : 4.5;
+    const sub = (k) => String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+    const Cat = [1];
+    for (let n = 0; n < 12; n++) { let s = 0; for (let k = 0; k <= n; k++) s += Cat[k] * Cat[n - k]; Cat.push(s); }
+    for (let h = 1; h <= H; h++) b.create('segment', [[0, h], [2 * NMAX, h]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    for (let x = 0; x <= 2 * NMAX; x++) b.create('segment', [[x, 0], [x, H]], {...fx, strokeColor: C.grid, strokeWidth: 1, dash: 1});
+    b.create('segment', [[-0.4, 0], [2 * NMAX + 0.4, 0]], {...fx, strokeColor: C.muted, strokeWidth: 2});
+    const sl = b.create('slider', [[narrow ? 9.4 : 10.4, 6.5], [narrow ? 12.8 : 13.4, 6.5], [1, 6, NMAX]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [narrow ? 13.4 : 13.9, 6.5, () => 'n = ' + Math.round(sl.Value())], {...fx, fontSize: fs, anchorY: 'middle'});
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const height = (w) => { let h = 0, m = 0; for (const c of w) { h += c === 'E' ? 1 : -1; if (h < 0) return -1; m = Math.max(m, h); } return m; };
+    const rnd = (k, cap) => { if (k === 0) return []; for (;;) { const w = shuffle([...Array(k).fill('E'), ...Array(k).fill('N')]); const h = height(w); if (h >= 0 && h <= cap) return w; } };
+    let st = {n: 6, k: 2, A: 'EENN'.split(''), B: 'ENEENN'.split('')};
+    const decompose = (w, n) => { let h = 0, r = 0; for (let i = 0; i < w.length; i++) { h += w[i] === 'E' ? 1 : -1; if (h === 0) { r = i + 1; break; } } return {n, k: (r - 2) / 2, A: w.slice(1, r - 1), B: w.slice(r)}; };
+    const fresh = (n) => { st = decompose(rnd(n, H), n); };
+    const cur = () => { const n = Math.round(sl.Value()); if (n !== st.n) fresh(n); return st; };
+    const pts = () => { const s = cur(), w = ['E', ...s.A, 'N', ...s.B]; let x = 0, y = 0; const P = [[0, 0]]; for (const c of w) { x++; y += c === 'E' ? 1 : -1; P.push([x, y]); } return P; };
+    const kind = (i) => { const s = cur(), r = 2 * s.k + 2; if (i >= 2 * s.n) return 'none'; if (i === 0 || i === r - 1) return 'red'; return i < r - 1 ? 'orange' : 'blue'; };
+    for (let i = 0; i < 2 * NMAX; i++) for (const col of ['red', 'orange', 'blue']) {
+      const q = (j, d) => () => { const P = pts(); return P[Math.min(i + j, P.length - 1)][d]; };
+      b.create('segment', [[q(0, 0), q(0, 1)], [q(1, 0), q(1, 1)]], {...fx, strokeColor: C[col], strokeWidth: sw, lineCap: 'round', visible: () => kind(i) === col});
+    }
+    b.create('point', [() => 2 * cur().k + 2, 0], {...fx, name: 'V', size: narrow ? 4 : 5, color: C.red, label: {offset: [-4, -16], fontSize: fs + 1, strokeColor: C.red}});
+    const span = (col, t) => '<span style="color:' + col + '">' + t + '</span>';
+    b.create('text', [-0.6, -0.95, () => { const s = cur(); return 'Path: ' + span(C.red, 'E') + span(C.orange, s.A.join('')) + span(C.red, 'N') + span(C.blue, s.B.join('')); }],
+      {...fx, fontSize: fs, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    b.create('text', [-0.6, -1.85, () => { const s = cur(); return 'first return (V): after step ' + (2 * s.k + 2) + ', k = ' + s.k; }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, -2.75, () => { const s = cur(), a = s.k, c = s.n - 1 - s.k; return 'such paths: C' + sub(a) + '·C' + sub(c) + ' = ' + Cat[a] + '·' + Cat[c] + ' = ' + Cat[a] * Cat[c] + ' (in total C' + sub(s.n) + ' = ' + Cat[s.n] + ')'; }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('button', [-0.6, 6.5, 'Random path', () => { fresh(Math.round(sl.Value())); b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [narrow ? 4.6 : 4.2, 6.5, 'k + 1', () => { const s = cur(), k = (s.k + 1) % s.n; st = {n: s.n, k, A: rnd(k, H - 1), B: rnd(s.n - 1 - k, H)}; b.update(); }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>The decomposition by first return. The red E step and its matching red N step (at the point $V$ we return to the baseline for the first time) enclose an orange Dyck path $A$, which is followed by the blue Dyck path $B$. In the language of parentheses: the partner of the first opening parenthesis splits the sequence into the form $(A)B$. In the figure the path has $2n$ steps, so here the recursion appears in the form $C_n = \sum_{k=0}^{n-1} C_kC_{n-1-k}$ ($n$ stands in place of the $n+1$ of the theorem).</figcaption>
+</figure>
+
+<p>With the recursion, the Catalan numbers can be computed quickly. For example,
+$$\begin{aligned}C_4 &= C_0C_3 + C_1C_2 + C_2C_1 + C_3C_0\\ &= 5 + 2 + 2 + 5 = 14,\\ C_5 &= 14 + 5 + 4 + 5 + 14 = 42.\end{aligned}$$
+The symmetry ($C_kC_{n-k}$ and $C_{n-k}C_k$ are equal) cuts the work in half.</p>
+
+<table class="compact">
+  <tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr>
+  <tr><th>$C_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$5$</td><td>$14$</td><td>$42$</td><td>$132$</td><td>$429$</td><td>$1430$</td><td>$4862$</td><td>$16{,}796$</td></tr>
+</table>
+
+<h3>The same recursion for products and polygons</h3>
+<div class="box thm" data-title="three sequences, one recursion">
+  <p>$Z_0 = T_0 = 1$, and for every $n \ge 0$,
+  $$Z_{n+1} = \sum_{k=0}^{n} Z_k Z_{n-k}, \qquad T_{n+1} = \sum_{k=0}^{n} T_k T_{n-k}.$$
+  Consequently, $Z_n = T_n = C_n$ for every $n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Products.</strong> In every full parenthesization of the product $x_0 x_1 \cdots x_{n+1}$ ($n + 2$ factors), the last multiplication has the form $(x_0\cdots x_k)(x_{k+1}\cdots x_{n+1})$ for some $0 \le k \le n$. The left part, with $k + 1$ factors, can be parenthesized in $Z_k$ ways and the right part, with $n - k + 1$ factors, in $Z_{n-k}$ ways, independently of each other, and different values of $k$ give different parenthesizations. Hence $Z_{n+1} = \sum_k Z_kZ_{n-k}$.</p>
+  <p><strong>Polygons.</strong> Let the vertices of the convex $(n+3)$-gon be $P_0, P_1, \ldots, P_{n+2}$ in order, and call the side $P_0P_{n+2}$ the <em>base</em>. In a triangulation, the base is a side of exactly one triangle; the third vertex of this triangle is $P_{k+1}$ for some $0 \le k \le n$. This triangle cuts the polygon into two parts: the $(k+2)$-gon $P_0P_1\ldots P_{k+1}$ and the $(n-k+2)$-gon $P_{k+1}\ldots P_{n+2}$ (if $k = 0$ or $k = n$, one of the parts is just a side; this is what the convention $T_0 = 1$ expresses). None of the other diagonals can cross either of the segments $P_0P_{k+1}$ and $P_{k+1}P_{n+2}$, so each of them runs inside one of the parts, and we get triangulations of the two parts. Conversely, any triangulations of the two parts, together with the triangle $P_0P_{k+1}P_{n+2}$, form a triangulation. Hence the number of triangulations in which this third vertex is $P_{k+1}$ is $T_kT_{n-k}$, and $T_{n+1} = \sum_k T_kT_{n-k}$.</p>
+  <p><strong>Equality.</strong> The sequences $C_n$, $Z_n$, $T_n$ have the same initial term and the same recursion. By induction: if $Z_j = C_j$ for all $j \le n$, then $Z_{n+1} = \sum_k Z_kZ_{n-k} = \sum_k C_kC_{n-k} = C_{n+1}$; the inductive step needs <em>all</em> smaller indices, so we assume that all earlier terms agree. Similarly, $T_n = C_n$.</p>
+</div>
+
+<div class="box method" data-title="counting with recursion, systematically">
+  <ol>
+    <li><strong>Parameter.</strong> Name the number you are looking for ($a_n$), and decide exactly what $n$ means (half the number of steps? the number of factors minus one? the number of vertices minus two?).</li>
+    <li><strong>Distinguished element.</strong> Find an element that exists <em>uniquely</em> in every object and that, once known, splits the object into smaller pieces of the same type: the first return, the last multiplication, the triangle on the base, the partner of the first point.</li>
+    <li><strong>Checking the bijection.</strong> Each possible distinguished element together with each choice of pieces must correspond to exactly one object, and vice versa. The words “first&rdquo; and “last&rdquo; are what make the decomposition unique.</li>
+    <li><strong>Initial values.</strong> The boundary cases ($k = 0$, $k = n$) often give an “empty&rdquo; piece: let the number of such objects be $1$.</li>
+    <li><strong>Table, conjecture, proof.</strong> Compute the first few terms with the recursion, recognize the sequence or conjecture a closed form, then prove it (by induction or by a bijection).</li>
+  </ol>
+</div>
+
+<h2>The Closed Form via Reflection</h2>
+<p><strong>How could we come up with this?</strong> Let's compare the Catalan numbers with the number of <em>all</em> lattice paths from $(0,\,0)$ to $(n,\,n)$, which is $\binom{2n}{n}$:</p>
+<table class="compact">
+  <tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+  <tr><th>$\binom{2n}{n}$</th><td>$1$</td><td>$2$</td><td>$6$</td><td>$20$</td><td>$70$</td><td>$252$</td><td>$924$</td></tr>
+  <tr><th>$C_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$5$</td><td>$14$</td><td>$42$</td><td>$132$</td></tr>
+  <tr><th>ratio</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td></tr>
+</table>
+<p>The ratio is always exactly $n + 1$. So the conjecture is $C_n = \binom{2n}{n}/(n+1)$. To prove it, we count the bad paths, as we learned with the <a href="../6/6-combinatorics-01.html">reflection principle</a>.</p>
+
+<div class="box thm" data-title="closed form of the Catalan numbers">
+  <p>For every integer $n \ge 1$,
+  $$C_n = \binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n},$$
+  and the formula on the right also holds for $n = 0$.</p>
+</div>
+<div class="box proof">
+  <p>The number of lattice paths from $(0,\,0)$ to $(n,\,n)$ is $\binom{2n}{n}$ (we choose which $n$ of the $2n$ steps go up). A path is <em>bad</em> if it goes above the main diagonal somewhere, that is, if $y - x \ge 1$ at one of its points. Since $y - x$ changes by $1$ at each step and starts at $0$, a path is bad if and only if it has a point in common with the line $L\colon y = x + 1$.</p>
+  <p>For a bad path, let $T$ be its first point in common with $L$; reflect the part of the path between $(0,\,0)$ and $T$ across $L$ (this swaps the E and N steps), and leave the part after $T$ unchanged. The reflection of $(0,\,0)$ is $A'(-1,\,1)$, so we get a path from $A'$ to $(n,\,n)$. Conversely, every path starting at $A'$ has $y - x = 2$ at its start and $y - x = 0$ at its end, so somewhere $y - x = 1$, that is, the path meets $L$; reflecting it back up to the first common point gives a bad path. The two rules are inverses of each other (the reflected initial part has no earlier common point with $L$ either), so the number of bad paths equals the number of paths from $A'$ to $(n,\,n)$. These consist of $n + 1$ steps to the right and $n - 1$ steps up, so there are $\binom{2n}{n-1}$ of them.</p>
+  <p>Therefore $C_n = \binom{2n}{n} - \binom{2n}{n-1}$. Finally,
+  $$\begin{aligned}\binom{2n}{n-1} &= \frac{(2n)!}{(n-1)!\,(n+1)!}\\ &= \frac{n}{n+1}\binom{2n}{n},\end{aligned}$$
+  from which
+  $$C_n = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
+  The case $n = 0$: $\binom00 / 1 = 1 = C_0$.</p>
+</div>
+
+<figure class="svg small">
+<svg viewBox="0 0 380 310" role="img" aria-label="Reflecting a bad lattice path across the line y = x + 1 up to its first common point with the line">
+  <line x1="60" y1="270" x2="60" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="110" y1="270" x2="110" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="160" y1="270" x2="160" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="210" y1="270" x2="210" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="260" y1="270" x2="260" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="310" y1="270" x2="310" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="270" x2="310" y2="270" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="220" x2="310" y2="220" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="170" x2="310" y2="170" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="120" x2="310" y2="120" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="70" x2="310" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="95" y1="285" x2="325" y2="55" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="45" y1="285" x2="275" y2="55" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="327.5" y="49" font-size="15" fill="var(--fg-muted)" font-style="italic">y = x</text>
+  <text x="270" y="49" text-anchor="end" font-size="15" fill="var(--red)" font-style="italic">y = x + 1</text>
+  <polyline points="110,270 160,270 160,220 160,170 210,170 260,170 260,120 310,120 310,70" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="60,220 60,170 110,170 160,170" fill="none" stroke="var(--orange)" stroke-width="4" stroke-dasharray="8 5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="110" cy="270" r="5" fill="var(--blue)"/>
+  <text x="118" y="290" text-anchor="start" font-size="16" fill="var(--blue)" font-style="italic">A</text>
+  <circle cx="60" cy="220" r="5" fill="var(--orange)"/>
+  <text x="50" y="226" text-anchor="end" font-size="16" fill="var(--orange)" font-style="italic">A′</text>
+  <circle cx="310" cy="70" r="5" fill="currentColor"/>
+  <text x="319" y="88" text-anchor="start" font-size="16" fill="currentColor" font-style="italic">B</text>
+  <circle cx="160" cy="170" r="5" fill="var(--red)"/>
+  <text x="169" y="188" text-anchor="start" font-size="16" fill="var(--red)" font-style="italic">T</text>
+</svg>
+  <figcaption>The blue path ENNEENEN is bad: it first reaches the red line $y = x + 1$ at the point $T(1,\,2)$. The reflection of its part ENN from $A$ to $T$ is the orange part NEE, which starts at $A'(-1,\,1)$; from $T$ on, the two paths coincide.</figcaption>
+</figure>
+
+<div class="box cor" data-title="two bonuses">
+  <p>a) For every $n \ge 0$, $n + 1$ divides $\binom{2n}{n}$—since the quotient is the result of a count, it is an integer.</p>
+  <p>b) $C_{n+1} = \dfrac{2(2n+1)}{n+2}\, C_n$. (The proof is one of the problems.) This lets us move on to the next term with a single multiplication: $C_6 = \frac{22}{7}\cdot 42 = 132$.</p>
+</div>
+
+<div class="box history">
+  <p>The sequence turned up many times before it got a name. In a letter to Goldbach in $1751$, Leonhard Euler counted the triangulations of convex polygons and conjectured the closed formula; the recursion for triangulations was published by Johann Andreas von Segner in $1758$. The French-Belgian mathematician Eugène Catalan studied these numbers in $1838$ in connection with parenthesizations of products—the name comes from him. Richard Stanley's book, published in $2015$, lists more than two hundred different families of objects counted by the Catalan numbers.</p>
+</div>
+
+<h2>Bijections between Catalan Objects</h2>
+<p>The fact that the three sequences satisfy the same recursion already proves that they are equal. It is nicer, however—and often necessary in competitions—to give a <em>direct</em> correspondence. The key is the same as for the recursion:</p>
+<div class="box method" data-title="recursive bijection">
+  <p>If two families of objects break into smaller pieces in the same way (by the same “production rule&rdquo;), we get a bijection by matching the steps of the two decompositions with each other and applying the same rule to the pieces. That the map is a bijection follows by induction on the size of the pieces.</p>
+</div>
+
+<h3>Triangulations and parenthesizations</h3>
+<p>Let the convex polygon be $P_0, P_1, \ldots, P_{n+1}$ with base $P_0P_{n+1}$, and write the factors of the product on the other sides in order: the label of the side $P_iP_{i+1}$ is $x_i$ ($i = 0, \ldots, n$).</p>
+<div class="box thm" data-title="triangulation $\leftrightarrow$ parenthesization">
+  <p>Label the segments of the triangulation step by step: if the two sides of a triangle farther from the base have already received the labels $U$ and $V$ (in this order from left to right), let the label of its third side be $(U)(V)$. At the end of the process the label of the base is a full parenthesization of $x_0x_1\cdots x_n$, and this map is a one-to-one correspondence between the triangulations of the convex $(n+2)$-gon and the full parenthesizations of the product of $n+1$ factors.</p>
+  <p>Directly: a diagonal $P_iP_{j+1}$ of the triangulation corresponds to the partial product $x_i \cdots x_j$ of the parenthesization, and the triangles correspond to the multiplications.</p>
+</div>
+<div class="box proof">
+  <p>Induction on the number of vertices. The label of the “2-gon&rdquo; $P_iP_{i+1}$ is $x_i$, which is correct. In a polygon $P_i\ldots P_j$ ($j \ge i + 2$), the triangle on the base is $P_iP_{k}P_j$ for some $i \lt k \lt j$; it gives the base the label $(U)(V)$, where $U$ is the label of the base of the part $P_i\ldots P_k$ (the segment $P_iP_k$), and $V$ is the label of the base of the part $P_k\ldots P_j$ (the segment $P_kP_j$). By the inductive hypothesis, $U$ is a full parenthesization of $x_i\cdots x_{k-1}$, $V$ is a full parenthesization of $x_k\cdots x_{j-1}$, and the correspondence is one-to-one on both parts. The third vertex ($k$) of the triangle on the base determines exactly where the last multiplication is, so we get a bijection on the whole polygon as well. This is precisely matching the two decompositions of the recursion with each other.</p>
+</div>
+
+<figure class="svg">
+<svg viewBox="0 0 480 330" role="img" aria-label="The five triangulations of a pentagon with the corresponding parenthesizations of the product and Dyck words">
+  <polygon points="53,99.2 123.7,47.8 107,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="53,99.2 36.3,47.8 80,16 123.7,47.8 107,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="53" y1="99.2" x2="107" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="53" y1="99.2" x2="80" y2="16" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="53" y1="99.2" x2="123.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="32.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="50.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="109.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="127.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="80" y="132" text-anchor="middle" font-size="18" fill="var(--red)">((<tspan font-style="italic">a</tspan><tspan font-style="italic">b</tspan>)<tspan font-style="italic">c</tspan>)<tspan font-style="italic">d</tspan></text>
+  <text x="80" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">EEENNN</text>
+  <polygon points="213,99.2 283.7,47.8 267,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="213,99.2 196.3,47.8 240,16 283.7,47.8 267,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="213" y1="99.2" x2="267" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="196.3" y1="47.8" x2="283.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="213" y1="99.2" x2="283.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="192.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="210.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="269.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="287.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="240" y="132" text-anchor="middle" font-size="18" fill="var(--red)">(<tspan font-style="italic">a</tspan>(<tspan font-style="italic">b</tspan><tspan font-style="italic">c</tspan>))<tspan font-style="italic">d</tspan></text>
+  <text x="240" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">EENENN</text>
+  <polygon points="373,99.2 400,16 427,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="373,99.2 356.3,47.8 400,16 443.7,47.8 427,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="373" y1="99.2" x2="427" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="373" y1="99.2" x2="400" y2="16" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="400" y1="16" x2="427" y2="99.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="352.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="370.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="429.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="447.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="400" y="132" text-anchor="middle" font-size="18" fill="var(--red)">(<tspan font-style="italic">a</tspan><tspan font-style="italic">b</tspan>)(<tspan font-style="italic">c</tspan><tspan font-style="italic">d</tspan>)</text>
+  <text x="400" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">EENNEN</text>
+  <polygon points="133,264.2 116.3,212.8 187,264.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="133,264.2 116.3,212.8 160,181 203.7,212.8 187,264.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="133" y1="264.2" x2="187" y2="264.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="116.3" y1="212.8" x2="187" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="116.3" y1="212.8" x2="203.7" y2="212.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="112.2" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="130.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="189.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="207.8" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="160" y="297" text-anchor="middle" font-size="18" fill="var(--red)"><tspan font-style="italic">a</tspan>((<tspan font-style="italic">b</tspan><tspan font-style="italic">c</tspan>)<tspan font-style="italic">d</tspan>)</text>
+  <text x="160" y="320" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">ENEENN</text>
+  <polygon points="293,264.2 276.3,212.8 347,264.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="293,264.2 276.3,212.8 320,181 363.7,212.8 347,264.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="293" y1="264.2" x2="347" y2="264.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="320" y1="181" x2="347" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="276.3" y1="212.8" x2="347" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="272.2" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="290.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="349.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="367.8" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="320" y="297" text-anchor="middle" font-size="18" fill="var(--red)"><tspan font-style="italic">a</tspan>(<tspan font-style="italic">b</tspan>(<tspan font-style="italic">c</tspan><tspan font-style="italic">d</tspan>))</text>
+  <text x="320" y="320" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">ENENEN</text>
+</svg>
+  <figcaption>The five triangulations of the pentagon. The factors are on the upper sides ($a, b, c, d$ from left to right), the base is red, and the triangle on the base (the last multiplication) is shaded. For example, in the parenthesization $(ab)(cd)$, the partial products $ab$ and $cd$ are diagonals. Below each one is the Dyck word described in the next subsection.</figcaption>
+</figure>
+
+<h3>Parenthesizations and Dyck paths</h3>
+<p>The decomposition $\mathrm{E}A\mathrm{N}B$ of Dyck paths and the decomposition $(U)(V)$ have the same structure: a $U$ with $k + 1$ factors corresponds to an $A$ with $2k$ steps. So the recursive bijection is
+$$\begin{gathered}\psi(x_i) = \text{empty word},\\ \psi\big((U)(V)\big) = \text{E}\,\psi(U)\,\text{N}\,\psi(V).\end{gathered}$$
+For example, $\psi\big(((ab)c)d\big) = \text{E}\,\psi\big((ab)c\big)\,\text{N} = \text{E}\,\text{E}\psi(ab)\text{N}\,\text{N} = \text{EEENNN}$, and $\psi\big(a(b(cd))\big) = \text{ENENEN}$.</p>
+
+<div class="box note" data-title="without recursion, too">
+  <p>Write out the product so that <em>every</em> partial product (including the outermost one) is in parentheses, delete the closing parentheses, change the opening parentheses to E and the letters to N, and finally drop the last N. For example, $(ab)(cd)$ becomes $((ab)(cd))$, then $((ab(cd$, which gives EENNENN, and finally EENNEN—the same as the value of $\psi$. (By induction one can show that this procedure always gives $\psi$: the word before the deletion is one N longer than $\psi(U)$.)</p>
+</div>
+
+<figure class="geo" data-bbox="-4.2,4.95,4.2,-3.75" data-hint="Use the ◀ ▶ buttons to page through the triangulations, and the slider to set the number of vertices of the polygon.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15, fsd = narrow ? 11 : 13;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const R = 2.45, cy = 0.95, L = 'abcdef';
+    const sub = (k) => String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+    const wrap = (t) => (t.single ? t.p : '(' + t.p + ')');
+    const build = (i, j) => {
+      if (j === i + 1) return [{d: [], p: L[i], single: true, w: '', apex: -1}];
+      const res = [];
+      for (let k = i + 1; k < j; k++) for (const l of build(i, k)) for (const r of build(k, j)) {
+        const d = [...l.d, ...r.d];
+        if (k > i + 1) d.push([i, k, l.p]);
+        if (j > k + 1) d.push([k, j, r.p]);
+        res.push({d, p: wrap(l) + wrap(r), single: false, w: 'E' + l.w + 'N' + r.w, apex: k});
+      }
+      return res;
+    };
+    const lists = {}; for (let n = 3; n <= 5; n++) lists[n] = build(0, n + 1);
+    const sl = b.create('slider', [[-3.9, 4.45], [-2.3, 4.45], [3, 4, 5]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [-1.95, 4.45, () => 'n = ' + Math.round(sl.Value())], {...fx, fontSize: fs, anchorY: 'middle'});
+    let idx = 0;
+    const N = () => Math.round(sl.Value()), M = () => N() + 2;
+    const cur = () => { const l = lists[N()]; if (idx >= l.length) idx = 0; return l[idx]; };
+    const ang = (t) => (-90 - 180 / M() - 360 / M() * t) * Math.PI / 180;
+    const V = (k, rr = R) => [rr * Math.cos(ang(k)), cy + rr * Math.sin(ang(k))];
+    // triangle on the base
+    const tp = [() => V(0), () => V(cur().apex), () => V(M() - 1)].map((f) => b.create('point', [() => f()[0], () => f()[1]], {...fx, visible: false}));
+    b.create('polygon', tp, {...fx, fillColor: C.red, fillOpacity: C.fill, borders: {visible: false}, vertices: {visible: false}});
+    for (let k = 0; k < 6; k++) {
+      b.create('segment', [[() => V(k)[0], () => V(k)[1]], [() => V(k + 1)[0], () => V(k + 1)[1]]], {...fx, strokeColor: C.fg, strokeWidth: 2, visible: () => k < M() - 1});
+      const rr = () => R * Math.cos(Math.PI / M()) + 0.32;
+      b.create('text', [() => rr() * Math.cos(ang(k + 0.5)), () => cy + rr() * Math.sin(ang(k + 0.5)), L[k]],
+        {...fx, fontSize: fs + 2, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic', visible: () => k < M() - 1});
+    }
+    b.create('segment', [[() => V(0)[0], () => V(0)[1]], [() => V(M() - 1)[0], () => V(M() - 1)[1]]], {...fx, strokeColor: C.red, strokeWidth: 3.5});
+    for (let k = 0; k < 7; k++) {
+      b.create('point', [() => V(k)[0], () => V(k)[1]], {...fx, name: '', size: 2.5, color: C.fg, visible: () => k < M()});
+      b.create('text', [() => V(k, R + 0.42)[0], () => V(k, R + 0.42)[1], 'P' + sub(k)], {...fx, fontSize: fsd, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => k < M()});
+    }
+    for (let d = 0; d < 4; d++) {
+      const g = () => cur().d[d];
+      const e = (t, c) => () => (g() ? V(g()[t])[c] : 0);
+      b.create('segment', [[e(0, 0), e(0, 1)], [e(1, 0), e(1, 1)]], {...fx, strokeColor: C.blue, strokeWidth: 2.5, visible: () => !!g()});
+      b.create('text', [() => (g() ? (V(g()[0])[0] + V(g()[1])[0]) / 2 : 0), () => (g() ? (V(g()[0])[1] + V(g()[1])[1]) / 2 : 0), () => (g() ? g()[2] : '')],
+        {...fx, fontSize: fsd, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic;padding:0 2px;border-radius:3px;background:' + C.bg, visible: () => !!g()});
+    }
+    b.create('text', [-4.0, -2.15, () => 'product: <span style="color:' + C.red + ';font-style:italic">' + cur().p + '</span>'], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.0, -2.85, () => 'Dyck word: <span style="font-family:monospace">' + cur().w + '</span>'], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.0, -3.5, () => 'triangle on the base: P₀P' + sub(cur().apex) + 'P' + sub(M() - 1)], {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.muted});
+    b.create('text', [0.05, 4.45, () => (idx + 1) + ' / ' + lists[N()].length], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('button', [narrow ? 2.15 : 2.35, 4.45, '◀', () => { const l = lists[N()].length; idx = (idx + l - 1) % l; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [narrow ? 3.2 : 3.25, 4.45, '▶', () => { idx = (idx + 1) % lists[N()].length; b.update(); }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>The triangulations of a convex $(n+2)$-gon ($5$, $14$, and $42$ of them for $n = 3, 4, 5$, respectively). Each diagonal carries the partial product corresponding to it; the base (red) gets the whole product, and the triangle on the base is the last multiplication. Below is the Dyck word given by the bijection $\psi$.</figcaption>
+</figure>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="handshakes around a round table">
+  <p>$2n$ people sit around a round table. They all shake hands at the same time in pairs, each person with exactly one other person—a neighbor or someone farther away—but in such a way that no two arms cross (above the table, the hands reach toward each other in straight lines). In how many ways can they do this? Specifically, how many ways are there for $8$ people?</p>
+  <figure class="svg small">
+<svg viewBox="0 0 240 210" role="img" aria-label="Eight points on a circle, paired up by four nonintersecting chords">
+  <circle cx="120" cy="105" r="72" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <line x1="120" y1="33" x2="170.9" y2="155.9" stroke="var(--red)" stroke-width="2.5"/>
+  <line x1="170.9" y1="54.1" x2="192" y2="105" stroke="var(--orange)" stroke-width="2.5"/>
+  <line x1="120" y1="177" x2="69.1" y2="54.1" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="69.1" y1="155.9" x2="48" y2="105" stroke="var(--blue)" stroke-width="2.5"/>
+  <circle cx="120" cy="33" r="4" fill="currentColor"/>
+  <text x="120" y="21" text-anchor="middle" font-size="15" fill="currentColor">1</text>
+  <circle cx="170.9" cy="54.1" r="4" fill="currentColor"/>
+  <text x="182.9" y="47.1" text-anchor="middle" font-size="15" fill="currentColor">2</text>
+  <circle cx="192" cy="105" r="4" fill="currentColor"/>
+  <text x="209" y="110" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+  <circle cx="170.9" cy="155.9" r="4" fill="currentColor"/>
+  <text x="182.9" y="172.9" text-anchor="middle" font-size="15" fill="currentColor">4</text>
+  <circle cx="120" cy="177" r="4" fill="currentColor"/>
+  <text x="120" y="199" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+  <circle cx="69.1" cy="155.9" r="4" fill="currentColor"/>
+  <text x="57.1" y="172.9" text-anchor="middle" font-size="15" fill="currentColor">6</text>
+  <circle cx="48" cy="105" r="4" fill="currentColor"/>
+  <text x="31" y="110" text-anchor="middle" font-size="15" fill="currentColor">7</text>
+  <circle cx="69.1" cy="54.1" r="4" fill="currentColor"/>
+  <text x="57.1" y="47.1" text-anchor="middle" font-size="15" fill="currentColor">8</text>
+</svg>
+    <figcaption>A good pairing for $8$ people. The partner of person $1$ is person $4$: the $2$ people sitting between them shake hands with each other, and so do the $4$ people sitting on the other side.</figcaption>
+  </figure>
+  <p><strong>Idea.</strong> The distinguished element: the partner of person $1$. Call this person $p$. The chord $1$–$p$ splits the other people into two arcs; if someone on one arc shook hands with someone on the other, the handshake would cross the chord $1$–$p$. So the people on each arc pair up among themselves, and hence an even number of people sit on each arc: $2k$ between $1$ and $p$, and $2(n-1-k)$ on the other side, where $0 \le k \le n-1$.</p>
+  <p><strong>Recursion.</strong> If $h_n$ is the number of good pairings of $2n$ people ($h_0 = 1$), then the two arcs can be paired independently of each other in $h_k$ and $h_{n-1-k}$ ways, respectively, and the chords of one arc cross neither each other, nor the chords of the other arc, nor the chord $1$–$p$—that is, any two good partial pairings together give a good pairing. Therefore
+  $$h_n = \sum_{k=0}^{n-1} h_k\, h_{n-1-k},$$
+  the same recursion and initial value as for the Catalan numbers, so $h_n = C_n$. For eight people, $h_4 = C_4 = 14$.</p>
+  <p><strong>A direct bijection.</strong> Go around the table starting with person $1$, and for each person write “(&rdquo; if we meet this handshaking pair for the first time, and “)&rdquo; if for the second time. In the figure: $(())(())$. Noncrossing chords nest inside one another exactly as pairs of parentheses do.</p>
+</div>
+
+<div class="box example" data-title="not everyone shakes hands—a different recursion">
+  <p>There are $n$ points on a circle. In how many ways can we draw some (possibly zero) chords between them so that no two chords share an interior point or an endpoint? Denote this number by $M_n$; $M_0 = M_1 = 1$.</p>
+  <p><strong>Distinguished element:</strong> what happens to point $1$. There are two cases.</p>
+  <ul>
+    <li>No chord starts at point $1$: the other $n - 1$ points can form any good system; this gives $M_{n-1}$ possibilities.</li>
+    <li>Point $1$ is joined to point $p$ ($2 \le p \le n$): the two arcs contain $p - 2$ and $n - p$ points, respectively, and these can be handled independently of each other, in $M_{p-2}\,M_{n-p}$ ways. With $k = p - 2$, this is $M_k M_{n-2-k}$.</li>
+  </ul>
+  <p>So for $n \ge 2$,
+  $$M_n = M_{n-1} + \sum_{k=0}^{n-2} M_k\,M_{n-2-k}.$$
+  With a table: $M_2 = 1 + 1 = 2$, $M_3 = 2 + (1 + 1) = 4$, $M_4 = 4 + (2 + 1 + 2) = 9$, $M_5 = 9 + (4 + 2 + 2 + 4) = 21$, $M_6 = 21 + (9 + 4 + 4 + 4 + 9) = 51$. (These are the <strong>Motzkin numbers</strong>.)</p>
+  <p><strong>Takeaway.</strong> The sequence starts $1, 1, 2, 4$—its first three terms agree with those of the Catalan numbers, but the fourth does not. So the agreement of a few initial terms proves nothing; you have to find the recursion or the bijection.</p>
+</div>
+
+<div class="box example" data-title="reflection when the endpoint is free">
+  <p>How many E–N words of length $2n$ are there in which every prefix contains at least as many E's as N's—but at the end the numbers of E's and N's are not necessarily equal?</p>
+  <p><strong>Small cases.</strong> $n = 1$: EE, EN, so $2$. $n = 2$: EEEE, EEEN, EENE, EENN, ENEE, ENEN, so $6$. These are $\binom21$ and $\binom42$—we may conjecture that the answer is $\binom{2n}{n}$.</p>
+  <p><strong>Proof.</strong> In the language of mountain ranges, such a word is a path of $2n$ steps that never dips below the baseline; its final height is even, say $2j$ ($0 \le j \le n$). Then the word has $n + j$ E's and $n - j$ N's. The number of all such words is $\binom{2n}{n+j}$. A word is bad if it reaches height $-1$ somewhere; up to the first such place, swap the letters E and N (this is the reflection across level $-1$). The resulting word would start from level $-2$ and still reach height $2j$, so it has $2j + 2$ more E's than N's: it contains $n + j + 1$ E's. Just as with the reflection principle, this is a bijection between the bad words and all words of length $2n$ containing $n + j + 1$ E's. So the number of good words with final height $2j$ is
+  $$\binom{2n}{n+j} - \binom{2n}{n+j+1}.$$
+  Adding these up for $j = 0, 1, \ldots, n$, the sum <em>telescopes</em>: the subtrahend of each term is the minuend of the next one, so only $\binom{2n}{n} - \binom{2n}{2n+1} = \binom{2n}{n}$ remains.</p>
+  <p>For example, for $n = 3$ there are $20$ such words, and $C_3 = 5$ of them return to the baseline ($j = 0$).</p>
+</div>
+
+<details class="more"><summary>Going further: other recursions—Stirling numbers of the second kind</summary>
+  <p>A <strong>partition of an $n$-element set into $k$ parts</strong> is a decomposition of the set into $k$ nonempty, pairwise disjoint subsets whose union is the whole set; the order of the parts does not matter. The number of such partitions is denoted by $S(n,\,k)$; these are the <strong>Stirling numbers of the second kind</strong>. For example, the partitions of $\{1, 2, 3, 4\}$ into two parts are
+  $$\begin{gathered}\{1\}\{2,3,4\},\ \{2\}\{1,3,4\},\ \{3\}\{1,2,4\},\\ \{4\}\{1,2,3\},\ \{1,2\}\{3,4\},\\ \{1,3\}\{2,4\},\ \{1,4\}\{2,3\},\end{gathered}$$
+  so $S(4,\,2) = 7$.</p>
+  <p><strong>Recursion by the largest element.</strong> In a partition of $\{1, \ldots, n\}$ into $k$ parts, the element $n$ either forms a part by itself—then the other $n - 1$ elements are split into $k - 1$ parts, in $S(n-1,\,k-1)$ ways—or it lies in a part with at least two elements—then removing $n$ gives a partition of $\{1, \ldots, n-1\}$ into $k$ parts, and $n$ could have joined any of its $k$ parts, which gives $k \cdot S(n-1,\,k)$ possibilities. Therefore
+  $$S(n,\,k) = S(n-1,\,k-1) + k\,S(n-1,\,k)$$
+  for all integers $n \ge 1$, $k \ge 1$. The initial values are $S(0,\,0) = 1$ (the empty set has exactly one partition, the one with zero parts), $S(n,\,0) = 0$ for $n \ge 1$, and $S(0,\,k) = 0$ for $k \ge 1$. From these, the recursion also gives $S(n,\,k) = 0$ for $k \gt n$—there cannot be more nonempty parts than elements.</p>
+  <table class="compact">
+    <tr><th>$n \backslash k$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>sum</td></tr>
+    <tr><th>$1$</th><td>$1$</td><td></td><td></td><td></td><td></td><td></td><td>$1$</td></tr>
+    <tr><th>$2$</th><td>$1$</td><td>$1$</td><td></td><td></td><td></td><td></td><td>$2$</td></tr>
+    <tr><th>$3$</th><td>$1$</td><td>$3$</td><td>$1$</td><td></td><td></td><td></td><td>$5$</td></tr>
+    <tr><th>$4$</th><td>$1$</td><td>$7$</td><td>$6$</td><td>$1$</td><td></td><td></td><td>$15$</td></tr>
+    <tr><th>$5$</th><td>$1$</td><td>$15$</td><td>$25$</td><td>$10$</td><td>$1$</td><td></td><td>$52$</td></tr>
+    <tr><th>$6$</th><td>$1$</td><td>$31$</td><td>$90$</td><td>$65$</td><td>$15$</td><td>$1$</td><td>$203$</td></tr>
+  </table>
+  <p>The recursion resembles Pascal's triangle, except that the term $S(n-1,\,k)$ directly above in the table is multiplied by $k$ (the upper-left term $S(n-1,\,k-1)$ is not). Some easily proved facts: $S(n,\,2) = 2^{n-1} - 1$ (the complement of the part containing $n$, that is, the other part, can be any nonempty subset of $\{1, \ldots, n-1\}$); the number of surjective maps from an $n$-element set onto a $k$-element set is $k!\,S(n,\,k)$ (the parts are the preimages of the individual elements, and the $k$ parts can be assigned to the $k$ image elements in $k!$ ways). The row sums, that is, the total numbers of partitions of an $n$-element set, are the <strong>Bell numbers</strong> ($1, 2, 5, 15, 52, 203, \ldots$). They, too, start with $1, 2, 5$, like the Catalan numbers, but $15 \ne 14$: of the $15$ partitions of a four-element set, only $\{1,3\}\{2,4\}$ is “crossing&rdquo; (if the elements are drawn in order around a circle, the chords of the two parts intersect), and the noncrossing partitions—this is also a known fact—are counted exactly by the Catalan numbers. Generating functions provide a general method for solving the recursions of the Catalan, Motzkin, and Stirling numbers “mechanically&rdquo;—that is the topic of a later lesson.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="shifted indices">
+  <p>$C_n$ counts the Dyck paths with $2n$ steps, the products of $n + 1$ factors, and the polygons with $n + 2$ vertices. So the number of triangulations of a hexagon is $C_4 = 14$, not $C_6$; the number of handshake arrangements for $10$ people is $C_5$, not $C_{10}$. Always check with a small case (a triangle: $C_1 = 1$).</p>
+</div>
+<div class="box warn" data-title="“any&rdquo; return">
+  <p>If we decompose not by the <em>first</em> return but by an arbitrary return, we count the same path several times (once for each of its returns). The recursion is correct only if the distinguished element is unique in every object.</p>
+</div>
+<div class="box warn" data-title="the empty piece">
+  <p>The sum $C_{n+1} = \sum C_kC_{n-k}$ includes the terms $k = 0$ and $k = n$ (when $A$ or $B$ is empty), and $C_0 = 1$. If you compute with $C_0 = 0$, or leave out these terms, you get the wrong sequence.</p>
+</div>
+<div class="box warn" data-title="reflecting across the wrong line">
+  <p>For the condition “never goes above the diagonal&rdquo; ($y \le x$), the forbidden line is $y = x + 1$, the reflected starting point is $(-1,\,1)$, and the number of bad paths is $\binom{2n}{n-1}$. If we reflected across the line $y = x$, every path would be “bad,&rdquo; since $(0,\,0)$ already lies on it.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which of the following are balanced parenthesis sequences?</p>
+  <ul class="mc">
+    <li>$\texttt{(()))(()}$</li>
+    <li data-correct>$\texttt{(()(()))}$</li>
+    <li>$\texttt{())(()}$</li>
+    <li data-correct>$\texttt{()(())()}$</li>
+    <li>$\texttt{((())}$</li>
+  </ul>
+  <details class="solution"><p>Going from left to right, add $1$ for each opening parenthesis and subtract $1$ for each closing one; the sequence is balanced if the running sum is never negative and is $0$ at the end.</p>
+  <ul>
+    <li>$\texttt{(()))(()}$: $1, 2, 1, 0, -1$—negative at the fifth symbol, so it is not balanced.</li>
+    <li>$\texttt{(()(()))}$: $1, 2, 1, 2, 3, 2, 1, 0$—balanced.</li>
+    <li>$\texttt{())(()}$: $1, 0, -1$—not balanced.</li>
+    <li>$\texttt{()(())()}$: $1, 0, 1, 2, 1, 0, 1, 0$—balanced.</li>
+    <li>$\texttt{((())}$: three opening and two closing parentheses—the sum is not $0$ at the end, so it is not balanced.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>In how many ways can a convex octagon be cut into triangles by nonintersecting diagonals?</p>
+  <div class="check" data-answer="132" data-unit="ways"></div>
+  <details class="hint"><p>An octagon has $8 = n + 2$ vertices. What is $n$?</p></details>
+  <details class="solution"><p>The number of triangulations of a convex $(n+2)$-gon is $C_n$; here $n = 6$. Using the recursion and the table:
+  $$\begin{aligned}C_6 &= 2\,(C_0C_5 + C_1C_4 + C_2C_3)\\ &= 2\,(42 + 14 + 10) = 132.\end{aligned}$$
+  (The six terms of the sum $C_6 = \sum_{k=0}^{5} C_kC_{5-k}$ are equal in pairs: $C_0C_5 = C_5C_0$, etc.) Or, with the closed formula: $\frac17\binom{12}{6} = \frac{924}{7} = 132$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>$14$ people sit around a round table. In how many ways can they all shake hands in pairs at the same time so that nobody is left out and no two arms cross?</p>
+  <div class="check" data-answer="429" data-unit="ways"></div>
+  <details class="solution"><p>By the worked example, the answer for $2n$ people is $C_n$; here $2n = 14$, so $n = 7$. With the closed formula, $C_7 = \frac18\binom{14}{7} = \frac{3432}{8} = 429$; or, with the recursion, $C_7 = 2\,(C_0C_6 + C_1C_5 + C_2C_4) + C_3^2 = 2\,(132 + 42 + 28) + 25 = 429$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>Prove that $C_{n+1} = \dfrac{2(2n+1)}{n+2}\, C_n$ for every $n \ge 0$, and use this to compute $C_{10}$ (given that $C_9 = 4862$).</p>
+  <div class="check" data-answer="16796"></div>
+  <details class="solution"><p>From the closed formula,
+  $$\frac{C_{n+1}}{C_n} = \frac{(2n+2)!}{(n+1)!\,(n+2)!}\cdot\frac{n!\,(n+1)!}{(2n)!}.$$
+  Here
+  $$\begin{gathered}\frac{(2n+2)!}{(2n)!} = (2n+2)(2n+1),\\ \frac{n!}{(n+2)!} = \frac{1}{(n+1)(n+2)},\end{gathered}$$
+  so
+  $$\frac{C_{n+1}}{C_n} = \frac{2(n+1)(2n+1)}{(n+1)(n+2)} = \frac{2(2n+1)}{n+2}.$$
+  For $n = 9$: $C_{10} = \frac{38}{11}\cdot 4862 = 38 \cdot 442 = 16{,}796$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>How many Dyck paths with $12$ steps touch the baseline <em>exactly once</em> apart from their starting point and endpoint? Also show that there are exactly as many of them as there are paths that do not touch the baseline at all apart from the endpoints.</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Split the path at the points where it touches the baseline. A path that does not touch the baseline in between has the form $\mathrm{E}A\mathrm{N}$.</p></details>
+  <details class="solution"><p>Let the length of the path be $2n$ ($n = 6$). A path that does not touch the baseline in between has its first return at the very end, so it has the form $\mathrm{E}A\mathrm{N}$, where $A$ is any Dyck path with $2n - 2$ steps; there are $C_{n-1}$ such paths.</p>
+  <p>If the path touches the baseline exactly once apart from the endpoints, the point of contact cuts it into two parts, and neither part touches the baseline in between: the path has the form $\mathrm{E}A\mathrm{N}\mathrm{E}B\mathrm{N}$, where $A$ is an arbitrary Dyck path with $2k$ steps and $B$ is an arbitrary Dyck path with $2(n-2-k)$ steps ($0 \le k \le n-2$). Conversely, every such word is a good path. So their number is
+  $$\sum_{k=0}^{n-2} C_k\, C_{n-2-k} = C_{n-1}$$
+  by the Catalan recurrence (written for $C_{(n-2)+1}$). The two numbers are equal, and for $n = 6$ they are $C_5 = 42$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="bijection">
+  <p>$12$ children, all of different heights, are arranged in two rows of $6$ so that in both rows the heights increase from left to right, and each child in the back row is taller than the child standing directly in front of them. How many such arrangements are there?</p>
+  <div class="check" data-answer="132" data-unit="arrangements"></div>
+  <details class="hint"><p>Call the children one at a time, starting with the shortest, and write the letter E if the child goes to the front row and N if the child goes to the back row.</p></details>
+  <details class="solution"><p>Let there be $2n$ children ($n = 6$). To an arrangement, assign the word of length $2n$ whose $i$th letter is E if the $i$th shortest child stands in the front row and N if that child stands in the back row. The word has $n$ E's and $n$ N's.</p>
+  <p><strong>Dyck path.</strong> Suppose that the $i$th shortest child stands in the $j$th place of the back row. The $j - 1$ children to the left of this child in the back row are shorter (the row increases), and so are the children in places $1, \ldots, j$ of the front row: the $j$th of them stands directly in front of this child, and the others are shorter still. So among the first $i$ letters there are at least $j$ E's and exactly $j$ N's. Since the difference between the numbers of E's and N's in a prefix decreases only at an N, and even there it is not negative, the word is a Dyck path.</p>
+  <p><strong>Conversely.</strong> Given a Dyck path, put the children corresponding to the E's into the front row and those corresponding to the N's into the back row, each in increasing order of height. The rows increase. The $j$th child of the back row is the $j$th N; before it the word contains at least $j$ E's, so the $j$th child of the front row is shorter. The two maps are inverses of each other (the contents of the rows and the ordering by height determine the arrangement uniquely), so the number of arrangements is $C_6 = 132$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="bijection">
+  <p>How many sequences $a_1, a_2, \ldots, a_7$ of positive integers satisfy $a_1 = 1$ and $a_{i+1} \le a_i + 1$ for every $i$?</p>
+  <div class="check" data-answer="429"></div>
+  <details class="hint"><p>In a Dyck path, for each E step write down the height it starts from, and add $1$.</p></details>
+  <details class="solution"><p>We show that the sequences of length $n$ of this kind correspond one-to-one to the Dyck paths with $2n$ steps; so for $n = 7$ the answer is $C_7 = 429$.</p>
+  <p><strong>From a path to a sequence.</strong> Let $a_i$ be the starting height of the $i$th E step plus $1$. The first E starts at height $0$, so $a_1 = 1$; every height is nonnegative, so $a_i \ge 1$. After the $i$th E the height is $a_i$; until the next E only N steps follow, which decrease the height, so the starting height of the $(i+1)$st E is at most $a_i$, that is, $a_{i+1} \le a_i + 1$.</p>
+  <p><strong>From a sequence to a path.</strong> We want the height to be $a_i$ after the $i$th E and $a_{i+1} - 1$ just before the next E; to achieve this, we write $a_i - a_{i+1} + 1 \ge 0$ N's between the two E's, and $a_n$ N's after the last E so that the path ends at level $0$. The height is always at least $a_{i+1} - 1 \ge 0$, and the total number of N's is
+  $$\begin{aligned}&\sum_{i=1}^{n-1}(a_i - a_{i+1} + 1) + a_n\\ &\quad= a_1 + (n - 1) = n,\end{aligned}$$
+  so we get a Dyck path. The two rules are inverses of each other, since the starting heights of the E's and the numbers of N's between them determine each other.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>How many Dyck paths with $16$ steps never reach height $3$ (that is, the highest point of the mountain range is at height at most $2$)?</p>
+  <div class="check" data-answer="128"></div>
+  <details class="hint"><p>Use the first-return decomposition $\mathrm{E}A\mathrm{N}B$. What can $A$ be?</p></details>
+  <details class="solution"><p>Let $g_n$ denote the number of Dyck paths with $2n$ steps and height at most $2$; $g_0 = 1$. In the decomposition $\mathrm{E}A\mathrm{N}B$, the part $A$ runs one level higher, so the path has height at most $2$ if and only if $A$ has height at most $1$ and $B$ has height at most $2$. The only Dyck path with $2k$ steps and height at most $1$ is $\mathrm{ENEN}\ldots\mathrm{EN}$ (every E is immediately followed by an N), so there is exactly $1$ such path. Therefore
+  $$g_{n+1} = \sum_{k=0}^{n} 1 \cdot g_{n-k} = g_0 + g_1 + \dots + g_n.$$
+  Hence $g_1 = 1$, and for $n \ge 1$, $g_{n+1} = g_n + (g_0 + \dots + g_{n-1}) = g_n + g_n = 2g_n$. So $g_n = 2^{n-1}$ ($n \ge 1$), and the number of paths with $16$ steps ($n = 8$) is $2^7 = 128$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="IMO 2011/4">
+  <p>We have a balance scale and $n$ weights of $2^0, 2^1, \ldots, 2^{n-1}$ grams. We put the weights on the scale one at a time: at each step we choose a weight that has not yet been placed and put it in either the left pan or the right pan, until all of them have been placed. Throughout, the right pan must never be heavier than the left pan. In how many ways can this be done? Specifically, how many possibilities are there for $n = 5$?</p>
+  <div class="check" data-answer="945" data-unit="ways"></div>
+  <details class="hint"><p>Leave the $1$-gram weight out of the procedure. What remains? Conversely, where and how can the $1$-gram weight be inserted into a valid procedure?</p></details>
+  <details class="solution"><p>Let $f(n)$ denote the number of possibilities; $f(1) = 1$, since the only weight can go only in the left pan. After each step, let $D$ denote the difference obtained by subtracting the total of the weights in the right pan from the total of the weights in the left pan; the condition is that $D \ge 0$ at all times.</p>
+  <p><strong>Lemma.</strong> If there is at least one weight on the pans but the $1$-gram weight is not among them, then $D$ is even and nonzero, so $D \ge 2$ or $D \le -2$. Evenness is clear, since every weight on the scale is even. The heaviest weight on the scale, $2^k$, is heavier than all the others together: their total is at most $2^1 + 2^2 + \dots + 2^{k-1} = 2^k - 2$ (if we add $2$ to this, the terms merge one after another: $2 + 2 = 4$, $4 + 4 = 8$, …). So the sign of $D$ is decided by which pan $2^k$ is in, and $D \ne 0$.</p>
+  <p><strong>Removal.</strong> Let $n \ge 2$, and in a valid procedure skip the placing of the $1$-gram weight. The states before the $1$ is placed do not change. After that, in every state the new difference is the old one $\pm 1$, so it is at least $-1$; but by the lemma it is even and nonzero, so it is at least $2$. We obtain a valid procedure for the weights $2, 4, \ldots, 2^{n-1}$, and if we replace every weight by half of it, this is a valid procedure for the problem with $n - 1$ weights: there are $f(n-1)$ of these.</p>
+  <p><strong>Insertion.</strong> Conversely, insert the $1$-gram weight into a valid procedure for the weights $2, 4, \ldots, 2^{n-1}$ ($n - 1$ steps). If we place it first of all, it can only go in the left pan: $1$ possibility. If we place it after step $j$ ($1 \le j \le n-1$), then nothing changes up to that point, and from then on, in every state the difference is the old one (which is nonnegative, even, and nonzero, hence at least $2$) $\pm 1$, so it is at least $1$: both pans work, which gives $2(n-1)$ possibilities. In total there are $1 + 2(n-1) = 2n - 1$ possibilities.</p>
+  <p>The two operations are inverses of each other, so $f(n) = (2n-1)\, f(n-1)$, and
+  $$f(n) = 1 \cdot 3 \cdot 5 \cdots (2n-1).$$
+  For $n = 5$ this is $1 \cdot 3 \cdot 5 \cdot 7 \cdot 9 = 945$. (Check for $n = 2$: if the $2$-gram weight goes on first, it must be put in the left pan, and then the $1$-gram weight can go anywhere; if the $1$-gram weight goes first, both go in the left pan—$3$ in total.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="Knuth, 1968">
+  <p>At a railroad switching yard, cars numbered $1, 2, \ldots, n$ arrive in this order at a dead-end siding. There are two operations: “in&rdquo;—push the next arriving car onto the siding; “out&rdquo;—pull out the car at the front of the siding (the one closest to the exit) and attach it to the end of the outgoing train. At the end, all the cars are in the outgoing train. How many different outgoing orders can be produced for $n = 6$? (For example, for $n = 3$ the order $3, 1, 2$ cannot be produced.)</p>
+  <div class="check" data-answer="132" data-unit="orders"></div>
+  <details class="hint"><p>A sequence of operations is an E–N word (in = E, out = N). When is it allowed? And can two different sequences of operations produce the same outgoing order?</p></details>
+  <details class="solution"><p><strong>Sequences of operations.</strong> The number of cars on the siding is the difference between the numbers of “in&rdquo; and “out&rdquo; operations so far; “out&rdquo; is possible only if this is positive. By the end, every car has gone in and come out. So the allowed sequences of operations are exactly the Dyck paths with $2n$ steps (in = E, out = N), and there are $C_n$ of them.</p>
+  <p><strong>Different sequences give different orders.</strong> Take two different allowed sequences of operations, and look at the first place where they differ: up to that point the same things happened, so the contents of the siding are also the same. In one sequence an “out&rdquo; comes here, in the other an “in.&rdquo; The “out&rdquo; pulls out the front car $t$, while the “in&rdquo; pushes in a new car with number $s$, where $s$ has not yet arrived in the first sequence, so in the output of the first sequence, $t$ comes before $s$. In the second sequence, however, $s$ gets in front of $t$ on the siding ($t$ is still inside, and $s$ is on the exit side), so $s$ must come out before $t$: in the output, $s$ comes before $t$. So the two outputs are different.</p>
+  <p>Thus there is a bijection between the sequences of operations and the orders that can be produced; the number of orders is $C_n$, which is $132$ for $n = 6$. (For $n = 3$ we get $C_3 = 5$ of the $3! = 6$ orders: $3, 1, 2$ is missing, because if $3$ comes out first, then $1$ and $2$ are both inside by then, and $2$ is in front.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Putnam 2003, A5">
+  <p>A <em>landing</em> of a Dyck path is a longest possible run of consecutive N steps that ends on the baseline (so it is preceded by an E step); its length is the number of N steps in it. For example, the path EENNEN has landings of lengths $2$ and $1$. Prove that for $n \ge 1$, the number of Dyck paths with $2n$ steps all of whose landings have odd length is exactly $C_{n-1}$. How many such Dyck paths with $12$ steps are there?</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Decompose a good path by its first return: $\mathrm{E}A\mathrm{N}B$. How long is the first landing if you know the last landing of $A$? Conversely, where should you cut a Dyck path with $2n - 2$ steps to get two such pieces?</p></details>
+  <details class="solution"><p>For a nonempty Dyck path, let $\ell$ denote the length of its last landing; for the empty path, let $\ell = 0$.</p>
+  <p><strong>The structure of good paths.</strong> Let $Q$ be a Dyck path with $2n$ steps, decomposed by its first return as $Q = \mathrm{E}A\mathrm{N}B$. The first landing consists of the distinguished N step together with the N steps at the end of $A$ (which runs one level higher); these N steps form the last landing of $A$, and they are preceded by an E. So the length of the first landing is $1 + \ell(A)$. The remaining landings are exactly the landings of $B$ ($B$ starts with an E, so nothing merges). That is, $Q$ is good if and only if $\ell(A)$ is even and every landing of $B$ is odd.</p>
+  <p><strong>The map.</strong> Assign to $Q$ the word $P = AB$. This is a Dyck path with $2n - 2$ steps: two Dyck paths written one after the other. The landings of $P$ are the landings of $A$ followed by the landings of $B$ (they do not merge at the boundary, because $B$ starts with an E). Since the landings of $B$ are all odd and the last landing of $A$ is even (if $A$ is nonempty), $A$ is exactly the prefix of $P$ up to the end of its last even landing, or empty if $P$ has no even landing.</p>
+  <p><strong>Conversely.</strong> Let $P$ be any Dyck path with $2n - 2$ steps. Cut it right after its last landing of even length (or at the very beginning if there is none): $P = AB$. Here $A$ and $B$ are Dyck paths (we cut on the baseline), $\ell(A)$ is even (or $A$ is empty, $\ell = 0$), and every landing of $B$ is odd. So $Q = \mathrm{E}A\mathrm{N}B$ is a good Dyck path with $2n$ steps. The two rules are inverses of each other, so the number of good paths equals the number of Dyck paths with $2n - 2$ steps, $C_{n-1}$.</p>
+  <p>For paths with $12$ steps ($n = 6$), the answer is $C_5 = 42$. (Check for $n = 3$: EEENNN and ENENEN are good, while each of the other three Dyck paths has a landing of length $2$; $C_2 = 2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>Prove that $C_n$ is odd if and only if $n + 1$ is a power of $2$. For how many $n$ with $1 \le n \le 1000$ is $C_n$ odd?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>In the sum $C_{n+1} = \sum_k C_kC_{n-k}$, the $k$th and the $(n-k)$th terms are equal. What is left if you combine them in pairs?</p></details>
+  <details class="solution"><p><strong>Parity from the recursion.</strong> In the sum for $C_{n+1}$, the $k$th and the $(n-k)$th terms are equal. If $n$ is odd, then $k \ne n - k$ always, so the terms form pairs of equal terms, and $C_{n+1}$ is even. If $n$ is even, then besides the pairs the middle term $C_{n/2}^2$ remains, so $C_{n+1}$ has the same parity as $C_{n/2}^2$, and therefore the same parity as $C_{n/2}$. Rewriting this with $m = n + 1$:</p>
+  <ul>
+    <li>if $m \ge 2$ is even, then $C_m$ is even;</li>
+    <li>if $m = 2j + 1$ is odd, then $C_m$ and $C_j$ have the same parity.</li>
+  </ul>
+  <p><strong>Induction on $m$.</strong> $m = 0$: $C_0 = 1$ is odd, and $0 + 1 = 2^0$. If $m \ge 2$ is even, then $C_m$ is even, and $m + 1 \ge 3$ is odd, hence not a power of $2$—the statement holds. If $m = 2j + 1$, then $C_m$ is odd if and only if $C_j$ is; by the inductive hypothesis, this happens if and only if $j + 1$ is a power of $2$, which is equivalent to $m + 1 = 2(j + 1)$ being a power of $2$.</p>
+  <p><strong>Counting.</strong> $n + 1 \in \{2, 4, 8, \ldots, 512\}$, that is, $n = 1, 3, 7, 15, 31, 63, 127, 255, 511$: there are $9$ such $n$ in total.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Dvoretzky–Motzkin, 1947">
+  <p>(The cycle lemma.) A word contains $n + 1$ letters E and $n$ letters N. The <em>cyclic shifts</em> of the word are the words obtained by moving some of its letters ($0, 1, \ldots, 2n$ of them) from the beginning to the end.</p>
+  <p>a) Prove that among the $2n + 1$ cyclic shifts there is exactly one in which every nonempty prefix contains <em>more</em> E's than N's.</p>
+  <p>b) Derive from this another formula for the Catalan numbers: $C_n = \dfrac{1}{2n+1}\dbinom{2n+1}{n}$.</p>
+  <details class="hint"><p>Draw the word as a mountain range (its endpoint will be at height $1$), and look at where its lowest point is. If there are several lowest points, which one should you choose?</p></details>
+  <details class="solution"><p><strong>a)</strong> Let $w = w_1w_2\cdots w_{2n+1}$, and let $h_i$ be the height after the first $i$ letters ($h_0 = 0$; E: $+1$, N: $-1$); then $h_{2n+1} = 1$. Extend the word periodically: $w_{i+2n+1} = w_i$; then $h_{i+2n+1} = h_i + 1$. The shift by $s$ letters ($0 \le s \le 2n$) is the word $w_{s+1}w_{s+2}\cdots w_{s+2n+1}$, and in its prefix of length $t$ the difference between the numbers of E's and N's is $h_{s+t} - h_s$. So the shift is good if and only if
+  $$h_{s+t} \gt h_s \quad (t = 1, 2, \ldots, 2n+1).$$</p>
+  <p><em>Existence.</em> Let $\mu$ be the minimum of the values $h_0, \ldots, h_{2n}$, and let $s$ be the <em>last</em> index in $\{0, \ldots, 2n\}$ with $h_s = \mu$. If $s + t \le 2n$, then $h_{s+t} \ge \mu$, and equality is impossible because $s$ is the last place where the minimum is attained: $h_{s+t} \gt h_s$. If $s + t \ge 2n + 1$, then $h_{s+t} = h_{s+t-2n-1} + 1 \ge \mu + 1 \gt h_s$. So the shift by $s$ is good.</p>
+  <p><em>Uniqueness.</em> Let $s' \ne s$ be another index in $\{0, \ldots, 2n\}$. If $s' \lt s$, then for $t = s - s'$ we have $h_{s'+t} = h_s = \mu \le h_{s'}$—bad. If $s' \gt s$, then $h_{s'} \ge \mu + 1$ (since $s$ is the last place where the minimum is attained, $s'$ is not such a place), and for $t = s + 2n + 1 - s' \in \{1, \ldots, 2n\}$ we have $h_{s'+t} = h_s + 1 = \mu + 1 \le h_{s'}$—bad. So there is only one good shift.</p>
+  <p><strong>b)</strong> Let's count in two ways the pairs $(w,\,s)$ in which $w$ is a word containing $n + 1$ E's and $n$ N's, $0 \le s \le 2n$, and the shift of $w$ by $s$ is good. By a), each $w$ has exactly one such $s$: this gives $\binom{2n+1}{n}$ pairs. On the other hand, for every good word $g$ and every $s$ there is exactly one $w$ whose shift by $s$ is $g$ (we must move $s$ letters from the end of $g$ back to its beginning): this gives $(2n+1)$ times the number of good words. A good word starts with E, after which every prefix of the remaining $2n$ letters contains at least as many E's as N's, and these $2n$ letters contain $n$ of each: so the good words are exactly the words consisting of an E followed by a Dyck path with $2n$ steps, and their number is $C_n$. Therefore $(2n+1)\,C_n = \binom{2n+1}{n}$. (Check: $\frac{1}{2n+1}\binom{2n+1}{n} = \frac{(2n)!}{n!\,(n+1)!} = \frac{1}{n+1}\binom{2n}{n}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="triangulation">
+  <p>In a triangulation of a convex polygon, a triangle is called <em>internal</em> if none of its sides is a side of the polygon. How many triangulations of a convex octagon contain no internal triangle?</p>
+  <div class="check" data-answer="64"></div>
+  <details class="hint"><p>A triangle can have at most two sides that are sides of the polygon. Count the sides of the polygon: how many triangles have two polygon sides? Then “peel&rdquo; the triangulation, starting from one of these triangles.</p></details>
+  <details class="solution"><p>Let the polygon be an $m$-gon ($m \ge 5$), so the triangulation has $m - 2$ triangles. Call a triangle an <em>ear</em> if two of its sides are sides of the polygon (three is impossible, since $m \gt 3$). If there is no internal triangle, then every triangle has $1$ or $2$ polygon sides; if $e$ is the number of ears, counting the $m$ sides of the polygon gives $2e + (m - 2 - e) = m$, that is, there are <strong>exactly two ears</strong>.</p>
+  <p><strong>Peeling.</strong> Start from an ear: if the tip of the ear (the common vertex of its two polygon sides) is $w$, then the ear is the triangle formed by $w$ and its two neighbors, and its side opposite $w$ is a diagonal. In general, suppose that we have already peeled off some triangles and the remaining polygon is $Q$, one of whose sides is the most recent diagonal $uv$. In the triangulation of $Q$, let $c$ be the third vertex of the triangle on $uv$. This triangle has a polygon side, but $uv$ is not one, so $uc$ or $vc$ is: $c$ is a neighbor in $Q$ of either $u$ or $v$. If $Q$ has at least four vertices, these are two different possibilities, and the chosen triangle then has exactly one polygon side (its other new side is a diagonal). If $Q$ is a triangle, it is the second ear, and we are done.</p>
+  <p><strong>Counting.</strong> After the ear we peel off $m - 4$ “middle&rdquo; triangles, each with two possibilities, and then comes the second ear. Different choices give different triangulations (at the first difference, a different triangle enters the triangulation), and every good triangulation arises in this way. The tip of the starting ear can be chosen in $m$ ways, so we get $m \cdot 2^{m-4}$ pairs (triangulation, starting ear). Each good triangulation has been counted twice, once for each of its ears, so their number is $m \cdot 2^{m-5}$.</p>
+  <p>For the octagon: $8 \cdot 2^3 = 64$. (Check: for the hexagon we get $6 \cdot 2 = 12$, and indeed, of its $14$ triangulations, only the two “star&rdquo; ones—containing the internal triangle $P_0P_2P_4$ or $P_1P_3P_5$—are bad.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Catalan numbers:</strong> $C_n$ is the number of Dyck paths with $2n$ steps (lattice paths below the main diagonal, mountain ranges), of balanced sequences of $n$ pairs of parentheses, of full parenthesizations of a product of $n + 1$ factors, of triangulations of a convex $(n+2)$-gon, and of noncrossing pairings of $2n$ points on a circle: $1, 1, 2, 5, 14, 42, 132, 429, \ldots$</li>
+    <li><strong>Recursion by first return:</strong> a Dyck path can be written uniquely in the form $\mathrm{E}A\mathrm{N}B$, so $C_{n+1} = \sum_{k=0}^{n} C_kC_{n-k}$, $C_0 = 1$. For products the last multiplication, and for polygons the triangle on the base, plays the same role.</li>
+    <li><strong>Closed form via reflection:</strong> reflecting the bad paths up to their first common point with $y = x + 1$ matches them with the paths starting at $(-1,\,1)$, so $C_n = \binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}$.</li>
+    <li><strong>Bijections:</strong> the same recursive decomposition $\Rightarrow$ a recursive bijection. Triangulation $\leftrightarrow$ parenthesization: the diagonal $P_iP_{j+1}$ is the partial product $x_i\cdots x_j$; parenthesization $\leftrightarrow$ Dyck path: $(U)(V) \mapsto$ $\mathrm{E}\,\psi(U)\,\mathrm{N}\,\psi(V)$.</li>
+    <li><strong>Recursion, systematically:</strong> a precise parameter, a unique distinguished element, a bijective decomposition, empty cases ($=1$), a table, and then a proof. A few matching initial terms are not a proof (Motzkin: $1, 1, 2, 4, 9$).</li>
+    <li><strong>Going further:</strong> the recursion $S(n,\,k) = S(n-1,\,k-1) + k\,S(n-1,\,k)$ for the Stirling numbers of the second kind comes from decomposing by the position of the largest element.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

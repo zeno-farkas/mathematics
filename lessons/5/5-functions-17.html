@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antiderivatives</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-17">
+<main class="lesson">
+
+<h1>Antiderivatives</h1>
+<p class="lead">So far we have been finding the derivative of a given function. Now we turn the question around: which function has this as its derivative? We introduce the notions of an <strong>antiderivative</strong> and the <strong>indefinite integral</strong>, prove that on an interval two antiderivatives can differ only by a constant, and build the first toolkit of integration: the basic integrals, linearity, the rule for a linear inner function, and the chain rule in reverse.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>If we know the position of an object as a function of time, differentiation gives us its instantaneous velocity. In practice the situation is often the reverse: the speedometer continuously shows the velocity, and from that we want to find out where the object is. If, for example, a car's velocity at second $t$ is $v(t) = 2t$ m/s, then we are looking for a position function $s(t)$ with $s'(t) = 2t$. One such function is $s(t) = t^2$—but $s(t) = t^2 + 5$ works just as well: the velocity does not tell us where the car started.</p>
+<p>Reversing differentiation raises two questions, and this lesson answers them. How do we find such a function? And once we have found one, have we found <em>all</em> of them—that is, is it true that the possible functions differ only by an added constant? In the next lesson it will turn out that the same reverse operation also gives the area under a curve—which is why it is one of the cornerstones of integral calculus.</p>
+
+<h2>The Concept of an Antiderivative</h2>
+<div class="box def" data-title="antiderivative">
+  <p>Let $I$ be an open interval (it may be unbounded, e.g., $\R$ or $\intoo{0}{\infty}$), and let $f$ be a function defined on $I$. A function $F$ defined on $I$ is an <strong>antiderivative</strong> of $f$ on the interval $I$ if $F$ is differentiable at every point of $I$ and
+  $$F'(x) = f(x)\quad\text{for every } x \in I.$$</p>
+</div>
+<p>We require $I$ to be an open interval so that at every point of $I$ we can talk about the usual (two-sided) derivative. Here are a few examples—each one can be checked with a single differentiation:</p>
+<ul>
+  <li>$F(x) = x^3$ is an antiderivative of $f(x) = 3x^2$ on $\R$, because $(x^3)' = 3x^2$. So are $x^3 + 7$ and $x^3 - \sqrt2$.</li>
+  <li>$\sin x$ is an antiderivative of $\cos x$ on $\R$; and $-\cos x$ is an antiderivative of $\sin x$, because $(-\cos x)' = \sin x$.</li>
+  <li>$e^x$ is an antiderivative of itself on $\R$.</li>
+  <li>$\ln x$ is an antiderivative of $\dfrac1x$ on the interval $\intoo{0}{\infty}$.</li>
+  <li>$\tan x$ is an antiderivative of $\dfrac{1}{\cos^2 x}$ on the interval $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ (and on every interval where $\cos x \ne 0$).</li>
+</ul>
+<p>How do we <em>find</em> an antiderivative? For now, by reading the table of derivatives backward and adjusting with a constant factor when needed. Let's find an antiderivative of $x^4$, for example. Since differentiation lowers the exponent by one, we suspect a fifth-degree term: $(x^5)' = 5x^4$. That is five times too big, so we divide by $5$: $\left(\dfrac{x^5}{5}\right)' = x^4$. Done.</p>
+
+<p>What does an antiderivative mean on the graph? The equation $F'(x) = f(x)$ says that the slope of the tangent line to the graph of $F$ at the point with $x$-coordinate $x$ is exactly $f(x)$. So $f$ is the “slope function” of $F$.</p>
+
+<figure class="geo" data-bbox="-3,4.6,3,-4.4" data-keepaspect="false" data-ratio="1.1" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x * x - 1, F = (x) => x * x * x / 3 - x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    b.create('functiongraph', [f, -2.4, 2.4], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    const GF = b.create('functiongraph', [F, -2.4, 2.4], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const P = b.create('glider', [-0.5, F(-0.5), GF], {name: 'P', size: 4, label: {offset: [-6, 16]}});
+    const Q = b.create('point', [() => P.X(), () => f(P.X())], {name: 'Q', fixed: true, size: 3, color: C.green, label: {strokeColor: C.green, offset: [-18, -10]}});
+    b.create('segment', [[() => P.X(), 0], Q], {strokeColor: C.green, dash: 2, strokeWidth: 2, highlight: false});
+    b.create('functiongraph', [(x) => f(P.X()) * (x - P.X()) + F(P.X()), () => P.X() - 1.1, () => P.X() + 1.1], {strokeColor: C.red, strokeWidth: 2.5, dash: 3, highlight: false});
+    b.create('text', [0.15, 4.0, 'f(x) = x² − 1'], {fontSize: 14, strokeColor: C.green, anchorY: 'middle', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+    b.create('text', [0.75, -1.45, 'F(x) = x³/3 − x'], {fontSize: 14, strokeColor: C.fg, anchorY: 'middle', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+    b.create('text', [0.15, -2.3, () =>
+      'x₀ = ' + fmt(P.X()) +
+      '<br><span style="color:' + C.red + '">slope of the tangent: ' + fmt(f(P.X())) + '</span>' +
+      '<br><span style="color:' + C.green + '">f(x₀) = ' + fmt(f(P.X())) + '</span>'],
+      {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+  </script>
+  <figcaption>The function $f(x) = x^2 - 1$ (green) and one of its antiderivatives, $F(x) = \frac{x^3}{3} - x$. Drag the point $P$ along the graph of $F$. The slope of the red tangent line always equals the $y$-coordinate of the point $Q$, namely $f(x_0)$. Where $f$ is negative ($-1 \lt x \lt 1$), $F$ is decreasing; where $f$ is positive, $F$ is increasing; where $f$ changes sign, $F$ has a local extremum.</figcaption>
+</figure>
+
+<div class="box note" data-title="does an antiderivative always exist?">
+  <p>Not every function has an antiderivative. The sign function ($\operatorname{sgn} x$), for example, has none on $\R$—we prove this in Problem 17. In the next lesson, however, we will see that <em>every continuous</em> function has an antiderivative on any interval. The functions in this lesson's examples are all continuous.</p>
+</div>
+
+<h2>How Many Antiderivatives Does a Function Have?</h2>
+<p>If $F$ is an antiderivative of $f$, then so is $F + c$ for any constant $c$, since the derivative of a constant is $0$. So one antiderivative immediately gives us infinitely many. The converse is the deeper part: these are the <em>only</em> ones—provided we work on an interval. For the proof we use the mean value theorem.</p>
+
+<div class="box note" data-title="reminder: the mean value theorem">
+  <p>If $h$ is continuous on the closed interval $\intcc{a}{b}$ and differentiable on the open interval $\intoo{a}{b}$, then there is a $\xi \in \intoo{a}{b}$ such that
+  $$h'(\xi) = \frac{h(b) - h(a)}{b - a}.$$
+  Intuitively: somewhere between the two endpoints there is a tangent line parallel to the chord joining the endpoints of the graph.</p>
+</div>
+
+<div class="box lemma" data-title="a function with zero derivative">
+  <p>If the function $H$ is differentiable on the interval $I$ and $H'(x) = 0$ for every $x \in I$, then $H$ is constant on $I$.</p>
+</div>
+<div class="box proof">
+  <p>Let $a \lt b$ be any two points of $I$. Since $I$ is an interval, the whole segment $\intcc{a}{b}$ lies in $I$, so $H$ is differentiable there, and hence also continuous. We can apply the mean value theorem: there is a $\xi \in \intoo{a}{b}$ such that
+  $$\begin{aligned}H(b) - H(a) &= H'(\xi)\,(b - a)\\ &= 0 \cdot (b - a) = 0.\end{aligned}$$
+  That is, $H(a) = H(b)$ for any two points $a, b \in I$: $H$ takes the same value at every point.</p>
+</div>
+
+<div class="box thm" data-title="antiderivatives differ only by a constant">
+  <p>Let $F$ be an antiderivative of $f$ on the interval $I$. A function $G$ defined on $I$ is an antiderivative of $f$ on $I$ if and only if there is a constant $c \in \R$ such that
+  $$G(x) = F(x) + c\quad\text{for every } x \in I.$$</p>
+</div>
+<div class="box proof">
+  <p><em>Sufficiency.</em> If $G = F + c$, then $G$ is differentiable on $I$, and $G'(x) = F'(x) + 0 = f(x)$.</p>
+  <p><em>Necessity.</em> If $G$ is also an antiderivative, then the difference $H = G - F$ is differentiable on $I$, and
+  for every $x \in I$
+  $$\begin{aligned}H'(x) &= G'(x) - F'(x)\\ &= f(x) - f(x) = 0.\end{aligned}$$
+  By the lemma, $H$ is constant: $H(x) = c$, that is, $G(x) = F(x) + c$.</p>
+</div>
+
+<p>Geometrically: the graphs of the antiderivatives of a function are <em>vertical translations</em> of one another. At the same $x$, the tangent line to each of them has slope $f(x)$, so these tangent lines are parallel. A single point picks out one curve from the family:</p>
+
+<figure class="geo" data-bbox="-3,7,3,-5" data-keepaspect="false" data-ratio="1.0" data-axis="true">
+  <script type="text/geo">
+    const F0 = (x) => x * x * x / 3 - x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    for (let c = -4; c <= 4; c++) b.create('functiongraph', [(x) => F0(x) + c, -3, 3], {strokeColor: C.muted, strokeWidth: 1.2, highlight: false});
+    const P = b.create('point', [1.5, 1], {name: 'P', size: 4, label: {offset: [10, -12]}});
+    const cP = () => P.Y() - F0(P.X());
+    b.create('functiongraph', [(x) => F0(x) + cP(), -3, 3], {strokeColor: C.red, strokeWidth: 3, highlight: false});
+    const xl = b.create('line', [[0, 0], [1, 0]], {visible: false});
+    const X0 = b.create('glider', [-1.7, 0, xl], {name: 'x₀', size: 4, label: {offset: [-4, 16]}});
+    const m = () => X0.X() * X0.X() - 1;
+    const d = () => 0.32 / Math.sqrt(1 + 0.3 * m() * m());
+    const cs = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+    for (const c of cs) {
+      b.create('segment', [[() => X0.X() - d(), () => F0(X0.X()) + c - m() * d()], [() => X0.X() + d(), () => F0(X0.X()) + c + m() * d()]],
+        {strokeColor: C.orange, strokeWidth: 3, highlight: false});
+    }
+    b.create('segment', [[() => X0.X() - d(), () => F0(X0.X()) + cP() - m() * d()], [() => X0.X() + d(), () => F0(X0.X()) + cP() + m() * d()]],
+      {strokeColor: C.orange, strokeWidth: 3, highlight: false});
+    b.create('text', [-2.9, 6.8, () => 'F(x) = x³/3 − x + C<br><span style="color:' + C.red + '">through P: C = ' + fmt(cP()) + '</span>' +
+      '<br><span style="color:' + C.orange + '">slope of the tangents at x₀: ' + fmt(m()) + '</span>'],
+      {fontSize: 13, anchorY: 'top', fixed: true, highlight: false, cssStyle: 'white-space:nowrap;background:var(--bg-elev);padding:2px 5px;border-radius:5px;opacity:0.92'});
+  </script>
+  <figcaption>A few antiderivatives of $f(x) = x^2 - 1$ ($C = -4, -3, \dots, 4$, gray). Drag the point $P$: the red curve is the only antiderivative whose graph passes through $P$. As you move the point $x_0$ along the axis, the short orange tangent segments are all parallel—their slope is $f(x_0)$.</figcaption>
+</figure>
+
+<div class="box cor" data-title="initial condition">
+  <p>If $f$ has an antiderivative on the interval $I$, then for any $x_0 \in I$ and $y_0 \in \R$ it has <em>exactly one</em> antiderivative $F$ with $F(x_0) = y_0$.</p>
+</div>
+<div class="box proof">
+  <p>Let $F_0$ be an antiderivative. By the theorem, every antiderivative has the form $F_0 + c$, and the condition $F_0(x_0) + c = y_0$ is satisfied by exactly one $c$: $c = y_0 - F_0(x_0)$.</p>
+</div>
+
+<div class="box warn" data-title="the interval condition cannot be dropped">
+  <p>The domain of $f(x) = \dfrac1x$ is $\R \setminus \{0\}$, which is <em>not</em> an interval but the union of two intervals. Let
+  $$F(x) = \ln\abs{x}\quad\text{and}$$
+  $$G(x) = \begin{cases} \ln\abs{x} + 1, & \text{if } x \gt 0,\\ \ln\abs{x} - 1, & \text{if } x \lt 0.\end{cases}$$
+  We know that $F'(x) = \frac1x$ for every $x \ne 0$ (see the lesson <a href="5-functions-14.html">Derivatives of Elementary Functions</a>); $G$ behaves the same way, since on each half it differs from $F$ only by a constant. Yet $G - F$ is not constant: it is $1$ on the positive half and $-1$ on the negative half. The proof of the lemma needed that there be no “hole” between $a$ and $b$—and here $0$ is exactly such a hole.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 220" role="img" aria-label="The two branches of the function ln|x|, together with a function whose right branch is shifted up by one and whose left branch is shifted down by one">
+    <line x1="14" y1="96" x2="350" y2="96" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="350,96 342,92 342,100" fill="var(--fg-muted)"/>
+    <line x1="180" y1="214" x2="180" y2="8" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="180,6 176,14 184,14" fill="var(--fg-muted)"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.2">
+      <line x1="30" y1="92" x2="30" y2="100"/><line x1="80" y1="92" x2="80" y2="100"/><line x1="130" y1="92" x2="130" y2="100"/>
+      <line x1="230" y1="92" x2="230" y2="100"/><line x1="280" y1="92" x2="280" y2="100"/><line x1="330" y1="92" x2="330" y2="100"/>
+      <line x1="176" y1="61" x2="184" y2="61"/>
+    </g>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="80" y="88">−2</text><text x="130" y="88">−1</text>
+      <text x="230" y="112">1</text><text x="280" y="112">2</text><text x="330" y="112">3</text>
+      <text x="192" y="65" text-anchor="start">1</text>
+    </g>
+    <text x="344" y="114" font-size="14" font-style="italic" fill="var(--fg-muted)">x</text>
+    <text x="188" y="18" font-size="14" font-style="italic" fill="var(--fg-muted)">y</text>
+    <path d="M182.0,208.0 L182.3,203.8 L182.6,199.5 L182.9,195.3 L183.3,191.0 L183.7,186.8 L184.2,182.5 L184.8,178.3 L185.4,174.1 L186.1,169.8 L186.8,165.6 L187.7,161.3 L188.7,157.1 L189.9,152.9 L191.1,148.6 L192.6,144.4 L194.2,140.1 L196.0,135.9 L198.1,131.6 L200.4,127.4 L203.0,123.2 L206.0,118.9 L209.3,114.7 L213.1,110.4 L217.4,106.2 L222.2,102.0 L227.6,97.7 L233.8,93.5 L240.7,89.2 L248.5,85.0 L257.3,80.7 L267.3,76.5 L278.5,72.3 L291.2,68.0 L305.6,63.8 L321.7,59.5 L340.0,55.3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M178.0,208.0 L177.7,203.8 L177.4,199.5 L177.1,195.3 L176.7,191.0 L176.3,186.8 L175.8,182.5 L175.2,178.3 L174.6,174.1 L173.9,169.8 L173.2,165.6 L172.3,161.3 L171.3,157.1 L170.1,152.9 L168.9,148.6 L167.4,144.4 L165.8,140.1 L164.0,135.9 L161.9,131.6 L159.6,127.4 L157.0,123.2 L154.0,118.9 L150.7,114.7 L146.9,110.4 L142.6,106.2 L137.8,102.0 L132.4,97.7 L126.2,93.5 L119.3,89.2 L111.5,85.0 L102.7,80.7 L92.7,76.5 L81.5,72.3 L68.8,68.0 L54.4,63.8 L38.3,59.5 L20.0,55.3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M180.7,208.0 L180.9,202.8 L181.0,197.6 L181.2,192.4 L181.4,187.1 L181.6,181.9 L181.8,176.7 L182.1,171.5 L182.5,166.3 L182.9,161.1 L183.3,155.9 L183.9,150.6 L184.5,145.4 L185.2,140.2 L186.0,135.0 L187.0,129.8 L188.1,124.6 L189.4,119.4 L191.0,114.1 L192.7,108.9 L194.8,103.7 L197.1,98.5 L199.9,93.3 L203.1,88.1 L206.8,82.9 L211.1,77.6 L216.1,72.4 L221.9,67.2 L228.6,62.0 L236.4,56.8 L245.5,51.6 L256.0,46.4 L268.2,41.1 L282.3,35.9 L298.8,30.7 L317.9,25.5 L340.0,20.3" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <path d="M174.5,208.0 L173.9,204.7 L173.3,201.5 L172.7,198.2 L171.9,194.9 L171.2,191.7 L170.3,188.4 L169.3,185.1 L168.3,181.8 L167.2,178.6 L165.9,175.3 L164.5,172.0 L163.0,168.8 L161.3,165.5 L159.5,162.2 L157.5,159.0 L155.3,155.7 L152.9,152.4 L150.2,149.1 L147.3,145.9 L144.1,142.6 L140.6,139.3 L136.7,136.1 L132.5,132.8 L127.9,129.5 L122.7,126.3 L117.1,123.0 L111.0,119.7 L104.2,116.4 L96.8,113.2 L88.7,109.9 L79.7,106.6 L69.9,103.4 L59.1,100.1 L47.3,96.8 L34.3,93.6 L20.0,90.3" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <line x1="305" y1="62" x2="305" y2="32" stroke="var(--blue)" stroke-width="2"/>
+    <polygon points="305,30 301,38 309,38" fill="var(--blue)"/>
+    <text x="311" y="52" font-size="14" fill="var(--blue)">+1</text>
+    <line x1="55" y1="66" x2="55" y2="95" stroke="var(--blue)" stroke-width="2"/>
+    <polygon points="55,97 51,89 59,89" fill="var(--blue)"/>
+    <text x="34" y="86" font-size="14" fill="var(--blue)" text-anchor="middle">−1</text>
+    <text x="318" y="78" font-size="15" font-style="italic" fill="currentColor">F</text>
+    <text x="258" y="30" font-size="15" font-style="italic" fill="var(--red)">G</text>
+    <text x="34" y="50" font-size="15" font-style="italic" fill="currentColor">F</text>
+    <text x="30" y="118" font-size="15" font-style="italic" fill="var(--red)">G</text>
+  </svg>
+  <figcaption>$F(x) = \ln\abs{x}$ (solid line) and $G$ (red, dashed): their derivatives are the same, $\frac1x$, at every $x \ne 0$, yet their difference is not constant—it is $+1$ on the right branch and $-1$ on the left branch.</figcaption>
+</figure>
+
+<h2>The Indefinite Integral</h2>
+<div class="box def" data-title="indefinite integral">
+  <p>The set of antiderivatives of the function $f$ on the interval $I$ is called the <strong>indefinite integral</strong> of $f$ and is denoted by
+  $$\int f(x)\dd x.$$
+  If $F$ is one antiderivative, then by the previous theorem
+  $$\int f(x)\dd x = F(x) + C,\qquad C \in \R.$$</p>
+</div>
+<p>Terminology: $\int$ is the <strong>integral sign</strong>, $f(x)$ is the <strong>integrand</strong> (the function being integrated), and $C$ is the <strong>constant of integration</strong>. The $\dd x$ shows which letter is the variable:
+$$\begin{gathered}\int t^2\dd t = \frac{t^3}{3} + C,\\ \int a x \dd x = \frac{a x^2}{2} + C,\end{gathered}$$
+where in the second one $a$ is a constant. We read the equation “$= F(x) + C$” as saying that the set of antiderivatives consists exactly of the functions of the form $F + c$.</p>
+<p>If the domain of the integrand consists of several intervals (as for $\frac1x$), we read the formula <em>separately</em> on each interval, and the constant $C$ may be different on each interval—as the previous figure showed.</p>
+<p>The definition immediately gives the relationship between the two operations:
+$$\begin{gathered}\left(\int f(x)\dd x\right)' = f(x),\\ \int F'(x)\dd x = F(x) + C.\end{gathered}$$
+So differentiation and integration are—up to a constant—inverses of each other.</p>
+
+<div class="box history">
+  <p>The symbol $\int$ was introduced by <strong>Gottfried Wilhelm Leibniz</strong> in 1675: the elongated letter S refers to the Latin word <em>summa</em> (sum), because Leibniz thought of the integral as the sum of infinitely many infinitely small terms “$f(x)\dd x$.” Why it is a sum will become clear in the next lesson, when we compute areas. Newton treated the same problem in the language of “fluents” (changing quantities) and “fluxions” (rates of change).</p>
+</div>
+
+<h2>Basic Integrals</h2>
+<p>The basic integrals come from reading the table of derivatives backward. As a reminder, here are three derivatives from earlier lessons (<a href="5-functions-14.html">Derivatives of Elementary Functions</a>) that we will especially need now.</p>
+
+<div class="box note" data-title="reminder: three derivatives">
+  <ul>
+    <li>If $\alpha \in \R$, then for $x \gt 0$ we have $(x^\alpha)' = \alpha x^{\alpha - 1}$. (For integer $\alpha$ the formula also holds for $x \lt 0$, wherever $x^\alpha$ is defined.)</li>
+    <li>For every $x \ne 0$, $\bigl(\ln\abs{x}\bigr)' = \dfrac1x$.</li>
+    <li>If $\sin x \ne 0$, then $(\cot x)' = -\dfrac{1}{\sin^2 x}$.</li>
+  </ul>
+  <details class="more"><summary>The justifications in brief</summary>
+    <p>For $x \gt 0$ we have $x^\alpha = e^{\alpha \ln x}$, and by the chain rule
+    $$(x^\alpha)' = e^{\alpha\ln x}\cdot \frac{\alpha}{x} = x^\alpha \cdot \alpha x^{-1} = \alpha x^{\alpha - 1}.$$
+    If $x \gt 0$, then $\ln\abs{x} = \ln x$, whose derivative is $\frac1x$; if $x \lt 0$, then $\ln\abs{x} = \ln(-x)$, and by the chain rule
+    $$\bigl(\ln(-x)\bigr)' = \frac{1}{-x}\cdot(-1) = \frac1x.$$
+    For the cotangent, use the quotient rule and the identity $\sin^2 x + \cos^2 x = 1$:
+    $$\begin{aligned}\left(\frac{\cos x}{\sin x}\right)' &= \frac{-\sin^2 x - \cos^2 x}{\sin^2 x}\\ &= -\frac{1}{\sin^2 x}.\end{aligned}$$</p>
+  </details>
+</div>
+
+<p>Now we can write down the table. Each row is proved correct by the fact that the derivative of the function on the right is the function on the left—it is worth checking all of them yourself once.</p>
+
+<table class="compact">
+  <tr><th>$f(x)$</th><th>$\displaystyle\int f(x)\dd x$</th><th>where valid?</th></tr>
+  <tr><td>$k$ (constant)</td><td>$kx + C$</td><td>$\R$</td></tr>
+  <tr><td>$x^n$ ($n \in \N$)</td><td>$\dfrac{x^{n+1}}{n+1} + C$</td><td>$\R$</td></tr>
+  <tr><td>$x^n$ ($n \in \Z$, $n \le -2$)</td><td>$\dfrac{x^{n+1}}{n+1} + C$</td><td>$x \gt 0$; $x \lt 0$</td></tr>
+  <tr><td>$x^\alpha$ ($\alpha \in \R$, $\alpha \ne -1$)</td><td>$\dfrac{x^{\alpha+1}}{\alpha+1} + C$</td><td>$x \gt 0$</td></tr>
+  <tr><td>$\dfrac1x$</td><td>$\ln\abs{x} + C$</td><td>$x \gt 0$; $x \lt 0$</td></tr>
+  <tr><td>$e^x$</td><td>$e^x + C$</td><td>$\R$</td></tr>
+  <tr><td>$a^x$ ($a \gt 0$, $a \ne 1$)</td><td>$\dfrac{a^x}{\ln a} + C$</td><td>$\R$</td></tr>
+  <tr><td>$\sin x$</td><td>$-\cos x + C$</td><td>$\R$</td></tr>
+  <tr><td>$\cos x$</td><td>$\sin x + C$</td><td>$\R$</td></tr>
+  <tr><td>$\dfrac{1}{\cos^2 x}$</td><td>$\tan x + C$</td><td>where $\cos x \ne 0$</td></tr>
+  <tr><td>$\dfrac{1}{\sin^2 x}$</td><td>$-\cot x + C$</td><td>where $\sin x \ne 0$</td></tr>
+</table>
+
+<p>Frequently used special cases ($\alpha = \frac12$, $\alpha = -\frac12$, $n = -2$):
+$$\begin{gathered}\int \sqrt{x}\dd x = \frac{2}{3}x\sqrt{x} + C,\\ \int \frac{1}{\sqrt{x}}\dd x = 2\sqrt{x} + C,\\ \int \frac{1}{x^2}\dd x = -\frac1x + C.\end{gathered}$$
+The first one, for example, comes about like this: $\sqrt x = x^{1/2}$, and $\dfrac{x^{3/2}}{3/2} = \dfrac23 x^{3/2} = \dfrac23 x\sqrt x$.</p>
+
+<div class="box warn" data-title="why is $\alpha = -1$ an exception?">
+  <p>For $\alpha = -1$ the power rule would give the meaningless expression $\frac{x^0}{0}$: there is no power function whose derivative is $x^{-1}$ (since $(x^\beta)' = \beta x^{\beta-1}$, and $\beta - 1 = -1$ holds only for $\beta = 0$, but then the derivative is $0$). This “gap” is filled by the natural logarithm: $\int \frac1x\dd x = \ln\abs{x} + C$.</p>
+</div>
+
+<h2>Linearity</h2>
+<div class="box thm" data-title="linearity of integration">
+  <p>If on the interval $I$ the function $F$ is an antiderivative of $f$, $G$ is an antiderivative of $g$, and $\alpha, \beta \in \R$, then $\alpha F + \beta G$ is an antiderivative of $\alpha f + \beta g$ on $I$. In short:
+  $$\begin{aligned}&\int \big(\alpha f(x) + \beta g(x)\big)\dd x\\ &\quad= \alpha\int f(x)\dd x + \beta\int g(x)\dd x\end{aligned}$$
+  (if $\alpha$ and $\beta$ are not both $0$).</p>
+</div>
+<div class="box proof">
+  <p>By the linearity of differentiation, $(\alpha F + \beta G)' = \alpha F' + \beta G' = \alpha f + \beta g$. (In the formula, both sides are sets of the form “one antiderivative $+\,C$”; we combine the constants $\alpha C_1 + \beta C_2$ into a single $C$—for this we need at least one of $\alpha$ and $\beta$ to be nonzero, otherwise the right-hand side would consist of the zero function alone.)</p>
+</div>
+
+<p>So we may integrate term by term and pull constant factors out. Together with the basic integrals, this is already enough for every polynomial and for many other sums.</p>
+
+<div class="box example" data-title="$\int\left(3x^2 - \frac{2}{x}\right)\dd x$">
+  <p><strong>Solution.</strong> Term by term, pulling out the constants:
+  $$\begin{aligned}\int\left(3x^2 - \frac2x\right)\dd x &= 3\cdot\frac{x^3}{3} - 2\ln\abs{x} + C\\ &= x^3 - 2\ln\abs{x} + C.\end{aligned}$$
+  <em>Check:</em> $\left(x^3 - 2\ln\abs{x}\right)' = 3x^2 - \frac{2}{x}$. ✓ The integrand is not defined at $x = 0$, so the result holds separately on the intervals $\intoo{0}{\infty}$ and $\intoo{-\infty}{0}$.</p>
+</div>
+
+<div class="box example" data-title="rewrite first">
+  <p><strong>Problem.</strong> Compute
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{(x+1)^2}{x}\dd x;\\[4pt] &\text{(b)}\ \ \int \left(2\sqrt{x} - \frac{3}{x^2} + 4e^x\right)\dd x;\\[4pt] &\text{(c)}\ \ \int \tan^2 x\dd x.\end{aligned}$$</p>
+  <p><strong>Solution.</strong> (a) There is no integration rule for quotients, so we first split the integrand into terms: $\frac{(x+1)^2}{x} = \frac{x^2 + 2x + 1}{x} = x + 2 + \frac1x$. Hence
+  $$\int \frac{(x+1)^2}{x}\dd x = \frac{x^2}{2} + 2x + \ln\abs{x} + C$$
+  (separately on the intervals $x \gt 0$ and $x \lt 0$).
+  (b) $\sqrt x = x^{1/2}$ and $\frac{3}{x^2} = 3x^{-2}$, so (for $x \gt 0$)
+  $$\begin{aligned}&\int \left(2x^{1/2} - 3x^{-2} + 4e^x\right)\dd x\\ &\quad= \frac43 x\sqrt x + \frac3x + 4e^x + C.\end{aligned}$$
+  (c) Here a trigonometric identity helps: $\tan^2 x = \frac{\sin^2 x}{\cos^2 x} = \frac{1 - \cos^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} - 1$. Hence
+  $$\int \tan^2 x\dd x = \tan x - x + C$$
+  on every interval where $\cos x \ne 0$.</p>
+  <p><em>What should we watch out for?</em> Before integrating, it is always worth rewriting the integrand as a <em>sum</em>—linearity applies only to sums and constant multiples.</p>
+</div>
+
+<div class="box warn" data-title="there is no product rule">
+  <p>A product can<em>not</em> be integrated factor by factor: $\int f(x) g(x)\dd x \ne \int f(x)\dd x\cdot\int g(x)\dd x$. For example, $\int x\cdot x\dd x = \frac{x^3}{3} + C$, whereas $\frac{x^2}{2}\cdot\frac{x^2}{2} = \frac{x^4}{4}$, whose derivative is $x^3 \ne x^2$. The same is true for quotients.</p>
+</div>
+
+<h2>A Linear Inner Function: $f(ax + b)$</h2>
+<p>What is an antiderivative of $\sin(2x+1)$? Our first guess would be $-\cos(2x+1)$, but by the chain rule its derivative is $\sin(2x+1)\cdot 2$—twice as much as needed. Let's divide by $2$! This idea works in general.</p>
+
+<div class="box thm" data-title="integrating $f(ax+b)$">
+  <p>If $F$ is an antiderivative of $f$, and $a \ne 0$ and $b$ are real numbers, then
+  $$\int f(ax + b)\dd x = \frac{F(ax + b)}{a} + C$$
+  on every interval on which $ax + b$ falls in the interval where $F$ is defined.</p>
+</div>
+<div class="box proof">
+  <p>By the chain rule, since $(ax + b)' = a$:
+  $$\begin{aligned}\left(\frac{F(ax+b)}{a}\right)' &= \frac{F'(ax + b)\cdot a}{a}\\ &= f(ax + b).\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="$\int \sin(2x+1)\dd x$ and friends">
+  <p><strong>Solution.</strong> An antiderivative of $\sin$ is $-\cos$, and $a = 2$:
+  $$\int \sin(2x + 1)\dd x = -\frac{\cos(2x + 1)}{2} + C.$$
+  In the same way:
+  $$\begin{aligned}
+  \int (3x - 5)^7\dd x &= \frac{(3x - 5)^8}{8\cdot 3} + C\\ &= \frac{(3x - 5)^8}{24} + C,\\[6pt]
+  \int e^{-x/2}\dd x &= \frac{e^{-x/2}}{-1/2} + C\\ &= -2e^{-x/2} + C,\\[6pt]
+  \int \frac{\dd x}{2x + 3} &= \frac{\ln\abs{2x + 3}}{2} + C,\\[6pt]
+  \int \sqrt{4x + 1}\dd x &= \frac{1}{4}\cdot\frac{(4x + 1)^{3/2}}{3/2} + C\\ &= \frac{(4x+1)\sqrt{4x+1}}{6} + C.
+  \end{aligned}$$
+  (The third one holds separately on the intervals $x \lt -\frac32$ and $x \gt -\frac32$, the fourth on the interval $x \gt -\frac14$.)
+  <em>Check</em> (for the first one): $\left(\frac{(3x-5)^8}{24}\right)' = \frac{8(3x-5)^7\cdot 3}{24} = (3x - 5)^7$. ✓</p>
+</div>
+
+<div class="box example" data-title="$\int \cos^2 x\dd x$ using an identity">
+  <p><strong>Solution.</strong> There is no basic integral for $\cos^2 x$, but the half-angle formula turns it into a sum: $\cos^2 x = \frac{1 + \cos 2x}{2}$. Hence
+  $$\begin{aligned}\int \cos^2 x\dd x &= \int\left(\frac12 + \frac12\cos 2x\right)\dd x\\ &= \frac{x}{2} + \frac{\sin 2x}{4} + C.\end{aligned}$$
+  <em>Check:</em> $\left(\frac x2 + \frac{\sin 2x}{4}\right)' = \frac12 + \frac{2\cos 2x}{4} = \frac{1 + \cos 2x}{2} = \cos^2 x$. ✓</p>
+</div>
+
+<div class="box warn" data-title="only with a linear inner function!">
+  <p>The rule holds only if the inner function has the form $ax + b$, that is, if its derivative is <em>constant</em>. A common mistake: “$\int \sin(x^2)\dd x = -\frac{\cos(x^2)}{2x} + C$.” Differentiating shows immediately that this is wrong: by the quotient rule, $\left(-\frac{\cos(x^2)}{2x}\right)' = \frac{4x^2\sin(x^2) + 2\cos(x^2)}{4x^2}$, which is not $\sin(x^2)$. (An antiderivative of $\sin(x^2)$ does exist, but it cannot be written in terms of the functions we know.)</p>
+</div>
+
+<h2>The Chain Rule in Reverse</h2>
+<p>By the chain rule, $\big(g(f(x))\big)' = g'(f(x))\cdot f'(x)$. If an integrand has this form—the derivative of an “outer” function evaluated at the inner function, multiplied by the derivative of the inner function—then we can read off the antiderivative right away.</p>
+
+<div class="box thm" data-title="$\int g'(f(x))\cdot f'(x)\dd x$">
+  <p>If $f$ is differentiable on the interval $I$, and $g$ is differentiable on an interval $J$ that contains all values of $f$ on $I$, then on $I$
+  $$\int g'\big(f(x)\big)\cdot f'(x)\dd x = g\big(f(x)\big) + C.$$</p>
+</div>
+<div class="box proof">
+  <p>By the chain rule, $\big(g(f(x))\big)' = g'(f(x))\cdot f'(x)$, so $g \circ f$ is an antiderivative of the integrand.</p>
+</div>
+
+<p>The most important cases of the theorem, obtained by putting a basic function in place of $g$:</p>
+<table class="compact">
+  <tr><th>integrand</th><th>indefinite integral</th></tr>
+  <tr><td>$f^{\alpha}(x)\cdot f'(x)$, $\ \alpha \ne -1$</td><td>$\dfrac{f^{\alpha+1}(x)}{\alpha+1} + C$</td></tr>
+  <tr><td>$\dfrac{f'(x)}{f(x)}$</td><td>$\ln\abs{f(x)} + C$</td></tr>
+  <tr><td>$e^{f(x)}\cdot f'(x)$</td><td>$e^{f(x)} + C$</td></tr>
+  <tr><td>$\cos f(x)\cdot f'(x)$</td><td>$\sin f(x) + C$</td></tr>
+  <tr><td>$\sin f(x)\cdot f'(x)$</td><td>$-\cos f(x) + C$</td></tr>
+</table>
+<p>(In the first row, if $\alpha$ is not an integer, we need $f(x) \gt 0$; if $\alpha$ is a negative integer, we need $f(x) \ne 0$ on the whole interval; in the $\ln$ row we also need $f(x) \ne 0$.) The theorem on $f(ax + b)$ is a special case of this one: there the inner function is $ax + b$, whose derivative is the constant $a$, which is why we could simply divide by it.</p>
+
+<div class="box thm" data-title="logarithmic integral">
+  <p>If $f$ is differentiable on the interval $I$ and $f(x) \ne 0$ for every $x \in I$, then
+  $$\int \frac{f'(x)}{f(x)}\dd x = \ln\abs{f(x)} + C.$$</p>
+</div>
+<div class="box proof">
+  <p>The function $f$ is differentiable, hence continuous, and it is never $0$ on $I$. By the intermediate value theorem, it then does not change sign on $I$: it is either positive everywhere or negative everywhere. If $f \gt 0$, then $\big(\ln f(x)\big)' = \frac{f'(x)}{f(x)}$. If $f \lt 0$, then $\ln\abs{f(x)} = \ln\bigl(-f(x)\bigr)$, and
+  $$\Bigl(\ln\bigl(-f(x)\bigr)\Bigr)' = \frac{-f'(x)}{-f(x)} = \frac{f'(x)}{f(x)}.$$
+  (More briefly: the formula for the derivative of $\ln\abs{x}$ together with the chain rule.)</p>
+</div>
+
+<div class="box method" data-title="how do we recognize it?">
+  <ol>
+    <li>Look for an <strong>inner function</strong> $f(x)$ in the integrand—an expression in parentheses, an exponent, a denominator, the argument of a trigonometric function.</li>
+    <li>Check whether its <strong>derivative is there as a factor</strong> (for a denominator: in the numerator). A constant factor may be missing or extra—that we can compensate for: $\int x e^{x^2}\dd x = \frac12\int 2x e^{x^2}\dd x$.</li>
+    <li>Only <em>constant</em> factors may be moved in and out like this! If a factor depending on $x$ is missing, the method cannot be applied in this form.</li>
+    <li><strong>Check the result by differentiating</strong>.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="logarithmic integrals">
+  <p><strong>Problem.</strong> Compute
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{2x}{x^2 + 1}\dd x;\\[4pt] &\text{(b)}\ \ \int \tan x\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{x^2}{x^3 - 8}\dd x.\end{aligned}$$</p>
+  <p><strong>Solution.</strong> (a) The derivative of the denominator is $(x^2 + 1)' = 2x$, exactly the numerator. The denominator is always positive, so the absolute value bars can be dropped:
+  $$\int \frac{2x}{x^2 + 1}\dd x = \ln(x^2 + 1) + C \quad (x \in \R).$$
+  (b) $\tan x = \dfrac{\sin x}{\cos x}$ and $(\cos x)' = -\sin x$, so the numerator is $(-1)$ times the derivative of the denominator:
+  $$\begin{aligned}\int \tan x\dd x &= -\int \frac{-\sin x}{\cos x}\dd x\\ &= -\ln\abs{\cos x} + C\end{aligned}$$
+  on every interval where $\cos x \ne 0$.<br>
+  (c) $(x^3 - 8)' = 3x^2$; the numerator is $x^2$, so the constant factor $3$ is missing:
+  $$\begin{aligned}\int \frac{x^2}{x^3 - 8}\dd x &= \frac13\int\frac{3x^2}{x^3 - 8}\dd x\\ &= \frac13\ln\abs{x^3 - 8} + C\end{aligned}$$
+  on the intervals $x \lt 2$ and $x \gt 2$.</p>
+</div>
+
+<div class="box example" data-title="the derivative of the inner function as a factor">
+  <p><strong>Problem.</strong> Compute
+  $$\begin{aligned}&\text{(a)}\ \ \int x(x^2 + 1)^5\dd x;\\[4pt] &\text{(b)}\ \ \int \sin^3 x\cos x\dd x;\\[4pt] &\text{(c)}\ \ \int x e^{x^2}\dd x;\\[4pt] &\text{(d)}\ \ \int \frac{\ln x}{x}\dd x.\end{aligned}$$</p>
+  <p><strong>Solution.</strong> (a) Inner function: $f(x) = x^2 + 1$, $f'(x) = 2x$. The factor is $x$, so the factor $2$ is missing:
+  $$\begin{aligned}\int x(x^2+1)^5\dd x &= \frac12\int (x^2+1)^5\cdot 2x\dd x\\ &= \frac12\cdot\frac{(x^2+1)^6}{6} + C\\ &= \frac{(x^2+1)^6}{12} + C.\end{aligned}$$
+  (We could also expand the sixth-degree polynomial and integrate term by term—but how much longer that would be!)<br>
+  (b) $f(x) = \sin x$, $f'(x) = \cos x$, and we see the form $f^3 f'$: $$\int \sin^3 x\cos x\dd x = \frac{\sin^4 x}{4} + C.$$
+  (c) $f(x) = x^2$, $f'(x) = 2x$: $$\int x e^{x^2}\dd x = \frac12\int e^{x^2}\cdot 2x\dd x = \frac{e^{x^2}}{2} + C.$$
+  (d) $f(x) = \ln x$, $f'(x) = \frac1x$, and the integrand is $f\cdot f'$: $$\int \frac{\ln x}{x}\dd x = \frac{(\ln x)^2}{2} + C\quad (x \gt 0).$$</p>
+  <p><em>Check</em> for (c): $\left(\frac{e^{x^2}}{2}\right)' = \frac{e^{x^2}\cdot 2x}{2} = xe^{x^2}$. ✓</p>
+</div>
+
+<div class="box warn" data-title="not every fraction is a logarithm">
+  <p>$$\int \frac{1}{x^2 + 1}\dd x \ne \ln(x^2 + 1) + C,$$ because $\big(\ln(x^2+1)\big)' = \frac{2x}{x^2+1}$. The form $\frac{f'}{f}$ requires the numerator to be the <em>derivative</em> of the denominator (or a constant multiple of it); here the numerator is $1$ and the derivative of the denominator is $2x$—the missing $x$ is not a constant. (This function does have an antiderivative too, but it is a function we have not met yet.)</p>
+</div>
+
+<h2>Checking by Differentiation</h2>
+<div class="box method" data-title="we finish every integration by differentiating">
+  <p>Differentiation is “mechanical”: it can always be carried out by following rules. Integration, on the other hand, is a <em>search</em>: an idea, a rewriting, trial and error. So good practice is to always differentiate the result back. If we get the integrand back, the result is certainly correct—if not, we made a mistake somewhere.</p>
+</div>
+
+<div class="box example" data-title="three different results, all correct">
+  <p><strong>Problem.</strong> Three students computed the integral $\displaystyle\int \sin x\cos x\dd x$. Anna got $\frac{\sin^2 x}{2} + C$; Ben got $-\frac{\cos^2 x}{2} + C$; Chelsea got $-\frac{\cos 2x}{4} + C$. Who made a mistake?</p>
+  <p><strong>Solution.</strong> Anna worked with the choice $f = \sin x$, $f' = \cos x$, Ben with $f = \cos x$, $f' = -\sin x$, and Chelsea used the identity $\sin x\cos x = \frac12\sin 2x$ and the $f(ax+b)$ rule. Let's differentiate:
+  $$\begin{aligned}
+  \left(\frac{\sin^2 x}{2}\right)' &= \sin x\cos x,\\[4pt]
+  \left(-\frac{\cos^2 x}{2}\right)' &= -\cos x\cdot(-\sin x)\\ &= \sin x\cos x,\\[4pt]
+  \left(-\frac{\cos 2x}{4}\right)' &= \frac{2\sin 2x}{4}\\ &= \sin x\cos x.
+  \end{aligned}$$
+  <strong>Nobody made a mistake!</strong> This is not a contradiction: the three functions differ only by constants, just as the theorem says:
+  $$\frac{\sin^2 x}{2} - \left(-\frac{\cos^2 x}{2}\right) = \frac12,$$
+  $$\begin{aligned}&\frac{\sin^2 x}{2} - \left(-\frac{\cos 2x}{4}\right)\\ &\quad= \frac{2\sin^2 x + 1 - 2\sin^2 x}{4} = \frac14.\end{aligned}$$
+  The difference “disappears” into the $C$. So when comparing two results of integration, we look not at their form but at their <em>difference</em>.</p>
+</div>
+
+<div class="box example" data-title="differentiation exposes the mistake">
+  <p><strong>Problem.</strong> Someone computed this:
+  $$\int x e^x\dd x = \frac{x^2}{2}\cdot e^x + C.$$
+  Is it correct?</p>
+  <p><strong>Solution.</strong> By the product rule, $\left(\frac{x^2}{2}e^x\right)' = x e^x + \frac{x^2}{2}e^x \ne xe^x$. The mistake: integrating factor by factor. (We find a correct antiderivative in Problem 12.)</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the antiderivative through a given point">
+  <p><strong>Problem.</strong> Find the antiderivative of the function $f(x) = 3x^2 - \frac2x$ on the interval $\intoo{0}{\infty}$ whose graph passes through the point $P(1,\,5)$.</p>
+  <p><strong>Solution.</strong> We computed earlier that for $x \gt 0$ all antiderivatives are $F(x) = x^3 - 2\ln x + C$. The condition: $F(1) = 1 - 2\ln 1 + C = 1 + C = 5$, so $C = 4$, and the function we want is
+  $$F(x) = x^3 - 2\ln x + 4\quad (x \gt 0).$$</p>
+  <p><em>What should we watch out for?</em> If the problem asked about $\R \setminus \{0\}$, the answer would not be unique: on the negative half the constant would remain arbitrary, because the point $P$ gives a condition only on the positive half.</p>
+</div>
+
+<div class="box example" data-title="position from velocity">
+  <p><strong>Problem.</strong> An object moving along a straight line has velocity $v(t) = 6t - 3t^2$ (m/s) at second $t$, for $0 \le t \le 3$. At the instant $t = 0$ the object is at the starting point. Where is the object after $t$ seconds? When is it farthest from the starting point in the positive direction, and how far away is it then?</p>
+  <p><strong>Solution.</strong> The derivative of the position function $s(t)$ is the velocity, so $s$ is an antiderivative of $v$. The formula for $v$ makes sense for every real $t$, so we look for $s$ as an antiderivative of $v$ on $\R$ and examine only the time period $0 \le t \le 3$:
+  $$s(t) = \int (6t - 3t^2)\dd t = 3t^2 - t^3 + C.$$
+  The condition $s(0) = 0$ gives $C = 0$, so $s(t) = 3t^2 - t^3$. We look for the maximum of the position where $s'(t) = v(t) = 3t(2 - t)$ changes sign: on $\intoo{0}{2}$ we have $v \gt 0$ (the object moves forward, $s$ increases), and on $\intoo{2}{3}$ we have $v \lt 0$ (it turns back). The maximum is at $t = 2$: $s(2) = 12 - 8 = 4$ meters. (A curiosity: $s(3) = 27 - 27 = 0$, so the object returns to the starting point after $3$ seconds.)</p>
+</div>
+
+<div class="box example" data-title="a function from its second derivative">
+  <p><strong>Problem.</strong> Which twice-differentiable function $f\colon \R\to\R$ satisfies $f''(x) = 12x^2 - 6$ and has the line $y = 2x + 1$ as the tangent line to its graph at the point with $x$-coordinate $x = 1$?</p>
+  <p><strong>Solution.</strong> From the tangent line: $f'(1) = 2$ (the slope of the tangent) and $f(1) = 2\cdot 1 + 1 = 3$ (the point of tangency lies on the tangent line). We integrate twice, fixing the constant with one condition at each step:
+  $$\begin{aligned}
+  f'(x) &= 4x^3 - 6x + C_1,\\ f'(1) &= -2 + C_1 = 2 \ \Rightarrow\ C_1 = 4;\\[6pt]
+  f(x) &= x^4 - 3x^2 + 4x + C_2,\\ f(1) &= 2 + C_2 = 3 \ \Rightarrow\ C_2 = 1.
+  \end{aligned}$$
+  So $f(x) = x^4 - 3x^2 + 4x + 1$. By the theorem, this is the only solution: $f'$ is an antiderivative of $12x^2 - 6$, so it has the form $4x^3 - 6x + C_1$, and in the same way $f$ is an antiderivative of $f'$.</p>
+</div>
+
+<div class="box example" data-title="first split off the polynomial part, then a logarithm">
+  <p><strong>Problem.</strong> Compute
+  $$\int \frac{x^3 + 2x}{x^2 + 1}\dd x.$$</p>
+  <p><strong>Solution.</strong> The degree of the numerator is greater than that of the denominator, so we first “pull out” the denominator: $x^3 + 2x = x(x^2 + 1) + x$, so
+  $$\frac{x^3 + 2x}{x^2 + 1} = x + \frac{x}{x^2 + 1}.$$
+  The integral of the first term is $\frac{x^2}{2}$, and that of the second—since $(x^2+1)' = 2x$—is $\frac12\ln(x^2+1)$:
+  $$\int \frac{x^3 + 2x}{x^2 + 1}\dd x = \frac{x^2}{2} + \frac12\ln(x^2 + 1) + C.$$
+  <em>Check:</em> $\left(\frac{x^2}{2} + \frac12\ln(x^2+1)\right)' = x + \frac{x}{x^2+1} = \frac{x^3 + 2x}{x^2+1}$. ✓</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Dropping the $+C$.</strong> The indefinite integral is <em>all</em> of the antiderivatives. In a problem with an initial condition, it would not even be possible to satisfy the condition without the $C$.</li>
+    <li><strong>$\int \frac1x\dd x = \ln x + C$.</strong> This is right only for $x \gt 0$; in general it is $\ln\abs{x} + C$. Similarly, $\int \frac{f'}{f} = \ln\abs{f} + C$.</li>
+    <li><strong>The power rule for $\alpha = -1$.</strong> $\int x^{-1}\dd x \ne \frac{x^0}{0}$—this case is the logarithm.</li>
+    <li><strong>Integrating factor by factor.</strong> $\int f g \ne \int f \cdot \int g$, and $\int \frac fg \ne \frac{\int f}{\int g}$.</li>
+    <li><strong>Dividing by a nonconstant inner derivative.</strong> $\int e^{x^2}\dd x \ne \frac{e^{x^2}}{2x} + C$. The $f(ax+b)$ rule holds only for a linear inner function.</li>
+    <li><strong>Sign errors in the trigonometric basic integrals.</strong> $\int \sin x\dd x = -\cos x + C$ (not $+\cos x$), and $\int \cos x\dd x = +\sin x + C$.</li>
+    <li><strong>A single constant $C$ on a domain that is not connected.</strong> For example, all antiderivatives of $\frac1{x^2}$ on $\R\setminus\{0\}$ are $-\frac1x + C_1$ for $x \gt 0$ and $-\frac1x + C_2$ for $x \lt 0$, where $C_1$ and $C_2$ are independent of each other.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: can everything be integrated “with a formula”?</summary>
+  <p>Differentiating known functions always gives a known function. Integration is not like that: there are continuous functions with simple formulas—for example $e^{-x^2}$, $\frac{\sin x}{x}$, or $\sin(x^2)$—that have antiderivatives, but those antiderivatives cannot be written in finitely many steps from the power, exponential, logarithmic, and trigonometric functions using the basic operations and composition. This was proved by Joseph Liouville in the 19th century. The antiderivative of $e^{-x^2}$, for example, is indispensable in probability theory (for the normal distribution), so it got its own name and its own tables. In the next lesson we will meet the definite integral, which lets us compute the values of such antiderivatives too—approximately, to any desired accuracy.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which functions are antiderivatives of $f(x) = \cos x + 2x$ on $\R$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$\sin x + x^2$</li>
+    <li>$-\sin x + x^2$</li>
+    <li data-correct>$\sin x + x^2 - 7$</li>
+    <li>$-\sin x + 2$</li>
+    <li data-correct>$\sin x + (x + 1)^2 - 2x$</li>
+  </ul>
+  <details class="solution"><p>Differentiate: $(\sin x + x^2)' = \cos x + 2x$ ✓, and the constant $-7$ does not change this ✓. The last one: $\sin x + (x+1)^2 - 2x = \sin x + x^2 + 1$, which is the first one plus $1$ ✓. $(-\sin x + x^2)' = -\cos x + 2x$ ✗. $-\sin x + 2$ is the <em>derivative</em> of $f$, not an antiderivative ✗.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is $\displaystyle\int \frac{1}{x^3}\dd x$ equal to (on the interval $x \gt 0$)?</p>
+  <ul class="mc">
+    <li>$\ln\abs{x^3} + C$</li>
+    <li data-correct>$-\dfrac{1}{2x^2} + C$</li>
+    <li>$\dfrac{1}{4x^4} + C$</li>
+    <li>$-\dfrac{3}{x^4} + C$</li>
+  </ul>
+  <details class="solution"><p>$\frac1{x^3} = x^{-3}$, so by the power rule we get $\frac{x^{-2}}{-2} + C = -\frac{1}{2x^2} + C$. Check: $\left(-\frac12 x^{-2}\right)' = x^{-3}$ ✓. The derivative of $\ln\abs{x^3}$ is $\frac{3}{x}$; the derivative of $\frac1{4x^4}$ is $-\frac{1}{x^5}$; and $-\frac{3}{x^4}$ is exactly the derivative of $\frac1{x^3}$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute the indefinite integral $\displaystyle\int (4x^3 - 6x^2 + 2x - 5)\dd x$. Let $F$ be the antiderivative with $F(0) = 0$. What is $F(2)$?</p>
+  <div class="check" data-answer="-6" data-label="$F(2)=$"></div>
+  <details class="solution"><p>Term by term: $$\begin{aligned}&\int (4x^3 - 6x^2 + 2x - 5)\dd x\\ &\quad= x^4 - 2x^3 + x^2 - 5x + C.\end{aligned}$$ The condition $F(0) = C = 0$ gives $F(x) = x^4 - 2x^3 + x^2 - 5x$, and
+  $$F(2) = 16 - 16 + 4 - 10 = -6.$$</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Find the following integrals:
+  $$\begin{aligned}&\text{(a)}\ \ \int \sin\!\left(3x - \frac{\pi}{4}\right)\dd x;\\[4pt] &\text{(b)}\ \ \int e^{2x + 1}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{5 - 2x}\dd x;\\[4pt] &\text{(d)}\ \ \int \frac{1}{\cos^2(4x)}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>Each one has the form $f(ax + b)$. What is $a$?</p></details>
+  <details class="solution"><p>By the rule $\int f(ax+b)\dd x = \frac{F(ax+b)}{a} + C$:
+  $$\begin{aligned}
+  \text{(a)}\ \ & \int \sin\!\left(3x - \tfrac{\pi}{4}\right)\dd x\\ &\quad= -\frac{\cos\left(3x - \frac{\pi}{4}\right)}{3} + C;\\[6pt]
+  \text{(b)}\ \ & \int e^{2x+1}\dd x = \frac{e^{2x+1}}{2} + C;\\[6pt]
+  \text{(c)}\ \ & \int \frac{\dd x}{5 - 2x} = \frac{\ln\abs{5 - 2x}}{-2} + C\\ &\quad= -\frac12\ln\abs{5 - 2x} + C;\\[6pt]
+  \text{(d)}\ \ & \int \frac{\dd x}{\cos^2(4x)} = \frac{\tan(4x)}{4} + C.
+  \end{aligned}$$
+  Part (c) holds on the intervals $x \lt \frac52$ and $x \gt \frac52$, and part (d) on every interval where $\cos 4x \ne 0$.
+  In (c), $a = -2$—the negative sign is easy to forget! Check: $\left(-\frac12\ln\abs{5-2x}\right)' = -\frac12\cdot\frac{-2}{5-2x} = \frac{1}{5-2x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $F$ be the antiderivative of $f(x) = \sqrt{x} + \dfrac{1}{x^2}$ on the interval $\intoo{0}{\infty}$ with $F(1) = 0$. What is $F(4)$? (Give it as a fraction.)</p>
+  <div class="check" data-answer="65/12" data-label="$F(4)=$"></div>
+  <details class="solution"><p>$\sqrt x = x^{1/2}$ and $\frac1{x^2} = x^{-2}$, so
+  $$\begin{aligned}F(x) &= \frac{x^{3/2}}{3/2} + \frac{x^{-1}}{-1} + C\\ &= \frac23 x\sqrt x - \frac1x + C.\end{aligned}$$
+  $F(1) = \frac23 - 1 + C = 0$, which gives $C = \frac13$. Therefore
+  $$\begin{aligned}F(4) &= \frac23\cdot 4\cdot 2 - \frac14 + \frac13\\ &= \frac{17}{3} - \frac14 = \frac{68 - 3}{12} = \frac{65}{12}.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>Compute
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{(x^2 + 1)^2}{x^2}\dd x;\\[4pt] &\text{(b)}\ \ \int \sin^2 x\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{\sin^2 x\cos^2 x}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>(c): Write the identity $1 = \sin^2 x + \cos^2 x$ in the numerator.</p></details>
+  <details class="solution"><p>(a) $\frac{(x^2+1)^2}{x^2} = \frac{x^4 + 2x^2 + 1}{x^2} = x^2 + 2 + x^{-2}$, so $$\int \frac{(x^2+1)^2}{x^2}\dd x = \frac{x^3}{3} + 2x - \frac1x + C$$ ($x \gt 0$ and $x \lt 0$, respectively).</p>
+  <p>(b) By the half-angle formula, $\sin^2 x = \frac{1 - \cos 2x}{2}$, so $$\int \sin^2 x\dd x = \frac x2 - \frac{\sin 2x}{4} + C.$$</p>
+  <p>(c) $\dfrac{1}{\sin^2 x\cos^2 x} = \dfrac{\sin^2 x + \cos^2 x}{\sin^2 x\cos^2 x} = \dfrac{1}{\cos^2 x} + \dfrac{1}{\sin^2 x}$, so
+  $$\int \frac{\dd x}{\sin^2 x\cos^2 x} = \tan x - \cot x + C$$
+  on every interval where $\sin x\cos x \ne 0$. Check: $(\tan x - \cot x)' = \frac{1}{\cos^2 x} + \frac{1}{\sin^2 x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Which of these equal the integral $\displaystyle\int 2\sin x\cos x\dd x$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$\sin^2 x + C$</li>
+    <li data-correct>$-\cos^2 x + C$</li>
+    <li data-correct>$-\dfrac12\cos 2x + C$</li>
+    <li>$\dfrac12\sin 2x + C$</li>
+  </ul>
+  <details class="solution"><p>$(\sin^2 x)' = 2\sin x\cos x$ ✓; $(-\cos^2 x)' = -2\cos x\cdot(-\sin x) = 2\sin x\cos x$ ✓; $\left(-\frac12\cos 2x\right)' = \sin 2x = 2\sin x\cos x$ ✓. The three functions differ by constants: $\sin^2 x - (-\cos^2 x) = 1$ and $\sin^2 x - \left(-\frac12\cos 2x\right) = \frac12$. However, $\left(\frac12\sin 2x\right)' = \cos 2x$, which is not identical to $2\sin x\cos x = \sin 2x$ ✗.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Compute by reducing to the form $\frac{f'}{f}$:
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{2x + 3}{x^2 + 3x + 5}\dd x;\\[4pt] &\text{(b)}\ \ \int \frac{e^x}{e^x + 1}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{x\ln x}\dd x;\\[4pt] &\text{(d)}\ \ \int \cot x\dd x.\end{aligned}$$</p>
+  <details class="solution"><p>(a) $(x^2 + 3x + 5)' = 2x + 3$. The discriminant of the denominator is $9 - 20 \lt 0$, so the denominator is always positive: $\ln(x^2 + 3x + 5) + C$, $x \in \R$.</p>
+  <p>(b) $(e^x + 1)' = e^x$ and $e^x + 1 \gt 0$: $\ln(e^x + 1) + C$, $x \in \R$.</p>
+  <p>(c) $\frac{1}{x\ln x} = \frac{1/x}{\ln x}$, and $(\ln x)' = \frac1x$: $\ln\abs{\ln x} + C$. The domain is $x \gt 0$, $x \ne 1$, so the result holds separately on the intervals $\intoo{0}{1}$ and $\intoo{1}{\infty}$.</p>
+  <p>(d) $\cot x = \frac{\cos x}{\sin x}$, $(\sin x)' = \cos x$: $\ln\abs{\sin x} + C$ on every interval where $\sin x \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Compute using the chain rule in reverse:
+  $$\begin{aligned}&\text{(a)}\ \ \int x^2(x^3 + 2)^4\dd x;\\[4pt] &\text{(b)}\ \ \int \frac{\cos x}{\sin^2 x}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{e^{\sqrt{x}}}{\sqrt{x}}\dd x;\\[4pt] &\text{(d)}\ \ \int x\sqrt{1 + x^2}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>In each one, find the inner function and check whether its derivative (up to a constant factor) appears as a factor.</p></details>
+  <details class="solution"><p>(a) $f = x^3 + 2$, $f' = 3x^2$: $$\frac13\int (x^3+2)^4\cdot 3x^2\dd x = \frac{(x^3 + 2)^5}{15} + C.$$</p>
+  <p>(b) $f = \sin x$, $f' = \cos x$, and the integrand is $f^{-2}f'$: $\dfrac{(\sin x)^{-1}}{-1} + C = -\dfrac{1}{\sin x} + C$ (where $\sin x \ne 0$).</p>
+  <p>(c) $f = \sqrt x$, $f' = \frac{1}{2\sqrt x}$: $$2\int e^{\sqrt x}\cdot\frac{1}{2\sqrt x}\dd x = 2e^{\sqrt x} + C$$ ($x \gt 0$).</p>
+  <p>(d) $f = 1 + x^2 \gt 0$, $f' = 2x$, and the integrand is $\frac12 f^{1/2}f'$: $$\begin{aligned}&\frac12\cdot\frac{(1+x^2)^{3/2}}{3/2} + C\\ &\quad= \frac{(1 + x^2)\sqrt{1+x^2}}{3} + C.\end{aligned}$$</p>
+  <p>Check for (c): $\left(2e^{\sqrt x}\right)' = 2e^{\sqrt x}\cdot\frac{1}{2\sqrt x} = \frac{e^{\sqrt x}}{\sqrt x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="matura-style">
+  <p>The derivative of the differentiable function $f\colon \R \to \R$ is $f'(x) = 6x^2 - 4x + 1$, and its graph passes through the point $A(1,\,3)$. What is $f(2)$?</p>
+  <div class="check" data-answer="12" data-label="$f(2)=$"></div>
+  <details class="solution"><p>$f$ is an antiderivative of $f'$ on $\R$, so $f(x) = 2x^3 - 2x^2 + x + C$. The condition $f(1) = 2 - 2 + 1 + C = 1 + C = 3$ gives $C = 2$. So $f(x) = 2x^3 - 2x^2 + x + 2$, and $f(2) = 16 - 8 + 2 + 2 = 12$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>An object moving along a straight track has velocity $v(t) = 3t^2 - 12t + 9$ (m/s) at second $t$, and at $t = 0$ the object is at the $2$ m mark of the track. (a) At which times does the object stop for an instant ($t \gt 0$)? (b) Where is the object at the end of the $4$th second?</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="(a) $t=$" data-unit="s"></div>
+  <div class="check" data-answer="6" data-label="(b) $s(4)=$" data-unit="m"></div>
+  <details class="solution"><p>(a) The object stops where $v(t) = 0$: $3t^2 - 12t + 9 = 3(t^2 - 4t + 3) = 3(t - 1)(t - 3) = 0$, so at $t = 1$ and $t = 3$ seconds.</p>
+  <p>(b) The position function is an antiderivative of the velocity: $s(t) = t^3 - 6t^2 + 9t + C$, and $s(0) = C = 2$. So $s(t) = t^3 - 6t^2 + 9t + 2$, and
+  $$s(4) = 64 - 96 + 36 + 2 = 6 \text{ m}.$$
+  (The motion: the object moves forward up to $s(1) = 6$, stops there, turns back, stops again at $s(3) = 2$, and then moves forward again—at $t = 4$ it is once more exactly at the $6$ m mark.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2">
+  <p>Find the real numbers $a$ and $b$ such that the function $F(x) = (ax + b)e^x$ is an antiderivative of $f(x) = xe^x$ on $\R$.</p>
+  <div class="check" data-answer="1" data-label="$a=$"></div>
+  <div class="check" data-answer="-1" data-label="$b=$"></div>
+  <details class="solution"><p>By the product rule, $F'(x) = a e^x + (ax + b)e^x = (ax + a + b)e^x$. This equals $xe^x$ for every $x$ if and only if (since $e^x \gt 0$) $ax + a + b = x$ for every $x$. If this holds, then substituting $x = 0$ gives $a + b = 0$, and substituting $x = 1$ gives $2a + b = 1$, from which $a = 1$, $b = -1$. These values do work: $1\cdot x + 1 - 1 = x$. Therefore
+  $$\int xe^x\dd x = (x - 1)e^x + C.$$
+  This is the method of “undetermined coefficients”: we guess the form of the antiderivative and determine the coefficients by differentiating.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="matura-style">
+  <p>The twice-differentiable function $f\colon \R\to\R$ satisfies $f''(x) = 6x - 2$, and the tangent line to its graph at the point with $x$-coordinate $x = 1$ is the line $y = 3x - 1$. What is $f(2)$?</p>
+  <div class="check" data-answer="8" data-label="$f(2)=$"></div>
+  <details class="hint"><p>Two pieces of information can be read off from the tangent line: $f'(1)$ and $f(1)$.</p></details>
+  <details class="solution"><p>The slope of the tangent line is $f'(1) = 3$, and the $y$-coordinate of the point of tangency is $f(1) = 3\cdot1 - 1 = 2$. We integrate:
+  $$\begin{aligned}
+  f'(x) &= 3x^2 - 2x + C_1,\\ f'(1) &= 1 + C_1 = 3 \ \Rightarrow\ C_1 = 2;\\[6pt]
+  f(x) &= x^3 - x^2 + 2x + C_2,\\ f(1) &= 2 + C_2 = 2 \ \Rightarrow\ C_2 = 0.
+  \end{aligned}$$
+  So $f(x) = x^3 - x^2 + 2x$, and $f(2) = 8 - 4 + 4 = 8$. By the theorem, the conditions determine $f$ uniquely.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>(a) Find the real numbers $A$, $B$ such that $\dfrac{1}{x^2 - 1} = \dfrac{A}{x - 1} + \dfrac{B}{x + 1}$ for every $x \ne \pm1$. (b) Compute the integral $\displaystyle\int \frac{1}{x^2 - 1}\dd x$. (c) Which antiderivative on the interval $\intoo{1}{\infty}$ has limit $0$ at $+\infty$?</p>
+  <details class="hint"><p>Rewrite the right-hand side over a common denominator and compare the numerators.</p></details>
+  <details class="solution"><p>(a) $\frac{A}{x-1} + \frac{B}{x+1} = \frac{A(x+1) + B(x-1)}{x^2 - 1} = \frac{(A+B)x + (A - B)}{x^2-1}$. This agrees with $\frac{1}{x^2-1}$ for every $x \ne \pm1$ if and only if $(A+B)x + (A - B) = 1$ for every $x \ne \pm1$. If this holds, then substituting $x = 0$ gives $A - B = 1$, and substituting $x = 2$ gives $3A + B = 1$; adding the two equations gives $4A = 2$, so $A = \frac12$, $B = -\frac12$. These values do work: $0\cdot x + 1 = 1$.</p>
+  <p>(b) By linearity and the $f(ax+b)$ rule:
+  $$\begin{aligned}&\int\frac{\dd x}{x^2-1} = \frac12\int\frac{\dd x}{x-1} - \frac12\int\frac{\dd x}{x+1}\\ &\quad= \frac12\ln\abs{x - 1} - \frac12\ln\abs{x + 1} + C\\ &\quad= \frac12\ln\abs{\frac{x-1}{x+1}} + C.\end{aligned}$$
+  This holds separately on the intervals $\intoo{-\infty}{-1}$, $\intoo{-1}{1}$, and $\intoo{1}{\infty}$ (each with its own constant).</p>
+  <p>(c) For $x \gt 1$, $\frac{x-1}{x+1} = 1 - \frac{2}{x+1} \to 1$ as $x \to \infty$, so by the continuity of $\ln$, $\frac12\ln\frac{x-1}{x+1} \to \frac12 \ln 1 = 0$. So the antiderivative we want is the one with $C = 0$: $F(x) = \frac12\ln\frac{x-1}{x+1}$. There is no other: on $\intoo{1}{\infty}$ every antiderivative has the form $\frac12\ln\frac{x-1}{x+1} + C$, whose limit at $+\infty$ is $C$, so only $C = 0$ satisfies the condition.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>Prove that on every interval where $\sin x\cos x \ne 0$,
+  $$\int \frac{1}{\sin x\cos x}\dd x = \ln\abs{\tan x} + C.$$
+  Based on this, also compute the integral $\displaystyle\int\frac{\dd x}{\sin 2x}$.</p>
+  <details class="hint"><p>Divide the numerator and the denominator by $\cos^2 x$. What is the derivative of $\tan x$?</p></details>
+  <details class="solution"><p>If $\cos x \ne 0$, then
+  $$\frac{1}{\sin x\cos x} = \frac{1/\cos^2 x}{\sin x/\cos x} = \frac{(\tan x)'}{\tan x}.$$
+  There $\tan x$ is never $0$ (because $\sin x \ne 0$), so by the theorem on the logarithmic integral, $\int\frac{\dd x}{\sin x\cos x} = \ln\abs{\tan x} + C$. By differentiation as well: $\left(\ln\abs{\tan x}\right)' = \frac{1}{\tan x}\cdot\frac{1}{\cos^2 x} = \frac{\cos x}{\sin x}\cdot\frac{1}{\cos^2 x} = \frac{1}{\sin x\cos x}$ ✓.</p>
+  <p>Since $\sin 2x = 2\sin x\cos x$, the identity $\frac{1}{\sin 2x} = \frac12\cdot\frac{1}{\sin x\cos x}$ gives
+  $$\int\frac{\dd x}{\sin 2x} = \frac12\ln\abs{\tan x} + C$$
+  on every interval where $\sin 2x \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Find all antiderivatives of the function $f(x) = \abs{x}$ on $\R$. (Careful: $\R$ is a single interval, and the antiderivative must also be differentiable at $0$—so, unlike in the case of $\frac1x$, we cannot choose independent constants on the two rays!)</p>
+  <details class="hint"><p>An antiderivative is also an antiderivative on the intervals $\intoo{0}{\infty}$ and $\intoo{-\infty}{0}$. What does the theorem say there? What does differentiability at $0$ mean?</p></details>
+  <details class="solution"><p><em>If there is an antiderivative, what form does it have?</em> Let $F$ be an antiderivative on $\R$. On the interval $\intoo{0}{\infty}$ we have $F'(x) = x$, so by the theorem $F(x) = \frac{x^2}{2} + c_1$ there; on the interval $\intoo{-\infty}{0}$ we have $F'(x) = -x$, so $F(x) = -\frac{x^2}{2} + c_2$ there. Since $F$ is differentiable at $0$, it is also continuous there, so
+  $$\begin{gathered}F(0) = \lim_{x\to0^+}F(x) = c_1\quad\text{and}\\ F(0) = \lim_{x\to 0^-}F(x) = c_2,\end{gathered}$$
+  that is, $c_1 = c_2 = F(0) =: c$. Hence $F(x) = \frac{x\abs{x}}{2} + c$ for every $x$ (since for $x \gt 0$ we have $\frac{x\abs x}{2} = \frac{x^2}{2}$, and for $x \lt 0$ it equals $-\frac{x^2}{2}$).</p>
+  <p><em>These really are antiderivatives.</em> For $x \ne 0$, the computation above shows that $F'(x) = \abs{x}$. At $0$, by the definition: $\dfrac{F(h) - F(0)}{h} = \dfrac{h\abs{h}}{2h} = \dfrac{\abs h}{2} \to 0 = \abs{0}$ as $h \to 0$.</p>
+  <p>So on $\R$ $$\int\abs{x}\dd x = \frac{x\abs{x}}{2} + C.$$</p></details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="proof">
+  <p>Prove that the sign function ($\operatorname{sgn} x = 1$ if $x \gt 0$; $0$ if $x = 0$; $-1$ if $x \lt 0$) has no antiderivative on $\R$.</p>
+  <details class="hint"><p>By contradiction: suppose that $F' = \operatorname{sgn}$. What can $F$ be on the two rays? The reasoning of the previous problem works here too.</p></details>
+  <details class="solution"><p>Suppose, for contradiction, that $F$ is an antiderivative of $\operatorname{sgn}$ on $\R$. On the interval $\intoo{0}{\infty}$ we have $F' = 1$, so $F(x) = x + c_1$ there; on the interval $\intoo{-\infty}{0}$ we have $F' = -1$, so $F(x) = -x + c_2$ there. Since $F$ is differentiable, and hence continuous, at $0$, we get $c_1 = F(0) = c_2$. So $F(x) = \abs{x} + c$ for every $x \in \R$. But $\abs{x}$ (and therefore $\abs{x} + c$ too) is not differentiable at $0$: the difference quotient tends to $1$ from the right and to $-1$ from the left. This contradicts the assumption that $F$ is differentiable on $\R$. So there is no antiderivative.</p>
+  <p><em>Remark.</em> The argument also shows that the trouble is the jump: a derivative cannot “jump.” (This is why it matters, in the next lesson, that continuous functions always have antiderivatives.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$F$ is an <strong>antiderivative</strong> of $f$ on the interval $I$ if $F'(x) = f(x)$ for every $x \in I$. Graphically: the slope of the tangent line to $F$ at $x$ is $f(x)$.</li>
+    <li>On an interval, two antiderivatives <strong>differ only by a constant</strong> (from the mean value theorem: a function with zero derivative is constant). So an initial condition ($F(x_0) = y_0$) picks out exactly one antiderivative. On a domain that is not connected, the constant may be different on each piece.</li>
+    <li>The <strong>indefinite integral</strong> is the set of all antiderivatives: $\int f(x)\dd x = F(x) + C$.</li>
+    <li><strong>Basic integrals:</strong> $\int x^\alpha\dd x = \frac{x^{\alpha+1}}{\alpha+1} + C$ ($\alpha \ne -1$), $\int \frac1x\dd x = \ln\abs{x} + C$, $\int e^x\dd x = e^x + C$, $\int a^x\dd x = \frac{a^x}{\ln a} + C$, $\int\sin x\dd x = -\cos x + C$, $\int\cos x\dd x = \sin x + C$, $\int\frac{\dd x}{\cos^2 x} = \tan x + C$, $\int\frac{\dd x}{\sin^2 x} = -\cot x + C$.</li>
+    <li><strong>Linearity:</strong> $\int(\alpha f + \beta g) = \alpha\int f + \beta\int g$. There is no such rule for products and quotients.</li>
+    <li><strong>Linear inner function:</strong> $\int f(ax + b)\dd x = \frac{F(ax + b)}{a} + C$ ($a \ne 0$).</li>
+    <li><strong>The chain rule in reverse:</strong> $\int g'(f(x))\,f'(x)\dd x = g(f(x)) + C$; in particular, $\int \frac{f'(x)}{f(x)}\dd x = \ln\abs{f(x)} + C$ and $\int f^\alpha f' = \frac{f^{\alpha+1}}{\alpha+1} + C$.</li>
+    <li>Integration is a search—always <strong>check the result by differentiating</strong>. Results of different forms can all be correct if they differ by a constant.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

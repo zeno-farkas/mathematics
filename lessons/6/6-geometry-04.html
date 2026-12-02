@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Euler Line and the Nine-Point Circle</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometry-04">
+<main class="lesson">
+
+<h1>The Euler Line and the Nine-Point Circle</h1>
+<p class="lead">The circumcenter, the centroid, and the orthocenter of a triangle always lie on one line, and nine special points of the triangle all lie on a single circle. In this lesson we prove both theorems, in more than one way, and show how they become tools you can use in competition problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>At level 3 we met the special points of a triangle one at a time: the circumcenter ($O$) is the intersection of the perpendicular bisectors of the sides, the centroid ($S$) is the intersection of the medians, and the orthocenter ($M$) is the intersection of the altitudes. Three different constructions, three different points—there is no reason to expect them to have anything to do with one another.</p>
+<p>Drag the vertices of the triangle in the figure below and watch the three points.</p>
+
+<figure class="geo" data-bbox="-3.8,6.3,6.8,-3.2" data-hint="Drag the vertices A, B, C! The purple line always passes through O, S, and M.">
+  <script type="text/geo">
+    const nofx = {fixed: true, highlight: false};
+    const A = b.create('point', [0, 4.6], {name: 'A', label: {offset: [-14, 6]}});
+    const B = b.create('point', [-2.6, 0], {name: 'B', label: {offset: [-16, -10]}});
+    const Cp = b.create('point', [5, 0], {name: 'C', label: {offset: [8, -10]}});
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill, highlight: false, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const ctr = () => {
+      const ax = A.X(), ay = A.Y(), bx = B.X(), by = B.Y(), cx = Cp.X(), cy = Cp.Y();
+      const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+      const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+      return [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d];
+    };
+    const foot = (P, Q, R) => {
+      const vx = R.X() - Q.X(), vy = R.Y() - Q.Y();
+      const t = ((P.X() - Q.X()) * vx + (P.Y() - Q.Y()) * vy) / (vx * vx + vy * vy);
+      return [Q.X() + t * vx, Q.Y() + t * vy];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 3, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [8, 2]}, ...nofx});
+    const M = b.create('point', [() => A.X() + B.X() + Cp.X() - 2 * O.X(), () => A.Y() + B.Y() + Cp.Y() - 2 * O.Y()], {name: 'M', size: 3, fillColor: C.orange, strokeColor: C.orange, label: {strokeColor: C.orange, offset: [8, 10]}, ...nofx});
+    const S = b.create('point', [() => (A.X() + B.X() + Cp.X()) / 3, () => (A.Y() + B.Y() + Cp.Y()) / 3], {name: 'S', size: 3, fillColor: C.teal, strokeColor: C.teal, label: {strokeColor: C.teal, offset: [6, 12]}, ...nofx});
+    const Fa = b.create('midpoint', [B, Cp], {name: 'F_a', size: 2, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [4, -12]}, ...nofx});
+    const Fb = b.create('midpoint', [Cp, A], {name: '', withLabel: false, size: 1, fillColor: C.teal, strokeColor: C.teal, ...nofx});
+    const Fc = b.create('midpoint', [A, B], {name: '', withLabel: false, size: 1, fillColor: C.teal, strokeColor: C.teal, ...nofx});
+    const med = {strokeColor: C.teal, strokeWidth: 1, highlight: false, fixed: true};
+    b.create('segment', [A, Fa], med); b.create('segment', [B, Fb], med); b.create('segment', [Cp, Fc], med);
+    const alt = {strokeColor: C.orange, strokeWidth: 1, dash: 2, highlight: false, fixed: true};
+    [[A, B, Cp], [B, Cp, A], [Cp, A, B]].forEach(([P, Q, R]) => {
+      const T = b.create('point', [() => foot(P, Q, R)[0], () => foot(P, Q, R)[1]], {visible: false});
+      b.create('line', [P, T], alt);
+    });
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 2.5, highlight: false, fixed: true});
+    b.create('segment', [A, M], {strokeColor: C.orange, strokeWidth: 4, highlight: false, fixed: true});
+    b.create('segment', [O, Fa], {strokeColor: C.red, strokeWidth: 4, highlight: false, fixed: true});
+    const f = (x) => x.toFixed(2);
+    const q = (u, v) => (v > 1e-6 ? f(u / v) : '–');
+    const bgc = 'background:' + C.bg + ';padding:0 3px;border-radius:3px';
+    b.create('text', [-3.6, -2.2, () => 'OS = ' + f(O.Dist(S)) + ',&nbsp; SM = ' + f(S.Dist(M)) + ',&nbsp; SM : OS = ' + q(S.Dist(M), O.Dist(S))], {...nofx, fontSize: 14, cssStyle: bgc});
+    b.create('text', [-3.6, -2.9, () => '<span style="color:' + C.orange + '">AM = ' + f(A.Dist(M)) + '</span>,&nbsp; <span style="color:' + C.red + '">OF<sub>a</sub> = ' + f(O.Dist(Fa)) + '</span>,&nbsp; AM : OF<sub>a</sub> = ' + q(A.Dist(M), O.Dist(Fa))], {...nofx, fontSize: 14, cssStyle: bgc});
+  </script>
+  <figcaption>Red: the circumcenter ($O$); teal: the centroid ($S$) and the medians; orange: the orthocenter ($M$) and the dashed altitudes. The purple line is drawn through $O$ and $M$—and it always passes through $S$ as well. Meanwhile, the ratios $SM : OS$ and $AM : OF_a$ are always $2$.</figcaption>
+</figure>
+
+<p>We see two surprises:</p>
+<ul>
+  <li>$O$, $S$, and $M$ <strong>always lie on one line</strong>, and $S$ is always a trisection point of the segment $OM$: $SM = 2\cdot OS$.</li>
+  <li>The thick segment $AM$ is always parallel to the segment $OF_a$, and it is <strong>exactly twice as long</strong>.</li>
+</ul>
+<p>These facts were discovered by Leonhard Euler. About half a century later it turned out that even more order is hidden in a triangle: the midpoints of the sides, the feet of the altitudes, and three more points—<strong>nine points</strong> in all—lie on a single circle. By the end of the lesson we will prove all of this, and we will see that the key to all three theorems is the same: <em>homothety</em> (dilation).</p>
+
+<h2>Notation and What We Will Use</h2>
+<p>Throughout the lesson we work with triangle $ABC$ and use the following notation:</p>
+<ul>
+  <li>$O$ is the circumcenter, $R$ is the circumradius, and $k$ is the circumcircle itself;</li>
+  <li>$S$ is the centroid, and $M$ is the orthocenter;</li>
+  <li>$F_a$, $F_b$, $F_c$ are the midpoints of the sides $BC$, $CA$, $AB$;</li>
+  <li>$T_a$, $T_b$, $T_c$ are the feet of the altitudes from $A$, $B$, $C$ (on the <em>line</em> of the opposite side);</li>
+  <li>$K_a$, $K_b$, $K_c$ are the midpoints of the segments $AM$, $BM$, $CM$ (we use these in the second half of the lesson).</li>
+</ul>
+<p>We will rely on the following earlier results:</p>
+<ul>
+  <li>The centroid divides each median in the ratio $2 : 1$: $AS = 2\cdot SF_a$, and similarly for the other two medians.</li>
+  <li>The point $O$ lies on the perpendicular bisector of side $BC$, so $OF_a \perp BC$ (if $O \ne F_a$); thus $OF_a$ is exactly the distance from $O$ to the line $BC$.</li>
+  <li>A midsegment of a triangle is parallel to the third side and half as long. In vectors: if $X$ is the midpoint of $PQ$ and $Y$ is the midpoint of $PR$, then $\vect{XY} = \tfrac12\,\vect{QR}$.</li>
+  <li>A homothety maps a line to a parallel line (possibly the same line) and a circle to a circle; a homothety with ratio $\lambda$ multiplies distances by $\abs{\lambda}$, and the image of a circle of radius $r$ is a circle of radius $\abs{\lambda}\cdot r$ whose center is the image of the original center (see the lesson <a href="../4/4-geometry-03.html">Dilations</a>).</li>
+  <li>Thales's theorem and its converse, and the inscribed angle theorem.</li>
+</ul>
+
+<h2>The Orthocenter and the Midpoint of a Side</h2>
+<h3>How could we come up with this?</h3>
+<p>In the opening figure, the segments $AM$ and $OF_a$ are always parallel. That is no surprise: $AM$ lies on an altitude, so it is perpendicular to $BC$, and $OF_a$ is also perpendicular to $BC$. What is interesting is that $AM$ is always <em>twice</em> as long. When a segment is twice as long as a segment parallel to it, a contestant's first thought is: <strong>midsegment</strong>. So let's look for a triangle that has $AM$ as one side and $OF_a$ as the corresponding midsegment.</p>
+<p>For this we need a point for which both $O$ and $F_a$ serve as “midpoints.” $O$ is the midpoint of the segment joining $A$ to the diametrically opposite point of the circumcircle. Call this point $A^*$ (so $AA^*$ is a diameter of the circumcircle). If $F_a$ happens to be the midpoint of the segment $MA^*$, we are done: in triangle $AMA^*$, $OF_a$ is a midsegment. The figure does indeed suggest this.</p>
+
+<div class="box thm" data-title="the orthocenter and the midpoint of a side">
+  <p>In every triangle
+  $$\vect{AM} = 2\,\vect{OF_a}.$$
+  So the segment $AM$ is parallel to the segment $OF_a$ and points in the same direction, and
+  $$AM = 2\cdot OF_a,$$
+  that is, the distance from vertex $A$ to the orthocenter is twice the distance from the circumcenter to the line $BC$. Similarly, $\vect{BM} = 2\,\vect{OF_b}$ and $\vect{CM} = 2\,\vect{OF_c}$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 20 370 345" role="img" aria-label="Acute triangle ABC with its circumcircle. The point A star is diametrically opposite A, and B, M, C, A star form a parallelogram whose diagonals bisect each other at F_a; AM is twice OF_a.">
+    <circle cx="180" cy="193.4" r="159.6" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="110,50 40,270 320,270" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="110" y1="50" x2="250" y2="336.8" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="6 4"/>
+    <polygon points="40,270 110,203.2 320,270 250,336.8" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <line x1="110" y1="203.2" x2="250" y2="336.8" stroke="var(--blue)" stroke-width="1.3"/>
+    <line x1="110" y1="50" x2="110" y2="203.2" stroke="var(--orange)" stroke-width="4"/>
+    <line x1="180" y1="193.4" x2="180" y2="270" stroke="var(--red)" stroke-width="4"/>
+    <polyline points="180,260 190,260 190,270" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <polyline points="43,260.5 52.6,263.6 49.5,273" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g fill="currentColor">
+      <circle cx="110" cy="50" r="3.5"/><circle cx="40" cy="270" r="3.5"/><circle cx="320" cy="270" r="3.5"/>
+      <circle cx="250" cy="336.8" r="3.5"/>
+    </g>
+    <circle cx="180" cy="193.4" r="4" fill="var(--red)"/>
+    <circle cx="110" cy="203.2" r="4" fill="var(--orange)"/>
+    <circle cx="180" cy="270" r="4" fill="var(--blue)"/>
+    <g font-size="17" fill="currentColor">
+      <text x="110" y="42" text-anchor="middle">A</text>
+      <text x="24" y="284">B</text>
+      <text x="327" y="285">C</text>
+      <text x="258" y="352">A*</text>
+      <text x="189" y="188" fill="var(--red)">O</text>
+      <text x="95" y="199" text-anchor="end" fill="var(--orange)">M</text>
+      <text x="150" y="292" fill="var(--blue)">F<tspan dy="4" font-size="12">a</tspan></text>
+    </g>
+  </svg>
+  <figcaption>$AA^*$ is a diameter of the circumcircle. The blue dashed quadrilateral $BMCA^*$ is a parallelogram, so its diagonals bisect each other: $F_a$ is the midpoint of the segment $MA^*$. In triangle $AMA^*$, $OF_a$ is a midsegment, so it is half as long as $AM$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Case 1: the triangle has no right angle at $B$ or at $C$.</strong> Let $A^*$ be the point of the circumcircle diametrically opposite $A$. Since $AA^*$ is a diameter, Thales's theorem gives $\angle ABA^* = 90^\circ$, that is, $A^*B \perp AB$. (Here $A^* \ne B$, because $\angle ACB \ne 90^\circ$—otherwise $AB$ would be a diameter.) The altitude from $C$ is also perpendicular to $AB$, and it passes through $M$, so
+  $$A^*B \parallel CM.$$
+  Similarly, $\angle ACA^* = 90^\circ$ gives $A^*C \perp AC$, and the altitude from $B$ is also perpendicular to $AC$, so $A^*C \parallel BM$.</p>
+  <p>Thus the lines of opposite sides of the quadrilateral $BMCA^*$ are parallel. Neither pair of parallel lines coincides: if the lines $BM$ and $CA^*$ coincided, the altitude from $B$ would pass through $C$, that is, $\angle C = 90^\circ$, which we have excluded; similarly, the lines $CM$ and $BA^*$ do not coincide either. So $BMCA^*$ is a parallelogram, and since the diagonals of a parallelogram bisect each other, the midpoint $F_a$ of the diagonal $BC$ is also the midpoint of the diagonal $MA^*$.</p>
+  <p>Now all we have to do is add vectors. $O$ is the midpoint of $AA^*$, and $F_a$ is the midpoint of $A^*M$, so
+  $$\begin{aligned} \vect{OF_a} &= \vect{OA^*} + \vect{A^*F_a} = \tfrac12\,\vect{AA^*} + \tfrac12\,\vect{A^*M} \\ &= \tfrac12\left(\vect{AA^*} + \vect{A^*M}\right) = \tfrac12\,\vect{AM}. \end{aligned}$$
+  (If $A$, $M$, $A^*$ are not collinear, this is just the midsegment theorem in triangle $AMA^*$; the vector computation works even when the three points are collinear.)</p>
+  <p><strong>Case 2: there is a right angle at $B$ or at $C$</strong>, say $\angle B = 90^\circ$. Then $M = B$ (the two legs are themselves altitudes), and by Thales's theorem $O$ is the midpoint of the hypotenuse: $O = F_b$. The segment $F_bF_a$ is a midsegment of the triangle, so $\vect{OF_a} = \vect{F_bF_a} = \tfrac12\,\vect{AB} = \tfrac12\,\vect{AM}$. The case $\angle C = 90^\circ$ works the same way.</p>
+  <p>In both cases $\vect{AM} = 2\,\vect{OF_a}$. For the vertices $B$ and $C$, the same argument with the letters permuted gives the other two equalities.</p>
+</div>
+
+<div class="box cor" data-title="reflecting the orthocenter across the midpoint of a side">
+  <p>As a by-product of the proof: <strong>the reflection of $M$ across the point $F_a$ lies on the circumcircle; in fact, it is the point $A^*$ diametrically opposite $A$.</strong> (We saw this in Case 1; in Case 2, with $\angle B = 90^\circ$, the reflection of $M = B$ across $F_a$ is $C$, and indeed $A^* = C$.)</p>
+</div>
+
+<div class="box note" data-title="another approach">
+  <p>The part of the theorem about lengths, $AM = 2\cdot OF_a$, can also be obtained without the parallelogram. The sides of triangle $F_aF_bO$ are parallel, respectively, to the sides of triangle $ABM$: $F_aF_b \parallel AB$ (midsegment), $OF_a \parallel AM$ (both are perpendicular to $BC$), and $OF_b \parallel BM$ (both are perpendicular to $CA$). Two triangles whose sides are pairwise parallel are similar. Here is why: the sides of corresponding angles are parallel, so two corresponding angles are either equal or supplementary. Two pairs of angles cannot both be supplementary, since then these four angles would add up to $360^\circ$, whereas any two angles of a triangle add up to less than $180^\circ$. And if only one pair is supplementary, then the other two pairs are equal, so by the angle sum the third pair is equal too (two right angles). Thus all three pairs of angles are equal, and the two triangles are similar.</p>
+  <p>The ratio of similarity is the ratio of corresponding sides: $F_aF_b : AB = 1 : 2$, so $OF_a : AM = 1 : 2$ holds as well. This approach gives only the ratio of the lengths; that the vectors $\vect{AM}$ and $\vect{OF_a}$ point in the same direction is shown by the proof above. (This version assumes that neither triangle is degenerate.)</p>
+</div>
+
+<h2>The Euler Line</h2>
+<h3>How could we come up with this?</h3>
+<p>The centroid trisects the medians: $S$ lies between the vertex and the midpoint of the opposite side, and $SF_a = \tfrac12\,SA$. We can also say this in the language of homothety: the <strong>homothety with center $S$ and ratio $-\tfrac12$</strong> maps the vertex $A$ to $F_a$ (to the other side of $S$, at half the distance), and similarly $B$ to $F_b$ and $C$ to $F_c$. So this homothety maps triangle $ABC$ to the medial triangle $F_aF_bF_c$.</p>
+<p>A natural question: where does it map the orthocenter? The ratios in the opening figure ($SM = 2\cdot OS$, with $O$ on the other side of $S$) already give away the answer: the image of $M$ is $O$.</p>
+
+<div class="box thm" data-title="Euler line">
+  <p>In every triangle, $O$, $S$, and $M$ are collinear; $S$ lies on the segment $OM$, and
+  $$SM = 2\cdot OS.$$
+  If the triangle is not equilateral, then $O \ne M$, and the line $OM$ is called the <strong>Euler line</strong> of the triangle. (In an equilateral triangle the three points coincide.)</p>
+</div>
+
+<div class="box proof">
+  <p>Let $h$ be the homothety with center $S$ and ratio $-\tfrac12$. Since $S$ lies on the median $AF_a$, between $A$ and $F_a$, and $SF_a = \tfrac12\,SA$, we have $h(A) = F_a$; similarly, $h(B) = F_b$ and $h(C) = F_c$.</p>
+  <p>Consider the altitude $m_a$ from $A$: it passes through $A$ and is perpendicular to $BC$. Its image $h(m_a)$ is a line parallel to it (possibly the same line) that passes through $h(A) = F_a$. So $h(m_a)$ is the line through $F_a$ perpendicular to $BC$: exactly the perpendicular bisector of side $BC$. Similarly, the image of the altitude $m_b$ from $B$ is the perpendicular bisector of side $CA$.</p>
+  <p>The point $M$ lies on both $m_a$ and $m_b$, so $h(M)$ lies on both images, that is, on the perpendicular bisectors of the sides $BC$ and $CA$. Their only common point is $O$, so
+  $$h(M) = O.$$
+  By the definition of a homothety, this means that $O$ lies on the line $SM$, on the opposite side of $S$ from $M$, and $SO = \tfrac12\,SM$. This is exactly the claim.</p>
+</div>
+
+<div class="box note" data-title="when do O and M coincide?">
+  <p>If $O = M$, then the altitude from $A$ passes through $O$, so it coincides with the perpendicular bisector of side $BC$ (both are perpendicular to $BC$, and they have a common point). So $A$ lies on the perpendicular bisector of $BC$: $AB = AC$. Similarly, $BA = BC$, so the triangle is equilateral. And in an equilateral triangle all three points do indeed fall at the center. So the Euler line exists precisely for the triangles that are not equilateral.</p>
+</div>
+
+<div class="box note" data-title="the two theorems are connected">
+  <p>The homothety $h$ maps the segment $AM$ to the segment $F_aO$, so $\vect{F_aO} = -\tfrac12\,\vect{AM}$, that is, $\vect{AM} = 2\,\vect{OF_a}$. So the proof of the Euler line theorem gives us the previous theorem again.</p>
+  <p>It works in the other direction, too: the Euler line can also be derived from the previous theorem. Assume that $AB \ne AC$ (if the triangle is not equilateral, we can choose the labeling so that this holds at some vertex) and $\alpha \ne 90^\circ$ (if $\alpha = 90^\circ$, then $M = A$, $O = F_a$, and the line $OM$ is the median $AF_a$ itself, so it passes through $S$). Then $A \ne M$ and $O \ne F_a$; moreover, $A$ is not on the perpendicular bisector of side $BC$, so the line $AM$ (the altitude from $A$) and the line $OF_a$ (the perpendicular bisector of $BC$) are two distinct parallel lines. Since $\vect{AM} = 2\,\vect{OF_a}$, the quadrilateral $AMF_aO$ is a trapezoid with parallel sides $AM$ and $OF_a$. The diagonals of a trapezoid intersect: let $S'$ be the common interior point of the diagonals $AF_a$ and $MO$. Since $AM \parallel OF_a$, the triangles $AS'M$ and $F_aS'O$ have equal angles (vertical angles and alternate interior angles), so the two triangles are similar with ratio $AM : F_aO = 2$. Hence $AS' = 2\cdot S'F_a$, that is, $S'$ is the point that divides the median $AF_a$ in the ratio $2 : 1$: $S' = S$. The same similarity gives $SM = 2\cdot SO$.</p>
+</div>
+
+<div class="box method" data-title="special points and homothety">
+  <p>When you are looking for a connection between two special points or circles, think of the homotheties that map the triangle to another, related triangle:</p>
+  <ul>
+    <li>center $S$, ratio $-\tfrac12$: $ABC \to F_aF_bF_c$ (the medial triangle);</li>
+    <li>center $M$, ratio $\tfrac12$: $ABC \to K_aK_bK_c$ (see below).</li>
+  </ul>
+  <p>Then there is no need to prove separately that the images are the “same kind” of special points: a homothety maps lines to parallel lines, midpoints to midpoints, and perpendiculars to perpendiculars.</p>
+</div>
+
+<h2>The Nine-Point Circle</h2>
+<p>Now let's look at nine points at once:</p>
+<ul>
+  <li>the three <strong>midpoints of the sides</strong>: $F_a$, $F_b$, $F_c$;</li>
+  <li>the three <strong>feet of the altitudes</strong>: $T_a$, $T_b$, $T_c$;</li>
+  <li>the <strong>midpoints of the segments joining the vertices to the orthocenter</strong>: $K_a$ (the midpoint of the segment $AM$), $K_b$, $K_c$.</li>
+</ul>
+
+<div class="box thm" data-title="the nine-point circle">
+  <p>In every triangle, the points $F_a$, $F_b$, $F_c$, $T_a$, $T_b$, $T_c$, $K_a$, $K_b$, $K_c$ lie on one circle. This circle is called the <strong>nine-point circle</strong> of the triangle (also known as the <strong>Feuerbach circle</strong>). The segments $F_aK_a$, $F_bK_b$, $F_cK_c$ are diameters of this circle.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="20 28 320 272" role="img" aria-label="The nine special points of triangle ABC on one circle: blue midpoints of the sides, orange feet of the altitudes, purple K points. The diagonals of the rectangle F_b F_c K_b K_c and the diameter F_a K_a meet at the point N.">
+    <polygon points="110,50 40,270 320,270" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3" fill="none">
+      <line x1="110" y1="50" x2="110" y2="270"/>
+      <line x1="40" y1="270" x2="110" y2="203.2"/>
+      <line x1="320" y1="270" x2="110" y2="203.2"/>
+    </g>
+    <polygon points="75,160 215,160 215,236.6 75,236.6" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <g stroke="var(--green)" stroke-width="1.3" stroke-dasharray="6 3">
+      <line x1="215" y1="160" x2="75" y2="236.6"/>
+      <line x1="75" y1="160" x2="215" y2="236.6"/>
+      <line x1="110" y1="126.6" x2="180" y2="270"/>
+    </g>
+    <circle cx="145" cy="198.3" r="79.8" fill="none" stroke="var(--green)" stroke-width="2.4"/>
+    <polyline points="110,260 120,260 120,270" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <g fill="var(--blue)"><circle cx="180" cy="270" r="4"/><circle cx="215" cy="160" r="4"/><circle cx="75" cy="160" r="4"/></g>
+    <g fill="var(--orange)"><circle cx="110" cy="270" r="4"/><circle cx="186.5" cy="130.2" r="4"/><circle cx="65.7" cy="189.1" r="4"/></g>
+    <g fill="var(--purple)"><circle cx="110" cy="126.6" r="4"/><circle cx="75" cy="236.6" r="4"/><circle cx="215" cy="236.6" r="4"/></g>
+    <circle cx="145" cy="198.3" r="3.5" fill="var(--green)"/>
+    <circle cx="110" cy="203.2" r="3.5" fill="currentColor"/>
+    <g font-size="16" fill="currentColor">
+      <text x="110" y="43" text-anchor="middle">A</text>
+      <text x="26" y="286">B</text>
+      <text x="324" y="286">C</text>
+      <text x="100" y="198" text-anchor="end">M</text>
+      <text x="152" y="187" text-anchor="middle" fill="var(--green)">N</text>
+    </g>
+    <g font-size="15">
+      <text x="178" y="292" fill="var(--blue)">F<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="223" y="164" fill="var(--blue)">F<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="68" y="154" text-anchor="end" fill="var(--blue)">F<tspan dy="4" font-size="11">c</tspan></text>
+      <text x="100" y="292" fill="var(--orange)">T<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="193" y="124" fill="var(--orange)">T<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="57" y="194" text-anchor="end" fill="var(--orange)">T<tspan dy="4" font-size="11">c</tspan></text>
+      <text x="103" y="122" text-anchor="end" fill="var(--purple)">K<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="84" y="253" fill="var(--purple)">K<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="223" y="250" fill="var(--purple)">K<tspan dy="4" font-size="11">c</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Blue: midpoints of the sides; orange: feet of the altitudes; purple: midpoints of the segments $AM$, $BM$, $CM$. The quadrilateral $F_bF_cK_bK_c$ is a rectangle; the common midpoint of its diagonals and of the segment $F_aK_a$ is $N$, the center of the green circle. There is a right angle at $T_a$, so $T_a$ lies on the circle with diameter $F_aK_a$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Step 1: a rectangle.</strong> Let's write the segment $F_cK_b$ as a vector. $F_c$ is the midpoint of $BA$, and $K_b$ is the midpoint of $BM$, so (by the midsegment in triangle $BAM$)
+  $$\vect{F_cK_b} = \tfrac12\,\vect{AM},$$ and similarly (in triangle $CAM$) $$\vect{F_bK_c} = \tfrac12\,\vect{AM}.$$
+  Furthermore, $\vect{F_cF_b} = \tfrac12\,\vect{BC}$ (midsegment in triangle $ABC$). Since $\vect{F_cK_b} = \vect{F_bK_c}$, the quadrilateral $F_cK_bK_cF_b$ is a parallelogram; one pair of its sides is parallel to $AM$, the other to $BC$, and $AM \perp BC$, so the parallelogram is a <strong>rectangle</strong>. The diagonals of a rectangle are equal and bisect each other: the segments $F_bK_b$ and $F_cK_c$ have a common midpoint and equal lengths.</p>
+  <p><strong>Step 2: three equal diameters.</strong> In the same way (permuting the letters), the points $F_a$, $K_a$, $F_c$, $K_c$ also form a rectangle, whose diagonals are $F_aK_a$ and $F_cK_c$. So all three segments—$F_aK_a$, $F_bK_b$, $F_cK_c$—have the same length and the same midpoint; call it $N$. The circle with center $N$ and radius $\tfrac12\,F_aK_a$ therefore passes through all six points, and the three segments are diameters of this circle.</p>
+  <p><strong>Step 3: the feet of the altitudes.</strong> $T_a$ lies on the line $BC$, and $K_a$ lies on the altitude from $A$, which is perpendicular to $BC$ at $T_a$. So if $T_a \ne F_a$ and $T_a \ne K_a$, then $\angle F_aT_aK_a = 90^\circ$, and by the converse of Thales's theorem $T_a$ lies on the circle with diameter $F_aK_a$. If $T_a$ coincides with $F_a$ or with $K_a$, it obviously lies on the circle. Similarly, $T_b$ and $T_c$ lie on the circle too.</p>
+</div>
+
+<div class="box note" data-title="in a right triangle">
+  <p>The proof also works for a right triangle; only the rectangle may degenerate. For example, if $\angle A = 90^\circ$, then $M = A$, $\vect{AM} = \vect 0$, and $K_b = F_c$, $K_c = F_b$, $T_b = T_c = A$: the “rectangle” collapses to a segment. The vector computation is still correct, and the statement about the diagonals remains true (for two perpendicular vectors $\vec u$, $\vec w$ we have $\abs{\vec u + \vec w} = \abs{\vec u - \vec w}$ even if one of them is the zero vector). In this case the nine points are not all distinct, but each of them lies on the circle.</p>
+</div>
+
+<h2>The Center and Radius of the Nine-Point Circle</h2>
+<p>So far all we know about the nine-point circle is that its center is the midpoint of the segment $F_aK_a$. The theorem $AM = 2\cdot OF_a$ tells us much more.</p>
+
+<div class="box thm" data-title="the center and radius of the nine-point circle">
+  <p>The center $N$ of the nine-point circle is the midpoint of the segment $OM$, and its radius $r_F$ is half the circumradius:
+  $$r_F = \frac R2.$$
+  Consequently (in a triangle that is not equilateral) $N$ also lies on the Euler line, the four points are in the order $O$, $S$, $N$, $M$, and the segments are in the ratio
+  $$OS : SN : NM = 2 : 1 : 3.$$</p>
+</div>
+
+<div class="box proof">
+  <p>By the previous theorem, $\vect{AK_a} = \vect{K_aM} = \tfrac12\,\vect{AM} = \vect{OF_a}$.</p>
+  <p><em>The radius.</em> The vector of the diameter is
+  $$\begin{aligned} \vect{K_aF_a} &= \vect{K_aA} + \vect{AO} + \vect{OF_a} \\ &= -\tfrac12\,\vect{AM} + \vect{AO} + \tfrac12\,\vect{AM} = \vect{AO}. \end{aligned}$$
+  So $K_aF_a = AO = R$; the diameter is $R$, and the radius is $\tfrac R2$. (Visually: $AK_aF_aO$ is a parallelogram.)</p>
+  <p><em>The center.</em> Let $N'$ be the midpoint of the segment $OM$. Then
+  $$\begin{aligned} \vect{N'K_a} &= \vect{N'M} + \vect{MK_a} = \tfrac12\,\vect{OM} - \tfrac12\,\vect{AM},\\ \vect{N'F_a} &= \vect{N'O} + \vect{OF_a} = -\tfrac12\,\vect{OM} + \tfrac12\,\vect{AM}. \end{aligned}$$
+  The two vectors are opposites, so $N'$ is the midpoint of the segment $K_aF_a$, that is, $N' = N$. (Visually: $K_aMF_aO$ is a parallelogram, and its diagonals bisect each other.)</p>
+  <p><em>The ratios.</em> Let $OS = 2d$. By the Euler line theorem $SM = 4d$ and $OM = 6d$, so for the midpoint $ON = 3d$. Thus $N$ lies between $S$ and $M$, $SN = ON - OS = d$, and $NM = 3d$; the ratio is $2 : 1 : 3$.</p>
+</div>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 400 82" role="img" aria-label="The four points of the Euler line in order: O, S, N, M. The segment OS is 2 units, SN is 1 unit, and NM is 3 units.">
+    <line x1="12" y1="34" x2="388" y2="34" stroke="var(--purple)" stroke-width="2"/>
+    <circle cx="40" cy="34" r="5" fill="var(--red)"/>
+    <circle cx="140" cy="34" r="5" fill="currentColor"/>
+    <circle cx="190" cy="34" r="5" fill="var(--green)"/>
+    <circle cx="340" cy="34" r="5" fill="var(--orange)"/>
+    <g font-size="17" text-anchor="middle">
+      <text x="40" y="22" fill="var(--red)">O</text>
+      <text x="140" y="22" fill="currentColor">S</text>
+      <text x="190" y="22" fill="var(--green)">N</text>
+      <text x="340" y="22" fill="var(--orange)">M</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <polyline points="42,50 42,56 138,56 138,50"/>
+      <polyline points="142,50 142,56 188,56 188,50"/>
+      <polyline points="192,50 192,56 338,56 338,50"/>
+    </g>
+    <g font-size="15" text-anchor="middle" fill="currentColor" font-style="italic">
+      <text x="90" y="75">2d</text>
+      <text x="165" y="75">d</text>
+      <text x="265" y="75">3d</text>
+    </g>
+  </svg>
+  <figcaption>The four points on the Euler line: $S$ is a trisection point of the segment $OM$, and $N$ is its midpoint.</figcaption>
+</figure>
+
+<h3>Second proof: a homothety centered at $M$</h3>
+<p>There is also a shorter proof that “sees everything at once”: it gives the nine points, the center, and the radius in one go. For this we need two facts about reflections of the point $M$:</p>
+<ul>
+  <li>the reflection of $M$ across the point $F_a$ is the point $A^*$ diametrically opposite $A$, so it lies on the circumcircle (we proved this above);</li>
+  <li>the reflection of $M$ across the <em>line</em> $BC$, call it $M_a$, also lies on the circumcircle (we saw this in the lesson “Angle Chasing and Spotting Cyclic Quadrilaterals”; for an acute triangle, for example: the quadrilateral $AT_cMT_b$ has two right angles, so $\angle BMC = \angle T_bMT_c = 180^\circ - \alpha$; reflection preserves angles, so $\angle BM_aC = 180^\circ - \alpha$, and together with $A$, $ABM_aC$ is a cyclic quadrilateral).</li>
+</ul>
+
+<div class="box proof">
+  <p>Let $g$ be the homothety with center $M$ and ratio $\tfrac12$: it maps each point $P$ to the midpoint of the segment $MP$. The image of the circumcircle $k$ (center $O$, radius $R$) is a circle whose center is $g(O)$, the midpoint of the segment $OM$, and whose radius is $\tfrac R2$. The images of the points of $k$ lie on this circle:</p>
+  <ul>
+    <li>$g(A) = K_a$, $g(B) = K_b$, $g(C) = K_c$;</li>
+    <li>$g(A^*) = F_a$, because $F_a$ is the midpoint of the segment $MA^*$ (and similarly for $F_b$, $F_c$);</li>
+    <li>$g(M_a) = T_a$, because the midpoint of $M$ and its reflection $M_a$ lies on the line $BC$, and $MM_a \perp BC$, so this midpoint is exactly $T_a$ (and similarly for $T_b$, $T_c$).</li>
+  </ul>
+  <p>So all nine points lie on a circle whose center is the midpoint of the segment $OM$ and whose radius is $\tfrac R2$.</p>
+</div>
+
+<div class="box cor" data-title="midpoints on the nine-point circle">
+  <p>If $P$ is any point of the circumcircle, then the midpoint of the segment $MP$ lies on the nine-point circle; and every point of the nine-point circle arises in this way. (The homothety $g$ maps the circle $k$ bijectively onto the nine-point circle.)</p>
+</div>
+
+<p>A third homothety also produces the nine-point circle: the homothety $h$ used in the proof of the Euler line theorem (center $S$, ratio $-\tfrac12$) maps $A$, $B$, $C$ to $F_a$, $F_b$, $F_c$, so it maps the circumcircle to the circumcircle of triangle $F_aF_bF_c$—that is, to the nine-point circle, since three points determine a unique circle. This also shows that the radius is $\tfrac R2$ and that $N = h(O)$, that is, $N$ lies on the opposite side of $S$ from $O$, at the distance $SN = \tfrac12\,SO$.</p>
+
+<figure class="geo" data-bbox="-4.6,6.6,6.6,-3.4" data-hint="Drag the vertices and the point P! The green circle always passes through all nine points, and its radius is always half of R.">
+  <script type="text/geo">
+    const nofx = {fixed: true, highlight: false};
+    const A = b.create('point', [-0.6, 5.0], {name: 'A', label: {offset: [-6, 18]}});
+    const B = b.create('point', [-2.8, 0], {name: 'B', label: {offset: [-16, -10]}});
+    const Cp = b.create('point', [4.8, 0], {name: 'C', label: {offset: [8, -10]}});
+    const side = {strokeColor: C.gray, strokeWidth: 1, dash: 1, highlight: false, fixed: true};
+    b.create('line', [A, B], side); b.create('line', [B, Cp], side); b.create('line', [Cp, A], side);
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill, highlight: false, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const ctr = () => {
+      const ax = A.X(), ay = A.Y(), bx = B.X(), by = B.Y(), cx = Cp.X(), cy = Cp.Y();
+      const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+      const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+      return [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d];
+    };
+    const foot = (P, Q, R) => {
+      const vx = R.X() - Q.X(), vy = R.Y() - Q.Y();
+      const t = ((P.X() - Q.X()) * vx + (P.Y() - Q.Y()) * vy) / (vx * vx + vy * vy);
+      return [Q.X() + t * vx, Q.Y() + t * vy];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 3, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [-16, -12]}, ...nofx});
+    const M = b.create('point', [() => A.X() + B.X() + Cp.X() - 2 * O.X(), () => A.Y() + B.Y() + Cp.Y() - 2 * O.Y()], {name: 'M', size: 3, fillColor: C.orange, strokeColor: C.orange, label: {strokeColor: C.orange, offset: [-18, -10]}, ...nofx});
+    const N = b.create('midpoint', [O, M], {name: 'N', size: 3, fillColor: C.green, strokeColor: C.green, label: {strokeColor: C.green, offset: [6, 12]}, ...nofx});
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 1.5, dash: 3, highlight: false, fixed: true});
+    const k = b.create('circle', [O, A], {strokeColor: C.gray, strokeWidth: 1.5, highlight: false, fixed: true});
+    b.create('circle', [N, () => O.Dist(A) / 2], {strokeColor: C.green, strokeWidth: 3, highlight: false, fixed: true});
+    const dot = (col) => ({name: '', withLabel: false, size: 3, fillColor: col, strokeColor: col, ...nofx});
+    b.create('midpoint', [B, Cp], dot(C.blue)); b.create('midpoint', [Cp, A], dot(C.blue)); b.create('midpoint', [A, B], dot(C.blue));
+    [[A, B, Cp], [B, Cp, A], [Cp, A, B]].forEach(([P, Q, R]) => {
+      b.create('point', [() => foot(P, Q, R)[0], () => foot(P, Q, R)[1]], dot(C.orange));
+    });
+    b.create('midpoint', [A, M], dot(C.purple)); b.create('midpoint', [B, M], dot(C.purple)); b.create('midpoint', [Cp, M], dot(C.purple));
+    const P = b.create('glider', [3.58, 4.4, k], {name: 'P', label: {offset: [8, 6]}});
+    b.create('segment', [M, P], {strokeColor: C.fg, strokeWidth: 1, dash: 2, highlight: false, fixed: true});
+    b.create('midpoint', [M, P], {name: 'Q', size: 3, fillColor: C.fg, strokeColor: C.fg, label: {offset: [-4, 14]}, ...nofx});
+    const f = (x) => x.toFixed(2);
+    b.create('text', [-4.4, 6.05, () => 'R = ' + f(O.Dist(A)) + ',&nbsp; <span style="color:' + C.green + '">r<sub>F</sub> = ' + f(O.Dist(A) / 2) + '</span>,&nbsp; ON = ' + f(O.Dist(N)) + ',&nbsp; NM = ' + f(N.Dist(M))], {...nofx, fontSize: 14});
+  </script>
+  <figcaption>Blue points: midpoints of the sides; orange: feet of the altitudes (in an obtuse triangle, on the extensions of the sides); purple: midpoints of the segments $AM$, $BM$, $CM$. The center of the green nine-point circle is the midpoint $N$ of the segment $OM$. For the point $P$, which you can move along the gray circumcircle, the midpoint $Q$ of the segment $MP$ always stays on the green circle.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>In 1765 Euler proved that the orthocenter, the centroid, and the circumcenter are collinear—with a rather long computation. The nine-point circle was described by Brianchon and Poncelet in 1821; in 1822 Karl Wilhelm Feuerbach, independently of them, also discovered that this circle is tangent to the incircle and to all three excircles of the triangle. That is why the Hungarian literature mostly calls it the Feuerbach circle; in English it is usually called the nine-point circle.</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="the 13–14–15 triangle">
+  <p><strong>Problem.</strong> A triangle has vertices $A(5,\,12)$, $B(0,\,0)$, $C(14,\,0)$ (its sides are $13$, $14$, $15$). Find the circumcenter, the orthocenter, and the center and radius of the nine-point circle.</p>
+  <p><strong>Idea.</strong> We could compute the orthocenter as the intersection of two altitudes, but the theorem $\vect{AM} = 2\,\vect{OF_a}$ gives it from $O$ right away.</p>
+  <p><strong>Solution.</strong> The perpendicular bisector of side $BC$ is the line $x = 7$, so $O(7,\,y)$. The condition $OB = OA$ gives
+  $$\begin{aligned} 49 + y^2 &= (7-5)^2 + (y-12)^2 \\ &= 148 - 24y + y^2, \end{aligned}$$
+  so $y = \tfrac{33}{8}$. Hence $O\left(7,\,\tfrac{33}{8}\right)$, and $R^2 = 49 + \tfrac{1089}{64} = \tfrac{4225}{64}$, so $R = \tfrac{65}{8}$.</p>
+  <p>$F_a = (7,\,0)$, so $\vect{OF_a} = \left(0,\,-\tfrac{33}{8}\right)$, and $\vect{AM} = 2\,\vect{OF_a} = \left(0,\,-\tfrac{33}{4}\right)$. Therefore
+  $$M = \left(5,\; 12 - \tfrac{33}{4}\right) = \left(5,\,\tfrac{15}{4}\right).$$
+  <em>Check:</em> the altitude from $B$ is perpendicular to the vector $\vect{AC} = (9,\,-12)$, so its equation is $9x - 12y = 0$; at $x = 5$ it gives $y = \tfrac{45}{12} = \tfrac{15}{4}$. This is indeed what we got.</p>
+  <p>The center of the nine-point circle is $N = \left(\tfrac{7+5}{2},\, \tfrac{33/8 + 15/4}{2}\right) = \left(6,\,\tfrac{63}{16}\right)$, and its radius is $\tfrac R2 = \tfrac{65}{16}$. <em>Check:</em> the distance from the foot $T_a(5,\,0)$ to $N$ is $\sqrt{1 + \left(\tfrac{63}{16}\right)^2} = \sqrt{\tfrac{4225}{256}} = \tfrac{65}{16}$. The centroid is $S\left(\tfrac{19}{3},\,4\right)$; indeed, $O + \tfrac13\,\vect{OM} = \left(7 - \tfrac23,\, \tfrac{33}{8} - \tfrac18\right) = \left(\tfrac{19}{3},\,4\right)$.</p>
+</div>
+
+<div class="box example" data-title="the relation between AM, BC, and R">
+  <p><strong>Problem.</strong> (a) The circumradius of a triangle is $R = 6.5$&nbsp;cm, and the side $BC$ is $12$&nbsp;cm long. How far is the vertex $A$ from the orthocenter? (b) Prove that in every triangle $AM^2 + BC^2 = 4R^2$. (c) In an acute triangle $AM = BC$. What is the angle $\alpha$?</p>
+  <p><strong>Solution.</strong> The triangle $OF_aB$ is a right triangle ($OF_a \perp BC$) with hypotenuse $OB = R$ and one leg $F_aB = \tfrac{BC}{2}$. By the Pythagorean theorem
+  $$OF_a^2 = R^2 - \frac{BC^2}{4}.$$
+  (a) $OF_a^2 = 42.25 - 36 = 6.25$, $OF_a = 2.5$&nbsp;cm, so $AM = 2\cdot OF_a = 5$&nbsp;cm.</p>
+  <p>(b) $AM^2 = 4\cdot OF_a^2 = 4R^2 - BC^2$, as we wanted to prove. (If $O = F_a$, the right triangle degenerates, but then $BC = 2R$ and $AM = 0$, so the equality holds in this case too.)</p>
+  <p>(c) If $AM = BC$, then $OF_a = \tfrac{AM}{2} = \tfrac{BC}{2} = F_aB$. So the right triangle $OF_aB$ is isosceles, hence $\angle BOF_a = 45^\circ$, and since $OF_a$ is the line of symmetry of the isosceles triangle $BOC$, $\angle BOC = 90^\circ$. In an acute triangle $O$ lies inside the triangle, so $A$ and $O$ are on the same side of the line $BC$, and by the inscribed angle theorem $\alpha = \tfrac12\angle BOC = 45^\circ$.</p>
+  <p><strong>What should we watch out for?</strong> If $\alpha$ is obtuse, then $A$ lies on the shorter arc $BC$, and $\alpha = 180^\circ - 45^\circ = 135^\circ$ is also possible. The relation $AM = 2\cdot OF_a$ is only about the <em>lengths of the segments</em>; which arc the vertex lies on has to be examined separately.</p>
+</div>
+
+<div class="box example" data-title="when is the Euler line parallel to a side?">
+  <p><strong>Problem</strong> (a well-known competition problem). Prove that the Euler line of an acute triangle that is not equilateral is parallel to the side $BC$ if and only if $\tan\beta\cdot\tan\gamma = 3$.</p>
+  <p><strong>Idea.</strong> The line $OM$ is parallel to $BC$ if $O$ and $M$ are <em>equally far</em> from the line $BC$ (and on the same side of it). The theorem $AM = 2\cdot OF_a$ expresses the distance of $O$ in terms of $AM$, and the distance of $M$ is $MT_a$. Both can be measured along the altitude $AT_a$—the problem reduces to a single ratio of segments.</p>
+  <p><strong>Solution.</strong> In an acute triangle both $O$ and $M$ lie inside the triangle, hence on the same side of the line $BC$, and $M$ lies on the segment $AT_a$. Since $O \ne M$, the line $OM$ is parallel to $BC$ if and only if the two points are at equal distances from $BC$:
+  $$\begin{aligned} &OF_a = MT_a \\ \iff\ &\tfrac12\,AM = MT_a \\ \iff\ &AT_a = AM + MT_a = 3\cdot MT_a. \end{aligned}$$
+  Let's compute the ratio $\tfrac{AT_a}{MT_a}$ in terms of the angles. In the right triangle $ABT_a$, $AT_a = BT_a\cdot\tan\beta$. In the right triangle $BMT_a$, the angle at $B$ is $\angle T_bBC = 90^\circ - \gamma$ (the triangle $BT_bC$ is a right triangle), so
+  $$MT_a = BT_a\cdot\tan(90^\circ - \gamma) = \frac{BT_a}{\tan\gamma}.$$
+  Therefore
+  $$\frac{AT_a}{MT_a} = \tan\beta\cdot\tan\gamma,$$
+  and the condition becomes $\tan\beta\cdot\tan\gamma = 3$. All the steps were equivalences, so the statement holds in both directions.</p>
+  <p><strong>Remarks.</strong> For example, $\beta = 45^\circ$ and $\tan\gamma = 3$ (that is, $\gamma \approx 71.57^\circ$, $\alpha \approx 63.43^\circ$) give such a triangle. In the equilateral triangle we also have $\tan 60^\circ\cdot\tan 60^\circ = 3$—but there is no Euler line there, which is why it had to be excluded. Along the way we obtained a relation that is useful in its own right: in an acute triangle $AT_a : MT_a = \tan\beta\cdot\tan\gamma$.</p>
+</div>
+
+<div class="box example" data-title="construction from A, O, and M">
+  <p><strong>Problem.</strong> Construct the triangle $ABC$ given its vertex $A$, its circumcenter $O$, and its orthocenter $M$ ($M \ne A$).</p>
+  <p><strong>Analysis.</strong> We get the circumcircle immediately: it is the circle with center $O$ and radius $OA$. The side $BC$ is a chord of this circle; if we knew its midpoint, the chord would be determined (the chord is perpendicular to the segment joining the center to its midpoint). And the midpoint is given by the theorem $\vect{AM} = 2\,\vect{OF_a}$: $F_a$ is the point we get by translating $O$ by the vector $\tfrac12\,\vect{AM}$.</p>
+  <p><strong>Construction.</strong></p>
+  <ol>
+    <li>Draw the circle $k$ (center $O$, radius $OA$).</li>
+    <li>Construct the midpoint $K_a$ of the segment $AM$, then translate $O$ by the vector $\vect{AK_a}$ (by constructing a parallel or by copying a segment): this gives $F_a$.</li>
+    <li>Through $F_a$, construct the line perpendicular to the line $AM$; it meets $k$ at the points $B$ and $C$.</li>
+  </ol>
+  <p><strong>Proof.</strong> $A$, $B$, $C$ lie on the circle $k$, so $O$ is the circumcenter of triangle $ABC$. Since $BC \perp AM \parallel OF_a$, the segment $OF_a$ is perpendicular to the chord $BC$, so $F_a$ is the midpoint of $BC$. If $M'$ is the orthocenter of triangle $ABC$, then by the theorem $\vect{AM'} = 2\,\vect{OF_a} = \vect{AM}$, that is, $M' = M$.</p>
+  <p><strong>Number of solutions.</strong> The perpendicular line meets $k$ at two points if and only if $OF_a \lt R$, that is, $AM \lt 2R = 2\cdot OA$. If $AM = 2\cdot OA$, the line is tangent to the circle and there is no triangle; if $AM \gt 2\cdot OA$, the line does not meet the circle at all. Finally, we must exclude the case where the resulting $B$ or $C$ coincides with $A$, that is, where the perpendicular passes through $A$. This happens exactly when $AF_a \perp AM$. Let $O_1$ be the reflection of $O$ across $A$; then $\vect{O_1K_a} = \vect{O_1A} + \vect{AK_a} = \vect{AO} + \vect{OF_a} = \vect{AF_a}$, so $AF_a \perp AM$ if and only if $O_1K_a \perp AM$, that is, if $O_1$ lies on the perpendicular bisector of the segment $AM$: $O_1M = O_1A = OA$. So if $M$ lies on the circle with center $O_1$ and radius $OA$, there is no solution. In every other case there is exactly one triangle (up to swapping the labels $B$ and $C$).</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>The wrong side.</strong> $AM$ is related to the distance from $O$ to the <em>opposite</em> side, $BC$: $AM = 2\cdot OF_a$, not $2\cdot OF_b$ or $2\cdot OF_c$.</li>
+    <li><strong>The ratio reversed.</strong> On the Euler line, $S$ is closer to $O$: $OS : SM = 1 : 2$. A good check: the homothety with ratio $-\tfrac12$ maps $M$ to $O$, not the other way around.</li>
+    <li><strong>The center of the nine-point circle is neither $S$ nor $O$</strong>, but the midpoint of the segment $OM$. The point $S$ never lies on the nine-point circle: $S$ is also the centroid of triangle $F_aF_bF_c$, so it lies inside that triangle, and this triangle is inscribed in the nine-point circle, so $S$ is always inside the circle.</li>
+    <li><strong>Obtuse triangles.</strong> Here $M$ and $O$ lie outside the triangle, and some of the feet of the altitudes lie on the extensions of the sides. The vector theorems remain valid, but for conclusions about angles (for example, “$\alpha = \tfrac12\angle BOC$”) you have to check separately which arc the vertex lies on.</li>
+    <li><strong>Equilateral triangles.</strong> There $O = S = M = N$, and there is no “Euler line”; a proof that uses the line $OM$ must handle this case separately.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Going further: Feuerbach's theorem and what comes next</summary>
+  <p>Feuerbach's theorem states that the nine-point circle is <strong>tangent</strong> to the incircle and to all three excircles of the triangle. The most elegant proof of this theorem uses inversion—we will get to it at level 7. The two homotheties between the nine-point circle and the circumcircle (the one centered at $M$ and the one centered at $S$) come up again in the lesson “Homothety at the Competition Level,” and in the lesson “Vectors and Coordinates in Competition Problems” we will see that the Euler line also follows from a short vector computation.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>In a triangle, the distance between the circumcenter and the orthocenter is $OM = 12$&nbsp;cm. How far is the centroid from the center of the nine-point circle?</p>
+  <div class="check" data-answer="2" data-label="$SN =$" data-unit="cm"></div>
+  <details class="hint"><p>Draw the four points on a line, and use the ratio $OS : SN : NM = 2 : 1 : 3$.</p></details>
+  <details class="solution"><p>$OS = \tfrac13\,OM = 4$&nbsp;cm, and $N$ is the midpoint of $OM$, so $ON = 6$&nbsp;cm. $S$ lies between $O$ and $N$, so $SN = ON - OS = 6 - 4 = 2$&nbsp;cm. (Using the ratio: $OM$ is divided into six equal parts, and $SN$ is one of them.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>A triangle has vertices $A(0,\,0)$, $B(6,\,0)$, $C(2,\,4)$. Find the circumcenter $O$, the orthocenter $M$, the centroid $S$, and the center $N$ of the nine-point circle. What is the radius of the nine-point circle?</p>
+  <div class="check" data-answer="sqrt(10)/2" data-tol="1e-3" data-label="$r_F =$"></div>
+  <details class="hint"><p>$O$ lies on the line $x = 3$. You can get $M$ from the relation $\vect{CM} = 2\,\vect{OF_c}$.</p></details>
+  <details class="solution">
+    <p>The perpendicular bisector of side $AB$ is $x = 3$, so $O(3,\,y)$, and $OA = OC$ gives $9 + y^2 = 1 + (4 - y)^2 = 17 - 8y + y^2$, so $y = 1$: $O(3,\,1)$, $R = \sqrt{10}$.</p>
+    <p>$F_c = (3,\,0)$, $\vect{OF_c} = (0,\,-1)$, so $\vect{CM} = (0,\,-2)$ and $M = (2,\,2)$. (Check: the altitude from $A$ is perpendicular to $\vect{BC} = (-4,\,4)$, its equation is $y = x$, and $M$ lies on it.)</p>
+    <p>$S = \left(\tfrac{0+6+2}{3},\,\tfrac{0+0+4}{3}\right) = \left(\tfrac83,\,\tfrac43\right)$, and indeed $O + \tfrac13\,\vect{OM} = \left(3 - \tfrac13,\, 1 + \tfrac13\right)$. $N$ is the midpoint of $OM$: $N\left(\tfrac52,\,\tfrac32\right)$, and the radius is $\tfrac R2 = \tfrac{\sqrt{10}}{2} \approx 1.581$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The circumradius of a triangle is $6$&nbsp;cm, and its side $BC$ is $8$&nbsp;cm long. How far is the vertex $A$ from the orthocenter?</p>
+  <div class="check" data-answer="4*sqrt(5)" data-tol="1e-3" data-label="$AM =$" data-unit="cm"></div>
+  <details class="solution"><p>In the right triangle $OF_aB$, $OF_a = \sqrt{R^2 - (BC/2)^2} = \sqrt{36 - 16} = \sqrt{20} = 2\sqrt5$&nbsp;cm. So $AM = 2\cdot OF_a = 4\sqrt5 \approx 8.94$&nbsp;cm. (With the formula $AM^2 + BC^2 = 4R^2$: $AM^2 = 144 - 64 = 80$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true for every triangle that is not equilateral?</p>
+  <ul class="mc">
+    <li data-correct>The center of the nine-point circle is the midpoint of the segment $OM$.</li>
+    <li>The center of the nine-point circle is the centroid.</li>
+    <li data-correct>The point $S$ lies on the segment $OM$, and $OS : SM = 1 : 2$.</li>
+    <li>The segment $AM$ is twice as long as the distance from the point $O$ to the line $AB$.</li>
+    <li>The center of the nine-point circle always lies inside the triangle.</li>
+  </ul>
+  <details class="solution">
+    <p>The first and third statements are theorems of this lesson. The second is false: $N$ lies on the Euler line, but $SN = \tfrac12\,OS \ne 0$. The fourth is false: $AM$ is twice the distance from $O$ to the <em>opposite</em> side $BC$.</p>
+    <p>The fifth is false too. Counterexample: $A(0,\,0.5)$, $B(-1,\,0)$, $C(1,\,0)$ (an obtuse triangle). Here $O(0,\,-0.75)$ and $M(0,\,2)$, so $N(0,\,0.625)$, which is higher than the vertex $A$: it lies outside the triangle.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Prove that the triangle $K_aK_bK_c$ is congruent to the medial triangle ($F_aF_bF_c$), and that its sides are parallel to the sides of triangle $ABC$.</p>
+  <details class="hint"><p>Which point bisects the segments $F_aK_a$, $F_bK_b$, $F_cK_c$?</p></details>
+  <details class="solution">
+    <p>In the proof of the nine-point circle theorem we saw that the segments $F_aK_a$, $F_bK_b$, $F_cK_c$ have a common midpoint, the center $N$ of the nine-point circle. So the point reflection about $N$ maps $F_a$ to $K_a$, $F_b$ to $K_b$, and $F_c$ to $K_c$. A point reflection is a rigid motion, so the triangles $F_aF_bF_c$ and $K_aK_bK_c$ are congruent.</p>
+    <p>Parallelism: $K_b$ and $K_c$ are the midpoints of the segments $BM$ and $CM$, respectively, so $K_bK_c$ is a midsegment of triangle $BCM$; hence $K_bK_c \parallel BC$ and $K_bK_c = \tfrac12\,BC$. The other two sides work the same way. (Alternatively: the homothety with center $M$ and ratio $\tfrac12$ maps $ABC$ to $K_aK_bK_c$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>In a triangle, the distance between the vertex $A$ and the orthocenter equals the circumradius: $AM = R$. What can the angle $\alpha$ be? Enter all possible values in degrees, separated by semicolons.</p>
+  <div class="check" data-type="set" data-answer="60;120" data-label="$\alpha =$" data-unit="°"></div>
+  <details class="hint"><p>$OF_a = \tfrac R2$. What is the angle $BOF_a$ then?</p></details>
+  <details class="solution">
+    <p>Since $AM = 2\cdot OF_a$, we have $OF_a = \tfrac R2 \gt 0$. In the right triangle $OF_aB$, $\cos\angle BOF_a = \dfrac{OF_a}{OB} = \dfrac12$, so $\angle BOF_a = 60^\circ$, and (since $OF_a$ is the line of symmetry of the isosceles triangle $BOC$) $\angle BOC = 120^\circ$.</p>
+    <p>If $A$ is on the same side of the line $BC$ as $O$ (that is, $A$ is on the longer arc $BC$), then by the inscribed angle theorem $\alpha = \tfrac12\cdot 120^\circ = 60^\circ$. If it is on the other side (on the shorter arc $BC$), then the arc $BC$ not containing $A$ has a central angle of $360^\circ - 120^\circ = 240^\circ$, so $\alpha = \tfrac12\cdot 240^\circ = 120^\circ$. ($O$ cannot lie on the line $BC$, because $OF_a \ne 0$.)</p>
+    <p>Both cases actually occur: $\alpha = 60^\circ$, for example, in the equilateral triangle ($AM = \tfrac23$ of the altitude $= R$), and $\alpha = 120^\circ$ in the isosceles triangle whose vertex angle is $120^\circ$. The possible values are $60^\circ$ and $120^\circ$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>In a triangle, $\beta = 60^\circ$ and $\gamma = 45^\circ$. In what ratio does the orthocenter divide the altitude $AT_a$ from $A$? Give the value of the ratio $AM : MT_a$.</p>
+  <div class="check" data-answer="sqrt(3)-1" data-tol="1e-3" data-label="$AM : MT_a =$"></div>
+  <details class="hint"><p>In the worked example about the Euler line parallel to a side, we computed the ratio $AT_a : MT_a$.</p></details>
+  <details class="solution"><p>The triangle is acute ($\alpha = 75^\circ$), so $M$ lies on the segment $AT_a$. By the worked example, $AT_a : MT_a = \tan\beta\cdot\tan\gamma = \sqrt3\cdot 1 = \sqrt3$. Since $AM = AT_a - MT_a$,
+  $$\frac{AM}{MT_a} = \frac{AT_a}{MT_a} - 1 = \sqrt3 - 1 \approx 0.732.$$
+  So the orthocenter is closer to the vertex $A$ than to the foot of the altitude.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove that the Euler line of a triangle that is not equilateral passes through the vertex $A$ if and only if $AB = AC$ or $\alpha = 90^\circ$.</p>
+  <details class="hint"><p>The Euler line also contains $S$, and $S \ne A$. So which line is the Euler line if it passes through $A$?</p></details>
+  <details class="solution">
+    <p><em>Sufficiency.</em> If $\alpha = 90^\circ$, then $M = A$, so $A$ lies on the line $OM$. If $AB = AC$, then the line of symmetry of the triangle (the perpendicular bisector of $BC$, which passes through $A$) contains $O$ (it is a perpendicular bisector), $M$ (it is also the altitude from $A$), and $S$ (it is also a median); so the Euler line is this line of symmetry itself, and it passes through $A$.</p>
+    <p><em>Necessity.</em> Suppose that $A$ lies on the Euler line $e$. $S$ also lies on it, and $S \ne A$ ($S$ is an interior point of the triangle). Two points determine a unique line, so $e$ is the line $AS$, that is, the line of the median $AF_a$. So $O$ lies on the line $AF_a$.</p>
+    <ul>
+      <li>If $O \ne F_a$, then the line $AF_a$ coincides with the line $OF_a$, that is, with the perpendicular bisector of $BC$. So $A$ lies on the perpendicular bisector of $BC$: $AB = AC$.</li>
+      <li>If $O = F_a$, then the side $BC$ is a diameter of the circumcircle, and by Thales's theorem $\alpha = 90^\circ$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that the nine-point circle passes through the vertex $A$ if and only if $\alpha = 90^\circ$.</p>
+  <details class="hint"><p>What are the common points of the nine-point circle and the line $AB$? Use the fact that $F_cK_c$ is a diameter of the circle.</p></details>
+  <details class="solution">
+    <p>If $\alpha = 90^\circ$, then the altitude from $B$ is the leg $BA$ itself, so $T_b = A$, and $A$ lies on the circle.</p>
+    <p>Conversely: first we show that the only possible common points of the nine-point circle and the line $AB$ are $F_c$ and $T_c$. One diameter of the circle is $F_cK_c$, where $F_c$ lies on the line $AB$, and $K_c$ lies on the altitude from $C$, which is perpendicular to $AB$ at $T_c$. If $X$ is a point of the line $AB$ on the circle, different from $F_c$ and $K_c$, then by Thales's theorem $\angle F_cXK_c = 90^\circ$, so $K_cX \perp AB$, and hence $X$ is the foot of the perpendicular from $K_c$ to $AB$, that is, $X = T_c$. (And if $K_c$ itself lies on $AB$, then $K_c = T_c$.) So the only possible common points of the circle and the line $AB$ are $F_c$ and $T_c$.</p>
+    <p>If $A$ lies on the circle, then $A$ is one of these points. $A \ne F_c$, so $A = T_c$, that is, the foot of the altitude from $C$ is $A$: $CA \perp AB$, so $\alpha = 90^\circ$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="APMO 2004/2">
+  <p>Let $O$ be the circumcenter and $M$ the orthocenter of an acute triangle $ABC$. Prove that the area of one of the triangles $AOM$, $BOM$, and $COM$ equals the sum of the areas of the other two.</p>
+  <details class="hint"><p>The three triangles share the side $OM$, so their areas depend on the distances of the vertices from the line $OM$. Which other special point lies on this line?</p></details>
+  <details class="hint"><p>Set up a coordinate system in which the $x$-axis is the Euler line, and write down the $y$-coordinate of the centroid.</p></details>
+  <details class="solution">
+    <p>If the triangle is equilateral, then $O = M$, all three “triangles” are degenerate, their areas are $0$, and the statement is obviously true. From now on $O \ne M$; let $e$ denote the Euler line.</p>
+    <p><strong>Idea.</strong> The three triangles share the side $OM$, so if $d_X$ denotes the distance from the point $X$ to the line $e$, then the area $T_{XOM}$ of triangle $XOM$ is
+    $$T_{XOM} = \tfrac12\cdot OM\cdot d_X$$ ($X = A$, $B$, $C$).
+    So it suffices to show that one of the distances $d_A$, $d_B$, $d_C$ is the sum of the other two. For this, we use the fact from the Euler line theorem that $S$ also lies on $e$.</p>
+    <p><strong>Solution.</strong> Set up a coordinate system in which the $x$-axis is the line $e$, and let the vertices be $A(x_1,\,y_1)$, $B(x_2,\,y_2)$, $C(x_3,\,y_3)$. Then $d_A = \abs{y_1}$, $d_B = \abs{y_2}$, $d_C = \abs{y_3}$. The $y$-coordinate of the centroid is $\tfrac{y_1 + y_2 + y_3}{3}$, and since $S$ lies on the $x$-axis, this is $0$:
+    $$y_1 + y_2 + y_3 = 0.$$
+    Two of the three numbers have the same sign (that is, both are $\ge 0$ or both are $\le 0$); we may choose the labeling so that these are $y_2$ and $y_3$. Then
+    $$\abs{y_1} = \abs{y_2 + y_3} = \abs{y_2} + \abs{y_3},$$
+    that is, $d_A = d_B + d_C$. Multiplying both sides by $\tfrac12\cdot OM$ gives $T_{AOM} = T_{BOM} + T_{COM}$.</p>
+    <p><em>Remark.</em> We never used that the triangle is acute: the statement holds for every triangle. The geometric content: the vertices $B$ and $C$ lie on the same side of the line $e$ and $A$ on the other side (or some vertex lies on $e$ itself), and $d_A = d_B + d_C$ follows from $AS = 2\cdot SF_a$ together with the fact that the distance from $F_a$ to $e$ is the arithmetic mean of $d_B$ and $d_C$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof; classic">
+  <p>Let $ABC$ be a triangle that is not a right triangle, and let $M$ be its orthocenter.</p>
+  <ol type="a">
+    <li>Prove that the orthocenter of triangle $BCM$ is $A$, and that the nine-point circle of triangle $BCM$ is the same as that of triangle $ABC$.</li>
+    <li>Deduce that the circumradius of triangle $BCM$ is also $R$, and that its circumcenter is the reflection of the point $O$ across the line $BC$.</li>
+  </ol>
+  <details class="hint"><p>(a) Three points determine a unique circle. (b) In triangle $BCM$, too, the center of the nine-point circle is the midpoint of the segment joining the circumcenter and the orthocenter.</p></details>
+  <details class="solution">
+    <p>(a) Since the triangle is not a right triangle, $M$ is different from the vertices and does not lie on the line $BC$ (otherwise the altitude from $B$ or from $C$ would be the side $BC$ itself), so $BCM$ is a genuine triangle. The line $BA$ is perpendicular to the line $CM$ (which is the altitude from $C$ in $ABC$), so $BA$ is the altitude of triangle $BCM$ from $B$. Similarly, $CA \perp BM$, so $CA$ is the altitude from $C$. These two lines meet at $A$, so the orthocenter of triangle $BCM$ is $A$.</p>
+    <p>The midpoints of the sides of triangle $BCM$: the midpoint of $BC$ is $F_a$, the midpoint of $CM$ is $K_c$, and the midpoint of $MB$ is $K_b$. These three points also lie on the nine-point circle of triangle $ABC$. Since the three midpoints of the sides of a triangle are never collinear, the three points determine a unique circle; so the two nine-point circles coincide.</p>
+    <p>(b) The radius of the nine-point circle of triangle $BCM$ is half its circumradius; this radius is $\tfrac R2$, so the circumradius of $BCM$ is $R$. Let $O'$ be the circumcenter of triangle $BCM$. Applying the theorem to triangle $BCM$: the common center $N$ is the midpoint of the segment $O'A$ (since the orthocenter of $BCM$ is $A$). On the other hand, $N$ is also the midpoint of the segment $OM$. So the diagonals $AO'$ and $OM$ of the quadrilateral $AOO'M$ bisect each other, hence $\vect{OO'} = \vect{AM} = 2\,\vect{OF_a}$. This means that $O'$ is the reflection of $O$ across the point $F_a$; since $OF_a \perp BC$, this is also the reflection of $O$ across the line $BC$. (If $O = F_a$, the triangle would be a right triangle.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="locus; classic">
+  <p>Two fixed points $B$ and $C$ lie on a circle $k$ (center $O$, radius $R$), and $BC$ is not a diameter. The point $A$ runs over all points of the circle other than $B$ and $C$. Find the locus of (a) the orthocenter $M$ of triangle $ABC$, (b) the center $N$ of its nine-point circle.</p>
+  <details class="hint"><p>$\vect{AM} = 2\,\vect{OF_a}$, and $\vect{OF_a}$ does not depend on $A$!</p></details>
+  <details class="solution">
+    <p>(a) Let $\vec v = 2\,\vect{OF_a}$; this vector depends only on $B$ and $C$, not on $A$. By the theorem, $\vect{AM} = \vec v$, that is, $M$ is the image of the point $A$ under the translation by the vector $\vec v$. As $A$ runs over the circle $k$ (with two exceptions), $M$ runs over the image of $k$ under the translation by $\vec v$: a circle of radius $R$ whose center is $O + \vec v$, that is, the reflection of the point $O$ across $F_a$—and also across the line $BC$. This circle is none other than the reflection of $k$ across the line $BC$; it passes through $B$ and $C$. The translation is a bijection, so exactly the images of $B$ and $C$ ($B + \vec v$ and $C + \vec v$) are missing. So the locus is this circle, minus these two points.</p>
+    <p>(b) $N$ is the midpoint of the segment $OM$, and $NF_a = \tfrac R2$, since $F_a$ lies on the nine-point circle. So $N$ moves on the circle with center $F_a$ and radius $\tfrac R2$. It does run over this circle: $N$ is the image of the point $M$ under the homothety with center $O$ and ratio $\tfrac12$, and the image of the circle from part (a) is exactly this circle (its center is the midpoint of $O$ and $O + \vec v$, that is, $F_a$, and its radius is $\tfrac R2$). The locus is this circle minus two points: the ones that would correspond to the positions $A = B$ and $A = C$ (the midpoints of the segments joining $O$ to $B + \vec v$ and to $C + \vec v$, respectively).</p>
+    <p><em>Remark.</em> In the same way, the centroid $S$ is the image of $A$ under the homothety with center $F_a$ and ratio $\tfrac13$ ($\vect{F_aS} = \tfrac13\,\vect{F_aA}$), so $S$ moves on a circle of radius $\tfrac R3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>In an acute triangle, let $\omega$ be the circle with diameter $AM$ (its center is $K_a$). Prove that</p>
+  <ol type="a">
+    <li>$T_b$ and $T_c$ lie on $\omega$;</li>
+    <li>the lines $F_aT_b$ and $F_aT_c$ are tangent to $\omega$;</li>
+    <li>the line $K_aF_a$ is the perpendicular bisector of the segment $T_bT_c$.</li>
+  </ol>
+  <details class="hint"><p>(b) $F_aK_a$ is a diameter of the nine-point circle, and $T_b$ lies on the nine-point circle. (c) Which two points are equidistant from $T_b$ and $T_c$?</p></details>
+  <details class="solution">
+    <p>(a) $\angle AT_bM = 90^\circ$ (since $M$ lies on the altitude $BT_b$), so by the converse of Thales's theorem $T_b$ lies on the circle with diameter $AM$. Similarly, $\angle AT_cM = 90^\circ$, so $T_c$ does too.</p>
+    <p>(b) One diameter of the nine-point circle is $F_aK_a$, and $T_b$ lies on the nine-point circle. In an acute triangle $T_b$ is different from $F_a$ and from $K_a$ ($T_b$ lies on side $AC$, $K_a$ lies inside the triangle, and $F_a$ is an interior point of side $BC$, so it is not on $AC$). So by Thales's theorem $\angle F_aT_bK_a = 90^\circ$, that is, $F_aT_b \perp K_aT_b$. Since $K_aT_b$ is a radius of the circle $\omega$, the line $F_aT_b$ is perpendicular to the radius drawn to the point $T_b$ of the circle, so it is tangent to $\omega$. Similarly for $F_aT_c$.</p>
+    <p>(c) $K_aT_b = K_aT_c$, because both are radii of $\omega$. On the other hand, $\angle BT_bC = \angle BT_cC = 90^\circ$, so $T_b$ and $T_c$ lie on the Thales circle with diameter $BC$, whose center is $F_a$: $F_aT_b = F_aT_c$. Both $K_a$ and $F_a$ are equidistant from $T_b$ and $T_c$, so both lie on the perpendicular bisector of the segment $T_bT_c$. Since $K_a \ne F_a$, the line $K_aF_a$ is the perpendicular bisector itself. (If $T_b = T_c$, then $T_b$ would be the common point of $AB$ and $AC$, namely $A$—which is impossible in an acute triangle.)</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>$\vect{AM} = 2\,\vect{OF_a}$: the distance from the vertex $A$ to the orthocenter is twice the distance from $O$ to the side $BC$. Proof: for the point $A^*$ diametrically opposite $A$, $BMCA^*$ is a parallelogram, so $OF_a$ is a midsegment of triangle $AMA^*$. Consequence: $AM^2 + BC^2 = 4R^2$.</li>
+    <li>The homothety with center $S$ and ratio $-\tfrac12$ maps $ABC$ to the medial triangle and the altitudes to the perpendicular bisectors of the sides, so it maps $M$ to $O$. Hence $O$, $S$, $M$ are collinear (the Euler line), and $SM = 2\cdot OS$.</li>
+    <li>The nine points $F_a$, $F_b$, $F_c$, $T_a$, $T_b$, $T_c$, $K_a$, $K_b$, $K_c$ lie on one circle (the nine-point circle); $F_aK_a$, $F_bK_b$, $F_cK_c$ are diameters of it.</li>
+    <li>The center of the nine-point circle is the midpoint $N$ of the segment $OM$, and its radius is $\tfrac R2$; on the Euler line, $OS : SN : NM = 2 : 1 : 3$.</li>
+    <li>The homothety with center $M$ and ratio $\tfrac12$ maps the circumcircle to the nine-point circle: the midpoints of the segments joining $M$ to the points of the circumcircle are exactly the points of the nine-point circle.</li>
+    <li>Method: look for connections between special points by using homotheties; the relation $\vect{AM} = 2\,\vect{OF_a}$ translates directly into facts about distances, constructions, and loci.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

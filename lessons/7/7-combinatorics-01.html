@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generating Functions</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-combinatorics-01">
+<main class="lesson">
+
+<h1>Generating Functions</h1>
+<p class="lead">We write the terms of a sequence as the coefficients of an “infinite polynomial,&rdquo; its generating function. From then on we can compute with the sequence as if it were a single algebraic expression: multiplication does the counting, fractions solve recurrences, and factoring polynomials and roots of unity answer questions that we could not even begin to attack by direct counting.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Look at a few questions. Each one is a counting problem, but they are of very different kinds.</p>
+<ol>
+  <li>In how many ways can we pay $100$&nbsp;forints using $10$-, $20$-, and $50$-forint coins?</li>
+  <li>We roll three dice. In how many of the $6^3 = 216$ possible outcomes is the sum of the numbers rolled equal to $10$?</li>
+  <li>Can the faces of two dice be numbered with positive integers, differently from the usual way, so that every sum comes up in exactly as many ways as with two standard dice?</li>
+  <li>Why is it true that for every $n$,
+  $$\sum_{k=0}^{n}\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n\;?$$</li>
+</ol>
+<p>The answers: $10$, $27$, yes (there is exactly one such pair), and for the fourth, a four-line proof. The common tool is the <strong>generating function</strong>. If we are interested in a sequence $a_0, a_1, a_2, \ldots$, we write its terms as the coefficients of an “infinite polynomial&rdquo;:
+$$A(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + \ldots$$
+Here $x$ is not a number we intend to plug in. It is just a “hook&rdquo;: the exponent of $x^n$ tells us which term of the sequence its coefficient is. The power of this small idea is that we can multiply such expressions just like polynomials, and the multiplication carries out a count all by itself.</p>
+
+<div class="box history">
+  <p>The idea goes back to Abraham de Moivre (around $1730$), who used it to handle linear recurrences. In $1748$ Leonhard Euler applied it to partitions and thereby founded the theory of partitions. Pierre-Simon Laplace used it in probability theory. In a witty image by the American mathematician Herbert Wilf, a generating function is like a clothesline on which we hang up the terms of a sequence so that we can see all of them at once.</p>
+</div>
+
+<h2>What We Build On</h2>
+<p>We will often use multiplying and comparing polynomials (coefficient by coefficient), the <a href="../4/4-combinatorics-02.html">binomial theorem</a>, and <a href="../5/5-combinatorics-01.html">combinations with repetition</a>: the number of nonnegative integer solutions of the equation $e_1 + e_2 + \ldots + e_k = n$ is $\binom{n+k-1}{k-1}$. From the lesson on <a href="../6/6-algebra-08.html">linear recurrences</a> we know the characteristic equation and Binet's formula, and from the lesson on <a href="../6/6-combinatorics-10.html">Catalan numbers</a> the recurrence $C_{n+1} = \sum_{k} C_kC_{n-k}$ and the closed form $C_n = \frac{1}{n+1}\binom{2n}{n}$. We have also already seen <a href="../6/6-combinatorics-01.html">partitions</a> and the bijective proof of Euler's theorem on them.</p>
+<p>From algebra we use <a href="../7/7-algebra-04.html">roots of unity and the roots of unity filter</a>, as well as the <a href="../7/7-algebra-06.html">uniqueness of factorization of polynomials with rational coefficients into irreducible factors</a>. We borrow the rules of differentiation only “formally,&rdquo; without limits.</p>
+
+<h2>Formal Power Series</h2>
+
+<div class="box def" data-title="formal power series, generating function">
+  <p>The <strong>generating function</strong> of a sequence $a_0, a_1, a_2, \ldots$ (of complex numbers) is the <strong>formal power series</strong>
+  $$A(x) = \sum_{n=0}^{\infty} a_nx^n = a_0 + a_1x + a_2x^2 + \ldots$$
+  It is really just another way of writing the sequence. Two formal power series are <strong>equal</strong> if all their coefficients agree. The coefficient of $x^n$ is denoted by $[x^n]A(x)$, so $[x^n]A(x) = a_n$. The number $a_0$ is the <strong>constant term</strong> of the power series. Polynomials are exactly the formal power series with only finitely many nonzero coefficients.</p>
+</div>
+
+<p>We define the operations the way we are used to for polynomials. Addition and multiplication by a number are done coefficient by coefficient. To multiply, we multiply every term by every term and collect the terms with the same exponent. The products $a_kx^k \cdot b_{n-k}x^{n-k}$, $k = 0, 1, \ldots, n$, contribute to $x^n$.</p>
+
+<div class="box def" data-title="product, convolution">
+  <p>The <strong>product</strong> of the power series $A(x) = \sum a_nx^n$ and $B(x) = \sum b_nx^n$ is the power series $C(x) = \sum c_nx^n$ with
+  $$\begin{aligned}c_n &= \sum_{k=0}^{n} a_kb_{n-k}\\ &= a_0b_n + a_1b_{n-1} + \ldots + a_nb_0\end{aligned}$$
+  for every $n \ge 0$. The sequence $(c_n)$ is called the <strong>convolution</strong> of the sequences $(a_n)$ and $(b_n)$.</p>
+</div>
+
+<p>The key to the whole theory is that <em>every coefficient is a sum of finitely many numbers</em>. To compute $c_n$, the numbers $a_0, \ldots, a_n$ and $b_0, \ldots, b_n$ are enough. That is why we never have to worry about convergence: with formal power series we perform purely algebraic operations.</p>
+
+<div class="box thm" data-title="rules of computation">
+  <p>Addition and multiplication of formal power series are commutative and associative, multiplication distributes over addition, and the identity element for multiplication is $1$. If $A(x)B(x) = 0$, then $A = 0$ or $B = 0$.</p>
+</div>
+<div class="box proof">
+  <p>For addition, the rules are obvious coefficient by coefficient. Commutativity of multiplication: $\sum_{k} a_kb_{n-k} = \sum_{j} b_ja_{n-j}$ (relabeling $j = n - k$). For associativity, both sides give
+  $$[x^n]\bigl(A B\bigr) C = \sum_{i+j+k=n}a_ib_jc_k = [x^n]A\bigl(BC\bigr),$$
+  where the sum runs over all decompositions $i + j + k = n$ ($i, j, k \ge 0$). Distributivity can be checked coefficient by coefficient in the same way.</p>
+  <p>The last claim: if $A \ne 0$ and $B \ne 0$, let $a_r$ be the first nonzero coefficient of $A$ and $b_s$ that of $B$. Then $[x^{r+s}]AB = a_rb_s \ne 0$, because in every other term contributing to $x^{r+s}$ we have either $i \lt r$ or $j \lt s$.</p>
+</div>
+
+<p>Thanks to these rules, we can compute with formal power series just as with numbers or polynomials: we can expand parentheses, factor out, and use special products. Only one question remains: when can we divide?</p>
+
+<div class="box thm" data-title="the reciprocal">
+  <p>For the power series $A(x) = \sum a_nx^n$ there exists a $B(x)$ with $A(x)B(x) = 1$ if and only if $a_0 \ne 0$. In that case $B$ is unique. It is denoted by $\frac{1}{A(x)}$, and $\frac{P(x)}{A(x)}$ means the product $P(x)\cdot\frac{1}{A(x)}$.</p>
+</div>
+<div class="box proof">
+  <p>Coefficient by coefficient, the equation $AB = 1$ says that $a_0b_0 = 1$ and that $a_0b_n + a_1b_{n-1} + \ldots + a_nb_0 = 0$ for $n \ge 1$. If $a_0 = 0$, the first equation cannot hold. If $a_0 \ne 0$, these equations can be rewritten as
+  $$\begin{gathered}b_0 = \frac{1}{a_0},\\ b_n = -\frac{1}{a_0}\bigl(a_1b_{n-1} + \ldots + a_nb_0\bigr).\end{gathered}$$
+  This determines the numbers $b_0, b_1, b_2, \ldots$ recursively and uniquely, and the resulting $B$ does satisfy $AB = 1$.</p>
+</div>
+
+<div class="box example" data-title="the geometric series, formally">
+  <p>The constant term of $1 - x$ is $1$, so it has a reciprocal. Since
+  $$\begin{aligned}&(1 - x)(1 + x + x^2 + \ldots)\\ &\quad= 1 + (1 - 1)x + (1 - 1)x^2 + \ldots\\ &\quad= 1,\end{aligned}$$
+  we have
+  $$\frac{1}{1 - x} = \sum_{n=0}^{\infty}x^n.$$
+  Similarly, for any number $c$ we have $(1 - cx)\sum c^nx^n = 1$, because for $n \ge 1$ the coefficient of $x^n$ is $c^n - c\cdot c^{n-1} = 0$. Hence
+  $$\frac{1}{1 - cx} = \sum_{n=0}^{\infty}c^nx^n.$$
+  If you know the formula for the sum of an <a href="../5/5-functions-09.html">infinite geometric series</a>, this is no surprise: if $\abs{cx} \lt 1$, the series also converges as an actual number, and its sum is $\frac{1}{1 - cx}$. The formal identity, however, holds for <em>every</em> $c$ and uses no convergence at all.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>We never plug a number into a formal power series.</strong> Setting $x = 2$ in the equation $\frac{1}{1-x} = 1 + x + x^2 + \ldots$ would give the absurd $-1 = 1 + 2 + 4 + \ldots$. A formal equation is a statement about the coefficients only. Into a polynomial (a finite sum) we may of course substitute anything, and we will make use of that.</p>
+</div>
+
+<p>Two more simple but frequent operations. If $a_0 = 0$, we can factor $x$ out of $A(x)$, so the power series $\frac{A(x)}{x} = a_1 + a_2x + a_3x^2 + \ldots$ makes sense (this is a shift of the sequence). And if $c$ is a number, then the power series $A(cx) = \sum a_nc^nx^n$ satisfies $A(cx)B(cx) = (AB)(cx)$, since $c^kc^{n-k} = c^n$.</p>
+
+<h2>Multiplication Counts</h2>
+
+<p>Why is all this useful in combinatorics? Because multiplying power series is exactly the multiplication principle: “choose one from here and one from there.&rdquo;</p>
+
+<div class="box thm" data-title="the multiplication principle with generating functions">
+  <p>Suppose every element of the sets $\mathcal A$ and $\mathcal B$ has a nonnegative integer “size,&rdquo; and for every $n$ there are finitely many elements of size $n$. Let $a_n$ and $b_n$ be the numbers of elements of size $n$ in $\mathcal A$ and in $\mathcal B$, respectively, and let $A(x)$ and $B(x)$ be their generating functions. Then the number of pairs $(\alpha,\,\beta)$ ($\alpha \in \mathcal A$, $\beta \in \mathcal B$) whose sizes add up to $n$ is
+  $$[x^n]\,A(x)B(x).$$
+  The same holds for more sets: the product $A_1(x)A_2(x)\cdots A_k(x)$ counts the sequences of length $k$ by the sum of their sizes.</p>
+</div>
+<div class="box proof">
+  <p>Split the pairs according to the size of the first entry. If $\alpha$ has size $k$ ($0 \le k \le n$), then $\alpha$ can be chosen in $a_k$ ways, and then $\beta$ in $b_{n-k}$ ways. So the total number of pairs is $\sum_k a_kb_{n-k}$, which is exactly the convolution. For more factors, the claim follows by induction, since $A_1\cdots A_k = (A_1\cdots A_{k-1})\cdot A_k$.</p>
+</div>
+
+<p>It is worth thinking of it this way as well: the generating function of $\mathcal A$ is $A(x) = \sum_{\alpha\in\mathcal A}x^{\abs\alpha}$, where $\abs\alpha$ is the size. When we multiply two such sums, every pair $(\alpha,\,\beta)$ produces one term $x^{\abs\alpha}\cdot x^{\abs\beta} = x^{\abs\alpha + \abs\beta}$. The exponents add up, and the number of terms counts the pairs.</p>
+
+<div class="box example" data-title="in how many ways can we pay?">
+  <p>In how many ways can we pay $100$&nbsp;forints using $10$-, $20$-, and $50$-forint coins?</p>
+  <p><strong>Setup.</strong> Take $10$&nbsp;forints as the unit of money, so we have to pay $10$ units. We may use any number of $10$-forint coins; their total can be $0, 1, 2, \ldots$ units, each in exactly one way. Their generating function is $1 + x + x^2 + \ldots = \frac{1}{1-x}$. The total of the $20$-forint coins is $0, 2, 4, \ldots$ units: $\frac{1}{1 - x^2}$. That of the $50$-forint coins is $0, 5, 10, \ldots$: $\frac{1}{1 - x^5}$. By the multiplication principle, the answer is
+  $$[x^{10}]\;\frac{1}{(1 - x)(1 - x^2)(1 - x^5)}.$$</p>
+  <p><strong>Computation.</strong> In the product of the first two factors, the coefficient of $x^n$ is the number of nonnegative solutions of the equation $i + 2j = n$. The value of $j$ can be $0, 1, \ldots, \floor{n/2}$, and it determines $i$, so
+  $$\frac{1}{(1 - x)(1 - x^2)} = \sum_{n=0}^{\infty}\Bigl(\floor{\tfrac n2} + 1\Bigr)x^n.$$
+  Multiplying this by $1 + x^5 + x^{10} + \ldots$, the coefficient of $x^{10}$ is the sum of the terms of the previous sequence with indices $10$, $5$, and $0$: $6 + 3 + 1 = 10$.</p>
+  <p><em>Why does this work?</em> The computation is the same as “splitting into cases by the number of 50-forint coins,&rdquo; but the generating function gives the answer <em>for every amount at once</em>, and it easily handles more complicated conditions, too. (Only an even number of 20-forint coins? Then we need $\frac{1}{1-x^4}$ instead of $\frac{1}{1-x^2}$.)</p>
+</div>
+
+<p>The most common case of the multiplication principle is the following theorem. It is the generating function form of combinations with repetition.</p>
+
+<div class="box thm" data-title="the coefficients of $(1-x)^{-k}$">
+  <p>For every integer $k \ge 1$,
+  $$\frac{1}{(1 - x)^k} = \sum_{n=0}^{\infty}\binom{n + k - 1}{k - 1}x^n.$$</p>
+</div>
+<div class="box proof">
+  <p>The left side is the $k$th power of the power series $1 + x + x^2 + \ldots$. By the multiplication principle, the coefficient of $x^n$ is the number of $k$-tuples $(e_1,\,\ldots,\,e_k)$ of nonnegative integers with $e_1 + \ldots + e_k = n$. By what we learned about combinations with repetition, this is $\binom{n+k-1}{k-1}$.</p>
+</div>
+
+<p>For rolling dice, the generating function of one die is $D(x) = x + x^2 + \ldots + x^6$: we write down each face once, with the number on it as the exponent. For two dice, the coefficients of $D(x)^2$ tell us in how many ways each sum can come up. We can also carry out the multiplication in a table. The coefficient of $x^s$ is the number of cells with sum $s$, and these cells lie on a diagonal—convolution is “summing along diagonals.&rdquo;</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 290 274" role="img" aria-label="The sum table of two dice; the cells with sum 7 lie on a diagonal">
+    <text x="168" y="18" text-anchor="middle" font-size="14" fill="currentColor">Die 2</text>
+    <text x="16" y="158" text-anchor="middle" font-size="14" fill="currentColor" transform="rotate(-90 16 158)">Die 1</text>
+    <text x="46" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">+</text>
+    <text x="78" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="114" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="150" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="186" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="222" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="258" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <text x="46" y="73" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="46" y="109" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="181" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="46" y="217" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="46" y="253" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <rect x="60" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="50" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="204" y="86" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="122" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="158" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="96" y="194" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="60" y="230" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="78" y="73" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="114" y="73" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="150" y="73" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="186" y="73" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="222" y="73" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="258" y="73" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="78" y="109" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="109" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="150" y="109" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="186" y="109" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="222" y="109" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="258" y="109" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="78" y="145" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="145" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="145" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="145" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="145" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="145" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="78" y="181" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="114" y="181" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="181" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="181" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="181" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="181" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="217" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="114" y="217" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="150" y="217" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="186" y="217" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="222" y="217" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="258" y="217" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="253" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="114" y="253" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="150" y="253" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="186" y="253" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="222" y="253" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="258" y="253" text-anchor="middle" font-size="14" fill="currentColor">12</text>
+  </svg>
+  <figcaption>The sum table of two dice. In the product $D(x)^2$, the coefficient of $x^7$ is the number of cells on the highlighted diagonal, namely $6$. The other diagonals give the other coefficients: $D(x)^2 = x^2 + 2x^3 + 3x^4 + \ldots + 6x^7 + \ldots + x^{12}$.</figcaption>
+</figure>
+
+<div class="box example" data-title="three dice">
+  <p>When we roll three dice, in how many outcomes is the sum $10$?</p>
+  <p><strong>Setup.</strong> The answer is $[x^{10}]D(x)^3$. Here $D(x)$ is the sum of a geometric sequence:
+  $$D(x) = x\bigl(1 + x + \ldots + x^5\bigr) = \frac{x(1 - x^6)}{1 - x}.$$
+  (This is an identity between polynomials, since $(1-x)(1 + x + \ldots + x^5) = 1 - x^6$.)</p>
+  <p><strong>Computation.</strong> So
+  $$D(x)^3 = x^3\,(1 - x^6)^3\cdot\frac{1}{(1 - x)^3},$$
+  and $[x^{10}]D^3 = [x^7](1 - x^6)^3(1 - x)^{-3}$. By the binomial theorem, $(1 - x^6)^3 = 1 - 3x^6 + 3x^{12} - x^{18}$, and by the previous theorem, $[x^m](1 - x)^{-3} = \binom{m+2}{2}$. Only the products $1\cdot x^7$ and $-3x^6\cdot x^1$ contribute to $x^7$:
+  $$\binom{9}{2} - 3\binom{3}{2} = 36 - 9 = 27.$$</p>
+  <p><em>What happened here?</em> The number $\binom92 = 36$ counts all nonnegative solutions of the equation $e_1 + e_2 + e_3 = 7$, where $e_i$ is “the number rolled minus $1$.&rdquo; From these we have to discard those in which some $e_i \ge 6$ (that is, the die would show $7$ or more). So the factor $(1 - x^6)^3$ carries out the inclusion–exclusion automatically. In general, for $n$ dice,
+  $$[x^s]D(x)^n = \sum_{j\ge 0}(-1)^j\binom nj\binom{s - 6j - 1}{n - 1},$$
+  where $\binom{m}{n-1}$ is taken to be $0$ if $m \lt n - 1$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,20,37.6,-2.4" data-hint="Use the slider to set the number n of dice.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 11 : 14;
+    const sn = b.create('slider', [[1.5, 18.4], [10, 18.4], [1, 3, 6]], {name: 'n', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const N = () => Math.round(sn.Value());
+    const cache = {};
+    const coef = (n) => {
+      if (cache[n]) return cache[n];
+      let p = [1];
+      for (let t = 0; t < n; t++) {
+        const q = Array(p.length + 6).fill(0);
+        p.forEach((c, i) => { for (let f = 1; f <= 6; f++) q[i + f] += c; });
+        p = q;
+      }
+      return (cache[n] = p);
+    };
+    const mx = (n) => Math.max(...coef(n));
+    const H = (s) => { const p = coef(N()); return s < p.length ? 14 * p[s] / mx(N()) : 0; };
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '{,}');
+    b.create('segment', [[0, 0], [37, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let s = 1; s <= 36; s++) {
+      const pts = [[s - 0.38, 0], [s + 0.38, 0], [() => s + 0.38, () => H(s)], [() => s - 0.38, () => H(s)]]
+        .map((c) => b.create('point', c, {...fx, visible: false, name: ''}));
+      b.create('polygon', pts, {...fx, fillColor: C.blue, fillOpacity: 0.55,
+        borders: {...fx, strokeColor: C.blue, strokeWidth: 1}, vertices: {visible: false}});
+    }
+    for (let s = 5; s <= 35; s += 5) {
+      b.create('text', [s, -1.1, String(s)], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    }
+    b.create('text', [36.8, 18.4, () => '6^{' + N() + '} = ' + fmt(6 ** N()) + '\\ \\text{outcomes}'],
+      {...fx, useKatex: true, fontSize: fs, anchorX: 'right', anchorY: 'middle'});
+    b.create('text', [36.8, 16.6, () => {
+      const p = coef(N()), m = mx(N());
+      const w = p.map((c, i) => (c === m ? i : -1)).filter((i) => i >= 0);
+      const where = w.length > 2 ? w[0] + '\\text{–}' + w[w.length - 1] : w.join('\\text{ and }');
+      return '\\text{most frequent: } ' + fmt(m) + '\\ (\\text{sum: } ' + where + ')';
+    }], {...fx, useKatex: true, fontSize: fs, anchorX: 'right', anchorY: 'middle', strokeColor: C.blue});
+  </script>
+  <figcaption>The coefficients of $D(x)^n = (x + x^2 + \ldots + x^6)^n$ as a bar graph: the height of the bar above $s$ is proportional to the number of ways to roll a sum of $s$ with $n$ dice. (The bars are scaled to the tallest one.) As $n$ grows, the graph looks more and more like a symmetric “bell,&rdquo; with its peak around $3.5n$.</figcaption>
+</figure>
+
+<h2>Toolkit: Substitution, Infinite Products, and Differentiation</h2>
+
+<p>The following operations are also all “finite&rdquo; computations on the coefficients, so they make sense formally.</p>
+
+<p><strong>1. Substituting $x^k$.</strong> If $A(x) = \sum a_nx^n$ and $k \ge 1$, then $A(x^k) = \sum a_nx^{kn}$. For example,
+$$\frac{1}{1 - x^k} = 1 + x^k + x^{2k} + \ldots,$$
+because $(1 - x^k)(1 + x^k + x^{2k} + \ldots) = 1$.</p>
+
+<p>The following notion often simplifies proofs. We say that $A \equiv B \pmod{x^{N+1}}$ if the coefficients of $A$ and $B$ agree from $x^0$ through $x^N$. Since the coefficient of $x^n$ in a product depends only on the coefficients of the factors up to the $n$th, this relation is “inherited&rdquo; by addition and multiplication, just like congruence of numbers. Moreover, $A = B$ if and only if $A \equiv B \pmod{x^{N+1}}$ for every $N$.</p>
+
+<div class="box lemma" data-title="substituting a power series into the geometric series">
+  <p>If the constant term of the power series $B(x)$ is $0$, then the sum $\sum_{m=0}^{\infty}B(x)^m$ is a well-defined formal power series, and
+  $$\sum_{m=0}^{\infty}B(x)^m = \frac{1}{1 - B(x)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Since every term of $B$ has degree at least $1$, every term of $B^m$ has degree at least $m$. So only the terms with $m \le n$ contribute to the coefficient of $x^n$, and every coefficient of the sum is a finite sum. Fix $N$ and let $T = \sum_m B^m$. Then $T \equiv \sum_{m=0}^{N}B^m \pmod{x^{N+1}}$, and by the formula for the sum of a geometric sequence,
+  $$\begin{aligned}(1 - B)\sum_{m=0}^{N}B^m &= 1 - B^{N+1}\\ &\equiv 1 \pmod{x^{N+1}}.\end{aligned}$$
+  Hence $(1 - B)T \equiv 1 \pmod{x^{N+1}}$ for every $N$, that is, $(1 - B)T = 1$.</p>
+</div>
+
+<p>Its combinatorial meaning is the <strong>sequence rule</strong>: if $B(x)$ counts “pieces&rdquo; by size (and there is no piece of size $0$), then $\frac{1}{1 - B(x)}$ counts the <em>sequences</em> of pieces by total size. Sequences of $m$ pieces are counted by $B^m$, and $m$ can be anything.</p>
+
+<p><strong>2. Infinite products.</strong> If $c_1(x), c_2(x), \ldots$ are power series and every term of $c_k$ has degree at least $k$, then we define the product $\prod_{k=1}^{\infty}\bigl(1 + c_k(x)\bigr)$ as follows: the coefficient of $x^n$ is the coefficient of $x^n$ in the finite product $\prod_{k=1}^{n}(1 + c_k)$. (The factors with $k \gt n$ are congruent to $1$ modulo $x^{n+1}$, so they do not change it.) For example, $\prod_{k\ge1}(1 + x^k)$ and $\prod_{k\ge1}\frac{1}{1 - x^k}$ make sense. However, $\prod_{k \ge 1}(1 + x)$ does not.</p>
+
+<p><strong>3. Formal differentiation.</strong> The <strong>formal derivative</strong> of $A(x) = \sum a_nx^n$ is
+$$A'(x) = \sum_{n=1}^{\infty}na_nx^{n-1} = a_1 + 2a_2x + 3a_3x^2 + \ldots$$
+This is the term-by-term extension of the derivative of polynomials, without limits. The familiar rules hold formally as well.</p>
+
+<div class="box lemma" data-title="rules for the formal derivative">
+  <p>$(A + B)' = A' + B'$, $(cA)' = cA'$, and $(AB)' = A'B + AB'$. If $A' = 0$, then $A$ is constant.</p>
+</div>
+<div class="box proof">
+  <p>The first two are obvious. For the product rule, compare the coefficients of $x^{n}$. All the sums below run over the pairs with $i + j = n + 1$ ($i, j \ge 0$):
+  $$\begin{aligned}[x^n](AB)' &= (n+1)\sum a_ib_j\\ &= \sum (i + j)\,a_ib_j\\ &= \sum ia_i\cdot b_j + \sum a_i\cdot jb_j\\ &= [x^n]\bigl(A'B + AB'\bigr).\end{aligned}$$
+  Finally, if $A' = 0$, then $na_n = 0$, so $a_n = 0$ for every $n \ge 1$.</p>
+</div>
+<p>As a check: $\bigl(\frac{1}{1-x}\bigr)' = 1 + 2x + 3x^2 + \ldots = \frac{1}{(1-x)^2}$, in agreement with the case $k = 2$. It follows that $\sum_{n\ge1}nx^n = \frac{x}{(1-x)^2}$.</p>
+
+<h2>Recurrences and Partial Fractions</h2>
+
+<p>A recurrence is a relation among the terms of a sequence. With the generating function, it becomes a single equation for the power series, which we solve algebraically.</p>
+
+<div class="box method" data-title="solving a recurrence with generating functions">
+  <ol>
+    <li>Let $A(x) = \sum_{n\ge0}a_nx^n$.</li>
+    <li>Multiply the recurrence by $x^n$ and sum over all $n$ for which the recurrence holds.</li>
+    <li>Express the shifted sums in terms of $A(x)$. For example, $\sum_{n\ge0}a_{n+1}x^{n+1} = A(x) - a_0$. Watch out for the initial terms!</li>
+    <li>Solve the resulting equation for $A(x)$.</li>
+    <li>Write $A(x)$ as a sum of known power series (for example, by partial fractions) and read off the coefficient of $x^n$.</li>
+  </ol>
+</div>
+
+<div class="box thm" data-title="the generating function of a second-order linear recurrence">
+  <p>A sequence $(a_n)$ satisfies $a_{n+2} = pa_{n+1} + qa_n$ for every $n \ge 0$ if and only if
+  $$(1 - px - qx^2)\,A(x) = a_0 + (a_1 - pa_0)\,x.$$
+  If the roots of the characteristic equation ($t^2 - pt - q = 0$) are $\alpha$ and $\beta$, then $1 - px - qx^2 = (1 - \alpha x)(1 - \beta x)$.</p>
+</div>
+<div class="box proof">
+  <p>The coefficients of the left side are $a_0$ at $x^0$, $a_1 - pa_0$ at $x^1$, and $a_{n+2} - pa_{n+1} - qa_n$ at $x^{n+2}$ ($n \ge 0$). So the left side equals the right side if and only if all of the latter are zero. The factorization: $(1 - \alpha x)(1 - \beta x) = 1 - (\alpha + \beta)x + \alpha\beta x^2$, and by Vieta's formulas, $\alpha + \beta = p$ and $\alpha\beta = -q$.</p>
+</div>
+
+<p>We can read off the coefficients of fractions of the form $\frac{c + dx}{(1 - \alpha x)(1 - \beta x)}$ by splitting them into two “geometric&rdquo; fractions. The coefficients of $\frac{1}{1 - \alpha x}$ are already known.</p>
+
+<div class="box thm" data-title="partial fraction decomposition">
+  <p>Let $\alpha \ne \beta$ be two complex numbers, and let $c$, $d$ be arbitrary complex numbers. Then there are unique numbers $A$, $B$ such that
+  $$\frac{c + dx}{(1 - \alpha x)(1 - \beta x)} = \frac{A}{1 - \alpha x} + \frac{B}{1 - \beta x}.$$
+  Consequently, the coefficient of $x^n$ on the left side is $A\alpha^n + B\beta^n$.</p>
+</div>
+<div class="box proof">
+  <p>Multiply both sides by the product $(1 - \alpha x)(1 - \beta x)$ (it has a reciprocal, so this is an equivalent transformation). We get the polynomial identity
+  $$c + dx = A(1 - \beta x) + B(1 - \alpha x).$$
+  Coefficient by coefficient, this is the system $A + B = c$, $A\beta + B\alpha = -d$. Subtracting $\beta$ times the first equation from the second gives $B(\alpha - \beta) = -d - c\beta$. Since $\alpha \ne \beta$, this determines $B$ uniquely, and then $A = c - B$ as well. The second claim follows from the formula $\frac{1}{1 - \alpha x} = \sum\alpha^nx^n$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>The cover-up shortcut.</strong> If $\alpha \ne 0$, we may substitute $x = \frac1\alpha$ into the polynomial identity $c + dx = A(1 - \beta x) + B(1 - \alpha x)$ (substituting into a polynomial is allowed!). Then the term with $B$ vanishes:
+  $$A = \frac{c + d/\alpha}{1 - \beta/\alpha}.$$
+  Similarly, $x = \frac1\beta$ gives $B$. If the numerator has degree at least $2$, first carry out polynomial long division: the polynomial quotient changes only finitely many coefficients.</p>
+</div>
+
+<p>Together, the two theorems give back the main theorem we learned about linear recurrences: if the two characteristic roots are distinct, then $a_n = A\alpha^n + B\beta^n$. This time, however, we did not have to “guess&rdquo; the form of the solution; it came out by itself.</p>
+
+<div class="box example" data-title="the Fibonacci sequence and Binet's formula">
+  <p>Let $F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$, and $F(x) = \sum F_nx^n$.</p>
+  <p><strong>The generating function.</strong> By the theorem with $p = q = 1$, $(1 - x - x^2)F(x) = F_0 + (F_1 - F_0)x = x$, so
+  $$\begin{aligned}F(x) &= \frac{x}{1 - x - x^2}\\ &= x + x^2 + 2x^3 + 3x^4 + 5x^5 + \ldots\end{aligned}$$</p>
+  <p><strong>Partial fractions.</strong> The roots of $t^2 - t - 1 = 0$ are $\varphi = \frac{1+\sqrt5}{2}$ and $\psi = \frac{1-\sqrt5}{2}$, so $1 - x - x^2 = (1 - \varphi x)(1 - \psi x)$. By the cover-up method ($c = 0$, $d = 1$):
+  $$\begin{gathered}A = \frac{1/\varphi}{1 - \psi/\varphi} = \frac{1}{\varphi - \psi} = \frac{1}{\sqrt5},\\ B = \frac{1}{\psi - \varphi} = -\frac{1}{\sqrt5}.\end{gathered}$$
+  Hence
+  $$F(x) = \frac{1}{\sqrt5}\left(\frac{1}{1 - \varphi x} - \frac{1}{1 - \psi x}\right),$$
+  and coefficient by coefficient, $F_n = \dfrac{\varphi^n - \psi^n}{\sqrt5}$. This is Binet's formula.</p>
+</div>
+
+<details class="more"><summary>Going further: double roots and more factors</summary>
+  <p>If $\alpha = \beta$, the denominator is $(1 - \alpha x)^2$. From the case $k = 2$, the substitution $x \mapsto \alpha x$ gives $\frac{1}{(1 - \alpha x)^2} = \sum(n+1)\alpha^nx^n$, and this is where the form $(A + Bn)\alpha^n$ we learned for a double root comes from. Partial fraction decomposition works the same way for more distinct linear factors and for higher powers: for every rational power series $\frac{P(x)}{Q(x)}$ (with $Q(0) \ne 0$), the coefficients are, for large enough $n$ (for every $n$ if $\deg P \lt \deg Q$), “quasi-polynomials,&rdquo; that is, of the form $\sum_i P_i(n)\alpha_i^n$, where the $P_i$ are polynomials and the $\alpha_i$ are the reciprocals of the roots of $Q$. In this lesson we work only with two distinct factors.</p>
+</details>
+
+<p>The real advantage of generating functions shows up when a sequence is given not by a recurrence but by a <em>sum</em>. The following method is jokingly known in the literature as the “snake oil method,&rdquo; because it cures almost everything.</p>
+
+<div class="box example" data-title="a binomial sum">
+  <p>Let us compute the sum $S_n = \sum_{k\ge0}\binom{n+k}{2k}$. (For example, $S_3 = \binom30 + \binom42 + \binom54 + \binom66 = 1 + 6 + 5 + 1 = 13$.)</p>
+  <p><strong>Idea.</strong> Instead of computing $S_n$, compute the generating function $\sum_n S_nx^n$, and interchange the order of summation! The interchange is legitimate, because only the terms with $k \le n$ contribute to the coefficient of $x^n$ (if $k \gt n$, then $\binom{n+k}{2k} = 0$).</p>
+  <p><strong>The inner sum.</strong> For fixed $k$, writing $m = n - k$, the theorem on the coefficients of $\frac{1}{(1-x)^k}$ (now with $2k+1$ factors, that is, with $2k+1$ in place of the $k$ of the theorem) gives
+  $$\begin{aligned}\sum_{n\ge k}\binom{n+k}{2k}x^n &= x^k\sum_{m\ge0}\binom{m + 2k}{2k}x^m\\ &= \frac{x^k}{(1 - x)^{2k+1}}.\end{aligned}$$</p>
+  <p><strong>The outer sum.</strong> The constant term of $B(x) = \frac{x}{(1-x)^2}$ is $0$, so by the lemma
+  $$\begin{aligned}\sum_{n}S_nx^n &= \frac{1}{1 - x}\sum_{k\ge0}B(x)^k\\ &= \frac{1}{1 - x}\cdot\frac{1}{1 - \frac{x}{(1-x)^2}}\\ &= \frac{1 - x}{(1 - x)^2 - x}\\ &= \frac{1 - x}{1 - 3x + x^2}.\end{aligned}$$</p>
+  <p><strong>The coefficients.</strong> The denominator is $1 - 3x + x^2$, so by the theorem $S_{n+2} = 3S_{n+1} - S_n$, with $S_0 = 1$ and $S_1 - 3S_0 = -1$, that is, $S_1 = 2$. The Fibonacci numbers with odd indices satisfy the same recurrence: applying the Fibonacci rule twice,
+  $$\begin{aligned}F_{m+4} &= F_{m+3} + F_{m+2} = 2F_{m+2} + F_{m+1}\\ &= 3F_{m+2} - F_m,\end{aligned}$$
+  and $F_1 = 1$, $F_3 = 2$. Hence $S_n = F_{2n+1}$ (the first few values: $1, 2, 5, 13, 34$).</p>
+  <p><em>How could we come up with this?</em> The key to the method is that instead of the hard sum “for a fixed $n$,&rdquo; we compute for all $n$ at once. After the interchange, the inner sum has a known form, and the outer sum has become a geometric series.</p>
+</div>
+
+<h2>The Generating Function for Partitions</h2>
+
+<p>The number of <a href="../6/6-combinatorics-01.html">partitions</a> of $n$ is $p(n)$: the number of ways to write $n$ as a sum of positive integers when the order of the terms does not matter. By convention, $p(0) = 1$ (the empty sum). A partition is uniquely determined by how many times each number $k$ occurs in it as a part. If this number is $m_k$, then $n = 1\cdot m_1 + 2\cdot m_2 + 3\cdot m_3 + \ldots$.</p>
+
+<div class="box thm" data-title="Euler: the generating function for partitions">
+  <p>$$\sum_{n=0}^{\infty}p(n)x^n = \prod_{k=1}^{\infty}\frac{1}{1 - x^k}.$$</p>
+</div>
+<div class="box proof">
+  <p>The $k$th factor is $\frac{1}{1-x^k} = \sum_{m\ge0}x^{km}$: it accounts for the number of parts equal to $k$. For fixed $n$, the coefficient of $x^n$ on the right side comes from the product of the first $n$ factors. By the multiplication principle, it is the number of $n$-tuples $(m_1,\,\ldots,\,m_n)$ of nonnegative integers with $1\cdot m_1 + 2\cdot m_2 + \ldots + n\cdot m_n = n$. A partition of $n$ has no part larger than $n$, so these $n$-tuples are in one-to-one correspondence with the partitions of $n$.</p>
+</div>
+
+<p>The same idea works for restricted partitions. Each part “decides separately&rdquo; how many times it occurs, and its factor lists the allowed multiplicities:</p>
+<ul>
+  <li>only elements of the set $S$ may be parts: $\prod_{k\in S}\frac{1}{1 - x^k}$;</li>
+  <li>odd parts: $\prod_{k\ge1}\frac{1}{1 - x^{2k-1}}$;</li>
+  <li>distinct parts (each part occurs $0$ times or $1$ time): $\prod_{k\ge1}(1 + x^k)$;</li>
+  <li>each part occurs at most $d-1$ times: $\prod_{k\ge1}\bigl(1 + x^k + x^{2k} + \ldots + x^{(d-1)k}\bigr)$.</li>
+</ul>
+
+<div class="box thm" data-title="Euler's partition theorem">
+  <p>For every integer $n \ge 1$, the number of partitions of $n$ into odd parts equals the number of partitions of $n$ into distinct parts.</p>
+</div>
+<div class="box proof">
+  <p>By the list above, we have to show that
+  $$\prod_{k\ge1}(1 + x^k) = \prod_{k\ge1}\frac{1}{1 - x^{2k-1}}.$$
+  The key is the special product $(1 + x^k)(1 - x^k) = 1 - x^{2k}$. Fix $N$ and work $\pmod{x^{N+1}}$. Instead of the infinite products, it suffices to look at the factors with $k \le N$, because all the others are $\equiv 1$. Let $K = \prod_{k=1}^{N}(1 + x^k)$. Then
+  $$\begin{aligned}K\cdot\prod_{k=1}^{N}(1 - x^k) &= \prod_{k=1}^{N}(1 - x^{2k})\\ &\equiv \prod_{\substack{k \le N\\ k\ \text{even}}}(1 - x^{k}),\end{aligned}$$
+  since the factors with $2k \gt N$ are $\equiv 1$. In the product on the left, the factors belonging to even $k$ are the same. Each of them has a reciprocal, so we can cancel them:
+  $$K\cdot\prod_{\substack{k \le N\\ k\ \text{odd}}}(1 - x^k) \equiv 1 \pmod{x^{N+1}}.$$
+  Hence $K \equiv \prod_{k\ \text{odd},\ k \le N}\frac{1}{1 - x^k} \pmod{x^{N+1}}$. Both sides agree $\pmod{x^{N+1}}$ with the corresponding infinite products. Since this holds for every $N$, the two infinite products are equal.</p>
+</div>
+
+<p>Intuitively, the proof is a single line:
+$$\prod_{k}(1 + x^k) = \prod_{k}\frac{1 - x^{2k}}{1 - x^k} = \prod_{k\ \text{odd}}\frac{1}{1 - x^k},$$
+because the factors with even exponents in the numerator cancel all the factors with even exponents in the denominator. In a competition paper, however, it is worth justifying the cancellation in infinite products with finite products, as above.</p>
+
+<div class="box note">
+  <p>We already proved this theorem in the <a href="../6/6-combinatorics-01.html">lesson on bijections</a>, using Glaisher's “split–merge&rdquo; bijection. The two proofs are closely related: the identity $(1 + x^k) = \frac{1 - x^{2k}}{1 - x^k}$ encodes precisely the fact that a part $2k$ can be split into two parts $k$. The advantage of the generating function proof is that it generalizes almost mechanically. Glaisher's theorem among the problems illustrates this.</p>
+</div>
+
+<h2>Sicherman Dice</h2>
+
+<p>Let us return to the third question of the introduction. We describe a die by its <strong>face polynomial</strong>: $D(x) = \sum x^{c}$, where the sum runs over the six faces of the die and $c$ is the number on the face. If the face polynomials of two dice are $D_1$ and $D_2$, then by the multiplication principle, $[x^s]D_1(x)D_2(x)$ tells us in how many of the $36$ outcomes the sum of the numbers rolled is $s$. So the question is how the polynomial $(x + x^2 + \ldots + x^6)^2$ can be factored into a product of two “dice polynomials.&rdquo;</p>
+
+<p><strong>The factorization.</strong> Using <a href="../7/7-algebra-04.html">cyclotomic polynomials</a>, $x^6 - 1 = (x - 1)(x + 1)(x^2 + x + 1)(x^2 - x + 1)$. Indeed, $(x^2 + x + 1)(x^2 - x + 1) = x^4 + x^2 + 1$ and $(x^2 - 1)(x^4 + x^2 + 1) = x^6 - 1$. Canceling the factor $x - 1$:
+$$\begin{aligned}&x + x^2 + \ldots + x^6\\ &\quad= x(1 + x)(1 + x + x^2)(1 - x + x^2).\end{aligned}$$
+Each factor is irreducible over $\Q$: $x$ and $1 + x$ are linear, and the two quadratic factors have discriminant $-3 \lt 0$, so they have no rational roots. (The polynomials $1 + x = \Phi_2$, $1 + x + x^2 = \Phi_3$, and $1 - x + x^2 = \Phi_6$ are cyclotomic polynomials.)</p>
+
+<div class="box thm" data-title="Sicherman's theorem">
+  <p>Suppose the faces of two six-sided dice carry arbitrary positive integers (repetitions allowed). The sums come up in exactly as many ways for every value as with two standard dice if and only if the two dice are either two standard dice or the pair numbered
+  $$\{1, 2, 2, 3, 3, 4\}\quad\text{and}\quad\{1, 3, 4, 5, 6, 8\}.$$
+  </p>
+</div>
+<div class="box proof">
+  <p>Let $D_1$ and $D_2$ be the face polynomials of the two dice. The condition is $D_1D_2 = x^2(1 + x)^2(1 + x + x^2)^2(1 - x + x^2)^2$. By the uniqueness of factorization into irreducible factors, the irreducible factors of $D_1$ (up to constant factors) come from those on the right side:
+  $$\begin{aligned}D_1 = c_1\,x^{a}&(1 + x)^{b}\\ \cdot\,&(1 + x + x^2)^{e}(1 - x + x^2)^{f},\end{aligned}$$
+  where $0 \le a, b, e, f \le 2$, and $D_2 = c_2\,x^{2-a}(1 + x)^{2-b}(1 + x + x^2)^{2-e}(1 - x + x^2)^{2-f}$, with $c_1c_2 = 1$.</p>
+  <p><strong>The constants.</strong> All the factors written out have leading coefficient $1$, so the leading coefficient of $D_1$ is $c_1$. This is the number of times the largest face value occurs, so it is a positive integer. Likewise $c_2$ is a positive integer, and since $c_1c_2 = 1$, we get $c_1 = c_2 = 1$.</p>
+  <p><strong>The substitutions.</strong> A die has six faces, so $D_1(1) = 6$. Since $D_1(1) = 2^b\cdot3^e\cdot1^f$, this gives $b = e = 1$. The faces carry positive integers, so $D_1(0) = 0$, that is, $a \ge 1$. Likewise $D_2(0) = 0$, that is, $2 - a \ge 1$. Hence $a = 1$.</p>
+  <p><strong>The cases.</strong> Only $f \in \{0, 1, 2\}$ is free. If $f = 1$, then $D_1 = D_2 = x + \ldots + x^6$: two standard dice. If $f = 0$ (the case $f = 2$ is the same with the roles of the two dice swapped):
+  $$\begin{aligned}D_1 &= x(1 + x)(1 + x + x^2)\\ &= x + 2x^2 + 2x^3 + x^4,\\ D_2 &= x(1 + x)(1 + x + x^2)(1 - x + x^2)^2\\ &= x + x^3 + x^4 + x^5 + x^6 + x^8.\end{aligned}$$
+  Both polynomials have nonnegative integer coefficients summing to $6$, so they really are dice: $\{1, 2, 2, 3, 3, 4\}$ and $\{1, 3, 4, 5, 6, 8\}$. Since $D_1D_2 = (x + \ldots + x^6)^2$, this pair does work.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 290 274" role="img" aria-label="The sum table of the Sicherman dice; the cells with sum 7 are highlighted">
+    <text x="168" y="18" text-anchor="middle" font-size="14" fill="currentColor">Die 2</text>
+    <text x="16" y="158" text-anchor="middle" font-size="14" fill="currentColor" transform="rotate(-90 16 158)">Die 1</text>
+    <text x="46" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">+</text>
+    <text x="78" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="114" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="150" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="186" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="222" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <text x="258" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">8</text>
+    <text x="46" y="73" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="46" y="109" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="181" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="217" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="253" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <rect x="60" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="50" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="86" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="122" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="158" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="194" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="96" y="230" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="78" y="73" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="114" y="73" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="150" y="73" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="186" y="73" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="222" y="73" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="258" y="73" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="78" y="109" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="109" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="109" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="109" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="109" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="109" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="145" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="145" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="145" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="145" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="145" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="145" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="181" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="181" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="181" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="181" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="181" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="181" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="217" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="217" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="217" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="217" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="217" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="217" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="253" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="114" y="253" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="150" y="253" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="186" y="253" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="222" y="253" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="258" y="253" text-anchor="middle" font-size="14" fill="currentColor">12</text>
+  </svg>
+  <figcaption>The sum table of the Sicherman dice. Here, too, the sum $7$ appears in $6$ cells (highlighted), and in the same way every sum $s$ occurs as often as in the table of the standard dice.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>The pair of dice was discovered by George Sicherman, an American puzzle enthusiast, and made famous by Martin Gardner in $1978$ in his puzzle column in <em>Scientific American</em>. The proof shows what is “really&rdquo; going on: the factor $(1 - x + x^2)^2$ is distributed differently between the two dice. There is no other surprising solution, because the factorization of polynomials is unique.</p>
+</div>
+
+<div class="box warn">
+  <p>In the proof we used the number of faces ($D(1) = 6$), the positivity of the face values ($D(0) = 0$), and the fact that the leading coefficient is a positive integer. And at the end we have to check that the resulting polynomials have nonnegative integer coefficients (otherwise we would not get a die). If $0$ were allowed as a face value, there would be further solutions, for example the dice $\{0, 1, 1, 2, 2, 3\}$ and $\{2, 4, 5, 6, 7, 9\}$. We get these from the Sicherman pair by subtracting $1$ from every face of one die and adding $1$ to every face of the other. Nor may we skip the analysis of the constants: without it, for example, the choice $c_1 = 2$, $c_2 = \frac12$ would not be ruled out.</p>
+</div>
+
+<h2>Generating Functions of Sets</h2>
+
+<p>The generating function of a set $X$ of nonnegative integers is $X(x) = \sum_{a \in X}x^a$: the coefficients are $1$ at the elements of $X$ and $0$ elsewhere. By the multiplication principle, in the power series $X(x)^2 = \sum_{a_1, a_2 \in X}x^{a_1 + a_2}$ the coefficient of $x^n$ is the number of ordered pairs $(a_1,\,a_2)$ with $a_1, a_2 \in X$ and $a_1 + a_2 = n$. If the two entries are equal, $a_1 = a_2 = a$, then the sum of the pair is $2a$. Such pairs are counted by $X(x^2) = \sum_{a\in X}x^{2a}$. If two sets <em>partition</em> the nonnegative integers (every number is in exactly one of them), then the sum of their generating functions is $1 + x + x^2 + \ldots = \frac{1}{1-x}$.</p>
+
+<div class="box example" data-title="Putnam 2003, A6">
+  <p>For a set $S$ of nonnegative integers, let $r_S(n)$ denote the number of ordered pairs $(s_1,\,s_2)$ with $s_1, s_2 \in S$, $s_1 \ne s_2$, and $s_1 + s_2 = n$. Is it possible to partition the set of nonnegative integers into two disjoint sets $A$ and $B$ so that $r_A(n) = r_B(n)$ for every $n$?</p>
+  <p><strong>How could we come up with this?</strong> Let us try by hand. The roles are interchangeable, so we may assume $0 \in A$. The only decomposition of $n = 1$ is $0 + 1$, so if $1 \in A$, then $r_A(1) = 2$ but $r_B(1) = 0$. Hence $1 \in B$, and likewise $2 \in B$ (the decomposition $1 + 1$ does not count). For $n = 3$, the pairs $(1,\,2)$ and $(2,\,1)$ lie in $B$, so we need $r_A(3) = 2$, that is, $3 \in A$. Continuing like this, the place of every number is forced, but the rule is hard to guess. Here the generating function helps a lot: the condition involves <em>squares</em> ($A(x)^2$ and $B(x)^2$), and a difference of two squares factors. One factor, $A(x) + B(x)$, is known, so we get a simple equation for the other one, $A(x) - B(x)$.</p>
+  <p><strong>1. The condition in terms of generating functions.</strong> Let $A(x) = \sum_{a\in A}x^a$ and $B(x) = \sum_{b\in B}x^b$. As we saw above, $A(x)^2$ counts all ordered pairs and $A(x^2)$ counts the pairs with equal entries, so
+  $$\sum_{n\ge0}r_A(n)\,x^n = A(x)^2 - A(x^2),$$
+  and the same holds for $B$. So the condition is a single equation:
+  $$A(x)^2 - A(x^2) = B(x)^2 - B(x^2).$$</p>
+  <p><strong>2. Rewriting.</strong> Since $A$ and $B$ partition the nonnegative integers, $A(x) + B(x) = \frac{1}{1-x}$. Let $D(x) = A(x) - B(x)$. Then
+  $$\begin{aligned}A(x)^2 - B(x)^2 &= \bigl(A + B\bigr)\bigl(A - B\bigr)\\ &= \frac{D(x)}{1 - x},\\ A(x^2) - B(x^2) &= D(x^2).\end{aligned}$$
+  So the condition is $\frac{D(x)}{1-x} = D(x^2)$, or, multiplying by $1 - x$ (a reversible step, since $1 - x$ has a reciprocal),
+  $$D(x) = (1 - x)\,D(x^2).$$</p>
+  <p><strong>3. The coefficients.</strong> Let $D(x) = \sum d_nx^n$. Here $d_n = 1$ if $n \in A$ and $d_n = -1$ if $n \in B$. The right side is
+  $$(1 - x)D(x^2) = \sum_{m\ge0}d_mx^{2m} - \sum_{m\ge0}d_mx^{2m+1}.$$
+  Comparing coefficients, the condition is equivalent to
+  $$d_{2m} = d_m\quad\text{and}\quad d_{2m+1} = -d_m$$
+  for every $m \ge 0$. In words: $2m$ is in the same set as $m$, and $2m + 1$ is in the other one.</p>
+  <p><strong>4. The construction.</strong> Let $d_0 = 1$, and for $n \ge 1$ let $d_{2m} = d_m$ if $n = 2m$, and $d_{2m+1} = -d_m$ if $n = 2m + 1$. Every $n \ge 1$ can be written in exactly one way in the form $2m$ or $2m + 1$, and here $m \lt n$. So by strong induction, this determines every $d_n$ uniquely, and each of them is $1$ or $-1$. Let $A = \{n : d_n = 1\}$ and $B = \{n : d_n = -1\}$. This is a partition, and the sequence $(d_n)$ satisfies the condition of step 3 (also for $m = 0$). All the steps above are reversible, so $r_A(n) = r_B(n)$ for every $n$. So the answer is <strong>yes</strong>:
+  $$\begin{aligned}A &= \{0, 3, 5, 6, 9, 10, 12, 15, \ldots\},\\ B &= \{1, 2, 4, 7, 8, 11, 13, 14, \ldots\}.\end{aligned}$$
+  Check for $n = 9$: in $A$ the pairs $(0,\,9)$, $(3,\,6)$, $(6,\,3)$, $(9,\,0)$ work, and in $B$ the pairs $(1,\,8)$, $(2,\,7)$, $(7,\,2)$, $(8,\,1)$; both counts are $4$.</p>
+  <p><em>What else did we get?</em> By step 3, <em>every</em> valid partition satisfies the same recurrence, so the one above is the only one (up to swapping $A$ and $B$). Substituting the equation $D(x) = (1-x)D(x^2)$ into itself,
+  $$\begin{aligned}D(x) &= (1 - x)(1 - x^2)\,D(x^4)\\ &= (1 - x)(1 - x^2)(1 - x^4)\,D(x^8)\\ &= \ldots,\end{aligned}$$
+  and $\pmod{x^{N+1}}$ (for $2^{m+1} \gt N$) we have $D(x^{2^{m+1}}) \equiv d_0 = 1$. Hence
+  $$D(x) = \prod_{k\ge0}\bigl(1 - x^{2^k}\bigr).$$</p>
+  <p><em>In the write-up.</em> For full credit you must state why $A(x)^2 - A(x^2)$ gives exactly the numbers $r_A(n)$ (subtracting the pairs with $s_1 = s_2$), that the transformations are equivalent, and at the end you must actually verify the condition for the partition you give—here this is provided by the chain of reversible steps.</p>
+</div>
+
+<div class="box history">
+  <p>The resulting sequence $d_0, d_1, d_2, \ldots = 1, -1, -1, 1, -1, 1, 1, -1, \ldots$ is the <strong>Prouhet–Thue–Morse sequence</strong>. Eugène Prouhet in $1851$, Axel Thue in $1906$, and Marston Morse in $1921$ came across it independently of one another. If you know binary, you can easily see that $n \in A$ if and only if the binary representation of $n$ has an even number of $1$s. Indeed, the representation of $2m$ is that of $m$ followed by a $0$, and the representation of $2m + 1$ is that of $m$ followed by a $1$.</p>
+</div>
+
+<h2>The Roots of Unity Filter with Generating Functions</h2>
+
+<p>A generating function stores all the values at once. If we need only the sum of the coefficients whose exponents are divisible by $m$, the <a href="../7/7-algebra-04.html">roots of unity filter</a> extracts them: if $H(x) = \sum h_jx^j$ is a polynomial and $\varepsilon$ is a primitive $m$th root of unity, then
+$$\sum_{m \mid j}h_j = \frac1m\sum_{k=0}^{m-1}H\bigl(\varepsilon^k\bigr).$$
+It is important here that $H$ is a polynomial, since we are plugging in numbers. Using the two methods together, a count with the condition “the sum is divisible by $m$&rdquo; takes only a few lines.</p>
+
+<div class="box example" data-title="IMO 1995/6">
+  <p>Let $p$ be an odd prime. How many $p$-element subsets of $\{1, 2, \ldots, 2p\}$ have a sum of elements divisible by $p$?</p>
+  <p><strong>How could we come up with this?</strong> We have to keep track of two things: the number of elements and the remainder of the sum. We use a separate “hook&rdquo; for each. The number of elements is measured by the exponent of $y$, and the sum by the exponent of $x$. The roots of unity filter will take care of the remainder.</p>
+  <p><strong>The generating polynomial in two variables.</strong> Let
+  $$G(x, y) = \prod_{j=1}^{2p}\bigl(1 + yx^j\bigr) = \sum_{A}y^{\abs A}x^{s(A)},$$
+  where $A$ runs over all subsets of $\{1, \ldots, 2p\}$ and $s(A)$ is the sum of its elements. (When we expand, from the $j$th factor we choose either $1$ or $yx^j$, according to whether $j \notin A$ or $j \in A$.) Let $H(x)$ be the coefficient of $y^p$:
+  $$H(x) = \sum_{\abs A = p}x^{s(A)}.$$
+  This is a polynomial, and the number we want is the sum of its coefficients whose exponents are divisible by $p$.</p>
+  <p><strong>The values at roots of unity.</strong> Let $\eta$ be a primitive $p$th root of unity. Since $\eta^{j+p} = \eta^j$, and $\eta^1, \ldots, \eta^p$ are all the $p$th roots of unity,
+  $$G(\eta, y) = \Bigl(\prod_{r=0}^{p-1}\bigl(1 + y\eta^r\bigr)\Bigr)^2.$$
+  The inner product is a polynomial of degree $p$ in $y$ whose roots are the numbers $-\eta^{-r}$ ($r = 0, \ldots, p-1$). These are pairwise distinct, and all of them are roots of the polynomial $y^p + 1$, because $(-\eta^{-r})^p = -1$ (here we use that $p$ is odd). Two polynomials of degree $p$ with the same $p$ distinct roots can differ only by a constant factor. Both have constant term $1$, so
+  $$\prod_{r=0}^{p-1}\bigl(1 + y\eta^r\bigr) = 1 + y^p,$$
+  and $G(\eta, y) = 1 + 2y^p + y^{2p}$. So the coefficient of $y^p$ is $H(\eta) = 2$. ($G$ is a polynomial, so it does not matter whether we first substitute $x = \eta$ or first take the coefficient of $y^p$.)</p>
+  <p><strong>Filtering.</strong> Let $\varepsilon$ be a fixed primitive $p$th root of unity. Since $p$ is prime, $\varepsilon^k$ ($1 \le k \le p-1$) is also primitive, so by the above (choosing $\eta = \varepsilon^k$) we have $H(\varepsilon^k) = 2$. Moreover, $H(1) = \binom{2p}{p}$. The number we want is
+  $$\begin{aligned}&\frac1p\Bigl(\binom{2p}{p} + 2(p - 1)\Bigr)\\ &\quad= 2 + \frac1p\left(\binom{2p}{p} - 2\right).\end{aligned}$$
+  Check for $p = 3$: $\frac{20 + 4}{3} = 8$, and the $3$-element subsets of $\{1, \ldots, 6\}$ with sum divisible by $3$ are indeed $\{1,2,3\}$, $\{1,2,6\}$, $\{1,3,5\}$, $\{1,5,6\}$, $\{2,3,4\}$, $\{2,4,6\}$, $\{3,4,5\}$, $\{4,5,6\}$.</p>
+  <p><em>What should we watch out for?</em> In the lesson on roots of unity we also solved this problem with a cleverly chosen product in one variable. The two-variable generating function is the “natural&rdquo; route: everything we want to count (number of elements, sum) gets its own variable, and the filter takes care of the condition on the remainder.</p>
+</div>
+
+<h2>The Generating Function of the Catalan Numbers</h2>
+
+<p>The recurrences so far were linear. The recurrence of the Catalan numbers, $C_{n+1} = \sum_{k=0}^{n}C_kC_{n-k}$, however, is itself a convolution. With generating functions it becomes a <em>quadratic</em> equation.</p>
+
+<div class="box thm" data-title="the generating function of the Catalan numbers">
+  <p>The power series $C(x) = \sum_{n\ge0}C_nx^n$ satisfies
+  $$C(x) = 1 + x\,C(x)^2.$$
+  Conversely, this equation determines the power series $C(x)$ uniquely.</p>
+</div>
+<div class="box proof">
+  <p>In the power series $C(x)^2$, the coefficient of $x^n$ is $\sum_{k=0}^{n}C_kC_{n-k} = C_{n+1}$. So $xC(x)^2 = \sum_{n\ge0}C_{n+1}x^{n+1} = C(x) - C_0$, and $C_0 = 1$. Conversely, if $T = 1 + xT^2$, then comparing constant terms gives $t_0 = 1$, and comparing the coefficients of $x^{n+1}$ gives $t_{n+1} = \sum_k t_kt_{n-k}$. This determines the $t_n$ recursively, and it is the same recurrence as that of the Catalan numbers.</p>
+</div>
+
+<p><strong>Solving it as a quadratic equation.</strong> Multiply the equation $xC^2 - C + 1 = 0$ by $4x$ and complete the square, as in the derivation of the quadratic formula:
+$$\begin{aligned}4x^2C^2 - 4xC + 4x &= 0,\\ (1 - 2xC)^2 &= 1 - 4x.\end{aligned}$$
+So $S(x) = 1 - 2xC(x)$ is a power series whose square is $1 - 4x$ and whose constant term is $1$.</p>
+
+<div class="box lemma" data-title="formal square root">
+  <p>There is exactly one power series $S(x)$ with $S(x)^2 = 1 - 4x$ and $S(0) = 1$. We denote it by $\sqrt{1 - 4x}$.</p>
+</div>
+<div class="box proof">
+  <p>Existence: $1 - 2xC(x)$ is such a series. Uniqueness: if $T$ is another one, then $(S - T)(S + T) = S^2 - T^2 = 0$. The constant term of $S + T$ is $2 \ne 0$, so $S + T \ne 0$, and by the last claim of the rules of computation (if a product is $0$, then one of its factors is $0$), $S - T = 0$.</p>
+</div>
+
+<p>Hence
+$$C(x) = \frac{1 - \sqrt{1 - 4x}}{2x}.$$
+Dividing by $x$ makes sense, because the constant term of $1 - \sqrt{1-4x}$ is $0$. The other sign in the quadratic formula, $\frac{1 + \sqrt{1-4x}}{2x}$, is not a power series, since the constant term of the numerator is $2$. So the formal framework settles the question “which root should we choose?&rdquo; by itself.</p>
+
+<p><strong>The coefficients.</strong> The coefficients of $\sqrt{1-4x}$ could also be computed with the generalization of the binomial theorem to fractional exponents, but there is no need for that: we already know the closed form of the Catalan numbers. In this way the generating function yields identities that would be hard to prove directly.</p>
+
+<div class="box example" data-title="the convolution of the central binomial coefficients">
+  <p>Prove that for every integer $n \ge 0$,
+  $$\sum_{k=0}^{n}\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n.$$</p>
+  <p><strong>How could we come up with this?</strong> The left side is the convolution of the sequence $b_n = \binom{2n}{n}$ with itself. So we have to show that the square of $B(x) = \sum b_nx^n$ is $\frac{1}{1 - 4x}$. This can be read as “$B(x) = \frac{1}{\sqrt{1-4x}}$.&rdquo; We get it from $C(x)$, because by the closed form $b_n = (n+1)C_n$.</p>
+  <p><strong>Step 1: $B$ is the derivative of $xC(x)$.</strong> We have $xC(x) = \sum C_nx^{n+1}$, so
+  $$\begin{aligned}\bigl(xC(x)\bigr)' &= \sum_{n\ge0}(n+1)C_nx^n\\ &= \sum_{n\ge0}\binom{2n}{n}x^n = B(x).\end{aligned}$$</p>
+  <p><strong>Step 2: differentiating with $S$.</strong> Since $xC = \frac{1 - S}{2}$, we get $B = (xC)' = -\frac{S'}{2}$. Differentiating the equation $S^2 = 1 - 4x$ by the product rule gives $2SS' = -4$, that is, $S' = -\frac{2}{S}$ ($S$ has a reciprocal, because $S(0) = 1$). Hence
+  $$B(x) = \frac{1}{S(x)}.$$</p>
+  <p><strong>Step 3.</strong> Squaring gives $B(x)^2 = \frac{1}{S(x)^2} = \frac{1}{1 - 4x} = \sum 4^nx^n$. Comparing the coefficients of $x^n$ gives exactly the identity to be proved.</p>
+  <p><em>Remark.</em> A combinatorial (bijective) proof of this identity is surprisingly hard, and it was found only much later. The generating function proof takes a few lines.</p>
+</div>
+
+<details class="more"><summary>Going further: the closed form from the generating function</summary>
+  <p>The previous argument can also be reversed, which gives a new proof of the formula $C_n = \frac{1}{n+1}\binom{2n}{n}$. Let $b_n = \binom{2n}{n}$ and $B = \sum b_nx^n$. A direct computation gives $(n+1)b_{n+1} = 2(2n+1)b_n$, which in terms of power series reads $B' = 4xB' + 2B$, that is, $(1 - 4x)B' = 2B$. Then the derivative of $G = (1 - 4x)B^2$ is
+  $$\begin{aligned}G' &= -4B^2 + 2(1 - 4x)BB'\\ &= -4B^2 + 4B^2 = 0,\end{aligned}$$
+  so $G$ is constant, $G = b_0^2 = 1$. Thus the square of $(1 - 4x)B$ is $1 - 4x$ and its constant term is $1$, so by the lemma $(1 - 4x)B = S = 1 - 2xC$. Comparing the coefficients of $x^{n+1}$ gives $b_{n+1} - 4b_n = -2C_n$, whence
+  $$\begin{aligned}C_n &= \frac{4b_n - b_{n+1}}{2}\\ &= \frac{b_n}{2}\left(4 - \frac{4n + 2}{n + 1}\right)\\ &= \frac{b_n}{n + 1}.\end{aligned}$$</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Plugging a number into an infinite series.</strong> We do not substitute $x = 1$ or $x = \varepsilon$ into a formal power series. Before filtering, always check that what you evaluate is a polynomial (or a finite sum). If it is not, first clear denominators to get a polynomial identity (see the problem on splitting the nonnegative integers into arithmetic sequences).</li>
+    <li><strong>Dividing by a power series with constant term $0$.</strong> Neither $\frac{1}{x}$ nor $\frac{1}{x + x^2}$ is a formal power series. You may divide by $x$ only if the constant term of the numerator is $0$.</li>
+    <li><strong>Forgotten initial terms.</strong> A recurrence is often stated only for $n \ge 2$. In that case $\sum_{n\ge2}a_nx^n = A(x) - a_0 - a_1x$, not $A(x)$. Such a mistake gives a wrong numerator and hence a wrong formula. Always check the result on the first few terms!</li>
+    <li><strong>The wrong form of the partial fractions.</strong> The denominator must be written in the form $(1 - \alpha x)(1 - \beta x)$, where $\alpha$, $\beta$ are the characteristic roots. From the form $(x - \alpha)(x - \beta)$ you get $\frac{1}{x - \alpha} = -\frac{1}{\alpha}\cdot\frac{1}{1 - x/\alpha}$, and $\alpha^{-n}$ comes out instead of $\alpha^n$.</li>
+    <li><strong>A meaningless infinite product or sum.</strong> The product $\prod(1 + x^k)$ makes sense, because only finitely many factors contribute to the coefficient of $x^n$. The sum $\sum_m(1 + x)^m$, however, does not make sense (its constant term is infinite). Always check the condition “$B(0) = 0$.&rdquo;</li>
+    <li><strong>An incomplete factorization argument.</strong> In Sicherman-type problems you must state that the factors are irreducible and invoke the uniqueness of factorization. The constant factor and nonnegativity must also be checked.</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it down?">
+  <ol>
+    <li><strong>A precise definition of the generating function.</strong> Write down what the coefficient counts: “let $[x^n]A(x)$ be the number of ways to pay the amount $n$.&rdquo; If you use a product, say which factor corresponds to which choice, and why every object is obtained exactly once.</li>
+    <li><strong>The formal framework.</strong> If you do not plug in any numbers, one sentence suffices: “we compute with formal power series.&rdquo; If you do plug in (filtering, the factor theorem), point out that it is a polynomial.</li>
+    <li><strong>Infinite products.</strong> If you cancel factors, justify it with finite products $\pmod{x^{N+1}}$, as in the proof of Euler's theorem.</li>
+    <li><strong>Algebraic steps.</strong> For a reciprocal, the constant term is nonzero. For partial fractions, the roots are distinct. For a square root (Catalan), uniqueness is settled by the constant term.</li>
+    <li><strong>A check on small cases.</strong> Compute the result directly for one or two small values of $n$. The grader will do this too, and this way you are the first to catch a typo.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which product is the generating function of the sequence whose $n$th term is the number of ways to write $n$ as a sum of parts of size at most $3$ so that each part occurs at most twice? (The order of the parts does not matter.)</p>
+  <ul class="mc">
+    <li>$\prod_{k=1}^{3}\frac{1}{1 - x^k}$</li>
+    <li data-correct>$(1 + x + x^2)(1 + x^2 + x^4)(1 + x^3 + x^6)$</li>
+    <li>$(1 + x + x^2)^3$</li>
+    <li>$(1 + x)^2(1 + x^2)^2(1 + x^3)^2$</li>
+  </ul>
+  <details class="solution"><p>The part $k$ ($k = 1, 2, 3$) can occur $0$, $1$, or $2$ times, contributing $0$, $k$, or $2k$ to the sum, respectively. So the $k$th factor is $1 + x^k + x^{2k}$. The first product would allow any number of repetitions. The third would treat every part as a $1$. In the fourth, $(1 + x^k)^2 = 1 + 2x^k + x^{2k}$ would count a single occurrence of $k$ twice.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>What is the coefficient of $x^{10}$ in the power series $\dfrac{1}{(1 - x)(1 - x^2)(1 - x^3)}$? What does this number count?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="solution"><p>By the multiplication principle, the coefficient is the number of nonnegative integer solutions of the equation $i + 2j + 3k = 10$. This is exactly the number of partitions of $10$ into parts of size at most $3$ ($i$ parts equal to $1$, $j$ parts equal to $2$, $k$ parts equal to $3$). In the example we saw that $i + 2j = m$ has $\floor{m/2} + 1$ solutions. So, splitting into cases by $k$:
+  $$\begin{aligned}&(\floor{10/2} + 1) + (\floor{7/2} + 1)\\ &\quad+ (\floor{4/2} + 1) + (\floor{1/2} + 1)\\ &= 6 + 4 + 3 + 1 = 14.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="word problem">
+  <p>In how many ways can we pay $200$&nbsp;forints using $10$-, $20$-, $50$-, and $100$-forint coins?</p>
+  <div class="check" data-answer="40"></div>
+  <details class="solution"><p>With $10$&nbsp;forints as the unit, the answer is $[x^{20}]\frac{1}{(1-x)(1-x^2)(1-x^5)(1-x^{10})}$. Let $c_m = \floor{m/2} + 1$ be the coefficient of the product of the first two factors, and $d_m = c_m + c_{m-5} + c_{m-10} + \ldots$ that of the first three. Then
+  $$\begin{aligned}d_{20} &= 11 + 8 + 6 + 3 + 1 = 29,\\ d_{10} &= 6 + 3 + 1 = 10,\qquad d_0 = 1,\end{aligned}$$
+  and multiplying by the fourth factor, the answer is $d_{20} + d_{10} + d_0 = 40$. (This is splitting into cases by the number of 100-forint coins: $0$, $1$, or $2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>We roll four dice. In how many of the $6^4 = 1296$ outcomes is the sum of the numbers rolled equal to $12$?</p>
+  <div class="check" data-answer="125"></div>
+  <details class="solution"><p>The answer is $[x^{12}]D(x)^4 = [x^{8}](1 - x^6)^4(1 - x)^{-4}$. Here $(1 - x^6)^4 = 1 - 4x^6 + 6x^{12} - \ldots$ and $[x^m](1 - x)^{-4} = \binom{m+3}{3}$. The terms $1\cdot x^{8}$ and $-4x^6\cdot x^2$ contribute to $x^{8}$:
+  $$\binom{11}{3} - 4\binom{5}{3} = 165 - 40 = 125.$$</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $a_0 = 1$, and for $n \ge 1$ let
+  $$a_n = a_{n-1} + 2a_{n-2} + 3a_{n-3} + \ldots + na_0.$$
+  Find the generating function, and prove that $a_n = F_{2n}$ for every $n \ge 1$. What is $a_6$?</p>
+  <div class="check" data-answer="144" data-label="$a_6 =$"></div>
+  <details class="hint"><p>The right side is the convolution of the sequences $(a_n)$ and $(n)$. What is the generating function $\sum_{k\ge1}kx^k$?</p></details>
+  <details class="solution"><p>Let $K(x) = \sum_{k\ge1}kx^k = \frac{x}{(1-x)^2}$. The right side of the recurrence is $[x^n]K(x)A(x)$, because the constant term of $K$ is $0$. So $a_n = [x^n]KA$ for $n \ge 1$, and $a_0 = 1$, that is, $A = 1 + KA$. Hence
+  $$\begin{aligned}A &= \frac{1}{1 - K} = \frac{(1 - x)^2}{(1 - x)^2 - x}\\ &= \frac{(1-x)^2}{1 - 3x + x^2},\end{aligned}$$
+  and
+  $$\begin{aligned}A - 1 &= \frac{(1 - x)^2 - (1 - 3x + x^2)}{1 - 3x + x^2}\\ &= \frac{x}{1 - 3x + x^2}.\end{aligned}$$</p>
+  <p>The sequence of even-indexed Fibonacci numbers $u_n = F_{2n}$ satisfies $u_{n+2} = 3u_{n+1} - u_n$ (because of the relation $F_{m+4} = 3F_{m+2} - F_m$ from the lesson), with $u_0 = 0$, $u_1 = 1$. By the theorem, $(1 - 3x + x^2)\sum u_nx^n = u_0 + (u_1 - 3u_0)x = x$. So $A - 1 = \sum F_{2n}x^n$, that is, $a_n = F_{2n}$ for $n \ge 1$. The first terms are $1, 1, 3, 8, 21, 55, 144$, so $a_6 = F_{12} = 144$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>An <em>odd composition</em> of a number $n$ is a way of writing $n$ as a sum of odd positive integers in which the order of the terms matters. (For example, $4 = 1 + 3 = 3 + 1 = 1 + 1 + 1 + 1$, which gives $3$ compositions.) Prove that for $n \ge 1$ the number of odd compositions is $F_n$. How many odd compositions does $15$ have?</p>
+  <div class="check" data-answer="610"></div>
+  <details class="hint"><p>Sequence rule: the generating function of a single piece is $x + x^3 + x^5 + \ldots$</p></details>
+  <details class="solution"><p>The generating function of a single term is $O(x) = x + x^3 + x^5 + \ldots = \frac{x}{1 - x^2}$, and its constant term is $0$. Compositions are sequences of terms, so by the sequence rule (also counting the empty composition, for $n = 0$)
+  $$\sum_{n\ge0}c_nx^n = \frac{1}{1 - O(x)} = \frac{1 - x^2}{1 - x - x^2}.$$
+  Subtracting $1$:
+  $$\begin{aligned}&\frac{1 - x^2 - (1 - x - x^2)}{1 - x - x^2}\\ &\quad= \frac{x}{1 - x - x^2} = F(x).\end{aligned}$$
+  So $c_n = F_n$ for $n \ge 1$. The number of odd compositions of $15$ is $F_{15} = 610$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>We roll $n$ standard dice. In how many of the $6^n$ outcomes is the sum of the numbers rolled divisible by $5$? Give the answer in general, and enter it for the case $n = 4$.</p>
+  <div class="check" data-answer="259" data-label="$n = 4$:"></div>
+  <details class="hint"><p>If $\eta$ is a primitive fifth root of unity, what is $\eta + \eta^2 + \ldots + \eta^6$?</p></details>
+  <details class="solution"><p>The number we want is the sum of the coefficients of the polynomial $D(x)^n$ whose exponents are divisible by $5$, where $D(x) = x + \ldots + x^6$. Let $\varepsilon$ be a primitive fifth root of unity. If $1 \le k \le 4$, then $\eta = \varepsilon^k$ is also primitive, so $1 + \eta + \ldots + \eta^4 = 0$, and since $\eta^5 = 1$,
+  $$\begin{aligned}D(\eta) &= (\eta + \eta^2 + \ldots + \eta^5) + \eta^6\\ &= 0 + \eta = \eta.\end{aligned}$$
+  By the filter, the number we want is
+  $$\frac15\Bigl(6^n + \sum_{k=1}^{4}\varepsilon^{kn}\Bigr).$$
+  By the filter lemma, $\sum_{k=0}^{4}\varepsilon^{kn}$ equals $5$ if $5 \mid n$, and $0$ otherwise. So the sum of the terms with $k \ge 1$ is $4$ or $-1$, respectively. The result: $\frac{6^n + 4}{5}$ if $5 \mid n$, and $\frac{6^n - 1}{5}$ otherwise. For $n = 4$ this is $\frac{1296 - 1}{5} = 259$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>A “die&rdquo; in the shape of a regular tetrahedron has the numbers $1, 2, 3, 4$ on its four faces. Find all pairs of tetrahedra whose faces carry positive integers (repetitions allowed) with which every sum can be rolled in exactly as many ways as with two standard tetrahedra.</p>
+  <details class="hint"><p>$x + x^2 + x^3 + x^4 = x(1 + x)(1 + x^2)$. Follow the proof of Sicherman's theorem.</p></details>
+  <details class="solution"><p>Now $T(x) = x + x^2 + x^3 + x^4 = x(1 + x + x^2 + x^3)$, and $1 + x + x^2 + x^3 = (1 + x)(1 + x^2)$, so $T = x(1 + x)(1 + x^2)$. These factors are irreducible over $\Q$ ($1 + x^2$ has no real root). By the uniqueness of factorization, the face polynomials of the two tetrahedra are
+  $$\begin{gathered}D_1 = c_1x^a(1 + x)^b(1 + x^2)^e,\\ D_2 = c_2x^{2-a}(1 + x)^{2-b}(1 + x^2)^{2-e}.\end{gathered}$$
+  The leading coefficients are positive integers and $c_1c_2 = 1$, so $c_1 = c_2 = 1$. Because the face values are positive, $D_1(0) = D_2(0) = 0$, so $a = 1$. Because there are four faces, $D_1(1) = 2^{b+e} = 4$, that is, $b + e = 2$. If $b = e = 1$, we get two standard tetrahedra. If $b = 2$, $e = 0$:
+  $$\begin{aligned}D_1 &= x(1 + x)^2 = x + 2x^2 + x^3,\\ D_2 &= x(1 + x^2)^2 = x + 2x^3 + x^5.\end{aligned}$$
+  These are the tetrahedra numbered $\{1, 2, 2, 3\}$ and $\{1, 3, 3, 5\}$ (the case $b = 0$, $e = 2$ is the same with the two swapped). Since $D_1D_2 = T^2$, this pair does work. So there is exactly one nonstandard solution.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="Glaisher, proof">
+  <p>Prove that for every $n \ge 1$, the number of partitions of $n$ in which each part occurs at most twice equals the number of partitions of $n$ with no part divisible by $3$. State and prove a generalization of this claim for an arbitrary $d \ge 2$.</p>
+  <details class="hint"><p>$1 + x^k + x^{2k} = \frac{1 - x^{3k}}{1 - x^k}$.</p></details>
+  <details class="solution"><p>The generating function of the first kind of partitions is $\prod_{k\ge1}(1 + x^k + x^{2k})$, and that of the second kind is $\prod_{3 \nmid k}\frac{1}{1 - x^k}$. Fix $N$, work $\pmod{x^{N+1}}$, and keep only the factors with $k \le N$. Let $K = \prod_{k=1}^{N}(1 + x^k + x^{2k})$. Since $(1 + x^k + x^{2k})(1 - x^k) = 1 - x^{3k}$,
+  $$\begin{aligned}K\prod_{k=1}^{N}(1 - x^k) &= \prod_{k=1}^{N}(1 - x^{3k})\\ &\equiv \prod_{\substack{k \le N\\ 3 \mid k}}(1 - x^k).\end{aligned}$$
+  Canceling the (invertible) factors belonging to the $k$ divisible by $3$ gives $K\prod_{k\le N,\ 3\nmid k}(1 - x^k) \equiv 1$, that is, $K \equiv \prod_{k \le N,\ 3 \nmid k}\frac{1}{1 - x^k} \pmod{x^{N+1}}$. This holds for every $N$, so the two generating functions are equal. For example, for $n = 5$ there are $5$ partitions of each kind: $5$, $4+1$, $3+2$, $3+1+1$, $2+2+1$, and $5$, $4+1$, $2+2+1$, $2+1+1+1$, $1+1+1+1+1$, respectively.</p>
+  <p><strong>Generalization (Glaisher's theorem).</strong> For every $d \ge 2$, the number of partitions of $n$ in which each part occurs at most $d-1$ times equals the number of partitions of $n$ with no part divisible by $d$. The proof is the same, using the identity $1 + x^k + \ldots + x^{(d-1)k} = \frac{1 - x^{dk}}{1 - x^k}$. The case $d = 2$ is Euler's theorem.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>A <em>Motzkin path</em> is a path of $n$ steps from the point $(0,\,0)$ to the point $(n,\,0)$ whose steps are $(1,\,1)$ (up), $(1,\,-1)$ (down), or $(1,\,0)$ (level), and which never goes below the $x$-axis. Let $M_n$ be the number of Motzkin paths with $n$ steps ($M_0 = 1$), and let $M(x) = \sum M_nx^n$. Prove that $M(x) = 1 + xM(x) + x^2M(x)^2$, and use this to compute $M_6$.</p>
+  <div class="check" data-answer="51" data-label="$M_6 =$"></div>
+  <details class="hint"><p>Decompose a nonempty path according to its first step. If the first step is “up,&rdquo; find the first return to the axis, as for Dyck paths.</p></details>
+  <details class="solution"><p><strong>Decomposition.</strong> The first step of a Motzkin path with $n \ge 1$ steps is either level or “up&rdquo; (it cannot be down). If it is level, the rest is an arbitrary Motzkin path with $n - 1$ steps. If it is “up,&rdquo; let the first return to the axis occur at step $j$. Between step $1$ and step $j$ there is a Motzkin path with $j - 2$ steps (shifted up by one), and after it a Motzkin path with $n - j$ steps. This decomposition is a bijection. Hence for $n \ge 1$,
+  $$M_n = M_{n-1} + \sum_{k=0}^{n-2}M_kM_{n-2-k}.$$
+  In terms of generating functions, the first term is $[x^n](xM)$ and the second is $[x^n](x^2M^2)$. Adding the term $M_0 = 1$, we get $M = 1 + xM + x^2M^2$.</p>
+  <p><strong>Computation.</strong> From the recurrence: $M_1 = 1$, $M_2 = 1 + 1 = 2$, $M_3 = 2 + 2 = 4$, $M_4 = 4 + (2 + 1 + 2) = 9$, $M_5 = 9 + (4 + 2 + 2 + 4) = 21$, and
+  $$M_6 = 21 + (9 + 4 + 4 + 4 + 9) = 51.$$
+  (Multiplying the quadratic equation by $4x^2$ and completing the square, as in the Catalan case, gives $(1 - x - 2x^2M)^2 = 1 - 2x - 3x^2$. The proof of the lemma on the formal square root carries over word for word, so $1 - 2x - 3x^2$ also has exactly one formal square root with constant term $1$, namely $S = 1 - x - 2x^2M$. Hence $M(x) = \frac{1 - x - \sqrt{1 - 2x - 3x^2}}{2x^2}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="after USAMO 1996/6">
+  <p><strong>a)</strong> Prove that $\prod_{k\ge0}\bigl(1 + x^{2^k}\bigr) = \frac{1}{1 - x}$, and say which well-known theorem this identity expresses.<br>
+  <strong>b)</strong> Prove that there is exactly one set $X$ of nonnegative integers such that every integer $n \ge 0$ can be written in exactly one way in the form $n = a + 2b$ with $a, b \in X$. Which set is it?</p>
+  <details class="hint"><p>b) Let $X(x) = \sum_{a\in X}x^a$. The condition is $X(x)\,X(x^2) = \frac{1}{1-x}$. Try to split the product from part a) into two parts.</p></details>
+  <details class="solution"><p><strong>a)</strong> By the telescoping product familiar from geometric sequences,
+  $$(1 - x)\prod_{k=0}^{m}\bigl(1 + x^{2^k}\bigr) = 1 - x^{2^{m+1}},$$
+  because $(1 - x)(1 + x) = 1 - x^2$, $(1 - x^2)(1 + x^2) = 1 - x^4$, and so on. Fix $N$ and take $2^{m+1} \gt N$. Then $\pmod{x^{N+1}}$ the infinite product agrees with the product of the first $m+1$ factors, and $(1 - x)\cdot(\text{product}) \equiv 1$. This holds for every $N$, so the product is $\frac{1}{1-x}$. Combinatorially: on the left side, the coefficient of $x^n$ is the number of ways to write $n$ as a sum of distinct powers of $2$. On the right side, every coefficient is $1$. So the identity expresses the existence and uniqueness of the binary representation.</p>
+  <p><strong>b) Reformulating the condition.</strong> In the power series $X(x)X(x^2) = \sum_{a,b\in X}x^{a+2b}$, the coefficient of $x^n$ is the number of representations $n = a + 2b$ ($a, b \in X$). So the condition is $X(x)X(x^2) = \frac{1}{1-x}$.</p>
+  <p><strong>Uniqueness.</strong> Let $\chi_n = 1$ if $n \in X$, and $0$ otherwise. The only possible representation of $n = 0$ is $0 + 2\cdot0$, so $0 \in X$, that is, $\chi_0 = 1$. If $n \ge 1$, then the coefficient of $x^n$ gives
+  $$1 = \chi_n\chi_0 + \sum_{1 \le b \le n/2}\chi_{n-2b}\,\chi_b.$$
+  Only indices smaller than $n$ appear in the sum on the right, so $\chi_n = 1 - \sum_b\chi_{n-2b}\chi_b$ is determined recursively and uniquely. There is at most one such set.</p>
+  <p><strong>Existence.</strong> Let $X(x) = \prod_{j\ge0}\bigl(1 + x^{4^j}\bigr)$. Expanded, this is the generating function of the sums of distinct powers of $4$, and by part a) each such sum arises in only one way (because distinct powers of $4$ are distinct powers of $2$). So the coefficients are $0$ or $1$, and $X$ is the set of numbers whose base-4 representation contains only the digits $0$ and $1$: $X = \{0, 1, 4, 5, 16, 17, 20, 21, \ldots\}$. Then
+  $$\begin{aligned}X(x)X(x^2) &= \prod_{j\ge0}\bigl(1 + x^{4^j}\bigr)\bigl(1 + x^{2\cdot4^j}\bigr)\\ &= \prod_{k\ge0}\bigl(1 + x^{2^k}\bigr) = \frac{1}{1-x}.\end{aligned}$$
+  (Rearranging the infinite products can be justified $\pmod{x^{N+1}}$ with finite products.) This is the only set that works.</p>
+  <p><em>Remark.</em> The original USAMO (USA Mathematical Olympiad) problem was about all integers; there the answer is given by the base $-4$ numeral system.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that for every integer $n \ge 0$,
+  $$\sum_{k=0}^{n}\binom{2k}{k}C_{n-k} = \binom{2n+1}{n},$$
+  where $C_m$ is the $m$th Catalan number.</p>
+  <details class="hint"><p>Use the relations $B(x) = \frac{1}{S(x)}$ and $C(x) = \frac{1 - S(x)}{2x}$ obtained in the lesson, where $S = \sqrt{1-4x}$.</p></details>
+  <details class="solution"><p>The left side is the coefficient of $x^n$ in the product $B(x)C(x)$. We saw in the lesson that $B = \frac1S$ and $2xC = 1 - S$. Therefore
+  $$\begin{aligned}2x\,B(x)C(x) &= \frac{1 - S}{S}\\ &= \frac{1}{S} - 1 = B(x) - 1.\end{aligned}$$
+  Comparing the coefficients of $x^{n+1}$ gives $2\,[x^n](BC) = b_{n+1} = \binom{2n+2}{n+1}$. By Pascal's rule and symmetry,
+  $$\begin{aligned}\binom{2n+2}{n+1} &= \binom{2n+1}{n} + \binom{2n+1}{n+1}\\ &= 2\binom{2n+1}{n},\end{aligned}$$
+  so $[x^n](BC) = \binom{2n+1}{n}$. Check for $n = 2$: $1\cdot2 + 2\cdot1 + 6\cdot1 = 10 = \binom52$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Erdős–Mirsky–Newman, proof">
+  <p>The set of nonnegative integers has been partitioned into $k \ge 2$ pairwise disjoint infinite arithmetic sequences: the $i$th sequence is $a_i, a_i + d_i, a_i + 2d_i, \ldots$, where $a_i \ge 0$ and $d_i \ge 1$ are integers. Prove that the largest of the common differences $d_i$ occurs at least twice. (In particular, the common differences cannot all be distinct.)</p>
+  <details class="hint"><p>Write the power series $\frac{1}{1-x}$ as the sum of the generating functions of the sequences, clear denominators to get a polynomial identity, and substitute a suitable root of unity.</p></details>
+  <details class="solution"><p><strong>The formal identity.</strong> The generating function of the elements of the $i$th sequence is $x^{a_i}(1 + x^{d_i} + x^{2d_i} + \ldots) = \frac{x^{a_i}}{1 - x^{d_i}}$. Since every nonnegative integer lies in exactly one sequence,
+  $$\frac{1}{1 - x} = \sum_{i=1}^{k}\frac{x^{a_i}}{1 - x^{d_i}}.$$</p>
+  <p><strong>The polynomial identity.</strong> Suppose the largest common difference occurs only once. Number the sequences so that it is $d_k$; then $d_j \lt d_k$ for $j \lt k$. Since $k \ge 2$ and $d_1 \ge 1$, we have $d_k \ge 2$. Multiply the identity by the polynomial $Q(x) = \prod_{j=1}^{k}(1 - x^{d_j})$:
+  $$\begin{aligned}&\bigl(1 + x + \ldots + x^{d_k - 1}\bigr)\prod_{j \lt k}(1 - x^{d_j})\\ &\quad= \sum_{i=1}^{k}x^{a_i}\prod_{j \ne i}(1 - x^{d_j}).\end{aligned}$$
+  (On the left, $\frac{1 - x^{d_k}}{1 - x} = 1 + x + \ldots + x^{d_k-1}$.) Both sides are polynomials, and they are equal because the power series are equal. So we may substitute any complex number.</p>
+  <p><strong>Substitution.</strong> Let $\varepsilon$ be a primitive $d_k$th root of unity. Since $d_k \ge 2$, we have $\varepsilon \ne 1$ and $1 + \varepsilon + \ldots + \varepsilon^{d_k-1} = 0$, so the left side is $0$. On the right side, the terms with $i \ne k$ contain the factor $1 - \varepsilon^{d_k} = 0$, so they vanish. The term with $i = k$ remains:
+  $$\varepsilon^{a_k}\prod_{j \lt k}\bigl(1 - \varepsilon^{d_j}\bigr).$$
+  Here $1 \le d_j \lt d_k$ and $\varepsilon$ is primitive, so $\varepsilon^{d_j} \ne 1$. Thus this product is nonzero. So the left side is $0$ and the right side is not: a contradiction. Hence the largest common difference occurs at least twice.</p>
+  <p><em>Remark.</em> The statement was conjectured by Paul Erdős and proved by Leon Mirsky and Donald Newman (and independently by Harold Davenport and Richard Rado). The proof is a typical example of using generating functions and roots of unity together. Note that we did not substitute into the infinite series; we first produced a polynomial identity.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>The generating function of a sequence $(a_n)$ is the formal power series $A(x) = \sum a_nx^n$. The coefficients of a product form the convolution: $[x^n]AB = \sum_k a_kb_{n-k}$. Every coefficient is a finite sum; no convergence is needed.</li>
+    <li>$A$ has a reciprocal if and only if $a_0 \ne 0$. Basic formulas: $\frac{1}{1 - cx} = \sum c^nx^n$, $\frac{1}{(1-x)^k} = \sum\binom{n+k-1}{k-1}x^n$, and $\frac{1}{1 - B} = \sum B^m$ if $B(0) = 0$.</li>
+    <li>Multiplication principle: the product counts pairs (sequences) by the sum of the sizes. Coins and dice: $\prod\frac{1}{1 - x^{c}}$, $(x + \ldots + x^6)^n$.</li>
+    <li>Linear recurrence: $(1 - px - qx^2)A(x)$ is a polynomial of degree at most $1$. Partial fraction decomposition gives $a_n = A\alpha^n + B\beta^n$. For the Fibonacci sequence, $F(x) = \frac{x}{1 - x - x^2}$, and Binet's formula follows.</li>
+    <li>Partitions: $\sum p(n)x^n = \prod_k\frac{1}{1 - x^k}$. The identity $(1 + x^k) = \frac{1 - x^{2k}}{1 - x^k}$ proves Euler's theorem: the numbers of partitions into odd parts and into distinct parts are equal.</li>
+    <li>Unique factorization of polynomials (with cyclotomic factors) describes every “disguise&rdquo; of a pair of dice. This gives the Sicherman pair.</li>
+    <li>Generating function of a set: $X(x)^2 - X(x^2)$ counts ordered pairs of distinct elements by their sum. For a partition, $A(x) + B(x) = \frac{1}{1-x}$, and the difference of squares yields a simple equation for the difference (Putnam 2003 A6, the Thue–Morse partition).</li>
+    <li>Generating polynomials and the roots of unity filter together: counts with the condition “the sum is divisible by $m$&rdquo; (IMO 1995/6). Substitute only into polynomials.</li>
+    <li>Catalan numbers: $C(x) = 1 + xC(x)^2$, so $C(x) = \frac{1 - \sqrt{1-4x}}{2x}$, where the root is pinned down by the constant term. From this, for example, $\sum_k\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

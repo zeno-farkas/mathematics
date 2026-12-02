@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convex Functions and Jensen's Inequality</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-functions-01">
+<main class="lesson">
+
+<h1>Convex Functions and Jensen's Inequality</h1>
+<p class="lead">A single geometric property—“the graph runs below its chords”—explains a surprising number of inequalities at once. In this lesson we define convexity via chords, without any reference to derivatives, and derive from it Jensen's inequality and its weighted form. This gives us the weighted AM–GM inequality for arbitrary real weights, and with it we prove trigonometric inequalities for triangles and solve competition problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p><strong>A geometric extremal problem.</strong> Among all triangles inscribed in a circle of radius $1$, which one has the largest perimeter? The conjecture is obvious: the equilateral triangle, whose perimeter is $3\sqrt3\approx 5.196$. But how do we prove it? We will see later that the perimeter can be written as $2(\sin x+\sin y+\sin z)$, where $x, y, z$ are positive angles with $x+y+z=\pi$. So the question is: why is it true that
+$$\sin x+\sin y+\sin z\le 3\sin\frac{\pi}{3}\,?$$
+In words: the average of the sines is at most the sine of the average angle. This is not some special property of the sine function. All it takes is that the graph of $\sin$ “bends downward” on the interval $\intcc{0}{\pi}$.</p>
+<p><strong>A missing proof.</strong> You already know the AM–GM inequality <a href="../6/6-algebra-04.html">with integer weights</a>: for example, $\frac{2x+y}{3}\ge\sqrt[3]{x^2y}$. Is it also true with irrational weights, say with the weights $\frac{1}{\sqrt2}$ and $1-\frac{1}{\sqrt2}$? That is, is it true for all $x, y \gt 0$ that
+$$\tfrac{1}{\sqrt2}\,x+\left(1-\tfrac{1}{\sqrt2}\right)y\ \ge\ x^{1/\sqrt2}\,y^{1-1/\sqrt2}\,?$$
+Splitting terms will not settle this, because an irrational weight cannot be obtained from a whole number of equal terms. Still, the answer is yes, and the proof takes just a few lines: the graph of the logarithm function also “bends downward.”</p>
+<p>The same idea lies behind both questions. This lesson makes that idea precise.</p>
+
+<h2>Convexity Defined via Chords</h2>
+<p>In the lesson <a href="../5/5-functions-15.html">Analyzing Functions with Derivatives</a>, we called a differentiable function convex if its derivative is strictly increasing. That definition is convenient, but it has two drawbacks. It cannot be used for functions that are not differentiable (e.g., $\abs{x}$), even though their graphs are also “bowls that open upward.” Moreover, in proofs we do not need the monotonicity of the derivative; we need an inequality between function values. So now the inequality itself becomes the definition.</p>
+
+<p>Let $x_1 \lt x_2$ and $t\in\intcc{0}{1}$. The number $z=t\,x_1+(1-t)\,x_2$ lies in the interval $\intcc{x_1}{x_2}$ ($z=x_1$ for $t=1$, and $z=x_2$ for $t=0$), and as $t$ decreases from $1$ to $0$, $z$ runs through the whole interval. The segment joining the points $P_1\big(x_1,\,f(x_1)\big)$ and $P_2\big(x_2,\,f(x_2)\big)$ of the graph is a <strong>chord</strong>. Since $z-x_1=(1-t)(x_2-x_1)$ and $x_2-z=t\,(x_2-x_1)$, the point $z$ divides the segment $\intcc{x_1}{x_2}$ in the ratio $(1-t):t$. The point of the chord with $x$-coordinate $z$ divides the chord $P_1P_2$ in the same ratio (by the formula for the coordinates of a division point), so its height is $t\,f(x_1)+(1-t)\,f(x_2)$.</p>
+
+<div class="box def" data-title="convex and concave functions">
+  <p>Let $I$ be an interval (open, closed, half-open, or infinite) and let $f$ be a function defined on $I$. The function $f$ is <strong>convex</strong> on $I$ if for all $x_1, x_2\in I$ and $t\in\intcc{0}{1}$,
+  $$f\big(t x_1+(1-t)x_2\big)\le t f(x_1)+(1-t)f(x_2).$$
+  The function $f$ is <strong>strictly convex</strong> on $I$ if strict inequality ($\lt$) always holds here whenever $x_1\ne x_2$ and $t\in\intoo{0}{1}$.</p>
+  <p>The function $f$ is <strong>concave</strong> (respectively, <strong>strictly concave</strong>) on $I$ if $-f$ is convex (respectively, strictly convex), that is, if the inequality above holds reversed (with $\ge$, respectively $\gt$).</p>
+  <p>Intuitively: $f$ is convex if and only if, between any two points of the graph, the graph <em>never rises above the chord</em>. For a concave function, it never dips below the chord.</p>
+</div>
+
+<figure class="geo" data-bbox="-4.6,7.1,4.6,-2.5" data-axis="true">
+  <script type="text/geo">
+    const cb = b.create('checkbox', [-4.4, 6.6, ' S-shaped function'], {fixed: true, checked: false, fontSize: 13});
+    const f1 = (x) => 0.25 * x * x + 0.6, f2 = (x) => 0.07 * x * x * x - 0.5 * x + 2.2;
+    const f = (x) => (cb.Value() ? f2(x) : f1(x));
+    const fmt = (v) => v.toFixed(2).replace('-', '−');
+    b.create('functiongraph', [f, -4.7, 4.7], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const s = b.create('slider', [[1.0, 6.6], [2.8, 6.6], [0, 0.35, 1]], {name: 't', snapWidth: 0.05});
+    const ax = b.defaultAxes.x;
+    const A = b.create('glider', [-3, 0, ax], {name: 'x₁', label: {offset: [-6, -32]}});
+    const B = b.create('glider', [2.6, 0, ax], {name: 'x₂', label: {offset: [-6, -32]}});
+    const pt = {fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false};
+    const P1 = b.create('point', [() => A.X(), () => f(A.X())], Object.assign({name: 'P₁', label: {offset: [-22, 8]}}, pt));
+    const P2 = b.create('point', [() => B.X(), () => f(B.X())], Object.assign({name: 'P₂', label: {offset: [6, 8]}}, pt));
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false, fixed: true};
+    b.create('segment', [A, P1], dsh);
+    b.create('segment', [B, P2], dsh);
+    b.create('segment', [P1, P2], {strokeColor: C.blue, strokeWidth: 2.5, highlight: false, fixed: true});
+    const t = () => s.Value();
+    const z = () => t() * A.X() + (1 - t()) * B.X();
+    const ch = () => t() * f(A.X()) + (1 - t()) * f(B.X());
+    const ok = () => ch() - f(z()) >= -1e-9;
+    const Z = b.create('point', [z, 0], {name: 'z', fixed: true, size: 2, strokeColor: C.orange, fillColor: C.orange, highlight: false, label: {offset: [4, 12], strokeColor: C.orange}});
+    const Q = b.create('point', [z, () => f(z())], {name: '', fixed: true, size: 3, strokeColor: C.orange, fillColor: C.orange, highlight: false});
+    const R = b.create('point', [z, ch], {name: '', fixed: true, size: 3, strokeColor: C.blue, fillColor: C.blue, highlight: false});
+    b.create('segment', [Z, Q], dsh);
+    b.create('segment', [Q, R], {strokeColor: () => (ok() ? C.green : C.red), strokeWidth: 4, highlight: false, fixed: true});
+    b.create('text', [-4.4, -1.15, () => {
+      const d = ch() - f(z());
+      const msg = Math.abs(d) < 5e-3 ? 'equality' : (d > 0 ? 'graph below the chord' : 'graph above the chord!');
+      return '<span style="color:' + C.orange + '">f(z) = ' + fmt(f(z())) + '</span>&nbsp;&nbsp; ' +
+        '<span style="color:' + C.blue + '">on the chord: ' + fmt(ch()) + '</span><br>' +
+        '<span style="color:' + (ok() ? C.green : C.red) + '">' + msg + '</span>';
+    }], {fontSize: 13, anchorY: 'top', fixed: true, cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Drag the points $x_1$ and $x_2$ along the $x$-axis, and move the slider $t$. The orange point is the point of the graph at $z=t x_1+(1-t)x_2$, and the blue point is the point of the chord with the same $x$-coordinate. The first function ($0.25x^2+0.6$) is convex: the segment is always green. Now turn on the S-shaped function! Its part to the right of $0$ is convex, and its part to the left is concave. If both points are on the negative side, the graph rises above the chord.</figcaption>
+</figure>
+
+<div class="box note" data-title="how the two definitions are related">
+  <p>In today's language, the old definition (“$f'$ is strictly increasing”) means that $f$ is <em>differentiable and strictly convex</em>. We prove this in the next section. From now on we use the word “convex” in the chord sense. This allows equality, so, for example, linear functions are both convex and concave: for $f(x)=mx+c$, equality always holds in the definition, because the graph is the chord itself.</p>
+</div>
+
+<div class="box example" data-title="two convex functions straight from the definition">
+  <p><strong>$f(x)=x^2$ is strictly convex on $\R$.</strong> The height of the chord minus the function value is
+  $$\begin{aligned}
+  &t x_1^2+(1-t)x_2^2-\big(t x_1+(1-t)x_2\big)^2\\
+  &=t(1-t)x_1^2+t(1-t)x_2^2\\
+  &\quad-2t(1-t)x_1x_2\\
+  &=t(1-t)\,(x_1-x_2)^2\ \ge\ 0.
+  \end{aligned}$$
+  (In the first step, $t-t^2=t(1-t)$ and $(1-t)-(1-t)^2=t(1-t)$.) If $x_1\ne x_2$ and $0\lt t\lt 1$, the difference is positive.</p>
+  <p><strong>$f(x)=\abs{x}$ is convex on $\R$, but not strictly.</strong> By the triangle inequality,
+  $$\abs{t x_1+(1-t)x_2}\le t\abs{x_1}+(1-t)\abs{x_2},$$
+  because $t\ge 0$ and $1-t\ge 0$. If $x_1, x_2 \gt 0$, equality holds, since there the graph is a straight segment. This function is not differentiable at $0$, yet it is convex. So the chord definition really is broader.</p>
+</div>
+
+<h3>The three-chord lemma</h3>
+<p>The inequality in the definition can be rewritten in terms of the slopes of chords. Let $s(u, v)$ denote the slope of the chord joining the points $\big(u,\,f(u)\big)$ and $\big(v,\,f(v)\big)$ ($u\ne v$):
+$$s(u,v)=\frac{f(v)-f(u)}{v-u}.$$</p>
+
+<div class="box lemma" data-title="three-chord lemma">
+  <p>If $f$ is convex on $I$ and $x \lt z \lt y$ are points of $I$, then
+  $$s(x, z)\le s(x, y)\le s(z, y).$$
+  Conversely, if this holds for all points $x \lt z \lt y$, then $f$ is convex.</p>
+</div>
+<div class="box proof">
+  <p>Write $z$ in the form $t x+(1-t)y$: then $t=\frac{y-z}{y-x}$ and $1-t=\frac{z-x}{y-x}$, both in the interval $\intoo{0}{1}$. So convexity means exactly that
+  $$f(z)\le\frac{(y-z)f(x)+(z-x)f(y)}{y-x}.\tag{$*$}$$
+  Subtract $f(x)$ from both sides. What remains on the right is $\frac{(z-x)\,(f(y)-f(x))}{y-x}$, so $(*)$ is equivalent to the inequality $f(z)-f(x)\le (z-x)\,s(x,y)$; dividing by $z-x \gt 0$ gives $s(x,z)\le s(x,y)$.</p>
+  <p>Similarly, subtracting both sides of $(*)$ from $f(y)$, we get $\frac{(y-z)\,(f(y)-f(x))}{y-x}$ on the right. So $(*)$ is equivalent to the inequality $f(y)-f(z)\ge (y-z)\,s(x,y)$, that is, $s(z,y)\ge s(x,y)$.</p>
+  <p>Since both transformations are equivalences, the converse also holds: from either inequality we get back $(*)$, that is, convexity.</p>
+</div>
+<p>Intuitively: moving from left to right along the graph of a convex function, the chords get steeper and steeper. This is the derivative-free version of the property “$f'$ is increasing.”</p>
+
+<div class="box cor" data-title="the maximum of a convex function">
+  <p>If $f$ is convex on the interval $\intcc{a}{b}$, then $f(z)\le\max\big(f(a), f(b)\big)$ for every $z\in\intcc{a}{b}$. So on a closed interval, a convex function attains its largest value at one of the endpoints.</p>
+</div>
+<div class="box proof">
+  <p>If $z=ta+(1-t)b$, then $f(z)\le t f(a)+(1-t)f(b)\le t M+(1-t)M=M$, where $M=\max\big(f(a), f(b)\big)$.</p>
+</div>
+
+<h2>Convexity and Derivatives</h2>
+<p>Checking the definition directly for a specific function is usually hard. We were lucky with $x^2$, but already for $\frac1x$ or $e^x$ it is not clear how to start. In practice we examine the second derivative. For this we must prove that the old and the new definitions fit together.</p>
+
+<div class="box thm" data-title="a sufficient condition in terms of derivatives">
+  <p>Let $f$ be continuous on the interval $I$ and differentiable at the interior points of $I$.</p>
+  <ol>
+    <li>If $f'$ is monotonically increasing in the interior of $I$, then $f$ is convex on $I$; if $f'$ is strictly increasing, then $f$ is strictly convex.</li>
+    <li>Consequently, if $f$ is twice differentiable in the interior of $I$ and $f''(x)\ge 0$ there, then $f$ is convex on $I$; if $f''(x) \gt 0$, then $f$ is strictly convex.</li>
+  </ol>
+  <p>In the same way, if $f'$ is (strictly) decreasing, or if $f''\le 0$ ($f''\lt 0$), then $f$ is (strictly) concave.</p>
+</div>
+<div class="box proof">
+  <p>Let $x_1 \lt x_2$ be two points of $I$, and let $\ell(x)=f(x_1)+m\,(x-x_1)$ be the line of the chord, where $m=s(x_1,x_2)$. Consider the function
+  $$g(x)=f(x)-\ell(x)$$
+  on the interval $\intcc{x_1}{x_2}$: it is the vertical deviation of the graph from the chord. Then $g(x_1)=g(x_2)=0$, $g$ is continuous, it is differentiable at the interior points, and $g'(x)=f'(x)-m$ is (strictly) increasing just like $f'$. We need to show that $g(z)\le 0$ for every $z\in\intoo{x_1}{x_2}$. Indeed, this is exactly $f(z)\le\ell(z)$, and for $z=tx_1+(1-t)x_2$,
+  $$\begin{aligned}
+  \ell(z)&=f(x_1)+(1-t)\big(f(x_2)-f(x_1)\big)\\
+  &=t f(x_1)+(1-t)f(x_2),
+  \end{aligned}$$
+  because $z-x_1=(1-t)(x_2-x_1)$.</p>
+  <p><strong>1. (monotonically increasing $f'$).</strong> Suppose, for contradiction, that $g(z) \gt 0$ for some $z$. If $g'\le 0$ at every point of $\intoo{x_1}{z}$, then by the sufficient condition for monotonicity $g$ would be decreasing on $\intcc{x_1}{z}$, and we would have $g(z)\le g(x_1)=0$. So there is a $p\in\intoo{x_1}{z}$ with $g'(p) \gt 0$. Similarly, if $g'\ge 0$ at every point of $\intoo{z}{x_2}$, then $g$ would be increasing on $\intcc{z}{x_2}$, and we would have $g(z)\le g(x_2)=0$. So there is a $q\in\intoo{z}{x_2}$ with $g'(q) \lt 0$. But $p \lt q$ and $g'(p) \gt 0 \gt g'(q)$, which contradicts the fact that $g'$ is increasing.</p>
+  <p><strong>1. (strictly increasing $f'$).</strong> Now we must rule out $g(z)\ge 0$. If $g' \lt 0$ everywhere in $\intoo{x_1}{z}$, then $g$ would be strictly decreasing, and we would have $g(z) \lt g(x_1)=0$. So there is a $p\in\intoo{x_1}{z}$ with $g'(p)\ge 0$. Similarly, there is a $q\in\intoo{z}{x_2}$ with $g'(q)\le 0$. Then $p \lt q$ but $g'(p)\ge g'(q)$, which contradicts strict monotonicity.</p>
+  <p><strong>2.</strong> If $f''\ge 0$ (respectively, $f'' \gt 0$) in the interior of $I$, then the sufficient condition for monotonicity, applied to $f'$, shows that $f'$ is monotonically (respectively, strictly) increasing. Now apply part 1.</p>
+</div>
+
+<p>The converse of the theorem is also true, and it follows quickly from the three-chord lemma.</p>
+
+<div class="box thm" data-title="a necessary condition">
+  <p>If $f$ is convex and differentiable on the open interval $I$, then $f'$ is monotonically increasing on $I$. If, in addition, $f$ is twice differentiable, then $f''(x)\ge 0$ for every $x\in I$.</p>
+</div>
+<div class="box proof">
+  <p>Let $x \lt y$ be two points of $I$. If $x \lt z \lt y$, then by the lemma $s(x, z)\le s(x, y)$. As $z$ tends to $x$ from the right, the left-hand side tends to $f'(x)$, so $f'(x)\le s(x,y)$. Similarly, $s(x,y)\le s(z,y)$, and letting $z$ tend to $y$ from the left, we get $s(x,y)\le f'(y)$. Hence $f'(x)\le f'(y)$, that is, $f'$ is monotonically increasing. If $f'$ is differentiable, then by the necessary condition for monotonicity, $(f')'=f''\ge 0$.</p>
+  <p>If $f$ is <em>strictly</em> convex, then the proof of the lemma goes through with strict inequalities as well (every step was an equivalence), so $s(x,z)\lt s(x,y)\lt s(z,y)$ whenever $x\lt z\lt y$. Thus $f'(x)\le s(x,z)\lt s(z,y)\le f'(y)$, that is, $f'$ is strictly increasing. (The first bound: for $x\lt w\lt z$ we have $s(x,w)\le s(x,z)$; now let $w\to x$.) This shows that for a differentiable function, “$f'$ is strictly increasing” and “$f$ is strictly convex” mean the same thing.</p>
+</div>
+
+<div class="box warn" data-title="strict convexity and $f''$">
+  <p>Strict convexity does <em>not</em> imply $f'' \gt 0$. The function $x^4$ is strictly convex on $\R$ ($f'(x)=4x^3$ is strictly increasing), yet $f''(0)=0$. The correct statement: for a twice differentiable function, $f$ is convex $\iff f''\ge 0$, while $f'' \gt 0$ is only sufficient for strict convexity.</p>
+</div>
+
+<p>For Jensen's inequality we will keep needing the same functions, so it is worth memorizing them. (We computed the second derivatives with the rules we learned earlier.)</p>
+
+<table class="compact">
+  <thead><tr><th>function</th><th>interval</th><th>$f''(x)$</th><th>type</th></tr></thead>
+  <tbody>
+    <tr><td>$x^2$</td><td>$\R$</td><td>$2$</td><td>strictly convex</td></tr>
+    <tr><td>$x^p$, $p \gt 1$ or $p \lt 0$</td><td>$\intoo{0}{\infty}$</td><td>${p(p-1)x^{p-2}}$</td><td>strictly convex</td></tr>
+    <tr><td>$x^p$, $0 \lt p \lt 1$</td><td>$\intoo{0}{\infty}$</td><td>${p(p-1)x^{p-2}}$</td><td>strictly concave</td></tr>
+    <tr><td>$\frac1x$</td><td>$\intoo{0}{\infty}$</td><td>$\frac{2}{x^3}$</td><td>strictly convex</td></tr>
+    <tr><td>$e^x$</td><td>$\R$</td><td>$e^x$</td><td>strictly convex</td></tr>
+    <tr><td>$\ln x$</td><td>$\intoo{0}{\infty}$</td><td>$-\frac{1}{x^2}$</td><td>strictly concave</td></tr>
+    <tr><td>$x\ln x$</td><td>$\intoo{0}{\infty}$</td><td>$\frac1x$</td><td>strictly convex</td></tr>
+    <tr><td>$\sin x$</td><td>$\intcc{0}{\pi}$</td><td>$-\sin x$</td><td>strictly concave</td></tr>
+    <tr><td>$\cos x$</td><td>$\intcc{-\frac\pi2}{\frac\pi2}$</td><td>$-\cos x$</td><td>strictly concave</td></tr>
+    <tr><td>$\tan x$</td><td>$\intco{0}{\frac\pi2}$</td><td>$\frac{2\sin x}{\cos^3 x}$</td><td>strictly convex</td></tr>
+  </tbody>
+</table>
+<p>For a power with a real exponent and $x \gt 0$, writing $x^p=e^{p\ln x}$, the chain rule gives $(x^p)'=e^{p\ln x}\cdot\frac px=p\,x^{p-1}$, and similarly $(x^p)''=p(p-1)x^{p-2}$. For irrational $p$ (which so far we have defined only by approximation), we take the equation $x^p=e^{p\ln x}$ as the definition; for rational $p$, by the laws of logarithms, this agrees with the old meaning. Thus $\ln x^p=p\ln x$ holds for every real $p$. For $\sin$, $\cos$, and $\tan$, we may have $f''=0$ at the endpoints of the closed interval, but the theorem only requires the condition at interior points. Notice also that $\cos$ is <em>not</em> concave on the whole interval $\intcc{0}{\pi}$: to the right of $\frac\pi2$ we have $-\cos x \gt 0$. We will come back to this.</p>
+
+<h2>Jensen's Inequality</h2>
+<p>For $t=\frac12$, the definition says that for a convex $f$,
+$$f\left(\frac{x_1+x_2}{2}\right)\le\frac{f(x_1)+f(x_2)}{2},$$
+that is, <em>the function value at the mean is at most the mean of the function values</em>. The same holds for $n$ points.</p>
+
+<div class="box thm" data-title="Jensen's inequality">
+  <p>If $f$ is convex on the interval $I$ and $x_1, x_2, \dots, x_n\in I$, then
+  $$\begin{gathered}
+  f\left(\frac{x_1+\dots+x_n}{n}\right)\\
+  \le\ \frac{f(x_1)+\dots+f(x_n)}{n}.
+  \end{gathered}$$
+  If $f$ is strictly convex, equality holds if and only if $x_1=x_2=\dots=x_n$. For a concave $f$, the inequality is reversed.</p>
+</div>
+<div class="box proof">
+  <p>Induction on $n$. The case $n=1$ is trivial, and the case $n=2$ is the definition with $t=\frac12$.</p>
+  <p>Suppose the statement holds for $n$ points, and let $x_1,\dots,x_{n+1}\in I$. Let $m=\frac{x_1+\dots+x_n}{n}$ be the mean of the first $n$ numbers. It lies between the smallest and the largest $x_i$, so $m\in I$. The key observation is that the mean of the $n+1$ numbers is a <em>weighted</em> mean of $m$ and $x_{n+1}$:
+  $$\frac{x_1+\dots+x_{n+1}}{n+1}=\frac{n}{n+1}\,m+\frac{1}{n+1}\,x_{n+1}.$$
+  Let $F=f(x_1)+\dots+f(x_n)$; by the inductive hypothesis, $f(m)\le\frac Fn$. Applying the definition with $t=\frac{n}{n+1}$ and then the inductive hypothesis:
+  $$\begin{gathered}
+  f\left(\frac{x_1+\dots+x_{n+1}}{n+1}\right)\\
+  \le\frac{n}{n+1}f(m)+\frac{f(x_{n+1})}{n+1}\\
+  \le\frac{n}{n+1}\cdot\frac Fn+\frac{f(x_{n+1})}{n+1}\\
+  =\frac{f(x_1)+\dots+f(x_{n+1})}{n+1}.
+  \end{gathered}$$</p>
+  <p><em>Equality case.</em> If $f$ is strictly convex and equality holds throughout the chain, then equality holds in both steps. In the second step, by the inductive hypothesis, this means $x_1=\dots=x_n$, so $m=x_1$. In the first step $0\lt t\lt 1$, so by strict convexity equality is possible only if $m=x_{n+1}$. Hence all $n+1$ numbers are equal. Conversely, equality clearly holds for equal numbers.</p>
+</div>
+
+<p>In the inductive step we used the definition not with $t=\frac12$ but with $t=\frac{n}{n+1}$; so this proof exploits the fact that the definition holds for <em>every</em> $t\in\intcc{0}{1}$. (The unweighted form would also follow from the case $t=\frac12$ by Cauchy's forward–backward induction, but the weighted form needs the full definition.) Two immediate consequences:</p>
+<ul>
+  <li>$f(x)=x^2$ is convex, so $\left(\frac{x_1+\dots+x_n}{n}\right)^2\le\frac{x_1^2+\dots+x_n^2}{n}$. Taking square roots, we get that the arithmetic mean is at most the quadratic mean.</li>
+  <li>$f(x)=\frac1x$ is convex on $\intoo{0}{\infty}$, so for positive numbers $\frac{n}{x_1+\dots+x_n}\le\frac{1}{n}\left(\frac{1}{x_1}+\dots+\frac{1}{x_n}\right)$. Rearranging: the harmonic mean is at most the arithmetic mean.</li>
+</ul>
+
+<div class="box history" data-title="Jensen">
+  <p>Johan Ludwig William Valdemar Jensen (1859–1925) was a Danish engineer. From 1881 to 1924 he worked for the Copenhagen Telephone Company (from 1890 as head of its technical department), and he did mathematics in his spare time. In a paper published in 1906 in the journal <em>Acta Mathematica</em>, he made convex functions the common source of the inequalities between means. He required only the case $t=\frac12$ (these are the <em>midpoint convex</em> functions), and he showed that for continuous functions the full definition follows from it. The weighted form had already been proved by Hölder in 1889 for twice differentiable functions with $f''\ge0$.</p>
+</div>
+
+<div class="box method" data-title="applying Jensen's inequality">
+  <ol>
+    <li><strong>Get it into shape.</strong> Write the inequality in the form $f(x_1)+\dots+f(x_n)\ \ge$ (or $\le$) $n\,f(\text{mean})$. Often you first have to normalize; for example, in a homogeneous inequality you may assume $x_1+\dots+x_n=1$.</li>
+    <li><strong>Convexity.</strong> Compute $f''$ and determine its sign <em>on the interval where the variables can lie</em>.</li>
+    <li><strong>Direction.</strong> For a convex $f$ you can bound $\sum f(x_i)$ from below; for a concave $f$, from above.</li>
+    <li><strong>Equality case.</strong> Under strict convexity, equality holds if and only if all the variables are equal. Check that this is allowed by the conditions.</li>
+  </ol>
+</div>
+
+<h2>Weighted Jensen's Inequality</h2>
+<p>We already used a weighted mean in the inductive step. The weighted form is just as easy to prove.</p>
+
+<div class="box thm" data-title="weighted Jensen's inequality">
+  <p>Let $f$ be convex on the interval $I$, let $x_1,\dots,x_n\in I$, and let $\lambda_1,\dots,\lambda_n\ge 0$ be <strong>weights</strong> with $\lambda_1+\dots+\lambda_n=1$. Then
+  $$\begin{gathered}
+  f(\lambda_1x_1+\dots+\lambda_nx_n)\\
+  \le\ \lambda_1f(x_1)+\dots+\lambda_nf(x_n).
+  \end{gathered}$$
+  If $f$ is strictly convex and every $\lambda_i \gt 0$, then equality holds if and only if $x_1=\dots=x_n$. For a concave $f$, the inequality is reversed.</p>
+</div>
+<div class="box proof">
+  <p>The number $\lambda_1x_1+\dots+\lambda_nx_n$ lies between the smallest and the largest $x_i$: if $x_i\le M$ for every $i$, then the weighted sum is at most $\lambda_1M+\dots+\lambda_nM=M$, and the same works from below. So the left-hand side makes sense.</p>
+  <p>Induction on $n$. The case $n=1$ is trivial ($\lambda_1=1$), and the case $n=2$ is the definition with $t=\lambda_1$. In the case of $n+1$ terms, if $\lambda_{n+1}=1$, then all the other weights are $0$ and the statement is trivial. Otherwise, let $\sigma=\lambda_1+\dots+\lambda_n=1-\lambda_{n+1} \gt 0$ and
+  $$y=\frac{\lambda_1}{\sigma}x_1+\dots+\frac{\lambda_n}{\sigma}x_n\in I.$$
+  The weights $\frac{\lambda_i}{\sigma}$ sum to $1$, so by the inductive hypothesis
+  $$\sigma f(y)\le\sigma\sum_{i=1}^{n}\frac{\lambda_i}{\sigma}f(x_i)=\sum_{i=1}^{n}\lambda_if(x_i).$$
+  Since $\lambda_1x_1+\dots+\lambda_{n+1}x_{n+1}=\sigma y+\lambda_{n+1}x_{n+1}$, the definition (with $t=\sigma$) and then this bound give
+  $$\begin{gathered}
+  f(\sigma y+\lambda_{n+1}x_{n+1})\\
+  \le\sigma f(y)+\lambda_{n+1}f(x_{n+1})\\
+  \le\sum_{i=1}^{n+1}\lambda_if(x_i).
+  \end{gathered}$$
+  The equality case goes word for word as before. If all the weights are positive, then in the second step the inductive hypothesis gives $x_1=\dots=x_n=y$, and in the first step $0 \lt\sigma \lt 1$ gives $y=x_{n+1}$.</p>
+</div>
+
+<p>The choice $\lambda_i=\frac1n$ gives back Jensen's inequality. Often we do not have weights summing to $1$ but arbitrary “masses” $p_1,\dots,p_n \gt 0$. Then we use the weights $\lambda_i=\frac{p_i}{p_1+\dots+p_n}$:
+$$\begin{gathered}
+f\left(\frac{p_1x_1+\dots+p_nx_n}{p_1+\dots+p_n}\right)\\
+\le\frac{p_1f(x_1)+\dots+p_nf(x_n)}{p_1+\dots+p_n}.
+\end{gathered}$$</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 248" role="img" aria-label="The triangle spanned by three points of a convex graph; the center of mass lies inside the triangle, above the graph">
+    <line x1="20" y1="200" x2="345" y2="200" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="50,136 120,179.7 310,61.1" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.6"/>
+    <polyline points="30,114.9 35,120.5 40,125.9 45,131.1 50,136 55,140.7 60,145.1 65,149.3 70,153.3 75,157 80,160.5 85,163.7 90,166.7 95,169.5 100,172 105,174.3 110,176.3 115,178.1 120,179.7 125,181 130,182.1 135,182.9 140,183.5 145,183.9 150,184 155,183.9 160,183.5 165,182.9 170,182.1 175,181 180,179.7 185,178.1 190,176.3 195,174.3 200,172 205,169.5 210,166.7 215,163.7 220,160.5 225,157 230,153.3 235,149.3 240,145.1 245,140.7 250,136 255,131.1 260,125.9 265,120.5 270,114.9 275,109 280,102.9 285,96.5 290,89.9 295,83.1 300,76 305,68.7 310,61.1 315,53.3 320,45.3 325,37 330,28.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <line x1="156" y1="131" x2="156" y2="200" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="156" y1="131" x2="156" y2="183.8" stroke="var(--orange)" stroke-width="3"/>
+    <g stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3">
+      <line x1="50" y1="136" x2="50" y2="200"/>
+      <line x1="120" y1="179.7" x2="120" y2="200"/>
+      <line x1="310" y1="61.1" x2="310" y2="200"/>
+    </g>
+    <circle cx="50" cy="136" r="5.5" fill="currentColor"/>
+    <circle cx="120" cy="179.7" r="6.5" fill="currentColor"/>
+    <circle cx="310" cy="61.1" r="5.5" fill="currentColor"/>
+    <circle cx="156" cy="131" r="4.5" fill="var(--def)"/>
+    <circle cx="156" cy="183.8" r="4" fill="var(--orange)"/>
+    <g font-size="14" fill="currentColor" font-style="italic">
+      <text x="42" y="160" text-anchor="end">λ₁</text>
+      <text x="108" y="196" text-anchor="end">λ₂</text>
+      <text x="300" y="56" text-anchor="end">λ₃</text>
+    </g>
+    <text x="164" y="128" font-size="15" fill="var(--def)" font-weight="bold">S</text>
+    <g font-size="14" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="50" y="217">x₁</text>
+      <text x="120" y="217">x₂</text>
+      <text x="310" y="217">x₃</text>
+    </g>
+    <line x1="156" y1="200" x2="156" y2="226" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="156" y="241" font-size="14" fill="var(--fg-muted)" font-style="italic" text-anchor="middle">λ₁x₁+λ₂x₂+λ₃x₃</text>
+    <text x="300" y="20" font-size="15" fill="currentColor" font-style="italic">y = f(x)</text>
+  </svg>
+  <figcaption>Weighted Jensen's inequality as a center-of-mass theorem. Place a mass $\lambda_i$ at each point $\big(x_i,\,f(x_i)\big)$ of the graph. The center of mass $S$ of the system has coordinates $\big(\sum\lambda_ix_i,\ \sum\lambda_if(x_i)\big)$, and $S$ lies in the triangle spanned by the points. For a convex function, this triangle lies above the graph. The length of the orange segment is the difference between the two sides of the inequality.</figcaption>
+</figure>
+
+<p>The strength of the weighted form is that we get to choose the weights. They can even be the variables of the problem. The next example is one of the most famous applications of the method.</p>
+
+<div class="box example" data-title="IMO 2001/2">
+  <p><strong>Problem.</strong> Prove that for all positive real numbers $a, b, c$,
+  $$\frac{a}{\sqrt{a^2+8bc}}+\frac{b}{\sqrt{b^2+8ca}}+\frac{c}{\sqrt{c^2+8ab}}\ge 1.$$</p>
+  <p><strong>How could we come up with this?</strong> Each of the three terms has the form “coefficient $\times$ function value”: $a\cdot f(a^2+8bc)$, where $f(u)=\frac{1}{\sqrt u}=u^{-1/2}$. By the table ($p=-\frac12 \lt 0$), this is strictly convex on $\intoo{0}{\infty}$. So the coefficients suggest themselves as weights. The expression is homogeneous (it does not change if $a, b, c$ are all multiplied by the same positive number), so we can conveniently adjust the sum of the weights.</p>
+  <p><strong>Solution.</strong> Let $S=a+b+c$, and for short let $u=a^2+8bc$, $v=b^2+8ca$, $w=c^2+8ab$. The left-hand side is $a f(u)+b f(v)+c f(w)$. Weighted Jensen's inequality with the weights $\frac aS, \frac bS, \frac cS$ (which sum to $1$) gives
+  $$\begin{gathered}
+  \frac aS f(u)+\frac bS f(v)+\frac cS f(w)\\
+  \ge f\left(\frac{au+bv+cw}{S}\right).
+  \end{gathered}$$
+  Here $au+bv+cw=a^3+b^3+c^3+24abc$. Multiplying both sides by $S$:
+  $$\text{left-hand side}\ge S\sqrt{\frac{S}{a^3+b^3+c^3+24abc}}.$$
+  So it suffices to show that this is at least $1$, that is (squaring and rearranging),
+  $$(a+b+c)^3\ge a^3+b^3+c^3+24abc.$$
+  Expanding, $(a+b+c)^3=a^3+b^3+c^3+3\sum_{\text{sym}}a^2b+6abc$, where $\sum_{\text{sym}}a^2b=a^2b+a^2c+b^2a+b^2c+c^2a+c^2b$. On the other hand, $(a+b)(b+c)(c+a)=\sum_{\text{sym}}a^2b+2abc$, so
+  $$\begin{gathered}(a+b+c)^3-a^3-b^3-c^3\\=3(a+b)(b+c)(c+a).\end{gathered}$$
+  So we need to prove $(a+b)(b+c)(c+a)\ge 8abc$. This follows by multiplying the inequalities $a+b\ge2\sqrt{ab}$, $b+c\ge 2\sqrt{bc}$, $c+a\ge2\sqrt{ca}$.</p>
+  <p><strong>Equality</strong> holds in the Jensen step if and only if $a^2+8bc=b^2+8ca=c^2+8ab$, and in the AM–GM step if and only if $a=b=c$. Both hold when $a=b=c$, and then indeed every term equals $\frac13$.</p>
+  <p><strong>Takeaway.</strong> We chose the weights so that the weighted mean <em>inside</em> the function simplifies to a polynomial. This reduced the problem to a polynomial inequality.</p>
+</div>
+
+<h2>The Concavity of the Logarithm and Weighted AM–GM</h2>
+<p>Now we can answer the second question from the introduction. The second derivative of $\ln$ is $-\frac{1}{x^2} \lt 0$, so $\ln$ is strictly concave on $\intoo{0}{\infty}$.</p>
+
+<div class="box thm" data-title="weighted AM–GM inequality">
+  <p>If $x_1,\dots,x_n \gt 0$ and $\lambda_1,\dots,\lambda_n\ge 0$ with $\lambda_1+\dots+\lambda_n=1$, then
+  $$\lambda_1x_1+\dots+\lambda_nx_n\ \ge\ x_1^{\lambda_1}x_2^{\lambda_2}\cdots x_n^{\lambda_n}.$$
+  If every $\lambda_i \gt 0$, equality holds if and only if $x_1=\dots=x_n$.</p>
+</div>
+<div class="box proof">
+  <p>By weighted Jensen's inequality for the concave function $\ln$, followed by the laws of logarithms,
+  $$\begin{gathered}
+  \ln(\lambda_1x_1+\dots+\lambda_nx_n)\\
+  \ge\lambda_1\ln x_1+\dots+\lambda_n\ln x_n\\
+  =\ln\big(x_1^{\lambda_1}\cdots x_n^{\lambda_n}\big).
+  \end{gathered}$$
+  The function $e^x$ is strictly increasing, so applying it to both sides preserves the inequality, and we get exactly the claim. The equality case follows from the strict concavity of $\ln$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 240" role="img" aria-label="The graph of ln x with a chord; the height of the chord's midpoint is ln G, so G lies to the left of A">
+    <line x1="25" y1="150" x2="370" y2="150" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="40" y1="232" x2="40" y2="15" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polyline points="55,222.2 57.5,213 60,205 62.5,197.9 65,191.6 67.5,185.9 70,180.6 72.5,175.8 75,171.4 77.5,167.3 80,163.4 82.5,159.8 85,156.3 87.5,153.1 90,150 92.5,147.1 95,144.3 97.5,141.6 100,139.1 102.5,136.6 105,134.3 107.5,132 110,129.8 112.5,127.7 115,125.7 117.5,123.7 120,121.8 122.5,120 125,118.2 127.5,116.4 130,114.7 132.5,113.1 135,111.5 137.5,109.9 140,108.4 142.5,106.9 145,105.5 147.5,104.1 150,102.7 152.5,101.3 155,100 157.5,98.7 160,97.5 162.5,96.2 165,95 167.5,93.8 170,92.7 172.5,91.5 175,90.4 177.5,89.3 180,88.2 182.5,87.2 185,86.1 187.5,85.1 190,84.1 192.5,83.1 195,82.1 197.5,81.2 200,80.2 202.5,79.3 205,78.4 207.5,77.5 210,76.6 212.5,75.7 215,74.8 217.5,74 220,73.1 222.5,72.3 225,71.5 227.5,70.7 230,69.9 232.5,69.1 235,68.3 237.5,67.6 240,66.8 242.5,66.1 245,65.3 247.5,64.6 250,63.9 252.5,63.2 255,62.5 257.5,61.8 260,61.1 262.5,60.4 265,59.8 267.5,59.1 270,58.4 272.5,57.8 275,57.1 277.5,56.5 280,55.9 282.5,55.3 285,54.6 287.5,54 290,53.4 292.5,52.8 295,52.2 297.5,51.7 300,51.1 302.5,50.5 305,49.9 307.5,49.4 310,48.8 312.5,48.3 315,47.7 317.5,47.2 320,46.6 322.5,46.1 325,45.6 327.5,45 330,44.5 332.5,44 335,43.5 337.5,43 340,42.5 342.5,42 345,41.5 347.5,41 350,40.5 352.5,40 355,39.6 357.5,39.1 360,38.6" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <line x1="80" y1="163.4" x2="290" y2="53.4" stroke="var(--blue)" stroke-width="2"/>
+    <line x1="80" y1="163.4" x2="80" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="290" y1="53.4" x2="290" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="185" y1="86.1" x2="185" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="140" y1="108.4" x2="140" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="140" y1="108.4" x2="185" y2="108.4" stroke="var(--orange)" stroke-width="2.4"/>
+    <circle cx="80" cy="163.4" r="4" fill="currentColor"/>
+    <circle cx="290" cy="53.4" r="4" fill="currentColor"/>
+    <circle cx="185" cy="108.4" r="4" fill="var(--blue)"/>
+    <circle cx="185" cy="86.1" r="4" fill="currentColor"/>
+    <circle cx="140" cy="108.4" r="4" fill="var(--orange)"/>
+    <g font-size="15" font-style="italic" text-anchor="middle">
+      <text x="80" y="142" fill="currentColor">a</text>
+      <text x="290" y="168" fill="currentColor">b</text>
+      <text x="140" y="168" fill="var(--orange)">G</text>
+      <text x="185" y="168" fill="var(--blue)">A</text>
+    </g>
+    <text x="196" y="113" font-size="13" fill="var(--blue)">ln <tspan font-style="italic">G</tspan></text>
+    <text x="178" y="76" font-size="13" fill="currentColor" text-anchor="end">ln <tspan font-style="italic">A</tspan></text>
+    <text x="318" y="30" font-size="15" fill="currentColor"><tspan font-style="italic">y</tspan> = ln <tspan font-style="italic">x</tspan></text>
+  </svg>
+  <figcaption>Reading off the AM–GM inequality from the graph of $\ln$ ($a=0.8$, $b=5$, equal weights). The midpoint of the chord lies above $A=\frac{a+b}{2}$, and its height is $\frac{\ln a+\ln b}{2}=\ln\sqrt{ab}=\ln G$. The graph reaches this same height at $G$. Since the concave graph runs above the chord and $\ln$ is increasing, $G$ lies to the left of $A$: $G\le A$.</figcaption>
+</figure>
+
+<p>Special cases of the theorem:</p>
+<ul>
+  <li>$\lambda_i=\frac1n$: the usual AM–GM inequality for $n$ numbers. This is a new proof of it, independent of Cauchy's forward–backward induction.</li>
+  <li>$\lambda_i=\frac{p_i}{N}$, where the $p_i$ are positive integers and $N = p_1 + \dots + p_n$: the <a href="../6/6-algebra-04.html">weighted AM–GM with integer weights</a>.</li>
+  <li>Applying it to the numbers $\frac{1}{x_i}$ and then taking reciprocals, we get the inequality between the weighted geometric and harmonic means:
+  $$x_1^{\lambda_1}\cdots x_n^{\lambda_n}\ \ge\ \frac{1}{\frac{\lambda_1}{x_1}+\dots+\frac{\lambda_n}{x_n}}.$$</li>
+</ul>
+<p>So the question from the introduction is settled: with the choice $\lambda_1=\frac{1}{\sqrt2}$, $\lambda_2=1-\frac{1}{\sqrt2}$, the theorem is exactly the inequality in question.</p>
+
+<div class="box example" data-title="when the exponent is the variable itself">
+  <p><strong>Problem.</strong> Prove that for all $a, b \gt 0$,
+  $$\frac{a+b}{2}\ \le\ \big(a^a b^b\big)^{\frac{1}{a+b}}\ \le\ \frac{a^2+b^2}{a+b}.$$</p>
+  <p><strong>How could we come up with this?</strong> The middle expression is $a^{\frac{a}{a+b}}\,b^{\frac{b}{a+b}}$. This is a weighted geometric mean: the numbers $a$ and $b$ have weights $\lambda_1=\frac{a}{a+b}$ and $\lambda_2=\frac{b}{a+b}$, which sum to $1$. Weights like these can be handled only with real weights, since $a$ and $b$ are arbitrary positive reals.</p>
+  <p><strong>Right-hand side.</strong> Weighted AM–GM with these weights gives
+  $$\frac{a}{a+b}\cdot a+\frac{b}{a+b}\cdot b\ \ge\ a^{\frac{a}{a+b}}\,b^{\frac{b}{a+b}},$$
+  and the left-hand side is exactly $\frac{a^2+b^2}{a+b}$.</p>
+  <p><strong>Left-hand side.</strong> With the same weights, applied to the numbers $\frac1a$, $\frac1b$:
+  $$\begin{gathered}
+  \frac{a}{a+b}\cdot\frac1a+\frac{b}{a+b}\cdot\frac1b\\
+  =\frac{2}{a+b}\ \ge\ a^{-\frac{a}{a+b}}\,b^{-\frac{b}{a+b}}.
+  \end{gathered}$$
+  Taking reciprocals (both sides are positive), $\frac{a+b}{2}\le a^{\frac{a}{a+b}}b^{\frac{b}{a+b}}$.</p>
+  <p>In both places, equality holds if and only if $a=b$. For example, for $a=1$, $b=3$ the three values are $2\le 27^{1/4}\approx 2.280\le 2.5$.</p>
+</div>
+
+<h2>Trigonometric Inequalities in a Triangle</h2>
+<p>The angles $\alpha, \beta, \gamma$ of a triangle are positive and $\alpha+\beta+\gamma=\pi$, so their mean is always $\frac\pi3$. If a function $f$ is concave on $\intcc{0}{\pi}$, then by Jensen's inequality
+$$f(\alpha)+f(\beta)+f(\gamma)\le 3f\left(\frac\pi3\right),$$
+and for a convex $f$ the inequality is reversed. This is the source of a whole family of triangle inequalities.</p>
+
+<div class="box thm" data-title="the sum of the sines">
+  <p>For the angles of any triangle,
+  $$\sin\alpha+\sin\beta+\sin\gamma\le\frac{3\sqrt3}{2},$$
+  with equality if and only if the triangle is equilateral.</p>
+</div>
+<div class="box proof">
+  <p>The function $\sin$ is twice differentiable on $\intcc{0}{\pi}$, and at the interior points $(\sin x)''=-\sin x \lt 0$, so it is strictly concave. By Jensen's inequality,
+  $$\begin{gathered}
+  \sin\alpha+\sin\beta+\sin\gamma\\
+  \le 3\sin\frac{\alpha+\beta+\gamma}{3}=3\sin\frac\pi3=\frac{3\sqrt3}{2},
+  \end{gathered}$$
+  and by strict concavity, equality holds only if $\alpha=\beta=\gamma$.</p>
+</div>
+
+<div class="box example" data-title="the perimeter of an inscribed triangle">
+  <p><strong>Problem.</strong> Among all triangles inscribed in a circle of radius $R$, which one has the largest perimeter?</p>
+  <p><strong>Solution.</strong> Let $O$ be the center of the circle and $ABC$ the triangle. The three vertices divide the circle into three arcs. Let $2x$, $2y$, $2z$ be the central angles of the arcs $BC$, $CA$, $AB$ (in each case, the arc not containing the third vertex). Then $2x+2y+2z=2\pi$, that is, $x+y+z=\pi$, and $x, y, z \gt 0$.</p>
+  <p>Let us compute the length of the chord $BC$. The triangle $OBC$ is isosceles with legs of length $R$. If $2x \lt \pi$, its vertex angle is $2x$. The altitude from $O$ bisects the chord and the vertex angle, so the resulting right triangle gives $BC=2R\sin x$. If $2x \gt \pi$, the vertex angle is $2\pi-2x$, and $BC=2R\sin(\pi-x)=2R\sin x$. Finally, if $2x=\pi$, the chord is a diameter, and again $BC=2R=2R\sin x$. So the perimeter $K$ satisfies
+  $$\begin{gathered}
+  K=2R(\sin x+\sin y+\sin z)\\
+  \le 2R\cdot\frac{3\sqrt3}{2}=3\sqrt3\,R,
+  \end{gathered}$$
+  where we used the previous theorem for the “angles” $x, y, z$ (all it needed was $x, y, z \gt 0$ and $x+y+z=\pi$). Equality holds if and only if $x=y=z$, that is, if the three arcs are equal: the <strong>equilateral triangle</strong> has the largest perimeter, namely $3\sqrt3\,R$.</p>
+  <p>(If you know the inscribed angle theorem, you may notice that $x, y, z$ are exactly the angles $\alpha$, $\beta$, $\gamma$ of the triangle. Thus $a=2R\sin\alpha$, which is one form of the law of sines. The derivation above did not need this.)</p>
+</div>
+
+<figure class="geo small" data-bbox="-1.75,1.4,1.75,-1.85">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, size: 2, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: [6, -10]}});
+    const k = b.create('circle', [O, 1], {strokeColor: C.muted, strokeWidth: 1.5, fixed: true, highlight: false});
+    const ang = (d) => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)];
+    const P = b.create('glider', [...ang(100), k], {name: 'A', label: {offset: [-6, 14]}});
+    const Q = b.create('glider', [...ang(215), k], {name: 'B', label: {offset: [-16, -8]}});
+    const R = b.create('glider', [...ang(320), k], {name: 'C', label: {offset: [8, -8]}});
+    b.create('polygon', [P, Q, R], {fillColor: C.blue, fillOpacity: C.fill, highlight: false, borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false}, vertices: {visible: false}});
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false, fixed: true};
+    b.create('segment', [O, P], dsh); b.create('segment', [O, Q], dsh); b.create('segment', [O, R], dsh);
+    const fmt = (v) => v.toFixed(3);
+    b.create('text', [-1.7, -1.22, () => {
+      const K = P.Dist(Q) + Q.Dist(R) + R.Dist(P);
+      return 'perimeter = ' + fmt(K) + '<br>sin x + sin y + sin z = ' + fmt(K / 2) + '<br><span style="color:' + C.muted + '">largest perimeter: 3√3 ≈ 5.196</span>';
+    }], {fontSize: 13, anchorY: 'top', fixed: true, cssStyle: 'white-space:nowrap'});
+  </script>
+  <figcaption>A triangle inscribed in the unit circle. Drag the vertices and try to make the perimeter as large as possible! However you try, the perimeter never exceeds $3\sqrt3\approx5.196$. You get close to it only when the three arcs are nearly equal.</figcaption>
+</figure>
+
+<p>The same idea gives many other inequalities. The half-angles $\frac\alpha2, \frac\beta2, \frac\gamma2$ lie in $\intoo{0}{\frac\pi2}$, their sum is $\frac\pi2$, and their mean is $\frac\pi6$. On this interval, both $\sin$ and $\cos$ are strictly concave, and $\tan$ is strictly convex. Thus
+$$\begin{gathered}
+\sin\tfrac\alpha2+\sin\tfrac\beta2+\sin\tfrac\gamma2\le 3\sin\tfrac\pi6=\tfrac32,\\
+\cos\tfrac\alpha2+\cos\tfrac\beta2+\cos\tfrac\gamma2\le 3\cos\tfrac\pi6=\tfrac{3\sqrt3}{2},
+\end{gathered}$$
+and in both cases equality holds exactly for the equilateral triangle. The case of $\tan$ is the subject of one of the problems.</p>
+
+<h2>What If the Function Is Not Convex on Its Whole Domain?</h2>
+<p>Jensen's inequality requires $f$ to be convex (concave) on an interval that contains <em>every</em> possible value of the variables. In competition problems this is often not the case: part of the function is convex and another part is concave. We look at three typical situations.</p>
+
+<h3>1. The conditions confine the variables to the “good” part</h3>
+<div class="box example" data-title="positive variables">
+  <p><strong>Problem.</strong> The positive numbers $a, b, c$ satisfy $a+b+c=1$. Prove that
+  $$\frac{a}{a^2+1}+\frac{b}{b^2+1}+\frac{c}{c^2+1}\le\frac{9}{10}.$$</p>
+  <p><strong>Solution.</strong> Let $f(x)=\frac{x}{x^2+1}$. Then
+  $$f'(x)=\frac{1-x^2}{(x^2+1)^2},\qquad f''(x)=\frac{2x(x^2-3)}{(x^2+1)^3}.$$
+  The sign of $f''$: it is negative if $0 \lt x \lt \sqrt3$, and positive if $-\sqrt3 \lt x \lt 0$ or $x \gt \sqrt3$. So $f$ is not concave on $\R$. However, the conditions force $0 \lt a, b, c \lt 1$, and on the interval $\intoo{0}{1}$ the function $f$ is strictly concave. Jensen's inequality can be applied on this interval:
+  $$\begin{gathered}
+  f(a)+f(b)+f(c)\le 3f\left(\tfrac13\right)\\
+  =3\cdot\frac{1/3}{10/9}=\frac{9}{10},
+  \end{gathered}$$
+  with equality if and only if $a=b=c=\frac13$.</p>
+</div>
+
+<h3>2. The variables can stray into the “bad” part</h3>
+<p>In the original version of the previous problem (<em>Poland, 1996</em>), the only conditions are $a+b+c=1$ and $a, b, c\ge -\frac34$. The statement is still true, but the solution above collapses: now the variables can lie anywhere in the interval $\intcc{-\frac34}{\frac52}$ (e.g., $a=b=-\frac34$, $c=\frac52$), and $f$ is not concave there, since $f'' \gt 0$ on $\intoo{-\frac34}{0}$ (and to the right of $\sqrt3$ as well). So Jensen's inequality cannot be applied.</p>
+
+<figure class="geo" data-bbox="-3.3,0.78,4.3,-0.78" data-keepaspect="false" data-ratio="1.7" data-axis="true" data-interactive="false">
+  <script type="text/geo">
+    const f = (x) => x / (x * x + 1), r3 = Math.sqrt(3);
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText;
+    yt.generateLabelText = function (t, z, v) { return this.getDistanceFromZero(z, t) < -1e-6 ? '' : gen.call(this, t, z, v); };
+    const opt = (c) => ({strokeColor: c, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, -3.4, -r3], opt(C.purple));
+    b.create('functiongraph', [f, -r3, 0], opt(C.teal));
+    b.create('functiongraph', [f, 0, r3], opt(C.purple));
+    b.create('functiongraph', [f, r3, 4.4], opt(C.teal));
+    b.create('functiongraph', [(x) => (36 * x + 3) / 50, -3.4, 4.4], {strokeColor: C.orange, strokeWidth: 2, dash: 3, highlight: false});
+    b.create('segment', [[-0.75, -0.78], [-0.75, 0.78]], {strokeColor: C.red, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    b.create('point', [1 / 3, 0.3], {name: '', fixed: true, size: 3, strokeColor: C.orange, fillColor: C.orange, highlight: false});
+    const ip = {fixed: true, size: 2.5, strokeColor: C.fg, fillColor: C.fg, highlight: false, name: ''};
+    b.create('point', [-r3, f(-r3)], ip); b.create('point', [0, 0], ip); b.create('point', [r3, f(r3)], ip);
+    const lab = (x, y, s, c) => b.create('text', [x, y, s], {fontSize: 13, strokeColor: c, fixed: true, highlight: false, anchorX: 'middle'});
+    lab(-2.75, -0.47, 'concave', C.purple);
+    lab(-1.65, -0.64, 'convex', C.teal);
+    lab(1.95, 0.6, 'concave', C.purple);
+    lab(3.4, 0.14, 'convex', C.teal);
+    b.create('text', [-0.85, 0.6, 'x=-\\tfrac34'], {fontSize: 13, strokeColor: C.red, useKatex: true, fixed: true, highlight: false, anchorX: 'right'});
+  </script>
+  <figcaption>The graph of $f(x)=\frac{x}{x^2+1}$. It is concave on the purple parts and convex on the teal parts; the small dots are the inflection points ($-\sqrt3$, $0$, $\sqrt3$). The part to the right of the dashed red line is the domain of the Polish problem: it reaches into a convex section. The dashed orange line is the tangent line at $x=\frac13$. Notice that to the right of the red line, the graph stays below it everywhere!</figcaption>
+</figure>
+
+<p>A second proof shows what can help in such cases: the proof of Jensen's inequality via tangent lines, for differentiable functions.</p>
+
+<div class="box proof" data-title="Jensen's inequality via tangent lines">
+  <p>Let $f$ be twice differentiable with $f''\ge0$ on the open interval $I$, and let $m=\lambda_1x_1+\dots+\lambda_nx_n$. The tangent line at $m$ is $e(x)=f(m)+f'(m)(x-m)$. The derivative of the function $g(x)=f(x)-e(x)$ is $g'(x)=f'(x)-f'(m)$. Since $f'$ is increasing, this is $\le 0$ to the left of $m$ and $\ge 0$ to the right, so $g$ decreases up to $m$ and increases from there on; hence $g(x)\ge g(m)=0$. So a convex function lies above its tangent lines: $f(x_i)\ge e(x_i)$ for every $i$. Multiplying these by $\lambda_i$ and adding:
+  $$\sum\lambda_if(x_i)\ge\sum\lambda_ie(x_i)=f(m).$$
+  In the last step we used that, since $\sum\lambda_i=1$, we have $\sum\lambda_ie(x_i)=f(m)+f'(m)\big(\sum\lambda_ix_i-m\big)$, and the expression in parentheses is $0$.</p>
+</div>
+<p>In this proof, convexity was used in just one place: to ensure that the graph lies above the tangent line at $m$ <em>at the points $x_i$</em>. This can hold even if the function is not convex on its whole domain! In the Polish problem we have the same situation with the direction reversed. The figure shows that on the region $x\ge-\frac34$, the graph of $f$ stays below the tangent line at $\frac13$. Once we prove this, the argument above works word for word. This idea is the basis of the <em>tangent line trick</em>, which we develop in detail at level 7.</p>
+<details class="more"><summary>Going further: finishing the Polish problem</summary>
+  <p>This is a preview of the tangent line trick covered at level 7. Since $f\left(\frac13\right)=\frac{3}{10}$ and $f'\left(\frac13\right)=\frac{18}{25}$, the tangent line at $\frac13$ is $e(x)=\frac{36x+3}{50}$. Over a common denominator, the numerator of the difference is $36x^3+3x^2-14x+3$, and $\frac13$ is a double root of it (since the line is tangent to the graph there). Factoring:
+  $$\begin{gathered}
+  e(x)-f(x)=\frac{36x+3}{50}-\frac{x}{x^2+1}\\
+  =\frac{(3x-1)^2(4x+3)}{50(x^2+1)},
+  \end{gathered}$$
+  which is nonnegative for $x\ge-\frac34$. So $f(x)\le e(x)$ on the whole domain, and adding the three inequalities at $a$, $b$, and $c$ gives
+  $$\begin{gathered}
+  f(a)+f(b)+f(c)\\
+  \le\frac{36(a+b+c)+9}{50}=\frac{9}{10}.
+  \end{gathered}$$
+  In the equality case, each variable is $\frac13$ or $-\frac34$, and their sum is $1$; this is possible only if $a=b=c=\frac13$.</p>
+</details>
+
+<h3>3. Another route: equalizing two variables</h3>
+<div class="box example" data-title="the sum of the cosines">
+  <p><strong>Problem.</strong> Prove that in every triangle $\cos\alpha+\cos\beta+\cos\gamma\le\frac32$.</p>
+  <p><strong>Why isn't Jensen enough?</strong> The function $\cos$ is concave only on $\intcc{0}{\frac\pi2}$. So in an acute triangle Jensen's inequality works and gives $3\cos\frac\pi3=\frac32$. In an obtuse triangle, however, the obtuse angle falls into the convex part, so Jensen's inequality cannot be applied.</p>
+  <p><strong>Idea.</strong> Fix $\gamma$ and see what happens if we “equalize” $\alpha$ and $\beta$ while keeping their sum unchanged. By the sum-to-product formula,
+  $$\begin{aligned}
+  \cos\alpha+\cos\beta&=2\cos\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2}\\
+  &\le 2\cos\frac{\alpha+\beta}{2}=2\sin\frac\gamma2,
+  \end{aligned}$$
+  because $\cos\frac{\alpha+\beta}{2}=\cos\left(\frac\pi2-\frac\gamma2\right)=\sin\frac\gamma2 \gt 0$ and $\cos\frac{\alpha-\beta}{2}\le1$. On the other hand, $\cos\gamma=1-2\sin^2\frac\gamma2$. Writing $s=\sin\frac\gamma2$,
+  $$\begin{gathered}
+  \cos\alpha+\cos\beta+\cos\gamma\\
+  \le 2s+1-2s^2\\
+  =\frac32-2\left(s-\frac12\right)^2\le\frac32.
+  \end{gathered}$$
+  Equality holds if and only if $\alpha=\beta$ and $s=\frac12$, that is, $\gamma=\frac\pi3$: for the equilateral triangle.</p>
+  <p><strong>Takeaway.</strong> This proof works for every triangle, without case analysis. The idea of equalizing two variables while the expression does not decrease can be used even where the function is not concave on its whole domain.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the wrong direction">
+  <p>For a convex function, $f(\text{mean})\le\text{the mean of the function values}$, not the other way around. If you are unsure, think of $x^2$: $\left(\frac{1+3}{2}\right)^2=4\le\frac{1+9}{2}=5$.</p>
+</div>
+<div class="box warn" data-title="convexity at a single point">
+  <p>Having $f''(m) \gt 0$ at the equality point is <em>not</em> enough. For Jensen's inequality, $f$ must be convex on an interval that contains every possible $x_i$. Always write down on which interval you are checking the sign of $f''$, and why the variables lie there!</p>
+</div>
+<div class="box warn" data-title="weights">
+  <p>In the weighted form, the weights are nonnegative and sum to $1$. If the coefficients in the problem sum to $S\ne1$, first divide by $S$ (as in the IMO problem), and multiply back at the end.</p>
+</div>
+<div class="box warn" data-title="minimum or maximum?">
+  <p>For a fixed sum, Jensen's inequality for a convex $f$ gives a <em>lower</em> bound on $\sum f(x_i)$ (attained when the variables are equal). The <em>upper</em> bound does not come from Jensen in this case: it usually comes from the boundary of the domain, by the corollary “a convex function attains its maximum at an endpoint.”</p>
+</div>
+<div class="box warn" data-title="differentiability">
+  <p>A convex function need not be differentiable (e.g., $\abs{x}$), and the second derivative of a strictly convex function can be $0$ (e.g., $x^4$ at $0$). The conditions $f''\ge0$ and $f''\gt0$ are only <em>sufficient</em> tools for proving convexity, not the definition.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which of these functions are convex on the given interval? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$x^3$ on $\R$</li>
+    <li data-correct>$e^{-x}$ on $\R$</li>
+    <li>$\ln x$ on $\intoo{0}{\infty}$</li>
+    <li data-correct>$\frac1x$ on $\intoo{0}{\infty}$</li>
+    <li>$x^4-4x^3$ on $\R$</li>
+    <li data-correct>$\tan x$ on $\intco{0}{\frac\pi2}$</li>
+    <li>$\sqrt x$ on $\intco{0}{\infty}$</li>
+  </ul>
+  <details class="solution">
+    <p>The second derivatives: $(x^3)''=6x$, which is negative for $x \lt 0$, so $x^3$ is not convex on $\R$ (it is concave on $\intoc{-\infty}{0}$). $(e^{-x})''=e^{-x} \gt 0$, so it is convex. $(\ln x)''=-\frac1{x^2} \lt 0$: concave. $\left(\frac1x\right)''=\frac2{x^3} \gt 0$ for $x \gt 0$: convex. $(x^4-4x^3)''=12x^2-24x=12x(x-2)$, which is negative on $\intoo{0}{2}$, so the function is concave there and not convex on $\R$. $(\tan x)''=\frac{2\sin x}{\cos^3x}\ge0$ on $\intco{0}{\frac\pi2}$: convex. The second derivative of $\sqrt x$ is $-\frac14x^{-3/2} \lt 0$: concave.</p>
+    <p>The “not convex” answers are correct by the necessary condition: the second derivative of a twice differentiable convex function is $\ge0$ at every point of the open interval, while for each of these functions there is an interior point where $f'' \lt 0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The positive numbers $a, b, c$ satisfy $a+b+c=1$. What is the smallest value of the expression
+  $$\left(a+\frac1a\right)^2+\left(b+\frac1b\right)^2+\left(c+\frac1c\right)^2\,?$$
+  (Enter it as a fraction or rounded to two decimal places.)</p>
+  <div class="check" data-answer="100/3" data-tol="1e-3"></div>
+  <details class="hint"><p>Let $f(x)=\left(x+\frac1x\right)^2=x^2+2+\frac{1}{x^2}$. What is the sign of $f''$ for $x \gt 0$?</p></details>
+  <details class="solution">
+    <p>$f(x)=x^2+2+x^{-2}$, $f'(x)=2x-2x^{-3}$, $f''(x)=2+6x^{-4} \gt 0$. So $f$ is strictly convex on $\intoo{0}{\infty}$, and by Jensen's inequality
+    $$\begin{gathered}
+    f(a)+f(b)+f(c)\ge 3f\left(\frac{a+b+c}{3}\right)\\
+    =3\left(\frac13+3\right)^2=\frac{100}{3}.
+    \end{gathered}$$
+    Equality holds for $a=b=c=\frac13$, which is allowed. The smallest value is $\frac{100}{3}\approx 33.33$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="2">
+  <p>The positive numbers $a, b$ satisfy $a+b=1$. What is the smallest value of the product $a^a\,b^b$? (You can enter a fraction.)</p>
+  <div class="check" data-answer="1/2"></div>
+  <details class="hint"><p>Taking logarithms gives $a\ln a+b\ln b$. Is the function $x\ln x$ convex?</p></details>
+  <details class="solution">
+    <p><strong>Solution 1.</strong> Let $f(x)=x\ln x$. Then $f'(x)=\ln x+1$ and $f''(x)=\frac1x \gt 0$, so $f$ is strictly convex on $\intoo{0}{\infty}$. By Jensen's inequality,
+    $$a\ln a+b\ln b\ge 2f\left(\tfrac12\right)=\ln\tfrac12.$$
+    Since $e^x$ is strictly increasing, $a^ab^b=e^{a\ln a+b\ln b}\ge\frac12$, with equality if and only if $a=b=\frac12$.</p>
+    <p><strong>Solution 2.</strong> By the left-hand bound in the example “when the exponent is the variable itself,” $(a^ab^b)^{\frac{1}{a+b}}\ge\frac{a+b}{2}$. Here $a+b=1$, so $a^ab^b\ge\frac12$.</p>
+    <p>The smallest value is $\frac12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>What is the smallest value of the sum $\tan\frac\alpha2+\tan\frac\beta2+\tan\frac\gamma2$ if $\alpha, \beta, \gamma$ are the angles of a triangle? (You can also enter it in radical form, e.g., <code>sqrt(3)</code>.)</p>
+  <div class="check" data-answer="sqrt(3)" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>The half-angles lie in $\intoo{0}{\frac\pi2}$, and their sum is $\frac\pi2$. On this interval $\tan$ is strictly convex: $(\tan x)'=\frac{1}{\cos^2x}=(\cos x)^{-2}$, and by the chain rule
+    $$\begin{aligned}
+    (\tan x)''&=-2(\cos x)^{-3}\cdot(-\sin x)\\
+    &=\frac{2\sin x}{\cos^3x} \gt 0.
+    \end{aligned}$$
+    By Jensen's inequality,
+    $$\begin{gathered}
+    \tan\tfrac\alpha2+\tan\tfrac\beta2+\tan\tfrac\gamma2\\
+    \ge3\tan\tfrac\pi6=3\cdot\tfrac{1}{\sqrt3}=\sqrt3,
+    \end{gathered}$$
+    with equality exactly for the equilateral triangle. The smallest value is $\sqrt3\approx1.732$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>What is the largest value of the product $\sin\alpha\,\sin\beta\,\sin\gamma$ if $\alpha, \beta, \gamma$ are the angles of a triangle? (You can also enter it in radical form.)</p>
+  <div class="check" data-answer="3*sqrt(3)/8" data-tol="1e-3"></div>
+  <details class="hint"><p>Logarithms turn a product into a sum. Is the function $\ln\sin x$ concave on $\intoo{0}{\pi}$?</p></details>
+  <details class="solution">
+    <p>On $\intoo{0}{\pi}$ we have $\sin x \gt 0$, so $g(x)=\ln\sin x$ is defined. By the chain rule $g'(x)=\frac{\cos x}{\sin x}$, and by the quotient rule
+    $$\begin{aligned}
+    g''(x)&=\frac{-\sin^2x-\cos^2x}{\sin^2x}\\
+    &=-\frac{1}{\sin^2x} \lt 0.
+    \end{aligned}$$
+    So $g$ is strictly concave, and by Jensen's inequality
+    $$\ln\sin\alpha+\ln\sin\beta+\ln\sin\gamma\le3\ln\sin\tfrac\pi3.$$
+    By the laws of logarithms and the monotonicity of $e^x$, this means that $\sin\alpha\sin\beta\sin\gamma\le\left(\frac{\sqrt3}{2}\right)^3=\frac{3\sqrt3}{8}$. Equality holds exactly for the equilateral triangle.</p>
+    <p><em>Alternatively:</em> AM–GM together with the theorem on the sum of the sines also does the job:
+    $$\begin{gathered}
+    \sin\alpha\sin\beta\sin\gamma\\
+    \le\left(\frac{\sin\alpha+\sin\beta+\sin\gamma}{3}\right)^3\\
+    \le\left(\frac{\sqrt3}{2}\right)^3.
+    \end{gathered}$$
+    The largest value is $\frac{3\sqrt3}{8}\approx0.6495$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Nesbitt, 1903">
+  <p>Prove that for all positive numbers $a, b, c$,
+  $$\frac{a}{b+c}+\frac{b}{c+a}+\frac{c}{a+b}\ge\frac32.$$</p>
+  <details class="hint"><p>The expression is homogeneous. Normalize to $a+b+c=1$! Then $b+c=1-a$.</p></details>
+  <details class="solution">
+    <p>If $a, b, c$ are all multiplied by the same positive number, the left-hand side does not change. So we may assume that $a+b+c=1$. Then $0 \lt a, b, c \lt 1$, and the left-hand side is $f(a)+f(b)+f(c)$, where
+    $$f(x)=\frac{x}{1-x}=\frac{1}{1-x}-1$$
+    on the interval $\intoo{0}{1}$.
+    Then $f'(x)=\frac{1}{(1-x)^2}$ and $f''(x)=\frac{2}{(1-x)^3} \gt 0$, so $f$ is strictly convex on $\intoo{0}{1}$. By Jensen's inequality,
+    $$\begin{gathered}
+    f(a)+f(b)+f(c)\ge3f\left(\tfrac13\right)\\
+    =3\cdot\frac{1/3}{2/3}=\frac32.
+    \end{gathered}$$
+    Equality holds if and only if $a=b=c$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Let $f$ and $g$ be convex functions on the interval $I$. Prove the following from the definition (without derivatives).</p>
+  <ol>
+    <li>$f+g$ is convex on $I$.</li>
+    <li>$h(x)=\max\big(f(x), g(x)\big)$ is convex on $I$.</li>
+    <li>If $\varphi$ is convex and monotonically increasing on an interval $J$ that contains all the values of $f$, then $\varphi\circ f$ is convex on $I$.</li>
+    <li>Deduce that $e^{x^2}$ is convex on $\R$! Also show by an example that the product of two convex functions need not be convex.</li>
+  </ol>
+  <details class="solution">
+    <p>Throughout, let $x_1, x_2\in I$, $t\in\intcc{0}{1}$, and $z=tx_1+(1-t)x_2$.</p>
+    <p><strong>1.</strong> Adding the two defining inequalities gives $(f+g)(z)\le t(f+g)(x_1)+(1-t)(f+g)(x_2)$.</p>
+    <p><strong>2.</strong> Since $f(x_i)\le h(x_i)$ and $t, 1-t\ge0$,
+    $$\begin{aligned}
+    f(z)&\le tf(x_1)+(1-t)f(x_2)\\
+    &\le th(x_1)+(1-t)h(x_2).
+    \end{aligned}$$
+    The same holds for $g(z)$, hence also for the larger of the two, $h(z)$.</p>
+    <p><strong>3.</strong> By the convexity of $f$, $f(z)\le u$, where $u=tf(x_1)+(1-t)f(x_2)$. The number $u$ lies between $f(x_1)$ and $f(x_2)$, so it is in $J$. Since $\varphi$ is increasing, and then since it is convex,
+    $$\begin{aligned}
+    \varphi\big(f(z)\big)&\le\varphi(u)\\
+    &\le t\,\varphi\big(f(x_1)\big)\\
+    &\quad+(1-t)\,\varphi\big(f(x_2)\big).
+    \end{aligned}$$</p>
+    <p><strong>4.</strong> The function $x^2$ is convex on $\R$, and $e^u$ is convex and strictly increasing on $\R$, so by part 3, $e^{x^2}$ is convex. A counterexample for the product: $x$ (linear, hence convex) and $x^2$ are convex, but their product, $x^3$, is not convex on $\R$. For example, for $x_1=-2$, $x_2=0$, $t=\frac12$ we get $(-1)^3=-1 \gt \frac{-8+0}{2}=-4$, that is, the graph rises above the chord.</p>
+    <p>(In part 3, monotonicity cannot be dropped: for $f(x)=x^2$ and $\varphi(u)=-u$, the function $\varphi$ is convex, being linear, but $\varphi\circ f=-x^2$ is concave.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="proof">
+  <p>Prove that if $a, b, c\in\intcc{0}{1}$, then
+  $$a^2+b^2+c^2\le a^2b+b^2c+c^2a+1.$$</p>
+  <details class="hint"><p>Consider the difference of the two sides as a function of $a$, with $b$ and $c$ fixed. Is this function convex?</p></details>
+  <details class="solution">
+    <p>Let $E(a,b,c)=a^2+b^2+c^2-a^2b-b^2c-c^2a-1$. We need to show that $E\le 0$ on the cube.</p>
+    <p><strong>Idea.</strong> If $b$ and $c$ are fixed, then
+    $$\begin{aligned}
+    E&=(1-b)\,a^2-c^2\,a\\
+    &\quad+(b^2+c^2-b^2c-1)
+    \end{aligned}$$
+    is a function of $a$ of degree at most two, with leading coefficient $1-b\ge0$. This is a convex function (if $b=1$, it is linear, which is also convex). So by the corollary on the maximum of a convex function, $E(a,b,c)\le\max\big(E(0,b,c),\,E(1,b,c)\big)$. Hence there is an $a'\in\{0,1\}$ such that $E(a,b,c)\le E(a',b,c)$.</p>
+    <p>The same argument works for $b$: for fixed $a'$ and $c$, $E$ is a convex function of $b$ of the form $(1-c)b^2-a'^2b+\dots$. Similarly for $c$: for fixed $a'$ and $b'$, $E$ is a convex function of $c$ of the form $(1-a')c^2-b'^2c+\dots$. Thus
+    $$\begin{aligned}
+    E(a,b,c)&\le E(a',b,c)\\
+    &\le E(a',b',c)\le E(a',b',c')
+    \end{aligned}$$
+    for suitable values $a',b',c'\in\{0,1\}$. So it suffices to check the $8$ vertices of the cube. If all three variables are $0$ or all three are $1$, then $E=-1$. If exactly one variable is $1$, then $E=1-1=0$, because every mixed term is $0$. If exactly two variables are $1$, then among the mixed terms $a^2b$, $b^2c$, $c^2a$ exactly one equals $1$, namely the one containing both of them (the three terms correspond to the three different pairs of variables), so $E=2-1-1=0$. Hence always $E\le0$.</p>
+    <p>(For example, for $a=1$, $b=0$, $c=1$ we get $E=1+0+1-0-0-1-1=0$: equality holds at several vertices.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3">
+  <p>Prove that among all $n$-gons inscribed in a circle of radius $1$, the regular $n$-gon has the largest perimeter, and that this perimeter is $2n\sin\frac\pi n$. What is this largest perimeter for $n=12$? (Three decimal places are enough.)</p>
+  <div class="check" data-answer="6*(sqrt(6)-sqrt(2))" data-tol="1e-3"></div>
+  <details class="hint"><p>Follow the derivation we saw for the triangle: express the sides in terms of the central angles of the arcs between the vertices!</p></details>
+  <details class="solution">
+    <p>Let the vertices be $A_1, A_2, \dots, A_n$, in this order around the circle, and let $2x_i$ be the central angle of the arc $A_iA_{i+1}$ (the arc not containing the other vertices), where $A_{n+1}=A_1$. The arcs cover the circle, so $2x_1+\dots+2x_n=2\pi$, that is, $x_1+\dots+x_n=\pi$, and $0 \lt x_i \lt \pi$. As we saw for the triangle (isosceles triangle, the altitude bisects the chord), $A_iA_{i+1}=2\sin x_i$, even if $2x_i\ge\pi$. Since $\sin$ is strictly concave on $\intcc{0}{\pi}$, Jensen's inequality gives, for the perimeter $K$,
+    $$\begin{aligned}
+    K=2\sum_{i=1}^n\sin x_i&\le 2n\sin\frac{x_1+\dots+x_n}{n}\\
+    &=2n\sin\frac\pi n,
+    \end{aligned}$$
+    with equality if and only if all the arcs are equal. In that case the sides are equal, and so are the angles (at each vertex, the same two isosceles triangles meet), so the polygon is regular.</p>
+    <p>For $n=12$, $\sin\frac{\pi}{12}=\sin 15^\circ=\sin(45^\circ-30^\circ)=\frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2}-\frac{\sqrt2}{2}\cdot\frac12=\frac{\sqrt6-\sqrt2}{4}$. Thus
+    $$\begin{aligned}
+    K_{\max}&=24\cdot\frac{\sqrt6-\sqrt2}{4}\\
+    &=6\big(\sqrt6-\sqrt2\big)\approx6.212.
+    \end{aligned}$$
+    (For comparison: the circumference of the circle is $2\pi\approx6.283$. As $n$ grows, the perimeters of the regular $n$-gons get closer and closer to it.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>The function $f$ is convex on all of $\R$ and bounded above: there is an $M$ such that $f(x)\le M$ for every $x$. Prove that $f$ is constant!</p>
+  <details class="hint"><p>If $f(x) \lt f(y)$ for some $x \lt y$, what does the three-chord lemma say about the points to the right of $y$?</p></details>
+  <details class="solution">
+    <p>Suppose, for contradiction, that $f$ is not constant. Then there are two points $x \lt y$ with $f(x)\ne f(y)$.</p>
+    <p><strong>Case 1: $f(x) \lt f(y)$.</strong> Let $m=s(x,y) \gt 0$. For any $w \gt y$, the three-chord lemma applied to the points $x \lt y \lt w$ gives $s(x,y)\le s(x,w)\le s(y,w)$, so $s(y,w)\ge m$, that is,
+    $$f(w)\ge f(y)+m(w-y).$$
+    As $w\to\infty$, the right-hand side grows without bound, so $f(w) \gt M$ for large enough $w$. This is a contradiction.</p>
+    <p><strong>Case 2: $f(x) \gt f(y)$.</strong> Then $m=s(x,y) \lt 0$. For any $w \lt x$, the points $w \lt x \lt y$ give $s(w,x)\le s(w,y)\le s(x,y)=m$, so
+    $$\begin{aligned}
+    f(w)&=f(x)-(x-w)\,s(w,x)\\
+    &\ge f(x)+\abs{m}(x-w).
+    \end{aligned}$$
+    As $w\to-\infty$, this grows without bound, which is again a contradiction.</p>
+    <p>Hence $f$ is constant. (It matters that $f$ is convex on all of $\R$: on $\intoo{0}{\infty}$ the function $-\sqrt x$ is convex and bounded above, yet it is not constant. There the argument of Case 2 breaks down, because $w$ cannot tend to $-\infty$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="USAMO 1974/2">
+  <p>Prove that for all positive real numbers $a, b, c$,
+  $$a^a\,b^b\,c^c\ge(abc)^{\frac{a+b+c}{3}}.$$</p>
+  <details class="hint"><p>Let $S=a+b+c$. Write down the weighted geometric–harmonic mean inequality for the numbers $a, b, c$ with the weights $\frac aS, \frac bS, \frac cS$, as in the example “when the exponent is the variable itself”!</p></details>
+  <details class="solution">
+    <p><strong>How could we come up with this?</strong> The $S$th root of the left-hand side, $\big(a^ab^bc^c\big)^{1/S}=a^{a/S}b^{b/S}c^{c/S}$, is a weighted geometric mean with the weights $\frac aS, \frac bS, \frac cS$. The $S$th root of the right-hand side is $(abc)^{1/3}$, the ordinary geometric mean. We need to find something that fits between them.</p>
+    <p><strong>Solution.</strong> Applying weighted AM–GM to the numbers $\frac1a, \frac1b, \frac1c$ with the weights $\frac aS, \frac bS, \frac cS$:
+    $$\begin{gathered}
+    \frac aS\cdot\frac1a+\frac bS\cdot\frac1b+\frac cS\cdot\frac1c\\
+    =\frac3S\ \ge\ a^{-a/S}\,b^{-b/S}\,c^{-c/S}.
+    \end{gathered}$$
+    Taking reciprocals, $a^{a/S}b^{b/S}c^{c/S}\ge\frac S3$. By the usual AM–GM, $\frac S3=\frac{a+b+c}{3}\ge(abc)^{1/3}$. Chaining these together,
+    $$\big(a^ab^bc^c\big)^{1/S}\ge\frac{a+b+c}{3}\ge(abc)^{1/3},$$
+    and raising both sides to the $S$th power (positive numbers, positive exponent) gives the claim. Equality holds if and only if $a=b=c$.</p>
+    <p><strong>Another solution with logarithms.</strong> Taking logarithms, the claim becomes $3(a\ln a+b\ln b+c\ln c)\ge(a+b+c)(\ln a+\ln b+\ln c)$. Since $\ln$ is increasing, $(a-b)(\ln a-\ln b)\ge0$, and likewise for the other two pairs. Adding the three inequalities gives $2\sum a\ln a-\sum_{x\ne y}x\ln y\ge0$, where the last sum contains the six mixed terms. Adding $\sum a\ln a$ to both sides gives exactly the desired inequality.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$f$ is <strong>convex</strong> on the interval $I$ if $f\big(tx_1+(1-t)x_2\big)\le tf(x_1)+(1-t)f(x_2)$ for all $x_1, x_2\in I$ and $t\in\intcc01$: the graph runs below its chords. It is <strong>concave</strong> if $-f$ is convex.</li>
+    <li>An equivalent condition is the three-chord lemma: the slopes of the chords increase from left to right. Corollary: on a closed interval, a convex function attains its maximum at an endpoint.</li>
+    <li>If $f'$ is monotonically increasing, or $f''\ge0$, then $f$ is convex. If $f'' \gt 0$, then $f$ is strictly convex. For a twice differentiable function: convex $\iff f''\ge0$.</li>
+    <li><strong>Jensen's inequality:</strong> for a convex $f$, $f\big(\frac{x_1+\dots+x_n}{n}\big)\le\frac{f(x_1)+\dots+f(x_n)}{n}$. <strong>Its weighted form:</strong> $f\big(\sum\lambda_ix_i\big)\le\sum\lambda_if(x_i)$, where $\lambda_i\ge0$ and $\sum\lambda_i=1$. Proof: induction. Under strict convexity, equality holds only for equal variables.</li>
+    <li>$\ln$ is concave, and from this we get <strong>weighted AM–GM</strong> with arbitrary real weights: $\sum\lambda_ix_i\ge\prod x_i^{\lambda_i}$.</li>
+    <li>$\sin$ is concave on $\intcc0\pi$, so in a triangle $\sin\alpha+\sin\beta+\sin\gamma\le\frac{3\sqrt3}{2}$. Similar bounds follow for the half-angles, and for the product via the function $\ln\sin$.</li>
+    <li>If $f$ is not convex on its whole domain, check whether the conditions confine the variables to the convex part! If they do not, you need a different idea, such as equalizing two variables, or (at level 7) the tangent line trick.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

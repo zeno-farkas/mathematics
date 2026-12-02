@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Equations on the Integers</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-08">
+<main class="lesson">
+
+<h1>Functional Equations on the Integers</h1>
+<p class="lead">When a function is defined on the integers and takes integer values, we gain tools that are missing over the reals: induction, bounds of the type “there is no integer strictly between two consecutive integers,” divisibility, and primes. In this lesson we organize these tools and practice writing complete solutions, ready for grading, on olympiad problems (IMO, ISL).</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider four questions. Each one is about a function defined on the integers.</p>
+<ol>
+  <li>Is there a function $f\colon \N \to \N$ such that $f\bigl(f(n)\bigr) = n + 2025$ for all $n$? What if $2025$ is replaced by $2026$?</li>
+  <li>Which functions $f\colon \N^+ \to \N^+$ satisfy $f(m) + f(n) \mid m + n$ for all $m$, $n$?</li>
+  <li>Which functions $f\colon \Z \to \Z$ satisfy $f(m + n) = f(m) + f(n) + mn$?</li>
+  <li>Which functions $f\colon \N^+ \to \N^+$ satisfy $m^2 + f(n) \mid m f(m) + n$? (ISL 2013, N1)</li>
+</ol>
+<p>For equations over the reals (in the lesson <a href="7-algebra-07.html">Functional Equations at the Olympiad Level</a>), the main tools were substitution, injectivity and surjectivity, monotonicity, and continuity. These still work here, but in the world of the integers we also have three new and very powerful weapons:</p>
+<ul>
+  <li><strong>Discreteness:</strong> if $a \lt b$ are integers, then $a + 1 \le b$. If the difference of two integers has absolute value less than $1$, they are equal.</li>
+  <li><strong>Induction:</strong> every element of $\N$ can be reached from $0$ (or $1$) in steps of one, and every element of $\Z$ by stepping in both directions.</li>
+  <li><strong>Divisibility:</strong> if $d \mid N$ and $N \ne 0$, then $\abs{d} \le \abs{N}$. If a fixed integer is divisible by arbitrarily large numbers, it must be $0$. There are infinitely many primes, and Fermat's little theorem controls the remainders of their powers.</li>
+</ul>
+<p>We answer all four questions in this lesson. (In short: in the first question the $2025$ version has no solution and the $2026$ version does; the only solution of the second and of the fourth is $f(n) = n$; in the third, $f(n) = cn + \frac{n(n-1)}{2}$ with an arbitrary integer $c$.)</p>
+
+<h2>The Basic Tools</h2>
+<p>Notation as in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a>: $\N = \{0, 1, 2, \ldots\}$ (including $0$), $\N^+ = \{1, 2, 3, \ldots\}$. Solving a functional equation always has two parts: <strong>necessity</strong> (if $f$ is a solution, it can only be one of the listed functions) and <strong>sufficiency</strong> (the listed functions really are solutions).</p>
+
+<div class="box lemma" data-title="strictly increasing functions on the positive integers">
+  <p>If $f\colon \N^+ \to \N^+$ is strictly increasing, then $f(m) - f(n) \ge m - n$ for all $m \gt n$, and $f(n) \ge n$ for all $n$. If $a \lt b$ and $f(b) - f(a) = b - a$, then $f(k + 1) = f(k) + 1$ for all $a \le k \lt b$.</p>
+</div>
+<p>We proved this lemma in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a>: every step increases the value by at least $1$, and if the steps add up to exactly $b - a$, then each step is exactly $1$. A frequently used consequence:</p>
+
+<div class="box cor" data-title="squeezing between two fixed points">
+  <p>If $f\colon \N^+ \to \N^+$ is strictly increasing and $f(a) = a$, $f(b) = b$ for some $a \lt b$, then $f(k) = k$ for all $a \le k \le b$.</p>
+</div>
+<div class="box proof">
+  <p>$f(b) - f(a) = b - a$, so by the lemma every step is $+1$: $f(a + j) = a + j$ for all $0 \le j \le b - a$.</p>
+</div>
+
+<div class="box lemma" data-title="arbitrarily large divisors">
+  <p>If the integer $D$ has arbitrarily large positive divisors (that is, for every $K$ there is a $d \gt K$ with $d \mid D$), then $D = 0$. In particular, if $D$ is divisible by infinitely many distinct primes, then $D = 0$.</p>
+</div>
+<div class="box proof">
+  <p>If $D \ne 0$, every positive divisor $d$ of $D$ would satisfy $d \le \abs{D}$, so there could be no divisor greater than $K = \abs{D}$. The second statement follows from the first, since among infinitely many distinct primes there are arbitrarily large ones.</p>
+</div>
+
+<div class="box lemma" data-title="$f$ commutes with $f \circ f$">
+  <p>If $f\bigl(f(n)\bigr) = g(n)$ for all $n$, then $f\bigl(g(n)\bigr) = g\bigl(f(n)\bigr)$ for all $n$.</p>
+</div>
+<div class="box proof">
+  <p>Group the expression $f\bigl(f(f(n))\bigr)$ in two ways: $f\bigl(\underbrace{f(f(n))}_{g(n)}\bigr) = f\bigl(g(n)\bigr)$ and $\underbrace{f\bigl(f(f(n))\bigr)}_{g \text{ at } f(n)} = g\bigl(f(n)\bigr)$.</p>
+</div>
+<p>This simple observation is the key to equations of the type $f\bigl(f(n)\bigr)$. For example, $f\bigl(f(n)\bigr) = 3n$ gives $f(3n) = 3f(n)$, and $f\bigl(f(n)\bigr) = n + k$ gives $f(n + k) = f(n) + k$: the function “moves together” with the transformation $g$.</p>
+
+<div class="box note" data-title="a classic we build on">
+  <p>As a problem in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a>, we already solved <strong>IMO 1977/6</strong>: if $f\colon \N^+ \to \N^+$ and $f(n + 1) \gt f\bigl(f(n)\bigr)$ for all $n$, then $f(n) = n$. The heart of that solution was proving a stronger statement (“$f(n) \ge k$ for all $n \ge k$”) by induction, and we will see the same pattern in the section on bounds: <em>a lower bound by induction, then squeezing</em>.</p>
+</div>
+
+<h2>Induction and Strict Monotonicity</h2>
+<p>If $f$ is strictly increasing and integer-valued, it has very little room to move: if on some interval it increases by exactly the length of the interval, then every step there is $+1$. The method: compute a few values, find a “self-similarity” rule (e.g. $f(3n) = 3f(n)$), a ladder (e.g. the powers of $3$), and squeeze the stretches between the rungs.</p>
+
+<div class="box example" data-title="$f\bigl(f(n)\bigr) = 3n$, strictly increasing $f$">
+  <p><strong>Problem</strong> (classic). Find all strictly increasing functions $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 3n$ for all $n$.</p>
+  <p>We already solved this problem completely in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a>; here we only recall the concise skeleton suitable for a competition write-up, because the next section builds on it when we drop monotonicity.</p>
+  <p><strong>(1) Initial values.</strong> If $f(1) = 1$, then $f\bigl(f(1)\bigr) = 1 \ne 3$. So $f(1) \ge 2$, and by monotonicity $3 = f\bigl(f(1)\bigr) \gt f(1)$. Hence $f(1) = 2$ and $f(2) = 3$.</p>
+  <p><strong>(2) Self-similarity.</strong> By the commuting lemma, $f(3n) = 3f(n)$. By induction $f(3^k) = 2\cdot 3^k$, and hence $f(2\cdot 3^k) = f\bigl(f(3^k)\bigr) = 3^{k+1}$ for all $k \in \N$.</p>
+  <p><strong>(3) The flat branch.</strong> On the interval $\intcc{3^k}{2\cdot 3^k}$, $f$ increases by exactly the length of the interval ($3^k$), so by the lemma $f(n) = n + 3^k$ there.</p>
+  <p><strong>(4) The steep branch.</strong> If $n = 2\cdot 3^k + j$ ($0 \le j \le 3^k$), then $f(n) = f\bigl(f(3^k + j)\bigr) = 3(3^k + j) = 3n - 3^{k+1}$.</p>
+  <p><strong>(5) Summing up.</strong> Every positive integer lies in one of these intervals, so
+  $$f(n) = \begin{cases} n + 3^k, & 3^k \le n \le 2\cdot 3^k,\\ 3n - 3^{k+1}, & 2\cdot 3^k \le n \le 3^{k+1}. \end{cases}$$</p>
+  <p><strong>(6) Check.</strong> The two branches agree at the common endpoints, the function is increasing on both, and the values of each branch land on the other branch, where substitution gives $f\bigl(f(n)\bigr) = 3n$. <strong>Answer:</strong> there is exactly one solution, the function above.</p>
+  <p><strong>Looking ahead.</strong> Let $n$ be a number not divisible by $3$. If $n = 1$ or $3^k \lt n \lt 2\cdot 3^k$ (the interior of the flat branch), then $f(n)$ is not divisible by $3$ either: $f(1) = 2$, and for $k \ge 1$ we have $n + 3^k \equiv n \pmod 3$. If, however, $2\cdot 3^k \le n \lt 3^{k+1}$ (the steep branch), then $f(n) = 3n - 3^{k+1}$ is divisible by $3$. So the numbers not divisible by $3$ split into two kinds. In the next section we will see that every solution, not only the monotone one, arises from such a split, from a <em>pairing</em>.</p>
+  <p><strong>Remark.</strong> If we look for solutions on $\N$ (so $0$ is in the domain), then $f(0) = 0$: if $f(0) = a \gt 0$, then $f(a) \gt f(0) = a \gt 0$, whereas $f(a) = f\bigl(f(0)\bigr) = 0$. On the positive integers we get the same function as before.</p>
+</div>
+
+<p>Monotonicity and induction together “pin down” the function in other situations too. In the next classic problem, monotonicity meets a multiplicative condition.</p>
+
+<div class="box example" data-title="multiplicative and strictly increasing">
+  <p><strong>Problem</strong> (classic). The function $f\colon \N^+ \to \N^+$ is strictly increasing, $f(2) = 2$, and $f(mn) = f(m)f(n)$ for any two relatively prime $m$, $n$. Prove that $f(n) = n$ for all $n$.</p>
+  <p><strong>How could we come up with this?</strong> Because of squeezing, it suffices to find arbitrarily large fixed points: if $f(a) = a$ and $f(b) = b$, then every number between them is a fixed point. The number $2$ is a fixed point, and $f(2m) = 2f(m)$ for every odd $m$, so twice an odd fixed point is also a fixed point. This is a “doubling” induction; we only need to get it started, and for that we need $f(3)$.</p>
+  <p><strong>(1) $f(1) = 1$.</strong> The number $1$ is relatively prime to itself, so $f(1) = f(1)^2$, that is, $f(1) = 1$.</p>
+  <p><strong>(2) $f(3) = 3$.</strong> By monotonicity $f(3) \gt f(2) = 2$. On the other hand, using factorizations into relatively prime factors and monotonicity,
+  $$\begin{aligned} f(3)\,f(5) &= f(15) \lt f(18)\\ &= f(2)\,f(9) = 2f(9)\\ &\lt 2f(10) = 2f(2)\,f(5)\\ &= 4f(5). \end{aligned}$$
+  Dividing by the positive number $f(5)$ gives $f(3) \lt 4$. So $f(3) = 3$.</p>
+  <p><strong>(3) The doubling step.</strong> Claim: if $N \ge 3$ and $f(k) = k$ for all $k \le N$, then $f(N + 1) = N + 1$. Let $M$ be the largest odd number that is at most $N$; then $M \ge 3$ and $M \ge N - 1$. Since $M$ is odd, $\gcd(2,\,M) = 1$, so $f(2M) = f(2)\,f(M) = 2M$. By squeezing, $f(k) = k$ for all $M \le k \le 2M$. Finally, $2M \ge 2N - 2 \ge N + 1$, because $N \ge 3$.</p>
+  <p><strong>(4) Summing up.</strong> $f(1) = 1$, $f(2) = 2$, $f(3) = 3$, and by step (3) and induction, $f(n) = n$ for all $n$. (Clearly $f(n) = n$ satisfies the conditions.)</p>
+  <p><strong>What should we watch out for?</strong> In step (2), every factorization must be checked for relative primality: $15 = 3 \cdot 5$, $18 = 2\cdot 9$, and $10 = 2 \cdot 5$ are fine, but, for example, $f(4) = f(2)^2$ does <em>not</em> follow from the hypothesis.</p>
+</div>
+
+<h2>The Pairing Argument: Equations of the Type $f\bigl(f(n)\bigr)$</h2>
+<p>As a problem in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a>, we proved the statement of <strong>IMO 1987/4</strong>: there is no $f\colon \N \to \N$ such that $f\bigl(f(n)\bigr) = n + 1987$. The heart of the proof was a pairing: the “left-out” numbers fall into two groups of equal size, so their number is even. Now we show that this argument tells us exactly when a solution exists.</p>
+
+<div class="box thm" data-title="$f\bigl(f(n)\bigr) = n + k$ on the natural numbers">
+  <p>Let $k$ be a positive integer. There exists a function $f\colon \N \to \N$ such that
+  $$f\bigl(f(n)\bigr) = n + k$$
+  for all $n \in \N$ if and only if $k$ is even.</p>
+</div>
+<div class="box proof">
+  <p><strong>If $k$ is even,</strong> then $f(n) = n + \frac k2$ is a solution: $f\bigl(f(n)\bigr) = n + \frac k2 + \frac k2 = n + k$.</p>
+  <p><strong>If there is a solution, then $k$ is even.</strong> Let $f$ be a solution. Then $f$ is injective: $f(a) = f(b)$ implies $a + k = f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr) = b + k$. Let $f(\N)$ denote the range of $f$. By the equation, $f\bigl(f(\N)\bigr) = \{k, k + 1, k + 2, \ldots\}$, and clearly $f\bigl(f(\N)\bigr) \subseteq f(\N) \subseteq \N$. Let
+  $$A = \N \setminus f(\N), \qquad B = f(\N) \setminus f\bigl(f(\N)\bigr).$$
+  $A$ and $B$ are disjoint, and their union is $\N \setminus f\bigl(f(\N)\bigr) = \{0, 1, \ldots, k - 1\}$, so $\abs{A} + \abs{B} = k$. We show that $f$ maps $A$ bijectively onto $B$.</p>
+  <ul>
+    <li><em>$f(A) \subseteq B$.</em> If $a \in A$, then $f(a) \in f(\N)$. If we had $f(a) \in f\bigl(f(\N)\bigr)$, that is, $f(a) = f\bigl(f(m)\bigr)$, then injectivity would give $a = f(m) \in f(\N)$, a contradiction.</li>
+    <li><em>Every element of $B$ is the image of an element of $A$.</em> If $y \in B$, then $y = f(c)$ for some $c$. If $c \in f(\N)$, then $y \in f\bigl(f(\N)\bigr)$, a contradiction. So $c \in A$.</li>
+    <li>$f$ is <em>injective</em> on $A$ too, since it is injective on all of $\N$.</li>
+  </ul>
+  <p>Thus $f$ is a bijection between $A$ and $B$, so $\abs{A} = \abs{B}$, and $k = 2\abs{A}$ is even.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 160" role="img" aria-label="A solution of the equation f(f(n)) = n + 4: 0 and 2 are in the set A, 1 and 3 are in the set B; f maps 0 to 1 and 2 to 3.">
+    <defs>
+      <marker id="nyil-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/>
+      </marker>
+      <marker id="nyil-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/>
+      </marker>
+    </defs>
+    <!-- numbers 0..9 -->
+    <g font-size="16" text-anchor="middle" fill="currentColor">
+      <circle cx="40" cy="90" r="16" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="90" cy="90" r="16" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <circle cx="140" cy="90" r="16" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="190" cy="90" r="16" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <circle cx="240" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="290" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="340" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="390" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="440" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <text x="40" y="96">0</text><text x="90" y="96">1</text><text x="140" y="96">2</text><text x="190" y="96">3</text>
+      <text x="240" y="96">4</text><text x="290" y="96">5</text><text x="340" y="96">6</text><text x="390" y="96">7</text><text x="440" y="96">8</text>
+      <text x="485" y="96" fill="var(--fg-muted)">…</text>
+    </g>
+    <!-- f: A -> B -->
+    <path d="M44,73 Q65,48 86,73" fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#nyil-a)"/>
+    <path d="M144,73 Q165,48 186,73" fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#nyil-a)"/>
+    <!-- f: B -> f(f(N)) -->
+    <path d="M94,107 Q165,150 236,107" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#nyil-m)"/>
+    <path d="M194,107 Q265,150 336,107" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#nyil-m)"/>
+    <g font-size="17" fill="currentColor">
+      <text x="20" y="20" fill="var(--blue)">A = {0, 2}</text>
+      <text x="140" y="20" fill="var(--orange)">B = {1, 3}</text>
+      <text x="265" y="20" fill="var(--fg-muted)">f(f(ℕ)) = {4, 5, 6, …}</text>
+      <text x="65" y="52" text-anchor="middle" fill="var(--blue)" font-style="italic">f</text>
+      <text x="165" y="52" text-anchor="middle" fill="var(--blue)" font-style="italic">f</text>
+      <text x="165" y="150" text-anchor="middle" fill="var(--fg-muted)" font-style="italic">f</text>
+      <text x="265" y="150" text-anchor="middle" fill="var(--fg-muted)" font-style="italic">f</text>
+    </g>
+  </svg>
+  <figcaption>A solution of $f\bigl(f(n)\bigr) = n + 4$: $f(4j) = 4j + 1$, $f(4j + 1) = 4j + 4$, $f(4j + 2) = 4j + 3$, $f(4j + 3) = 4j + 6$. The values never taken are $A = \{0,\,2\}$, the values reached “only once” are $B = \{1,\,3\}$; $f$ pairs $A$ with $B$ (blue arrows), so $\abs{A} + \abs{B} = 4$ is necessarily even.</figcaption>
+</figure>
+
+<div class="box note" data-title="why is the argument so general?">
+  <p>The proof used only one thing: $f$ is injective, and $\N \setminus f\bigl(f(\N)\bigr)$ is <em>finite with an odd number of elements</em>. In the same way one can show, for example, that there is no $f\colon \N^+ \to \N^+$ with $f\bigl(f(n)\bigr) = n + 3$. If, however, the left-out set is infinite (for $f\bigl(f(n)\bigr) = 3n$, for example, it is the set of numbers not divisible by $3$), counting gives no contradiction; in that case, as we will see shortly, the pairing gives exactly the <em>construction</em> of the solutions. (We study the equation $f\bigl(f(n)\bigr) = n + k$ on $\Z$ in Problem 8; there is no “left-out” set there, so a different argument is needed.)</p>
+</div>
+
+<p>Pairing does more than prove impossibility: it also <em>describes</em> the solutions. Let's see what is left of the equation $f\bigl(f(n)\bigr) = 3n$ if we drop monotonicity.</p>
+
+<div class="box example" data-title="all solutions of $f\bigl(f(n)\bigr) = 3n$">
+  <p><strong>Problem.</strong> Describe all functions $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 3n$ for all $n$ (we do not require monotonicity).</p>
+  <p><strong>Idea.</strong> Let $M$ be the set of positive integers not divisible by $3$. Every positive integer can be written uniquely in the form $3^a m$, where $a \in \N$ and $m \in M$. Since $f(3n) = 3f(n)$, it suffices to know $f$ on $M$. We conjecture that the elements of $M$ are arranged in <em>pairs</em>: $u \mapsto v \mapsto 3u$.</p>
+  <p><strong>Necessity.</strong> $f$ is injective ($f(a) = f(b) \Rightarrow 3a = 3b$), and $f(3n) = 3f(n)$. Let $u \in M$, and write $f(u)$ in the form $3^e w$ ($w \in M$).</p>
+  <ul>
+    <li>If $e \ge 2$, then $3u = f\bigl(f(u)\bigr) = f(3^e w) = 3^e f(w)$, so $u = 3^{e-1} f(w)$ is divisible by $3$, a contradiction.</li>
+    <li>If $e = 1$, then $3u = f(3w) = 3f(w)$, so $f(w) = u$.</li>
+  </ul>
+  <p>So every $u \in M$ is of exactly one of two kinds: a <em>first member</em> if $f(u) \in M$; a <em>second member</em> if $f(u) = 3w$, where $w \in M$ and $f(w) = u$. If $u$ is a first member and $v = f(u)$, then $f(v) = 3u$, so $v$ is a second member, and its partner is $u$. If $v$ is a second member with partner $w$, then $f(w) = v \in M$, so $w$ is a first member, and $f(w) = v$. By injectivity, every element has a unique partner. Thus $M$ splits into disjoint ordered pairs $(u, v)$ with $f(u) = v$ and $f(v) = 3u$, and hence
+  $$\begin{gathered} f(3^a u) = 3^a v, \qquad f(3^a v) = 3^{a+1} u\\ (a \in \N). \end{gathered}$$</p>
+  <p><strong>Sufficiency.</strong> Conversely, if we split $M$ arbitrarily into ordered pairs $(u, v)$ and define $f$ by the formulas above, then $f$ is well defined (every number can be written uniquely in the form $3^a m$, and $m$ appears in exactly one pair), and
+  $$\begin{aligned} f\bigl(f(3^a u)\bigr) &= f(3^a v) = 3^{a+1} u,\\ f\bigl(f(3^a v)\bigr) &= f(3^{a+1} u) = 3^{a+1} v. \end{aligned}$$</p>
+  <p><strong>Answer.</strong> The solutions correspond exactly to the ways of splitting $M$ into ordered pairs, so there are infinitely many solutions. The strictly increasing solution is the pairing that pairs every $u \in M$ with $3^k \lt u \lt 2\cdot 3^k$ with $u + 3^k$ (and $1$ with $2$).</p>
+</div>
+
+<figure class="geo" data-bbox="-1.6,60,19.6,-27" data-ratio="0.95" data-keepaspect="false" data-axis="true" data-hint="Set the slider p (which pairing), and choose a number with the slider n.">
+  <script type="text/geo">
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
+    yt.generateLabelText = (t, z, v) => { const x = v ?? yt.getDistanceFromZero(z, t); return x < -1e-9 ? '' : gen(t, z, v); };
+    const xt = b.defaultAxes.x.defaultTicks, genx = xt.generateLabelText.bind(xt);
+    xt.generateLabelText = (t, z, v) => { const x = v ?? xt.getDistanceFromZero(z, t); return x < -1e-9 ? '' : genx(t, z, v); };
+    // n = 3^a * m, m not divisible by 3; depending on the pairing, m is a first or a second member
+    const split = n => { let a = 0, m = n; while (m % 3 === 0) { m /= 3; a++; } return [a, m]; };
+    const info = (p, m) => {           // [is it a first member, its partner]
+      if (p === 1) { let k = 1; while (3 * k <= m) k *= 3; return m < 2 * k ? [true, m + k] : [false, m - k]; }
+      if (p === 2) return m % 3 === 1 ? [true, m + 1] : [false, m - 1];
+      return m % 3 === 2 ? [true, m - 1] : [false, m + 1];
+    };
+    const F = (p, n) => { const [a, m] = split(n); const [first, q] = info(p, m); return first ? 3 ** a * q : 3 ** (a + 1) * q; };
+    const sp = b.create('slider', [[1, -9], [8, -9], [1, 1, 3]], {name: 'p', snapWidth: 1, precision: 0});
+    const sn = b.create('slider', [[1, -15.5], [8, -15.5], [1, 5, 18]], {name: 'n', snapWidth: 1, precision: 0});
+    const p = () => Math.round(sp.Value()), n = () => Math.round(sn.Value());
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    for (let k = 1; k <= 18; k++) {
+      b.create('point', [k, () => F(p(), k)], {name: '', fixed: true, size: 3, highlight: false, showInfobox: false,
+        strokeColor: () => info(p(), split(k)[1])[0] ? C.blue : C.red,
+        fillColor: () => info(p(), split(k)[1])[0] ? C.blue : C.red});
+    }
+    b.create('point', [() => n(), () => F(p(), n())], {name: '', fixed: true, size: 6, fillColor: 'none', strokeColor: C.green, strokeWidth: 2, highlight: false, showInfobox: false});
+    const names = ['', 'p = 1: monotone (u ↔ u + 3^k)', 'p = 2: 3j+1 → 3j+2', 'p = 3: 3j+2 → 3j+1'];
+    b.create('text', [0.4, 55, () => names[p()]], {fontSize: 14, strokeColor: C.fg, fixed: true});
+    b.create('text', [0.4, -21.5, () => 'f(' + n() + ') = ' + F(p(), n()) + ',  f(' + F(p(), n()) + ') = ' + F(p(), F(p(), n())) + ' = 3·' + n()], {fontSize: 14, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>The points of three different solutions of $f\bigl(f(n)\bigr) = 3n$ for $n = 1, \ldots, 18$. Blue: a number of the form $3^a u$ (a multiple of a first member); red: of the form $3^a v$ (a multiple of a second member). Of the three, only the pairing $p = 1$ gives a strictly increasing function; for $p = 2$ we already have $f(4) = 5 \lt 6 = f(3)$.</figcaption>
+</figure>
+
+<div class="box method" data-title="equations like $f\bigl(f(n)\bigr) = g(n)$">
+  <ul>
+    <li>Injectivity usually follows from the equation immediately (if $g$ is injective).</li>
+    <li>Write down the commuting relation: $f\bigl(g(n)\bigr) = g\bigl(f(n)\bigr)$. This gives $f(n + k) = f(n) + k$, $f(3n) = 3f(n)$, and so on.</li>
+    <li>Look at the “orbits” of $g$ ($n, g(n), g(g(n)), \ldots$): $f$ maps orbits to orbits, and applying it twice moves one step forward. The orbits (or the “left-out” elements) are arranged in <em>pairs</em>.</li>
+    <li>For impossibility: an odd number of elements would have to be paired. For a construction: give a pairing, and check both kinds of elements.</li>
+  </ul>
+</div>
+
+<h2>Divisibility Functional Equations</h2>
+<p>When the condition is a divisibility ($f(m) + f(n) \mid m + n$, $f(n)^p \equiv n \pmod{f(p)}$, etc.), two new ideas work alongside the usual substitutions.</p>
+<ul>
+  <li><strong>Values at primes.</strong> If a prime $p$ appears in the condition (or we substitute $p$ or $p - 1$), then $f(p)$ can only be one of the few divisors of $p$. This gives us infinitely many “known” values.</li>
+  <li><strong>Infinitely many good values ⇒ a formula.</strong> If we know $f(m)$ for infinitely many $m$, then for a fixed $n$ the condition gives a divisibility in which the divisor is arbitrarily large but the dividend depends only on $n$, and this forces the dividend to be $0$.</li>
+</ul>
+
+<div class="box example" data-title="$f(m) + f(n) \mid m + n$">
+  <p><strong>Problem</strong> (classic). Find all functions $f\colon \N^+ \to \N^+$ such that $f(m) + f(n) \mid m + n$ for all positive integers $m$, $n$.</p>
+  <p><strong>(1) Upper bound.</strong> $m = n$: $2f(n) \mid 2n$, so $f(n) \mid n$, and hence $f(n) \le n$. In particular, $f(1) = 1$.</p>
+  <p><strong>(2) Values at primes.</strong> Let $p$ be a prime, $m = p - 1$, $n = 1$ (if $p = 2$, then $m = 1$, which is also allowed): $f(p - 1) + 1 \mid p$. Since $f(p - 1) + 1 \ge 2$ and the only divisors of $p$ are $1$ and $p$, we get $f(p - 1) + 1 = p$, that is, $f(p - 1) = p - 1$.</p>
+  <p><strong>(3) Infinitely many fixed points.</strong> Since there are infinitely many primes, $f(m) = m$ for infinitely many $m$. Fix an arbitrary $n$, and let $m$ be such a fixed point. Then $m + f(n) \mid m + n$, and hence
+  $$\begin{aligned} m + f(n) &\mid (m + n) - \bigl(m + f(n)\bigr)\\ &= n - f(n). \end{aligned}$$
+  Here $n - f(n) \ge 0$ is a fixed number, while the divisor can be arbitrarily large. By the “arbitrarily large divisors” lemma, $n - f(n) = 0$.</p>
+  <p><strong>(4) Check.</strong> For $f(n) = n$ we get $m + n \mid m + n$. ✓</p>
+  <p><strong>Answer.</strong> $f(n) = n$.</p>
+</div>
+
+<p>In the next problem, <a href="../6/6-number-theory-02.html">Fermat's little theorem</a> “links” the values at primes to all the other values: if $f(q) = q$ for a prime $q$, then $f(n)^q \equiv f(n) \pmod q$ gives $f(n) \equiv n \pmod q$ for all $n$.</p>
+
+<div class="box example" data-title="Fermat at the primes">
+  <p><strong>Problem</strong> (a classic TST problem). Find all functions $f\colon \N^+ \to \N^+$ such that for every positive integer $n$ and every prime $p$,
+  $$f(n)^p \equiv n \pmod{f(p)}.$$</p>
+  <p><strong>How could we come up with this?</strong> The modulus is $f(p)$, so it makes sense to determine $f(p)$ first, and for that $n = p$ is the natural choice. After that, Fermat's little theorem “gets rid of” the exponent $p$.</p>
+  <p><strong>(1) $f(p) \in \{1,\,p\}$.</strong> $n = p$: $f(p)^p \equiv p \pmod{f(p)}$. The left side is divisible by $f(p)$, so $f(p) \mid p$, and hence $f(p) = 1$ or $f(p) = p$.</p>
+  <p>Let $S$ be the set of primes $q$ with $f(q) = q$.</p>
+  <p><strong>(2) If $q \in S$, then $f(n) \equiv n \pmod q$ for all $n$.</strong> The condition with $p = q$ gives $f(n)^q \equiv n \pmod q$; by Fermat's little theorem $f(n)^q \equiv f(n) \pmod q$, so $f(n) \equiv n \pmod q$.</p>
+  <p><strong>(3) Cases.</strong></p>
+  <ul>
+    <li><em>$S$ is empty.</em> Then $f(p) = 1$ for every prime, the modulus is $1$, and the condition always holds. Solutions: every $f$ with $f(p) = 1$ for every prime $p$ (with $f$ arbitrary at all other values).</li>
+    <li><em>$S$ is infinite.</em> For a fixed $n$, $f(n) - n$ is divisible by every element of $S$, that is, by infinitely many primes, so by the lemma $f(n) = n$.</li>
+    <li><em>$S$ is finite and nonempty.</em> If $p \notin S$ is a prime, then $f(p) = 1$, and by (2) $1 = f(p) \equiv p \pmod q$ for every $q \in S$. Suppose that $S$ contains an odd $q$. Let $P$ be the product of the elements of $S$, and $N = P - 1 \ge q - 1 \ge 2$. No prime divisor of $N$ belongs to $S$ (if some $s \in S$ divided $N$, it would also divide $P - N = 1$), so every prime factor of $N$ is $\equiv 1 \pmod q$, and hence $N \equiv 1 \pmod q$. On the other hand, $q \mid P$ gives $N \equiv -1 \pmod q$. So $q \mid 2$, which is impossible for odd $q$. Hence $S = \{2\}$: $f(2) = 2$, $f(p) = 1$ for every odd prime $p$, and by (2) $f(n) \equiv n \pmod 2$ for all $n$.</li>
+  </ul>
+  <p><strong>(4) Check.</strong></p>
+  <ul>
+    <li>$f(n) = n$: $n^p \equiv n \pmod p$ is Fermat's little theorem. ✓</li>
+    <li>$f(p) = 1$ for every prime: the modulus is $1$. ✓</li>
+    <li>$f(2) = 2$, $f(p) = 1$ for odd primes, $f(n) \equiv n \pmod 2$: for odd $p$ the modulus is $1$; for $p = 2$, $f(n)^2 \equiv f(n) \equiv n \pmod 2$, since a number and its square have the same parity. ✓</li>
+  </ul>
+  <p><strong>Answer.</strong> Three families: (a) $f(n) = n$; (b) $f(p) = 1$ for every prime, arbitrary elsewhere; (c) $f(2) = 2$, $f(p) = 1$ for every odd prime, and $f(n) \equiv n \pmod 2$ for all $n$.</p>
+  <p><strong>What should we watch out for?</strong> The “strange” families (b) and (c) are easy to forget, yet they are solutions too. The case analysis ($S$ empty, finite, infinite) is what makes the solution complete.</p>
+</div>
+
+<div class="box warn" data-title="divisibility and zero">
+  <p>The inference $d \mid N \Rightarrow d \le N$ is valid only for $N \gt 0$! Every number divides $0$. That is why in step (3) of the <a href="#example-4">example $f(m) + f(n) \mid m + n$</a> we did not say “$m + f(n) \le n - f(n)$, a contradiction,” but rather that the nonnegative number $n - f(n)$ can only be $0$. If the sign of the dividend is unknown, work with absolute values: $d \mid N$, $N \ne 0 \Rightarrow \abs{d} \le \abs{N}$.</p>
+</div>
+
+<h2>Cauchy-Like Equations on the Integers</h2>
+<p>For additive functions on $\Z$ ($g(m + n) = g(m) + g(n)$), we saw in the lesson <a href="../6/6-algebra-07.html">Functional Equations: The Basics</a> that $g(n) = g(1)\cdot n$: no monotonicity or continuity is needed here, because every integer can be reached from $1$ by addition and subtraction. Related equations can be handled in two ways: by <em>recursion</em> (substituting $n = 1$, then induction in both directions), or by reducing them to Cauchy's equation with a <em>suitable shift</em>. We have already seen both methods in the lesson Functional Equations: The Basics: recursion in <a href="../6/6-algebra-07.html#example-2">Example 2</a>, and the shift in the section on Cauchy's equation (for this very equation, and then in the method “reduction to Cauchy's equation”). What is new here is that the particular solution must be integer-valued (see the warning after the example).</p>
+
+<div class="box example" data-title="$f(m + n) = f(m) + f(n) + mn$">
+  <p><strong>Problem.</strong> Find all functions $f\colon \Z \to \Z$ such that for all integers $m$, $n$,
+  $$f(m + n) = f(m) + f(n) + mn.$$</p>
+  <p><strong>Approach 1: recursion.</strong> $m = n = 0$: $f(0) = 2f(0)$, that is, $f(0) = 0$. Let $c = f(1)$. Substituting $n = 1$ gives $f(m + 1) = f(m) + c + m$. By induction, for $m \ge 0$,
+  $$f(m) = cm + \frac{m(m-1)}{2}:$$
+  this holds for $m = 0$, and if it holds for $m$, then $f(m + 1) = cm + \frac{m(m-1)}{2} + c + m = c(m+1) + \frac{(m+1)m}{2}$. For negative numbers, substitute $n = -m$: $0 = f(0) = f(m) + f(-m) - m^2$, so for $m \ge 0$,
+  $$\begin{aligned} f(-m) &= m^2 - cm - \frac{m(m-1)}{2}\\ &= c(-m) + \frac{(-m)(-m-1)}{2}, \end{aligned}$$
+  that is, the same formula holds.</p>
+  <p><strong>Approach 2: a shift.</strong> Let's look for a simple “particular solution.” The term $mn$ is reminiscent of the identity $(m + n)^2 = m^2 + 2mn + n^2$, which suggests subtracting $n^2/2$, but that is not always an integer. The integer-valued $h(n) = n(n-1)/2$ also works, because
+  $$h(m + n) - h(m) - h(n) = mn.$$
+  So $g = f - h$ is integer-valued and additive: $g(m + n) = g(m) + g(n)$. Hence $g(n) = cn$, and $f(n) = cn + \frac{n(n-1)}{2}$.</p>
+  <p><strong>Check.</strong> By the property of $h$ above, $f(m + n) - f(m) - f(n) = c(m + n - m - n) + mn = mn$. ✓ For every $c \in \Z$, $f$ is integer-valued, because $n(n-1)$ is the product of two consecutive integers and hence even.</p>
+  <p><strong>Answer.</strong> $f(n) = cn + \frac{n(n-1)}{2}$, where $c$ is an arbitrary integer.</p>
+</div>
+
+<figure class="geo small" data-bbox="-7.5,42,7.5,-26" data-ratio="0.9" data-keepaspect="false" data-axis="true" data-hint="Set the sliders c, m, and n.">
+  <script type="text/geo">
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
+    yt.generateLabelText = (t, z, v) => { const x = v ?? yt.getDistanceFromZero(z, t); return x < -9 ? '' : gen(t, z, v); };
+    const sc = b.create('slider', [[-6, -12], [1, -12], [-3, 1, 3]], {name: 'c', snapWidth: 1, precision: 0});
+    const sm = b.create('slider', [[-6, -16.5], [1, -16.5], [-3, 2, 3]], {name: 'm', snapWidth: 1, precision: 0});
+    const sn = b.create('slider', [[-6, -21], [1, -21], [-3, -1, 3]], {name: 'n', snapWidth: 1, precision: 0});
+    const c = () => Math.round(sc.Value()), m = () => Math.round(sm.Value()), n = () => Math.round(sn.Value());
+    const f = k => c() * k + k * (k - 1) / 2;
+    b.create('functiongraph', [x => c() * x + x * (x - 1) / 2, -6.3, 6.3], {strokeColor: C.muted, strokeWidth: 1, dash: 2, highlight: false});
+    for (let k = -6; k <= 6; k++) b.create('point', [k, () => f(k)], {name: '', fixed: true, size: 2, color: C.fg, highlight: false, showInfobox: false});
+    b.create('point', [() => m(), () => f(m())], {name: '', fixed: true, size: 5, color: C.blue, highlight: false, showInfobox: false});
+    b.create('point', [() => n(), () => f(n())], {name: '', fixed: true, size: 5, color: C.orange, highlight: false, showInfobox: false});
+    b.create('point', [() => m() + n(), () => f(m() + n())], {name: '', fixed: true, size: 6, fillColor: 'none', strokeColor: C.green, strokeWidth: 2, highlight: false, showInfobox: false});
+    const s = v => v < 0 ? '(−' + (-v) + ')' : String(v), t = v => v < 0 ? '−' + (-v) : String(v);
+    b.create('text', [-7, 38, () => 'f(m)+f(n)+mn = ' + t(f(m())) + ' + ' + s(f(n())) + ' + ' + s(m() * n())], {fontSize: 13, strokeColor: C.fg, fixed: true});
+    b.create('text', [-7, 33, () => '= ' + t(f(m()) + f(n()) + m() * n()) + ' = f(' + t(m() + n()) + ')'], {fontSize: 13, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>The values of the solution $f(n) = cn + \frac{n(n-1)}{2}$ for $-6 \le n \le 6$ (the dashed curve is only for illustration). Blue: $f(m)$; orange: $f(n)$; green circle: $f(m + n)$. The label shows that $f(m) + f(n) + mn$ always equals $f(m + n)$.</figcaption>
+</figure>
+
+<div class="box warn" data-title="the shift must be integer-valued too">
+  <p>Had we written $g(n) = f(n) - n^2/2$, then $g$ would not be integer-valued, and the statement about additive functions $\Z \to \Z$ could not be applied verbatim (although it is also true for additive functions $\Z \to \Q$). Always look for a particular solution that stays within the given codomain, or state precisely which set the auxiliary function $g$ maps into.</p>
+</div>
+
+<div class="box example" data-title="IMO 2019/1">
+  <p><strong>Problem</strong> (IMO 2019, Problem 1). Find all functions $f\colon \Z \to \Z$ such that for all integers $a$, $b$,
+  $$f(2a) + 2f(b) = f\bigl(f(a + b)\bigr).$$</p>
+  <p><strong>How could we come up with this?</strong> The right side depends only on $a + b$. If on the left side we “shift” units between $a$ and $b$, the right side does not change, and this gives information about the differences of neighboring values. The awkward $f\bigl(f(\ldots)\bigr)$ we eliminate with a special substitution.</p>
+  <p>Let $P(a, b)$ denote the equation at $(a, b)$.</p>
+  <p><strong>(1) Eliminating the double $f$.</strong> $P(0, b)$: $f\bigl(f(b)\bigr) = f(0) + 2f(b)$ for all $b$. Using this with $b \to a + b$, $P(a, b)$ can be written as
+  $$f(2a) + 2f(b) = f(0) + 2f(a + b). \tag{$*$}$$</p>
+  <p><strong>(2) Constant difference.</strong> $(*)$ at $a = 1$, $b = n$, that is, $P(1, n)$:
+  $$f(n + 1) - f(n) = \frac{f(2) - f(0)}{2} =: d$$
+  for all $n \in \Z$. The left side is an integer, so $d$ is too. By induction in both directions, $f(n) = dn + c$, where $c = f(0)$.</p>
+  <p><strong>(3) The coefficients.</strong> Substituting back, with $s = a + b$:
+  $$\begin{aligned} f(2a) + 2f(b) &= 2ds + 3c,\\ f\bigl(f(s)\bigr) &= d^2 s + dc + c. \end{aligned}$$
+  This must hold for every $s$ (for all $a$, $b$). $s = 0$: $3c = dc + c$; $s = 1$: $2d + 3c = d^2 + dc + c$; their difference gives $2d = d^2$, so $d = 0$ or $d = 2$. If $d = 0$, then $3c = c$, so $c = 0$. If $d = 2$, then $3c = 3c$, so $c$ is arbitrary.</p>
+  <p><strong>(4) Check.</strong> $f \equiv 0$ clearly works. For $f(n) = 2n + c$ the left side is $4a + c + 4b + 2c = 4(a + b) + 3c$, and the right side is $2\bigl(2(a + b) + c\bigr) + c = 4(a + b) + 3c$. ✓</p>
+  <p><strong>Answer.</strong> $f(n) = 0$ for all $n$, or $f(n) = 2n + c$ for some integer $c$.</p>
+  <p><strong>What should we watch out for?</strong> Step (2) gives a <em>necessary</em> condition; substituting back narrows down the values of $d$ and $c$. The solution $f \equiv 0$ from the branch $d = 0$ is easy to forget.</p>
+</div>
+
+<h2>Bounds and Growth</h2>
+<p>For integer-valued functions, bounds often “collapse” into equalities. The most common patterns:</p>
+<ul>
+  <li><strong>Divisor and dividend.</strong> If $d \mid N$ and $0 \lt N$, then $d \le N$; if moreover $N \lt 2d$, then $N = d$.</li>
+  <li><strong>Neighboring integers.</strong> If $\abs{x - y} \lt 1$ for integers $x$, $y$, then $x = y$; if $\abs{x - y} \lt 2$ and $x \ne y$, then $x - y = \pm 1$.</li>
+  <li><strong>A lower bound by induction.</strong> As in IMO 1977/6: if the smaller values are already “taken,” then $f(n) \ge n$, and the condition forces equality.</li>
+  <li><strong>A growth contradiction.</strong> If $f$ is bounded (for example, periodic) but the condition demands arbitrarily large values, we reach a contradiction for large $n$.</li>
+</ul>
+
+<div class="box example" data-title="ISL 2013, N1">
+  <p><strong>Problem</strong> (ISL 2013, N1). Find all functions $f\colon \N^+ \to \N^+$ such that for all positive integers $m$, $n$,
+  $$m^2 + f(n) \mid m f(m) + n.$$</p>
+  <p><strong>How could we come up with this?</strong> The divisor grows like $m^2$, the dividend only like $m f(m)$. A fixed small $m$ gives an upper bound on $f(n)$, and the substitution $m = n$ gives a lower bound.</p>
+  <p><strong>(1) $f(2) = 2$.</strong> $m = n = 2$: $4 + f(2) \mid 2f(2) + 2$. The dividend is positive and less than twice the divisor: $2f(2) + 2 \lt 2\bigl(4 + f(2)\bigr)$. So the quotient is $1$: $2f(2) + 2 = 4 + f(2)$, that is, $f(2) = 2$.</p>
+  <p><strong>(2) Upper bound.</strong> $m = 2$: $4 + f(n) \mid 4 + n$, and since $4 + n \gt 0$, we get $4 + f(n) \le 4 + n$, that is, $f(n) \le n$.</p>
+  <p><strong>(3) Lower bound.</strong> $m = n$: $n^2 + f(n) \mid n f(n) + n$, so $n^2 + f(n) \le n f(n) + n$, which rearranges to
+  $$(n - 1)\bigl(n - f(n)\bigr) \le 0.$$
+  For $n \ge 2$ this gives $f(n) \ge n$. Together with step (2), $f(n) = n$ for all $n \ge 2$; for $n = 1$, step (2) gives $f(1) \le 1$, that is, $f(1) = 1$.</p>
+  <p><strong>(4) Check.</strong> $m^2 + n \mid m^2 + n$. ✓ <strong>Answer:</strong> $f(n) = n$.</p>
+</div>
+
+<p>In the next IMO problem all three bounding patterns come up: the principle of neighboring integers, the contradiction of a periodic (hence bounded) function at a large argument, and the rigidity of an injective sequence made of $\pm 1$ steps.</p>
+
+<div class="box example" data-title="IMO 2009/5">
+  <p><strong>Problem</strong> (IMO 2009, Problem 5). Find all functions $f\colon \N^+ \to \N^+$ such that for all positive integers $a$, $b$ there exists a (nondegenerate) triangle with sides
+  $$a, \quad f(b), \quad f\bigl(b + f(a) - 1\bigr).$$</p>
+  <p>The condition for a nondegenerate triangle: each side is less than the sum of the other two.</p>
+  <p><strong>(1) $f(1) = 1$.</strong> $a = 1$: for the sides $1$, $f(b)$, $f\bigl(b + f(1) - 1\bigr)$ we have $f(b) \lt 1 + f\bigl(b + f(1) - 1\bigr)$ and vice versa, so the difference of the two integers has absolute value less than $1$, and they are equal. Let $t = f(1) - 1$; then $f(b + t) = f(b)$ for all $b$. If $t \ge 1$, then $f$ would be periodic, so it would take only the values $f(1), \ldots, f(t)$; let $K$ be their maximum. Choosing $a = 2K$ leads to the contradiction $2K \lt f(b) + f\bigl(b + f(a) - 1\bigr) \le 2K$. So $t = 0$ and $f(1) = 1$.</p>
+  <p><strong>(2) $f$ is an involution.</strong> $b = 1$: for the sides $a$, $1$, $f\bigl(f(a)\bigr)$, the same argument gives $f\bigl(f(a)\bigr) = a$. Hence $f$ is a bijection: it is injective, because $f(x) = f(y) \Rightarrow x = f\bigl(f(x)\bigr) = f\bigl(f(y)\bigr) = y$, and surjective, because $a = f\bigl(f(a)\bigr)$.</p>
+  <p><strong>(3) Steps of $\pm 1$.</strong> Let $z = f(2)$. Since $f(1) = 1$ and $f$ is injective, $z \ge 2$. $a = 2$: for the sides $2$, $f(b)$, $f(b + z - 1)$ we have $\abs{f(b + z - 1) - f(b)} \lt 2$, and the two values are different (by injectivity, since $z - 1 \ge 1$), so
+  $$f(b + z - 1) = f(b) \pm 1 \quad \text{for all } b.$$</p>
+  <p><strong>(4) All the steps go up.</strong> Let $x_k = f\bigl(1 + k(z - 1)\bigr)$, $k = 0, 1, 2, \ldots$ Then $x_0 = 1$, consecutive terms differ by $\pm 1$, and the terms are pairwise distinct (injectivity). By induction $x_k = k + 1$: $x_1 \in \{0,\,2\}$, but $0$ is not a value, so $x_1 = 2$; if $x_{k-1} = k$ and $x_k = k + 1$, then $x_{k+1} \in \{k,\,k + 2\}$, and $k$ is already taken, so $x_{k+1} = k + 2$.</p>
+  <p><strong>(5) $z = 2$.</strong> For $k = z - 1$ we get $f\bigl(1 + (z - 1)^2\bigr) = z = f(2)$, so by injectivity $1 + (z - 1)^2 = 2$, that is, $z = 2$. Then by (4), $f(1 + k) = k + 1$ for all $k \ge 0$: $f(n) = n$.</p>
+  <p><strong>(6) Check.</strong> For the sides $a$, $b$, $a + b - 1$ we have $a + b \gt a + b - 1$, $a + (a + b - 1) \gt b$, and $b + (a + b - 1) \gt a$, since $a, b \ge 1$. ✓ <strong>Answer:</strong> $f(n) = n$.</p>
+</div>
+
+<details class="more"><summary>Going further: why the $\pm 1$ walk?</summary>
+  <p>Step (4) is a general observation that is useful elsewhere too: a sequence of integers whose consecutive terms differ by $1$ and which never takes the same value twice is necessarily <em>monotone</em> (if it stepped up once and then down, it would return to an earlier value). If, in addition, it is bounded below and starts from the smallest possible value, it can only go up.</p>
+</details>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="checklist for functional equations on the integers">
+  <ol>
+    <li><strong>State the answer at the start.</strong> “The solutions are $f(n) = n$ and …”: this way the grader knows what you need to prove.</li>
+    <li><strong>Labeled substitutions.</strong> At every step, write down what you substituted: “Let $P(m, n)$ denote the assertion; from $P(2, n)$ …”. Check that the substituted value lies in the domain (there is no $0$ in $\N^+$, and no $p - 1 = 0$).</li>
+    <li><strong>State the induction explicitly.</strong> Write down the exact inductive claim (often stronger than what you eventually use), the base case, and the inductive step. “And so on” is not a proof.</li>
+    <li><strong>A complete case analysis.</strong> In divisibility problems the small divisors ($f(p) = 1$) produce the “strange” solutions; do not discard them without justification.</li>
+    <li><strong>Infinitely many values.</strong> If you use the fact that there are infinitely many good $m$, say why (e.g. there are infinitely many primes), and which lemma turns the difference into $0$.</li>
+    <li><strong>Check.</strong> Substitute every function you found back into the equation. Omitting this typically costs points in a competition, and if a family is “suspiciously” large, this is often exactly where an error comes to light.</li>
+  </ol>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="a formula guessed from small cases, without proof">
+  <p>“$f(1) = 1$, $f(2) = 2$, $f(3) = 3$, so $f(n) = n$” is a conjecture, not a proof. In the multiplicative example, the whole work was to extend the conjecture to every number by the doubling induction.</p>
+</div>
+<div class="box warn" data-title="the monotone solution is not all the solutions">
+  <p>The equation $f\bigl(f(n)\bigr) = 3n$ has exactly one <em>strictly increasing</em> solution, but infinitely many solutions in all. If the problem does not state monotonicity, you may not assume it.</p>
+</div>
+<div class="box warn" data-title="finitely many moduli are not enough">
+  <p>If $f(n) \equiv n \pmod q$ is known only for finitely many $q$, it does <em>not</em> follow that $f(n) = n$ (see family (c) in the Fermat example, where only $\pmod 2$ holds). You need infinitely many (or arbitrarily large) moduli.</p>
+</div>
+<div class="box warn" data-title="the conditions of the pairing argument">
+  <p>Pairing requires injectivity (otherwise two elements could map to the same element), and it requires the left-out set to be finite: for an infinite set, “an even number of elements” is meaningless.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>The strictly increasing function $f\colon \N^+ \to \N^+$ satisfies $f\bigl(f(n)\bigr) = 3n$ for all $n$. For which $n$ is $f(n) = 2026$?</p>
+  <div class="check" data-answer="1297" data-label="$n =$"></div>
+  <details class="hint"><p>What values does $f$ take on the flat branch ($3^k \le n \le 2\cdot 3^k$), and what values on the steep branch ($2\cdot 3^k \le n \le 3^{k+1}$)?</p></details>
+  <details class="solution">
+    <p><strong>The ranges of the branches.</strong> On the flat branch $f(n) = n + 3^k$, and $n$ runs through the integers of $\intcc{3^k}{2\cdot 3^k}$, so $f$ takes <em>every</em> integer of the interval $\intcc{2\cdot 3^k}{3^{k+1}}$. On the steep branch $f(n) = 3n - 3^{k+1}$, and $n$ runs through the integers of $\intcc{2\cdot 3^k}{3^{k+1}}$, so $f$ takes only the multiples of $3$ in the interval $\intcc{3^{k+1}}{2\cdot 3^{k+1}}$.</p>
+    <p><strong>The question.</strong> $3^6 = 729$, $2\cdot 3^6 = 1458$, $3^7 = 2187$, so $2026 \in \intcc{1458}{2187} = \intcc{2\cdot 3^6}{3^7}$. This is the range of the flat branch with $k = 6$ (the values of the steep branches lie in $\intcc{729}{1458}$ and in $\intcc{2187}{4374}$, so they cannot give $2026$). So $n + 729 = 2026$, that is, $n = 1297$; indeed $729 \le 1297 \le 1458$. Since $f$ is strictly increasing, no other $n$ is possible.</p>
+    <p>(In the same way one sees that, for example, $1000$ is not a value: it lies in $\intcc{729}{1458}$, where only multiples of $3$ are values.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The function $f\colon \Z \to \Z$ satisfies $f(m + n) = f(m) + f(n) + mn$ for all integers $m$, $n$, and $f(2) = 5$. What is $f(-10)$?</p>
+  <div class="check" data-answer="35" data-label="$f(-10) =$"></div>
+  <details class="solution">
+    <p>By the worked example, $f(n) = cn + \frac{n(n-1)}{2}$. From $f(2) = 2c + 1 = 5$ we get $c = 2$. Then
+    $$\begin{aligned} f(-10) &= 2\cdot(-10) + \frac{(-10)\cdot(-11)}{2}\\ &= -20 + 55 = 35. \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one.)</p>
+  <ul class="mc">
+    <li>There is an $f\colon \N \to \N$ such that $f\bigl(f(n)\bigr) = n + 2025$.</li>
+    <li data-correct>There is an $f\colon \N \to \N$ such that $f\bigl(f(n)\bigr) = n + 2026$.</li>
+    <li>There is a strictly increasing $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 2n$.</li>
+    <li data-correct>There is an $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 2n$.</li>
+  </ul>
+  <details class="solution">
+    <p>By the theorem, $f\bigl(f(n)\bigr) = n + k$ is solvable on $\N$ exactly for even $k$: $2025$ is odd (no solution), and $2026$ is even ($f(n) = n + 1013$ works). The equation $f\bigl(f(n)\bigr) = 2n$ has a solution, but no strictly increasing one; we prove both in Problem 7.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>Find all functions $f\colon \N^+ \to \N^+$ such that $p \mid f(n)^p - n$ for every positive integer $n$ and every prime $p$.</p>
+  <details class="hint"><p>What does Fermat's little theorem say about the remainder of $f(n)^p$ modulo $p$?</p></details>
+  <details class="solution">
+    <p>By Fermat's little theorem, $f(n)^p \equiv f(n) \pmod p$, so the condition is equivalent to $p \mid f(n) - n$ for every prime $p$. So for a fixed $n$, $f(n) - n$ is divisible by infinitely many primes, and by the “arbitrarily large divisors” lemma, $f(n) - n = 0$.</p>
+    <p>Check: for $f(n) = n$, $p \mid n^p - n$ is exactly Fermat's little theorem. The only solution is $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Find all functions $f\colon \Z \to \Z$ such that for all integers $m$, $n$,
+  $$f\bigl(m + f(n)\bigr) = f(m) + n.$$</p>
+  <details class="hint"><p>Prove injectivity, then determine $f(0)$ and $f\bigl(f(n)\bigr)$.</p></details>
+  <details class="solution">
+    <p><strong>Injectivity.</strong> If $f(n_1) = f(n_2)$, then for any $m$, $f(m) + n_1 = f\bigl(m + f(n_1)\bigr) = f\bigl(m + f(n_2)\bigr) = f(m) + n_2$, so $n_1 = n_2$.</p>
+    <p><strong>$f(0) = 0$.</strong> $n = 0$: $f\bigl(m + f(0)\bigr) = f(m)$; by injectivity $m + f(0) = m$, so $f(0) = 0$. Next, $m = 0$: $f\bigl(f(n)\bigr) = n$.</p>
+    <p><strong>Additivity.</strong> Replacing $n$ by $f(k)$ in the equation: $f\bigl(m + f(f(k))\bigr) = f(m) + f(k)$, that is, $f(m + k) = f(m) + f(k)$ for all integers $m$, $k$. Additive functions $\Z \to \Z$ have the form $f(n) = cn$ (with $c = f(1)$).</p>
+    <p><strong>The value of $c$.</strong> $f\bigl(f(n)\bigr) = c^2 n = n$, so $c^2 = 1$, $c = \pm 1$.</p>
+    <p><strong>Check.</strong> $f(n) = n$: $m + n = m + n$. ✓ $f(n) = -n$: $f(m - n) = -m + n = f(m) + n$. ✓</p>
+    <p><strong>Answer:</strong> $f(n) = n$ and $f(n) = -n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="classic">
+  <p>Find all functions $f\colon \N^+ \to \N^+$ such that for every positive integer $n$,
+  $$f(n) + f\bigl(f(n)\bigr) + f\Bigl(f\bigl(f(n)\bigr)\Bigr) = 3n.$$</p>
+  <details class="hint"><p>$f$ is injective. By strong induction, assume that $f(k) = k$ for all $k \lt n$. Why is each of the three terms then at least $n$?</p></details>
+  <details class="solution">
+    <p><strong>Injectivity.</strong> If $f(a) = f(b)$, then the left side is the same for $a$ and $b$, so $3a = 3b$.</p>
+    <p><strong>Strong induction.</strong> Claim: $f(n) = n$. Assume that $f(k) = k$ for all $k \lt n$ (for $n = 1$ this assumption is vacuous).</p>
+    <p>First: if $m \ge n$, then $f(m) \ge n$. Indeed, if $f(m) = k \lt n$, then $f(k) = k = f(m)$, and by injectivity $m = k \lt n$, a contradiction.</p>
+    <p>Hence $f(n) \ge n$; since $f(n) \ge n$, applying the previous statement to $m = f(n)$ gives $f\bigl(f(n)\bigr) \ge n$; in the same way $f\Bigl(f\bigl(f(n)\bigr)\Bigr) \ge n$. Three terms, each at least $n$, add up to $3n$, so each is exactly $n$; in particular, $f(n) = n$.</p>
+    <p><strong>Check.</strong> $n + n + n = 3n$. ✓ The only solution is $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>a) Prove that there is no strictly increasing $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 2n$ for all $n$.<br>
+  b) Give a (non-monotone) function $f\colon \N^+ \to \N^+$ such that $f\bigl(f(n)\bigr) = 2n$.</p>
+  <details class="hint"><p>b) Follow the example about all solutions of $f\bigl(f(n)\bigr) = 3n$: pair up the odd numbers.</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> For a strictly increasing $f$, $f(n) \ge n$ for all $n$. Let $a = f(1)$. If $a = 1$, then $f\bigl(f(1)\bigr) = 1 \ne 2$. So $a \ge 2$, and $2 = f(a) \ge a \ge 2$, that is, $a = 2$ and $f(2) = 2$. But then $f\bigl(f(2)\bigr) = f(2) = 2 \ne 4$, a contradiction.</p>
+    <p><strong>b)</strong> Pair up the odd numbers as $(4j + 1,\ 4j + 3)$, $j \in \N$. Every positive integer can be written uniquely in the form $2^a m$ with $m$ odd; let
+    $$\begin{aligned} f\bigl(2^a(4j + 1)\bigr) &= 2^a(4j + 3),\\ f\bigl(2^a(4j + 3)\bigr) &= 2^{a+1}(4j + 1). \end{aligned}$$
+    Check: $f\Bigl(f\bigl(2^a(4j + 1)\bigr)\Bigr) = f\bigl(2^a(4j + 3)\bigr) = 2^{a+1}(4j + 1)$ ✓, and $f\Bigl(f\bigl(2^a(4j + 3)\bigr)\Bigr) = f\bigl(2^{a+1}(4j + 1)\bigr) = 2^{a+1}(4j + 3)$ ✓. The first few values: $f(1) = 3$, $f(2) = 6$, $f(3) = 2$, $f(4) = 12$, so it is indeed not monotone.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="proof">
+  <p>Let $k$ be a positive integer. Prove that there exists a function $f\colon \Z \to \Z$ such that $f\bigl(f(n)\bigr) = n + k$ for every integer $n$ if and only if $k$ is even.</p>
+  <details class="hint"><p>The left-out-set argument does not work here ($\Z$ “has no beginning”). Use the commuting relation $f(n + k) = f(n) + k$, and look at what $f$ does to the residue classes modulo $k$.</p></details>
+  <details class="solution">
+    <p><strong>Even $k$.</strong> $f(n) = n + \frac k2$ is a solution.</p>
+    <p><strong>Necessity.</strong> By the commuting lemma, $f(n + k) = f(n) + k$ for all $n$, and from this, by induction in both directions, $f(n + tk) = f(n) + tk$ for all $t \in \Z$ (in the negative direction: $f(n) = f\bigl((n - k) + k\bigr) = f(n - k) + k$). Therefore the remainder of $f(n)$ modulo $k$ depends only on the remainder of $n$: for $r \in \{0, 1, \ldots, k - 1\}$, let $\sigma(r)$ be the remainder of $f(r)$. Then $f(n) \equiv \sigma(r) \pmod k$ for every $n \equiv r$.</p>
+    <p>From the equation, $\sigma\bigl(\sigma(r)\bigr) \equiv f\bigl(f(r)\bigr) = r + k \equiv r$, so $\sigma$ is a map of the set $\{0, \ldots, k - 1\}$ to itself that fixes everything when applied twice. <em>It has no fixed point:</em> if $\sigma(r) = r$, that is, $f(r) = r + jk$ for some integer $j$, then
+    $$\begin{aligned} r + k &= f\bigl(f(r)\bigr) = f(r + jk)\\ &= f(r) + jk = r + 2jk, \end{aligned}$$
+    that is, $2j = 1$, which is impossible. So $\sigma$ splits the $k$ remainders into disjoint two-element pairs $\{r, \sigma(r)\}$ (if $\sigma(r) = s$, then $\sigma(s) = r$ and $s \ne r$). Hence $k$ is even.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="ISL 2004, N3">
+  <p>Find all functions $f\colon \N^+ \to \N^+$ such that for all positive integers $m$, $n$,
+  $$f(m)^2 + f(n) \mid (m^2 + n)^2.$$</p>
+  <details class="hint"><p>First determine $f(1)$, then use the substitution $n = p - 1$ ($p$ prime) to find the possible values of $f(p - 1)$. A bound rules out the bad option.</p></details>
+  <details class="hint"><p>If $f(a) = a$, then modulo $a^2 + f(n)$ we have $a^2 \equiv -f(n)$.</p></details>
+  <details class="solution">
+    <p><strong>(1) $f(1) = 1$.</strong> $m = n = 1$: $f(1)\bigl(f(1) + 1\bigr) \mid 4$. The only product of two consecutive positive integers that divides $4$ is $1\cdot 2$, so $f(1) = 1$.</p>
+    <p><strong>(2) Two special cases.</strong> $m = 1$: $1 + f(n) \mid (1 + n)^2$. $n = 1$: $f(m)^2 + 1 \mid (m^2 + 1)^2$.</p>
+    <p><strong>(3) Values at primes.</strong> Let $p$ be a prime and $n = p - 1$ (if $p = 2$, this is $n = 1$, where we already know the result): $1 + f(p - 1) \mid p^2$, and $1 + f(p - 1) \ge 2$, so $f(p - 1) = p - 1$ or $f(p - 1) = p^2 - 1$. In the latter case, the second statement of (2) with $m = p - 1$ gives
+    $$(p^2 - 1)^2 + 1 \mid \bigl((p - 1)^2 + 1\bigr)^2.$$
+    However, $p^2 - 1 \gt p^2 - 2p + 2 = (p - 1)^2 + 1 \gt 0$, because $2p \gt 3$, so (squaring positive numbers)
+    $$\begin{aligned} (p^2 - 1)^2 + 1 &\gt (p^2 - 1)^2\\ &\gt \bigl((p - 1)^2 + 1\bigr)^2 \gt 0, \end{aligned}$$
+    that is, the divisor is greater than the positive dividend, a contradiction. So $f(p - 1) = p - 1$ for every prime $p$: there are infinitely many fixed points $a$.</p>
+    <p><strong>(4) Every $n$.</strong> For a fixed $n$ and a fixed point $a = p - 1$, we have $a^2 + f(n) \mid (a^2 + n)^2$. Modulo $a^2 + f(n)$ we have $a^2 \equiv -f(n)$, so $(a^2 + n)^2 \equiv \bigl(n - f(n)\bigr)^2$, that is,
+    $$a^2 + f(n) \mid \bigl(n - f(n)\bigr)^2.$$
+    The divisor can be arbitrarily large while the right side is fixed, so $\bigl(n - f(n)\bigr)^2 = 0$ and $f(n) = n$.</p>
+    <p><strong>(5) Check.</strong> $m^2 + n \mid (m^2 + n)^2$. ✓ <strong>Answer:</strong> $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="IMO 2011/5">
+  <p>The function $f\colon \Z \to \N^+$ satisfies $f(m - n) \mid f(m) - f(n)$ for all integers $m$, $n$. Prove that if $f(m) \le f(n)$, then $f(m) \mid f(n)$.</p>
+  <details class="hint"><p>The case $f(m) = f(n)$ is obvious. If $f(m) \lt f(n)$, then the condition at $(m, n)$ gives an upper bound on $f(m - n)$ (the dividend is not $0$!).</p></details>
+  <details class="hint"><p>Also write the condition at $(m, m - n)$: then $f(n)$ is the divisor.</p></details>
+  <details class="solution">
+    <p>Let $P(m, n)$ denote the statement $f(m - n) \mid f(m) - f(n)$. If $f(m) = f(n)$, then $f(m) \mid f(n)$ is obvious. So let $f(m) \lt f(n)$.</p>
+    <p><strong>(1) An upper bound on $f(m - n)$.</strong> $P(m, n)$: $f(m - n) \mid f(m) - f(n)$, and here the dividend is not $0$. By the principle “$d \mid N$, $N \ne 0 \Rightarrow \abs{d} \le \abs{N}$,”
+    $$f(m - n) \le f(n) - f(m) \lt f(n).$$</p>
+    <p><strong>(2) $f(m - n) = f(m)$.</strong> $P(m, m - n)$: the difference of the arguments is $m - (m - n) = n$, so
+    $$f(n) \mid f(m) - f(m - n).$$
+    Here $f(m)$ and $f(m - n)$ are both positive integers less than $f(n)$, so the absolute value of their difference is less than $f(n)$. If the difference were not $0$, then $f(n)$ could not divide it. So $f(m - n) = f(m)$.</p>
+    <p><strong>(3) Finishing.</strong> Substituting back into $P(m, n)$ gives $f(m) = f(m - n) \mid f(m) - f(n)$, and since $f(m) \mid f(m)$, it follows that $f(m) \mid f(n)$. ✓</p>
+    <p><strong>What should we watch out for?</strong> The proof uses only two substitutions and the principle “divisor $\le$ nonzero dividend”; the difficulty is finding the right second substitution ($m - n$ in place of $n$), which makes $f(n)$ the divisor. Singling out the case $f(m) \ne f(n)$ is needed so that the dividend in step (1) is not $0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="ISL 2015, A2">
+  <p>Find all functions $f\colon \Z \to \Z$ such that for all integers $x$, $y$,
+  $$f\bigl(x - f(y)\bigr) = f\bigl(f(x)\bigr) - f(y) - 1.$$</p>
+  <details class="hint"><p>Find a point $z$ where $f(z) = -1$ (try the substitution $x = 0$, $y = f(0)$). This lets you express $f\bigl(f(x)\bigr)$.</p></details>
+  <details class="hint"><p>Once you know $f\bigl(f(x)\bigr) = f(x + 1)$, try the substitution $x = f(y) - 1$.</p></details>
+  <details class="solution">
+    <p>Let $P(x, y)$ denote the equation at $(x, y)$.</p>
+    <p><strong>(1) A value of $-1$.</strong> $P\bigl(0, f(0)\bigr)$: $f\bigl(-f(f(0))\bigr) = f\bigl(f(0)\bigr) - f\bigl(f(0)\bigr) - 1 = -1$. Let $z = -f\bigl(f(0)\bigr)$; then $f(z) = -1$.</p>
+    <p><strong>(2) $f\bigl(f(x)\bigr) = f(x + 1)$.</strong> $P(x, z)$: $f(x + 1) = f\bigl(f(x)\bigr) + 1 - 1 = f\bigl(f(x)\bigr)$.</p>
+    <p><strong>(3) Constant difference.</strong> So $P(x, y)$ takes the form $f\bigl(x - f(y)\bigr) = f(x + 1) - f(y) - 1$. Its special case $P\bigl(f(y) - 1, y\bigr)$ is
+    $$\begin{aligned} f(-1) &= f\bigl(f(y)\bigr) - f(y) - 1\\ &= f(y + 1) - f(y) - 1. \end{aligned}$$
+    So $f(y + 1) - f(y) = f(-1) + 1 =: A$ for all $y$, and by induction in both directions $f(x) = Ax + B$ ($B = f(0)$, $A$ an integer).</p>
+    <p><strong>(4) Coefficients.</strong> Substituting back:
+    $$\begin{aligned} \text{LHS} &= A(x - Ay - B) + B,\\ \text{RHS} &= A(Ax + B) + B\\ &\quad - (Ay + B) - 1. \end{aligned}$$
+    Simplifying: left side $= Ax - A^2 y - AB + B$, right side $= A^2 x - Ay + AB - 1$. The difference of the substitutions $x = y = 0$ and $x = 1$, $y = 0$ gives $A = A^2$, so $A \in \{0,\,1\}$ (and then the coefficients of $y$ agree as well). The constant terms give $B(1 - 2A) = -1$: for $A = 0$, $B = -1$; for $A = 1$, $B = 1$.</p>
+    <p><strong>(5) Check.</strong> $f \equiv -1$: left side $-1$, right side $-1 + 1 - 1 = -1$. ✓ $f(x) = x + 1$: left side $x - y - 1 + 1 = x - y$, right side $x + 2 - (y + 1) - 1 = x - y$. ✓</p>
+    <p><strong>Answer:</strong> $f(x) = -1$ for all $x$, or $f(x) = x + 1$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>On the integers, the main tools are <strong>discreteness</strong> ($a \lt b \Rightarrow a + 1 \le b$), <strong>induction</strong> (in both directions on $\Z$), <strong>divisibility</strong>, and <strong>primes</strong>.</li>
+    <li><strong>Monotonicity:</strong> for a strictly increasing $f\colon \N^+ \to \N^+$, $f(n) \ge n$, and every number between two fixed points is a fixed point (squeezing). The strictly increasing solution of $f\bigl(f(n)\bigr) = 3n$ is piecewise linear, with breakpoints at $3^k$ and $2\cdot 3^k$.</li>
+    <li><strong>$f\bigl(f(n)\bigr) = g(n)$:</strong> $f$ commutes with $g$; by the pairing argument, $f\bigl(f(n)\bigr) = n + k$ is solvable on $\N$ (and on $\Z$ too) exactly for even $k$. All solutions of $f\bigl(f(n)\bigr) = 3n$ correspond to the pairings of the numbers not divisible by $3$.</li>
+    <li><strong>Divisibility:</strong> determine $f(p)$ at the primes (often with Fermat's little theorem), get infinitely many known values, and then: if a fixed number is divisible by arbitrarily large numbers, it is $0$.</li>
+    <li><strong>Cauchy-like equations on $\Z$:</strong> recursion ($n = 1$) and induction in both directions, or subtracting an integer-valued particular solution; e.g. $f(m + n) = f(m) + f(n) + mn \iff f(n) = cn + \frac{n(n-1)}{2}$.</li>
+    <li><strong>Bounds:</strong> divisor $\le$ positive dividend; integers that differ by less than $1$ are equal; a bounded (periodic) function contradicts large values.</li>
+    <li>In the write-up: the answer up front, every substitution named, the induction stated, a complete case analysis, and a check at the end.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

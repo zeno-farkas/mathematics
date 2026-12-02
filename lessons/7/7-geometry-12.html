@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Geometric Inequalities</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometry-12">
+<main class="lesson">
+
+<h1>Advanced Geometric Inequalities</h1>
+<p class="lead">We sharpen three weapons to olympiad level. The first is the reflection bound, which proves the Erdős–Mordell inequality. The second is Ptolemy's inequality, which bounds a sum by a single distance. The third is the $R$, $r$, $s$ dictionary, which translates triangle inequalities into algebra, where the Ravi substitution and Schur's inequality do the work. At the end we step out into space as well, and state the isoperimetric inequality.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In $1935$ Paul Erdős posed the following conjecture as a problem. If $P$ is a point inside a triangle, then the sum of the distances from $P$ to the vertices is at least twice the sum of its distances to the lines of the sides. The statement looks innocent, and equality holds exactly at the center of an equilateral triangle. Yet it took two years before Louis Mordell and David Barrow proved it. The short proof known today hinges on a single idea: <em>reflect the point $P$ across the angle bisector</em>.</p>
+<p>Most olympiad geometric inequalities fall into one of the following three types, and each calls for a different tool.</p>
+<ul>
+  <li><strong>A point and a triangle</strong> (distances to the vertices and to the sides): area bounds, reflection, projection.</li>
+  <li><strong>Sums of distances, sums of products</strong>: Ptolemy's inequality, which bounds a weighted sum of two distances by a single distance.</li>
+  <li><strong>The sides and the classical quantities</strong> ($R$, $r$, $s$, the area $T$, the altitudes): the $R$, $r$, $s$ dictionary, the Ravi substitution, and algebraic inequalities (AM–GM, Schur).</li>
+</ul>
+
+<h2>What We Build On</h2>
+<ul>
+  <li>The area $T$ of a triangle: $T = rs = \dfrac{abc}{4R}$, and Heron's formula: $T^2 = s(s-a)(s-b)(s-c)$, where $s$ is the semiperimeter (<a href="../5/5-geometry-02.html">5-geometry-02</a>, <a href="../5/5-geometry-04.html">5-geometry-04</a>).</li>
+  <li>Euler's inequality: $R \ge 2r$, with equality only for an equilateral triangle (<a href="../6/6-geometry-05.html">6-geometry-05</a>).</li>
+  <li>The Ravi substitution: $a = y+z$, $b = z+x$, $c = x+y$, where $x = s-a$, $y = s-b$, $z = s-c$ are positive (<a href="../6/6-geometry-09.html">6-geometry-09</a>).</li>
+  <li>Ptolemy's inequality: for any four points $A$, $B$, $C$, $D$, we have $AB\cdot CD + BC\cdot DA \ge AC\cdot BD$. Equality holds if and only if the points lie on a circle in this cyclic order, or lie on a line with exactly one of $B$ and $D$ between $A$ and $C$ (<a href="../7/7-geometry-03.html">7-geometry-03</a>, by inversion).</li>
+  <li>Schur's inequality: for $a, b, c \ge 0$ we have $\sum a(a-b)(a-c) \ge 0$ and $\sum a^2(a-b)(a-c)\ge 0$, with equality when $a=b=c$, or when two of the variables are equal and the third is $0$ (<a href="../7/7-algebra-02.html">7-algebra-02</a>).</li>
+  <li>The distance formula for inversion: $A'B' = \dfrac{\rho^2\cdot AB}{OA\cdot OB}$ (<a href="../7/7-geometry-02.html">7-geometry-02</a>).</li>
+</ul>
+
+<h2>The Erdős–Mordell Inequality</h2>
+<p>We use the following notation throughout. The sides of triangle $ABC$ are $a = BC$, $b = CA$, $c = AB$. The feet of the perpendiculars from the point $P$ to the lines $BC$, $CA$, $AB$ are $D$, $E$, $F$, respectively. Thus $PD$, $PE$, $PF$ are the distances from $P$ to the three side lines.</p>
+
+<div class="box thm" data-title="Erdős–Mordell inequality">
+  <p>If $P$ lies inside triangle $ABC$ or on its boundary, then
+  $$PA + PB + PC \ge 2\,(PD + PE + PF).$$
+  Equality holds if and only if the triangle is equilateral and $P$ is its center.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,5.3,6.6,-1.1" data-hint="Move the vertices and the red point P! Inside the triangle the ratio is never less than 2.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 14;
+    const A = b.create('point', [1.5, 4.3], {name: 'A', label: {offset: [-6, 12]}});
+    const B = b.create('point', [0, 0], {name: 'B', label: {offset: [-16, -6]}});
+    const Cc = b.create('point', [5.8, 0], {name: 'C', label: {offset: [8, -6]}});
+    const P = b.create('point', [2.3, 1.4], {name: 'P', color: C.red, label: {offset: [8, 12]}});
+    [[A, B], [B, Cc], [Cc, A]].forEach(([U, V]) => b.create('line', [U, V], {strokeColor: C.muted, strokeWidth: 1, dash: 2, ...fx}));
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.06, borders: {strokeColor: C.fg, strokeWidth: 1.6, highlight: false}, highlight: false, hasInnerPoints: false});
+    const foot = (U, V) => {
+      const ux = V.X() - U.X(), uy = V.Y() - U.Y();
+      const t = ((P.X() - U.X()) * ux + (P.Y() - U.Y()) * uy) / (ux * ux + uy * uy);
+      return [U.X() + t * ux, U.Y() + t * uy];
+    };
+    const ft = (U, V, nm, off) => b.create('point', [() => foot(U, V)[0], () => foot(U, V)[1]],
+      {name: nm, size: 2, color: C.orange, label: {offset: off, strokeColor: C.orange}, ...fx});
+    const D = ft(B, Cc, 'D', [-4, -14]), E = ft(Cc, A, 'E', [8, 8]), F = ft(A, B, 'F', [-18, 6]);
+    [A, B, Cc].forEach(V => b.create('segment', [P, V], {strokeColor: C.blue, strokeWidth: 2, ...fx}));
+    [D, E, F].forEach(V => b.create('segment', [P, V], {strokeColor: C.orange, strokeWidth: 2, ...fx}));
+    const d = (U, V) => Math.hypot(U.X() - V.X(), U.Y() - V.Y());
+    const f = (x) => x.toFixed(2);
+    const cr = (U, V) => (V.X() - U.X()) * (P.Y() - U.Y()) - (V.Y() - U.Y()) * (P.X() - U.X());
+    const inside = () => {
+      const s1 = cr(A, B), s2 = cr(B, Cc), s3 = cr(Cc, A);
+      return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+    };
+    const L = () => d(P, A) + d(P, B) + d(P, Cc), M = () => d(P, D) + d(P, E) + d(P, F);
+    b.create('text', [3.0, 5.0, () => 'PA + PB + PC = ' + f(L())], {fontSize: fs, strokeColor: C.blue, ...fx});
+    b.create('text', [3.0, 4.55, () => '2(PD + PE + PF) = ' + f(2 * M())], {fontSize: fs, strokeColor: C.orange, ...fx});
+    b.create('text', [3.0, 4.1, () => (inside() ? 'ratio: ' : 'P is outside! ratio: ') + f(L() / M())], {fontSize: fs, ...fx});
+  </script>
+  <figcaption>The blue segments are the distances to the vertices, the orange ones the distances to the side lines. The “ratio&rdquo; is the quotient $(PA+PB+PC):(PD+PE+PF)$. Try to bring it close to $2$: for that you need an equilateral triangle, with $P$ dragged to its center. If you move $P$ outside the triangle, the figure warns you, and the ratio can even drop below $2$: try it, for example, beyond side $AC$, toward the upper right corner!</figcaption>
+</figure>
+
+<h3>How could we come up with the proof?</h3>
+<p>We would like to bound a distance to a vertex, say $PA$, from below by the distances $PE$ and $PF$. These are the perpendiculars dropped from $P$ to the two sides that meet at vertex $A$. A natural idea is area. The area of the (possibly nonconvex) quadrilateral $ABPC$ is, on the one hand, $[ABP] + [APC] = \tfrac12(c\cdot PF + b\cdot PE)$, and on the other hand at most $\tfrac12\, AP\cdot BC$, because the “diagonals&rdquo; of the quadrilateral are $AP$ and $BC$. Hence
+$$a\cdot PA \ge b\cdot PE + c\cdot PF.$$
+This is true, but summing fails. After dividing by $a$ and adding cyclically, the coefficient of $PD$ becomes $\frac ab + \frac ac$, which can be less than $2$. We would like each distance to be paired with <em>a number and its reciprocal</em>, because $\frac uv + \frac vu \ge 2$. For that, the roles of $b$ and $c$ in the bound must be swapped. This is exactly what reflection across the angle bisector does: it swaps the lines $AB$ and $AC$ and leaves $PA$ unchanged.</p>
+
+<div class="box lemma" data-title="reflection bound">
+  <p>If $P$ lies inside triangle $ABC$ or on its boundary, then
+  $$a\cdot PA \ge c\cdot PE + b\cdot PF.$$
+  If $P \ne A$, equality holds if and only if $AP'\perp BC$, where $P'$ is the reflection of $P$ across the bisector of the angle at $A$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 285" role="img" aria-label="Triangle ABC, the point P, and its reflection P' across the angle bisector from A. The distance from P' to line AB equals the distance from P to line AC, and vice versa. Line AP' meets side BC at X; the perpendiculars from B and C to line AP' are dotted.">
+    <polygon points="130,30 30,250 370,250" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="130" y1="30" x2="174.8" y2="250" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <line x1="130" y1="30" x2="94.6" y2="250" stroke="var(--green)" stroke-width="2.2"/>
+    <line x1="94.6" y1="250" x2="92.9" y2="260.1" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="30" y1="250" x2="92.9" y2="260.1" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="2 3"/>
+    <line x1="370" y1="250" x2="101.5" y2="206.8" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="2 3"/>
+    <line x1="215" y1="165" x2="104.6" y2="187.5" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="1 3"/>
+    <line x1="215" y1="165" x2="243.4" y2="134" stroke="var(--red)" stroke-width="2.4"/>
+    <line x1="215" y1="165" x2="93.7" y2="109.9" stroke="var(--blue)" stroke-width="2.4"/>
+    <line x1="104.6" y1="187.5" x2="66.3" y2="170.1" stroke="var(--red)" stroke-width="2.4"/>
+    <line x1="104.6" y1="187.5" x2="194.7" y2="89.3" stroke="var(--blue)" stroke-width="2.4"/>
+    <circle cx="215" cy="165" r="3.5" fill="currentColor"/>
+    <circle cx="104.6" cy="187.5" r="3.5" fill="var(--green)"/>
+    <circle cx="94.6" cy="250" r="3" fill="var(--green)"/>
+    <circle cx="243.4" cy="134" r="2.5" fill="var(--red)"/>
+    <circle cx="93.7" cy="109.9" r="2.5" fill="var(--blue)"/>
+    <text x="130" y="20" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">A</text>
+    <text x="18" y="264" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">B</text>
+    <text x="382" y="264" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">C</text>
+    <text x="224" y="182" font-size="16" font-style="italic" fill="currentColor">P</text>
+    <text x="78" y="198" font-size="16" font-style="italic" fill="var(--green)">P′</text>
+    <text x="104" y="274" font-size="15" font-style="italic" fill="var(--green)">X</text>
+    <text x="250" y="130" font-size="15" font-style="italic" fill="var(--red)">E</text>
+    <text x="78" y="106" font-size="15" font-style="italic" fill="var(--blue)">F</text>
+    <text x="141" y="62" font-size="12" fill="var(--fg-muted)" transform="rotate(78.5 141 62)">angle bisector</text>
+  </svg>
+  <figcaption>Reflection across the angle bisector swaps the lines $AB$ and $AC$: the distance from $P'$ to $AB$ is $PE$ (red), and to $AC$ it is $PF$ (blue). The green line $AP'$ meets side $BC$ at the point $X$. The (dotted) perpendiculars from $B$ and from $C$ to this line have lengths at most $BX$ and $CX$, respectively.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>If $P = A$, both sides are $0$. So let $P\ne A$, and let $P'$ be the reflection of $P$ across the bisector $f$ of the angle at $A$. This reflection fixes $A$ and swaps the lines $AB$ and $AC$. Therefore $AP' = AP$, and
+  $$\begin{aligned}d(P', AB) &= d(P, AC) = PE,\\ d(P', AC) &= d(P, AB) = PF.\end{aligned}$$
+  The angular region $BAC$ (together with its boundary) is symmetric about $f$, and $P$ lies in it, so $P'$ does too. Therefore the ray $AP'$ meets the segment $BC$ at a point $X$. Let $\ell$ be the line $AP'$. Since $X\in\ell$, the distance from $B$ to $\ell$ is at most $BX$, and that from $C$ is at most $CX$.</p>
+  <p>Let us compute the sum $t = [ABP'] + [ACP']$ of the areas of triangles $ABP'$ and $ACP'$ in two ways. Taking $AP'$ as the base,
+  $$\begin{aligned}t &= \tfrac12\, AP'\,\bigl(d(B,\ell) + d(C,\ell)\bigr)\\ &\le \tfrac12\, AP'\,(BX + CX)\\ &= \tfrac12\, a\cdot PA.\end{aligned}$$
+  Taking $AB$ and $AC$, respectively, as the bases,
+  $$t = \tfrac12\, c\cdot PE + \tfrac12\, b\cdot PF.$$
+  Comparing the two gives $c\cdot PE + b\cdot PF \le a\cdot PA$. Equality requires $d(B,\ell) = BX$ and $d(C,\ell) = CX$. This happens if and only if line $BC$ is perpendicular to $\ell$.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Proof of the Erdős–Mordell inequality.</strong> Divide the lemma by $a$ and write it down for all three vertices (by cyclically permuting the letters: $A\to B\to C$, $a\to b\to c$, $D\to E\to F$):
+  $$\begin{aligned}PA &\ge \tfrac ca\, PE + \tfrac ba\, PF,\\ PB &\ge \tfrac ab\, PF + \tfrac cb\, PD,\\ PC &\ge \tfrac bc\, PD + \tfrac ac\, PE.\end{aligned}$$
+  Adding these and grouping by distance,
+  $$\begin{aligned}PA+PB+PC &\ge \Bigl(\tfrac cb + \tfrac bc\Bigr)PD\\ &\quad + \Bigl(\tfrac ca + \tfrac ac\Bigr)PE\\ &\quad + \Bigl(\tfrac ab + \tfrac ba\Bigr)PF.\end{aligned}$$
+  For positive numbers $u$, $v$ we have $\frac uv + \frac vu \ge 2$ (AM–GM), so the right-hand side is at least $2(PD+PE+PF)$.</p>
+  <p><strong>Equality case.</strong> If $P$ is an interior point, then $PD, PE, PF\gt 0$, so for the AM–GM bounds to be sharp we need $b = c$, $c = a$, $a = b$: the triangle is equilateral. Then the equality condition of the lemmas must hold as well. In an equilateral triangle the angle bisector at $A$ is also the altitude from $A$, so $AP'\perp BC$ means that $P'$ lies on the angle bisector, and hence so does $P = P'$. In the same way $P$ lies on the other two angle bisectors as well: $P$ is the center. Equality does hold there, because $PA = 2\,PD$, etc. (the centroid divides each median in the ratio $2 : 1$).</p>
+  <p>If $P$ is on the boundary, equality is impossible. If $P$ is a vertex, say $P = A$, the claim reads $b + c \ge 2h_a$. Here $b\ge h_a$ and $c\ge h_a$, but equality in both would require both $AC$ and $AB$ to be perpendicular to $BC$. If $P$ is an interior point of side $BC$, then $PE, PF\gt 0$, so again we would need $a = b = c$. But in the lemma written for vertex $B$, the reflection of $P$ lies on line $BA$, and $BA$ is not perpendicular to $CA$, so equality does not hold there.</p>
+</div>
+
+<div class="box warn" data-title="the interior-point condition is not decoration">
+  <p>For a point outside the triangle the statement is false. Let $ABC$ be equilateral with side $1$, and let $P$ be the reflection of $C$ across line $AB$. Then $PA = PB = 1$ and $PC = \sqrt3$. The distance from $P$ to each of the three side lines is $\frac{\sqrt3}2$, so
+  $$PA+PB+PC = 2+\sqrt3 \approx 3.73,$$
+  which is less than $2(PD+PE+PF) = 3\sqrt3 \approx 5.20$. The proof used the hypothesis in the step where we claimed that the ray $AP'$ meets the segment $BC$.</p>
+</div>
+
+<div class="box example" data-title="IMO 1991/5">
+  <p><strong>Problem.</strong> $P$ is an interior point of triangle $ABC$. Prove that at least one of the angles $\angle PAB$, $\angle PBC$, $\angle PCA$ is at most $30^\circ$.</p>
+  <p><strong>Idea.</strong> The sines of the three angles connect precisely the two sides of the Erdős–Mordell inequality. In the right triangle $PFA$ we have $PF = PA\sin\angle PAB$, and likewise $PD = PB\sin\angle PBC$, $PE = PC\sin\angle PCA$. If every angle is “large,&rdquo; then every distance to a side is large compared with the distance to a vertex, and this contradicts the Erdős–Mordell inequality.</p>
+  <p><strong>Solution.</strong> Suppose, for contradiction, that all three angles are greater than $30^\circ$. Since $P$ is an interior point, $\angle PAB \lt \angle A$, $\angle PBC \lt \angle B$, and $\angle PCA \lt \angle C$, so the sum of the three angles is less than $180^\circ$. Therefore each of them is less than $180^\circ - 2\cdot 30^\circ = 120^\circ$. On the interval $\intoo{30^\circ}{150^\circ}$ we have $\sin x \gt \frac12$, so
+  $$\begin{gathered}PF \gt \tfrac12 PA,\quad PD \gt \tfrac12 PB,\\ PE \gt \tfrac12 PC.\end{gathered}$$
+  (The relation $PF = PA\sin\angle PAB$ holds even if $F$ lies on the extension of segment $AB$: the distance from $P$ to line $AB$ is always $PA\sin\angle PAB$.) Adding gives $2(PD+PE+PF) \gt PA+PB+PC$, which contradicts the Erdős–Mordell inequality.</p>
+  <p><strong>Remark.</strong> The bound $30^\circ$ is sharp: at the center of an equilateral triangle all three angles are exactly $30^\circ$. When the equality case and the sharp bound coincide like this, it is a good sign that we chose the right inequality.</p>
+</div>
+
+<div class="box history">
+  <p>Paul Erdős posed the conjecture in $1935$ in the problem section of the <em>American Mathematical Monthly</em>. Louis J. Mordell and David F. Barrow proved it in $1937$, Barrow even in a stronger form: instead of $PD$, $PE$, $PF$ one may take the segments from $P$ that bisect the angles $BPC$, $CPA$, $APB$ and end on the sides. Many elementary proofs have appeared since, including the area-and-reflection proof above.</p>
+</div>
+
+<h2>Ptolemy's Inequality in Optimization Problems</h2>
+<p>Ptolemy's inequality bounds a sum of <em>products</em>, but if two of the factors are fixed, it bounds a <em>weighted sum of distances</em> by a single distance. Written for the points $P$, $A$, $D$, $B$, it gives
+$$PA\cdot BD + PB\cdot AD \ge PD\cdot AB.$$
+If we choose the point $D$ cleverly, matched to the weights in the problem, then the left-hand side becomes exactly the two terms of the sum to be minimized.</p>
+
+<div class="box method" data-title="merging two distances with an auxiliary point">
+  <ol>
+    <li>If you need a lower bound for a sum of the form $u\cdot PA + v\cdot PB$, look for a point $D$ with $BD : AD = u : v$. The weights determine the shape of triangle $ABD$: $BD : AD : AB = u : v : w$, where $w$ is chosen to match the weight of the remaining term. Such a triangle exists only if $u$, $v$, $w$ satisfy the (strict) triangle inequality. If one of the weights is at least the sum of the other two, say $w\ge u+v$, then the method does not get off the ground, but it is not needed either: $u\cdot PA + v\cdot PB + w\cdot PC \ge u\,(PA+PC) + v\,(PB+PC) \ge u\cdot CA + v\cdot CB$, so the minimum is at vertex $C$.</li>
+    <li>Ptolemy's inequality gives $u\cdot PA + v\cdot PB \ge w\cdot PD$. If the third term is $w\cdot PC$, then the triangle inequality gives $w(PD + PC)\ge w\cdot CD$.</li>
+    <li>Where equality holds: $P$ lies on the arc $AB$ of the circumcircle of triangle $ABD$ not containing $D$, and on the segment $CD$. There $\angle APB = 180^\circ - \angle ADB$. <strong>You must check that this intersection point exists.</strong> If it does not, the minimum is somewhere else, usually at a vertex.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="weighted Fermat point">
+  <p><strong>Problem.</strong> Equilateral triangle $ABC$ has side $1$. For which point $P$ is the sum $PA + PB + \sqrt2\cdot PC$ smallest, and what is this smallest value?</p>
+  <p><strong>Idea.</strong> We would like a lower bound for $PA + PB$ of the form $\sqrt2\cdot PD$. For that we need $DA = DB$ and $AB = \sqrt2\cdot DA$, that is, triangle $ABD$ must be an isosceles right triangle with the right angle at $D$.</p>
+  <p><strong>Solution.</strong> Construct the isosceles right triangle $ABD$ on segment $AB$, on the side opposite $C$ ($DA = DB = \frac1{\sqrt2}$, right angle at $D$). For every point $P$, Ptolemy's inequality gives
+  $$PA\cdot BD + PB\cdot AD \ge PD\cdot AB,$$
+  that is, $\frac{1}{\sqrt2}(PA+PB) \ge PD$. Therefore
+  $$\begin{aligned}PA + PB + \sqrt2\,PC &\ge \sqrt2\,(PD + PC)\\ &\ge \sqrt2\cdot CD.\end{aligned}$$
+  Both $C$ and $D$ lie on the perpendicular bisector of $AB$: $C$ at distance $\frac{\sqrt3}2$ above $AB$, and $D$ at distance $\frac12$ below it. Thus $CD = \frac{\sqrt3+1}2$, and
+  $$\begin{aligned}PA + PB + \sqrt2\,PC &\ge \frac{\sqrt2(\sqrt3+1)}2\\ &= \frac{\sqrt6+\sqrt2}2.\end{aligned}$$</p>
+  <p><em>Equality is attained.</em> The circumcircle of triangle $ABD$ is the Thales circle on $AB$ (the circle with diameter $AB$), because $\angle ADB = 90^\circ$. Equality holds in Ptolemy's inequality if and only if $P$ lies on the semicircle of this circle not containing $D$. In the second bound it holds if and only if $P$ lies on segment $CD$. The semicircle meets the perpendicular bisector at the point $P_0$ at height $\frac12$ above $AB$. This point lies on segment $CD$, since $\frac12 \lt \frac{\sqrt3}2$. So the minimum is $\frac{\sqrt6+\sqrt2}2 \approx 1.932$, attained only at $P_0$, where $\angle AP_0B = 90^\circ$.</p>
+  <p><strong>Comparison.</strong> For the sum $PA+PB+PC$ ($u=v=w=1$), triangle $ABD$ is equilateral, and at the minimum point $\angle APB = 180^\circ - 60^\circ = 120^\circ$: this is the Fermat point. Increasing the weight makes the term $PC$ “more expensive,&rdquo; and the minimum point shifts toward $C$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.55,1.12,1.55,-0.72" data-hint="Drag the red point P! The minimum is attained at the green point P₀, where the Thales circle meets segment CD.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 14;
+    const h = Math.sqrt(3) / 2;
+    const A = b.create('point', [0, 0], {name: 'A', color: C.gray, label: {offset: [-14, -8]}, ...fx});
+    const B = b.create('point', [1, 0], {name: 'B', color: C.gray, label: {offset: [6, -8]}, ...fx});
+    const Cc = b.create('point', [0.5, h], {name: 'C', color: C.gray, label: {offset: [-4, 12]}, ...fx});
+    const D = b.create('point', [0.5, -0.5], {name: 'D', color: C.gray, label: {offset: [8, -6]}, ...fx});
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.06, borders: {strokeColor: C.fg, strokeWidth: 1.6, ...fx}, ...fx});
+    b.create('polygon', [A, D, B], {fillColor: C.gray, fillOpacity: 0.08, borders: {strokeColor: C.muted, strokeWidth: 1.2, dash: 2, ...fx}, ...fx});
+    b.create('circle', [[0.5, 0], 0.5], {strokeColor: C.green, strokeWidth: 1.2, dash: 2, ...fx});
+    b.create('segment', [Cc, D], {strokeColor: C.muted, strokeWidth: 1, dash: 1, ...fx});
+    b.create('point', [0.5, 0.5], {name: 'P₀', size: 2.5, color: C.green, label: {offset: [8, 6], strokeColor: C.green}, ...fx});
+    const P = b.create('point', [0.25, 0.3], {name: 'P', color: C.red, label: {offset: [-14, 10]}});
+    [A, B].forEach(V => b.create('segment', [P, V], {strokeColor: C.blue, strokeWidth: 2, ...fx}));
+    b.create('segment', [P, Cc], {strokeColor: C.red, strokeWidth: 2.5, ...fx});
+    b.create('segment', [P, D], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2, ...fx});
+    const d = (U, V) => Math.hypot(U.X() - V.X(), U.Y() - V.Y());
+    const f = (x) => x.toFixed(3);
+    b.create('text', [-0.52, 1.06, () => 'PA + PB + √2·PC = ' + f(d(P, A) + d(P, B) + Math.SQRT2 * d(P, Cc))], {fontSize: fs, ...fx});
+    b.create('text', [-0.52, 0.97, 'minimum ≈ 1.932'], {fontSize: fs, strokeColor: C.green, ...fx});
+    b.create('text', [0.85, -0.5, () => 'PA + PB = ' + f(d(P, A) + d(P, B))], {fontSize: fs, strokeColor: C.blue, ...fx});
+    b.create('text', [0.85, -0.62, () => '√2·PD = ' + f(Math.SQRT2 * d(P, D))], {fontSize: fs, strokeColor: C.orange, ...fx});
+  </script>
+  <figcaption>By Ptolemy's inequality we always have $PA + PB \ge \sqrt2\cdot PD$ (the two numbers at the lower right). Equality holds on the upper arc of the green dashed Thales circle. The sum is smallest when $P$ lies both on the upper arc and on segment $CD$.</figcaption>
+</figure>
+
+<div class="box example" data-title="the area of a quadrilateral and Ptolemy's inequality">
+  <p><strong>Problem.</strong> A convex quadrilateral has sides $a$, $b$, $c$, $d$ in this order and area $T$. Prove that $T \le \frac{ac+bd}2$. When does equality hold?</p>
+  <p><strong>Solution.</strong> Let the diagonals be $e$ and $f$, and let $\varphi$ be the angle between them. The intersection point of the diagonals divides the quadrilateral into four triangles. Their areas are of the form $\frac12 e_if_j\sin\varphi$, because $\sin\varphi = \sin(180^\circ-\varphi)$. Adding them gives $T = \frac12 ef\sin\varphi \le \frac12 ef$. By Ptolemy's inequality $ef \le ac + bd$, so $T \le \frac{ac+bd}2$.</p>
+  <p>Equality requires $\sin\varphi = 1$ and $ef = ac+bd$. The first needs perpendicular diagonals, the second a cyclic quadrilateral (for a convex quadrilateral the cyclic order is automatically right). So equality holds exactly for cyclic quadrilaterals with perpendicular diagonals.</p>
+</div>
+
+<div class="box warn" data-title="a bound can be true but not sharp">
+  <p>If the sides are $1, 2, 3, 4$ in order, the bound above gives $T\le \frac{1\cdot 3 + 2\cdot 4}2 = 5.5$. But this bound <em>cannot be attained</em>! With perpendicular diagonals, applying the Pythagorean theorem to the four right triangles they form gives $a^2 + c^2 = b^2 + d^2$, and here $1 + 9 \ne 4 + 16$. Therefore with these sides $T\lt 5.5$. In an optimization problem a bound gives the answer only if the equality case is actually realized by a concrete figure. (Among quadrilaterals with given sides, the cyclic one has the largest area, here $\sqrt{24}\approx 4.9$. This is Brahmagupta's formula, which we do not prove here.)</p>
+</div>
+
+<div class="box example" data-title="ISL 1997">
+  <p><strong>Problem.</strong> In the convex hexagon $ABCDEF$ we have $AB = BC$, $CD = DE$, and $EF = FA$. Prove that
+  $$\frac{BC}{BE} + \frac{DE}{DA} + \frac{FA}{FC} \ge \frac32.$$
+  When does equality hold?</p>
+  <p><strong>Idea.</strong> The numerator of each fraction is a leg of an isosceles “ear,&rdquo; and the denominator is a diagonal. Ptolemy's inequality relates the two legs of an ear and two sides of triangle $ACE$ to a diagonal. So there is hope that each fraction can be bounded below in terms of the sides of triangle $ACE$, leaving a known triangle inequality at the end.</p>
+  <p><strong>Solution.</strong> Let $p = CE$, $q = EA$, $t = AC$ (the sides of triangle $ACE$). Ptolemy's inequality for the points $A$, $C$, $E$, $F$ (with $AE$ and $CF$ playing the role of the “diagonals&rdquo;) gives
+  $$AC\cdot EF + CE\cdot FA \ge AE\cdot CF.$$
+  Since $EF = FA$, this gives $FA\,(t + p) \ge q\cdot FC$, that is, $\dfrac{FA}{FC} \ge \dfrac{q}{t+p}$. In the same way, from the quadruples $A, C, D, E$ and $A, B, C, E$,
+  $$\frac{DE}{DA} \ge \frac{p}{q+t},\qquad \frac{BC}{BE} \ge \frac{t}{p+q}.$$
+  Adding, the right-hand side is the left-hand side of Nesbitt's inequality, which is at least $\frac32$.</p>
+  <p><strong>Equality case.</strong> Nesbitt's inequality requires $p = q = t$, and the three Ptolemy bounds require $F$, $D$, $B$ to lie on the circumcircle of triangle $ACE$ (by convexity the order is right). On the circumcircle of the equilateral triangle $ACE$, the isosceles conditions make $B$, $D$, $F$ the midpoints of the arcs. So equality holds exactly for the regular hexagon, where indeed $\frac{BC}{BE} = \frac12$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 260" role="img" aria-label="The convex hexagon ABCDEF with triangle ACE dashed inside it; the vertices B, D, F form isosceles ears; the diagonals BE, DA, FC are also drawn.">
+    <polygon points="50,170 290,205 175,25" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <polygon points="50,170 163.5,232 290,205 266.2,93.5 175,25 86,74.6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="163.5" y1="232" x2="175" y2="25" stroke="var(--blue)" stroke-width="1.3"/>
+    <line x1="266.2" y1="93.5" x2="50" y2="170" stroke="var(--blue)" stroke-width="1.3"/>
+    <line x1="86" y1="74.6" x2="290" y2="205" stroke="var(--blue)" stroke-width="1.3"/>
+    <text x="34" y="176" font-size="16" font-style="italic" fill="currentColor">A</text>
+    <text x="158" y="252" font-size="16" font-style="italic" fill="currentColor">B</text>
+    <text x="296" y="216" font-size="16" font-style="italic" fill="currentColor">C</text>
+    <text x="274" y="92" font-size="16" font-style="italic" fill="currentColor">D</text>
+    <text x="170" y="17" font-size="16" font-style="italic" fill="currentColor">E</text>
+    <text x="68" y="70" font-size="16" font-style="italic" fill="currentColor">F</text>
+  </svg>
+  <figcaption>The vertices $B$, $D$, $F$ are isosceles “ears&rdquo; on the (dashed) sides of triangle $ACE$. The blue diagonals are the denominators of the fractions.</figcaption>
+</figure>
+
+<h2>The $R$, $r$, $s$ Dictionary</h2>
+<p>A triangle is determined by three pieces of data. Instead of the sides $a$, $b$, $c$, we may also choose the semiperimeter ($s$), the inradius ($r$), and the circumradius ($R$). By the following theorem, the elementary symmetric polynomials of the sides can be expressed simply in terms of these three quantities. Hence <em>every symmetric</em> expression can be translated into the language of $s$, $r$, $R$.</p>
+
+<div class="box thm" data-title="the $R$, $r$, $s$ dictionary">
+  <p>In every triangle
+  $$\begin{aligned}a + b + c &= 2s,\\ ab + bc + ca &= s^2 + r^2 + 4Rr,\\ abc &= 4Rrs.\end{aligned}$$
+  Accordingly, the sides $a$, $b$, $c$ are the roots of the polynomial
+  $$t^3 - 2s\,t^2 + (s^2+r^2+4Rr)\,t - 4Rrs.$$</p>
+</div>
+<div class="box proof">
+  <p>The first line is the definition of the semiperimeter. The third follows from the two area formulas: $\frac{abc}{4R} = T = rs$. For the second we use Heron's formula: $s(s-a)(s-b)(s-c) = T^2 = r^2s^2$, that is, $(s-a)(s-b)(s-c) = r^2 s$. Let $q = ab+bc+ca$. Expanding the left-hand side,
+  $$\begin{aligned}&s^3 - s^2(a+b+c) + s\,q - abc\\ &= s^3 - 2s^3 + s\,q - 4Rrs.\end{aligned}$$
+  This equals $r^2s$, and dividing by $s$ gives $-s^2 + q - 4Rr = r^2$, that is, $q = s^2 + r^2 + 4Rr$. The last statement follows because $(t-a)(t-b)(t-c)$ expands to $t^3 - (a+b+c)t^2 + (ab+bc+ca)t - abc$.</p>
+</div>
+
+<p>The dictionary can also be translated into the Ravi variables. The numbers $x = s-a$, $y = s-b$, $z = s-c$ satisfy $x+y+z = s$ and $xyz = r^2 s$ (we just saw this). Moreover,
+$$\begin{aligned}xy+yz+zx &= 3s^2 - 2s(a+b+c)\\ &\quad + (ab+bc+ca)\\ &= r^2 + 4Rr.\end{aligned}$$</p>
+
+<div class="box note" data-title="more entries in the dictionary">
+  <p>From the elementary symmetric polynomials (<a href="../6/6-algebra-01.html">6-algebra-01</a>) we get these frequently used expressions:</p>
+  $$\begin{aligned}a^2+b^2+c^2 &= 2\,(s^2 - r^2 - 4Rr),\\ a^3+b^3+c^3 &= 2s\,(s^2 - 3r^2 - 6Rr),\\ (a+b)(b+c)(c+a) &= 2s\,(s^2 + r^2 + 2Rr),\\ \frac1a+\frac1b+\frac1c &= \frac{s^2+r^2+4Rr}{4Rrs},\\ x+y+z &= s,\\ xy+yz+zx &= r^2+4Rr,\\ xyz &= r^2 s.\end{aligned}$$
+  <p>For example, $a^2+b^2+c^2 = (2s)^2 - 2(s^2+r^2+4Rr)$, and $(a+b)(b+c)(c+a) = (a+b+c)(ab+bc+ca) - abc$. Also useful are $T = rs$ and the relation $r_a + r_b + r_c = 4R + r$ for the exradii (<a href="../6/6-geometry-05.html">6-geometry-05</a>).</p>
+</div>
+
+<p>What is all this good for? If we translate a symmetric inequality into the language of $R$, $r$, $s$, we find out <em>within what bounds $s$ can vary</em> for fixed $R$ and $r$. The two most important bounds for this are the following.</p>
+
+<div class="box thm" data-title="Gerretsen's inequalities — statement">
+  <p>In every triangle
+  $$16Rr - 5r^2 \;\le\; s^2 \;\le\; 4R^2 + 4Rr + 3r^2.$$
+  On both sides, equality holds exactly for the equilateral triangle.</p>
+</div>
+<p>We will prove the left-hand bound shortly (it will turn out to be Schur's inequality). The right-hand one we only state. It is equivalent to the fact that the square of the distance between the incenter and the orthocenter, $4R^2+4Rr+3r^2-s^2$, is nonnegative. Proving this identity takes a longer computation.</p>
+
+<div class="box cor" data-title="two classical consequences">
+  <p>Combining with Euler's inequality ($R\ge 2r$),
+  $$\begin{aligned}s^2 &\ge 16Rr - 5r^2 \ge 32r^2 - 5r^2 = 27r^2,\\ s^2 &\le 4R^2 + 2R^2 + \tfrac34R^2 = \tfrac{27}4R^2.\end{aligned}$$
+  Hence $s\ge 3\sqrt3\, r$ and $s\le \frac{3\sqrt3}2 R$. (In the second line, $4Rr\le 2R^2$ and $3r^2\le\frac34 R^2$, because $r\le \frac R2$.)</p>
+</div>
+
+<details class="more"><summary>Going further: exactly when does a triangle with given $R$, $r$, $s$ exist?</summary>
+  <p>Gerretsen's inequalities are <em>necessary</em> conditions, but not sufficient. The exact condition is given by the so-called fundamental inequality (Blundon, $1965$). For given $R \ge 2r \gt 0$, a triangle exists if and only if
+  $$\begin{gathered}2R^2 + 10Rr - r^2 - 2(R-2r)\sqrt{R^2-2Rr}\\ \le s^2 \le\\ 2R^2 + 10Rr - r^2 + 2(R-2r)\sqrt{R^2-2Rr}.\end{gathered}$$
+  The isosceles triangles lie on the two boundaries. We do not prove this theorem, and it is not customary to cite it in a competition. But it shows well that the triple $(R, r, s)$ is a “natural coordinate system&rdquo; for symmetric questions about triangles.</p>
+</details>
+
+<div class="box example" data-title="IMO 1991/1">
+  <p><strong>Problem.</strong> Let $I$ be the incenter of triangle $ABC$, and let the internal angle bisectors meet the opposite sides at $A'$, $B'$, $C'$. Prove that
+  $$\frac14 \lt \frac{AI\cdot BI\cdot CI}{AA'\cdot BB'\cdot CC'} \le \frac{8}{27}.$$</p>
+  <p><strong>The ratios.</strong> By the angle bisector theorem, the segment $BA'$ is $\frac{ac}{b+c}$. In triangle $ABA'$, $BI$ is an angle bisector, so by the angle bisector theorem again
+  $$\begin{gathered}\frac{AI}{IA'} = \frac{AB}{BA'} = \frac{b+c}{a},\\ \text{so}\quad \frac{AI}{AA'} = \frac{b+c}{a+b+c}.\end{gathered}$$
+  The product in question is therefore
+  $$\frac{(a+b)(b+c)(c+a)}{(2s)^3}.$$</p>
+  <p><strong>Solution 1 (with the dictionary).</strong> By the dictionary entry $(a+b)(b+c)(c+a) = 2s(s^2+r^2+2Rr)$, so the product is $\dfrac{s^2 + r^2 + 2Rr}{4s^2}$. This is clearly greater than $\frac14$, because $r^2+2Rr\gt 0$. The upper bound is
+  $$\begin{gathered}27(s^2 + r^2 + 2Rr) \le 32 s^2,\\ \text{that is,}\quad 5s^2 \ge 27r^2 + 54Rr.\end{gathered}$$
+  Gerretsen's lower bound gives $5s^2 \ge 80Rr - 25r^2$, and $80Rr - 25r^2 \ge 54Rr + 27r^2$ is equivalent to $26r(R - 2r)\ge 0$, which is Euler's inequality.</p>
+  <p><strong>Solution 2 (AM–GM).</strong> Let $u = \frac{b+c}{2s}$, $v = \frac{c+a}{2s}$, $w = \frac{a+b}{2s}$. Then $u+v+w = 2$, and by the triangle inequality all three numbers are greater than $\frac12$. By AM–GM, $uvw\le\left(\frac23\right)^3 = \frac8{27}$. For the lower bound, write $u = \frac12+\alpha$, $v = \frac12+\beta$, $w = \frac12+\gamma$, where $\alpha, \beta, \gamma \gt 0$ and $\alpha+\beta+\gamma = \frac12$. After expanding, every term is positive, and the first two terms alone already sum to
+  $$\frac18 + \frac{\alpha+\beta+\gamma}4 = \frac18 + \frac18 = \frac14,$$
+  while the remaining terms are positive. Hence $uvw \gt \frac14$.</p>
+  <p><strong>Which one should you write up?</strong> In a competition, Solution 2 is the safer choice: it is self-contained and does not need to cite the less well-known Gerretsen inequality. Solution 1, however, shows where the $\frac8{27}$ comes from: the equality case of the equilateral triangle is sharp in Gerretsen and in Euler at the same time. In this way the dictionary is often a <em>scouting tool</em>: it quickly tells you whether a statement is true and what it reduces to, while the final proof may be more elementary.</p>
+</div>
+
+<h2>Algebraic Methods: Ravi + Schur</h2>
+<p>After the Ravi substitution the triangle condition disappears, and we need to prove the statement for arbitrary positive numbers $x$, $y$, $z$. Let
+$$p = x+y+z,\quad q = xy+yz+zx,\quad e = xyz.$$
+By the dictionary, $p = s$, $q = r^2+4Rr$, $e = r^2s$. Therefore every known inequality in $p$, $q$, $e$ immediately yields a triangle inequality.</p>
+
+<div class="box thm" data-title="Schur in the Ravi variables = Gerretsen's lower bound">
+  <p>For positive numbers $x$, $y$, $z$, the third-degree Schur inequality
+  $$\begin{aligned}&x(x-y)(x-z) + y(y-z)(y-x)\\ &\quad + z(z-x)(z-y) \ge 0\end{aligned}$$
+  is exactly the inequality $s^2 \ge 16Rr - 5r^2$ for the corresponding triangle.</p>
+</div>
+<div class="box proof">
+  <p>We express the left-hand side in terms of $p$, $q$, $e$. Since
+  $$\begin{aligned}\textstyle\sum x^3 &= p^3 - 3pq + 3e,\\ \textstyle\sum_{\mathrm{sym}} x^2y &= pq - 3e,\end{aligned}$$
+  the Schur expression is
+  $$\begin{aligned}&\textstyle\sum x^3 - \sum_{\mathrm{sym}}x^2y + 3xyz\\ &= p^3 - 4pq + 9e.\end{aligned}$$
+  Substituting the dictionary:
+  $$\begin{aligned}&s^3 - 4s(r^2 + 4Rr) + 9r^2s\\ &= s\,(s^2 - 16Rr + 5r^2).\end{aligned}$$
+  Since $s\gt 0$, Schur's inequality is exactly $s^2\ge 16Rr - 5r^2$. For positive variables, equality holds only when $x = y = z$, that is, for the equilateral triangle.</p>
+</div>
+
+<div class="box note" data-title="the same Schur, different variables: Euler's inequality">
+  <p>If we write Schur's inequality not for the Ravi variables but directly for the sides $a$, $b$, $c$ ($p = 2s$, $q = s^2+r^2+4Rr$, $e = 4Rrs$), then
+  $$\begin{aligned}&8s^3 - 8s(s^2+r^2+4Rr) + 36Rrs\\ &= 4rs\,(R - 2r).\end{aligned}$$
+  So Schur's inequality written for the sides is exactly Euler's inequality. The same algebraic inequality gives two different geometric theorems in the two systems of variables: for the sides, the relation between $R$ and $r$; for the Ravi variables, the lower bound on $s$.</p>
+</div>
+
+<p>The following table translates the most important algebraic inequalities among $p$, $q$, $e$. Each of them is sharp for the equilateral triangle.</p>
+<table>
+  <thead><tr><th>Ravi form ($x, y, z\gt 0$)</th><th>$R$, $r$, $s$ form</th></tr></thead>
+  <tbody>
+    <tr><td>$pq \ge 9e$ (AM–GM)</td><td>$R \ge 2r$</td></tr>
+    <tr><td>$p^2 \ge 3q$</td><td>$s^2 \ge 12Rr + 3r^2$</td></tr>
+    <tr><td>$q^2 \ge 3pe$</td><td>$3s^2 \le (4R + r)^2$</td></tr>
+    <tr><td>$p^3 - 4pq + 9e \ge 0$ (Schur)</td><td>$s^2 \ge 16Rr - 5r^2$</td></tr>
+  </tbody>
+</table>
+<p>For example, the first row: $s(r^2+4Rr)\ge 9r^2s$, that is, $4R + r\ge 9r$. It is worth checking the others too. The second row is weaker than Gerretsen's lower bound, because their difference is $4r(R-2r)\ge 0$. And the third is weaker than the upper bound, because $(4R+r)^2 - 3(4R^2+4Rr+3r^2) = 4(R-2r)(R+r) \ge 0$.</p>
+
+<div class="box method" data-title="the recipe">
+  <ol>
+    <li><strong>Translation.</strong> Write the statement in terms of the sides, or directly in terms of $R$, $r$, $s$: $T = rs$, $h_a = \frac{2rs}a$, $\cos\alpha$ from the law of cosines, etc.</li>
+    <li><strong>Scouting in the language of $R$, $r$, $s$.</strong> You find out whether the statement is a lower or an upper bound on $s^2$. If Gerretsen's and Euler's inequalities suffice, you already have a proof (in a competition, it is worth proving the Gerretsen bound as well, or avoiding it).</li>
+    <li><strong>Elementary proof.</strong> The Ravi substitution turns it into a homogeneous polynomial inequality for positive $x$, $y$, $z$. Expand it and prove it with Schur, Muirhead, AM–GM, or SOS.</li>
+    <li><strong>Equality case.</strong> The equilateral triangle ($x = y = z$) or a degenerate triangle (e.g., $z \to 0$). If the bound is sharp in the degenerate case, you need Schur-type tools; plain AM–GM is not enough.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the sum of the squares of the sides between $r$ and $R$">
+  <p><strong>Problem.</strong> Prove that in every triangle $36r^2 \le a^2+b^2+c^2 \le 9R^2$.</p>
+  <p><strong>Solution.</strong> By the dictionary entry, $a^2+b^2+c^2 = 2(s^2 - r^2 - 4Rr)$. Gerretsen's upper bound gives $s^2 - r^2 - 4Rr \le 4R^2 + 2r^2$, so
+  $$\begin{aligned}a^2+b^2+c^2 &\le 2(4R^2 + 2r^2)\\ &= 8R^2 + 4r^2 \le 9R^2,\end{aligned}$$
+  because $4r^2 \le R^2$ (Euler). Gerretsen's lower bound gives $s^2 - r^2 - 4Rr \ge 12Rr - 6r^2$, so
+  $$\begin{aligned}a^2+b^2+c^2 &\ge 2(12Rr - 6r^2)\\ &= 12r\,(2R - r)\\ &\ge 12r\cdot 3r = 36r^2.\end{aligned}$$
+  Both bounds are sharp for the equilateral triangle.</p>
+  <p><strong>Remark.</strong> We already proved the upper bound in the lesson <a href="../6/6-geometry-09.html">6-geometry-09</a> without Gerretsen, using vectors: if $O$ is the circumcenter, then $\bigl|\vect{OA}+\vect{OB}+\vect{OC}\bigr|^2 = 9R^2 - (a^2+b^2+c^2) \ge 0$. In Ravi form, the lower bound is Schur's inequality and AM–GM combined.</p>
+</div>
+
+<h2>Optimization Problems in Space</h2>
+<p>Some of the plane methods work unchanged in space, others do not. Ptolemy's inequality, for example, is true in space as well; only, instead of plane inversion, we use vectors to prove it.</p>
+
+<div class="box thm" data-title="Ptolemy's inequality in space">
+  <p>For any four points $A$, $B$, $C$, $D$ in space, $AB\cdot CD + BC\cdot DA \ge AC\cdot BD$. If the four points are not coplanar, the inequality is strict.</p>
+</div>
+<div class="box proof">
+  <p>If one of $A$, $B$, $C$ coincides with $D$, the statement is immediate: for $A = D$ both sides equal $AB\cdot AC$, for $C = D$ both sides equal $BC\cdot AC$, and for $B = D$ the right-hand side is $0$. In these cases the four points are coplanar, so the claim about strictness is not affected. We may therefore assume that $A$, $B$, $C$ are all different from $D$.</p>
+  <p>Let $D$ be the origin, and identify points with their position vectors. To a point $X\ne D$ assign the point $X^* = \dfrac{X}{|X|^2}$ (this is inversion in the unit sphere in space). $X^*$ lies on the same ray as $X$, and $(X^*)^* = X$. Using the dot product,
+  $$\begin{aligned}|X^*-Y^*|^2 &= \frac{1}{|X|^2} - \frac{2\,X\cdot Y}{|X|^2|Y|^2} + \frac{1}{|Y|^2}\\ &= \frac{|X-Y|^2}{|X|^2\,|Y|^2},\end{aligned}$$
+  that is, $X^*Y^* = \dfrac{XY}{DX\cdot DY}$. For the points $A^*$, $B^*$, $C^*$ the triangle inequality gives $A^*C^*\le A^*B^* + B^*C^*$. Substituting and multiplying by $DA\cdot DB\cdot DC$,
+  $$AC\cdot DB \le AB\cdot DC + BC\cdot DA.$$
+  Equality requires $B^*$ to lie on segment $A^*C^*$. Then $A^*$, $B^*$, $C^*$, and $D$ are coplanar, and since $A$, $B$, $C$ lie on the same rays from $D$ as their images, the four original points are coplanar too.</p>
+</div>
+
+<div class="box example" data-title="regular tetrahedron: minimizing the sum of distances to the vertices">
+  <p><strong>Problem.</strong> The regular tetrahedron $ABCD$ has edge $1$. What is the smallest value of the sum $PA + PB + PC + PD$, where $P$ is an arbitrary point in space?</p>
+  <p><strong>Why is the triangle inequality not enough?</strong> For a cube, the vertices can be paired up: for the endpoints of each of the four space diagonals, $PX + PY\ge XY$. The regular tetrahedron, however, has no point symmetry, and the sum of bounds of the type $PA + PB\ge AB$ (which is $2$) is far from the true minimum. We need a different tool.</p>
+  <p><strong>Idea: projecting onto unit vectors.</strong> For any vector $v$ and unit vector $e$ we have $|v| \ge v\cdot e$, with equality if and only if $v$ is a nonnegative multiple of $e$. We project onto unit vectors whose sum is the zero vector, because then the part depending on $P$ drops out.</p>
+  <p><strong>Solution.</strong> Let $O$ be the center (centroid) of the tetrahedron, and $R = OA = OB = OC = OD$. Since $O$ is the centroid, $\vect{OA}+\vect{OB}+\vect{OC}+\vect{OD} = \vec 0$, so the unit vectors $e_A = \frac1R\vect{OA}$, …, $e_D = \frac1R\vect{OD}$ also sum to $\vec 0$. For every $P$,
+  $$\begin{aligned}PA = |\vect{PA}| &\ge \vect{PA}\cdot e_A\\ &= \vect{PO}\cdot e_A + \vect{OA}\cdot e_A\\ &= \vect{PO}\cdot e_A + R.\end{aligned}$$
+  Adding over the four vertices,
+  $$\begin{aligned}\textstyle\sum PA &\ge \vect{PO}\cdot(e_A+e_B+e_C+e_D) + 4R\\ &= 4R.\end{aligned}$$
+  Equality holds at $P = O$. If $P\ne O$, then $\vect{PA}$ cannot point in the direction of $\vect{OA}$ in all four cases, because that would require $P$ to lie on all four lines $OA$, $OB$, $OC$, $OD$. Finally, the value of $R$: the height of the tetrahedron is $\sqrt{\frac23}$, and the centroid is at a quarter of the height (<a href="../6/6-geometry-11.html">6-geometry-11</a>), so $R = \frac34\sqrt{\frac23} = \frac{\sqrt6}4$. The minimum is $4R = \sqrt6 \approx 2.449$.</p>
+  <p><strong>Remark.</strong> The same method in the plane gives the Fermat point: three unit vectors making $120^\circ$ angles with one another sum to the zero vector.</p>
+</div>
+
+<h2>The Isoperimetric Inequality</h2>
+<p>Earlier (<a href="../6/6-geometry-09.html">6-geometry-09</a>) we saw that among triangles with a given perimeter, the equilateral one has the largest area. This is a case of a general principle known since antiquity: for a given perimeter, the circle encloses the largest area. Stated precisely, it says the following.</p>
+
+<div class="box thm" data-title="isoperimetric inequality — statement">
+  <ul>
+    <li><strong>In the plane.</strong> If a simple closed curve has length $L$ and the region it encloses has area $T$, then $L^2 \ge 4\pi T$. Equality holds only for the circle.</li>
+    <li><strong>For polygons.</strong> If an $n$-gon has perimeter $L$ and area $T$, then $L^2 \ge 4n\,\tan\frac{180^\circ}{n}\cdot T$. Equality holds only for the regular $n$-gon. For $n = 3$ this is $L^2\ge 12\sqrt3\,T$, and for $n = 4$ it is $L^2\ge 16T$.</li>
+    <li><strong>In space.</strong> If a solid has surface area $F$ and volume $V$, then $F^3 \ge 36\pi V^2$. Equality holds only for the sphere.</li>
+  </ul>
+</div>
+<p>We do not prove the theorem, because the full proof (with precise notions of “curve&rdquo; and “area,&rdquo; and the limiting arguments) goes far beyond the scope of this lesson. The case of triangles, however, we already know: since $L = 2s$ and $T = rs$, the inequality $L^2 \ge 12\sqrt3\,T$ is equivalent to $s \ge 3\sqrt3\, r$, which follows from Gerretsen and Euler. For the circle and the sphere a simple computation shows equality: $L = 2\pi\varrho$, $T = \pi \varrho^2$, and $F = 4\pi\varrho^2$, $V = \frac43\pi\varrho^3$, respectively.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 250" role="img" aria-label="A fence in the shape of a quarter-circle arc in the corner of two perpendicular walls. Reflecting across the walls gives the full circle, shown dashed.">
+    <circle cx="150" cy="125" r="100" fill="none" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <path d="M150 125 L250 125 A100 100 0 0 0 150 25 Z" fill="var(--def-soft)" stroke="none"/>
+    <path d="M250 125 A100 100 0 0 0 150 25" fill="none" stroke="var(--def)" stroke-width="3"/>
+    <line x1="150" y1="125" x2="290" y2="125" stroke="currentColor" stroke-width="4"/>
+    <line x1="150" y1="125" x2="150" y2="10" stroke="currentColor" stroke-width="4"/>
+    <line x1="10" y1="125" x2="150" y2="125" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="150" y1="125" x2="150" y2="240" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <text x="232" y="60" font-size="16" font-style="italic" fill="var(--def)">L</text>
+    <text x="186" y="98" font-size="16" font-style="italic" fill="currentColor">T</text>
+    <text x="256" y="145" font-size="13" fill="currentColor">wall</text>
+    <text x="118" y="22" font-size="13" fill="currentColor">wall</text>
+  </svg>
+  <figcaption>Reflecting across the two walls, four copies of the fence form a closed curve of length $4L$ that encloses an area of $4T$.</figcaption>
+</figure>
+
+<div class="box example" data-title="a fence in the corner of a garden">
+  <p><strong>Problem.</strong> In the corner of a garden there are two long walls perpendicular to each other. Using a fence of length $L$ whose two ends lie on the two walls, we enclose a region together with the walls. What is the largest possible area $T$ of the region?</p>
+  <p><strong>Solution.</strong> Reflect the enclosed region and the fence across one of the walls, and then reflect the resulting figure across the other wall. The four copies of the fence form a closed curve of length $4L$ that encloses an area of $4T$. By the isoperimetric inequality $(4L)^2 \ge 4\pi\cdot 4T$, that is,
+  $$T \le \frac{L^2}{\pi}.$$
+  Equality holds when the four copies form a circle, that is, when the fence is a quarter-circle arc centered at the corner. Its radius is $\varrho = \frac{2L}{\pi}$ (because $\frac{2\pi\varrho}4 = L$), and its area is $\frac{\pi\varrho^2}4 = \frac{L^2}\pi$, so the bound is indeed attained.</p>
+  <p><strong>Takeaway.</strong> Reflection “removes&rdquo; the fixed boundary: there is no cost along the walls, so the usual theorem applies to the closed curve obtained by reflection. Reflection does the same job here as in shortest-path problems and Fagnano's problem: it turns a constrained problem into an unconstrained one.</p>
+</div>
+
+<details class="more"><summary>Going further: Steiner's argument and the existence trap</summary>
+  <p>Around $1838$ Jakob Steiner gave several elegant arguments showing that if there is a curve of maximal area, it can only be the circle. One of them: if the curve is not convex, then reflecting a “dent&rdquo; increases the area while keeping the length. If it is convex, take two points $U$, $V$ on it that divide it into two arcs of equal length. The chord $UV$ also bisects the area; otherwise, reflecting the larger half across the chord would give a better curve. Let $X$ be a point of the curve on one side of the chord. The segments $XU$ and $XV$ divide the region under the arc into triangle $XUV$ and two “lobes.&rdquo; If $\angle UXV\ne 90^\circ$, then, keeping the two lobes rigid and hinging them at $X$, we move the angle $UXV$ to a right angle. The lobes and the arc length do not change, but the area of the triangle, $\frac12 XU\cdot XV\sin\angle UXV$, increases. Reflecting to the other side would then give a better curve. So the chord subtends a right angle at every point, and by Thales's theorem the curve is a circle.</p>
+  <p>The argument only shows that <em>if</em> a maximum exists, then it is the circle. It does not show that one exists. This is not hairsplitting. Perron's paradox uses the same “logic&rdquo; to prove that the largest positive integer is $1$: if $n\gt 1$, then $n^2 \gt n$, so $n$ is not the largest. Weierstrass filled the gap in the $1870$s. The lesson for competitions is that in an optimization problem you should <strong>always give a bound and a concrete example of equality</strong>, because an argument of the type “only this can be the best&rdquo; is not a proof.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the wrong form of the lemma">
+  <p>The bound $a\cdot PA \ge b\cdot PE + c\cdot PF$ without reflection is true, but summing it does not give the Erdős–Mordell inequality. The coefficient of $PD$ becomes $\frac ab + \frac ac$, which can be less than $2$. Reflection across the angle bisector is not decoration; it is the heart of the proof.</p>
+</div>
+<div class="box warn" data-title="dropping the hypotheses">
+  <p>The Erdős–Mordell inequality holds only for points inside the triangle or on its boundary. The Ravi variables are strictly positive, and the $R$, $r$, $s$ dictionary is valid only for a genuine triangle. Failing to check the hypothesis of a cited theorem is a substantive gap in the proof.</p>
+</div>
+<div class="box warn" data-title="a necessary condition is not sufficient">
+  <p>Gerretsen's inequalities do not guarantee that a triangle with given values of $R$, $r$, $s$ exists. If a problem asks about existence, you have to give the triangle explicitly.</p>
+</div>
+<div class="box warn" data-title="a bound without an example">
+  <p>A solution to an optimization problem has two halves: the bound <em>and</em> a figure for which equality holds. The quadrilateral example showed that the bound given by a true inequality may be unattainable. And Steiner's argument showed that an argument of the type “only this can work,&rdquo; without an example, is not enough either.</p>
+</div>
+<div class="box warn" data-title="computational errors with the dictionary">
+  <p>A common mistake when rewriting in terms of $R$, $r$, $s$ is to write $a+b+c = s$ instead of $2s$, or to confuse the Ravi form ($xy+yz+zx = r^2+4Rr$) with the one for the sides ($ab+bc+ca = s^2+r^2+4Rr$). Check the formula on the equilateral triangle ($R = 2r$, $s = 3\sqrt3\,r$) or on the $13$–$14$–$15$ triangle ($s = 21$, $r = 4$, $R = \frac{65}8$)!</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="checklist for geometric inequalities">
+  <ol>
+    <li><strong>Cite precisely.</strong> You may cite a well-known theorem (Erdős–Mordell, Ptolemy, Schur, Euler), but state it precisely, together with its hypotheses. A less well-known result (Gerretsen, Blundon) is better proved or avoided. A short lemma (like the reflection bound) is worth including in full.</li>
+    <li><strong>Direction and sign.</strong> Multiply an inequality only by a positive number. Before squaring, state that both sides are nonnegative.</li>
+    <li><strong>Working backward.</strong> If you start from the statement to be proved, every step must be an equivalence (⇔), or you must reverse the chain at the end. “…, which is true, so the original is true as well&rdquo; is correct only after equivalent steps.</li>
+    <li><strong>Equality case.</strong> If the problem asks for it, state <em>exactly</em> when equality holds: collect the equality conditions of every bound you used, and show that they can be satisfied simultaneously.</li>
+    <li><strong>Optimization: bound + construction.</strong> The value of the minimum (maximum) is proved only if a concrete point or figure attains it. Justify that the minimum point exists (for example, that an intersection point exists).</li>
+    <li><strong>Statements about position.</strong> “The ray $AP'$ meets the segment $BC$,&rdquo; “the point lies on the arc not containing $D$&rdquo;: these deserve a sentence, because these are exactly what fails in the false version.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>All we know about a triangle is that $s = 21$, $r = 4$, and $R = \frac{65}{8}$. Find the sum of the squares of the sides, $a^2+b^2+c^2$, without computing the sides!</p>
+  <div class="check" data-answer="590" data-label="$a^2+b^2+c^2 =$"></div>
+  <details class="solution"><p>By the dictionary, $a^2+b^2+c^2 = 2(s^2 - r^2 - 4Rr)$, and here $4Rr = 4\cdot\frac{65}8\cdot 4 = 130$. Thus
+  $$a^2+b^2+c^2 = 2\,(441 - 16 - 130) = 590.$$
+  Check: this is the $13$–$14$–$15$ triangle, and $169 + 196 + 225 = 590$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Along a long, straight wall we want to fence off as large an area as possible with a fence $100$&nbsp;m long (both ends of the fence are on the wall). What is the largest possible area? Give the result in m², to at least one decimal place!</p>
+  <div class="check" data-answer="5000/pi" data-tol="2e-4" data-unit="m²"></div>
+  <details class="solution"><p>Reflect the enclosed region across the wall. The fence and its mirror image form a closed curve of length $2L = 200$&nbsp;m that encloses an area of $2T$. By the isoperimetric inequality $(2L)^2\ge 4\pi\cdot 2T$, that is, $T\le\frac{L^2}{2\pi} = \frac{10{,}000}{2\pi} = \frac{5000}{\pi}$. This is attained: let the fence be a semicircular arc (radius $\frac{100}{\pi}$, area $\frac12\pi\cdot\frac{10{,}000}{\pi^2} = \frac{5000}{\pi}$). So the largest area is $\frac{5000}\pi\approx 1591.5$&nbsp;m².</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="proof">
+  <p>$P$ is an arbitrary point in the plane of square $ABCD$. Prove that $PA + PC\ge \sqrt2\cdot PB$! When does equality hold?</p>
+  <details class="solution"><p>Ptolemy's inequality for the points $P$, $A$, $B$, $C$: $PA\cdot BC + PC\cdot AB \ge PB\cdot AC$. If the side of the square is $a$, then $AB = BC = a$ and $AC = \sqrt2\,a$, and dividing by $a$ gives $PA + PC\ge\sqrt2\,PB$. Equality holds if and only if the four points lie on a circle in the cyclic order $A, B, C, P$ (they cannot lie on a line, because $A$, $B$, $C$ are not collinear). This means that $P$ lies on the arc $AC$ of the circumcircle of the square not containing $B$ (including the endpoints; e.g., for $P = A$ we get $AC = \sqrt2\cdot AB$). One such point is the vertex $D$: $DA + DC = 2a = \sqrt2\cdot\sqrt2\,a$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>In a triangle, $R = 5$ and $r = 2$. We consider three possibilities for the semiperimeter. Which cases are <em>ruled out</em> by Gerretsen's inequalities? (There may be more than one answer.)</p>
+  <ul class="mc">
+    <li data-correct>$s = 10$</li>
+    <li>$s = 12$</li>
+    <li data-correct>$s = 13$</li>
+  </ul>
+  <details class="solution"><p>By Gerretsen's inequalities, $16Rr - 5r^2 \le s^2\le 4R^2+4Rr+3r^2$; here $140 \le s^2 \le 152$. The cases $s = 10$ ($s^2 = 100$) and $s = 13$ ($s^2 = 169$) are ruled out, but $s = 12$ ($s^2 = 144$) is not. Gerretsen's inequalities do not tell us whether a triangle with $s = 12$ actually <em>exists</em>. By the exact condition given in the “Going further&rdquo; section, $s^2$ must lie between $146 \mp 2\sqrt5$, that is, between about $141.5$ and $150.5$, which holds. So such a triangle does exist.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="IMO 1981/1">
+  <p>$P$ is an interior point of triangle $ABC$, and its projections onto the lines $BC$, $CA$, $AB$ are $D$, $E$, $F$. For which point $P$ is the sum
+  $$\frac{a}{PD} + \frac{b}{PE} + \frac{c}{PF}$$
+  smallest? What is this smallest value in the triangle with sides $13\text{–}14\text{–}15$?</p>
+  <div class="check" data-answer="21/2|10.5" data-label="smallest value:"></div>
+  <details class="hint"><p>There is an equation linking the three distances: $a\cdot PD + b\cdot PE + c\cdot PF$ is twice the area. Bound $\frac a{PD}$ from below with two-term AM–GM so that $a\cdot PD$ appears along the way!</p></details>
+  <details class="hint"><p>The conjectured minimum point is the incenter, where $PD = PE = PF = r$. Choose the AM–GM pair so that equality holds there: $\frac a{PD} + \frac{a\cdot PD}{r^2}$.</p></details>
+  <details class="solution"><p>Connecting $P$ to the vertices divides the triangle into the triangles $BCP$, $CAP$, $ABP$, so
+  $$a\cdot PD + b\cdot PE + c\cdot PF = 2T = 2rs,$$
+  where $T$ is the area. By two-term AM–GM,
+  $$\frac{a}{PD} + \frac{a\cdot PD}{r^2} \ge 2\sqrt{\frac{a^2}{r^2}} = \frac{2a}{r},$$
+  with equality if and only if $PD = r$. Likewise $\frac b{PE} + \frac{b\cdot PE}{r^2}\ge\frac{2b}r$ and $\frac c{PF} + \frac{c\cdot PF}{r^2}\ge\frac{2c}r$. Adding the three bounds and using $a\cdot PD + b\cdot PE + c\cdot PF = 2rs$ in the subtracted term:
+  $$\begin{aligned}&\frac a{PD}+\frac b{PE}+\frac c{PF}\\ &\ge \frac{2(a+b+c)}{r} - \frac{2rs}{r^2}\\ &= \frac{4s}{r} - \frac{2s}{r} = \frac{2s}{r}.\end{aligned}$$
+  Equality holds if and only if $PD = PE = PF = r$. Inside the triangle there is exactly one point equidistant from the three side lines: the incenter $I$ (it lies on all three internal angle bisectors), and there the distances are indeed equal to $r$. So the minimum point is $I$, and the minimum is $\frac{2s}{r}$.</p>
+  <p>In the triangle with sides $13\text{–}14\text{–}15$ we have $s = 21$, Heron's formula gives $T = \sqrt{21\cdot 8\cdot 7\cdot 6} = 84$, so $r = \frac Ts = 4$, and the minimum is $\frac{42}{4} = \frac{21}2$.</p>
+  <p><strong>Remark.</strong> We did not guess the factor $\frac1{r^2}$: it had to be chosen so that the equality case of AM–GM holds at the conjectured minimum point. This idea of “tailoring the bound to the expected equality case&rdquo; is the same as with the auxiliary point for Ptolemy's inequality.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="solid geometry">
+  <p>In tetrahedron $ABCD$ two opposite edges are $AD = BC = 8$, and the other four edges have length $7$. What is the smallest value of the sum $PA + PB + PC + PD$, where $P$ is an arbitrary point in space?</p>
+  <div class="check" data-answer="18"></div>
+  <details class="hint"><p>Opposite edges are equal in pairs: this is an isosceles tetrahedron. Inscribe it in a rectangular box (as in the lesson <a href="../6/6-geometry-11.html">6-geometry-11</a>), and repeat the projection from the worked example on the regular tetrahedron, using the center of the box!</p></details>
+  <details class="solution"><p>Here $AB = CD = 7$, $AC = BD = 7$, and $AD = BC = 8$, so opposite edges are equal in pairs. Look for a rectangular box with edges $x$, $y$, $z$ whose face diagonals are $7$, $7$, $8$:
+  $$\begin{gathered}x^2 + y^2 = 49,\quad y^2 + z^2 = 49,\\ z^2 + x^2 = 64.\end{gathered}$$
+  Adding gives $x^2+y^2+z^2 = 81$, so $x^2 = z^2 = 32$ and $y^2 = 17$; all three are positive, so such a box exists. Place it so that its center is the origin $O$ and its edges are parallel to the axes. Its vertices are then the points $\bigl(\pm\frac x2,\,\pm\frac y2,\,\pm\frac z2\bigr)$. Choose the four of them with an even number of minus signs. Any two of these differ in exactly two coordinates, so their distance is a face diagonal: $\sqrt{x^2+y^2} = 7$, $\sqrt{y^2+z^2} = 7$, or $\sqrt{z^2+x^2} = 8$. The endpoints of two opposite edges differ in the same two coordinates, so opposite edges are equal, and the four points are the vertices of a tetrahedron with edges $7$, $7$, $7$, $7$, $8$, $8$, congruent to the given one (the six edges determine the tetrahedron up to congruence). So we may assume that $A$, $B$, $C$, $D$ are these four points.</p>
+  <p>All four vertices are at distance $R = \frac12\sqrt{x^2+y^2+z^2} = \frac92$ from $O$, and the four position vectors sum to the zero vector, because in each coordinate there are two positive and two negative terms with the same absolute value. So we are in exactly the situation of the regular tetrahedron example: the unit vectors $e_A = \frac1R\vect{OA}$, …, $e_D = \frac1R\vect{OD}$ sum to $\vec 0$, and for every $P$
+  $$\begin{aligned}\textstyle\sum PA &\ge \vect{PO}\cdot(e_A+e_B+e_C+e_D)\\ &\quad + 4R = 4R = 18.\end{aligned}$$
+  Equality holds at the point $P = O$, so the minimum is $18$.</p>
+  <p><strong>In general.</strong> If the pairs of opposite edges of an isosceles tetrahedron are $p$, $q$, $t$, then in the same way $x^2+y^2+z^2 = \frac{p^2+q^2+t^2}2$, and the minimum is $4R = \sqrt{2(p^2+q^2+t^2)}$. For the regular tetrahedron ($p = q = t = 1$) this is $\sqrt6$, in agreement with the worked example.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Equilateral triangle $ABC$ has side $2$. What is the smallest value of the sum $PA + \sqrt3\cdot PB + 2\cdot PC$, where $P$ is an arbitrary point in the plane? (You may also enter it in radical form, e.g. <code>2*sqrt(…)</code>.)</p>
+  <div class="check" data-answer="2*sqrt(7)" data-tol="1e-4"></div>
+  <details class="hint"><p>Follow the recipe in the Method box with the weights $u = 1$, $v = \sqrt3$, $w = 2$! What is the shape of the triangle $ABD$ with $BD : AD : AB = 1 : \sqrt3 : 2$?</p></details>
+  <details class="solution"><p>The weights satisfy the triangle inequality, and $1^2 + (\sqrt3)^2 = 2^2$, so the auxiliary triangle is a right triangle. Since $AB = 2$, let $BD = 1$, $AD = \sqrt3$, with the right angle at $D$, and $\angle DAB = 30^\circ$. Draw triangle $ABD$ on the side of line $AB$ opposite $C$. Ptolemy's inequality for the points $P$, $A$, $D$, $B$ gives
+  $$PA\cdot BD + PB\cdot AD \ge PD\cdot AB,$$
+  that is, $PA + \sqrt3\cdot PB \ge 2\cdot PD$. Therefore
+  $$\begin{aligned}PA + \sqrt3\,PB + 2\,PC &\ge 2\,(PD + PC)\\ &\ge 2\cdot CD.\end{aligned}$$
+  Since $C$ and $D$ are on opposite sides of $AB$, $\angle CAD = 60^\circ + 30^\circ = 90^\circ$, and by the Pythagorean theorem $CD^2 = CA^2 + AD^2 = 4 + 3 = 7$. So the sum is at least $2\sqrt7$.</p>
+  <p><em>Equality is attained.</em> For this, $P$ must lie on segment $CD$ and on the semicircle, on the side of $C$, of the circumcircle of triangle $ABD$ (the Thales circle on $AB$). In coordinates: $A(0,\,0)$, $B(2,\,0)$, $C(1,\,\sqrt3)$, $D\bigl(\frac32,\,-\frac{\sqrt3}2\bigr)$ (indeed $AD = \sqrt3$, $BD = 1$). The points of segment $CD$ are
+  $$\Bigl(\tfrac32 - \tfrac t2,\ \tfrac{\sqrt3}2\,(3t-1)\Bigr),\quad 0\le t\le 1.$$
+  The equation of the Thales circle is $(x-1)^2 + y^2 = 1$. Substituting,
+  $$\tfrac14(1-t)^2 + \tfrac34(3t-1)^2 = 1,$$
+  that is, $7t^2 - 5t = 0$. The solution $t = 0$ is the point $D$; the other solution is $t = \frac57$, which gives the point $P_0\bigl(\frac87,\,\frac{4\sqrt3}7\bigr)$. This is an interior point of the segment and lies above $AB$, so it is on the semicircle on the side of $C$. Here both bounds are sharp, and $\angle AP_0B = 180^\circ - \angle ADB = 90^\circ$. (Check: $P_0A = \frac{4\sqrt7}7$, $P_0B = \frac{2\sqrt{21}}7$, $P_0C = \frac{2\sqrt7}7$, and $\frac{4\sqrt7 + 6\sqrt7 + 4\sqrt7}{7} = 2\sqrt7$.) The minimum is $2\sqrt7\approx 5.292$; for comparison, at vertex $C$ the sum is $2 + 2\sqrt3\approx 5.464$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Let $P$ be an interior point of triangle $ABC$, and let $T$ be the area of the triangle. Prove that
+  $$a\cdot PA + b\cdot PB + c\cdot PC \ge 4T.$$
+  Show that in an acute triangle equality holds at the orthocenter!</p>
+  <details class="hint"><p>This is the version of the reflection bound without reflection: bound the area of quadrilateral $ABPC$ using the “diagonals&rdquo; $AP$ and $BC$!</p></details>
+  <details class="solution"><p>Let $\ell$ be the line $AP$. Since $P$ is an interior point, the ray $AP$ meets segment $BC$ at a point $X$, so $d(B,\ell) + d(C,\ell)\le BX + CX = a$. Therefore
+  $$\begin{aligned}&[ABP] + [ACP]\\ &= \tfrac12 AP\,\bigl(d(B,\ell)+d(C,\ell)\bigr)\\ &\le\tfrac12\, a\cdot PA.\end{aligned}$$
+  Likewise $[BCP] + [BAP]\le\frac12\, b\cdot PB$ and $[CAP] + [CBP]\le\frac12\, c\cdot PC$. Adding the three inequalities, each of the three small triangles appears twice on the left-hand side, for a total of $2T$. Thus $\frac12(a\cdot PA + b\cdot PB + c\cdot PC)\ge 2T$, which is the claim.</p>
+  <p>Equality holds if and only if all three bounds are sharp, that is, $AP\perp BC$, $BP\perp CA$, and $CP\perp AB$. This means that $P$ lies on all three altitudes, so it is the orthocenter. In an acute triangle the orthocenter is an interior point, so equality does hold there. In a right or obtuse triangle the orthocenter is not an interior point, and the inequality is strict for interior points.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="proof">
+  <p>Prove that in every triangle
+  $$\cos\alpha\cdot\cos\beta\cdot\cos\gamma = \frac{s^2 - (2R+r)^2}{4R^2},$$
+  and conclude that the triangle is acute if and only if $s \gt 2R + r$! (We already saw the identity $\cos\alpha+\cos\beta+\cos\gamma = 1+\frac rR$ for the <em>sum</em> of the cosines in the lesson <a href="../6/6-geometry-09.html">6-geometry-09</a>; this is its counterpart for the product.)</p>
+  <details class="hint"><p>In Ravi variables, $b^2 + c^2 - a^2 = 2\,(px - yz)$, where $p = x+y+z$. Expand the product $(px-yz)(py-zx)(pz-xy)$ and write it in terms of $p$, $q$, $e$!</p></details>
+  <details class="solution"><p>Let $a = y+z$, $b = z+x$, $c = x+y$. Then
+  $$\begin{aligned}b^2+c^2-a^2 &= (z+x)^2 + (x+y)^2\\ &\quad - (y+z)^2\\ &= 2x^2 + 2xy + 2xz - 2yz\\ &= 2\,(px - yz),\end{aligned}$$
+  and likewise $c^2+a^2-b^2 = 2\,(py - zx)$, $a^2+b^2-c^2 = 2\,(pz - xy)$. By the law of cosines $\cos\alpha = \frac{b^2+c^2-a^2}{2bc}$, etc., so
+  $$\begin{aligned}&\cos\alpha\cos\beta\cos\gamma\\ &= \frac{(px-yz)(py-zx)(pz-xy)}{a^2b^2c^2}.\end{aligned}$$
+  When expanding the numerator, we group terms according to how many factors contribute their term containing $p$:
+  $$\begin{aligned}&(px-yz)(py-zx)(pz-xy)\\ &= p^3xyz - p^2\,(x^2y^2+y^2z^2+z^2x^2)\\ &\quad + p\,xyz\,(x^2+y^2+z^2) - x^2y^2z^2.\end{aligned}$$
+  (For example, a $p^2$ term: $px\cdot py\cdot(-xy) = -p^2x^2y^2$; a $p$ term: $px\cdot(-zx)\cdot(-xy) = p\,x^3yz$.) Since $x^2y^2+y^2z^2+z^2x^2 = q^2 - 2pe$ and $x^2+y^2+z^2 = p^2 - 2q$, the numerator is
+  $$\begin{aligned}&p^3e - p^2(q^2 - 2pe) + pe\,(p^2-2q) - e^2\\ &= 4p^3e - p^2q^2 - 2pqe - e^2.\end{aligned}$$
+  Now comes the dictionary: $p = s$, $q = r(r+4R)$, $e = r^2s$. With these,
+  $$\begin{aligned}&4s^4r^2 - s^2r^2(r+4R)^2\\ &\quad - 2s^2r^3(r+4R) - r^4s^2\\ &= r^2s^2\bigl(4s^2 - (4R+2r)^2\bigr)\\ &= 4r^2s^2\bigl(s^2 - (2R+r)^2\bigr),\end{aligned}$$
+  because $(r+4R)^2 + 2r(r+4R) + r^2 = \bigl((r+4R) + r\bigr)^2$ is a perfect square.
+  The denominator is $a^2b^2c^2 = (4Rrs)^2 = 16R^2r^2s^2$, so the quotient is $\frac{s^2-(2R+r)^2}{4R^2}$, as claimed.</p>
+  <p><em>The consequence.</em> A triangle has at most one angle that is not acute, and the cosines of the other two are positive. Therefore the product is positive if and only if all three angles are acute, zero if the triangle is a right triangle, and negative if it is obtuse. Since $s$ and $2R + r$ are positive, $s^2 \gt (2R+r)^2 \iff s \gt 2R+r$. So the triangle is acute, right, or obtuse according as $s \gt 2R+r$, $s = 2R+r$, or $s \lt 2R+r$.</p>
+  <p><em>Check.</em> In the triangle with sides $3\text{–}4\text{–}5$ we have $s = 6$, $R = \frac52$, $r = 1$, and indeed $s = 2R + r$. In the triangle with sides $13\text{–}14\text{–}15$ we have $2R + r = \frac{81}4 \lt 21 = s$, and this triangle is acute ($13^2 + 14^2 \gt 15^2$).</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="proof">
+  <p>Let $h_a$, $h_b$, $h_c$ denote the altitudes (heights) of a triangle. Prove that
+  $$9r \le h_a+h_b+h_c\le\frac{2(R+r)^2}{R}.$$
+  For the upper bound you may cite Gerretsen's inequality (stated without proof): show that the upper bound is equivalent to it! Try to prove the lower bound without Gerretsen as well.</p>
+  <details class="hint"><p>$h_a = \frac{2T}a = \frac{2rs}a$, and $\frac1a+\frac1b+\frac1c$ is in the dictionary.</p></details>
+  <details class="solution"><p>Using $h_a = \frac{2rs}{a}$ and the dictionary,
+  $$\begin{aligned}h_a+h_b+h_c &= 2rs\Bigl(\tfrac1a+\tfrac1b+\tfrac1c\Bigr)\\ &= 2rs\cdot\frac{s^2+r^2+4Rr}{4Rrs}\\ &= \frac{s^2+r^2+4Rr}{2R}.\end{aligned}$$
+  <em>Lower bound.</em> We need to show that $s^2 + r^2 + 4Rr\ge 18Rr$, that is, $s^2\ge 14Rr - r^2$. By Gerretsen's lower bound $s^2\ge 16Rr - 5r^2$, and $16Rr - 5r^2 - (14Rr - r^2) = 2r(R-2r)\ge 0$ by Euler's inequality.</p>
+  <p><em>Upper bound.</em> By Gerretsen's upper bound
+  $$\begin{aligned}s^2 + r^2 + 4Rr &\le 4R^2 + 8Rr + 4r^2\\ &= 4(R+r)^2,\end{aligned}$$
+  and dividing by $2R$ gives the claim. On both sides, equality holds for the equilateral triangle (there $h_a = 3r$ and $R = 2r$).</p>
+  <p><em>Without Gerretsen, by elementary means.</em> The lower bound also works without Gerretsen: $h_a+h_b+h_c = 2T\left(\frac1a+\frac1b+\frac1c\right)$ and $9r = \frac{9T}{s} = \frac{18T}{a+b+c}$, so the claim is $(a+b+c)\left(\frac1a+\frac1b+\frac1c\right)\ge 9$, which is the AM–HM inequality. In a competition, this is the one worth writing down. For the upper bound, however, you need Gerretsen's strong bound (or one equivalent to it).</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>$P$ is an interior point of triangle $ABC$, and its projections onto the lines $BC$, $CA$, $AB$ are $D$, $E$, $F$. Prove that
+  $$PA\cdot PB\cdot PC\ge 8\cdot PD\cdot PE\cdot PF.$$</p>
+  <details class="hint"><p>Apply two-term AM–GM to the right-hand side of the reflection bound, then multiply together the versions written for the three vertices!</p></details>
+  <details class="solution"><p>By the reflection bound and two-term AM–GM,
+  $$\begin{aligned}a\cdot PA &\ge c\cdot PE + b\cdot PF\\ &\ge 2\sqrt{bc\cdot PE\cdot PF}.\end{aligned}$$
+  Cyclically, $b\cdot PB\ge 2\sqrt{ca\cdot PF\cdot PD}$ and $c\cdot PC\ge 2\sqrt{ab\cdot PD\cdot PE}$. Both sides of all three inequalities are nonnegative, so they can be multiplied:
+  $$\begin{aligned}&abc\cdot PA\cdot PB\cdot PC\\ &\ge 8\sqrt{a^2b^2c^2\cdot PD^2\, PE^2\, PF^2}\\ &= 8\,abc\cdot PD\cdot PE\cdot PF.\end{aligned}$$
+  Dividing by $abc$ finishes the proof. Equality holds at the center of an equilateral triangle, since there $PA = 2\,PD$, etc.</p>
+  <p><strong>Remark.</strong> The statement does not follow directly from the Erdős–Mordell inequality: you cannot pass from a sum to a product. The lemma is stronger than the theorem obtained from it by summing, which is why it is worth keeping in mind separately.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="inversion">
+  <p>$P$ is an interior point of triangle $ABC$, and its projections onto the lines $BC$, $CA$, $AB$ are $D$, $E$, $F$. Prove that
+  $$\frac1{PD}+\frac1{PE}+\frac1{PF}\ge 2\Bigl(\frac1{PA}+\frac1{PB}+\frac1{PC}\Bigr).$$</p>
+  <details class="hint"><p>Invert in the unit circle centered at $P$! The points $E$, $F$ lie on the circle with diameter $PA$. What is the image of this circle, and how far is this image from $P$?</p></details>
+  <details class="solution"><p>Invert in the circle of radius $1$ centered at $P$, and let $D'$, $E'$, $F'$ be the images of $D$, $E$, $F$. Then $PD' = \frac1{PD}$, etc.</p>
+  <p><em>The distances from $P$ to the sides of triangle $D'E'F'$.</em> Since $\angle PEA = \angle PFA = 90^\circ$, the points $E$ and $F$ lie on the circle $k_A$ with diameter $PA$. This circle passes through $P$, so its image is a line not passing through $P$ that contains $E'$ and $F'$: it is the line $E'F'$. The point of $k_A$ farthest from $P$ is $A$, and inversion reverses distances ($PX' = \frac1{PX}$). Therefore the point of the image line closest to $P$ is $A'$, and $d(P, E'F') = PA' = \frac1{PA}$. Likewise $d(P, F'D') = \frac1{PB}$ and $d(P, D'E') = \frac1{PC}$.</p>
+  <p><em>$P$ lies inside triangle $D'E'F'$.</em> The rays $PD'$, $PE'$, $PF'$ coincide with the rays $PD$, $PE$, $PF$. Since $P$ is an interior point, the vectors $\vect{PD}$, $\vect{PE}$, $\vect{PF}$ point in the directions of the outward normals of the sides $BC$, $CA$, $AB$. The angles between adjacent normals are $180^\circ - \gamma$, $180^\circ - \alpha$, $180^\circ - \beta$; each is less than $180^\circ$, and they sum to $360^\circ$. Therefore the three rays divide the full angle into three parts, each less than $180^\circ$, so $P$ lies inside triangle $D'E'F'$.</p>
+  <p><em>Conclusion.</em> The Erdős–Mordell inequality for triangle $D'E'F'$ and the point $P$:
+  $$\begin{aligned}&PD' + PE' + PF'\\ &\ge 2\bigl(d(P,E'F') + d(P,F'D')\\ &\qquad + d(P,D'E')\bigr),\end{aligned}$$
+  which is exactly the inequality to be proved.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="solid geometry">
+  <p>Prove that in every tetrahedron $ABCD$ the products $AB\cdot CD$, $AC\cdot BD$, $AD\cdot BC$ can be the side lengths of a (nondegenerate) triangle!</p>
+  <details class="hint"><p>When is Ptolemy's inequality in space sharp?</p></details>
+  <details class="solution"><p>By Ptolemy's inequality in space, $AC\cdot BD\le AB\cdot CD + BC\cdot AD$. Equality could hold only if the four points were coplanar, but the vertices of a tetrahedron are not coplanar. Therefore
+  $$AC\cdot BD\lt AB\cdot CD + AD\cdot BC.$$
+  Permuting the roles of the points (for example, swapping the letters $B$ and $C$, which gives the same tetrahedron), we likewise get
+  $$AB\cdot CD\lt AC\cdot BD + AD\cdot BC,$$
+  and swapping $C$ and $D$ gives $AD\cdot BC\lt AC\cdot BD + AB\cdot CD$. Each of the three positive numbers is less than the sum of the other two, so a triangle with these sides exists.</p>
+  <p><strong>Remark.</strong> For four points in a plane (as we saw in the lesson <a href="../7/7-geometry-03.html">7-geometry-03</a>), the triangle may degenerate: exactly when the points lie on a circle or on a line.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 1996/5">
+  <p>In the convex hexagon $ABCDEF$, $AB\parallel DE$, $BC\parallel EF$, and $CD\parallel FA$. Let $R_A$, $R_C$, $R_E$ be the circumradii of triangles $FAB$, $BCD$, $DEF$, respectively, and let $K$ be the perimeter of the hexagon. Prove that
+  $$R_A + R_C + R_E \ge \frac K2.$$</p>
+  <details class="hint"><p>Opposite sides are parallel, so opposite angles of the hexagon are equal. By the law of sines, $R_A = \frac{BF}{2\sin\angle FAB}$.</p></details>
+  <details class="hint"><p>$BF$ is at least the distance between the parallel lines $BC$ and $EF$. Compute this distance in two ways: along the path $B\to A\to F$ and along the path $C\to D\to E$! At the end, the same “a number plus its reciprocal&rdquo; bound finishes the proof as in the Erdős–Mordell proof.</p></details>
+  <details class="solution"><p><em>Notation and angles.</em> Let $a = AB$, $b = BC$, $c = CD$, $d = DE$, $e = EF$, $f = FA$, and $\alpha = \angle FAB$, $\beta = \angle ABC$, $\gamma = \angle BCD$. As we traverse a convex polygon, the directions of the side vectors turn around in one direction, and each direction occurs at most once. Therefore the parallel vectors $\vect{AB}$ and $\vect{DE}$ point in opposite directions, and likewise $\vect{BC}$ and $\vect{EF}$, and $\vect{CD}$ and $\vect{FA}$. Thus the ray $ED$ has the same direction as the ray $AB$, and the ray $EF$ the same direction as the ray $CB$, so $\angle DEF = \angle ABC = \beta$. Likewise $\angle CDE = \alpha$ and $\angle EFA = \gamma$.</p>
+  <p><em>Bounding a diagonal by projection.</em> The hexagon is convex, so all its vertices lie on the same side of line $BC$, and also of line $EF$; hence the vertices lie in the strip of width $h$ between the two parallel lines. Measure the distances of the vertices from line $BC$. The distance of $A$ is $a\sin\beta$, and that of $D$ is $c\sin\gamma$. The vector $\vect{AF}$ is a positive multiple of $\vect{CD}$ (namely $\frac fc$ times it), so the distance of $F$ is greater than that of $A$ by $f\sin\gamma$. The vector $\vect{DE}$ is a positive multiple of $\vect{BA}$, so the distance of $E$ is greater than that of $D$ by $d\sin\beta$. Both $F$ and $E$ lie on line $EF$, so
+  $$h = a\sin\beta + f\sin\gamma = c\sin\gamma + d\sin\beta.$$
+  Since $B$ lies on line $BC$ and $F$ on line $EF$, $BF\ge h$, so
+  $$2\,BF \ge (a+d)\sin\beta + (c+f)\sin\gamma.$$
+  Likewise (using the strip between $AB\parallel DE$ and between $CD\parallel FA$, respectively)
+  $$\begin{aligned}2\,BD &\ge (b+e)\sin\beta + (c+f)\sin\alpha,\\ 2\,DF &\ge (a+d)\sin\alpha + (b+e)\sin\gamma.\end{aligned}$$
+  (For the first, the distance of $C$ from line $AB$ is $b\sin\beta$, and that of $F$ is $f\sin\alpha$; for the second, the distance of $E$ from line $CD$ is $d\sin\alpha$, and that of $B$ is $b\sin\gamma$.)</p>
+  <p><em>Conclusion.</em> By the law of sines, in triangle $FAB$ we have $BF = 2R_A\sin\alpha$, in $BCD$ we have $BD = 2R_C\sin\gamma$, and in $DEF$ we have $DF = 2R_E\sin\beta$. Substituting and adding,
+  $$\begin{aligned}&4\,(R_A+R_C+R_E)\\ &\ge (a+d)\,k_{\alpha\beta} + (b+e)\,k_{\beta\gamma}\\ &\quad + (c+f)\,k_{\gamma\alpha},\end{aligned}$$
+  where $k_{\alpha\beta} = \frac{\sin\alpha}{\sin\beta} + \frac{\sin\beta}{\sin\alpha}$, and similarly for $k_{\beta\gamma}$, $k_{\gamma\alpha}$. Each of the three factors is at least $2$, because $\frac uv + \frac vu\ge 2$ for positive numbers. So the right-hand side is at least $2(a+b+c+d+e+f) = 2K$, and dividing by $4$ finishes the proof.</p>
+  <p><strong>Remark.</strong> Equality holds for the regular hexagon: there all three radii are equal to the side. The structure of the proof is that of the Erdős–Mordell inequality: bound a distance by projections, sum cyclically, and finish with the “a number plus its reciprocal&rdquo; inequality.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Erdős–Mordell:</strong> for an interior point, $PA+PB+PC\ge 2(PD+PE+PF)$, with equality only at the center of an equilateral triangle. The key is the area bound written for the point reflected across the angle bisector: $a\cdot PA\ge c\cdot PE + b\cdot PF$. Cyclic summation and $\frac uv+\frac vu\ge 2$ then give the theorem. Application: IMO 1991/5.</li>
+    <li><strong>Ptolemy for optimization:</strong> with an auxiliary triangle $ABD$ tailored to the weights, $u\cdot PA+v\cdot PB\ge w\cdot PD$. The triangle inequality comes next, and finally the equality point must be constructed. At the minimum point $\angle APB = 180^\circ - \angle ADB$.</li>
+    <li><strong>The $R$, $r$, $s$ dictionary:</strong> $a+b+c = 2s$, $ab+bc+ca = s^2+r^2+4Rr$, $abc = 4Rrs$. For the Ravi variables, $x+y+z = s$, $xy+yz+zx = r^2+4Rr$, $xyz = r^2s$. Gerretsen: $16Rr-5r^2\le s^2\le 4R^2+4Rr+3r^2$.</li>
+    <li><strong>Ravi + Schur:</strong> Schur's inequality written for the Ravi variables is exactly Gerretsen's lower bound, and written for the sides it is Euler's inequality. The dictionary is a good scouting tool; the final proof is often more elementary.</li>
+    <li><strong>In space:</strong> Ptolemy's inequality holds in space as well, by vector inversion, and it is strict for noncoplanar points. A good method for minimizing sums of distances is projecting onto unit vectors that sum to the zero vector.</li>
+    <li><strong>Isoperimetric inequality:</strong> $L^2\ge 4\pi T$ in the plane, $F^3\ge 36\pi V^2$ in space. A fixed boundary can be removed by reflection. An optimization problem always needs a bound <em>and</em> a construction.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

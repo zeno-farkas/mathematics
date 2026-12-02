@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congruent Triangles</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-geometry-04">
+<main class="lesson">
+
+<h1>Congruent Triangles</h1>
+<p class="lead">When can we be sure that two triangles are “the same&rdquo;? In this lesson we state precisely what it means for two triangles to be congruent, prove the four congruence criteria, see how they are connected to constructions, and learn how to write up a proof step by step, with statements and reasons.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Look at a railroad bridge, the arm of a crane, or a roof frame: they are full of triangles. Why aren’t they built from squares or rectangles? Try it out in the figure below! You see a frame made of four rods, joined at their ends by hinges. The lengths of the rods never change, and yet the frame “collapses&rdquo;: the same four rods can form many different quadrilaterals.</p>
+
+<figure class="geo" data-bbox="-3.2,4.9,8.4,-2.0" data-hint="Move the φ slider, then turn on the brace and try again!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180;
+    const s = b.create('slider', [[-2.6, -0.85], [1.6, -0.85], [35, 70, 145]], {
+      name: 'φ', snapWidth: 1, precision: 0, unitLabel: '°',
+      fillColor: C.orange, strokeColor: C.orange,
+      baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}
+    });
+    const cb = b.create('checkbox', [-2.6, -1.6, ' brace between B and D'], {fontSize: fs, fixed: true});
+    let last = 70;
+    const phi = () => { if (!cb.Value()) last = s.Value(); return last * rad; };
+    s.on('drag', () => { if (cb.Value()) { s.setValue(last); b.update(); } });
+    const A = b.create('point', [0, 0], {name: 'A', fixed: true, color: C.fg, size: 4, label: {offset: [-14, -12], fontSize: fs + 1}});
+    const B = b.create('point', [5, 0], {name: 'B', fixed: true, color: C.fg, size: 4, label: {offset: [6, -12], fontSize: fs + 1}});
+    const D = b.create('point', [() => 3 * Math.cos(phi()), () => 3 * Math.sin(phi())], {name: 'D', fixed: true, color: C.fg, size: 4, label: {offset: [-14, 8], fontSize: fs + 1}});
+    const Cc = b.create('point', [() => 5 + 3 * Math.cos(phi()), () => 3 * Math.sin(phi())], {name: 'C', fixed: true, color: C.fg, size: 4, label: {offset: [6, 8], fontSize: fs + 1}});
+    const rod = {strokeColor: C.blue, strokeWidth: 5, fixed: true, highlight: false};
+    b.create('segment', [A, B], rod); b.create('segment', [B, Cc], rod);
+    b.create('segment', [Cc, D], rod); b.create('segment', [D, A], rod);
+    b.create('segment', [B, D], {strokeColor: () => cb.Value() ? C.red : C.gray, strokeWidth: () => cb.Value() ? 5 : 1.5,
+      dash: () => cb.Value() ? 0 : 2, fixed: true, highlight: false});
+    const nf = (x) => x.toFixed(2);
+    b.create('text', [4.6, -0.85, () => 'BD = ' + nf(B.Dist(D))], {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: () => cb.Value() ? C.red : C.fg});
+    b.create('text', [-3.0, 4.55, () => 'AB = CD = 5,  BC = DA = 3'], {fontSize: fs, fixed: true, anchorY: 'middle'});
+    b.create('text', [-3.0, 3.95, () => cb.Value() ? 'Rigid: it has split into two triangles.' : 'The frame moves freely.'],
+      {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: () => cb.Value() ? C.red : C.muted});
+  </script>
+  <figcaption>The four rods keep their lengths the whole time, and yet the shape of the frame changes. The brace $BD$ splits the frame into two triangles—and from then on, no matter how you move the slider, the frame stays put.</figcaption>
+</figure>
+
+<p>A triangular frame, however, cannot be made to “collapse&rdquo;: once the lengths of the three rods are given, the shape of the triangle is determined. You have already seen this with constructions: <a href="../2/2-geometry-07.html">constructing from three sides</a>, you always got “the same&rdquo; triangle, at most in a different place on the page or flipped over. There we promised to justify this precisely when we got to congruence. Now the time has come.</p>
+<p>There is more to it than that. Congruence is one of the most important tools in geometric proofs: if we want to show that two segments have the same length or that two angles are equal, the best idea is often to look for two congruent triangles in which these are corresponding parts.</p>
+
+<h2>What Does Congruence Mean?</h2>
+<p>In the previous lesson you learned about <strong>rigid motions</strong>: reflection across a line, point reflection, translation, rotation, and any of these performed one after another. Each of them <em>preserves distances</em> (the distance between the images of any two points is the same as the distance between the two points) and <em>preserves angles</em>. We also saw there that two figures are congruent if there is a rigid motion that takes one of them onto the other. Now we recall this concept and make it more precise for triangles: for them it is also important to record which vertex goes to which.</p>
+
+<div class="box def" data-title="congruent triangles">
+  <p>Triangles $ABC$ and $A'B'C'$ are <strong>congruent</strong> if there is a rigid motion that takes vertex $A$ to $A'$, vertex $B$ to $B'$, and vertex $C$ to $C'$. Notation:
+  $$\triangle ABC \cong \triangle A'B'C'.$$
+  In this case $A$ and $A'$, $B$ and $B'$, $C$ and $C'$ are <strong>corresponding vertices</strong>; the sides joining corresponding vertices (for example, $AB$ and $A'B'$) are <strong>corresponding sides</strong>, and the angles at corresponding vertices are <strong>corresponding angles</strong>.</p>
+  <p>(In the previous lesson we wrote this briefly as $ABC \cong A'B'C'$; the $\triangle$ sign just emphasizes that we are talking about triangles.)</p>
+</div>
+
+<p>Intuitively: two triangles are congruent if you can trace one of them onto tracing paper and then, by sliding and turning the paper—and even flipping it over—place it exactly on top of the other. Flipping the paper over corresponds to a reflection across a line.</p>
+
+<figure class="svg">
+  <svg viewBox="0 28 440 184" role="img" aria-label="Two congruent triangles, ABC and A'B'C'. The second one is reflected and rotated. Equal sides are marked with the same number of tick marks, and equal angles with arcs of the same color and number.">
+<polygon points="30,178 200,178 92.1,81.2" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="415,112 264.9,191.8 314.8,55.6" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="115" y1="172" x2="115" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="143.7" y1="135.6" x2="151.7" y2="126.6" stroke="currentColor" stroke-width="1.8"/><line x1="140.3" y1="132.6" x2="148.4" y2="123.6" stroke="currentColor" stroke-width="1.8"/><line x1="68.5" y1="129" x2="58.4" y2="122.6" stroke="currentColor" stroke-width="1.8"/><line x1="66.1" y1="132.8" x2="56" y2="126.4" stroke="currentColor" stroke-width="1.8"/><line x1="63.7" y1="136.6" x2="53.5" y2="130.1" stroke="currentColor" stroke-width="1.8"/><path d="M50,178 A20 20 0 0 0 40.8,161.2" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M182,178 A18 18 0 0 1 186.6,166" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M178,178 A22 22 0 0 1 183.6,163.3" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M83.4,94.7 A16 16 0 0 0 104,91.9" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M81.3,98 A20 20 0 0 0 106.9,94.5" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M79.1,101.4 A24 24 0 0 0 109.9,97.2" fill="none" stroke="var(--green)" stroke-width="1.8"/><text x="16.2" y="189.3" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="214.2" y="188.4" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="88.6" y="72.1" text-anchor="middle" font-size="16" fill="currentColor">C</text><line x1="342.8" y1="157.2" x2="337.1" y2="146.6" stroke="currentColor" stroke-width="1.8"/><line x1="283.4" y1="123.8" x2="294.7" y2="127.9" stroke="currentColor" stroke-width="1.8"/><line x1="285" y1="119.6" x2="296.2" y2="123.7" stroke="currentColor" stroke-width="1.8"/><line x1="363.9" y1="76.4" x2="358" y2="86.9" stroke="currentColor" stroke-width="1.8"/><line x1="367.8" y1="78.6" x2="361.9" y2="89.1" stroke="currentColor" stroke-width="1.8"/><line x1="371.7" y1="80.8" x2="365.9" y2="91.3" stroke="currentColor" stroke-width="1.8"/><path d="M397.3,121.4 A20 20 0 0 1 397.6,102.2" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M280.8,183.4 A18 18 0 0 0 271.1,174.9" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M284.3,181.5 A22 22 0 0 0 272.5,171.2" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M328.7,63.5 A16 16 0 0 1 309.3,70.7" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M332.2,65.4 A20 20 0 0 1 307.9,74.4" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M335.7,67.4 A24 24 0 0 1 306.5,78.2" fill="none" stroke="var(--green)" stroke-width="1.8"/><text x="429.9" y="116.1" text-anchor="middle" font-size="16" fill="currentColor">A'</text><text x="254.7" y="208.3" text-anchor="middle" font-size="16" fill="currentColor">B'</text><text x="311" y="46.6" text-anchor="middle" font-size="16" fill="currentColor">C'</text>
+  </svg>
+  <figcaption>$\triangle ABC \cong \triangle A'B'C'$. The second triangle is reflected and rotated, and yet it is congruent to the first. Equal sides are marked with the same number of tick marks, and equal angles with arcs of the same color and number—this is the usual way to mark them in figures.</figcaption>
+</figure>
+
+<div class="box thm" data-title="parts of congruent triangles">
+  <p>If $\triangle ABC \cong \triangle A'B'C'$, then the corresponding sides and the corresponding angles are equal in pairs:
+  $$\begin{gathered}AB = A'B',\quad BC = B'C',\quad CA = C'A',\\ \alpha = \alpha',\quad \beta = \beta',\quad \gamma = \gamma'.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>By the definition, there is a rigid motion that takes $A$ to $A'$, $B$ to $B'$, and $C$ to $C'$. It preserves distances, so, for example, the distance between points $A$ and $B$ is the same as the distance between their images $A'$ and $B'$: $AB = A'B'$. In the same way, $BC = B'C'$ and $CA = C'A'$. The rigid motion also preserves angles, and it takes the angle at vertex $A$ (whose sides are the rays $AB$ and $AC$) to the angle with sides $A'B'$ and $A'C'$, so $\alpha = \alpha'$. In the same way, $\beta = \beta'$ and $\gamma = \gamma'$.</p>
+</div>
+
+<div class="box warn" data-title="the order of the letters matters">
+  <p>$\triangle ABC \cong \triangle PQR$ and $\triangle ABC \cong \triangle PRQ$ are two different statements! The first says that $B$ corresponds to $Q$, so $AB = PQ$; the second says that $B$ corresponds to $R$, so $AB = PR$. In the notation we always write corresponding vertices in the same position. If the order is not clear, it is better to write out the correspondence: $A \leftrightarrow P$, $B \leftrightarrow R$, $C \leftrightarrow Q$.</p>
+</div>
+
+<div class="box example" data-title="reading off the corresponding parts">
+  <p><strong>Problem.</strong> We know that $\triangle KLM \cong \triangle XZY$, and $KL = 4$ cm, $LM = 6$ cm, $\angle M = 35^\circ$. Which measurements of triangle $XZY$ do we know from this?</p>
+  <p><strong>Solution.</strong> The positions of the letters give the correspondence: $K \leftrightarrow X$, $L \leftrightarrow Z$, $M \leftrightarrow Y$. So side $KL$ corresponds to $XZ$, side $LM$ to $ZY$, and the angle at $M$ to the angle at $Y$:
+  $$\begin{gathered}XZ = 4 \text{ cm},\qquad ZY = 6 \text{ cm},\\ \angle Y = 35^\circ.\end{gathered}$$
+  <em>What should we watch out for?</em> What matters is not where a letter is in the alphabet, but which position it has in the notation. Here the alphabetical order $X$, $Y$, $Z$ would be misleading.</p>
+</div>
+
+<h2>Three Pieces of Information Are Enough: The Congruence Criteria</h2>
+<p>If we want to show that two triangles are congruent, we do not need to check all six equalities—and we do not need to look for a rigid motion either. Three well-chosen pieces of information are enough. Which three? Constructions tell us: if a triangle can be constructed “uniquely&rdquo; from some pieces of information, then that information determines the triangle.</p>
+
+<div class="box def" data-title="constructibility and uniqueness">
+  <p>A triangle is <strong>constructible</strong> from some given data about it (for example, three side lengths) if there is a triangle with these data. The solution of the problem is <strong>unique</strong> if any two such triangles are congruent. (The same triangle can also be drawn in another place on the page, rotated or reflected—we do not count these as different solutions.)</p>
+</div>
+
+<div class="box thm" data-title="the congruence criteria">
+  <p>Two triangles are congruent if the following are equal in pairs:</p>
+  <ol>
+    <li>their <strong>three sides</strong> (SSS); or</li>
+    <li><strong>two sides and the included angle</strong>, the angle between them (SAS); or</li>
+    <li><strong>a side and the two angles adjacent to it</strong> (ASA); or</li>
+    <li><strong>two sides and the angle opposite the longer of the two</strong> (SsA).</li>
+  </ol>
+  <p>In each case, “equal in pairs&rdquo; refers to corresponding parts: the parts must be equal in the same arrangement.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 335" role="img" aria-label="The four criteria: the given sides and angles are highlighted.">
+<polygon points="44,116 154,116 69,26" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="44" y1="116" x2="154" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="154" y1="116" x2="69" y2="26" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="69" y1="26" x2="44" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><text x="34" y="127.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="164.9" y="125.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="65.2" y="19.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="100" y="142.9" text-anchor="middle" font-size="14" fill="currentColor">1. three sides</text><text x="100" y="160.9" text-anchor="middle" font-size="14" fill="currentColor"></text><polygon points="244,116 354,116 269,26" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="244" y1="116" x2="354" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="269" y1="26" x2="244" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M244,116 L261,116 A17 17 0 0 0 248.5,99.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M261,116 A17 17 0 0 0 248.5,99.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="234" y="127.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="364.9" y="125.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="265.2" y="19.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="300" y="142.9" text-anchor="middle" font-size="14" fill="currentColor">2. two sides and</text><text x="300" y="160.9" text-anchor="middle" font-size="14" fill="currentColor">the included angle</text><polygon points="44,286 154,286 69,196" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="44" y1="286" x2="154" y2="286" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M44,286 L61,286 A17 17 0 0 0 48.5,269.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M61,286 A17 17 0 0 0 48.5,269.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><path d="M154,286 L142.3,273.6 A17 17 0 0 0 137,286 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M142.3,273.6 A17 17 0 0 0 137,286" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="34" y="297.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="164.9" y="295.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="65.2" y="189.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="100" y="312.9" text-anchor="middle" font-size="14" fill="currentColor">3. a side and the two</text><text x="100" y="330.9" text-anchor="middle" font-size="14" fill="currentColor">angles adjacent to it</text><polygon points="244,286 354,286 269,196" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="244" y1="286" x2="354" y2="286" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="354" y1="286" x2="269" y2="196" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M244,286 L261,286 A17 17 0 0 0 248.5,269.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M261,286 A17 17 0 0 0 248.5,269.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="234" y="297.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="364.9" y="295.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="265.2" y="189.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="300" y="312.9" text-anchor="middle" font-size="14" fill="currentColor">4. two sides and the angle</text><text x="300" y="330.9" text-anchor="middle" font-size="14" fill="currentColor">opposite the longer one</text><line x1="200" y1="6" x2="200" y2="328" stroke="var(--border)" stroke-width="1"/><line x1="6" y1="166" x2="394" y2="166" stroke="var(--border)" stroke-width="1"/>
+  </svg>
+  <figcaption>The four criteria. The highlighted sides and angles are the ones whose equality is enough for congruence. In case 4, side $BC$, opposite angle $\alpha$, is the longer of the two given sides.</figcaption>
+</figure>
+
+<p>We prove the theorem case by case. All four proofs begin with the same step: using rigid motions, we “place&rdquo; the second triangle on the first so that one side of each lies on top of the other. Let’s take care of this once and for all.</p>
+
+<h3>Repositioning</h3>
+<div class="box lemma" data-title="repositioning">
+  <p>Let $ABC$ and $A'B'C'$ be two triangles with $AB = A'B'$. Then there is a rigid motion that takes $A'$ to $A$, $B'$ to $B$, and $C'$ to a point $C''$ that lies on the same side of line $AB$ as $C$.</p>
+</div>
+<div class="box proof">
+  <p><strong>1. Translation.</strong> Translate triangle $A'B'C'$ so that the image of $A'$ is $A$.</p>
+  <p><strong>2. Rotation.</strong> Rotate the translated triangle about $A$ so that the translated point $B'$ lands on ray $AB$. The rotation leaves $A$ fixed and preserves distances, so the image of $B'$ is a point on ray $AB$ at distance $A'B'$ from $A$. Since $A'B' = AB$, this is exactly point $B$.</p>
+  <p><strong>3. Reflection (if needed).</strong> If the image of $C'$ is now not on the same side of line $AB$ as $C$, reflect it across line $AB$ as well. This leaves $A$ and $B$ fixed and takes the third vertex to the other side. (The image of $C'$ cannot lie on line $AB$, because then the three vertices of the triangle would be collinear.)</p>
+  <p>Rigid motions performed one after another again give a rigid motion, which proves the claim.</p>
+</div>
+
+<p>You can watch these three steps in the figure below. Triangle $A'B'C'$ is a congruent (reflected and rotated) copy of $ABC$; as you drag the slider from $0$ to $3$, it is first translated, then rotated, and finally reflected—and it ends up exactly on top of the original.</p>
+
+<figure class="geo" data-bbox="-0.8,6.4,14.6,-2.6" data-hint="Drag the t slider from 0 to 3. You can also move points A, B, and C.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180;
+    const A = b.create('point', [0.6, 0.6], {name: 'A', label: {offset: [-16, -10], fontSize: fs + 1}});
+    const B = b.create('point', [5.2, 0.9], {name: 'B', label: {offset: [6, -10], fontSize: fs + 1}});
+    const Cp = b.create('point', [1.8, 4.2], {name: 'C', label: {offset: [-6, 12], fontSize: fs + 1}});
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill + 0.05, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}, vertices: {visible: false}});
+    const t = b.create('slider', [[0.4, -1.1], [5.6, -1.1], [0, 0, 3]], {
+      name: 't', snapWidth: 0.02, precision: 2,
+      fillColor: C.orange, strokeColor: C.orange,
+      baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}
+    });
+    const D = [12.9, 0.4], th0 = -20 * rad;
+    const cl = (x) => Math.max(0, Math.min(1, x));
+    const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+    // the "secret" copy: reflection across the vertical line through A, rotation by th0, translation by D
+    const base = (P) => rot([-(P.X() - A.X()), P.Y() - A.Y()], th0);
+    const phi = () => {
+      const u = base(B);
+      let d = Math.atan2(B.Y() - A.Y(), B.X() - A.X()) - Math.atan2(u[1], u[0]);
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d <= -Math.PI) d += 2 * Math.PI;
+      return d;
+    };
+    const img = (P) => {
+      const T = t.Value(), s1 = cl(T), s2 = cl(T - 1), s3 = cl(T - 2);
+      const v = rot(base(P), s2 * phi());
+      let x = A.X() + (1 - s1) * D[0] + v[0], y = A.Y() + (1 - s1) * D[1] + v[1];
+      if (s3 > 0) {
+        const ux = B.X() - A.X(), uy = B.Y() - A.Y(), L2 = ux * ux + uy * uy;
+        const k = ((x - A.X()) * ux + (y - A.Y()) * uy) / L2;
+        const fx = A.X() + k * ux, fy = A.Y() + k * uy;
+        x = fx + (1 - 2 * s3) * (x - fx); y = fy + (1 - 2 * s3) * (y - fy);
+      }
+      return [x, y];
+    };
+    const mk = (P, nm, off) => b.create('point', [() => img(P)[0], () => img(P)[1]],
+      {name: nm, fixed: true, size: 2.5, color: C.red, label: {offset: off, fontSize: fs + 1, strokeColor: C.red}});
+    const A2 = mk(A, "A'", [8, -10]), B2 = mk(B, "B'", [-18, -12]), C2 = mk(Cp, "C'", [8, 8]);
+    b.create('polygon', [A2, B2, C2], {fillColor: C.red, fillOpacity: 0.16, highlight: false,
+      borders: {strokeColor: C.red, strokeWidth: 2, dash: 2, highlight: false}, vertices: {visible: false}});
+    const stage = () => {
+      const T = t.Value();
+      if (T < 0.01) return 'Start: A\'B\'C\' ≅ ABC';
+      if (T < 1) return '1. translation: A\' → A';
+      if (T < 2) return '2. rotation about A: B\' → B';
+      if (T < 2.99) return '3. reflection across line AB';
+      return 'Done: A\'B\'C\' lies exactly on ABC!';
+    };
+    b.create('text', [0.4, -2.05, stage], {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>The three steps of repositioning: translation, rotation, reflection. If you move the vertices of triangle $ABC$, the red copy changes too, but after the three steps it always ends up exactly on top of the original.</figcaption>
+</figure>
+
+<h3>Criterion 1: three sides (SSS)</h3>
+<div class="box proof">
+  <p>Let $AB = A'B'$, $BC = B'C'$, and $CA = C'A'$. After repositioning, $A$ is where $A'$ was and $B$ is where $B'$ was, and $C'$ has moved to a point $C''$ on the same side of line $AB$ as $C$. The rigid motion preserves distances, so
+  $$\begin{gathered}AC'' = A'C' = AC \quad\text{and}\\ BC'' = B'C' = BC.\end{gathered}$$
+  We show that $C'' = C$. Suppose that this is not the case. Point $A$ is equally far from $C$ and $C''$, so it lies on the perpendicular bisector of segment $CC''$; the same is true for $B$. There is only one line through two distinct points, so line $AB$ is itself the perpendicular bisector of segment $CC''$. But then $C''$ is the reflection of $C$ across line $AB$, that is, it lies on the <em>other</em> side of the line. This contradicts the fact that $C$ and $C''$ are on the same side. Therefore $C'' = C$.</p>
+  <p>So we have found a rigid motion that takes $A'$ to $A$, $B'$ to $B$, and $C'$ to $C$: the two triangles are congruent.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 230" role="img" aria-label="Segment AB and the two intersection points C and C* of the circles k(A, b) and k(B, a); C and C* are reflections of each other across line AB.">
+<line x1="20" y1="110" x2="290" y2="110" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/><path d="M107.7,6.7 A110 110 0 0 1 165.4,55.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M165.4,164.7 A110 110 0 0 1 107.7,213.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M120.5,58.9 A130 130 0 0 1 170.2,0.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M170.2,219.7 A130 130 0 0 1 120.5,161.1" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="70,110 240,110 140.9,25.9" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="70,110 240,110 140.9,194.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4"/><line x1="140.9" y1="25.9" x2="140.9" y2="194.1" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="70" cy="110" r="3" fill="currentColor"/><circle cx="240" cy="110" r="3" fill="currentColor"/><circle cx="140.9" cy="25.9" r="3.5" fill="var(--red)"/><circle cx="140.9" cy="194.1" r="3.5" fill="var(--red)"/><text x="56" y="119.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="254" y="119.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="140.9" y="15.5" text-anchor="middle" font-size="16" fill="var(--red)">C</text><text x="140.9" y="217.7" text-anchor="middle" font-size="16" fill="var(--red)">C*</text><text x="91.4" y="67.5" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">b</text><text x="204.4" y="67.5" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="185" y="128" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text>
+  </svg>
+  <figcaption>Constructing from three sides gives two intersection points, $C$ and $C^*$. The proof shows that they are reflections of each other across line $AB$—so the two triangles are congruent, and the construction is unique.</figcaption>
+</figure>
+
+<p><strong>Connection to constructions.</strong> The steps of the construction: we mark off segment $AB = c$, and then the intersection point of the circles $k(A,\,b)$ and $k(B,\,a)$ gives $C$. <em>Constructibility:</em> there is a solution exactly when the three segments satisfy the triangle inequality (the sum of the two shorter ones is greater than the longest one). <em>Uniqueness:</em> by the criterion, any two solutions are congruent.</p>
+
+<h3>Criterion 2: two sides and the included angle (SAS)</h3>
+<p>For the proof we will need a simple fact that we also rely on when copying an angle and when using a protractor: <em>on a given side of a line, from a point $A$ of the line, there is only one ray that makes an angle of a given size with the ray $AB$ lying on the line.</em></p>
+<div class="box proof">
+  <p>Let $AB = A'B'$, $AC = A'C'$, and $\alpha = \alpha'$ (the angle included between the two sides). After repositioning, $A$ is where $A'$ was, $B$ is where $B'$ was, and the image of $C'$ is $C''$, on the same side as $C$. The rigid motion preserves angles, so
+  $$\angle BAC'' = \alpha' = \alpha = \angle BAC.$$
+  So the rays $AC''$ and $AC$ lie on the same side of line $AB$ and make the same angle with ray $AB$—hence, by the fact above, they coincide. On this ray, $C''$ and $C$ are the same distance from $A$ ($AC'' = A'C' = AC$), and on a ray there is only one point at a given distance. Therefore $C'' = C$, and the two triangles are congruent.</p>
+</div>
+<p><strong>Connection to constructions.</strong> We copy angle $\alpha$, mark off $c$ on one of its sides and $b$ on the other, and join the two endpoints. <em>Constructibility:</em> there is a solution for any angle between $0^\circ$ and $180^\circ$ and any two segments. <em>Uniqueness:</em> by the criterion.</p>
+
+<h3>Criterion 3: a side and the two angles adjacent to it (ASA)</h3>
+<div class="box proof">
+  <p>Let $AB = A'B'$, $\alpha = \alpha'$, and $\beta = \beta'$. After repositioning, $C''$ is on the same side as $C$, and since angles are preserved, $\angle BAC'' = \alpha$ and $\angle ABC'' = \beta$. By the fact above, ray $AC''$ coincides with ray $AC$, and in the same way (at point $B$) ray $BC''$ coincides with ray $BC$. So point $C''$ lies on both line $AC$ and line $BC$. These are two different lines (otherwise $A$, $B$, $C$ would be collinear), and two different lines have at most one point in common: $C$. So $C'' = C$, and the two triangles are congruent.</p>
+</div>
+<p><strong>Connection to constructions.</strong> We mark off $AB = c$, copy $\alpha$ at $A$ and $\beta$ at $B$ (on the same side of the line); the intersection point of the two new sides is $C$. <em>Constructibility:</em> the two sides intersect exactly when $\alpha + \beta \lt 180^\circ$. If $\alpha + \beta = 180^\circ$, the two sides are parallel (same-side interior angles), and if $\alpha + \beta \gt 180^\circ$, the sides “spread apart,&rdquo; and besides, the angle sum of the triangle could not be $180^\circ$.</p>
+
+<div class="box note" data-title="a side and any two angles">
+  <p>The angles of a triangle add up to $180^\circ$, so if two of its angles are given, so is the third: $\gamma = 180^\circ - \alpha - \beta$. Therefore it is also enough for congruence if a side, an angle adjacent to it, and the angle opposite it are equal (AAS): computing the third angles brings us back to criterion 3. That is why we say briefly “a side and two angles&rdquo;—but the side must be in <em>the same position</em> relative to the angles in both triangles (for example, the side opposite $\gamma$ in both).</p>
+</div>
+
+<div class="box history">
+  <p>In the first book of his <em>Elements</em> (c. 300 BCE), Euclid proved the “two sides and the included angle&rdquo; case as Proposition 4—by superposition, just as we did. Proposition 8 is the “three sides&rdquo; case, and Proposition 26 the “a side and two angles&rdquo; case. Later, many mathematicians did not like the method of superposition, because the basic assumptions of the <em>Elements</em> do not state that figures can be moved. So in his book published in 1899, David Hilbert chose a slightly weakened version of the “two sides and the included angle&rdquo; criterion as a basic truth (an axiom), and derived the others from it. We made superposition precise by using rigid motions.</p>
+</div>
+
+<h3>Criterion 4: two sides and the angle opposite the longer one (SsA)</h3>
+<p>In this case the given angle is <em>not</em> between the two sides. Let the two given sides be $c = AB$ and $a = BC$, and suppose we know that $a \gt c$; the angle opposite the longer side $a$ is the angle $\alpha$ at vertex $A$.</p>
+<div class="box proof">
+  <p>Let $AB = A'B'$, $BC = B'C'$, $\alpha = \alpha'$, and $BC \gt AB$. After repositioning, $C''$ is on the same side as $C$, and $\angle BAC'' = \alpha$, so (as in case 2) $C''$ lies on ray $AC$. Moreover, $BC'' = B'C' = BC = a$.</p>
+  <p>Suppose that $C'' \ne C$. Then ray $AC$ contains two different points that are both at distance $a$ from $B$; call them $X$ and $Y$, where $X$ is the one closer to $A$ and $Y$ the one farther away. ($X$ cannot be $A$ itself, since $BA = c \ne a$.)</p>
+  <ul>
+    <li>Triangle $BXY$ is isosceles ($BX = BY = a$), so its base angles are equal: $\angle BXY = \angle BYX$. A triangle cannot have two right angles or two obtuse angles, so these two equal angles are acute.</li>
+    <li>Point $X$ is between $A$ and $Y$, so angles $BXA$ and $BXY$ form a linear pair: $\angle BXA = 180^\circ - \angle BXY \gt 90^\circ$, that is, it is obtuse.</li>
+    <li>So triangle $ABX$ has an obtuse angle at $X$, and this is the largest angle of the triangle. The larger angle is opposite the longer side, so the side $AB$ opposite it is longer than $BX$: $c \gt a$.</li>
+  </ul>
+  <p>This contradicts $a \gt c$. Therefore $C'' = C$, and the two triangles are congruent.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 222" role="img" aria-label="On the left, the angle opposite the longer side is given: the circle centered at B meets the ray at one point. On the right, the angle opposite the shorter side is given: the circle meets the ray at two points, giving two different triangles.">
+<line x1="40" y1="180" x2="210.9" y2="26.1" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="180" x2="6.6" y2="210.1" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 4"/><path d="M5.7,193.1 A125 125 0 0 0 10.5,216.5" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="8.3" cy="208.6" r="3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/><path d="M130.6,55 A125 125 0 0 1 207.1,81.6" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="40,180 130,180 171.1,62" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><path d="M40,180 L62,180 A22 22 0 0 0 56.3,165.3 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M62,180 A22 22 0 0 0 56.3,165.3" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="40" cy="180" r="3" fill="currentColor"/><circle cx="130" cy="180" r="3" fill="currentColor"/><circle cx="171.1" cy="62" r="3.5" fill="var(--red)"/><text x="36" y="203.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="136" y="203.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="159.1" y="57.6" text-anchor="middle" font-size="16" fill="var(--red)">C</text><text x="72" y="174.9" text-anchor="middle" font-size="14" fill="var(--orange)">α</text><text x="85" y="201.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text><text x="164.6" y="130.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="115" y="20.9" text-anchor="middle" font-size="14" fill="currentColor">a &gt; c: one solution</text><line x1="255" y1="190" x2="441.2" y2="82.5" stroke="currentColor" stroke-width="1.5"/><path d="M316.2,175.5 A90 90 0 0 1 339.9,127.9" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M383.8,102.5 A90 90 0 0 1 436.9,105.8" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="255,190 405,190 410.6,100.2" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><polygon points="255,190 405,190 324.4,149.9" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><path d="M255,190 L281,190 A26 26 0 0 0 277.5,177 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M281,190 A26 26 0 0 0 277.5,177" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="255" cy="190" r="3" fill="currentColor"/><circle cx="405" cy="190" r="3" fill="currentColor"/><circle cx="324.4" cy="149.9" r="3.5" fill="var(--red)"/><circle cx="410.6" cy="100.2" r="3.5" fill="var(--red)"/><text x="251" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="411" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="318.4" y="139.5" text-anchor="middle" font-size="16" fill="var(--red)">C₁</text><text x="414.6" y="89.8" text-anchor="middle" font-size="16" fill="var(--red)">C₂</text><text x="295" y="185.9" text-anchor="middle" font-size="14" fill="var(--orange)">α</text><text x="330" y="211.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text><text x="358.7" y="187.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="419.8" y="150.7" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="345" y="20.9" text-anchor="middle" font-size="14" fill="currentColor">a &lt; c: two solutions</text><line x1="232" y1="10" x2="232" y2="212" stroke="var(--border)" stroke-width="1"/>
+  </svg>
+  <figcaption>Constructing from two sides and the angle opposite one of them: the circle with center $B$ and radius $a$ “cuts out&rdquo; vertex $C$ on a side of angle $\alpha$. On the left, $a \gt c$: point $A$ is inside the circle, and the circle meets the ray at exactly one point (the circle also meets the dashed extension of the ray behind $A$, but that point does not work). On the right, $a \lt c$: two intersection points, two different triangles.</figcaption>
+</figure>
+
+<p><strong>Connection to constructions.</strong> We mark off $AB = c$, copy angle $\alpha$ at $A$, and the circle $k(B,\,a)$ cuts point $C$ out of the side of the angle. If $a \gt c$, then $A$ is inside the circle ($AB \lt a$), and the ray—which starts inside the circle and goes on forever—must leave the circle somewhere; by the proof, at exactly one point. <em>Constructibility:</em> if $a \gt c$, there is a solution for any $\alpha$ between $0^\circ$ and $180^\circ$. <em>Uniqueness:</em> by the criterion.</p>
+
+<h2>Counterexamples: When Three Pieces of Information Are Not Enough</h2>
+<h3>Two sides and the angle opposite the shorter one</h3>
+<p>What happens if the angle is opposite the <em>shorter</em> of the two given sides, that is, if $a \lt c$? Then point $A$ is outside the circle $k(B,\,a)$, and the ray—if it reaches the circle at all—can cross it twice. On the right side of the figure above, both $C_1$ and $C_2$ work: in triangles $ABC_1$ and $ABC_2$,
+$$\begin{gathered}AB = AB,\qquad BC_1 = BC_2 = a,\\ \angle BAC_1 = \angle BAC_2 = \alpha,\end{gathered}$$
+and yet the two triangles are not congruent, since $AC_1 \lt AC_2$ (point $C_1$ is between $A$ and $C_2$). This is a <strong>counterexample</strong>: it shows that the condition “opposite the longer one&rdquo; cannot be dropped from criterion 4.</p>
+
+<p>In the figure below, $c = AB = 6$ is fixed; you can set angle $\alpha$ and side $a$ with the sliders. Watch how many triangles fit the data.</p>
+
+<figure class="geo" data-bbox="-1.2,7.2,11.2,-2.6" data-interactive="true" data-hint="Adjust the two sliders. When are there 0, 1, or 2 solutions?">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180, c = 6;
+    const sAl = b.create('slider', [[0.3, -1.05], [4.6, -1.05], [10, 30, 150]], {
+      name: 'α', snapWidth: 1, precision: 0, unitLabel: '°',
+      fillColor: C.orange, strokeColor: C.orange, baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}});
+    const sA = b.create('slider', [[0.3, -2.0], [4.6, -2.0], [1, 4, 10]], {
+      name: 'a', snapWidth: 0.1, precision: 1,
+      fillColor: C.blue, strokeColor: C.blue, baseline: {strokeColor: C.gray}, highline: {strokeColor: C.blue},
+      label: {strokeColor: C.fg, fontSize: fs}});
+    const al = () => sAl.Value() * rad, a = () => sA.Value();
+    const A = b.create('point', [0, 0], {name: 'A', fixed: true, color: C.fg, size: 3, label: {offset: [-14, -12], fontSize: fs + 1}});
+    const B = b.create('point', [c, 0], {name: 'B', fixed: true, color: C.fg, size: 3, label: {offset: [4, -14], fontSize: fs + 1}});
+    b.create('segment', [A, B], {strokeColor: C.fg, strokeWidth: 2.5, fixed: true, highlight: false});
+    b.create('segment', [A, [() => 20 * Math.cos(al()), () => 20 * Math.sin(al())]], {strokeColor: C.fg, strokeWidth: 1.5, fixed: true, highlight: false});
+    b.create('circle', [B, a], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    const disc = () => a() * a() - (c * Math.sin(al())) ** 2;
+    const roots = () => {
+      const d = disc(), m = c * Math.cos(al());
+      if (d < -1e-9) return [];
+      if (Math.abs(d) < 1e-9) return m > 1e-6 ? [m] : [];
+      const r = Math.sqrt(d);
+      return [m - r, m + r].filter((x) => x > 1e-6);
+    };
+    const pt = (i) => () => { const r = roots(); const tt = r.length > i ? r[i] : (r.length ? r[0] : 0); return [tt * Math.cos(al()), tt * Math.sin(al())]; };
+    const vis = (i) => () => roots().length > i;
+    const C1 = b.create('point', [() => pt(0)()[0], () => pt(0)()[1]], {name: 'C₁', fixed: true, color: C.red, size: 3, visible: vis(0), label: {offset: [-20, 6], fontSize: fs + 1, strokeColor: C.red}});
+    const C2 = b.create('point', [() => pt(1)()[0], () => pt(1)()[1]], {name: 'C₂', fixed: true, color: C.red, size: 3, visible: vis(1), label: {offset: [6, 8], fontSize: fs + 1, strokeColor: C.red}});
+    b.create('polygon', [A, B, C2], {fillColor: C.green, fillOpacity: 0.2, highlight: false, visible: vis(1),
+      borders: {strokeColor: C.green, strokeWidth: 2, highlight: false, visible: vis(1)}, vertices: {visible: false}});
+    b.create('polygon', [A, B, C1], {fillColor: C.blue, fillOpacity: 0.22, highlight: false, visible: vis(0),
+      borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false, visible: vis(0)}, vertices: {visible: false}});
+    const Dir = b.create('point', [() => Math.cos(al()), () => Math.sin(al())], {visible: false, fixed: true});
+    b.create('angle', [B, A, Dir], {name: '', radius: 0.8, fillColor: C.orange, strokeColor: C.orange, fixed: true, highlight: false});
+    const nf = (x) => String(Math.round(x * 10) / 10);
+    const rel = () => Math.abs(a() - c) < 0.05 ? 'a = c' : (a() > c ? 'a > c' : 'a < c');
+    b.create('text', [-1.0, 6.75, () => 'c = 6,  a = ' + nf(a()) + '  (' + rel() + ')'], {fontSize: fs, fixed: true, anchorY: 'middle'});
+    b.create('text', [-1.0, 6.05, () => 'Number of triangles: ' + roots().length], {fontSize: fs + 1, fixed: true, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>If $a \gt c$ (the angle is opposite the longer side), there is always exactly one triangle. If $a \lt c$, there can be $0$, $1$, or $2$—try, for example, $\alpha = 30^\circ$ with the values $a = 2$, $a = 3$, and $a = 4$.</figcaption>
+</figure>
+
+<h3>Three angles</h3>
+<p>If the three angles of two triangles are equal in pairs, the triangles still do not have to be congruent: every angle of an equilateral triangle with side $2$ cm and of one with side $5$ cm is $60^\circ$, and yet they have different sizes. The three angles determine only the <em>shape</em> of the triangle, not its <em>size</em>—you saw this with enlargements on a grid. (What’s more, the third angle can already be computed from the other two, so “three angles&rdquo; are really just two pieces of information.)</p>
+
+<h3>Summary table</h3>
+<table>
+  <thead><tr><th>Given parts</th><th>Constructible</th><th>Unique</th></tr></thead>
+  <tbody>
+    <tr><td>three sides</td><td>if the triangle inequality holds</td><td>yes</td></tr>
+    <tr><td>two sides + the included angle</td><td>always*</td><td>yes</td></tr>
+    <tr><td>a side + two angles</td><td>if the sum of the two angles is less than $180^\circ$</td><td>yes</td></tr>
+    <tr><td>two sides + the angle opposite the longer one</td><td>always*</td><td>yes</td></tr>
+    <tr><td>two equal sides + the angle opposite one of them</td><td>if the angle is acute</td><td>yes</td></tr>
+    <tr><td>two sides + the angle opposite the shorter one</td><td>not always</td><td>not always: $0$, $1$, or $2$ solutions</td></tr>
+    <tr><td>three angles</td><td>if their sum is $180^\circ$</td><td>no</td></tr>
+  </tbody>
+</table>
+<p>(*Here “always&rdquo; means: for any segment lengths and any angle between $0^\circ$ and $180^\circ$.)</p>
+
+<h2>How Do We Write Up a Proof?</h2>
+<p>Most of the time we use congruence to prove that two segments or two angles are equal. It is a good idea to write such a proof in an orderly way, in <strong>statement–reason</strong> pairs: each row contains a statement, and next to it, why it is true. A reason can only be something given (what the problem states), a theorem that has already been proved, or a definition—“it looks that way in the figure&rdquo; is not a reason.</p>
+
+<div class="box method" data-title="steps of a congruence proof">
+  <ol>
+    <li>Draw a figure and mark what is given on it (with tick marks and arcs).</li>
+    <li>Write down separately what is given (the <em>hypothesis</em>) and what you have to prove (the <em>claim</em>).</li>
+    <li>Look for two triangles in which the segments (angles) you need to prove equal are corresponding parts.</li>
+    <li>Collect three equalities between corresponding parts of the two triangles, each with a reason.</li>
+    <li>Name the criterion, and write the congruence with the vertices in the correct order.</li>
+    <li>Read off the equality you need to prove from the congruence (corresponding parts).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="equal segments on the sides of an angle">
+  <p><strong>Problem.</strong> On one side of an angle with vertex $O$ there are points $A$ and $C$, and on the other side points $B$ and $D$, such that $OA = OB$ and $OC = OD$. Prove that $AD = BC$.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 215" role="img" aria-label="An angle with vertex O; A and C on one side, B and D on the other, OA = OB and OC = OD. Triangles OAD (blue) and OBC (green).">
+<line x1="30" y1="185" x2="315" y2="185" stroke="currentColor" stroke-width="2"/><line x1="30" y1="185" x2="254.6" y2="9.5" stroke="currentColor" stroke-width="2"/><polygon points="30,185 125,185 227,31.1" fill="var(--def-soft)" stroke="var(--blue)" stroke-width="2"/><polygon points="30,185 104.9,126.5 280,185" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2" fill-opacity="0.7"/><path d="M30,185 L56,185 A26 26 0 0 0 50.5,169 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M56,185 A26 26 0 0 0 50.5,169" fill="none" stroke="var(--orange)" stroke-width="1.8"/><line x1="77.5" y1="191" x2="77.5" y2="179" stroke="currentColor" stroke-width="1.8"/><line x1="71.1" y1="160.5" x2="63.7" y2="151" stroke="currentColor" stroke-width="1.8"/><circle cx="30" cy="185" r="3" fill="currentColor"/><circle cx="125" cy="185" r="3" fill="currentColor"/><circle cx="104.9" cy="126.5" r="3" fill="currentColor"/><circle cx="280" cy="185" r="3" fill="currentColor"/><circle cx="227" cy="31.1" r="3" fill="currentColor"/><text x="18" y="198.6" text-anchor="middle" font-size="16" fill="currentColor">O</text><text x="125" y="208.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="280" y="208.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="96.9" y="118.1" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="219" y="22.7" text-anchor="middle" font-size="16" fill="currentColor">D</text>
+  </svg>
+    <figcaption>Triangles $OAD$ (blue) and $OBC$ (green) share the angle at $O$.</figcaption>
+  </figure>
+  <p><em>Given:</em> $OA = OB$, $OC = OD$. <em>Prove:</em> $AD = BC$.</p>
+  <p><em>Idea:</em> segment $AD$ is a side of triangle $OAD$, and segment $BC$ is a side of triangle $OBC$. Let’s compare these two triangles.</p>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$OA = OB$</td><td>given</td></tr>
+      <tr><td>2.</td><td>$\angle AOD = \angle BOC$</td><td>the same angle (the angle with vertex $O$)</td></tr>
+      <tr><td>3.</td><td>$OD = OC$</td><td>given</td></tr>
+      <tr><td>4.</td><td>$\triangle OAD \cong \triangle OBC$</td><td>by 1–3: two sides and the included angle</td></tr>
+      <tr><td>5.</td><td>$AD = BC$</td><td>corresponding sides of congruent triangles</td></tr>
+    </tbody>
+  </table>
+  <p><em>What should we watch out for?</em> The order of the vertices in row 4: $O \leftrightarrow O$, $A \leftrightarrow B$ (because $OA = OB$), $D \leftrightarrow C$ (because $OD = OC$). So side $AD$ really does correspond to $BC$. Bonus: the same congruence also gives $\angle ODA = \angle OCB$.</p>
+</div>
+
+<h2>Applications</h2>
+<h3>Properties of the isosceles triangle</h3>
+<p>We have already proved, using reflection across a line, that the base angles of an isosceles triangle are equal. Now we prove it with congruence as well—and learn even more along the way.</p>
+
+<div class="box thm" data-title="the isosceles triangle">
+  <p>In triangle $ABC$, let $AB = AC$, and let $F$ be the midpoint of the base $BC$. Then</p>
+  <ol>
+    <li>the base angles are equal: $\angle ABC = \angle ACB$;</li>
+    <li>segment $AF$ bisects the vertex angle: $\angle BAF = \angle CAF$;</li>
+    <li>segment $AF$ is perpendicular to the base.</li>
+  </ol>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 220" role="img" aria-label="An isosceles triangle with legs AB = AC; F is the midpoint of the base BC. Segment AF splits it into two congruent triangles.">
+<polygon points="140,30 45,190 140,190" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="140,30 140,190 235,190" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="140" y1="30" x2="140" y2="190" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><line x1="87.3" y1="106.9" x2="97.7" y2="113.1" stroke="currentColor" stroke-width="1.8"/><line x1="182.3" y1="113.1" x2="192.7" y2="106.9" stroke="currentColor" stroke-width="1.8"/><line x1="90.5" y1="196" x2="90.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="94.5" y1="196" x2="94.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="185.5" y1="196" x2="185.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="189.5" y1="196" x2="189.5" y2="184" stroke="currentColor" stroke-width="1.8"/><path d="M67,190 A22 22 0 0 0 56.2,171.1" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M223.8,171.1 A22 22 0 0 0 213,190" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M124.7,55.8 A30 30 0 0 0 137.9,59.9" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M122.6,59.2 A34 34 0 0 0 137.6,63.9" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M142.1,59.9 A30 30 0 0 0 155.3,55.8" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M142.4,63.9 A34 34 0 0 0 157.4,59.2" fill="none" stroke="var(--blue)" stroke-width="1.8"/><polyline points="152,190 152,178 140,178" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="140" y="21.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="33" y="205.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="247" y="205.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="140" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">F</text>
+  </svg>
+  <figcaption>Segment $AF$ splits the isosceles triangle into two congruent triangles.</figcaption>
+</figure>
+
+<div class="box proof">
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AB = AC$</td><td>given</td></tr>
+      <tr><td>2.</td><td>$BF = CF$</td><td>$F$ is the midpoint of $BC$</td></tr>
+      <tr><td>3.</td><td>$AF = AF$</td><td>common side</td></tr>
+      <tr><td>4.</td><td>$\triangle ABF \cong \triangle ACF$</td><td>by 1–3: three sides</td></tr>
+      <tr><td>5.</td><td>$\angle ABF = \angle ACF$</td><td>corresponding angles</td></tr>
+      <tr><td>6.</td><td>$\angle BAF = \angle CAF$</td><td>corresponding angles</td></tr>
+      <tr><td>7.</td><td>$\angle AFB = \angle AFC$</td><td>corresponding angles</td></tr>
+      <tr><td>8.</td><td>$\angle AFB + \angle AFC = 180^\circ$</td><td>linear pair ($B$, $F$, $C$ are collinear)</td></tr>
+      <tr><td>9.</td><td>$\angle AFB = \angle AFC = 90^\circ$</td><td>by 7 and 8</td></tr>
+    </tbody>
+  </table>
+  <p>Row 5 is statement 1 (because $\angle ABF = \angle ABC$ and $\angle ACF = \angle ACB$), row 6 is statement 2, and row 9 is statement 3.</p>
+</div>
+<p>So in an isosceles triangle, the segment joining the vertex to the midpoint of the base both bisects the vertex angle and is perpendicular to the base. Line $AF$ is therefore the perpendicular bisector of the base—and it is also the line of symmetry of the triangle.</p>
+
+<div class="box thm" data-title="converse">
+  <p>If two angles of a triangle are equal, then the sides opposite them are also equal: if $\angle ABC = \angle ACB$, then $AB = AC$.</p>
+</div>
+<div class="box proof">
+  <p>We have already seen this too (the larger angle is opposite the longer side), but it also works with congruence. Draw the bisector of the angle at $A$, and let it meet side $BC$ at point $D$. In triangles $ABD$ and $ACD$, $\angle BAD = \angle CAD$ (angle bisector) and $\angle ABD = \angle ACD$ (given), so by the angle sum their third angles are also equal: $\angle ADB = \angle ADC$. Side $AD$ is common, and the angle pairs $\angle BAD = \angle CAD$ and $\angle ADB = \angle ADC$ are adjacent to this side. By the “a side and the two angles adjacent to it&rdquo; criterion, $\triangle ABD \cong \triangle ACD$, so $AB = AC$.</p>
+</div>
+
+<h3>Opposite sides of a parallelogram</h3>
+<p>In the previous lesson we already proved, using point reflection, that the opposite sides of a parallelogram are equal (and that its diagonals bisect each other). Now we prove it with congruence as well—this proof works without point reflection. Reminder: a parallelogram is a quadrilateral whose two pairs of opposite sides are parallel.</p>
+
+<div class="box thm" data-title="sides of a parallelogram">
+  <p>The opposite sides of a parallelogram have equal lengths: if $ABCD$ is a parallelogram, then $AB = CD$ and $BC = DA$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 195" role="img" aria-label="Parallelogram ABCD split into two triangles by diagonal AC. In red, the alternate interior angles BAC and DCA; in blue, the alternate interior angles BCA and DAC.">
+<polygon points="40,165 250,165 320,50" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="40,165 320,50 110,50" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="40" y1="165" x2="320" y2="50" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><path d="M40,165 L86,165 A46 46 0 0 0 82.6,147.5 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M86,165 A46 46 0 0 0 82.6,147.5" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M320,50 L274,50 A46 46 0 0 0 277.4,67.5 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M274,50 A46 46 0 0 0 277.4,67.5" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M67.8,153.6 A30 30 0 0 0 55.6,139.4" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M71.5,152.1 A34 34 0 0 0 57.7,136" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M292.2,61.4 A30 30 0 0 0 304.4,75.6" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M288.5,62.9 A34 34 0 0 0 302.3,79" fill="none" stroke="var(--blue)" stroke-width="1.8"/><text x="28" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="262" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="332" y="49.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="98" y="49.6" text-anchor="middle" font-size="16" fill="currentColor">D</text>
+  </svg>
+  <figcaption>Diagonal $AC$ splits the parallelogram into two triangles. Angles of the same color are alternate interior angles.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Draw diagonal $AC$ and compare triangles $ABC$ and $CDA$.</p>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$\angle BAC = \angle DCA$</td><td>alternate interior angles, because $AB \parallel CD$ ($AC$ is the transversal)</td></tr>
+      <tr><td>2.</td><td>$AC = CA$</td><td>common side</td></tr>
+      <tr><td>3.</td><td>$\angle BCA = \angle DAC$</td><td>alternate interior angles, because $BC \parallel AD$ ($AC$ is the transversal)</td></tr>
+      <tr><td>4.</td><td>$\triangle ABC \cong \triangle CDA$</td><td>by 1–3: a side and the two angles adjacent to it</td></tr>
+      <tr><td>5.</td><td>$AB = CD$ and $BC = DA$</td><td>corresponding sides</td></tr>
+    </tbody>
+  </table>
+  <p>In row 4, the correspondence is $A \leftrightarrow C$, $B \leftrightarrow D$, $C \leftrightarrow A$. So side $AB$ corresponds to $CD$, and side $BC$ to $DA$.</p>
+</div>
+<p>From the same congruence we can also read off that $\angle ABC = \angle CDA$: opposite angles of a parallelogram are equal (we already knew this from same-side interior angles).</p>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="which criterion?">
+  <p><strong>Problem.</strong> Decide whether triangles $ABC$ and $A'B'C'$ are necessarily congruent, based on the following data.</p>
+  <ol type="a">
+    <li>$AB = A'B' = 5$, $BC = B'C' = 7$, $\beta = \beta' = 40^\circ$.</li>
+    <li>$AB = A'B' = 5$, $BC = B'C' = 7$, $\alpha = \alpha' = 40^\circ$.</li>
+    <li>$AB = A'B' = 7$, $BC = B'C' = 5$, $\alpha = \alpha' = 40^\circ$.</li>
+    <li>$AB = A'B' = 4$, $\alpha = \alpha' = 50^\circ$, $\beta = 60^\circ$, $\gamma' = 70^\circ$.</li>
+    <li>$\alpha = \alpha' = 50^\circ$, $\beta = \beta' = 60^\circ$, $BC = 4$, $A'B' = 4$.</li>
+  </ol>
+  <p><strong>Solution.</strong></p>
+  <ol type="a">
+    <li>Angle $\beta$ is at vertex $B$, and its sides are sides $BA$ and $BC$: it is the angle included between the two sides. <strong>Congruent</strong> (two sides and the included angle).</li>
+    <li>Angle $\alpha$ is at vertex $A$; opposite it is side $BC = 7$, the longer of the two given sides. <strong>Congruent</strong> (two sides and the angle opposite the longer one).</li>
+    <li>Now the side opposite angle $\alpha$ is $BC = 5$, the <em>shorter</em> one. There is no criterion for this, and the counterexample above shows that there can be two different triangles. They are <strong>not necessarily</strong> congruent.</li>
+    <li>In triangle $A'B'C'$, $\beta' = 180^\circ - 50^\circ - 70^\circ = 60^\circ = \beta$. Side $AB$ and the angles $\alpha$, $\beta$ adjacent to it are equal. <strong>Congruent</strong> (a side and the two angles adjacent to it).</li>
+    <li>The angles are equal, but the given sides are not corresponding sides: $BC$ is the side opposite $\alpha$, and $A'B'$ is the side opposite $\gamma'$. In fact, the two triangles are definitely <strong>not congruent</strong>. Both have angles $50^\circ$, $60^\circ$, $70^\circ$; if they were congruent, the sides opposite the $50^\circ$ angles would also have to be equal. In $ABC$, this side is $BC = 4$. But in $A'B'C'$, the side opposite the $70^\circ$ angle has length $4$, and the side opposite the $50^\circ$ angle is shorter than that (the smaller angle is opposite the shorter side).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="construction from a side and two angles">
+  <p><strong>Problem.</strong> Construct a triangle with one side $c = 6$ cm and angles $\alpha = 60^\circ$ and $\beta = 45^\circ$ adjacent to it. How many solutions are there? And what if $\alpha = 100^\circ$, $\beta = 80^\circ$?</p>
+  <p><strong>Solution.</strong> <em>Construction:</em> (1) mark off segment $AB = 6$ cm; (2) construct a $60^\circ$ angle at $A$ (using an equilateral triangle); (3) construct a $45^\circ$ angle at $B$, on the same side (construct a perpendicular, then bisect the right angle); (4) the intersection point of the two sides is $C$.</p>
+  <p><em>Constructibility:</em> $60^\circ + 45^\circ = 105^\circ \lt 180^\circ$, so the two sides intersect, and there is a solution. The third angle is $\gamma = 180^\circ - 105^\circ = 75^\circ$.</p>
+  <p><em>Uniqueness:</em> if we construct the angles on the other side of line $AB$, the resulting triangle is the mirror image of the first one—congruent to it. By the “a side and the two angles adjacent to it&rdquo; criterion, any two solutions are congruent: there is <strong>one</strong> solution.</p>
+  <p>In the second case, $100^\circ + 80^\circ = 180^\circ$: the two sides are parallel (same-side interior angles) and do not intersect. There is <strong>no</strong> solution. Your answer should also give the reason for this.</p>
+</div>
+
+<div class="box example" data-title="two sides and the angle opposite the shorter one">
+  <p><strong>Problem.</strong> How many triangles (not counting congruent ones as different) have $c = AB = 6$ cm, $a = BC = 4$ cm, and $\alpha = 30^\circ$?</p>
+  <p><strong>Solution.</strong> Here $a \lt c$, so $\alpha$ is opposite the shorter side—there is no criterion, so we have to think. Point $C$ lies on the ray from $A$ that makes a $30^\circ$ angle, and on the circle $k(B,\,4 \text{ cm})$.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 290 200" role="img" aria-label="The ray from A at 30 degrees, the perpendicular dropped to it from B with foot T, the reflection B* of B, the equilateral triangle ABB*, and the two intersection points of the ray with the circle of radius 4 cm centered at B.">
+<polygon points="30,178 210,178 120,22.1" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 4"/><line x1="30" y1="178" x2="268.2" y2="40.5" stroke="currentColor" stroke-width="1.8"/><line x1="30" y1="178" x2="210" y2="178" stroke="currentColor" stroke-width="2.2"/><line x1="210" y1="178" x2="165" y2="100.1" stroke="var(--red)" stroke-width="2"/><polyline points="170,108.7 161.3,113.7 156.3,105.1" fill="none" stroke="var(--red)" stroke-width="1.5"/><path d="M90.3,169.1 A120 120 0 0 1 109.3,112.8" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M203.9,58.2 A120 120 0 0 1 262.1,69.9" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M30,178 L60,178 A30 30 0 0 0 56,163 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M60,178 A30 30 0 0 0 56,163" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="30" cy="178" r="3" fill="currentColor"/><circle cx="210" cy="178" r="3" fill="currentColor"/><circle cx="165" cy="100.1" r="3" fill="var(--red)"/><circle cx="120" cy="22.1" r="3" fill="currentColor"/><circle cx="96.3" cy="139.7" r="3.5" fill="var(--blue)"/><circle cx="233.7" cy="60.4" r="3.5" fill="var(--blue)"/><text x="26" y="199.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="216" y="199.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="106" y="29.7" text-anchor="middle" font-size="16" fill="currentColor">B*</text><text x="161" y="90.7" text-anchor="middle" font-size="16" fill="var(--red)">T</text><text x="92.3" y="130.3" text-anchor="middle" font-size="16" fill="var(--blue)">C₁</text><text x="219.7" y="56" text-anchor="middle" font-size="16" fill="var(--blue)">C₂</text><text x="74" y="173.6" text-anchor="middle" font-size="13" fill="var(--orange)">30°</text><text x="120" y="198.9" text-anchor="middle" font-size="14" fill="currentColor">6</text><text x="203.5" y="149.9" text-anchor="middle" font-size="14" fill="var(--red)">3</text>
+  </svg>
+    <figcaption>The distance from point $B$ to the ray is $BT = 3$ cm, because triangle $ABB^*$ is equilateral. The circle $k(B,\,4\text{ cm})$ meets the ray at two points.</figcaption>
+  </figure>
+  <p><em>How far is $B$ from the ray?</em> Drop a perpendicular from $B$ to the line of the ray, and call its foot $T$. Point $T$ lies on the ray (if it were on the extension of the ray behind $A$, then triangle $ABT$ would have a $150^\circ$ angle at $A$ and a $90^\circ$ angle at $T$, which add up to more than $180^\circ$). So the angles of triangle $ABT$ are $30^\circ$, $90^\circ$, and $60^\circ$. On line $BT$, beyond $T$, mark off the segment $TB^* = TB$. In triangles $ATB$ and $ATB^*$, $AT$ is common, $TB = TB^*$, and the included angle is $90^\circ$ in both, so they are congruent. Therefore $AB^* = AB$ and $\angle TAB^* = \angle TAB = 30^\circ$. So triangle $ABB^*$ is isosceles with a vertex angle of $60^\circ$, so its base angles are also $60^\circ$: it is an equilateral triangle. Hence $BB^* = AB = 6$, and $BT = 3$ cm.</p>
+  <p><em>How many intersection points?</em> The distance from $B$ to the line of the ray is $3$ cm, and the radius of the circle is $4$ cm, so the circle meets the line at two points. Both points lie on the ray: between the two points lies the inside of the circle (the chord between the two points runs inside the disk), but point $A$ is outside the circle ($AB = 6 \gt 4$), so $A$ is not between the two points—the two points are on the same side of $A$ as $T$. Therefore there are <strong>two</strong> noncongruent triangles, $ABC_1$ and $ABC_2$ (as on the right side of the figure above).</p>
+  <p><em>Going further:</em> in the same way you can see that for $a = 3$ cm the circle is exactly tangent to the line (one triangle, with a right angle at $T$), and for $a \lt 3$ cm there is no solution. You can check this in the interactive figure.</p>
+</div>
+
+<div class="box example" data-title="segments that bisect each other">
+  <p><strong>Problem.</strong> Segments $AB$ and $CD$ intersect at point $M$, which is the midpoint of both. Prove that $AC = BD$ and $AC \parallel BD$.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="Segments AB and CD bisect each other at point M; triangles AMC and BMD, with vertical angles at M.">
+<polygon points="40,55 150,110 55,165" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="260,165 150,110 245,55" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="92.3" y1="87.9" x2="97.7" y2="77.1" stroke="currentColor" stroke-width="1.8"/><line x1="202.3" y1="142.9" x2="207.7" y2="132.1" stroke="currentColor" stroke-width="1.8"/><line x1="103.8" y1="143.7" x2="97.8" y2="133.3" stroke="currentColor" stroke-width="1.8"/><line x1="107.2" y1="141.7" x2="101.2" y2="131.3" stroke="currentColor" stroke-width="1.8"/><line x1="198.8" y1="88.7" x2="192.8" y2="78.3" stroke="currentColor" stroke-width="1.8"/><line x1="202.2" y1="86.7" x2="196.2" y2="76.3" stroke="currentColor" stroke-width="1.8"/><path d="M150,110 L132.1,101.1 A20 20 0 0 0 132.7,120 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M132.1,101.1 A20 20 0 0 0 132.7,120" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M150,110 L167.9,118.9 A20 20 0 0 0 167.3,100 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M167.9,118.9 A20 20 0 0 0 167.3,100" fill="none" stroke="var(--red)" stroke-width="1.8"/><text x="30" y="52.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="270" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="45" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="255" y="52.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="150" y="97.6" text-anchor="middle" font-size="16" fill="currentColor">M</text>
+  </svg>
+    <figcaption>Triangles $AMC$ and $BMD$; vertical angles at $M$.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AM = BM$</td><td>$M$ is the midpoint of $AB$</td></tr>
+      <tr><td>2.</td><td>$\angle AMC = \angle BMD$</td><td>vertical angles</td></tr>
+      <tr><td>3.</td><td>$CM = DM$</td><td>$M$ is the midpoint of $CD$</td></tr>
+      <tr><td>4.</td><td>$\triangle AMC \cong \triangle BMD$</td><td>by 1–3: two sides and the included angle</td></tr>
+      <tr><td>5.</td><td>$AC = BD$</td><td>corresponding sides</td></tr>
+      <tr><td>6.</td><td>$\angle MAC = \angle MBD$</td><td>corresponding angles</td></tr>
+      <tr><td>7.</td><td>$AC \parallel BD$</td><td>by 6: they make equal alternate interior angles with the transversal $AB$</td></tr>
+    </tbody>
+  </table>
+  <p><em>Why does this idea work?</em> In step 7 we used the <em>converse</em> of the theorem about alternate interior angles: if a transversal makes equal alternate interior angles with two lines, then the two lines are parallel. Congruence gave us an equality of angles, and that turned into parallel lines. (In the same way, $AD = BC$ and $AD \parallel BC$; so quadrilateral $ACBD$ is a parallelogram.)</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>“Two sides and an angle&rdquo;—but which angle?</strong> If the angle is opposite the shorter of the two given sides, congruence does not follow (see the counterexample). If the two sides are equal, the triangle is isosceles, and then the angle does determine it again (see the problems).</li>
+    <li><strong>Three angles are not enough.</strong> Triangles with equal angles can have different sizes.</li>
+    <li><strong>Parts that do not correspond.</strong> If in one triangle the side opposite $\alpha$ is equal to the side opposite $\gamma'$ in the other, that is not the same arrangement. Always check: is the side in the same position relative to the angles in the two triangles?</li>
+    <li><strong>Wrong order of letters in the congruence.</strong> From $\triangle ABC \cong \triangle DEF$ it follows that $AC = DF$, not $AC = EF$. Write the letters so that corresponding vertices are in the same position.</li>
+    <li><strong>“You can see it in the figure.&rdquo;</strong> A figure helps you find an idea, but it is not a reason. If two angles “look the same,&rdquo; that has to be proved too.</li>
+    <li><strong>Using what you are supposed to prove.</strong> If you have to prove that $AD = BC$, then this cannot appear as a reason in the middle of the proof.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>We know that $\triangle ABC \cong \triangle DEF$, and also $AB = 7$ cm, $\alpha = 50^\circ$, and $\beta = 60^\circ$. Find side $DE$ and the angles at $E$ and at $F$.</p>
+  <div class="check" data-answer="7" data-unit="cm" data-label="$DE=$"></div>
+  <div class="check" data-answer="60" data-unit="°" data-label="$\angle E=$"></div>
+  <div class="check" data-answer="70" data-unit="°" data-label="$\angle F=$"></div>
+  <details class="solution"><p>The correspondence is $A \leftrightarrow D$, $B \leftrightarrow E$, $C \leftrightarrow F$. So $DE = AB = 7$ cm and $\angle E = \beta = 60^\circ$. The angle at $F$ corresponds to the angle at $C$: $\gamma = 180^\circ - 50^\circ - 60^\circ = 70^\circ$, so $\angle F = 70^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of these sets of three given parts determine the triangle uniquely (up to congruence)? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$a = 5$, $b = 6$, $c = 8$</li>
+    <li data-correct>$b = 4$, $c = 6$, $\alpha = 70^\circ$</li>
+    <li>$\alpha = 40^\circ$, $\beta = 60^\circ$, $\gamma = 80^\circ$</li>
+    <li data-correct>$c = 5$, $\alpha = 30^\circ$, $\gamma = 100^\circ$</li>
+    <li>$a = 4$, $c = 6$, $\alpha = 30^\circ$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>Three sides, and $5 + 6 \gt 8$: unique.</li>
+    <li>Angle $\alpha$ is the angle included between sides $b$ and $c$ (sides $b = CA$ and $c = AB$ meet at vertex $A$): unique.</li>
+    <li>Three angles: these determine only the shape, not the size. Not unique.</li>
+    <li>A side and two angles: $\beta = 180^\circ - 30^\circ - 100^\circ = 50^\circ$, so side $c$ and the angles $\alpha$, $\beta$ adjacent to it are given. Unique.</li>
+    <li>Opposite angle $\alpha$ is side $a = 4$, the shorter one—there is no such criterion. By the worked example “two sides and the angle opposite the shorter one,&rdquo; exactly these data give two noncongruent triangles ($ABC_1$ and $ABC_2$). Not unique.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Points $C$ and $D$ lie on opposite sides of segment $AB$ such that $AC = AD$ and $BC = BD$. Which criterion shows that $\triangle ABC \cong \triangle ABD$?</p>
+  <ul class="mc">
+    <li data-correct>three sides</li>
+    <li>two sides and the included angle</li>
+    <li>a side and the two angles adjacent to it</li>
+    <li>two sides and the angle opposite the longer one</li>
+  </ul>
+  <details class="solution"><p>$AC = AD$ and $BC = BD$ are given, and side $AB$ is common. The three sides are equal in pairs, so by the “three sides&rdquo; criterion, $\triangle ABC \cong \triangle ABD$. (From this it follows, for example, that $\angle CAB = \angle DAB$: line $AB$ bisects angle $CAD$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>From which of these data can a triangle be <em>constructed</em>? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$a = 3$ cm, $b = 4$ cm, $c = 8$ cm</li>
+    <li>$c = 5$ cm, $\alpha = 95^\circ$, $\beta = 85^\circ$</li>
+    <li data-correct>$b = 4$ cm, $c = 6$ cm, $\alpha = 170^\circ$</li>
+    <li data-correct>$c = 5$ cm, $\alpha = 30^\circ$, $\beta = 120^\circ$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$3 + 4 = 7 \lt 8$: the triangle inequality does not hold, so it cannot be constructed.</li>
+    <li>$95^\circ + 85^\circ = 180^\circ$: the two sides are parallel and do not intersect. It cannot be constructed.</li>
+    <li>Two sides and the included angle; the angle is between $0^\circ$ and $180^\circ$, so it can be constructed (a very “flat&rdquo; obtuse triangle).</li>
+    <li>$30^\circ + 120^\circ = 150^\circ \lt 180^\circ$, so it can be constructed; $\gamma = 30^\circ$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>In a triangle, $c = AB = 6$ cm and $\alpha = 30^\circ$. How many noncongruent triangles are there if the length of side $BC = a$ is</p>
+  <div class="check" data-answer="0" data-label="$a = 2$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 3$ cm:"></div>
+  <div class="check" data-answer="2" data-label="$a = 5$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 6$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 9$ cm:"></div>
+  <details class="hint"><p>By the worked example, the distance from $B$ to the $30^\circ$ ray starting at $A$ is $3$ cm. At how many points does the circle $k(B,\,a)$ meet the ray?</p></details>
+  <details class="solution"><p>Point $C$ lies on the ray and on the circle $k(B,\,a)$, and the distance from $B$ to the line of the ray is $3$ cm (see the worked example; the foot $T$ lies on the ray).</p>
+  <ul>
+    <li>$a = 2 \lt 3$: the circle does not reach the line—<strong>0</strong> triangles.</li>
+    <li>$a = 3$: the circle is tangent to the line at point $T$—<strong>1</strong> triangle, with a right angle at $T$.</li>
+    <li>$a = 5$: $3 \lt 5 \lt 6$, so the circle meets the line at two points, and since $A$ is outside the circle ($AB = 6 \gt 5$), both points lie on the ray—<strong>2</strong> triangles.</li>
+    <li>$a = 6 = c$: the circle passes through point $A$. One of the intersection points is $A$ itself (this does not give a triangle). The two intersection points are symmetric about $T$ (reflecting across line $BT$ takes both the circle and the line to themselves), so the other intersection point is the reflection of $A$, beyond $T$, on the ray—<strong>1</strong> triangle, an isosceles one ($BA = BC = 6$).</li>
+    <li>$a = 9 \gt 6 = c$: the angle is opposite the longer side, so by criterion 4 there is <strong>1</strong> triangle.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>In triangles $ABC$ and $A'B'C'$, $AB = A'B'$, $AC = A'C'$, and $\beta = \beta'$. When does it follow for sure that the two triangles are congruent?</p>
+  <ul class="mc">
+    <li>always</li>
+    <li>never</li>
+    <li data-correct>if $AC \ge AB$</li>
+    <li>if $AC \le AB$</li>
+  </ul>
+  <details class="solution"><p>Angle $\beta$ is at vertex $B$, and side $AC$ is opposite it. If $AC \gt AB$, then the angle is opposite the longer given side: by criterion 4, the triangles are congruent. If $AC = AB$, the triangle is isosceles, so $\gamma = \beta$, and $\alpha = 180^\circ - 2\beta$ is also determined; then the triangles are congruent by two sides and the included angle $\alpha$. But if $AC \lt AB$, the angle is opposite the shorter side, and by the counterexample there can be two different triangles. So the correct condition is $AC \ge AB$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Prove with congruence that the diagonals of a parallelogram bisect each other. (We already know this from point reflection; now prove it with congruence!)</p>
+  <details class="hint"><p>Let $M$ be the intersection point of the diagonals. Compare triangles $ABM$ and $CDM$. Use the equality $AB = CD$, which has already been proved.</p></details>
+  <details class="solution"><p>Let $ABCD$ be a parallelogram, and let $M$ be the intersection point of diagonals $AC$ and $BD$.</p>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$\angle MAB = \angle MCD$</td><td>alternate interior angles ($AB \parallel CD$, transversal: $AC$)</td></tr>
+      <tr><td>2.</td><td>$AB = CD$</td><td>opposite sides of a parallelogram are equal</td></tr>
+      <tr><td>3.</td><td>$\angle MBA = \angle MDC$</td><td>alternate interior angles ($AB \parallel CD$, transversal: $BD$)</td></tr>
+      <tr><td>4.</td><td>$\triangle ABM \cong \triangle CDM$</td><td>a side and the two angles adjacent to it</td></tr>
+      <tr><td>5.</td><td>$AM = CM$ and $BM = DM$</td><td>corresponding sides</td></tr>
+    </tbody>
+  </table>
+  <p>So $M$ is the midpoint of both diagonals.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>In triangle $ABC$, $AB = AC$. Point $D$ is on leg $AB$ and point $E$ is on leg $AC$ such that $BD = CE$. Prove that $BE = CD$.</p>
+  <details class="hint"><p>If you also use the base $BC$, which two triangles have $BE$ and $CD$ as sides?</p></details>
+  <details class="solution"><p>Let’s compare triangles $DBC$ and $ECB$.</p>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$BD = CE$</td><td>given</td></tr>
+      <tr><td>2.</td><td>$\angle DBC = \angle ECB$</td><td>base angles of an isosceles triangle</td></tr>
+      <tr><td>3.</td><td>$BC = CB$</td><td>common side</td></tr>
+      <tr><td>4.</td><td>$\triangle DBC \cong \triangle ECB$</td><td>two sides and the included angle</td></tr>
+      <tr><td>5.</td><td>$CD = BE$</td><td>corresponding sides ($D \leftrightarrow E$, $C \leftrightarrow B$)</td></tr>
+    </tbody>
+  </table>
+  <p>In row 2, $\angle DBC$ is the same as $\angle ABC$, because $D$ is on segment $AB$; in the same way, $\angle ECB = \angle ACB$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove: if both pairs of opposite sides of a quadrilateral have equal lengths ($AB = CD$ and $BC = DA$), then the quadrilateral is a parallelogram. (Assume that diagonal $AC$ runs inside the quadrilateral.)</p>
+  <details class="hint"><p>Draw diagonal $AC$. By which criterion are the two triangles congruent? What do the corresponding angles tell you about parallel lines?</p></details>
+  <details class="solution"><p>In triangles $ABC$ and $CDA$, $AB = CD$ and $BC = DA$ (given), and $AC$ is common. By the “three sides&rdquo; criterion, $\triangle ABC \cong \triangle CDA$ (the correspondence is $A \leftrightarrow C$, $B \leftrightarrow D$, $C \leftrightarrow A$). From the corresponding angles, $\angle BAC = \angle DCA$ and $\angle BCA = \angle DAC$.</p>
+  <p>The transversal $AC$ makes equal alternate interior angles with lines $AB$ and $CD$ ($B$ and $D$ are on opposite sides of $AC$, because the diagonal runs inside the quadrilateral), so by the converse of the theorem about alternate interior angles, $AB \parallel CD$. In the same way, $\angle BCA = \angle DAC$ gives $BC \parallel AD$. Both pairs of opposite sides of the quadrilateral are parallel: it is a parallelogram.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="word problem">
+  <p>We want to measure the width of a river without crossing it. There is a tree ($A$) on the far bank. From point $B$ directly opposite it on our bank, we walk $40$ meters parallel to the bank, perpendicular to the direction $BA$, push a stick into the ground there ($C$), and then walk another $40$ meters in the same direction ($D$). There we turn at a right angle and walk away from the river until the stick and the tree line up ($E$). The distance $DE$ is $27$ meters. How wide is the river?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 340 175" role="img" aria-label="A river; the tree A on the far bank, and B, C, D on a line on our bank, with BC = CD = 40 m. Walking perpendicularly from D, at E the points C and A are seen in a line.">
+<rect x="10" y="25" width="320" height="70" fill="var(--def-soft)"/><line x1="10" y1="95" x2="330" y2="95" stroke="var(--def)" stroke-width="2"/><line x1="10" y1="25" x2="330" y2="25" stroke="var(--def)" stroke-width="2"/><text x="250" y="64.9" text-anchor="middle" font-size="14" fill="var(--def)" font-style="italic">river</text><line x1="60" y1="25" x2="60" y2="95" stroke="currentColor" stroke-width="2"/><line x1="60" y1="95" x2="290" y2="95" stroke="currentColor" stroke-width="2"/><line x1="290" y1="95" x2="290" y2="165" stroke="currentColor" stroke-width="2"/><line x1="60" y1="25" x2="290" y2="165" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4"/><polyline points="60,84 71,84 71,95" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="279,95 279,106 290,106" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="117.5" y1="101" x2="117.5" y2="89" stroke="currentColor" stroke-width="1.8"/><line x1="232.5" y1="101" x2="232.5" y2="89" stroke="currentColor" stroke-width="1.8"/><circle cx="60" cy="25" r="3" fill="currentColor"/><circle cx="60" cy="95" r="3" fill="currentColor"/><circle cx="175" cy="95" r="3" fill="currentColor"/><circle cx="290" cy="95" r="3" fill="currentColor"/><circle cx="290" cy="165" r="3" fill="currentColor"/><text x="46" y="20" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="46" y="112.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="175" y="84.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="304" y="90.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="304" y="174.6" text-anchor="middle" font-size="16" fill="currentColor">E</text><text x="118" y="116.6" text-anchor="middle" font-size="13" fill="currentColor">40 m</text><text x="232" y="84.6" text-anchor="middle" font-size="13" fill="currentColor">40 m</text><text x="312" y="134.6" text-anchor="middle" font-size="13" fill="currentColor">27 m</text>
+  </svg>
+  </figure>
+  <div class="check" data-answer="27" data-unit="m"></div>
+  <details class="solution"><p>Let’s compare triangles $ABC$ and $EDC$. $BC = DC = 40$ m (that is how we measured them). $\angle ABC = \angle EDC = 90^\circ$ (we walked perpendicularly). $\angle ACB = \angle ECD$, because they are vertical angles: $A$, $C$, $E$ are collinear (lining them up ensures this), and so are $B$, $C$, $D$. By the “a side and the two angles adjacent to it&rdquo; criterion, $\triangle ABC \cong \triangle EDC$, so $AB = ED = 27$ m. The river is $27$ meters wide.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>In a right triangle, one of the sides forming the right angle is exactly half as long as the side opposite the right angle. Prove that the angle opposite this short side is $30^\circ$.</p>
+  <details class="hint"><p>Let $\gamma = 90^\circ$ and $BC = \frac{AB}{2}$. Reflect point $B$ across $C$ (that is, on line $BC$, beyond $C$, mark off the segment $CB^* = CB$), and look at triangle $ABB^*$.</p></details>
+  <details class="solution"><p>In triangle $ABC$, let $\gamma = 90^\circ$ and $BC = \frac{AB}{2}$. On line $BC$, beyond $C$, mark off the segment $CB^* = CB$. In triangles $ACB$ and $ACB^*$, $AC$ is common, $CB = CB^*$, and the included angle is $90^\circ$ in both (angle $ACB^*$ forms a linear pair with the right angle $ACB$). By the “two sides and the included angle&rdquo; criterion they are congruent, so $AB^* = AB$.</p>
+  <p>On the other hand, $BB^* = 2\cdot BC = AB$. So all three sides of triangle $ABB^*$ have length $AB$: it is an equilateral triangle, and each of its angles is $60^\circ$. Therefore $\beta = \angle ABB^* = 60^\circ$, and by the angle sum, $\alpha = 180^\circ - 90^\circ - 60^\circ = 30^\circ$. The angle opposite side $BC$ is indeed $30^\circ$.</p>
+  <p>(In the worked example we saw the reverse of this: if $\alpha = 30^\circ$, then the side opposite it is half of the side opposite the right angle.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Points $D$, $E$, $F$ are chosen on sides $AB$, $BC$, $CA$ of the equilateral triangle $ABC$ so that $AD = BE = CF$. Prove that triangle $DEF$ is also equilateral.</p>
+  <details class="hint"><p>The sides of triangle $DEF$ are also sides of the three small triangles cut off at the corners. How long are the other sides of these small triangles?</p></details>
+  <details class="solution"><p>Let the side of the equilateral triangle be $s$, and let $AD = BE = CF = x$. Then
+  $$DB = EC = FA = s - x.$$
+  Look at the triangles $ADF$, $BED$, and $CFE$ at the corners. Each has a side of length $x$ and a side of length $s - x$, and these include a $60^\circ$ angle of the equilateral triangle:</p>
+  <ul>
+    <li>$ADF$: $AD = x$, $AF = s - x$, $\angle DAF = 60^\circ$;</li>
+    <li>$BED$: $BE = x$, $BD = s - x$, $\angle EBD = 60^\circ$;</li>
+    <li>$CFE$: $CF = x$, $CE = s - x$, $\angle FCE = 60^\circ$.</li>
+  </ul>
+  <p>By the “two sides and the included angle&rdquo; criterion, $\triangle ADF \cong \triangle BED \cong \triangle CFE$. The corresponding sides (the sides opposite the $60^\circ$ angles) are equal: $DF = ED = FE$. So triangle $DEF$ is equilateral.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Equilateral triangles $ABD$ and $ACE$ are drawn outward on sides $AB$ and $AC$ of triangle $ABC$. Prove that $DC = BE$.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 230" role="img" aria-label="Equilateral triangles ABD and ACE drawn outward on sides AB and AC of triangle ABC; segments DC and BE are drawn.">
+<polygon points="130,110 60,200 250,200" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="130,110 60,200 17.1,94.4" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.6"/><polygon points="130,110 250,200 267.9,51.1" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.6"/><line x1="17.1" y1="94.4" x2="250" y2="200" stroke="var(--red)" stroke-width="2.2"/><line x1="60" y1="200" x2="267.9" y2="51.1" stroke="var(--blue)" stroke-width="2.2"/><text x="130" y="99.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="50" y="217.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="260" y="217.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="5.1" y="100" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="279.9" y="56.7" text-anchor="middle" font-size="16" fill="currentColor">E</text>
+  </svg>
+  </figure>
+  <details class="hint"><p>Which two triangles have $DC$ and $BE$ as sides? Both have $A$ as a vertex.</p></details>
+  <details class="solution"><p>Let’s compare triangles $DAC$ and $BAE$.</p>
+  <table>
+    <thead><tr><th></th><th>Statement</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AD = AB$</td><td>triangle $ABD$ is equilateral</td></tr>
+      <tr><td>2.</td><td>$\angle DAC = \angle BAE$</td><td>both equal $60^\circ + \alpha$ (see below)</td></tr>
+      <tr><td>3.</td><td>$AC = AE$</td><td>triangle $ACE$ is equilateral</td></tr>
+      <tr><td>4.</td><td>$\triangle DAC \cong \triangle BAE$</td><td>two sides and the included angle</td></tr>
+      <tr><td>5.</td><td>$DC = BE$</td><td>corresponding sides</td></tr>
+    </tbody>
+  </table>
+  <p>The reason for row 2: angle $DAC$ is made up of angles $DAB$ and $BAC$: $60^\circ + \alpha$. Angle $BAE$ is made up of angles $BAC$ and $CAE$: $\alpha + 60^\circ$. (If $\alpha \gt 120^\circ$, then $60^\circ + \alpha \gt 180^\circ$, and the angle at $A$ of each of the two triangles is $360^\circ - (60^\circ + \alpha)$—these are equal as well. And if $\alpha = 120^\circ$, then $D$, $A$, $C$ are collinear and so are $B$, $A$, $E$, so there are no “triangles,&rdquo; but in this case $DC = DA + AC = AB + AE = BE$ can be seen directly.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Squares $ABCD$ and $AEFG$ share vertex $A$, and the vertices of both squares are labeled in the same orientation (counterclockwise in the figure). Prove that $BE = DG$. (Work with the arrangement shown in the figure.)</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 262" role="img" aria-label="Squares ABCD and AEFG with common vertex A; segments BE and DG are drawn.">
+<polygon points="150,132 254,132 254,28 150,28" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="150,132 123.3,205.3 196.6,232 223.3,158.7" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="254" y1="132" x2="123.3" y2="205.3" stroke="var(--red)" stroke-width="2.2"/><line x1="150" y1="28" x2="223.3" y2="158.7" stroke="var(--blue)" stroke-width="2.2"/><text x="136" y="131.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="266" y="129.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="264" y="25.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="140" y="25.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="111.3" y="216.9" text-anchor="middle" font-size="16" fill="currentColor">E</text><text x="202.6" y="253.6" text-anchor="middle" font-size="16" fill="currentColor">F</text><text x="235.3" y="172.3" text-anchor="middle" font-size="16" fill="currentColor">G</text>
+  </svg>
+  </figure>
+  <details class="hint"><p>Compare triangles $ABE$ and $ADG$. What is their angle at $A$?</p></details>
+  <details class="solution"><p>In triangles $ABE$ and $ADG$:</p>
+  <ul>
+    <li>$AB = AD$, because they are sides of square $ABCD$;</li>
+    <li>$AE = AG$, because they are sides of square $AEFG$;</li>
+    <li>the included angles are equal, because in the figure
+    $$\begin{aligned}\angle BAE &= \angle BAG + \angle GAE\\ &= \angle BAG + 90^\circ,\\ \angle DAG &= \angle DAB + \angle BAG\\ &= 90^\circ + \angle BAG.\end{aligned}$$</li>
+  </ul>
+  <p>By the “two sides and the included angle&rdquo; criterion, $\triangle ABE \cong \triangle ADG$ (the correspondence is $A \leftrightarrow A$, $B \leftrightarrow D$, $E \leftrightarrow G$), so the corresponding sides are equal: $BE = DG$.</p>
+  <p><em>Another approach:</em> the $90^\circ$ rotation about $A$ (counterclockwise) takes $B$ to $D$ and $E$ to $G$, so the image of segment $BE$ is segment $DG$. Rotation preserves distances, so $BE = DG$. This argument works in other arrangements too, and it even shows that lines $BE$ and $DG$ are perpendicular to each other.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Two triangles are <strong>congruent</strong> ($\triangle ABC \cong \triangle A'B'C'$) if a rigid motion takes one to the other. Then the <strong>corresponding</strong> sides and angles are equal in pairs. The order of the letters shows the correspondence.</li>
+    <li><strong>The congruence criteria:</strong> two triangles are congruent if the following are equal in pairs: (1) their three sides (SSS); (2) two sides and the included angle (SAS); (3) a side and the two angles adjacent to it (ASA), or any two angles in corresponding positions (AAS); (4) two sides and the angle opposite the longer one (SsA).</li>
+    <li>The proofs start with <strong>repositioning</strong> (a translation, a rotation, and possibly a reflection): we place one side of each triangle on top of the other and show that the third vertices coincide as well.</li>
+    <li><strong>Constructibility and uniqueness:</strong> from the data of a criterion, the triangle—if it can be constructed—can be constructed uniquely. Two sides and the angle opposite the <em>shorter</em> one may give $0$, $1$, or $2$ triangles; three angles give infinitely many triangles of different sizes.</li>
+    <li><strong>Applications:</strong> the base angles of an isosceles triangle are equal, and the segment joining the vertex to the midpoint of the base bisects the vertex angle and is perpendicular to the base; the opposite sides of a parallelogram are equal.</li>
+    <li><strong>Writing up a proof:</strong> in statement–reason pairs; a reason can only be something given, a definition, or a theorem that has already been proved.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

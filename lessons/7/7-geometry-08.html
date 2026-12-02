@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barycentric Coordinates</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometry-08">
+<main class="lesson">
+
+<h1>Barycentric Coordinates</h1>
+<p class="lead">The Cartesian coordinate system knows nothing about the triangle we are studying. Barycentric coordinates, on the other hand, use the triangle itself as the coordinate system: the three coordinates of a point are three signed area ratios. In this system the centroid is $(1:1:1)$, the incenter is $(a:b:c)$, the foot of a cevian has a single zero coordinate, collinearity is the vanishing of a $3\times 3$ determinant, and the equation of the circumcircle is $a^2yz + b^2zx + c^2xy = 0$. We learn the toolkit, prove every formula, and practice on competition problems how to turn a computation into a complete proof.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's look at a beautiful theorem whose synthetic proof is far from obvious.</p>
+<div class="box note" data-title="the opening problem: the Nagel line">
+  <p>On side $BC$ of triangle $ABC$, let $D$ be the point with $AB + BD = AC + CD$; the segment $AD$ then <em>bisects the perimeter of the triangle</em>. Similarly, let $E$ on side $CA$ and $F$ on side $AB$ be the endpoints of the perimeter-bisecting segments from $B$ and from $C$, respectively. Prove that the segments $AD$, $BE$, $CF$ pass through a common point $N$, and that the incenter $I$, the centroid $S$, and $N$ are collinear, with $S$ the trisection point of segment $IN$ closer to $I$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 262" role="img" aria-label="A triangle with its perimeter-bisecting segments and its incircle; the points I, S, N are collinear">
+    <polygon points="120,28 30,240 410,240" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="155.5" cy="156.9" r="83.1" fill="none" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.3">
+      <line x1="120" y1="28" x2="284.5" y2="240"/>
+      <line x1="30" y1="240" x2="325.4" y2="178.2"/>
+      <line x1="410" y1="240" x2="70.9" y2="143.6"/>
+    </g>
+    <line x1="110" y1="138.8" x2="294" y2="212.2" stroke="var(--red)" stroke-width="2.2"/>
+    <g fill="currentColor">
+      <circle cx="120" cy="28" r="3"/><circle cx="30" cy="240" r="3"/><circle cx="410" cy="240" r="3"/>
+      <circle cx="284.5" cy="240" r="3"/><circle cx="325.4" cy="178.2" r="3"/><circle cx="70.9" cy="143.6" r="3"/>
+    </g>
+    <circle cx="155.5" cy="156.9" r="4" fill="var(--orange)"/>
+    <circle cx="186.7" cy="169.3" r="4" fill="var(--green)"/>
+    <circle cx="248.9" cy="194.2" r="4" fill="var(--red)"/>
+    <g font-size="16" fill="currentColor">
+      <text x="104" y="24">A</text><text x="12" y="254">B</text><text x="416" y="254">C</text>
+      <text x="279" y="258">D</text><text x="332" y="176">E</text><text x="52" y="140">F</text>
+    </g>
+    <text x="140" y="180" font-size="16" fill="var(--orange)" font-weight="bold">I</text>
+    <text x="178" y="194" font-size="16" fill="var(--green)" font-weight="bold">S</text>
+    <text x="244" y="222" font-size="16" fill="var(--red)" font-weight="bold">N</text>
+  </svg>
+  <figcaption>The three perimeter-bisecting segments pass through a common point $N$ (the <em>Nagel point</em>); on the red line, $I$, $S$, and $N$ follow each other in this order, and $IS : SN = 1:2$. The dashed circle is the incircle.</figcaption>
+</figure>
+
+<p>With Cartesian coordinates this is an ordeal: computed from the coordinates of the vertices, the side lengths are radical expressions, the coordinates of $I$ are fractions with radicals in the numerator, and in the end you would have to verify a long identity. By the end of the lesson the complete solution will take a few lines: $I = (a:b:c)$, $S = (1:1:1)$, $N = (s-a : s-b : s-c)$, and the third triple is a simple combination of the first two. The secret: <strong>we take the vertices of the triangle as the basis</strong> and describe every point relative to them. The special points attached to the triangle then get &ldquo;simple&rdquo; coordinates, and the symmetry of the triangle (the cyclic permutation $A \to B \to C \to A$) is visible in the formulas too.</p>
+
+<div class="box note" data-title="review: what we build on">
+  <ul>
+    <li><strong>Vectors.</strong> If $\vect{AB}$ and $\vect{AC}$ are not parallel, then every vector $\mathbf v$ can be written uniquely in the form $\mathbf v = \lambda\vect{AB} + \mu\vect{AC}$. We identify points with their position vectors; the centroid is $\frac13(A+B+C)$.</li>
+    <li><strong>Area from coordinates.</strong> The area of the triangle spanned by the vectors $\mathbf u(u_1,\,u_2)$ and $\mathbf v(v_1,\,v_2)$ is $\frac12\,|u_1v_2 - u_2v_1|$.</li>
+    <li><strong>Signed ratios</strong>, the theorems of Ceva and Menelaus (in signed form), and the trigonometric identities (angle addition formulas, double-angle formulas).</li>
+    <li><strong>Triangle formulas:</strong> the law of sines ($a = 2R\sin\alpha$), the law of cosines, $T = rs = \frac{abc}{4R}$, and Heron's formula $T^2 = s(s-a)(s-b)(s-c)$.</li>
+    <li><strong>Tangent segments.</strong> The two tangent segments drawn from an external point to a circle are equal. So if the points of tangency of the incircle are at distances $x$, $y$, $z$ from the vertices $A$, $B$, $C$, then $x + y = c$, $y + z = a$, $z + x = b$; adding the three equations gives $x + y + z = s$, and hence $x = s - a$, $y = s - b$, $z = s - c$.</li>
+    <li><strong>Power of a point</strong> with respect to a circle with center $Q$ and radius $r$: $PQ^2 - r^2$.</li>
+  </ul>
+  <p><strong>Notation in this lesson:</strong> $ABC$ is the fixed <em>reference triangle</em>, $a = BC$, $b = CA$, $c = AB$, its angles are $\alpha$, $\beta$, $\gamma$, $s = \frac{a+b+c}{2}$ is the semiperimeter, $T$ is the area, and $R$ and $r$ are the circumradius and the inradius. $S$ is the centroid, $I$ the incenter, $O$ the circumcenter, and $M$ the orthocenter.</p>
+</div>
+
+<h2>Signed Area</h2>
+<p>The coordinates will be area ratios, and to handle points outside the triangle as well, we have to give area a <em>sign</em>, just as we did with ratios of segments for Ceva and Menelaus.</p>
+
+<div class="box def" data-title="signed area">
+  <p>The <strong>determinant</strong> of two plane vectors is $\det(\mathbf u, \mathbf v) = u_1v_2 - u_2v_1$. The <strong>signed area</strong> of triangle $XYZ$ is
+  $$[XYZ] = \tfrac12\det\big(\vect{XY},\,\vect{XZ}\big).$$
+  Its absolute value is the (ordinary) area of the triangle. Its sign is positive if the orientation $X \to Y \to Z$ is counterclockwise (positive) and negative if it is clockwise.</p>
+</div>
+<p>The meaning of the sign can be seen from rotation angles. If $\mathbf u = |\mathbf u|(\cos\varphi_1,\,\sin\varphi_1)$ and $\mathbf v = |\mathbf v|(\cos\varphi_2,\,\sin\varphi_2)$, then by the angle subtraction formula
+$$\det(\mathbf u, \mathbf v) = |\mathbf u|\,|\mathbf v|\,\sin(\varphi_2 - \varphi_1).$$
+This is positive exactly when rotating $\mathbf u$ in the positive direction by an angle between $0^\circ$ and $180^\circ$ brings it to the direction of $\mathbf v$—that is, when $Z$ lies to the left of the directed line $XY$.</p>
+
+<div class="box lemma" data-title="properties of signed area">
+  <ol>
+    <li>$\det$ is linear in both arguments: $\det(\lambda\mathbf u + \mu\mathbf u',\, \mathbf v) = \lambda\det(\mathbf u, \mathbf v) + \mu\det(\mathbf u', \mathbf v)$, and likewise in the second slot; moreover, $\det(\mathbf v, \mathbf u) = -\det(\mathbf u, \mathbf v)$ and $\det(\mathbf u, \mathbf u) = 0$.</li>
+    <li>$[XYZ] = [YZX] = [ZXY] = -[YXZ]$: it does not change under a cyclic permutation, and it changes sign when two vertices are swapped.</li>
+    <li>$[XYZ] = 0$ if and only if $X$, $Y$, $Z$ are collinear.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Part 1 can be checked immediately by expanding the definition. For part 2, let $\mathbf u = \vect{XY}$ and $\mathbf v = \vect{XZ}$. Then $\vect{YZ} = \mathbf v - \mathbf u$ and $\vect{YX} = -\mathbf u$, so by part 1
+  $$\begin{aligned}2[YZX] &= \det(\mathbf v - \mathbf u,\, -\mathbf u)\\ &= -\det(\mathbf v, \mathbf u) + \det(\mathbf u, \mathbf u)\\ &= \det(\mathbf u, \mathbf v),\end{aligned}$$
+  which is $2[XYZ]$. The swap: $2[YXZ] = \det(-\mathbf u,\, \mathbf v - \mathbf u) = -\det(\mathbf u, \mathbf v)$. Part 3: $|[XYZ]|$ is the area of the triangle, and it is $0$ exactly when the triangle is degenerate.</p>
+</div>
+
+<h2>Definition of Barycentric Coordinates</h2>
+<p>Fix a (nondegenerate) <strong>reference triangle</strong> $ABC$. We describe the position of a point $P$ by the signed areas of the three triangles formed by the segments from $P$ to the vertices.</p>
+
+<div class="box def" data-title="barycentric coordinates">
+  <p>The <strong>barycentric coordinates</strong> of the point $P$ with respect to triangle $ABC$ are
+  $$P = \big([PBC] : [PCA] : [PAB]\big).$$
+  The colons indicate that only the <em>ratio</em> of the three numbers matters: $(u:v:w)$ and $(ku:kv:kw)$ denote the same point if $k \ne 0$ (<strong>homogeneous coordinates</strong>). If we choose the triple so that its sum is $1$, that is,
+  $$u = \frac{[PBC]}{[ABC]},\quad v = \frac{[PCA]}{[ABC]},\quad w = \frac{[PAB]}{[ABC]},$$
+  we speak of <strong>normalized coordinates</strong>, and we write them with commas: $P = (u,\,v,\,w)$.</p>
+</div>
+
+<p>That the normalized coordinates really add up to $1$, and that they determine the point uniquely, is the content of the following theorem. It is the fundamental theorem of this lesson: it connects the area definition with vectors.</p>
+
+<div class="box thm" data-title="fundamental theorem of barycentric coordinates">
+  <p>For every point $P$, $[PBC] + [PCA] + [PAB] = [ABC]$. If $(u,\,v,\,w)$ are the normalized coordinates of $P$, then (with position vectors measured from an arbitrary origin)
+  $$P = uA + vB + wC,\qquad u + v + w = 1.$$
+  Conversely, for every triple of numbers with $u + v + w = 1$, the normalized coordinates of the point $uA + vB + wC$ are exactly $(u,\,v,\,w)$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Decomposition.</strong> Since $\vect{AB}$ and $\vect{AC}$ are not parallel, there are unique numbers $v$, $w$ such that $\vect{AP} = v\,\vect{AB} + w\,\vect{AC}$. Let $u = 1 - v - w$. Then
+  $$\begin{aligned}P &= A + v(B - A) + w(C - A)\\ &= uA + vB + wC.\end{aligned}$$
+  When $u + v + w = 1$, the expression $uA + vB + wC$ does not depend on the origin: if we add the same vector $\mathbf d$ to every position vector, the expression changes by $(u+v+w)\mathbf d = \mathbf d$, so we get the same point.</p>
+  <p><strong>The areas.</strong> By the previous lemma,
+  $$\begin{aligned}
+  2[PAB] &= 2[ABP]\\ &= \det\big(\vect{AB},\, v\vect{AB} + w\vect{AC}\big)\\ &= w\det\big(\vect{AB}, \vect{AC}\big) = 2w[ABC],\\[4pt]
+  2[PCA] &= 2[APC]\\ &= \det\big(v\vect{AB} + w\vect{AC},\, \vect{AC}\big)\\ &= v\det\big(\vect{AB}, \vect{AC}\big) = 2v[ABC].
+  \end{aligned}$$
+  For the third one we take $B$ as the origin: $P - B = u(A - B) + w(C - B)$ (since $u+v+w = 1$), so
+  $$\begin{aligned}2[PBC] &= 2[BCP]\\ &= \det\big(\vect{BC},\, u\vect{BA} + w\vect{BC}\big)\\ &= u\cdot 2[BCA] = 2u[ABC].\end{aligned}$$
+  Therefore $[PBC] : [PCA] : [PAB] : [ABC] = u : v : w : 1$, and their sum is indeed $[ABC]$. The converse is the same computation: for the point $uA + vB + wC$ we have $\vect{AP} = v\vect{AB} + w\vect{AC}$, and the lines above remain valid unchanged.</p>
+</div>
+
+<p>The theorem gives two complementary pictures. The <em>area</em> picture shows the geometric meaning of the coordinates (signs, side lines). The <em>vector</em> picture is what we need for computing: we can treat normalized coordinates just like position vectors—for example, we get a midpoint by averaging and a division point by a weighted average.</p>
+
+<div class="box history">
+  <p>The word &ldquo;barycentric&rdquo; comes from the Greek <em>barys</em> (heavy): if we place masses $u$, $v$, $w$ at the vertices $A$, $B$, $C$ ($u+v+w = 1$), then the center of mass of the system is exactly $uA + vB + wC$. The method was introduced by August Ferdinand Möbius in 1827 in his book <em>Der barycentrische Calcul</em>. Signed areas and signed segments also appeared systematically for the first time in the same work.</p>
+</div>
+
+<p>Try it! In the figure below, the ratios of the areas of the three small triangles give the coordinates of the point $P$. Move $P$ outside the triangle: the orientation of one of the small triangles is reversed, and the corresponding coordinate becomes negative (shown by the paler fill).</p>
+
+<figure class="geo" data-bbox="-4.2,6.6,6.4,-2.4" data-hint="Move the orange point P and the vertices of the triangle! Move P outside the triangle as well.">
+  <script type="text/geo">
+    const A = b.create('point', [0.6, 3.9], {name: 'A', label: {offset: [-4, 14]}});
+    const B = b.create('point', [-2.6, 0], {name: 'B', label: {offset: [-16, -10]}});
+    const Cc = b.create('point', [4.4, 0], {name: 'C', label: {offset: [8, -10]}});
+    const P = b.create('point', [1.1, 1.4], {name: 'P', color: C.orange, label: {offset: [8, 10]}});
+    const ar = (X, Y, Z) => ((Y.X() - X.X()) * (Z.Y() - X.Y()) - (Z.X() - X.X()) * (Y.Y() - X.Y())) / 2;
+    const T = () => ar(A, B, Cc);
+    const tri = (X, Y, Z, col) => b.create('polygon', [X, Y, Z], {
+      fillColor: col, fillOpacity: () => (ar(X, Y, Z) * T() >= 0 ? 0.32 : 0.08), highlight: false,
+      borders: {strokeColor: col, strokeWidth: 1, dash: 2, highlight: false}
+    });
+    tri(P, B, Cc, C.blue); tri(P, Cc, A, C.red); tri(P, A, B, C.green);
+    b.create('polygon', [A, B, Cc], {fillOpacity: 0, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const fm = v => (v < -0.005 ? '−' : '') + Math.abs(v).toFixed(2);
+    const st = {fontSize: 14, fixed: true, highlight: false};
+    b.create('text', [-4.0, 6.15, () => 'u = [PBC] : [ABC] = ' + fm(ar(P, B, Cc) / T())], {...st, strokeColor: C.blue});
+    b.create('text', [-4.0, 5.6, () => 'v = [PCA] : [ABC] = ' + fm(ar(P, Cc, A) / T())], {...st, strokeColor: C.red});
+    b.create('text', [-4.0, 5.05, () => 'w = [PAB] : [ABC] = ' + fm(ar(P, A, B) / T())], {...st, strokeColor: C.green});
+    b.create('text', [-4.0, -1.7, () => 'u + v + w = ' + fm((ar(P, B, Cc) + ar(P, Cc, A) + ar(P, A, B)) / T())], st);
+  </script>
+  <figcaption>The ratios of the signed areas of the blue, red, and green triangles to that of the whole triangle: this is the normalized coordinate triple of the point $P$. The sum is always $1$. When $P$ crosses a side line, the coordinate belonging to the opposite vertex changes sign.</figcaption>
+</figure>
+
+<h3>Signs and regions</h3>
+<p>The signed area $[PBC]$ is $0$ exactly when $P$ lies on line $BC$, and it has the same sign as $[ABC]$ exactly when $P$ and $A$ lie on the same side of line $BC$. Moreover, $[PBC] = \pm\frac12\,a\cdot d(P, BC)$, where $d(P, BC)$ is the distance from the point $P$ to line $BC$. Hence:</p>
+<ul>
+  <li>the equation of line $BC$ is $u = 0$; vertex $A$ is $(1:0:0)$, vertex $B$ is $(0:1:0)$, and vertex $C$ is $(0:0:1)$;</li>
+  <li>$P$ lies inside the triangle if and only if all three of its normalized coordinates are positive;</li>
+  <li>the points of a line parallel to $BC$ are those whose first normalized coordinate is constant: $u = \frac{d(P,\,BC)}{m_a}$ (with sign), where $m_a$ is the altitude from $A$.</li>
+</ul>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 300" role="img" aria-label="The side lines of the triangle divide the plane into seven regions; the signs of the coordinates are shown in each">
+    <polygon points="205,95 95,215 330,215" fill="var(--def-soft)" stroke="none"/>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="292.1" y1="0" x2="17.1" y2="300"/>
+      <line x1="0" y1="215" x2="440" y2="215"/>
+      <line x1="106" y1="0" x2="418.5" y2="300"/>
+    </g>
+    <polygon points="205,95 95,215 330,215" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <g fill="currentColor"><circle cx="205" cy="95" r="3.5"/><circle cx="95" cy="215" r="3.5"/><circle cx="330" cy="215" r="3.5"/></g>
+    <g font-size="17" fill="currentColor">
+      <text x="222" y="100">A</text><text x="100" y="236">B</text><text x="308" y="236">C</text>
+    </g>
+    <g font-size="15" text-anchor="middle">
+      <text x="210" y="182" fill="var(--def)" font-weight="bold">(+, +, +)</text>
+      <text x="215" y="268" fill="var(--red)">(−, +, +)</text>
+      <text x="365" y="140" fill="var(--red)">(+, −, +)</text>
+      <text x="72" y="140" fill="var(--red)">(+, +, −)</text>
+      <text x="205" y="34" fill="var(--blue)">(+, −, −)</text>
+      <text x="36" y="246" fill="var(--blue)">(−, +, −)</text>
+      <text x="404" y="246" fill="var(--blue)">(−, −, +)</text>
+    </g>
+  </svg>
+  <figcaption>The signs of the normalized coordinates $(u, v, w)$ in the seven regions (for a positively oriented $ABC$). Two negative coordinates occur in the regions vertically opposite the angles of the triangle at the vertices; three negative coordinates occur nowhere, since the sum is $1$.</figcaption>
+</figure>
+
+<h3>Division points</h3>
+<div class="box lemma" data-title="division points and the foot of a cevian">
+  <p>If the point $D$ on line $BC$ satisfies $\frac{\overline{BD}}{\overline{DC}} = \frac{m}{n}$ (a signed ratio, $m + n \ne 0$), then
+  $$D = \frac{nB + mC}{m+n} = (0 : n : m).$$
+  Conversely, for the point $(0:v:w)$ ($v + w \ne 0$) we have $\dfrac{\overline{BD}}{\overline{DC}} = \dfrac{w}{v}$. <strong>Watch out, the order is &ldquo;crossed&rdquo;:</strong> for a point closer to $B$, the coordinate belonging to $B$ is the larger one.</p>
+</div>
+<div class="box proof">
+  <p>If $D = \frac{nB + mC}{m+n}$, then $\vect{BD} = \frac{m}{m+n}\vect{BC}$ and $\vect{DC} = \frac{n}{m+n}\vect{BC}$, so $\vect{BD} = \frac mn\vect{DC}$, which is the definition of the signed ratio. Since the point dividing a segment in a given signed ratio is unique, no other point is possible. The normalized coordinates can be read off from the converse of the fundamental theorem.</p>
+</div>
+<p>For example, the midpoint of side $BC$ is $(0:1:1)$; the trisection point of side $AB$ closer to $A$ is $(2:1:0)$; and the point $D$ of line $BC$ with $\vect{BD} = 2\vect{BC}$ (that is, beyond $C$, with $\overline{BD} : \overline{DC} = 2 : (-1)$) is $(0 : -1 : 2)$.</p>
+
+<h2>Homogeneous Coordinates and Points at Infinity</h2>
+<p>The homogeneous notation (with colons) is convenient because we can drop denominators: the centroid $(1:1:1)$ looks nicer than $\big(\frac13,\,\frac13,\,\frac13\big)$. We recover the normalized form by dividing the triple by its sum:
+$$(u : v : w) \;\longmapsto\; \frac{(u,\,v,\,w)}{u+v+w}.$$
+This is possible only if $u + v + w \ne 0$. What does a triple with sum $0$ mean?</p>
+
+<div class="box def" data-title="displacement vector, point at infinity">
+  <p>If $x + y + z = 0$, then the expression $xA + yB + zC$ is not a point but a <strong>vector</strong>, and it does not depend on the origin (shifting the origin adds $(x+y+z)\mathbf d = \mathbf 0$ to it). An example is $\vect{CB} = B - C$, whose triple is $(0,\,1,\,-1)$. The difference of the normalized coordinates of two points is always such a <strong>displacement vector</strong>: $\vect{QP} = P - Q$.</p>
+  <p>Homogeneous triples with sum $0$ are called <strong>points at infinity</strong>: each one represents a direction. A line &ldquo;passes through&rdquo; the point at infinity $(x:y:z)$ ($x+y+z = 0$) if it is parallel to the vector $xA + yB + zC$.</p>
+</div>
+<p>The benefit of this point of view is that parallel lines need no separate treatment in computations: if the &ldquo;intersection point&rdquo; of two lines comes out as a triple with sum $0$, then the lines are parallel. We will see this precisely in the section on determinants.</p>
+
+<div class="box method" data-title="when do you need to normalize?">
+  <ul>
+    <li><strong>You don't need to normalize</strong> if you are only checking incidence: the equation of a line, collinearity, concurrent lines, feet of cevians. These conditions do not change when the triple is multiplied by a constant.</li>
+    <li><strong>You must normalize</strong> if you are measuring or averaging: midpoints, division points, areas, distances, the equation of a circle, displacement vectors. For example, the midpoint of two points is the average of their <em>normalized</em> triples; the average of homogeneous triples generally is not.</li>
+  </ul>
+</div>
+
+<h2>Coordinates of the Special Points</h2>
+<p>Expressions coming from the law of cosines keep recurring in computations, so we introduce a short notation for them (following John Conway).</p>
+<div class="box def" data-title="Conway notation">
+  <p>$$\begin{aligned}S_A &= \frac{b^2 + c^2 - a^2}{2} = bc\cos\alpha,\\ S_B &= \frac{c^2 + a^2 - b^2}{2} = ca\cos\beta,\\ S_C &= \frac{a^2 + b^2 - c^2}{2} = ab\cos\gamma.\end{aligned}$$</p>
+  <p>(The equalities follow from the law of cosines.) Useful relations:
+  $$\begin{gathered}S_B + S_C = a^2,\\ S_AS_B + S_BS_C + S_CS_A = 4T^2.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>The first is a direct addition. For the second: $4S_AS_B = (c^2 + (b^2 - a^2))(c^2 - (b^2 - a^2)) = c^4 - (a^2 - b^2)^2$. Summing cyclically,
+  $$\begin{aligned}4\sum S_AS_B &= \sum c^4 - \sum(a^2-b^2)^2\\ &= 2(a^2b^2 + b^2c^2 + c^2a^2)\\ &\quad - (a^4 + b^4 + c^4).\end{aligned}$$
+  The product form of Heron's formula, $16T^2 = (a+b+c)(-a+b+c)(a-b+c)(a+b-c)$, gives exactly the same thing when expanded, so $4\sum S_AS_B = 16T^2$.</p>
+</div>
+<p>Note that $S_A \gt 0$ exactly when $\alpha$ is acute; $S_A = 0$ if it is a right angle; and $S_A \lt 0$ if it is obtuse.</p>
+
+<div class="box thm" data-title="barycentric coordinates of the special points">
+  <ul>
+    <li>Centroid: $S = (1 : 1 : 1)$.</li>
+    <li>Incenter: $I = (a : b : c) = (\sin\alpha : \sin\beta : \sin\gamma)$.</li>
+    <li>Circumcenter: $O = (\sin 2\alpha : \sin 2\beta : \sin 2\gamma) = (a^2S_A : b^2S_B : c^2S_C)$.</li>
+    <li>Orthocenter: $M = (S_BS_C : S_CS_A : S_AS_B)$; in a non-right triangle, $M = (\tan\alpha : \tan\beta : \tan\gamma)$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><strong>$S$.</strong> $S = \frac13A + \frac13B + \frac13C$, which by the fundamental theorem is the normalized triple $\big(\frac13,\,\frac13,\,\frac13\big)$.</p>
+  <p><strong>$I$.</strong> $I$ lies inside the triangle at distance $r$ from all three side lines. Hence $[IBC] = \frac12 ar$, $[ICA] = \frac12 br$, $[IAB] = \frac12 cr$, and their ratio is $a : b : c$. By the law of sines this is $2R\sin\alpha : 2R\sin\beta : 2R\sin\gamma$.</p>
+  <p><strong>$O$.</strong> By the inscribed angle theorem, the arc $BC$ not containing $A$ corresponds to the central angle $2\alpha$. If $\alpha \lt 90^\circ$, then $\angle BOC = 2\alpha$ and $O$ is on the same side as $A$; if $\alpha \gt 90^\circ$, then $\angle BOC = 360^\circ - 2\alpha$ and $O$ is on the opposite side; if $\alpha = 90^\circ$, then $O$ is the midpoint of $BC$. The area of the isosceles triangle $OBC$ is $\frac12R^2\sin\angle BOC$, so in all three cases (with signs, assuming $[ABC] \gt 0$)
+  $$[OBC] = \tfrac12R^2\sin 2\alpha,$$
+  since $\sin(360^\circ - 2\alpha) = -\sin 2\alpha$ gives precisely the negative sign indicating the opposite side. Likewise $[OCA] = \frac12R^2\sin 2\beta$ and $[OAB] = \frac12R^2\sin2\gamma$. For the second form: $\sin 2\alpha = 2\sin\alpha\cos\alpha = 2\cdot\frac{a}{2R}\cdot\frac{S_A}{bc} = \frac{a^2S_A}{R\cdot abc}$, and the denominator is the same for all three coordinates.</p>
+  <p><strong>$M$.</strong> We prove this with the lemma of the next section, on cevians; see there.</p>
+</div>
+
+<div class="box warn">
+  <p>The form $(\tan\alpha : \tan\beta : \tan\gamma)$ is meaningless in a right triangle (the tangent of $90^\circ$ does not exist), but the Conway form is correct there too: if $\alpha = 90^\circ$, then $S_A = 0$ and $M = (S_BS_C : 0 : 0) = A$, as it should be. So in computations it pays to use the Conway form. In an obtuse triangle the formulas remain valid unchanged; only some coordinates are negative because of the negative $S_A$—which indicates exactly that $O$ and $M$ lie outside the triangle.</p>
+</div>
+
+<h2>Cevians, Ceva, and Menelaus</h2>
+<div class="box lemma" data-title="a line through a vertex">
+  <p>Let $D = (0 : v : w)$ be a point of line $BC$. The points of line $AD$ are the vertex $A$ and the points of the form $(t : v : w)$ ($t$ an arbitrary real number). In short: <strong>on lines through $A$, the ratio of the second and third coordinates is constant</strong>. Consequently, if $P = (u : v : w)$ and $v + w \ne 0$, then the foot of the cevian $AP$ is $D = (0 : v : w)$; if $v + w = 0$, then $AP \parallel BC$.</p>
+</div>
+<div class="box proof">
+  <p>Normalize: $D = \frac{vB + wC}{v+w}$ (here $v + w \ne 0$ because $D$ is an ordinary point). The point $(t : v : w)$, if $t + v + w \ne 0$, is
+  $$\begin{aligned}\frac{tA + vB + wC}{t + v + w} &= \frac{t}{t+v+w}\,A\\ &\quad + \frac{v+w}{t+v+w}\,D,\end{aligned}$$
+  and a combination of two points of the form $\lambda A + (1-\lambda)D$ lies on line $AD$. Conversely, every point of line $AD$ other than $A$ has the form $\lambda A + (1-\lambda)D$ for some number $\lambda \ne 1$, and its triple is $\big(\lambda : (1-\lambda)\frac{v}{v+w} : (1-\lambda)\frac{w}{v+w}\big) = \big(t : v : w\big)$ for a suitable $t$. (The case $t + v + w = 0$ is the point at infinity of the line, the direction $\vect{AD}$.) And if $P = (u : v : w)$ with $v + w \ne 0$, then $P$ lies on the line joining $A$ to the point $(0 : v : w)$, and this point lies on $BC$, so it is the foot. If $v + w = 0$, then the triple $(u,\,v,\,w) - (1,\,0,\,0)$ of $\vect{AP}$ is proportional to the triple $(0,\,1,\,-1)$, that is, $\vect{AP} \parallel \vect{CB}$.</p>
+</div>
+
+<div class="box thm" data-title="Ceva's theorem in barycentrics">
+  <p>If $P = (u : v : w)$ lies on none of the side lines, and none of $v + w$, $w + u$, $u + v$ is $0$ (that is, no cevian is parallel to the opposite side), then the feet of the cevians through $P$ are
+  $$\begin{gathered}D = (0 : v : w),\quad E = (u : 0 : w),\\ F = (u : v : 0).\end{gathered}$$
+  Conversely, the cevians with feet $D = (0 : v : w)$, $E = (u' : 0 : w')$, $F = (u'' : v'' : 0)$ are concurrent (or parallel) if and only if the triples of the feet &ldquo;fit together,&rdquo; that is, after suitable scaling $D = (0 : v : w)$, $E = (u : 0 : w)$, $F = (u : v : 0)$ with the same $u$, $v$, $w$; in that case the common point is $(u : v : w)$.</p>
+</div>
+<p>From this, the classical Ceva's theorem takes one line: at the feet $\frac{\overline{BD}}{\overline{DC}} = \frac wv$, $\frac{\overline{CE}}{\overline{EA}} = \frac uw$, $\frac{\overline{AF}}{\overline{FB}} = \frac vu$, and the product is $\frac wv\cdot\frac uw\cdot\frac vu = 1$. For the converse, let $\frac{\overline{BD}}{\overline{DC}} = \lambda$, $\frac{\overline{CE}}{\overline{EA}} = \mu$, $\frac{\overline{AF}}{\overline{FB}} = \nu$, that is, $D = (0 : 1 : \lambda)$, $E = (\mu : 0 : 1)$, $F = (1 : \nu : 0)$. The triples of $D$ and $E$ can be made to fit: $D = (0 : 1 : \lambda)$, $E = (\lambda\mu : 0 : \lambda)$, and the candidate common point is $P = (\lambda\mu : 1 : \lambda)$. Its foot on side $AB$ is $(\lambda\mu : 1 : 0) = (1 : \frac1{\lambda\mu} : 0)$, which is $F$ exactly when $\nu = \frac{1}{\lambda\mu}$, that is, $\lambda\mu\nu = 1$. (If $\lambda\mu + 1 + \lambda = 0$, then the &ldquo;common point&rdquo; is at infinity: the three lines are parallel.)</p>
+
+<div class="box proof" data-title="coordinates of the orthocenter">
+  <p>The right-triangle case was settled by the warning above, so let the triangle be non-right, and let $D$ be the foot of the altitude from $A$ (it is not a vertex). From the right triangles $ABD$ and $ACD$, with signs (taking the direction $B \to C$ as positive), $\overline{BD} = c\cos\beta$ and $\overline{DC} = b\cos\gamma$. This is correct even for an obtuse $\beta$ or $\gamma$: then $D$ lies outside segment $BC$, and the corresponding cosine is negative. Since $b\cos\gamma = \frac{ab\cos\gamma}{a} = \frac{S_C}{a}$ and $c\cos\beta = \frac{S_B}{a}$, the division-point lemma gives
+  $$\begin{aligned}D &= (0 : \overline{DC} : \overline{BD}) = (0 : S_C : S_B)\\ &= (0 : S_CS_A : S_AS_B),\end{aligned}$$
+  where in the last step we multiplied by $S_A \ne 0$. Likewise $E = (S_BS_C : 0 : S_AS_B)$ and $F = (S_BS_C : S_CS_A : 0)$. The triples fit together, so by Ceva's theorem in barycentrics the common point of the three altitudes is $M = (S_BS_C : S_CS_A : S_AS_B)$. This is an ordinary point, because the sum of the coordinates is $4T^2 \ne 0$. Finally, dividing by $S_AS_BS_C$ gives $M = \big(\frac{1}{S_A} : \frac{1}{S_B} : \frac{1}{S_C}\big)$, and
+  $$\frac{1}{S_A} = \frac{1}{bc\cos\alpha} = \frac{a}{abc}\cdot\frac{1}{\cos\alpha} = \frac{2R}{abc}\cdot\frac{\sin\alpha}{\cos\alpha},$$
+  which is $\tan\alpha$ (up to the common factor $\frac{2R}{abc}$).</p>
+</div>
+
+<p>In the figure below, the four points are computed <em>from the formulas</em>, while the circles and the altitudes are constructed by the program in the usual geometric way. The two always agree—for obtuse triangles too.</p>
+
+<figure class="geo" data-bbox="-5,5.2,5.4,-4.2" data-hint="Drag the vertices—try an obtuse triangle too!">
+  <script type="text/geo">
+    const A = b.create('point', [-1.7, 3.4], {name: 'A', label: {offset: [-4, 14]}});
+    const B = b.create('point', [-3.2, -1.4], {name: 'B', label: {offset: [-16, -10]}});
+    const Cc = b.create('point', [3.6, -1.4], {name: 'C', label: {offset: [8, -10]}});
+    const tri = b.create('polygon', [A, B, Cc], {fillOpacity: 0.05, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    b.create('circumcircle', [A, B, Cc], {strokeColor: C.purple, strokeWidth: 1.2, dash: 2, highlight: false, center: {visible: false}, point: {visible: false}});
+    b.create('incircle', [A, B, Cc], {strokeColor: C.orange, strokeWidth: 1.2, dash: 2, highlight: false, center: {visible: false}, point: {visible: false}});
+    const alt = {strokeColor: C.red, strokeWidth: 1, dash: 1, highlight: false};
+    b.create('perpendicular', [tri.borders[1], A], alt);
+    b.create('perpendicular', [tri.borders[2], B], alt);
+    const sides = () => [B.Dist(Cc), Cc.Dist(A), A.Dist(B)];
+    const conw = () => { const [a, bb, c] = sides(); return [(bb*bb + c*c - a*a) / 2, (c*c + a*a - bb*bb) / 2, (a*a + bb*bb - c*c) / 2]; };
+    const pt = (w, k) => () => { const h = w(), t = h[0] + h[1] + h[2];
+      return k === 0 ? (h[0]*A.X() + h[1]*B.X() + h[2]*Cc.X()) / t : (h[0]*A.Y() + h[1]*B.Y() + h[2]*Cc.Y()) / t; };
+    const mk = (w, name, col, off) => b.create('point', [pt(w, 0), pt(w, 1)], {name, fixed: true, size: 3.5,
+      strokeColor: col, fillColor: col, highlight: false, label: {offset: off, strokeColor: col}});
+    const Ow = () => { const [a, bb, c] = sides(), [x, y, z] = conw(); return [a*a*x, bb*bb*y, c*c*z]; };
+    const Mw = () => { const [x, y, z] = conw(); return [y*z, z*x, x*y]; };
+    const O = mk(Ow, 'O', C.purple, [8, 10]);
+    const M = mk(Mw, 'M', C.red, [-20, 4]);
+    const S = mk(() => [1, 1, 1], 'S', C.green, [-4, -18]);
+    mk(sides, 'I', C.orange, [-4, 16]);
+    b.create('line', [O, M], {strokeColor: C.gray, strokeWidth: 1.5, dash: 3, highlight: false});
+    b.create('text', [-4.8, 4.75, () => {
+      const os = O.Dist(S);
+      return os < 1e-3 ? 'equilateral triangle: O = S = M' : 'SM : OS = ' + (S.Dist(M) / os).toFixed(2);
+    }], {fontSize: 14, fixed: true, highlight: false});
+  </script>
+  <figcaption>The points $S$, $I$, $O$, $M$ were computed from the barycentric formulas. The purple dashed circle is the circumcircle, the orange one is the incircle; the red dotted lines are two of the altitudes. The gray line joins $O$ and $M$: $S$ always lies on it, and $SM = 2\,OS$ (the Euler line; see the problems).</figcaption>
+</figure>
+
+<h2>The 3×3 Determinant and Collinearity</h2>
+<p>Three points are collinear exactly when the signed area of the triangle they form is $0$. This area can be computed from the barycentric coordinates of the points with the help of a $3\times3$ array of numbers, the <em>determinant</em>.</p>
+
+<div class="box def" data-title="$3\times 3$ determinant, rule of Sarrus">
+  <p>Let the rows of the array (matrix) be $(x_1, y_1, z_1)$, $(x_2, y_2, z_2)$, $(x_3, y_3, z_3)$; its <strong>determinant</strong> is
+  $$\Delta = \begin{vmatrix} x_1 & y_1 & z_1\\ x_2 & y_2 & z_2\\ x_3 & y_3 & z_3\end{vmatrix},$$
+  $$\begin{aligned} \Delta = {}&x_1y_2z_3 + y_1z_2x_3 + z_1x_2y_3\\ &- z_1y_2x_3 - x_1z_2y_3 - y_1x_2z_3.\end{aligned}$$</p>
+  <p>The <strong>rule of Sarrus</strong>: write the first two columns once more next to the array. The products along the three &ldquo;downward&rdquo; diagonals enter the sum with a positive sign, and those along the three &ldquo;upward&rdquo; diagonals with a negative sign.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 290 160" role="img" aria-label="Rule of Sarrus: the first two columns written next to the array, with three downward and three upward diagonals">
+    <g stroke-width="2" opacity="0.75">
+      <line x1="40" y1="40" x2="150" y2="120" stroke="var(--green)"/>
+      <line x1="95" y1="40" x2="205" y2="120" stroke="var(--green)"/>
+      <line x1="150" y1="40" x2="260" y2="120" stroke="var(--green)"/>
+      <line x1="40" y1="120" x2="150" y2="40" stroke="var(--red)" stroke-dasharray="5 3"/>
+      <line x1="95" y1="120" x2="205" y2="40" stroke="var(--red)" stroke-dasharray="5 3"/>
+      <line x1="150" y1="120" x2="260" y2="40" stroke="var(--red)" stroke-dasharray="5 3"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2"><line x1="18" y1="22" x2="18" y2="138"/><line x1="172" y1="22" x2="172" y2="138"/></g>
+    <g font-size="17" font-style="italic" text-anchor="middle" fill="currentColor" stroke="var(--bg-elev)" stroke-width="5" paint-order="stroke">
+      <text x="40" y="46">x₁</text><text x="95" y="46">y₁</text><text x="150" y="46">z₁</text>
+      <text x="40" y="86">x₂</text><text x="95" y="86">y₂</text><text x="150" y="86">z₂</text>
+      <text x="40" y="126">x₃</text><text x="95" y="126">y₃</text><text x="150" y="126">z₃</text>
+    </g>
+    <g font-size="17" font-style="italic" text-anchor="middle" fill="var(--fg-muted)" stroke="var(--bg-elev)" stroke-width="5" paint-order="stroke">
+      <text x="205" y="46">x₁</text><text x="260" y="46">y₁</text>
+      <text x="205" y="86">x₂</text><text x="260" y="86">y₂</text>
+      <text x="205" y="126">x₃</text><text x="260" y="126">y₃</text>
+    </g>
+    <g font-size="18" font-weight="bold" text-anchor="middle">
+      <text x="152" y="150" fill="var(--green)">+</text><text x="207" y="150" fill="var(--green)">+</text><text x="262" y="150" fill="var(--green)">+</text>
+      <text x="152" y="20" fill="var(--red)">−</text><text x="207" y="20" fill="var(--red)">−</text><text x="262" y="20" fill="var(--red)">−</text>
+    </g>
+  </svg>
+  <figcaption>Rule of Sarrus: the products along the green diagonals are added with a $+$ sign, those along the red (dashed) diagonals with a $-$ sign.</figcaption>
+</figure>
+
+<p>For example,
+$$\begin{vmatrix} 1 & 2 & 0\\ 3 & -1 & 4\\ 2 & 1 & 1\end{vmatrix} = 5,$$
+because the sum of the products along the downward diagonals is $1\cdot(-1)\cdot 1 + 2\cdot4\cdot2 + 0\cdot3\cdot1 = 15$, that along the upward ones is $0\cdot(-1)\cdot2 + 1\cdot4\cdot1 + 2\cdot3\cdot1 = 10$, and $15 - 10 = 5$.
+It is often more convenient to use the <strong>expansion along the first row</strong>, which is a grouping of the same six terms:
+$$\begin{aligned} \Delta = {}&x_1(y_2z_3 - z_2y_3)\\ &- y_1(x_2z_3 - z_2x_3)\\ &+ z_1(x_2y_3 - y_2x_3).\end{aligned}$$</p>
+
+<div class="box lemma" data-title="properties of the determinant">
+  <ol>
+    <li>It is linear in each row: if a row is written in the form $\lambda\mathbf p + \mu\mathbf q$, the determinant is the sum, with weights $\lambda$ and $\mu$, of the determinants taken with $\mathbf p$ and with $\mathbf q$. In particular, multiplying a row by $k$ multiplies the determinant by $k$.</li>
+    <li>It changes sign when two rows are swapped; if two rows are equal, the determinant is $0$.</li>
+    <li>Adding a multiple of one row to another row does not change the determinant. If one row is a combination of the other two (for example, the third row is $\lambda\cdot$first $+\ \mu\cdot$second), the determinant is $0$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Each of the six terms contains exactly one entry from each row, to the first power, so the determinant is a linear expression in the entries of each row. 2. Swapping the first two rows pairs up the six terms: $x_1y_2z_3 \leftrightarrow x_2y_1z_3$, and so on; every term turns into a term of the opposite sign (and similarly for the other pairs of rows). If two rows are equal, swapping them changes nothing, so $\Delta = -\Delta$, hence $\Delta = 0$. 3. By part 1, the modified determinant is the original one plus a multiple of a determinant with two equal rows, which is $0$. If the third row is $\lambda\mathbf p_1 + \mu\mathbf p_2$, then the determinant is $\lambda \Delta(\mathbf p_1, \mathbf p_2, \mathbf p_1) + \mu \Delta(\mathbf p_1, \mathbf p_2, \mathbf p_2) = 0$ (here $\Delta(\mathbf r_1, \mathbf r_2, \mathbf r_3)$ denotes the determinant with rows $\mathbf r_1$, $\mathbf r_2$, $\mathbf r_3$).</p>
+</div>
+
+<div class="box thm" data-title="area and collinearity">
+  <p>Let the normalized coordinates of the points $P_1$, $P_2$, $P_3$ be $(u_i,\,v_i,\,w_i)$. Then
+  $$[P_1P_2P_3] = \begin{vmatrix} u_1 & v_1 & w_1\\ u_2 & v_2 & w_2\\ u_3 & v_3 & w_3\end{vmatrix}\cdot[ABC].$$
+  Consequently, three points are collinear if and only if the determinant formed from their coordinates is $0$. The latter <strong>also holds for homogeneous coordinates</strong>, because multiplying a row only multiplies the determinant by a nonzero number.</p>
+</div>
+<div class="box proof">
+  <p><strong>Step 1: area from Cartesian coordinates.</strong> If $P_i(x_i,\,y_i)$, then
+  $$2[P_1P_2P_3] = \begin{vmatrix} x_1 & y_1 & 1\\ x_2 & y_2 & 1\\ x_3 & y_3 & 1\end{vmatrix}.$$
+  Indeed: subtracting the first row from the 2nd and 3rd rows (which, by the lemma, changes nothing) turns the rows into $(x_1, y_1, 1)$, $(X_2, Y_2, 0)$, $(X_3, Y_3, 0)$, where $(X_i,\,Y_i) = \vect{P_1P_i}$. In the expansion along the first row only the third term remains: $X_2Y_3 - Y_2X_3 = \det\big(\vect{P_1P_2}, \vect{P_1P_3}\big)$.</p>
+  <p><strong>Step 2: rewriting.</strong> Let $\mathbf a$, $\mathbf b$, $\mathbf c$ denote the triples $(x_A, y_A, 1)$, $(x_B, y_B, 1)$, $(x_C, y_C, 1)$. By the fundamental theorem ($P_i = u_iA + v_iB + w_iC$) and $u_i + v_i + w_i = 1$, the row belonging to $P_i$ is $(x_i, y_i, 1) = u_i\mathbf a + v_i\mathbf b + w_i\mathbf c$.</p>
+  <p><strong>Step 3: expansion.</strong> By part 1 of the lemma, we split the determinant in each of its three rows. This produces $3\cdot3\cdot3 = 27$ terms, each a determinant of the form $\Delta(\mathbf r_1, \mathbf r_2, \mathbf r_3)$ with $\mathbf r_i \in \{\mathbf a, \mathbf b, \mathbf c\}$. Where two rows are equal, the term is $0$; in the six remaining terms, $\mathbf r_1, \mathbf r_2, \mathbf r_3$ is some ordering of $\mathbf a, \mathbf b, \mathbf c$. By row swaps these reduce to $\Delta_0 = \Delta(\mathbf a, \mathbf b, \mathbf c)$:
+  $$\begin{aligned}
+  \Delta_0 &= \Delta(\mathbf a,\mathbf b,\mathbf c) = \Delta(\mathbf b,\mathbf c,\mathbf a)\\ &= \Delta(\mathbf c,\mathbf a,\mathbf b),\\[4pt]
+  -\Delta_0 &= \Delta(\mathbf c,\mathbf b,\mathbf a) = \Delta(\mathbf a,\mathbf c,\mathbf b)\\ &= \Delta(\mathbf b,\mathbf a,\mathbf c).
+  \end{aligned}$$
+  The corresponding coefficients are $u_1v_2w_3$, $v_1w_2u_3$, $w_1u_2v_3$ and $w_1v_2u_3$, $u_1w_2v_3$, $v_1u_2w_3$, respectively. So the sum is exactly $\det(u_i, v_i, w_i)$ given by the rule of Sarrus, multiplied by $\Delta_0 = 2[ABC]$ (by Step 1). Thus $2[P_1P_2P_3] = \det(u_i, v_i, w_i)\cdot 2[ABC]$.</p>
+</div>
+
+<h3>The equation of a line</h3>
+<p>If $P_1 \ne P_2$ are fixed, then the point $P = (x : y : z)$ lies on line $P_1P_2$ if and only if $\det(P, P_1, P_2) = 0$. Expanding along the first row, this has the form
+$$px + qy + rz = 0,$$
+where $p$, $q$, $r$ are $2\times2$ &ldquo;minors&rdquo; formed from the coordinates of $P_1$ and $P_2$. So <strong>the equation of every line is linear and homogeneous</strong> in barycentric coordinates. Some important lines:</p>
+<ul>
+  <li>the side line $BC$: $x = 0$; the median from $A$: $y = z$; the line through $S$ parallel to $BC$: $2x - y - z = 0$ (normalized: $x = \frac13$);</li>
+  <li>the line through $A$ and the point $(0 : v : w)$: $wy - vz = 0$ (by the previous lemma);</li>
+  <li>the points of the &ldquo;line&rdquo; $x + y + z = 0$ are exactly the points at infinity (this is the <em>line at infinity</em>).</li>
+</ul>
+
+<div class="box cor" data-title="intersection of two lines, three concurrent lines">
+  <p>The common point of the lines $p_1x + q_1y + r_1z = 0$ and $p_2x + q_2y + r_2z = 0$ (if they are distinct) is
+  $$\big(q_1r_2 - q_2r_1 \;:\; r_1p_2 - r_2p_1 \;:\; p_1q_2 - p_2q_1\big).$$
+  If the sum of its coordinates is $0$, the lines are parallel. Three lines are concurrent (or all parallel) if and only if
+  $$\begin{vmatrix} p_1 & q_1 & r_1\\ p_2 & q_2 & r_2\\ p_3 & q_3 & r_3\end{vmatrix} = 0.$$</p>
+</div>
+<div class="box proof">
+  <p>Substituting the given triple into the equation of the first line gives $p_1(q_1r_2 - q_2r_1) + q_1(r_1p_2 - r_2p_1) + r_1(p_1q_2 - p_2q_1)$; this is the expansion along the first row of the determinant with rows $(p_1, q_1, r_1)$, $(p_1, q_1, r_1)$, $(p_2, q_2, r_2)$—which is $0$ because two rows are equal. The same goes for the second equation. The triple is not all zeros, because the coefficients of distinct lines are not proportional.</p>
+  <p><strong>The point at infinity of a line.</strong> If $P_1$, $P_2$ are two distinct (normalized) points of the line $px + qy + rz = 0$, then $\det(P_2 - P_1, P_1, P_2) = \det(P_2, P_1, P_2) - \det(P_1, P_1, P_2) = 0$, so the direction of the line, the triple $P_2 - P_1$ with sum $0$, satisfies the equation. The line has no other point at infinity: substituting $z = -x - y$ gives $(p - r)x + (q - r)y = 0$, where $p - r$ and $q - r$ cannot both be $0$ (otherwise the equation would be $r(x + y + z) = 0$, which no ordinary point satisfies), so the solutions with sum $0$ are multiples of a single triple. Therefore, if the triple of the intersection point has sum $0$, it is the direction of both lines, that is, the lines are parallel. (So two distinct lines have at most one common point, counting the point at infinity, and the triple above is <em>the</em> intersection point.) The third line passes through it if and only if $p_3(\ldots) + q_3(\ldots) + r_3(\ldots) = 0$, which is the expansion of the determinant above along its third row (the same six terms as in the rule of Sarrus).</p>
+</div>
+
+<h3>Menelaus and Ceva with one determinant</h3>
+<p>Let $\frac{\overline{BD}}{\overline{DC}} = \lambda$, $\frac{\overline{CE}}{\overline{EA}} = \mu$, $\frac{\overline{AF}}{\overline{FB}} = \nu$, that is, $D = (0 : 1 : \lambda)$, $E = (\mu : 0 : 1)$, $F = (1 : \nu : 0)$. The points $D$, $E$, $F$ are collinear if and only if
+$$\begin{vmatrix} 0 & 1 & \lambda\\ \mu & 0 & 1\\ 1 & \nu & 0\end{vmatrix} = 1 + \lambda\mu\nu = 0,$$
+which is Menelaus's theorem and its converse at the same time. By the previous lemma, the equations of the cevians are $AD: \ \lambda y - z = 0$, $BE: \ x - \mu z = 0$, $CF: \ \nu x - y = 0$, and these are concurrent (or parallel) if and only if
+$$\begin{vmatrix} 0 & \lambda & -1\\ 1 & 0 & -\mu\\ \nu & -1 & 0\end{vmatrix} = 1 - \lambda\mu\nu = 0,$$
+which is Ceva's theorem and its converse. So the two theorems are two faces of the same determinant computation.</p>
+
+<h2>Distance, Perpendicularity, and the Equation of a Circle</h2>
+<p>Barycentric coordinates truly become a competition weapon once we can handle distances and circles with them too. The key is a surprisingly simple formula involving only the side lengths.</p>
+
+<div class="box thm" data-title="length of a displacement vector">
+  <p>If $\mathbf v = xA + yB + zC$ with $x + y + z = 0$, then
+  $$|\mathbf v|^2 = -\big(a^2yz + b^2zx + c^2xy\big).$$
+  In particular, if the normalized coordinates of $P$ and $Q$ are $(u_1,\,v_1,\,w_1)$ and $(u_2,\,v_2,\,w_2)$, then $PQ^2$ is given by the formula above with the triple $(x, y, z) = (u_1 - u_2,\, v_1 - v_2,\, w_1 - w_2)$.</p>
+</div>
+<div class="box proof">
+  <p>Measure the position vectors from an arbitrary origin (the result does not depend on it). By the properties of the dot product,
+  $$\begin{aligned}|\mathbf v|^2 = {}&x^2|A|^2 + y^2|B|^2 + z^2|C|^2\\ &+ 2xy\,A\cdot B + 2yz\,B\cdot C\\ &+ 2zx\,C\cdot A.\end{aligned}$$
+  Since $c^2 = |A - B|^2 = |A|^2 + |B|^2 - 2A\cdot B$, we have $2A\cdot B = |A|^2 + |B|^2 - c^2$, and similarly for the other two. Substituting and collecting terms by $|A|^2$: the coefficient of $|A|^2$ is $x^2 + xy + zx = x(x+y+z) = 0$, and likewise the coefficients of $|B|^2$ and $|C|^2$ are $0$. Only the terms $-c^2xy - a^2yz - b^2zx$ remain.</p>
+</div>
+
+<div class="box example" data-title="length of a median in one line">
+  <p>The endpoint of the median from $A$ is $F_a = \big(0,\,\frac12,\,\frac12\big)$, so the triple of $\vect{AF_a}$ is $\big({-}1,\,\frac12,\,\frac12\big)$, and
+  $$\begin{aligned}AF_a^2 &= -\Big(\frac{a^2}{4} - \frac{b^2}{2} - \frac{c^2}{2}\Big)\\ &= \frac{2b^2 + 2c^2 - a^2}{4}.\end{aligned}$$
+  This is the well-known median length formula (a consequence of the parallelogram law).</p>
+</div>
+
+<div class="box cor" data-title="perpendicularity">
+  <p>The displacement vectors $\mathbf v_1 = (x_1,\,y_1,\,z_1)$ and $\mathbf v_2 = (x_2,\,y_2,\,z_2)$ (triples with sum $0$) are perpendicular if and only if
+  $$\begin{aligned}&a^2(y_1z_2 + z_1y_2)\\ &+ b^2(z_1x_2 + x_1z_2)\\ &+ c^2(x_1y_2 + y_1x_2) = 0.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>$2\,\mathbf v_1\cdot\mathbf v_2 = |\mathbf v_1 + \mathbf v_2|^2 - |\mathbf v_1|^2 - |\mathbf v_2|^2$, and after substituting the expressions from the theorem, everything except the mixed terms cancels: $2\,\mathbf v_1\cdot\mathbf v_2 = -\big(a^2(y_1z_2 + z_1y_2) + b^2(z_1x_2 + x_1z_2) + c^2(x_1y_2 + y_1x_2)\big)$.</p>
+</div>
+<p>For example, if $\mathbf v_1 = \vect{BC} = (0,\,-1,\,1)$, then the condition is $a^2(y_2 - z_2) + (b^2 - c^2)x_2 = 0$; with this you can check in one line that $\vect{AM} \perp \vect{BC}$ (see the problems).</p>
+
+<div class="box thm" data-title="distance from a fixed point">
+  <p>Let $Q$ be an arbitrary point, and let $P = (x,\,y,\,z)$ in normalized coordinates. Then
+  $$\begin{aligned}PQ^2 = {}&x\,QA^2 + y\,QB^2 + z\,QC^2\\ &- \big(a^2yz + b^2zx + c^2xy\big).\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Measure the position vectors from $Q$. Then $P = xA + yB + zC$, and the expansion is the same as in the previous proof:
+  $$\begin{aligned}|P|^2 = {}&\sum x^2|A|^2\\ &+ \sum xy\big(|A|^2 + |B|^2 - c^2\big),\end{aligned}$$
+  but now the coefficient of $|A|^2$ is $x(x + y + z) = x$, because $x + y + z = 1$. Since $|A| = QA$, and so on, the claim follows.</p>
+</div>
+
+<div class="box thm" data-title="the equation of a circle">
+  <p>In barycentric coordinates, the equation of every circle has the form
+  $$\begin{aligned}&-\big(a^2yz + b^2zx + c^2xy\big)\\ &+ (x + y + z)\big(\mathrm u\,x + \mathrm v\,y + \mathrm w\,z\big) = 0,\end{aligned}$$
+  where $\mathrm u$, $\mathrm v$, $\mathrm w$ are the powers of the vertices $A$, $B$, $C$, respectively, with respect to the circle. In normalized coordinates ($x+y+z = 1$) the left side is exactly the power of the point $P$. In particular, the equation of the <strong>circumcircle</strong> is
+  $$a^2yz + b^2zx + c^2xy = 0,$$
+  and the power of a point $P$ given in normalized coordinates with respect to the circumcircle is $-\big(a^2yz + b^2zx + c^2xy\big)$, that is, $OP^2 = R^2 - \big(a^2yz + b^2zx + c^2xy\big)$.</p>
+</div>
+<div class="box proof">
+  <p>Let the center of the circle be $Q$ and its radius $\rho$. The power of the point $P$ is $PQ^2 - \rho^2$, and by the previous theorem, in normalized coordinates this is
+  $$\begin{aligned}&x\big(QA^2 - \rho^2\big) + y\big(QB^2 - \rho^2\big)\\ &+ z\big(QC^2 - \rho^2\big) - \big(a^2yz + b^2zx + c^2xy\big),\end{aligned}$$
+  since $\rho^2 = (x+y+z)\rho^2$. The expressions in parentheses are the powers of the vertices. For homogeneous coordinates we multiply the linear part by $(x+y+z)$ so that every term is quadratic—then multiplying the triple only multiplies the equation by a number. For the circumcircle, the power of each of the three vertices is $0$.</p>
+</div>
+
+<div class="box note">
+  <p>An example of computing the powers: for the <strong>incircle</strong>, the power of vertex $A$ is the square of the tangent segment, $(s-a)^2$, so in the equation of the incircle $\mathrm u = (s-a)^2$, $\mathrm v = (s-b)^2$, $\mathrm w = (s-c)^2$. Subtracting the equations of two circles, the quadratic part cancels and a linear equation remains: this is the radical axis of the two circles.</p>
+</div>
+
+<h2>Computation Strategy</h2>
+<div class="box method" data-title="how to plan a barycentric computation">
+  <ol>
+    <li><strong>When does it work well?</strong> When the problem is about a triangle and the points involved are special points, division points, feet of cevians, or intersections of lines; when you need to prove collinearity, concurrency, an area ratio, or that a point lies on the circumcircle. It is especially good when the incenter is involved (with Cartesian coordinates it is the most unpleasant point).</li>
+    <li><strong>Choosing the reference triangle.</strong> Choose the one to which the most points are related &ldquo;simply&rdquo; (points on the sides, cevians). If the problem has several triangles, it is worth choosing the &ldquo;largest&rdquo; or the most symmetric one.</li>
+    <li><strong>Write down every point before you compute!</strong> Make a list: which point has which triple, and why (with a one-sentence justification each). Use the cyclic symmetry: it is enough to compute one point; the others follow by the permutations $A \to B \to C$, $a \to b \to c$, $x \to y \to z$.</li>
+    <li><strong>Stay homogeneous as long as you can.</strong> Don't normalize for lines, intersection points, or collinearity. Normalize for distances, circles, and midpoints—and only at the very end.</li>
+    <li><strong>The trick for lines and intersections.</strong> If a line passes through a vertex, don't write its equation with a determinant: on a line through $A$, $y : z$ is constant. The intersection of two lines through two vertices ($BX$ and $CY$) can be read off immediately: on $BX$ the ratio $x : z$ is fixed, and on $CY$ the ratio $x : y$.</li>
+    <li><strong>Check your work!</strong> In an equilateral triangle ($a = b = c$) or an isosceles one, the formulas must be symmetric; always try a special case (for example, a right angle). Homogeneity is also a good test: every entry of a coordinate triple should have the same degree in the side lengths.</li>
+    <li><strong>When not to use it?</strong> If the problem has many circles not passing through the vertices, tangent circles, or complicated angle conditions; if the triangle does not play a central role (for example, quadrilaterals or polygons); or if a good synthetic idea solves it in two lines. The degrees of the determinants grow fast: if you expect a polynomial of degree $8$–$10$, think it over again!</li>
+  </ol>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" id="pelda-nagel" data-title="the opening problem: the Nagel line">
+  <p><strong>Coordinates of the points.</strong> For the point $D$ we have $AB + BD = AC + CD$ and $BD + CD = a$, hence $BD = \frac{a + b - c}{2} = s - c$ and $DC = s - b$; both are positive by the triangle inequality, so $D$ is an interior point of side $BC$. By the division-point lemma (minding the &ldquo;crossed&rdquo; rule),
+  $$D = (0 : \overline{DC} : \overline{BD}) = (0 : s-b : s-c).$$
+  By cyclic permutation, $E = (s - a : 0 : s - c)$ and $F = (s - a : s - b : 0)$. The triples fit together, so by Ceva's theorem in barycentrics the segments $AD$, $BE$, $CF$ are concurrent:
+  $$N = (s-a : s-b : s-c).$$</p>
+  <p><strong>Collinearity.</strong> The determinant of the three points is
+  $$\begin{vmatrix} a & b & c\\ 1 & 1 & 1\\ s-a & s-b & s-c\end{vmatrix} = 0,$$
+  because the third row is $s$ times the second minus the first: by part 3 of the lemma, the determinant is $0$. So $I$, $S$, $N$ are collinear.</p>
+  <p><strong>The ratio.</strong> Let's normalize. The coordinate sums are $2s$, $3$, and $3s - 2s = s$:
+  $$\begin{gathered}I = \Big(\frac{a}{2s},\,\frac{b}{2s},\,\frac{c}{2s}\Big),\quad S = \Big(\frac13,\,\frac13,\,\frac13\Big),\\ N = \Big(\frac{s-a}{s},\,\frac{s-b}{s},\,\frac{s-c}{s}\Big).\end{gathered}$$
+  Then $N = 3S - 2I$, since, for example, for the first coordinate $1 - \frac{a}{s} = \frac{s-a}{s}$. Rearranging, $S = \frac{2I + N}{3}$: the point $S$ divides segment $IN$ in the ratio $1 : 2$, that is, $IS : SN = 1 : 2$.</p>
+  <p><em>Why does this idea work?</em> There is a <em>linear relation</em> among the triples of the three points: $(s-a, s-b, s-c) = s(1,1,1) - (a,b,c)$. We did not even have to expand the determinant. It is always worth checking whether one row is a combination of the others.</p>
+</div>
+
+<div class="box example" data-title="the area of the contact triangle">
+  <p><strong>Problem.</strong> The incircle touches the sides $BC$, $CA$, $AB$ at $D$, $E$, $F$, respectively. Prove that $\dfrac{[DEF]}{[ABC]} = \dfrac{r}{2R}$.</p>
+  <p><strong>Solution.</strong> The tangent segments are $BD = s - b$, $DC = s - c$, $CE = s - c$, $EA = s - a$, $AF = s - a$, $FB = s - b$. Now we need normalized coordinates, because we are computing an area. Abbreviate $p = s - a$, $q = s - b$, $t = s - c$. By the division-point lemma,
+  $$\begin{gathered}D = \Big(0,\,\frac ta,\,\frac qa\Big),\quad E = \Big(\frac tb,\,0,\,\frac pb\Big),\\ F = \Big(\frac qc,\,\frac pc,\,0\Big).\end{gathered}$$
+  By the area theorem (factoring the denominators out of the rows),
+  $$\frac{[DEF]}{[ABC]} = \frac{1}{abc}\begin{vmatrix} 0 & t & q\\ t & 0 & p\\ q & p & 0\end{vmatrix} = \frac{2pqt}{abc},$$
+  since of the six terms in the rule of Sarrus only $t\cdot p\cdot q$ and $q\cdot t\cdot p$ contain no zero, and both have a positive sign.
+  By Heron's formula, $pqt = (s-a)(s-b)(s-c) = \frac{T^2}{s}$, and $abc = 4RT$, $T = rs$. So
+  $$\frac{[DEF]}{[ABC]} = \frac{2T^2}{s\cdot 4RT} = \frac{T}{2Rs} = \frac{rs}{2Rs} = \frac{r}{2R}.$$</p>
+  <p><em>What should we watch out for?</em> The determinant came out positive here; this is consistent with $D$, $E$, $F$ following each other with the same orientation as $A$, $B$, $C$. If an area ratio came out negative, that would not be a mistake, just a reversed orientation—the area is the absolute value.</p>
+</div>
+
+<div class="box example" data-title="IMO 2014/4">
+  <p><strong>Problem.</strong> Points $P$ and $Q$ lie on side $BC$ of an acute triangle $ABC$ so that $\angle PAB = \angle BCA$ and $\angle CAQ = \angle ABC$. Points $M$ on line $AP$ and $N$ on line $AQ$ are such that $P$ is the midpoint of $AM$ and $Q$ is the midpoint of $AN$. Prove that the intersection of lines $BM$ and $CN$ lies on the circumcircle of the triangle. (Here $M$ and $N$ are the problem's own points, not the orthocenter.)</p>
+  <p><strong>Plan.</strong> Every point is &ldquo;cheap&rdquo;: $P$ and $Q$ lie on a side, $M$ and $N$ are obtained by reflection, the lines $BM$ and $CN$ pass through vertices, and at the end we have to substitute into the equation of the circumcircle.</p>
+  <p><strong>$P$ and $Q$.</strong> Triangles $ABP$ and $CBA$ share the angle at $B$, and $\angle BAP = \angle BCA$, so they are similar: $\frac{BP}{BA} = \frac{BA}{BC}$, that is, $BP = \frac{c^2}{a}$ and $PC = a - \frac{c^2}{a} = \frac{a^2 - c^2}{a}$. Thus
+  $$P = (0 : PC : BP) = (0 : a^2 - c^2 : c^2).$$
+  Likewise ($ACQ \sim BCA$) $CQ = \frac{b^2}{a}$, $BQ = \frac{a^2 - b^2}{a}$, and $Q = (0 : b^2 : a^2 - b^2)$.</p>
+  <p><strong>$M$ and $N$.</strong> $M = 2P - A$, and for this we have to normalize: $P = \big(0,\,\frac{a^2-c^2}{a^2},\,\frac{c^2}{a^2}\big)$, so
+  $$\begin{aligned}M &= \Big({-}1,\,\frac{2(a^2-c^2)}{a^2},\,\frac{2c^2}{a^2}\Big)\\ &= \big({-}a^2 : 2(a^2 - c^2) : 2c^2\big),\end{aligned}$$
+  and likewise $N = \big({-}a^2 : 2b^2 : 2(a^2 - b^2)\big)$.</p>
+  <p><strong>The intersection point.</strong> On line $BM$, which passes through $B$, the ratio of the first and third coordinates is constant: $x : z = -a^2 : 2c^2$. On line $CN$, which passes through $C$, $x : y = -a^2 : 2b^2$. So the common point is
+  $$X = \big({-}a^2 : 2b^2 : 2c^2\big).$$
+  This is an ordinary point, because the sum of the coordinates is $2b^2 + 2c^2 - a^2 = 4\,AF_a^2 \gt 0$ (by the median length formula); so the two lines are not parallel.</p>
+  <p><strong>Lying on the circle.</strong> The equation of the circumcircle is homogeneous, so we can substitute without normalizing:
+  $$\begin{aligned}&a^2\cdot 2b^2\cdot 2c^2 + b^2\cdot 2c^2\cdot(-a^2)\\ &\quad + c^2\cdot(-a^2)\cdot 2b^2\\ &= (4 - 2 - 2)\,a^2b^2c^2 = 0.\end{aligned}$$
+  So $X$ lies on the circumcircle. $\blacksquare$</p>
+  <p><em>Remark.</em> The computation never used that the triangle is acute. That $P$ and $Q$ lie on side $BC$ is a hypothesis of the problem: because $BP = \frac{c^2}{a} \lt a$ and $CQ = \frac{b^2}{a} \lt a$, it holds exactly when $b, c \lt a$, that is, when $\alpha$ is the largest angle. Thanks to the signed computation, the proof also works when $P$ or $Q$ lies on line $BC$ but outside the side.</p>
+</div>
+
+<figure class="geo" data-bbox="-5,4.4,5,-4.8" data-hint="Move the vertices of the triangle! The point X always stays on the circle.">
+  <script type="text/geo">
+    const B = b.create('point', [-3, -0.6], {name: 'B', label: {offset: [-16, 8]}});
+    const Cc = b.create('point', [3.2, -0.6], {name: 'C', label: {offset: [8, 8]}});
+    const A = b.create('point', [-0.5, 3.1], {name: 'A', label: {offset: [-4, 14]}});
+    b.create('polygon', [A, B, Cc], {fillOpacity: 0.05, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    b.create('circumcircle', [A, B, Cc], {strokeColor: C.blue, strokeWidth: 1.5, highlight: false, center: {visible: false}, point: {visible: false}});
+    const kb = () => A.Dist(B) ** 2 / B.Dist(Cc) ** 2, kc = () => A.Dist(Cc) ** 2 / B.Dist(Cc) ** 2;
+    const op = {fixed: true, size: 2.5, highlight: false};
+    const P = b.create('point', [() => B.X() + kb() * (Cc.X() - B.X()), () => B.Y() + kb() * (Cc.Y() - B.Y())],
+      {...op, name: 'P', strokeColor: C.orange, fillColor: C.orange, label: {offset: [-14, -12]}});
+    const Q = b.create('point', [() => Cc.X() + kc() * (B.X() - Cc.X()), () => Cc.Y() + kc() * (B.Y() - Cc.Y())],
+      {...op, name: 'Q', strokeColor: C.green, fillColor: C.green, label: {offset: [6, -12]}});
+    const M = b.create('point', [() => 2 * P.X() - A.X(), () => 2 * P.Y() - A.Y()],
+      {...op, name: 'M', strokeColor: C.orange, fillColor: C.orange, label: {offset: [-16, -6]}});
+    const N = b.create('point', [() => 2 * Q.X() - A.X(), () => 2 * Q.Y() - A.Y()],
+      {...op, name: 'N', strokeColor: C.green, fillColor: C.green, label: {offset: [8, -6]}});
+    b.create('segment', [A, M], {strokeColor: C.orange, strokeWidth: 1.5, highlight: false});
+    b.create('segment', [A, N], {strokeColor: C.green, strokeWidth: 1.5, highlight: false});
+    const l1 = b.create('line', [B, M], {strokeColor: C.gray, strokeWidth: 1, dash: 2, highlight: false});
+    const l2 = b.create('line', [Cc, N], {strokeColor: C.gray, strokeWidth: 1, dash: 2, highlight: false});
+    b.create('intersection', [l1, l2, 0], {name: 'X', size: 3.5, strokeColor: C.red, fillColor: C.red, label: {offset: [6, -12], strokeColor: C.red}});
+    b.create('nonreflexangle', [B, A, P], {radius: 0.6, name: '', fillColor: C.purple, strokeColor: C.purple, highlight: false});
+    b.create('nonreflexangle', [A, Cc, B], {radius: 0.6, name: '', fillColor: C.purple, strokeColor: C.purple, highlight: false});
+  </script>
+  <figcaption>The figure for IMO 2014/4. The two angles marked in purple are equal ($\angle PAB = \angle BCA$); similarly, $\angle CAQ = \angle ABC$. $P$ is the midpoint of $AM$ and $Q$ is the midpoint of $AN$; the intersection point $X$ of lines $BM$ and $CN$ lies on the circumcircle.</figcaption>
+</figure>
+
+<div class="box example" data-title="Euler's formula: $OI^2 = R^2 - 2Rr$">
+  <p><strong>Problem.</strong> Express the distance between the incenter and the circumcenter in terms of $R$ and $r$.</p>
+  <p><strong>Solution.</strong> By the theorem on the equation of a circle, for a point $P = (x,\,y,\,z)$ given in normalized coordinates, $OP^2 = R^2 - (a^2yz + b^2zx + c^2xy)$. The normalized coordinates of $I$ are $\big(\frac{a}{2s},\,\frac{b}{2s},\,\frac{c}{2s}\big)$, so
+  $$\begin{aligned}&a^2yz + b^2zx + c^2xy\\ &\quad= \frac{a^2bc + b^2ca + c^2ab}{4s^2}\\ &\quad= \frac{abc\,(a + b + c)}{4s^2} = \frac{abc}{2s}.\end{aligned}$$
+  Since $abc = 4RT$ and $T = rs$, this is $\frac{4Rrs}{2s} = 2Rr$. Therefore
+  $$OI^2 = R^2 - 2Rr.$$</p>
+  <p><strong>Corollary (Euler's inequality).</strong> Since $OI^2 \ge 0$, we get $R \ge 2r$, with equality if and only if $O = I$, that is, if the triangle is equilateral.</p>
+  <p><em>Check.</em> In an equilateral triangle $R = 2r$ (the centroid trisects the altitude), and indeed $OI = 0$. In the right triangle with sides $3$, $4$, $5$, we have $R = \frac52$ and $r = \frac{3 + 4 - 5}{2} = 1$, so $OI^2 = \frac{25}{4} - 5 = \frac54$; with coordinates ($C$ at the origin, $I(1,\,1)$, $O(2,\,1.5)$) we get the same: $1^2 + 0.5^2 = 1.25$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="reversed division ratio">
+  <p>If $\frac{BD}{DC} = \frac{2}{3}$, then $D = (0 : 3 : 2)$, <strong>not</strong> $(0 : 2 : 3)$. The larger coordinate belongs to the vertex the point is closer to. If you are unsure, think of the center-of-mass picture: $D = \frac{3B + 2C}{5}$—the larger mass is at $B$, so it pulls the point toward itself.</p>
+</div>
+<div class="box warn" data-title="distance without normalizing">
+  <p>Only a difference with sum $0$ formed from <em>normalized</em> coordinates may be substituted into the distance and circle formulas. If $P = (1 : 1 : 1)$ and $Q = (2 : 0 : 0)$ (this is $A$), the raw difference $(-1, 1, 1)$ is not a displacement vector, and substituting it into the formula gives a meaningless result. Correctly: $P - Q = \big(\frac13 - 1,\,\frac13,\,\frac13\big) = \big({-}\frac23,\,\frac13,\,\frac13\big)$.</p>
+</div>
+<div class="box warn" data-title="homogeneity of the circle equation">
+  <p>With homogeneous coordinates, the linear part of the circle equation must be multiplied by $(x + y + z)$. If you forget this and substitute a non-normalized triple, you get a wrong result. The equation of the circumcircle has no linear part, so this mistake cannot occur there—which is why it is so popular.</p>
+</div>
+<div class="box warn" data-title="points at infinity, division by zero">
+  <p>If the triple of an intersection point has sum $0$, the two lines are parallel: then you cannot normalize, and if the proof relies on it, you must check separately whether this can happen. Likewise, check that you did not divide by an expression (for example, $S_A$ or $b - c$) that can be $0$ under the conditions of the problem.</p>
+</div>
+<div class="box warn" data-title="where a formula is valid">
+  <p>$M = (\tan\alpha : \tan\beta : \tan\gamma)$ cannot be used in a right triangle, and with $O = (\sin2\alpha : \sin2\beta : \sin2\gamma)$ the signs must be interpreted correctly in the obtuse case. The Conway forms work in every case. In the formula $I = (a:b:c)$, the quantities $a$, $b$, $c$ are lengths (positive numbers); the triple $(-a : b : c)$ is a different point (see the problems).</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it down?">
+  <ol>
+    <li><strong>Set up the framework:</strong> &ldquo;We use barycentric coordinates with respect to the reference triangle $ABC$, with the usual notation $a$, $b$, $c$.&rdquo; In a competition, the basic formulas (division points, feet of cevians, collinearity via determinants, coordinates of the special points, the distance formula, and the equation of the circumcircle) may be cited as well-known facts; for a less well-known tool (the perpendicularity condition, the general equation of a circle), recall in one sentence where it comes from.</li>
+    <li><strong>Justify the coordinates of every point</strong> with one sentence each (which ratio, which similarity, the intersection of which lines). The grader checks this first: a single wrong coordinate invalidates the entire computation.</li>
+    <li><strong>Write out the key computation</strong> legibly, with intermediate steps. The sentence &ldquo;it is easy to check that the determinant is $0$&rdquo; is not a proof. If the expansion is long, group the terms and show what cancels with what.</li>
+    <li><strong>Handle the degenerate cases:</strong> did you divide by zero, can the two lines be parallel, where were the hypotheses (acute, scalene) needed?</li>
+    <li><strong>Close geometrically:</strong> from the computed equation, state the claim of the problem (&ldquo;so the determinant is $0$, hence $X$, $Y$, $Z$ are collinear&rdquo;).</li>
+  </ol>
+  <p>A half-finished computation is usually worth $0$ points; partial credit is given at most if the computation already proves an essential partial result (for example, the correct coordinates of a key point and a proven partial claim). So before you start, estimate how large the biggest determinant will be and whether it can be done by hand.</p>
+</div>
+
+<details class="more"><summary>Going further: trilinear coordinates</summary>
+  <p>The <em>trilinear coordinates</em> of a point are the ratio of its signed distances from the three side lines. Since $[PBC] = \frac12 a\cdot d_a$ (with signs), the barycentric $(u : v : w)$ and the trilinear $(d_a : d_b : d_c)$ are related by $u : v : w = a\,d_a : b\,d_b : c\,d_c$. In trilinears the incenter is $(1:1:1)$ and the circumcenter is $(\cos\alpha : \cos\beta : \cos\gamma)$. Large catalogs of special points (for example, Clark Kimberling's <em>Encyclopedia of Triangle Centers</em>) give both forms. For computation the barycentric form is more convenient, because there points can be combined like vectors.</p>
+</details>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>The barycentric coordinates of the point $P$ with respect to the positively oriented triangle $ABC$ are $(2 : -1 : 4)$. Where is the point $P$?</p>
+  <ul class="mc">
+    <li>inside the triangle</li>
+    <li data-correct>beyond side $CA$: on the side of line $CA$ opposite to $B$, but on the same side of the other two side lines as the triangle</li>
+    <li>in the region vertically opposite the angle at vertex $B$</li>
+    <li>on line $CA$</li>
+  </ul>
+  <details class="solution"><p>The sum is $5 \gt 0$, so the normalized coordinates are $\big(\frac25,\,-\frac15,\,\frac45\big)$. The first is positive: $P$ is on the same side of line $BC$ as $A$. The second is negative: $P$ is on the side of line $CA$ opposite to $B$. The third is positive: $P$ is on the same side of line $AB$ as $C$. This is the $(+, -, +)$ region, the part &ldquo;behind&rdquo; side $CA$. It would be on line $CA$ if the second coordinate were $0$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The point $F$ on side $AB$ satisfies $AF : FB = 2 : 3$, and $G$ is the midpoint of segment $CF$. What is the ratio $\dfrac{[GBC]}{[ABC]}$?</p>
+  <div class="check" data-answer="3/10"></div>
+  <details class="hint"><p>Write down the normalized coordinates of $F$ and average them with $C$.</p></details>
+  <details class="solution"><p>By the division-point lemma, $F = (3 : 2 : 0)$, normalized $\big(\frac35,\,\frac25,\,0\big)$. The midpoint is the average of the normalized triples: $G = \frac12\big(\frac35,\,\frac25,\,0\big) + \frac12(0,\,0,\,1) = \big(\frac{3}{10},\,\frac15,\,\frac12\big)$. The requested ratio is the first normalized coordinate: $\frac{3}{10}$. (Intuitively: the height of $F$ above $BC$ is $\frac35$ of that of $A$, and the height of $G$ is half of that.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute the following determinant. Are the points $(2:1:3)$, $(0:-1:4)$, and $(5:2:1)$ collinear?
+  $$\begin{vmatrix} 2 & 1 & 3\\ 0 & -1 & 4\\ 5 & 2 & 1\end{vmatrix}$$</p>
+  <div class="check" data-answer="17"></div>
+  <details class="solution"><p>By the rule of Sarrus: the positive terms are $2\cdot(-1)\cdot1 = -2$, $1\cdot4\cdot5 = 20$, $3\cdot0\cdot2 = 0$; the negative ones are $3\cdot(-1)\cdot5 = -15$, $2\cdot4\cdot2 = 16$, $1\cdot0\cdot1 = 0$. The determinant is $(-2 + 20 + 0) - (-15 + 16 + 0) = 18 - 1 = 17$. Since it is not $0$ (and all three triples have nonzero sums, so they are ordinary points), the three points are <strong>not</strong> collinear.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Prove that in a non-equilateral triangle the line $IS$ is parallel to side $BC$ if and only if $b + c = 2a$. If $a = 5$ and $b = 4$, for what value of $c$ does this hold?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="solution"><p>The points of a line parallel to $BC$ have a constant first normalized coordinate (the area $[PBC]$ is proportional to the distance from $BC$). So the line joining two distinct points is parallel to $BC$ exactly when their first normalized coordinates are equal. For $I$ this is $\frac{a}{2s} = \frac{a}{a+b+c}$, and for $S$ it is $\frac13$. The equality is $3a = a + b + c$, that is, $b + c = 2a$. The two points are distinct: if $I = S$, then $\frac{a}{2s} = \frac{b}{2s} = \frac{c}{2s} = \frac13$, and the triangle would be equilateral. With the given data, $c = 2\cdot 5 - 4 = 6$ (and the triangle with sides $4$, $5$, $6$ exists).</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="proof">
+  <p>Use the barycentric distance formula to prove the following two equalities:
+  $$\begin{gathered}OS^2 = R^2 - \frac{a^2 + b^2 + c^2}{9},\\ OM^2 = 9R^2 - \big(a^2 + b^2 + c^2\big).\end{gathered}$$
+  Also verify that the vector $\vect{AM}$ obtained from the coordinates of the orthocenter is indeed perpendicular to $\vect{BC}$.</p>
+  <details class="hint"><p>$OP^2 = R^2 - (a^2yz + b^2zx + c^2xy)$ in normalized coordinates. For the distance $OM$, use the Euler line: $OM = 3\,OS$.</p></details>
+  <details class="solution"><p><strong>$OS$.</strong> $S = \big(\frac13,\,\frac13,\,\frac13\big)$, so $a^2yz + b^2zx + c^2xy = \frac{a^2 + b^2 + c^2}{9}$, and the formula for the power with respect to the circumcircle gives the claim.</p>
+  <p><strong>$OM$.</strong> By the Euler line theorem, $O$, $S$, $M$ are collinear, $S$ lies between $O$ and $M$, and $SM = 2\,OS$; so $OM = 3\,OS$ and $OM^2 = 9\,OS^2 = 9R^2 - (a^2 + b^2 + c^2)$. (Problem $10$ proves this with barycentrics too.)</p>
+  <p><strong>Perpendicularity.</strong> If $S_A = 0$, then $M = A$, and there is nothing to prove; so let $S_A \ne 0$. Normalized, $M$ is $\frac{1}{4T^2}(S_BS_C,\,S_CS_A,\,S_AS_B)$, so the triple of $\vect{AM} = M - A$ is proportional to the triple $(S_BS_C - 4T^2,\ S_CS_A,\ S_AS_B)$. By the identity $4T^2 = S_AS_B + S_BS_C + S_CS_A$, we have $S_BS_C - 4T^2 = -S_A(S_B + S_C) = -S_Aa^2$, so $\vect{AM}$ is proportional to the triple $(-a^2,\,S_C,\,S_B)$ (whose sum is indeed $0$).</p>
+  <p>We write down the perpendicularity condition for $\mathbf v_1 = \vect{BC} = (0,\,-1,\,1)$ and $\mathbf v_2 = (x_2,\,y_2,\,z_2) = (-a^2,\,S_C,\,S_B)$. Here $y_1z_2 + z_1y_2 = y_2 - z_2$, $z_1x_2 + x_1z_2 = x_2$, and $x_1y_2 + y_1x_2 = -x_2$, so the three terms are
+  $$\begin{aligned}
+  a^2(y_2 - z_2) &= a^2(S_C - S_B)\\ &= a^2(b^2 - c^2),\\
+  b^2x_2 &= -a^2b^2,\\
+  -c^2x_2 &= a^2c^2,
+  \end{aligned}$$
+  where $S_C - S_B = b^2 - c^2$. The sum is $a^2(b^2 - c^2) - a^2b^2 + a^2c^2 = 0$, so $\vect{AM} \perp \vect{BC}$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>The incircle touches the sides $BC$, $CA$, $AB$ at the points $D$, $E$, $F$. Prove that the lines $AD$, $BE$, $CF$ pass through a common point (the <em>Gergonne point</em>) and that its coordinates are
+  $$G_e = \Big(\frac{1}{s-a} : \frac{1}{s-b} : \frac{1}{s-c}\Big).$$</p>
+  <details class="solution"><p>By the equality of tangent segments, $AE = AF = x$, $BF = BD = y$, $CD = CE = z$, where $x + y = c$, $y + z = a$, $z + x = b$; hence $x = s - a$, $y = s - b$, $z = s - c$. For the point $D$ we have $BD = s - b$, $DC = s - c$, so
+  $$\begin{aligned}D &= (0 : s - c : s - b)\\ &= \Big(0 : \frac{1}{s-b} : \frac{1}{s-c}\Big),\end{aligned}$$
+  where we divided by $(s-b)(s-c)$. By cyclic permutation, $E = \big(\frac{1}{s-a} : 0 : \frac{1}{s-c}\big)$ and $F = \big(\frac{1}{s-a} : \frac{1}{s-b} : 0\big)$. The three triples fit together, so by Ceva's theorem in barycentrics the cevians meet at the point $G_e = \big(\frac{1}{s-a} : \frac{1}{s-b} : \frac{1}{s-c}\big)$. In detail: by the lemma on lines through a vertex, the points of line $AD$ have the form $\big(t : \frac{1}{s-b} : \frac{1}{s-c}\big)$, so $G_e$ lies on it; likewise on $BE$ and $CF$. The coordinates are positive, so $G_e$ lies inside the triangle.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>The <em>external angle bisector</em> at a vertex of a triangle is the bisector of the angle forming a linear pair with the interior angle there. The external angle bisectors at $B$ and at $C$ meet at a point $J_a$; similarly, $J_b$ is the intersection of the external angle bisectors at $C$ and $A$, and $J_c$ that of the external angle bisectors at $A$ and $B$. Prove that $J_a$ is at the same distance $\rho$ from all three side lines—so the circle with center $J_a$ and radius $\rho$ is tangent to all three side lines; this is the <em>excircle</em> opposite $A$—and moreover that
+  $$\begin{gathered}J_a = (-a : b : c),\quad J_b = (a : -b : c),\\ J_c = (a : b : -c),\end{gathered}$$
+  and that the vertex $A$ lies on line $J_bJ_c$.</p>
+  <details class="hint"><p>The points of an angle bisector are equidistant from the sides of the angle. Which side of which side line is $J_a$ on?</p></details>
+  <details class="solution"><p><strong>Existence of the intersection point.</strong> The exterior angle at $B$ is $180^\circ - \beta$, and its bisector makes an angle of $90^\circ - \frac\beta2$ with line $BC$ on the side opposite to $A$; the bisector at $C$ similarly makes an angle of $90^\circ - \frac\gamma2$. The sum of these two same-side interior angles is $180^\circ - \frac{\beta + \gamma}{2} \lt 180^\circ$, so the two external angle bisectors are not parallel, and hence they intersect.</p>
+  <p><strong>The distances.</strong> An angle bisector is the set of points equidistant from the sides of the angle, and the sides of the angle at $B$ that forms a linear pair with the interior angle lie on lines $AB$ and $BC$; so $J_a$ is equidistant from lines $AB$ and $BC$. Likewise, because of the external angle bisector at $C$, it is equidistant from lines $BC$ and $CA$. So $J_a$ is at the same distance $\rho$ from all three side lines, and $\rho \gt 0$, because no point lies on all three side lines. Since the perpendicular segments dropped from $J_a$ to the side lines have length $\rho$, the circle with center $J_a$ and radius $\rho$ is tangent to all three side lines (a tangent is perpendicular to the radius drawn to the point of tangency).</p>
+  <p><strong>The signs.</strong> For a positively oriented $ABC$, $[J_aBC] = \varepsilon_1\cdot\frac12a\rho$, $[J_aCA] = \varepsilon_2\cdot\frac12b\rho$, $[J_aAB] = \varepsilon_3\cdot\frac12c\rho$, where $\varepsilon_i = \pm1$ are the signs. Let's determine them.</p>
+  <ul>
+    <li>The points of the external angle bisector at $B$ (other than $B$) lie in the two regions of the angles that form linear pairs with angle $ABC$: the points of one region are on the same side of line $BC$ as $A$ but on the side of line $AB$ opposite to $C$, and those of the other region the other way around. So $\varepsilon_1 = -\varepsilon_3$.</li>
+    <li>Likewise, for the points of the external angle bisector at $C$, $\varepsilon_1 = -\varepsilon_2$. Hence $\varepsilon_2 = \varepsilon_3$.</li>
+  </ul>
+  <p>So the sign pattern is $(+, -, -)$ or $(-, +, +)$. By the fundamental theorem, the sum of the three signed areas is $[ABC] \gt 0$. In the first case it would be $\frac12\rho(a - b - c) \lt 0$ (triangle inequality), which is impossible. The second case remains:
+  $$\begin{gathered}[J_aBC] = -\tfrac12a\rho,\\ [J_aCA] = \tfrac12b\rho,\quad [J_aAB] = \tfrac12c\rho,\end{gathered}$$
+  so $J_a = (-a : b : c)$; the coordinate sum is $b + c - a \gt 0$. $J_b$ and $J_c$ follow by cyclic permutation.</p>
+  <p>The determinant of the points $A = (1:0:0)$, $J_b$, $J_c$, expanded along the first row, is
+  $$\begin{aligned}\begin{vmatrix} 1 & 0 & 0\\ a & -b & c\\ a & b & -c\end{vmatrix} &= 1\cdot\big((-b)(-c) - c\cdot b\big)\\ &= 0,\end{aligned}$$
+  so they are collinear. (Geometrically: line $J_bJ_c$ is the external angle bisector at vertex $A$, since both $J_b$ and $J_c$ lie on it.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>In a scalene triangle, the external angle bisectors meet the opposite side lines at the points $D'$, $E'$, $F'$. Prove that $D'$, $E'$, $F'$ are collinear.</p>
+  <details class="hint"><p>The external angle bisector at $A$ is line $J_bJ_c$ (previous problem). A combination of two homogeneous triples lies on the line joining them.</p></details>
+  <details class="solution"><p>By the previous problem, the external angle bisector at $A$ passes through $J_b = (a : -b : c)$ and $J_c = (a : b : -c)$. If the triples of two points are $\mathbf p$ and $\mathbf q$, then every triple $\lambda\mathbf p + \mu\mathbf q$ lies on the line joining them (by part 3 of the lemma, the determinant is $0$ if one row is a combination of the other two). The triple $J_b - J_c = (0 : -2b : 2c)$ has first coordinate $0$, so this point also lies on line $BC$:
+  $$D' = (0 : b : -c),$$
+  and it is an ordinary point because $b \ne c$. (Incidentally, this also gives the external angle bisector theorem: $\frac{\overline{BD'}}{\overline{D'C}} = -\frac cb$.) Cyclically, $E' = (-a : 0 : c)$ and $F' = (a : -b : 0)$. By the rule of Sarrus, the determinant is
+  $$\begin{aligned}\begin{vmatrix} 0 & b & -c\\ -a & 0 & c\\ a & -b & 0\end{vmatrix} &= (0 + abc - abc)\\ &\quad - (0 + 0 + 0) = 0,\end{aligned}$$
+  so the three points are collinear. Similarly, one can show that the feet of two internal angle bisectors and one external angle bisector are also collinear, for example $(0 : b : c)$, $(a : 0 : c)$, $(a : -b : 0)$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="EGMO 2013/1">
+  <p>Side $BC$ of triangle $ABC$ is extended beyond $C$ to the point $D$ so that $CD = BC$, and side $CA$ is extended beyond $A$ to the point $E$ so that $AE = 2\,CA$. Prove that if $AD = BE$, then the triangle is a right triangle.</p>
+  <details class="solution"><p><strong>The points.</strong> $D = C + (C - B) = 2C - B$, with normalized triple $(0,\,-1,\,2)$. $E = A + 2(A - C) = 3A - 2C$, with triple $(3,\,0,\,-2)$. Both sums are $1$, so these are normalized coordinates.</p>
+  <p><strong>The distances.</strong> $\vect{AD} = D - A = (-1,\,-1,\,2)$; here $yz = -2$, $zx = -2$, $xy = 1$, so by the distance formula
+  $$\begin{aligned}AD^2 &= -\big({-}2a^2 - 2b^2 + c^2\big)\\ &= 2a^2 + 2b^2 - c^2.\end{aligned}$$
+  $\vect{BE} = E - B = (3,\,-1,\,-2)$; here $yz = 2$, $zx = -6$, $xy = -3$, so
+  $$\begin{aligned}BE^2 &= -\big(2a^2 - 6b^2 - 3c^2\big)\\ &= -2a^2 + 6b^2 + 3c^2.\end{aligned}$$</p>
+  <p><strong>The condition.</strong> $AD = BE$ is equivalent to $2a^2 + 2b^2 - c^2 = -2a^2 + 6b^2 + 3c^2$, that is, $4a^2 = 4b^2 + 4c^2$, or $a^2 = b^2 + c^2$. By the converse of the Pythagorean theorem, the triangle is a right triangle with the right angle at vertex $A$. (The argument can be reversed, so the condition is equivalent to the right angle.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Prove the Euler line theorem with barycentrics: $O$, $S$, $M$ are collinear, and in a non-equilateral triangle $SM = 2\,OS$.</p>
+  <details class="hint"><p>Let $p = S_BS_C$, $q = S_CS_A$, $t = S_AS_B$. Write the coordinates of $O$ in terms of $p$, $q$, $t$, using $a^2 = S_B + S_C$.</p></details>
+  <details class="solution"><p>Let $p = S_BS_C$, $q = S_CS_A$, $t = S_AS_B$; then $M = (p : q : t)$ and $p + q + t = 4T^2 \ne 0$. Since $a^2 = S_B + S_C$, we have $a^2S_A = S_AS_B + S_AS_C = t + q$, and cyclically $b^2S_B = p + t$, $c^2S_C = q + p$. Therefore
+  $$O = (q + t : t + p : p + q).$$
+  The determinant
+  $$\begin{vmatrix} 1 & 1 & 1\\ p & q & t\\ q+t & t+p & p+q\end{vmatrix} = 0,$$
+  because the third row is $(p+q+t)$ times the first minus the second. So $S$, $M$, $O$ are collinear.</p>
+  <p>For the ratio, let's normalize: the sums are $3$, $p + q + t$, and $2(p+q+t)$, so
+  $$\begin{gathered}S = \tfrac13(1,\,1,\,1),\quad M = \frac{(p,\,q,\,t)}{p+q+t},\\ O = \frac{(q+t,\,t+p,\,p+q)}{2(p+q+t)}.\end{gathered}$$
+  Then $3S - 2O = (1,\,1,\,1) - \frac{(q+t,\,t+p,\,p+q)}{p+q+t} = \frac{(p,\,q,\,t)}{p+q+t} = M$. So $M - S = 2(S - O)$, that is, $\vect{SM} = 2\,\vect{OS}$: $S$ lies between $O$ and $M$, and $SM = 2\,OS$. (In an equilateral triangle $O = S = M$.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Routh's theorem">
+  <p>Points $D$, $E$, $F$ on the sides of triangle $ABC$ satisfy $\frac{BD}{DC} = \frac{CE}{EA} = \frac{AF}{FB} = k$ ($k \gt 0$). Prove that the area of the triangle enclosed by the segments $AD$, $BE$, $CF$ is
+  $$\frac{(k-1)^2}{k^2 + k + 1}$$
+  times the area of $ABC$. What is this ratio for $k = 3$?</p>
+  <div class="check" data-answer="4/13"></div>
+  <details class="hint"><p>$D = (0 : 1 : k)$. The intersection of $AD$ and $BE$ can be read off immediately, because both lines pass through a vertex.</p></details>
+  <details class="solution"><p><strong>The points.</strong> By the division-point lemma, $D = (0 : 1 : k)$, $E = (k : 0 : 1)$, $F = (1 : k : 0)$. On line $AD$, $y : z = 1 : k$; on line $BE$, $x : z = k : 1$. The intersection point is $P = (k^2 : 1 : k)$ (check: $y : z = 1 : k$ and $x : z = k^2 : k = k : 1$). By cyclic permutation (the coordinates shift cyclically), $Q = BE \cap CF = (k : k^2 : 1)$ and $R = CF \cap AD = (1 : k : k^2)$. Each of the three has sum $k^2 + k + 1$.</p>
+  <p><strong>The area.</strong> By the area theorem (with normalized coordinates, factoring out the common denominator),
+  $$\frac{[PQR]}{[ABC]} = \frac{1}{(k^2+k+1)^3}\begin{vmatrix} k^2 & 1 & k\\ k & k^2 & 1\\ 1 & k & k^2\end{vmatrix}.$$
+  By the rule of Sarrus, the positive terms are $k^6 + 1 + k^3$ and the negative ones are $k\cdot k^2\cdot 1 + k^2\cdot1\cdot k + 1\cdot k\cdot k^2 = 3k^3$, so the determinant is $k^6 - 2k^3 + 1 = (k^3 - 1)^2$. Since $k^3 - 1 = (k-1)(k^2 + k + 1)$,
+  $$\begin{aligned}\frac{[PQR]}{[ABC]} &= \frac{(k-1)^2(k^2+k+1)^2}{(k^2+k+1)^3}\\ &= \frac{(k-1)^2}{k^2 + k + 1}.\end{aligned}$$
+  For $k = 1$ it is $0$ (the medians are concurrent), for $k = 2$ it is $\frac17$ (the well-known &ldquo;one-seventh triangle&rdquo;), and for $k = 3$ it is $\frac{4}{13}$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="IMO 2012/1">
+  <p>In triangle $ABC$, let $J$ be the center of the excircle opposite vertex $A$; this circle touches side $BC$ at $D$, and lines $AB$ and $AC$ at $K$ and $L$, respectively. Lines $LD$ and $BJ$ meet at $F$, and lines $KD$ and $CJ$ meet at $G$. Line $AF$ meets line $BC$ at $X$, and line $AG$ meets it at $Y$. Prove that $D$ is the midpoint of segment $XY$. (The labels of the points have been changed from the original.)</p>
+  <details class="hint"><p>First the lengths: $AK = AL = s$. Then $J = (-a : b : c)$, the coordinates of $K$, $L$, $D$, and $F$ has the form $(-a : t : c)$ on line $BJ$.</p></details>
+  <details class="solution"><p><strong>Lengths.</strong> The excircle touches sides $AB$ and $AC$ on their extensions beyond $B$ and beyond $C$, respectively. Equality of tangent segments: $AK = AL$, $BK = BD$, $CL = CD$. So $AK + AL = (c + BD) + (b + CD) = a + b + c$, hence $AK = AL = s$, and $BD = BK = s - c$, $CD = CL = s - b$.</p>
+  <p><strong>Coordinates.</strong> By Problem $7$, $J = (-a : b : c)$. The point $D$: $D = (0 : DC : BD) = (0 : s-b : s-c)$. The point $K$ lies on line $AB$ at distance $s$ from $A$, beyond $B$: $K = A + \frac sc(B - A)$, with normalized triple $\big(1 - \frac sc,\,\frac sc,\,0\big)$, that is, $K = (-(s-c) : s : 0)$. Similarly, $L = (-(s-b) : 0 : s)$.</p>
+  <p><strong>The point $F$.</strong> Line $BJ$ passes through $B$, and on it $x : z = -a : c$, so $F = (-a : t : c)$ for some $t$. Collinearity of $F$, $L$, $D$:
+  $$\begin{aligned}&\begin{vmatrix} -a & t & c\\ -(s-b) & 0 & s\\ 0 & s-b & s-c\end{vmatrix}\\ &\quad = (s-b)\big(as + t(s-c) - c(s-b)\big)\\ &\quad = 0.\end{aligned}$$
+  (By the rule of Sarrus: the positive terms are $0 + 0 - c(s-b)^2$, the negative ones $0 - as(s-b) - t(s-b)(s-c)$; the factor $(s-b)$ can be pulled out of the difference.) Since $s - b \gt 0$, this gives $t(s-c) = c(s-b) - as$. The right side is $cs - bc - as$; expanding and using $2s = a + b + c$, one checks that $c(s-b) - as = -(a+c)(s-c)$, since their difference is $cs - bc - as + (as - ac + cs - c^2) = c(2s - a - b - c) = 0$. So $t = -(a + c)$, and
+  $$F = (-a : -(a+c) : c).$$</p>
+  <p><strong>The point $X$.</strong> On line $AF$, $y : z$ is constant, so its intersection with $BC$ is $X = (0 : -(a+c) : c)$. Swapping the roles $B \leftrightarrow C$, $b \leftrightarrow c$ (which interchanges $K$ and $L$, and $F$ and $G$) likewise gives $G = (-a : b : -(a+b))$ and $Y = (0 : b : -(a+b))$.</p>
+  <p><strong>The midpoint.</strong> Let's normalize. The sum for $X$ is $-a$, for $Y$ also $-a$, and for $D$ it is $a$:
+  $$\begin{gathered}X = \Big(0,\,\frac{a+c}{a},\,-\frac ca\Big),\\ Y = \Big(0,\,-\frac ba,\,\frac{a+b}{a}\Big),\\ D = \Big(0,\,\frac{s-b}{a},\,\frac{s-c}{a}\Big).\end{gathered}$$
+  The average of $X$ and $Y$ is $\big(0,\,\frac{a + c - b}{2a},\,\frac{a + b - c}{2a}\big) = \big(0,\,\frac{s-b}{a},\,\frac{s-c}{a}\big) = D$. So $D$ is the midpoint of segment $XY$. $\blacksquare$</p>
+  <p><em>Remark.</em> The coordinates also show that $BX = c$ and $CY = b$ ($X$ lies beyond $B$, and $Y$ beyond $C$). This is the key to the synthetic solution: $F$ is the foot of the perpendicular from $A$ to $BJ$, and $X$ is the reflection of $A$ across line $BJ$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="ISL 2001 G1">
+  <p>Let $A_1$ be the center of the square inscribed in the acute triangle $ABC$ with two vertices on side $BC$ and one vertex on each of the sides $AB$ and $AC$. Similarly, let $B_1$ and $C_1$ be the centers of the inscribed squares resting on sides $CA$ and $AB$, respectively. Prove that the lines $AA_1$, $BB_1$, $CC_1$ are concurrent.</p>
+  <details class="hint"><p>A homothety centered at $A$ maps the inscribed square to the square erected outward on side $BC$. Compute its center $Z_a$ using areas.</p></details>
+  <details class="solution"><p><strong>1. Reduction to an outward square.</strong> Let the inscribed square be $PQUW$, where $P \in AB$, $Q \in AC$, $U, W \in BC$. Since $PQ \parallel BC$, the homothety centered at $A$ that maps $P$ to $B$ maps $Q$ to $C$, and it maps the square to a square with side $BC$. The inscribed square lies on the side of line $PQ$ opposite to $A$, so its image lies on the side of line $BC$ opposite to $A$: it is the square erected <em>outward</em> on side $BC$. Its center, $Z_a$, is the image of $A_1$, so $A$, $A_1$, $Z_a$ are collinear, and hence line $AA_1$ coincides with line $AZ_a$.</p>
+  <p><strong>2. The coordinates of $Z_a$.</strong> $Z_a$ is at distance $\frac a2$ from $BC$, on the opposite side, so $[Z_aBC] = -\frac12a\cdot\frac a2 = -\frac{a^2}{4}$. In triangle $CA Z_a$ we have $CA = b$, $CZ_a = \frac{a}{\sqrt2}$, and the angle at $C$ is $\gamma + 45^\circ \lt 180^\circ$ (acute triangle), so $Z_a$ lies on the same side of line $CA$ as $B$, and
+  $$\begin{aligned}[Z_aCA] &= \tfrac12\cdot b\cdot\tfrac{a}{\sqrt2}\sin(\gamma + 45^\circ)\\ &= \frac{ab}{4}(\sin\gamma + \cos\gamma) = \frac{2T + S_C}{4},\end{aligned}$$
+  where $\sin(\gamma + 45^\circ) = \frac{\sin\gamma + \cos\gamma}{\sqrt2}$, $ab\sin\gamma = 2T$, and $ab\cos\gamma = S_C$. Likewise $[Z_aAB] = \frac{2T + S_B}{4}$. (Check: the sum of the three areas is $\frac{-a^2 + 4T + S_B + S_C}{4} = T$.) Therefore
+  $$Z_a = \big({-}a^2 : 2T + S_C : 2T + S_B\big).$$</p>
+  <p><strong>3. The common point.</strong> On line $AZ_a$, $y : z = (2T + S_C) : (2T + S_B)$. Consider the point
+  $$V = \Big(\frac{1}{2T + S_A} : \frac{1}{2T + S_B} : \frac{1}{2T + S_C}\Big)$$
+  (the denominators are positive, since in an acute triangle $S_A, S_B, S_C \gt 0$). For it, $y : z = \frac{1}{2T + S_B} : \frac{1}{2T + S_C} = (2T + S_C) : (2T + S_B)$, so $V$ lies on line $AZ_a$. By cyclic permutation, $Z_b = (2T + S_C : -b^2 : 2T + S_A)$ and $Z_c = (2T + S_B : 2T + S_A : -c^2)$, and likewise $V$ also lies on lines $BZ_b$ and $CZ_c$. By Step 1, these are exactly the lines $AA_1$, $BB_1$, $CC_1$, so all three pass through $V$. $\blacksquare$</p>
+  <p><em>Remark.</em> The point $V$ is called the <em>Vecten point</em>: the common point of the lines joining the centers of the outward squares to the opposite vertices.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Definition:</strong> $P = ([PBC] : [PCA] : [PAB])$ with signed areas; normalized, $P = uA + vB + wC$ with $u + v + w = 1$. Only the ratio of the triple matters (homogeneous coordinates); triples with sum $0$ are displacement vectors, or points at infinity.</li>
+    <li><strong>Special points:</strong> $S = (1:1:1)$, $I = (a:b:c)$, $O = (a^2S_A : b^2S_B : c^2S_C)$, $M = (S_BS_C : S_CS_A : S_AS_B)$, where $S_A = \frac{b^2 + c^2 - a^2}{2}$; the excenter opposite $A$ is $(-a:b:c)$.</li>
+    <li><strong>Cevians:</strong> $\frac{\overline{BD}}{\overline{DC}} = \frac wv \iff D = (0 : v : w)$ (crossed!); the feet of the cevians through the point $P = (u:v:w)$ are $(0:v:w)$, $(u:0:w)$, $(u:v:0)$; on a line through $A$, $y : z$ is constant.</li>
+    <li><strong>Determinant:</strong> rule of Sarrus; $[P_1P_2P_3] = \det(\text{normalized coordinates})\cdot[ABC]$; collinearity $\iff \det = 0$ (also with homogeneous coordinates). The equation of a line is $px + qy + rz = 0$. Menelaus: $1 + \lambda\mu\nu = 0$; Ceva: $1 - \lambda\mu\nu = 0$ (here $\lambda$, $\mu$, $\nu$ are the three signed ratios).</li>
+    <li><strong>Distance:</strong> for $(x, y, z)$ with sum $0$, $|\mathbf v|^2 = -(a^2yz + b^2zx + c^2xy)$. The circumcircle: $a^2yz + b^2zx + c^2xy = 0$; a general circle: $-(a^2yz + \ldots) + (x+y+z)(\mathrm ux + \mathrm vy + \mathrm wz) = 0$, where $\mathrm u, \mathrm v, \mathrm w$ are the powers of the vertices.</li>
+    <li><strong>Strategy:</strong> stay homogeneous as long as you can; normalize when you measure; use the cyclic symmetry; check with special cases; in the write-up, justify every coordinate, show the key computation, and rule out division by zero and the parallel cases.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

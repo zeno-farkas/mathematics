@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eulerian Trails and Hamiltonian Cycles</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-combinatorics-02">
+<main class="lesson">
+
+<h1>Eulerian Trails and Hamiltonian Cycles</h1>
+<p class="lead">When can a graph be drawn in one stroke, passing along every edge exactly once? Euler's theorem answers this question completely: all you have to do is look at the degrees. In this lesson we prove the theorem, and then we turn to its “sibling,” the Hamiltonian cycle problem (passing through every <em>vertex</em> exactly once), for which, surprisingly, no simple criterion is known.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>In the 18th century, the city of Königsberg (today Kaliningrad) was divided into four parts by the Pregel River: the north bank, the south bank, the island of Kneiphof, and a strip of land to the east between the two branches of the river. The parts were connected by seven bridges. The townspeople spent a lot of time wondering whether it was possible to take a walk that crosses <strong>each of the seven bridges exactly once</strong>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 250" role="img" aria-label="On the left, a sketch map of Königsberg: the river, the island, the strip of land to the east, and the seven bridges. On the right, the corresponding graph with four vertices and seven edges.">
+    <path d="M10,75 H300 V165 H10 Z M42,120 a58,20 0 1,0 116,0 a58,20 0 1,0 -116,0 Z M195,120 L300,92 L300,148 Z" fill="var(--blue)" fill-opacity="0.22" fill-rule="evenodd"/>
+    <g stroke="var(--blue)" stroke-width="1.5" fill="none">
+      <line x1="10" y1="75" x2="300" y2="75"/><line x1="10" y1="165" x2="300" y2="165"/>
+      <ellipse cx="100" cy="120" rx="58" ry="20"/>
+      <polyline points="300,92 195,120 300,148"/>
+    </g>
+    <g stroke="var(--brown)" stroke-width="7" stroke-linecap="butt">
+      <line x1="75" y1="72" x2="75" y2="104"/><line x1="125" y1="72" x2="125" y2="104"/>
+      <line x1="75" y1="136" x2="75" y2="168"/><line x1="125" y1="136" x2="125" y2="168"/>
+      <line x1="154" y1="120" x2="199" y2="120"/>
+      <line x1="255" y1="72" x2="255" y2="106"/><line x1="255" y1="134" x2="255" y2="168"/>
+    </g>
+    <g font-size="18" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="185" y="50">A</text><text x="185" y="203">B</text><text x="100" y="126">C</text><text x="272" y="126">D</text>
+    </g>
+    <text x="195" y="92" font-size="12" fill="var(--blue)" text-anchor="middle">Pregel</text>
+    <g stroke="currentColor" stroke-width="2.2" fill="none">
+      <path d="M430,40 Q408,100 350,125"/><path d="M430,40 Q372,65 350,125"/>
+      <path d="M430,210 Q408,150 350,125"/><path d="M430,210 Q372,185 350,125"/>
+      <line x1="350" y1="125" x2="510" y2="125"/><line x1="430" y1="40" x2="510" y2="125"/><line x1="430" y1="210" x2="510" y2="125"/>
+    </g>
+    <g fill="currentColor"><circle cx="430" cy="40" r="6"/><circle cx="430" cy="210" r="6"/><circle cx="350" cy="125" r="6"/><circle cx="510" cy="125" r="6"/></g>
+    <g font-size="18" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="430" y="26">A</text><text x="430" y="236">B</text><text x="334" y="131">C</text><text x="527" y="131">D</text>
+    </g>
+  </svg>
+  <figcaption>The seven bridges of Königsberg (sketch) and their graph. The parts of the city are the vertices, and the bridges are the edges. The degrees: $d(A) = 3$, $d(B) = 3$, $d(C) = 5$, $d(D) = 3$.</figcaption>
+</figure>
+
+<p>In 1736, Leonhard Euler noticed that what matters in this question is not the length of the bridges, the location of the houses, or even the shape of the parts of the city, but only <strong>which bridge connects which two parts of the city</strong>. This idea marks the beginning of graph theory. Similar questions still come up today:</p>
+<ul>
+  <li><strong>Street sweeping.</strong> A street sweeper has to travel along every street in a district and then return to its depot. Can this be done without going along any street twice? If not, what is the shortest possible route?</li>
+  <li><strong>Round trips.</strong> A tourist wants to visit five cities, each one once, and get back home at the end. In what order should she travel so that the total distance is as small as possible?</li>
+</ul>
+<p>In the first question, we have to traverse the <em>edges</em> once each; in the second, the <em>vertices</em>. The two problems look very much alike, yet mathematically they are entirely different. The first one is answered completely by a beautiful theorem; for the second, no simple answer is known to this day.</p>
+
+<h2>Multigraphs and Trails</h2>
+<p>In the graph of Königsberg, two edges run between vertices $A$ and $C$, because two bridges connect them. We did not allow this in earlier lessons, so we extend the notion of a graph slightly.</p>
+
+<div class="box def" data-title="multigraph">
+  <p>A <strong>multigraph</strong> is a graph in which <em>several</em> edges may run between two vertices. These are called <strong>parallel edges</strong>. Loops, that is, edges that leave a vertex and return to the same vertex, are still not allowed. The <strong>degree</strong> $d(v)$ of a vertex is the number of edges incident to it, with parallel edges counted separately.</p>
+</div>
+
+<p>The handshake lemma (the sum of the degrees is twice the number of edges) also holds in a multigraph, because every edge (parallel edges included) contributes $1$ to the degree of exactly two vertices. Therefore the number of vertices of odd degree is even in a multigraph, too. In a multigraph, when we write down a walk we must list the edges as well as the vertices ($v_0, e_1, v_1, e_2, \ldots, e_k, v_k$, where $e_i$ is the edge joining vertices $v_{i-1}$ and $v_i$), because there may be several edges between two vertices. Connectedness and the “walk-to-path” lemma (if there is a walk from one vertex to another, there is also a path) carry over unchanged. In this lesson the word <em>graph</em>, unless we say otherwise, may also mean a multigraph. For Hamiltonian cycles, however, parallel edges play no role, so there we will be talking about simple graphs.</p>
+
+<div class="box def" data-title="trail">
+  <p>A <strong>trail</strong> is a walk in which every edge appears at most once. (Vertices may repeat!) A trail is <strong>closed</strong> if its starting point and endpoint are the same; otherwise it is <strong>open</strong>.</p>
+</div>
+
+<div class="box def" data-title="Eulerian trail">
+  <p>An <strong>Eulerian trail</strong> of a graph is a trail that contains <em>every</em> edge of the graph, that is, it passes along every edge exactly once. If this trail is closed, it is called an <strong>Eulerian circuit</strong> (a closed Eulerian trail); if it is open, it is called an <strong>open Eulerian trail</strong>.</p>
+</div>
+
+<p>So the phrase “can be drawn in one stroke” means exactly that the graph has an Eulerian trail (closed or open). The Königsberg question is: does the graph above have an Eulerian trail?</p>
+
+<div class="box note">
+  <p><strong>Path, cycle, trail.</strong> In a path, even the vertices may not repeat; in a trail, only the edges may not. Every path is a trail, but not every trail is a path: the walk $A, C, B, D, C, A$ (which goes between $A$ and $C$ over the two different bridges) is a closed trail, and it passes through vertex $C$ twice. A closed trail can be rewritten to start at any of its vertices. If $v_0, e_1, v_1, \ldots, e_k, v_k = v_0$ is a closed trail and $z = v_i$, then $v_i, e_{i+1}, \ldots, e_k, v_0, e_1, \ldots, e_i, v_i$ traverses the same edges and starts and ends at $z$. We will use this “rotation” in the proof.</p>
+</div>
+
+<h2>The Seven Bridges of Königsberg</h2>
+<p>The heart of Euler's argument is a single observation: if a trail passes through a vertex, it arrives along one edge and leaves along <em>another</em> edge. So each pass uses up the vertex's edges two at a time. Let's state this precisely.</p>
+
+<div class="box lemma" data-title="in–out lemma">
+  <p>Let $L$ be a trail, and for a vertex $v$ let $\ell(v)$ denote the number of edges of $L$ that have $v$ as an endpoint.</p>
+  <ul>
+    <li>If $L$ is closed, then $\ell(v)$ is even for every vertex.</li>
+    <li>If $L$ is open, starting at $u$ and ending at $w$ ($u \ne w$), then $\ell(u)$ and $\ell(w)$ are odd, and $\ell(v)$ is even for every other vertex.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Let $L$ be $v_0, e_1, v_1, e_2, \ldots, e_k, v_k$. The endpoints of edge $e_j$ are $v_{j-1}$ and $v_j$; these are two different vertices, because there are no loops. So we can also count the edges of $L$ incident to $v$ by going through the positions in the sequence where $v$ stands and checking, at each position, how many edges attach there. If $v_i = v$, then</p>
+  <ul>
+    <li>for $0 \lt i \lt k$, two edges attach to $v$: $e_i$ (arriving) and $e_{i+1}$ (leaving);</li>
+    <li>for $i = 0$, only $e_1$ does, and for $i = k$, only $e_k$.</li>
+  </ul>
+  <p>Since all edges of $L$ are different and the two endpoints of an edge are different vertices, each edge of $L$ incident to $v$ is counted exactly once. So $\ell(v)$ accumulates two at a time at the interior occurrences of $v$, and one at a time at the starting point and the endpoint. If $L$ is closed, then $v_0 = v_k$, and the two “ones” go to the same vertex, so every $\ell(v)$ is even. If $L$ is open, the two “ones” go to two different vertices, $u = v_0$ and $w = v_k$, so exactly these are odd.</p>
+</div>
+
+<p>An Eulerian trail contains every edge, so for it $\ell(v) = d(v)$ at every vertex. The lemma immediately gives:</p>
+<div class="box cor" data-title="degrees as an obstruction">
+  <p>If a graph has an Eulerian circuit, then every vertex has even degree. If it has an open Eulerian trail, then it has exactly two vertices of odd degree, and the trail starts at one of them and ends at the other. So if a graph has more than two vertices of odd degree, it has no Eulerian trail.</p>
+</div>
+
+<div class="box example" data-title="Königsberg">
+  <p>The degrees of the Königsberg graph are $3, 3, 5, 3$: all <strong>four</strong> vertices have odd degree. So it has no Eulerian trail; that is, it is impossible to walk across the seven bridges crossing each one exactly once. This is true even if we do not have to get back to the starting point.</p>
+  <p>What would happen with an eighth bridge? If we built one more bridge between the island ($C$) and the strip of land to the east ($D$), the degrees would be $3, 3, 6, 4$. Then only two vertices of odd degree would remain ($A$ and $B$), and we will see that in this case there is a walk that starts on the north bank and ends on the south bank (or the other way around).</p>
+</div>
+
+<p>So far we have only shown that vertices of odd degree are an <em>obstruction</em>. The real content of the theorem is the converse: if there is no such obstruction and the graph is in one piece, then an Eulerian trail <strong>always</strong> exists.</p>
+
+<h2>Euler's Theorem</h2>
+<div class="box thm" data-title="Euler's theorem for graphs">
+  <p>Let $G$ be a (multi)graph with no vertices of degree zero. Then $G$ has an Eulerian circuit if and only if $G$ is connected and every vertex of $G$ has even degree.</p>
+</div>
+
+<p>We exclude vertices of degree zero (also called isolated vertices) because no edges run through them, so they are irrelevant for drawing, but they would spoil connectedness. If a graph has such vertices, we simply delete them and apply the theorem to the rest.</p>
+
+<div class="box proof">
+  <p><strong>Necessity.</strong> Suppose that $G$ has an Eulerian circuit $L$. The degrees are even by the in–out lemma, since $\ell(v) = d(v)$. For connectedness, let $x$ and $y$ be two vertices of $G$. Each of them is incident to an edge, because there is no vertex of degree zero, and these edges are in $L$, so both $x$ and $y$ occur in $L$. The piece of the sequence $L$ from an occurrence of $x$ to an occurrence of $y$ (written in reverse if $y$ comes first) is a walk from $x$ to $y$. By the walk-to-path lemma, there is then also a path between $x$ and $y$. Therefore $G$ is connected.</p>
+  <p><strong>Sufficiency.</strong> Suppose that $G$ is connected and all its degrees are even. $G$ has an edge, and a trail can consist of at most as many edges as $G$ has. So among the trails in $G$ there is a <strong>longest</strong> one, that is, one with the most edges. Let $L$ be such a trail, starting at $u$ and ending at $w$. We show in two steps that $L$ is an Eulerian circuit.</p>
+  <p><em>Step 1: $L$ is closed.</em> Suppose, for contradiction, that $u \ne w$. By the in–out lemma, $\ell(w)$ is odd, while $d(w)$ is even, so $\ell(w) \lt d(w)$. Hence there is an edge $f$ incident to $w$ that is not in $L$. Extending $L$ by $f$, we get a trail that is one edge longer than $L$. This contradicts the choice of $L$ as a longest trail. So $u = w$; that is, $L$ is closed.</p>
+  <p><em>Step 2: $L$ contains every edge.</em> Suppose, for contradiction, that the edge $xy$ is not in $L$. First we find an edge outside $L$ that has one endpoint on $L$. If $x$ is on $L$, the edge $xy$ itself will do. If not, take a path $x = w_0, w_1, \ldots, w_m = u$ from $x$ to $u$ (one exists, because $G$ is connected), and let $j$ be the smallest index for which $w_j$ is on $L$ ($j \ge 1$, because $w_0 = x$ is not on $L$). The edge $w_{j-1}w_j$ is not in $L$, since both endpoints of every edge of $L$ are on $L$, while $w_{j-1}$ is not.</p>
+  <p>So there is an edge $f = zt$ outside $L$ such that $z$ is a vertex of $L$. Rotate the closed trail $L$ so that it starts and ends at $z$, and then extend it by the edge $f$ to $t$. The result is a trail, because $f$ was not in $L$, and it is one edge longer than $L$. This is again a contradiction. Therefore $L$ contains every edge of $G$; that is, it is an Eulerian circuit.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 210" role="img" aria-label="Two panels. Left: an open trail ending at vertex w; at w there are three edges of the trail and one dashed edge that has not been traversed. Right: a closed trail (a pentagon) and an edge outside the trail leaving one of its vertices, z.">
+    <text x="12" y="24" font-size="15" fill="var(--fg-muted)">(1)</text>
+    <g stroke="var(--blue)" stroke-width="3" fill="none" stroke-linecap="round">
+      <polyline points="30,175 85,115 165,95 220,155 135,180 165,95"/>
+    </g>
+    <line x1="165" y1="95" x2="235" y2="40" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 5"/>
+    <g fill="currentColor"><circle cx="30" cy="175" r="5"/><circle cx="85" cy="115" r="5"/><circle cx="165" cy="95" r="6"/><circle cx="220" cy="155" r="5"/><circle cx="135" cy="180" r="5"/><circle cx="235" cy="40" r="5"/></g>
+    <g font-size="17" fill="currentColor" font-style="italic">
+      <text x="14" y="196">u</text><text x="146" y="86">w</text><text x="244" y="44">t</text>
+    </g>
+    <text x="212" y="80" font-size="16" fill="var(--orange)" font-style="italic">f</text>
+    <text x="44" y="207" font-size="19" fill="var(--fg-muted)">ℓ(w) = 3, d(w) even</text>
+    <text x="292" y="24" font-size="15" fill="var(--fg-muted)">(2)</text>
+    <polygon points="390,45 455,92 430,168 350,168 325,92" fill="var(--blue)" fill-opacity="0.08" stroke="var(--blue)" stroke-width="3"/>
+    <line x1="455" y1="92" x2="525" y2="55" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 5"/>
+    <g fill="currentColor"><circle cx="390" cy="45" r="5"/><circle cx="455" cy="92" r="6"/><circle cx="430" cy="168" r="5"/><circle cx="350" cy="168" r="5"/><circle cx="325" cy="92" r="5"/><circle cx="525" cy="55" r="5"/></g>
+    <g font-size="17" fill="currentColor" font-style="italic">
+      <text x="452" y="116">z</text><text x="518" y="44">t</text>
+    </g>
+    <text x="482" y="62" font-size="16" fill="var(--orange)" font-style="italic">f</text>
+    <text x="390" y="116" font-size="17" fill="var(--blue)" font-style="italic" text-anchor="middle">L</text>
+    <text x="320" y="205" font-size="19" fill="var(--fg-muted)">from z: L, then f</text>
+  </svg>
+  <figcaption>The two steps of the proof. (1) If the longest trail $L$ is not closed, an “extra” edge is left over at its endpoint, and $L$ can be extended along it. (2) If $L$ is closed but an edge was left out, then there is a left-out edge $f$ attached to $L$. Going around $L$ from $z$ and then continuing along $f$, we get a longer trail.</figcaption>
+</figure>
+
+<div class="box note">
+  <p><strong>Why the longest trail?</strong> This is the extremal principle: among the many possible trails, we look at the one that is “best” in some sense, and show that if there were no Eulerian trail, we could find an even better one. We used the same idea earlier to prove that every tree has a leaf (an endpoint of a longest path). The proof here only shows existence; it does not construct the Eulerian trail. We will see below how to actually find one.</p>
+</div>
+
+<h2>Open Eulerian Trails</h2>
+<div class="box thm" data-title="open Eulerian trail">
+  <p>Let $G$ be a (multi)graph with no vertices of degree zero. Then $G$ has an open Eulerian trail if and only if $G$ is connected and has exactly two vertices of odd degree. In that case, every open Eulerian trail starts at one of the vertices of odd degree and ends at the other.</p>
+</div>
+<div class="box proof">
+  <p><strong>Necessity.</strong> Connectedness follows in the same way as in the closed case. By the in–out lemma, the starting point $u$ and the endpoint $w$ of an open Eulerian trail have odd degree, and every other vertex has even degree. This also gives the claim about the starting point and the endpoint.</p>
+  <p><strong>Sufficiency.</strong> Let the two vertices of odd degree be $u$ and $w$. Add a new vertex $s$ and connect it to both $u$ and $w$. In the resulting graph $G^*$, the degrees of $u$ and $w$ have increased by one, so they are now even; $s$ has degree $2$, and the other degrees have not changed. $G^*$ is connected and has no vertex of degree zero, so by Euler's theorem it has an Eulerian circuit. Rotate it so that it starts at $s$. Since $s$ has only two edges, this circuit has the form $s, u, \ldots, w, s$ or $s, w, \ldots, u, s$. Remove $s$, together with its two edges, from the beginning and the end. What remains is a trail running between $u$ and $w$ that traverses every edge of $G$ exactly once, that is, an open Eulerian trail.</p>
+</div>
+
+<p>The idea of the new vertex can be pushed further. If there are $2k$ vertices of odd degree, we connect one new vertex to each of them, and then “cut up” the resulting Eulerian circuit at this new vertex.</p>
+
+<div class="box cor" data-title="how many trails are needed?">
+  <p>If a connected (multi)graph has $2k \ge 2$ vertices of odd degree, then its edges can be split into $k$ trails (every edge belongs to exactly one trail), and fewer trails are not enough. The endpoints of the $k$ trails are exactly the $2k$ vertices of odd degree, each one once.</p>
+</div>
+<div class="box proof">
+  <p><strong>Fewer are not enough.</strong> Suppose that the edges can be split into $m$ trails. The degree of a vertex $v$ is the sum of the values $\ell(v)$ over the trails. If $d(v)$ is odd, then $\ell(v)$ is odd for one of the trails, and by the in–out lemma $v$ is then the starting point or the endpoint of this open trail. So each of the $2k$ vertices of odd degree is an endpoint of some trail, while the $m$ trails have at most $2m$ endpoints. Hence $2k \le 2m$, that is, $m \ge k$.</p>
+  <p><strong>$k$ trails are enough.</strong> Add a new vertex $s$ and connect it to all $2k$ vertices of odd degree. Now every degree is even ($s$ has degree $2k$) and the graph is connected, so it has an Eulerian circuit. This circuit passes through $s$ exactly $k$ times. If we cut it at the occurrences of $s$ and remove the edges attached to $s$, we get $k$ trails in $G$ that together contain every edge of $G$ exactly once. Each piece runs between two different neighbors of $s$ (we leave $s$ and come back to it along two different edges, and only one edge leads from $s$ to each of its neighbors), so its endpoints are vertices of odd degree, and each vertex of odd degree is an endpoint of exactly one piece.</p>
+</div>
+
+<div class="box method" data-title="in one stroke? deciding from the degrees">
+  <p>Delete the vertices of degree zero and check whether the graph is connected. If it is not, then one trail is certainly not enough (no trail can connect edges in different components). If it is connected, count the vertices of odd degree:</p>
+  <table class="compact">
+    <thead><tr><th>vertices of odd degree</th><th>what holds?</th></tr></thead>
+    <tbody>
+      <tr><td>$0$</td><td>there is an Eulerian circuit; we can start at any vertex</td></tr>
+      <tr><td>$2$</td><td>there is an open Eulerian trail, but we can start only at one of the two vertices of odd degree</td></tr>
+      <tr><td>$2k \ge 4$</td><td>there is no Eulerian trail; exactly $k$ trails are needed (the pencil must be lifted $k-1$ times)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>How Do We Find an Eulerian Trail?</h2>
+<p>The second step of the proof also suggests a procedure: if some edges were left out of a closed trail, we can “splice in” another closed trail at a common vertex.</p>
+
+<div class="box method" data-title="the splicing method">
+  <ol>
+    <li>Start at any vertex, and always move along an edge not yet traversed until you get stuck. If every degree is even, you can get stuck only at the starting vertex: at any other vertex, by the in–out lemma, an odd number of traversed edges lead in, so there is still an unused edge leading out. In this way you get a closed trail.</li>
+    <li>If there are untraversed edges left, find a vertex on the trail so far from which an untraversed edge still leaves (in a connected graph there is one; see the proof). Starting from there, traverse a new closed trail on the unused edges in the same way. In the remaining graph every degree is still even, because a closed trail reduces the degree of every vertex by an even number.</li>
+    <li>Splice the new trail into the old one at this common vertex, and continue until the edges run out.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the graph of the octahedron">
+  <p>If we draw the graph of the octahedron (its skeleton: its vertices and edges) in the plane, we get an outer triangle $ABC$ and an inner triangle $DEF$. Among the inner vertices, $D$ lies opposite $A$, $E$ opposite $B$, and $F$ opposite $C$, and every vertex is connected to all four others except the one opposite it (see the “Octahedron” graph in the interactive figure below). The $12$ edges are $AB,\allowbreak\ BC,\allowbreak\ CA,\allowbreak\ DE,\allowbreak\ EF,\allowbreak\ FD,\allowbreak\ AE,\allowbreak\ AF,\allowbreak\ BD,\allowbreak\ BF,\allowbreak\ CD,\allowbreak\ CE$. Every vertex has degree $4$ and the graph is connected, so there is an Eulerian circuit. Let's find one!</p>
+  <p><strong>Round 1.</strong> Starting from $A$: $A, B, C, A$. We are not stuck yet, because $A$ still has two unused edges: we continue with $E, F, A$. Now all edges at $A$ are used up. The first closed trail is $A, B, C, A, E, F, A$ ($6$ edges).</p>
+  <p><strong>Round 2.</strong> The unused edges are $BD, BF, CD, CE, DE, DF$. An unused edge still leaves vertex $B$ of the trail. From there: $B, D, C, E, D, F, B$. These are exactly the remaining $6$ edges.</p>
+  <p><strong>Splicing.</strong> When we reach $B$ on the first trail, we insert the second closed trail:
+  $$\begin{gathered} A,\ \underline{B,\ D,\ C,\ E,\ D,\ F,\ B},\ C, \\ A,\ E,\ F,\ A. \end{gathered}$$
+  This consists of $12$ edges, and each edge appears in it exactly once: it is an Eulerian circuit. ✓</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Beware of moving “blindly”!</strong> If there are two vertices of odd degree and you start at the wrong place, you will certainly get stuck. But even from a good starting point you can get stuck if you choose edges carelessly. For example, if you cross an edge whose removal splits the untraversed edges into two parts, you can no longer get back into one of the parts. That is why you need the splicing above, or at least some foresight. A reliable rule of thumb: cross such a “bridge” only when you have no other choice.</p>
+</div>
+
+<p>Try it! In the figure, click a vertex (that is where you start), and then always click a neighboring vertex joined to the current one by an untraversed edge. In Königsberg you will try in vain, but in the “$+1$ bridge” version you can succeed, provided you start at the right vertex.</p>
+
+<figure class="geo" data-bbox="-4.4,4.9,4.4,-4.7" data-hint="Click a vertex to start, then always click a neighboring vertex. Choose a graph at the top.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.4, xmax = 4.4, u = 8.8 / W;
+    const r3 = 3.1, r1 = 1.15, cy = 0.15;
+    const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+    const KV = [[0, 2.55], [0, -2.45], [-2.8, 0.05], [2.8, 0.05]];
+    const KE = [[0, 2, 0.5], [0, 2, -0.5], [1, 2, -0.5], [1, 2, 0.5], [2, 3, 0], [0, 3, 0], [1, 3, 0]];
+    const shapes = [
+      {label: 'Königsberg', N: 'ABCD', V: KV, E: KE},
+      {label: '+1 bridge', N: 'ABCD', V: KV, E: [...KE.slice(0, 4), [2, 3, 0.45], [2, 3, -0.45], [0, 3, 0], [1, 3, 0]]},
+      {label: 'Octahedron', N: 'ABCDEF', V: [pt(r3, 90), pt(r3, 210), pt(r3, 330), pt(r1, 270), pt(r1, 30), pt(r1, 150)],
+       E: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 4], [0, 5], [1, 3], [1, 5], [2, 3], [2, 4]]},
+      {label: 'Streets', N: 'PQRSTU', V: [[-3, 1.9], [0, 1.9], [3, 1.9], [-3, -1.8], [0, -1.8], [3, -1.8]],
+       E: [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5]]},
+    ];
+    let sh = shapes[0], used = [], dir = [], order = [], cur = -1, first = -1, showDeg = false, msg = '';
+    let objs = [];
+    const deg = (i) => sh.E.filter(([p, q]) => p === i || q === i).length;
+    const free = (i) => sh.E.some(([p, q], k) => !used[k] && (p === i || q === i));
+    const bz = (s, k, t) => {
+      const [p, q] = s.E[k], bend = s.E[k][2] || 0, A = s.V[p], B = s.V[q];
+      const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+      const M = [(A[0] + B[0]) / 2 + 2 * bend * nx, (A[1] + B[1]) / 2 + 2 * bend * ny];
+      const w0 = (1 - t) * (1 - t), w1 = 2 * t * (1 - t), w2 = t * t;
+      return [w0 * A[0] + w1 * M[0] + w2 * B[0], w0 * A[1] + w1 * M[1] + w2 * B[1], nx, ny];
+    };
+    const paint = () => {
+      sh._seg.forEach((sg, k) => sg.setAttribute({strokeColor: used[k] ? C.blue : C.gray, strokeWidth: used[k] ? 4.5 : 2.5, dash: used[k] ? 0 : 2}));
+      sh._pt.forEach((p, i) => p.setAttribute({fillColor: i === cur ? C.orange : C.fg, strokeColor: i === cur ? C.orange : C.fg, size: i === cur ? (narrow ? 8 : 10) : (narrow ? 5 : 7)}));
+      b.update();
+    };
+    const click = (i) => {
+      if (order.length === sh.E.length) return;
+      if (cur === -1) { cur = first = i; msg = 'Keep going: click a neighbor!'; paint(); return; }
+      const k = sh.E.findIndex(([p, q], k2) => !used[k2] && ((p === cur && q === i) || (q === cur && p === i)));
+      if (k < 0) { msg = 'No unused edge leads there.'; b.update(); return; }
+      used[k] = true; dir[k] = cur; order.push(k); cur = i;
+      if (order.length === sh.E.length) msg = cur === first ? 'Done! An Eulerian circuit.' : 'Done! An open Eulerian trail.';
+      else if (!free(cur)) msg = 'You are stuck. Start over!';
+      else msg = 'Keep going: click a neighbor!';
+      paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; used = s.E.map(() => false); dir = s.E.map(() => -1); order = []; cur = first = -1;
+      msg = 'Click a vertex: that is where you start.';
+      sh._seg = s.E.map((e, k) => b.create('curve', [(t) => bz(s, k, t)[0], (t) => bz(s, k, t)[1], 0, 1], {...T, strokeColor: C.gray, strokeWidth: 2.5, dash: 2}));
+      sh._pt = s.V.map((v) => b.create('point', v, {...T, name: '', size: narrow ? 5 : 7, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      objs.push(...sh._seg, ...sh._pt);
+      s.E.forEach(([p, q], k) => {
+        const sg = (s.E[k][2] || 0) < 0 ? -1 : 1;
+        const pos = (c) => { const P = bz(s, k, dir[k] === q ? 0.64 : 0.36); return P[c] + sg * P[c + 2] * 0.3; };
+        objs.push(b.create('text', [() => pos(0), () => pos(1), () => (used[k] ? String(order.indexOf(k) + 1) : '')],
+          {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:700;pointer-events:none'}));
+      });
+      const cx = s.V.reduce((a, v) => a + v[0], 0) / s.V.length, cyy = s.V.reduce((a, v) => a + v[1], 0) / s.V.length;
+      s.V.forEach((v, i) => {
+        let lx = v[0] - cx, ly = v[1] - cyy, l = Math.hypot(lx, ly);
+        if (l < 0.01) { lx = 0.7; ly = 0.7; l = 1; }
+        const ux = lx / l, uy = ly / l, side = ux > 0.3 ? 'left' : (ux < -0.3 ? 'right' : 'middle');
+        objs.push(b.create('text', [v[0] + ux * 0.36, v[1] + uy * 0.42, () => s.N[i] + (showDeg ? ' (' + deg(i) + ')' : '')],
+          {...T, anchorX: side, anchorY: 'middle', fontSize: fs + 1, cssStyle: 'font-style:italic;pointer-events:none',
+           strokeColor: () => (showDeg && deg(i) % 2 ? C.red : C.fg)}));
+      });
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12, y = 4.5;
+    const mk = (label, fn, row0) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      let w = (e.rendNodeButton.offsetWidth || label.length * 9 + 26) * u;
+      if (x + w > xmax - 0.05 && x > xmin + 0.2) { x = xmin + 0.12; y -= 0.62; e.setPosition(JXG.COORDS_BY_USER, [x, y]); }
+      x += w + 8 * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s)));
+    x = xmin + 0.12; y = -3.3;
+    mk('Restart', () => build(sh));
+    mk('Degrees', () => { showDeg = !showDeg; b.update(); });
+    b.create('text', [xmin + 0.15, -3.95, () => msg], {...T, anchorY: 'middle', fontSize: fs + 1,
+      strokeColor: () => (order.length === sh.E.length ? C.green : msg.startsWith('You are stuck') || msg.startsWith('No unused') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => 'Edges traversed: ' + order.length + ' / ' + sh.E.length +
+      (order.length === sh.E.length ? '  (' + sh.N[first] + ' → ' + sh.N[cur] + ')' : '')], {...T, anchorY: 'middle', fontSize: fs + 1, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Searching for an Eulerian trail. Traversed edges turn blue and get their sequence number; the orange point is the current vertex. The “Degrees” button shows the degrees (odd ones in red). In the “$+1$ bridge” graph there is an eighth bridge between $C$ and $D$.</figcaption>
+</figure>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="which complete graphs can be drawn in one stroke?">
+  <p><strong>Problem.</strong> For which $n \ge 2$ does the complete graph $K_n$ have an Eulerian circuit, and for which an open Eulerian trail?</p>
+  <p><strong>Solution.</strong> $K_n$ is connected, and each of its vertices has degree $n-1$. So there is an Eulerian circuit exactly when $n-1$ is even, that is, when $n$ is odd. If $n$ is even, then all $n$ vertices have odd degree. An open Eulerian trail would require exactly two vertices of odd degree, that is, $n = 2$: $K_2$ is a single edge, which is indeed an open Eulerian trail. For example, $K_4$ ($4$ vertices of odd degree) has no Eulerian trail of either kind, and $K_6$ ($6$ vertices of odd degree) can be drawn with no fewer than $3$ trails.</p>
+  <p><strong>What should we watch out for?</strong> Besides the condition “every degree is even” or “exactly two degrees are odd,” connectedness must be checked as well. Here it is obvious, but for two separate triangles every degree is even, yet the figure cannot be drawn in one stroke.</p>
+</div>
+
+<div class="box example" data-title="street sweeping with two vertices of odd degree">
+  <p><strong>Problem.</strong> The figure shows the street network of a district; the lengths of the streets are given in hundreds of meters. The street sweeper starts from its depot at intersection $P$; it must sweep every street at least once and then return. What is the shortest distance it can travel?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 420 215" role="img" aria-label="Street network: top row P, Q, R; bottom row S, T, U. Streets: PQ 4, QR 3, ST 4, TU 3, PS 6, QT 9, RU 2. Q and T have odd degree. An orange dashed line marks the section Q–R–U–T, which is traversed twice.">
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="40" y1="40" x2="380" y2="40"/><line x1="40" y1="170" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="40" y2="170"/><line x1="210" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="380" y2="170"/>
+      </g>
+      <polyline points="215,50 370,50 370,160 215,160" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="8 5"/>
+      <g fill="currentColor"><circle cx="40" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="40" cy="170" r="6"/><circle cx="380" cy="170" r="6"/></g>
+      <g fill="var(--red)"><circle cx="210" cy="40" r="7"/><circle cx="210" cy="170" r="7"/></g>
+      <g font-size="17" font-style="italic" fill="currentColor">
+        <text x="22" y="30">P</text><text x="204" y="26">Q</text><text x="388" y="30">R</text>
+        <text x="20" y="194">S</text><text x="204" y="200">T</text><text x="388" y="194">U</text>
+      </g>
+      <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="125" y="32">4</text><text x="295" y="32">3</text><text x="125" y="190">4</text><text x="295" y="190">3</text>
+        <text x="28" y="110">6</text><text x="198" y="110">9</text><text x="395" y="110">2</text>
+      </g>
+    </svg>
+    <figcaption>The red vertices have odd degree. Orange dashed line: the section traversed twice.</figcaption>
+  </figure>
+  <p><strong>Solution.</strong> The total length of the streets is $4 + 3 + 4 + 3 + 6 + 9 + 2 = 31$. The vertices of odd degree are $Q$ and $T$ (both of degree $3$), so there is no Eulerian circuit: some street must be traveled twice.</p>
+  <p><em>Lower bound.</em> Next to each street, draw as many parallel edges into the graph as the number of times the sweeper travels along that street. The sweeper's route is an Eulerian circuit in this multigraph, so all its degrees are even. Therefore, in the graph $H$ of the “extra” edges (the repeated traversals), $Q$ and $T$ have odd degree and all other vertices have even degree. The component of $H$ containing $Q$ also has an even number of vertices of odd degree, so $T$ is in this component as well. Hence $H$ contains a $Q$–$T$ path, and the total length of the repeated traversals is at least the length of the shortest $Q$–$T$ route.</p>
+  <p>The $Q$–$T$ routes: directly, $9$; $Q, R, U, T$: $3 + 2 + 3 = 8$; $Q, P, S, T$: $4 + 6 + 4 = 14$. So the shortest one is $8$ (and it is not the direct street!).</p>
+  <p><em>Construction.</em> Travel the streets $QR$, $RU$, $UT$ twice. Then every degree becomes even ($P$: $2$, $Q$: $4$, $R$: $4$, $S$: $2$, $T$: $4$, $U$: $4$) and the multigraph is connected, so it has an Eulerian circuit, for example
+  $$\begin{gathered} P, Q, R, U, T, U, \\ R, Q, T, S, P. \end{gathered}$$
+  Let's check: the $10$ streets traveled are $PQ$, $QR$, $RU$, $UT$, $TU$, $UR$, $RQ$, $QT$, $TS$, $SP$, so every street appears, and only $QR$, $RU$, $UT$ appear twice. The length is $4 + 3 + 2 + 3 + 3 + 2 + 3 + 9 + 4 + 6 = 39$.</p>
+  <p><strong>Answer:</strong> the shortest route is $31 + 8 = 39$ (that is, $3.9$&nbsp;km).</p>
+</div>
+
+<div class="box method" data-title="the street-sweeping problem in general">
+  <p>Suppose that in a connected graph with edge lengths we are looking for the shortest closed walk that traverses every edge at least once:</p>
+  <ul>
+    <li>If every degree is even, the answer is the total length of the edges (an Eulerian circuit).</li>
+    <li>If there are two vertices of odd degree, $u$ and $w$, the answer is the total length plus the length of the shortest $u$–$w$ route.</li>
+    <li>If there are $2k$ vertices of odd degree, we have to pair them up and connect each pair along a shortest route. The pairing must be chosen so that the total length of these routes is as small as possible. Justification: in the graph $H$ of the extra edges, the vertices of odd degree are exactly the vertices of odd degree of the original graph. By the previous corollary, each component of $H$ can be split into trails that connect these vertices in pairs. These trails are at least as long as the corresponding shortest routes.</li>
+  </ul>
+  <p>If we do not have to get back to the starting point, two vertices of odd degree may remain (the two ends of the walk), so one fewer pair has to be connected.</p>
+</div>
+
+<h2>Hamiltonian Paths and Hamiltonian Cycles</h2>
+<p>Now we want to visit the vertices, each one exactly once. In this part we talk about simple graphs (parallel edges would not help here anyway).</p>
+
+<div class="box def" data-title="Hamiltonian path, Hamiltonian cycle">
+  <p>A <strong>Hamiltonian path</strong> of a graph is a path that contains <em>every</em> vertex of the graph. A <strong>Hamiltonian cycle</strong> of a graph with at least $3$ vertices is a cycle that contains every vertex of the graph.</p>
+</div>
+
+<p>In a graph with $n$ vertices, a Hamiltonian path consists of $n$ vertices and $n-1$ edges, and a Hamiltonian cycle consists of $n$ vertices and $n$ edges. If a graph has a Hamiltonian cycle, then it also has a Hamiltonian path: removing one edge of the cycle gives a Hamiltonian path. On the other hand, neither one has to pass along the other edges of the graph.</p>
+
+<div class="box example" data-title="a few graphs">
+  <ul>
+    <li>In the complete graph $K_n$ ($n \ge 3$), any order of the vertices gives a Hamiltonian cycle, since any two vertices are adjacent.</li>
+    <li>The skeleton of the cube (the graph formed by its vertices and edges), or the cube graph for short, has a Hamiltonian cycle. If the vertices of the bottom face are $A, B, C, D$, and those of the top face (above them, in the same order) are $E, F, G, H$, then one example is $A, B, C, D, H, G, F, E$ (and back to $A$).</li>
+    <li>The graph of the dodecahedron ($20$ vertices, $30$ edges) has a Hamiltonian cycle. This is what Hamilton's Icosian Game asks you to find; see the figure!</li>
+    <li>The <strong>Petersen graph</strong> ($10$ vertices, every degree $3$) has no Hamiltonian cycle, but it does have a Hamiltonian path. We do not prove this here; you can try in the figure and see that the cycle never works out.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-4.6,5.5,4.6,-5.6" data-hint="Click a vertex, then always click one of its neighbors not yet visited. Once you have visited every vertex, click the starting vertex to close the cycle.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.6, xmax = 4.6, u = 9.2 / W;
+    const ring = (r, n, off, cy = -0.1) => [...Array(n)].map((_, i) => [r * Math.cos(Math.PI / 2 + off + 2 * Math.PI * i / n), cy + r * Math.sin(Math.PI / 2 + off + 2 * Math.PI * i / n)]);
+    const dodeca = (() => {
+      const V = [...ring(3.6, 5, 0), ...ring(2.35, 10, 0), ...ring(1.2, 5, Math.PI / 5)], E = [];
+      for (let i = 0; i < 5; i++) {
+        E.push([i, (i + 1) % 5], [i, 5 + 2 * i], [6 + 2 * i, 15 + i], [15 + i, 15 + (i + 1) % 5]);
+      }
+      for (let j = 0; j < 10; j++) E.push([5 + j, 5 + (j + 1) % 10]);
+      return {label: 'Dodecahedron', V, E};
+    })();
+    const petersen = (() => {
+      const V = [...ring(3.5, 5, 0), ...ring(1.7, 5, 0)], E = [];
+      for (let i = 0; i < 5; i++) E.push([i, (i + 1) % 5], [i, 5 + i], [5 + i, 5 + (i + 2) % 5]);
+      return {label: 'Petersen', V, E};
+    })();
+    const grid = (() => {
+      const V = [], E = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) V.push([-2.5 + 2.5 * c, 2.4 - 2.5 * r]);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        if (c < 2) E.push([3 * r + c, 3 * r + c + 1]);
+        if (r < 2) E.push([3 * r + c, 3 * r + c + 3]);
+      }
+      return {label: 'Grid', V, E};
+    })();
+    const cube = (() => {
+      const o = 2.9, i = 1.25, c = -0.1;
+      const V = [[-o, c + o], [o, c + o], [o, c - o], [-o, c - o], [-i, c + i], [i, c + i], [i, c - i], [-i, c - i]], E = [];
+      for (let k = 0; k < 4; k++) E.push([k, (k + 1) % 4], [4 + k, 4 + (k + 1) % 4], [k, 4 + k]);
+      return {label: 'Cube', V, E};
+    })();
+    const shapes = [dodeca, petersen, grid, cube];
+    let sh = shapes[0], path = [], closed = false, msg = '', objs = [], adj = new Set();
+    const key = (p, q) => (p < q ? p + ',' + q : q + ',' + p);
+    const isAdj = (p, q) => adj.has(key(p, q));
+    const onPath = (p, q) => {
+      for (let t = 0; t + 1 < path.length; t++) if (key(path[t], path[t + 1]) === key(p, q)) return true;
+      return closed && key(path[0], path[path.length - 1]) === key(p, q);
+    };
+    const n = () => sh.V.length;
+    const setMsg = () => {
+      if (!path.length) { msg = 'Click a vertex: that is where you start.'; return; }
+      if (closed) { msg = 'A Hamiltonian cycle! Every vertex exactly once.'; return; }
+      const cur = path[path.length - 1];
+      if (path.length === n()) {
+        msg = isAdj(cur, path[0]) ? 'Hamiltonian path complete. Click the starting vertex!' : 'A Hamiltonian path, but it cannot be closed into a cycle.';
+        return;
+      }
+      const any = sh.V.some((_, j) => !path.includes(j) && isAdj(cur, j));
+      msg = any ? 'Continue with a neighbor not yet visited!' : 'You are stuck. Step back!';
+    };
+    const paint = () => {
+      sh._seg.forEach((sg) => {
+        const on = onPath(sg._p, sg._q);
+        sg.setAttribute({strokeColor: on ? C.blue : C.gray, strokeWidth: on ? 4.5 : 2, dash: on ? 0 : 2});
+      });
+      const cur = path.length ? path[path.length - 1] : -1;
+      sh._pt.forEach((p, i) => {
+        const vis = path.includes(i);
+        p.setAttribute({fillColor: i === cur && !closed ? C.orange : vis ? C.blue : C.fg,
+          strokeColor: i === path[0] ? C.green : (i === cur && !closed ? C.orange : vis ? C.blue : C.fg),
+          strokeWidth: i === path[0] ? 4 : 1, size: i === cur && !closed ? (narrow ? 7 : 9) : (narrow ? 5 : 6)});
+      });
+      setMsg(); b.update();
+    };
+    const click = (i) => {
+      if (closed) return;
+      if (!path.length) { path.push(i); paint(); return; }
+      const cur = path[path.length - 1];
+      if (i === path[0] && path.length === n() && isAdj(cur, i)) { closed = true; paint(); return; }
+      if (path.includes(i)) { if (i !== cur) { msg = 'You have already been here.'; b.update(); } return; }
+      if (!isAdj(cur, i)) { msg = 'That is not a neighbor of the current vertex.'; b.update(); return; }
+      path.push(i); paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; path = []; closed = false;
+      adj = new Set(s.E.map(([p, q]) => key(p, q)));
+      sh._pt = s.V.map((v) => b.create('point', v, {...T, name: '', size: narrow ? 5 : 6, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      sh._seg = s.E.map(([p, q]) => { const g = b.create('segment', [sh._pt[p], sh._pt[q]], {...T, strokeColor: C.gray, strokeWidth: 2, dash: 2}); g._p = p; g._q = q; return g; });
+      objs.push(...sh._pt, ...sh._seg);
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12, y = 5.05;
+    const mk = (label, fn) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      const w = (e.rendNodeButton.offsetWidth || label.length * 9 + 26) * u;
+      if (x + w > xmax - 0.05 && x > xmin + 0.2) { x = xmin + 0.12; y -= 0.62; e.setPosition(JXG.COORDS_BY_USER, [x, y]); }
+      x += w + 8 * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s)));
+    x = xmin + 0.12; y = -4.05;
+    mk('Restart', () => build(sh));
+    mk('Undo', () => { if (closed) closed = false; else path.pop(); paint(); });
+    b.create('text', [xmin + 0.15, -4.75, () => msg], {...T, anchorY: 'middle', fontSize: fs + 1,
+      strokeColor: () => (closed ? C.green : msg.startsWith('You are stuck') || msg.startsWith('That is not') || msg.startsWith('You have already') || msg.includes('cannot be closed') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -5.25, () => 'Vertices visited: ' + path.length + ' / ' + sh.V.length], {...T, anchorY: 'middle', fontSize: fs + 1, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Searching for a Hamiltonian cycle. The point with the green outline is the starting vertex, and the orange one is the current vertex. You can succeed on the dodecahedron and the cube, but not on the Petersen graph or the $3 \times 3$ grid—for the grid, the next section shows why not.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>In 1857, the Irish mathematician William Rowan Hamilton invented a puzzle that went on sale in 1859 as the “Icosian Game”: the $20$ vertices of a dodecahedron were major cities of the world, and the task was to find a round trip along the edges that passes through every city exactly once. The game was not a success, but the problem bears Hamilton's name. (Thomas Kirkman had studied similar questions even earlier.)</p>
+</div>
+
+<p>Eulerian trails and Hamiltonian cycles are two different things: neither one implies the other.</p>
+<figure class="svg small">
+  <svg viewBox="0 0 460 185" role="img" aria-label="Left: two triangles sharing a vertex (a bow tie). Right: the complete graph K4, drawn as a triangle with a vertex in the middle.">
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <polygon points="105,85 30,30 30,140"/><polygon points="105,85 180,30 180,140"/>
+      <polygon points="350,20 275,145 425,145"/>
+      <line x1="350" y1="100" x2="350" y2="20"/><line x1="350" y1="100" x2="275" y2="145"/><line x1="350" y1="100" x2="425" y2="145"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="105" cy="85" r="6"/><circle cx="30" cy="30" r="5"/><circle cx="30" cy="140" r="5"/><circle cx="180" cy="30" r="5"/><circle cx="180" cy="140" r="5"/>
+      <circle cx="350" cy="20" r="5"/><circle cx="275" cy="145" r="5"/><circle cx="425" cy="145" r="5"/><circle cx="350" cy="100" r="5"/>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="105" y="175">(a)</text>
+      <text x="350" y="175">(b)</text>
+    </g>
+  </svg>
+  <figcaption>(a) Two triangles sharing a vertex: every degree is even and there is an Eulerian circuit, but there is no Hamiltonian cycle (it would have to pass through the shared vertex twice). (b) $K_4$: it has a Hamiltonian cycle, but all four of its vertices have degree $3$, so it has no Eulerian trail.</figcaption>
+</figure>
+
+<h2>Hamiltonian Cycles: No Simple Criterion</h2>
+<p>For Eulerian trails, the parity of the degrees decided everything: for a graph of any size, you can tell in a few minutes whether it can be drawn in one stroke. For Hamiltonian cycles, <strong>no such simple condition that is both necessary and sufficient is known</strong>. There are necessary conditions (these often show quickly that there is <em>no</em> Hamiltonian cycle), and there are sufficient conditions (these guarantee that there <em>is</em> one), but the gap between them is wide. For the graphs in this “gap,” we are left with trial and error, or a clever argument tailored to the particular graph.</p>
+
+<div class="box thm" data-title="necessary condition: deleting vertices">
+  <p>If the graph $G$ has a Hamiltonian cycle and $S$ is a set of $k \ge 1$ vertices of $G$, then the graph obtained from $G$ by deleting the vertices of $S$ (and the edges incident to them) has at most $k$ components.</p>
+</div>
+<div class="box proof">
+  <p>Let $C$ be a Hamiltonian cycle. If we delete the vertices of $S$ from $C$, the cycle falls apart into at most $k$ “arcs.” Indeed, going around the cycle, every arc begins right after a deleted vertex, so there are at most as many arcs as deleted vertices. Every arc is a path running through remaining vertices only, so the vertices on one arc belong to the same component of the remaining graph. The cycle contains every vertex, so every remaining vertex lies on some arc. Hence the number of components is at most the number of arcs, that is, at most $k$.</p>
+</div>
+<p>In particular, if deleting a single vertex disconnects the graph, then there is no Hamiltonian cycle. In the bow tie, the shared vertex is such a vertex. Another example: if $X$ and $Y$ are both connected to $P$, $Q$, and $R$, and there are no other edges, then deleting $X$ and $Y$ leaves $3 \gt 2$ components, so there is no Hamiltonian cycle.</p>
+
+<div class="box thm" data-title="necessary condition: two colors">
+  <p>Suppose that the vertices of the graph $G$ can be colored red and blue so that every edge joins a red vertex and a blue vertex. If $G$ has a Hamiltonian cycle, then there are as many red vertices as blue ones. If $G$ has a Hamiltonian path, then the numbers of red and blue vertices differ by at most $1$.</p>
+</div>
+<div class="box proof">
+  <p>Going along the Hamiltonian cycle (or path), every step leads to a vertex of the other color, so the colors alternate. On a cycle this is possible only if the length of the cycle is even and half of the vertices are red and half are blue. On a path the colors follow each other alternately, so the numbers of vertices of the two colors differ by at most $1$.</p>
+</div>
+
+<div class="box example" data-title="the 3 × 3 grid">
+  <p>Color the vertices of the $3 \times 3$ grid like a checkerboard: the four corners and the center vertex red, and the four midpoints of the sides blue. Every edge of the grid joins a red vertex and a blue vertex. Since $5 \ne 4$, <strong>there is no Hamiltonian cycle</strong>. There is a Hamiltonian path, though, for example “snaking” row by row. The numbers of vertices of the two colors differ by $1$, so such a path starts and ends with the majority (red) color.</p>
+</div>
+
+<div class="box note">
+  <p>The Petersen graph satisfies both necessary conditions: deleting vertices does not split it into “too many” pieces, and it cannot even be colored with two colors in the way above (it contains a pentagon, on which the colors cannot alternate). Yet it has no Hamiltonian cycle. So the necessary conditions are not sufficient.</p>
+</div>
+
+<details class="more"><summary>Going further: why is the Hamiltonian cycle problem “hard”?</summary>
+  <p>In a graph with $n$ vertices, the number of possible Hamiltonian cycles is at most the number of ways to seat $n$ vertices around a round table when the two directions of travel are not distinguished: $(n-1)!/2$. Trying all of them is hopeless even for $n = 30$, since $29!/2 \approx 4.4 \cdot 10^{30}$. There are methods much faster than trying everything, but the number of steps of each of them still grows exponentially with the number of vertices. Nobody knows a procedure that decides for an arbitrary graph whether it has a Hamiltonian cycle and whose number of steps is bounded by some fixed power of the number of vertices (that is, a “polynomial-time” procedure). In fact, most mathematicians believe that no such procedure exists. This is related to the famous “P = NP?” question, for whose solution a prize of one million dollars has been offered. The Eulerian trail question, by contrast, can be decided quickly by counting degrees and checking connectedness.</p>
+</details>
+
+<h2>Dirac's Theorem</h2>
+<p>The best-known sufficient condition says that if every vertex has “many” neighbors, then there is certainly a Hamiltonian cycle.</p>
+
+<div class="box thm" data-title="Dirac's theorem">
+  <p>If every vertex of a simple graph with $n \ge 3$ vertices has degree at least $\dfrac n2$, then the graph has a Hamiltonian cycle.</p>
+</div>
+
+<p>The theorem was proved by Gabriel Andrew Dirac in 1952. The proof goes beyond the material of the matura (the Hungarian school-leaving exam), but interested readers will find it in the “Going further” section below. First let's look at what the theorem says and what it does not say:</p>
+<ul>
+  <li><strong>Sufficient, but not necessary.</strong> The cycle on $n$ vertices is itself a Hamiltonian cycle, even though all its degrees are only $2$, which is less than $\frac n2$ for $n \gt 4$. If the condition does not hold, the theorem says nothing.</li>
+  <li><strong>The bound $\frac n2$ cannot be lowered.</strong> Two complete graphs $K_{m+1}$ sharing one vertex form a graph with $n = 2m + 1$ vertices in which every degree is at least $m = \frac{n-1}2$. Deleting the shared vertex leaves two components, so there is no Hamiltonian cycle. Even a condition that “almost” holds is not enough.</li>
+  <li><strong>Always check the condition $n \ge 3$!</strong> For $n = 2$, every degree in $K_2$ is $1 = \frac22$, but there is no cycle on two vertices.</li>
+</ul>
+
+<div class="box example" data-title="two teams">
+  <p><strong>Problem.</strong> At a competition there are $5$ boys and $5$ girls, and every boy knows every girl (but the boys do not know one another, and neither do the girls). Can they be seated around a round table so that everyone sits between two acquaintances? What if there are $5$ boys and $6$ girls?</p>
+  <p><strong>Solution.</strong> In the acquaintance graph with $10$ vertices, every degree is $5 = \frac{10}2$, so by Dirac's theorem there is a Hamiltonian cycle, and the seating is possible. (Here a construction is also easy to give: boys and girls alternately.) For $5$ boys and $6$ girls, color the boys red and the girls blue: every edge joins a red vertex and a blue vertex, but $5 \ne 6$, so there is no Hamiltonian cycle, and the seating is impossible. Here the girls have degree $5$, which is less than $\frac{11}2$, so Dirac's theorem cannot even be applied.</p>
+</div>
+
+<div class="box example" data-title="Dirac's theorem and Euler's theorem together">
+  <p><strong>Problem.</strong> In a simple graph with $8$ vertices, every vertex has degree $5$. Does it have a Hamiltonian cycle? Does it have an Eulerian circuit?</p>
+  <p><strong>Solution.</strong> $5 \ge \frac82 = 4$, so by Dirac's theorem there is a Hamiltonian cycle. But there is no Eulerian circuit, because the degrees are odd. (There is no open Eulerian trail either, since there are $8$ vertices of odd degree; the edges of the graph can be drawn with $4$ trails.) Such a graph does exist: split the $8$ vertices into two groups of four, connect every vertex to all $4$ members of the other group, and split each group into two pairs, connecting the members of each pair as well. Then every degree is $4 + 1 = 5$.</p>
+</div>
+
+<details class="more"><summary>Going further: the proof of Dirac's theorem</summary>
+  <p>Let $G$ be a simple graph with $n \ge 3$ vertices in which every degree is at least $\frac n2$.</p>
+  <p><strong>1. $G$ is connected.</strong> If $u$ and $v$ are not adjacent, then their neighbors are among the other $n-2$ vertices. Each of them has at least $\frac n2$ neighbors, and $\frac n2 + \frac n2 = n \gt n - 2$, so by the pigeonhole principle they have a common neighbor. So there is a path between any two vertices.</p>
+  <p><strong>2. A longest path.</strong> Let $P$: $v_1, v_2, \ldots, v_k$ be a longest path in $G$. Every neighbor of $v_1$ is on $P$, since otherwise $P$ could be extended. The same holds for $v_k$. Since $v_1$ has at least $\frac n2 \gt 1$, that is, at least $2$ neighbors, $k \ge 3$.</p>
+  <p><strong>3. A cycle on the same vertices.</strong> If $v_1$ and $v_k$ are adjacent, then $v_1, \ldots, v_k$ is a cycle. If not, consider the sets</p>
+  <ul>
+    <li>$S = \{\, i : 1 \le i \le k-1 \text{ and } v_1 v_{i+1} \text{ is an edge} \,\}$,</li>
+    <li>$T = \{\, i : 1 \le i \le k-1 \text{ and } v_i v_k \text{ is an edge} \,\}$.</li>
+  </ul>
+  <p>We have $\abs{S} = d(v_1) \ge \frac n2$ and $\abs{T} = d(v_k) \ge \frac n2$, both are subsets of $\{1, \ldots, k-1\}$, and $\frac n2 + \frac n2 = n \gt k - 1$. So they have a common element $i$. Then
+  $$\begin{gathered} v_1,\ v_{i+1},\ v_{i+2},\ \ldots,\ v_k, \\ v_i,\ v_{i-1},\ \ldots,\ v_2 \end{gathered}$$
+  is a cycle: $v_1 v_{i+1}$ and $v_k v_i$ are edges, the other steps go along $P$, and every vertex appears once.</p>
+  <p><strong>4. This cycle is a Hamiltonian cycle.</strong> Suppose, for contradiction, that $k \lt n$; then there is a vertex not on the cycle. Since $G$ is connected, there is a vertex $x$ not on the cycle that is adjacent to some vertex $v_j$ of the cycle. Then stepping from $x$ to $v_j$ and going around the cycle from $v_j$ (omitting the last edge, the one leading back to $v_j$), we get a path with $k+1$ vertices. This contradicts the choice of $P$ as a longest path. So $k = n$, and the cycle contains every vertex.</p>
+  <p>A similar argument proves Ore's theorem: if the sum of the degrees of any two <em>nonadjacent</em> vertices is at least $n$, then there is a Hamiltonian cycle.</p>
+</details>
+
+<h2>In Practice: Round Trips</h2>
+<p>In practice, the Hamiltonian cycle question often appears in a weighted form: the distances between the cities are known, and we are looking for the <strong>shortest</strong> round trip that visits every city exactly once. This is the <em>traveling salesman problem</em>. In small cases we can go through the possibilities systematically.</p>
+
+<div class="box example" data-title="five cities">
+  <p><strong>Problem.</strong> A tourist starts from city $A$, wants to visit cities $B$, $C$, $D$, and $E$, and then return to $A$. The table shows the lengths of the direct roads between the cities (in km). Which round trip is the shortest?</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$A$</th><th>$B$</th><th>$C$</th><th>$D$</th><th>$E$</th></tr></thead>
+    <tbody>
+      <tr><th>$A$</th><td>–</td><td>$12$</td><td>$10$</td><td>$19$</td><td>$8$</td></tr>
+      <tr><th>$B$</th><td>$12$</td><td>–</td><td>$3$</td><td>$7$</td><td>$2$</td></tr>
+      <tr><th>$C$</th><td>$10$</td><td>$3$</td><td>–</td><td>$6$</td><td>$20$</td></tr>
+      <tr><th>$D$</th><td>$19$</td><td>$7$</td><td>$6$</td><td>–</td><td>$4$</td></tr>
+      <tr><th>$E$</th><td>$8$</td><td>$2$</td><td>$20$</td><td>$4$</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p><strong>How many possibilities are there?</strong> The round trip starts from $A$, and the other four cities can come in $4! = 24$ orders. A round trip and its reverse have the same length (they use the same roads), so there are $24/2 = 12$ essentially different cycles.</p>
+  <p><strong>A tempting but bad idea: always go to the nearest city.</strong> $A \to E$ ($8$), $E \to B$ ($2$), $B \to C$ ($3$), $C \to D$ ($6$), and finally $D \to A$ ($19$): $38$ km in total. The greed “backfires” at the last step.</p>
+  <p><strong>All the cycles.</strong> The lengths of the $12$ cycles (for each one we write down only one of the two directions):</p>
+  <table class="compact">
+    <thead><tr><th>cycle</th><th>length</th><th>cycle</th><th>length</th></tr></thead>
+    <tbody>
+      <tr><td>$ACBDEA$</td><td>$\mathbf{32}$</td><td>$ACBEDA$</td><td>$38$</td></tr>
+      <tr><td>$ABCDEA$</td><td>$33$</td><td>$ADCBEA$</td><td>$38$</td></tr>
+      <tr><td>$ACDBEA$</td><td>$33$</td><td>$ABDCEA$</td><td>$53$</td></tr>
+      <tr><td>$ABEDCA$</td><td>$34$</td><td>$ABDECA$</td><td>$53$</td></tr>
+      <tr><td>$ADBCEA$</td><td>$57$</td><td>$ABCEDA$</td><td>$58$</td></tr>
+      <tr><td>$ACEBDA$</td><td>$58$</td><td>$ABECDA$</td><td>$59$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Answer:</strong> the shortest round trip is $A \to C \to B \to D \to E \to A$, with length $10 + 3 + 7 + 4 + 8 = 32$ km (or the same trip in the opposite direction).</p>
+  <p><strong>Takeaway.</strong> When the number of cases is large, checking them all is not feasible (with $20$ cities there are already $19!/2 \approx 6 \cdot 10^{16}$ cycles), and the greedy method can give a bad result. In practice, clever approximation methods are used.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Mixing up Euler and Hamilton.</strong> An Eulerian trail passes along every <em>edge</em> exactly once; a Hamiltonian cycle passes through every <em>vertex</em> exactly once. Neither one implies the other (the bow tie, $K_4$).</li>
+    <li><strong>Forgetting connectedness.</strong> “Every degree is even, so there is an Eulerian circuit”—only if the graph (apart from vertices of degree zero) is connected!</li>
+    <li><strong>The wrong starting point.</strong> With two vertices of odd degree, an Eulerian trail can start only at one of them. If you start at a vertex of even degree, you will certainly get stuck—but that does not prove that there is no Eulerian trail.</li>
+    <li><strong>Getting stuck is not a proof.</strong> If you get stuck while trying things out, that does not show that there is no Eulerian trail or no Hamiltonian cycle. Impossibility must be proved with degrees, colorings, or deleting vertices.</li>
+    <li><strong>The converse of Dirac's theorem.</strong> The theorem is a sufficient condition. If a graph has a vertex of degree less than $\frac n2$, it may still have a Hamiltonian cycle (e.g., the cycle on $n$ vertices).</li>
+    <li><strong>Street sweeping: repeating the direct street.</strong> What must be traversed a second time is the <em>shortest route</em> between the two vertices of odd degree, which is not necessarily the street running between them.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which graphs have an Eulerian circuit? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>$K_4$</li>
+    <li data-correct>$K_5$</li>
+    <li>the cube graph ($8$ vertices, $12$ edges)</li>
+    <li data-correct>the octahedron graph ($6$ vertices, $12$ edges)</li>
+    <li>the Königsberg graph</li>
+  </ul>
+  <details class="solution"><p>Every one of these graphs is connected, so the degrees decide. $K_4$: every degree is $3$, so no. $K_5$: every degree is $4$, so <strong>yes</strong>. The cube: every degree is $3$, so no. The octahedron: every degree is $4$, so <strong>yes</strong> (we even found one above). Königsberg: four vertices of odd degree, so no.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The degrees of the vertices of a connected graph are $1, 2, 3, 3, 4, 5, 6$. Does it have an Eulerian trail? What is the smallest number of trails with which it can be drawn?</p>
+  <div class="check" data-answer="2" data-unit="trails"></div>
+  <details class="solution"><p>The vertices of odd degree have degrees $1, 3, 3, 5$: there are four vertices of odd degree, so there is no Eulerian trail (neither closed nor open). By the corollary, with $2k = 4$ vertices of odd degree, $k = 2$ trails are enough, and fewer are not. The answer: $2$ trails. (Such a graph does exist: the vertex of degree $6$ is adjacent to every other vertex, the vertex of degree $5$ to every other vertex except the one of degree $1$, and finally we connect the vertex of degree $4$ to the two vertices of degree $3$.)</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="word problem">
+  <p>What is the smallest number of new bridges that would have to be built in Königsberg so that there is a walk that crosses every bridge exactly once and returns to the starting point? (A bridge connects two different parts of the city.) How many new bridges are needed if you do not have to return?</p>
+  <div class="check" data-answer="2" data-label="with return:" data-unit="bridges"></div>
+  <details class="hint"><p>A new bridge changes the parity of the degrees of two parts of the city.</p></details>
+  <details class="solution"><p>At present all four parts of the city have odd degree. A new bridge increases the degree of exactly two vertices by $1$, so it makes at most two vertices of odd degree even. For a closed walk all four must be made even, which requires at least $2$ bridges. Two are also enough: for example, with an $A$–$D$ bridge and a $B$–$C$ bridge the degrees become $4, 4, 6, 4$ and the graph is connected, so by Euler's theorem there is an Eulerian circuit. If you do not have to return, two vertices of odd degree may remain, so $1$ new bridge is enough (and one is needed, because right now there are four odd vertices): for example, with an $A$–$D$ bridge, $B$ and $C$ remain odd, and the walk goes from $B$ to $C$ (or the other way around).</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>We want to draw the lines of a $3 \times 3$ square grid (that is, the $4 \times 4 = 16$ lattice points and the $24$ unit segments between them) without drawing any segment twice. What is the smallest number of trails needed?</p>
+  <div class="check" data-answer="4" data-unit="trails"></div>
+  <details class="solution"><p>The vertices of the graph are the lattice points. The $4$ corners have degree $2$, the $4$ interior points have degree $4$, and the other $8$ points on the sides have degree $3$. So there are $8 = 2 \cdot 4$ vertices of odd degree, and the graph is connected. By the corollary, exactly $4$ trails are needed (the pencil must be lifted three times).</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="word problem">
+  <p>Each tile of a domino set shows two numbers from $0$ to $6$, and every pair of numbers (including the doubles, e.g., $3$–$3$) appears exactly once. So there are $28$ tiles.</p>
+  <p>a) Can all $28$ tiles be laid out in a single closed chain so that touching ends always show the same number?</p>
+  <p>b) In a larger set, the numbers go from $0$ to $7$ ($36$ tiles). What is the smallest number of chains into which this set can be laid out?</p>
+  <div class="check" data-answer="4" data-label="b)" data-unit="chains"></div>
+  <details class="hint"><p>Let the numbers be the vertices and the non-double tiles the edges. Which graph do we get?</p></details>
+  <details class="solution">
+    <p>Let the numbers $0, 1, \ldots, 6$ be the vertices, and let every non-double tile be an edge between its two numbers. This gives exactly the complete graph $K_7$ ($21$ edges). Consecutive non-double tiles in a chain form a trail. A double tile (e.g., $3$–$3$) can be inserted at any point of the chain where two $3$s touch, or at the end of the chain if that end is a $3$.</p>
+    <p>a) $K_7$ is connected and all its degrees are $6$, so it has an Eulerian circuit. This becomes a closed chain in which every number occurs, so all $7$ doubles can be inserted. <strong>Yes, it can be done.</strong></p>
+    <p>b) Now the graph is $K_8$, every degree is $7$, so there are $8$ vertices of odd degree. If the set can be laid out in $m$ chains, then the non-double tiles of the chains split the edges of $K_8$ into at most $m$ trails (a chain consisting only of doubles contributes no trail). By the corollary, this requires at least $4$ trails, so $m \ge 4$. On the other hand, the edges of $K_8$ can be split into $4$ trails, and the $8$ doubles can be inserted into them (every number is an endpoint or an interior point of one of the trails). <strong>At least $4$ chains are needed, and $4$ are enough.</strong></p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="word problem">
+  <p>An ant crawls along the edges of a wire cube with edge length $1$&nbsp;dm, and it wants to travel along every edge at least once. What is the shortest distance it can travel if it does not have to return to its starting point? And if it does have to return?</p>
+  <div class="check" data-answer="15" data-label="without returning:" data-unit="dm"></div>
+  <details class="hint"><p>Draw each edge as many times as the ant traverses it! How many vertices of odd degree can remain?</p></details>
+  <details class="solution">
+    <p>Draw every edge of the cube in as many parallel copies as the number of times the ant traverses it. The ant's route is an Eulerian trail in this multigraph. All $8$ vertices of the cube have degree $3$. Every repeated traversal (extra edge) changes the parity of the degrees of two vertices.</p>
+    <p><strong>Without returning:</strong> we need an open Eulerian trail or an Eulerian circuit, so at most $2$ vertices of odd degree may remain. Of the $8$ vertices of odd degree, at least $6$ must be made even, which requires at least $3$ extra edges. The route is at least $12 + 3 = 15$&nbsp;dm. This can also be achieved: let the bottom face be $ABCD$ and the top face (above them) $EFGH$, and repeat the edges $AE$, $BF$, $CG$. Then only $D$ and $H$ remain of odd degree and the multigraph is connected, so there is an open Eulerian trail from $D$ to $H$.</p>
+    <p><strong>Returning to the start:</strong> all $8$ vertices must be made even, which requires at least $4$ extra edges. Repeating $AE$, $BF$, $CG$, $DH$ is enough, so the route is at least $12 + 4 = 16$&nbsp;dm, and this much is also enough.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="word problem">
+  <p>Every street of the street network in the figure (lengths in hundreds of meters) must be swept, with the street sweeper starting from intersection $A$ and also returning there. What is the shortest distance it can travel (in hundreds of meters)?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 420 215" role="img" aria-label="Street network: top row A, B, C; bottom row D, E, F. Streets: AB 3, BC 4, DE 3, EF 4, AD 2, BE 2, CF 2, and two diagonals: AE 4 and CE 6.">
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="40" y1="40" x2="380" y2="40"/><line x1="40" y1="170" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="40" y2="170"/><line x1="210" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="210" y2="170"/>
+      </g>
+      <g fill="currentColor"><circle cx="40" cy="40" r="6"/><circle cx="210" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="40" cy="170" r="6"/><circle cx="210" cy="170" r="6"/><circle cx="380" cy="170" r="6"/></g>
+      <g font-size="17" font-style="italic" fill="currentColor">
+        <text x="20" y="30">A</text><text x="204" y="26">B</text><text x="388" y="30">C</text>
+        <text x="20" y="194">D</text><text x="204" y="200">E</text><text x="388" y="194">F</text>
+      </g>
+      <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="125" y="32">3</text><text x="295" y="32">4</text><text x="125" y="190">3</text><text x="295" y="190">4</text>
+        <text x="28" y="110">2</text><text x="220" y="80">2</text><text x="395" y="110">2</text>
+        <text x="136" y="94">4</text><text x="284" y="94">6</text>
+      </g>
+    </svg>
+    <figcaption>A street network with two diagonal streets.</figcaption>
+  </figure>
+  <div class="check" data-answer="38"></div>
+  <details class="hint"><p>Find the vertices of odd degree, and examine all three possible ways of pairing them up!</p></details>
+  <details class="solution">
+    <p>The total length of the streets is $3 + 4 + 3 + 4 + 2 + 2 + 2 + 4 + 6 = 30$. The degrees are $d(A) = 3$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$, $d(E) = 5$, $d(F) = 2$. So the vertices of odd degree are $A, B, C, E$. According to the method, we have to pair them up and traverse a second time the shortest routes between the members of each pair. The shortest distances: $AB = 3$, $CE = 6$ (directly, or $C, F, E$, or $C, B, E$—all $6$), $AC = 7$ ($A, B, C$), $BE = 2$, $AE = 4$, $BC = 4$. The three pairings:</p>
+    <ul>
+      <li>$\{A, B\}, \{C, E\}$: $3 + 6 = 9$;</li>
+      <li>$\{A, C\}, \{B, E\}$: $7 + 2 = 9$;</li>
+      <li>$\{A, E\}, \{B, C\}$: $4 + 4 = 8$.</li>
+    </ul>
+    <p>The smallest extra is $8$, so the route is at least $30 + 8 = 38$. This can also be achieved: traversing the streets $AE$ and $BC$ twice makes every degree even ($A$: $4$, $B$: $4$, $C$: $4$, $E$: $6$), and one Eulerian circuit is, for example,
+    $$\begin{gathered} A, B, C, B, E, A, \\ E, C, F, E, D, A, \end{gathered}$$
+    whose length is $3 + 4 + 4 + 2 + 4 + 4 + 6 + 2 + 4 + 3 + 2 = 38$. <strong>Answer:</strong> $38$ (that is, $3.8$&nbsp;km).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>What is the smallest number of edges that must be removed from the complete graph $K_8$ so that the remaining graph has an Eulerian circuit?</p>
+  <div class="check" data-answer="4" data-unit="edges"></div>
+  <details class="solution"><p>In $K_8$ every degree is $7$. An Eulerian circuit requires every degree to be even, so an <em>odd</em> number of edges, and therefore at least $1$ edge, must be removed at every vertex. Counting the endpoints of the removed edges, we get at least $8$, and every removed edge provides two endpoints, so at least $4$ edges must be removed. And $4$ are enough: number the vertices from $1$ to $8$ and remove the edges $12$, $34$, $56$, $78$. Then every degree is $6$. The graph is connected, because any two vertices are either adjacent or (if they formed a removed edge, e.g., $1$ and $2$) both adjacent to, say, $3$. By Euler's theorem, there is an Eulerian circuit.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>If a graph has an Eulerian circuit, then it also has a Hamiltonian cycle.</li>
+    <li data-correct>If a graph with at least $3$ vertices has a Hamiltonian cycle, then it is connected and every vertex has degree at least $2$.</li>
+    <li data-correct>If every vertex of a connected graph with at least $2$ vertices has even degree, then the graph has an Eulerian circuit.</li>
+    <li>If a graph has a Hamiltonian cycle, then it also has an Eulerian circuit.</li>
+    <li data-correct>If every vertex of a simple graph with $10$ vertices has degree at least $5$, then the graph has a Hamiltonian cycle.</li>
+    <li>If a simple graph with $10$ vertices has a Hamiltonian cycle, then every vertex has degree at least $5$.</li>
+  </ul>
+  <details class="solution"><p>1. False: the bow tie is a counterexample. 2. True: the Hamiltonian cycle connects all the vertices, and every vertex has two cycle edges. 3. True: a connected graph with at least $2$ vertices has no vertex of degree zero, so Euler's theorem applies. 4. False: $K_4$ is a counterexample. 5. True: by Dirac's theorem ($5 \ge \frac{10}2$). 6. False: the cycle on $10$ vertices is a counterexample (every degree is $2$).</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>How many different Hamiltonian cycles does the complete graph $K_6$ have? (Two Hamiltonian cycles are different if their edge sets are different.)</p>
+  <div class="check" data-answer="60"></div>
+  <details class="solution"><p>A Hamiltonian cycle is a seating of the $6$ vertices around a round table, since any two vertices of $K_6$ are adjacent. The number of circular seatings (counting rotations as the same) is $(6-1)! = 120$. A seating and its mirror image (going around in the opposite direction) give the same adjacencies, hence the same edge set, and for $n \ge 3$ these are two different seatings. So the number of Hamiltonian cycles is $120/2 = 60$. In general, $K_n$ has $(n-1)!/2$ Hamiltonian cycles ($n \ge 3$).</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2">
+  <p>The graph of the $3 \times 3$ grid ($9$ vertices, with horizontally and vertically adjacent points connected) has no Hamiltonian cycle (see above). At how many of its vertices can a Hamiltonian path start?</p>
+  <div class="check" data-answer="5" data-unit="vertices"></div>
+  <details class="solution"><p>Color the vertices like a checkerboard: the $4$ corners and the center red ($5$ vertices), and the $4$ midpoints of the sides blue. Along a Hamiltonian path the colors alternate. The 1st, 3rd, 5th, 7th, and 9th vertices of a path with $9$ vertices have one color, and the 2nd, 4th, 6th, and 8th vertices have the other. Since there are $5$ red and $4$ blue vertices, the red ones occupy the odd-numbered positions, so the path starts at a red vertex. Hence no Hamiltonian path can start at a blue vertex.</p>
+  <p>And one does start at each of the $5$ red vertices: from a corner by “snaking” (e.g., the top row from left to right, the middle row from right to left, the bottom row from left to right), and from the other corners in the same way, by symmetry. From the center vertex: center, top middle, top left, middle left, bottom left, bottom middle, bottom right, middle right, top right. This is indeed a Hamiltonian path, since every step goes between adjacent points. <strong>Answer:</strong> $5$ vertices.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="proof">
+  <p>Prove that on a $5 \times 5$ chessboard, a knight cannot make a tour in which it lands on every square exactly once and returns to its starting square with its last move.</p>
+  <details class="hint"><p>What color square does a knight land on when it moves from a white square?</p></details>
+  <details class="solution"><p>Let the squares be the vertices of a graph, and let two squares be adjacent if the knight can get from one to the other in a single move. The tour in question would be a Hamiltonian cycle of this graph. In one move, a knight moves $1$ square in one direction and $2$ in the other, so the sum of the row and column numbers changes by an odd number: the knight always moves to a square of the opposite color. So the usual checkerboard coloring gives endpoints of different colors on every edge. By the two-color theorem, a Hamiltonian cycle would require as many white squares as black ones, but the $5 \times 5$ board has $13$ squares of one color and $12$ of the other. This is a contradiction, so no such closed tour exists. (Remark: an open knight's tour, which does not return to its start, does exist on the $5 \times 5$ board.)</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>In a group of $2n$ people ($n \ge 2$), everyone knows at least $n$ of the others (acquaintance is mutual). Prove that the group can be split into $n$ pairs so that the two members of each pair know each other.</p>
+  <details class="hint"><p>First seat them around a round table!</p></details>
+  <details class="solution"><p>The acquaintance graph has $2n \ge 4 \ge 3$ vertices, and every degree is at least $n = \frac{2n}2$. By Dirac's theorem it has a Hamiltonian cycle $v_1, v_2, \ldots, v_{2n}$ (with $v_{2n}$ adjacent to $v_1$). Then the pairs $\{v_1, v_2\}$, $\{v_3, v_4\}$, …, $\{v_{2n-1}, v_{2n}\}$ all consist of acquaintances (adjacent vertices of the cycle), and everyone is in exactly one pair.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Show that the condition in Dirac's theorem cannot be weakened to “every degree is at least $\frac{n-1}{2}$.” For every odd number $n = 2m + 1 \ge 3$, give a simple graph with $n$ vertices in which every degree is at least $m$ but there is no Hamiltonian cycle. Give two different constructions, and prove for each one that there is no Hamiltonian cycle.</p>
+  <details class="solution">
+    <p><strong>Construction 1.</strong> Take $m$ red and $m+1$ blue vertices, and connect every red vertex to every blue vertex (there are no other edges). The red vertices have degree $m+1$ and the blue ones have degree $m$, so every degree is at least $m$. Every edge joins a red vertex and a blue vertex, but the numbers of red and blue vertices differ, so by the two-color theorem there is no Hamiltonian cycle.</p>
+    <p><strong>Construction 2.</strong> Take two complete graphs $K_{m+1}$ that have exactly one vertex in common. The number of vertices is $2(m+1) - 1 = 2m + 1$. The shared vertex has degree $2m$, and the others have degree $m$. Deleting the shared vertex splits the graph into two components ($2 \gt 1$), so by the vertex-deletion theorem there is no Hamiltonian cycle. (If $m = 1$, this is the path on $3$ vertices, which indeed contains no cycle.)</p>
+    <p>Remark: for even $n = 2m$, two disjoint copies of $K_m$ show that the condition “every degree is at least $\frac n2 - 1$” is not enough either (in this case the graph is not even connected).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Prove that if every vertex of a connected graph has even degree, then the graph remains connected after the removal of any one of its edges.</p>
+  <details class="hint"><p>Use the Eulerian circuit!</p></details>
+  <details class="solution"><p>If the graph has one vertex, it has no edges, and there is nothing to prove. Otherwise, by connectedness there is no vertex of degree zero, so by Euler's theorem there is an Eulerian circuit $L$. Let $e = xy$ be the removed edge. Rotate $L$ so that it starts at $x$ and its first edge is $e$ (writing it in the opposite direction if necessary): $L$: $x, e, y, \ldots, x$. Remove the edge $e$ from the beginning. What remains is a walk from $y$ to $x$ that contains every edge except $e$, so it passes through every vertex (every vertex is incident to an edge other than $e$, because its degree is even and positive, hence at least $2$). Along this walk there is a walk between any two vertices, hence also a path, and this path does not use $e$. So the graph is still connected after $e$ is removed.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Prove that if every vertex of a simple graph has even degree, then its edges can be decomposed into cycles; that is, we can list some cycles so that every edge of the graph belongs to exactly one of them.</p>
+  <details class="hint"><p>Use induction on the number of edges. Every neighbor of an endpoint of a longest path lies on the path.</p></details>
+  <details class="solution">
+    <p>We use induction on the number $e$ of edges. If $e = 0$, there is nothing to decompose (zero cycles).</p>
+    <p><strong>Lemma:</strong> if a simple graph has an edge and all its degrees are even, then it contains a cycle. Delete the vertices of degree zero: then every degree is at least $2$. Let $v_1, \ldots, v_k$ be a longest path. Every neighbor of $v_1$ is on the path (otherwise the path could be extended), and besides $v_2$, $v_1$ has at least one more neighbor, say $v_j$, where $j \ge 3$. Then $v_1, v_2, \ldots, v_j$ is a cycle.</p>
+    <p><strong>Inductive step:</strong> let $e \ge 1$, and suppose that the statement holds for every graph with fewer edges. By the lemma, there is a cycle $C$. Remove the edges of $C$. The degree of every vertex decreases by $0$ or $2$ (every vertex of the cycle is incident to two cycle edges), so in the remaining graph every degree is still even, and it has fewer edges. By the inductive hypothesis, the edges of the remaining graph can be decomposed into cycles. Adding $C$ to these cycles gives a decomposition of the edges of the original graph.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Trail:</strong> a walk with no repeated edge. <strong>Eulerian trail:</strong> a (closed or open) trail containing every edge exactly once; “can be drawn in one stroke.” A closed one is an <strong>Eulerian circuit</strong>.</li>
+    <li><strong>In–out lemma:</strong> every pass of a trail through a vertex uses up two edges at that vertex, so the edges of a trail give an odd count only at the two endpoints of an open trail.</li>
+    <li><strong>Euler's theorem:</strong> a graph with no vertices of degree zero has an Eulerian circuit if and only if it is connected and all its degrees are even. The key to the proof is a <em>longest trail</em>.</li>
+    <li><strong>Open Eulerian trail:</strong> exists if and only if the graph is connected and has exactly two vertices of odd degree; the trail runs between them. With $2k$ vertices of odd degree, exactly $k$ trails are needed.</li>
+    <li><strong>Königsberg:</strong> four parts of the city have odd degree, so there is no walk that crosses each of the seven bridges exactly once.</li>
+    <li><strong>Hamiltonian path, Hamiltonian cycle:</strong> a path or cycle, respectively, that visits every vertex exactly once. No simple criterion is known. Necessary conditions: after deleting $k$ vertices, at most $k$ components; in a graph that can be colored with two colors, the two colors occur equally often.</li>
+    <li><strong>Dirac's theorem:</strong> if $n \ge 3$ and every degree is at least $\frac n2$, then there is a Hamiltonian cycle. The condition is sufficient but not necessary, and the bound cannot be improved.</li>
+    <li><strong>In practice:</strong> street sweeping—pair up the vertices of odd degree along shortest routes; round trips—in small cases, check all $(n-1)!/2$ cycles; the greedy choice can be misleading.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

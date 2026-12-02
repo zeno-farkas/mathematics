@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Congruences and Modular Inverses</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-number-theory-01">
+<main class="lesson">
+
+<h1>Linear Congruences and Modular Inverses</h1>
+<p class="lead">Congruences of the form $ax \equiv b \pmod m$ are the “linear equations” of the world of remainders. We will say exactly when they are solvable and how many solutions they have, get to know the modular inverse—the tool for “dividing” remainders—and finally meet complete and reduced residue systems, which will be the most important tool in the next lessons (Fermat, Euler).</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A simple cipher, the <em>affine cipher</em>, identifies the letters of the $26$-letter English alphabet with numbers: $\mathrm{A} = 0$, $\mathrm{B} = 1$, …, $\mathrm{Z} = 25$. It then replaces each letter $x$ with the letter corresponding to the remainder of $5x + 8$ upon division by $26$. For example, $\mathrm{M} = 12$, and $5 \cdot 12 + 8 = 68 = 2 \cdot 26 + 16$, so M is replaced by Q ($= 16$). In this way the word PRIME becomes FPWQC.</p>
+<p>Encoding is easy. But how do we decode the message? If the secret letter is $y$, we are looking for the $x$ with
+$$\begin{gathered}5x + 8 \equiv y \pmod{26},\\ \text{that is,}\quad 5x \equiv y - 8 \pmod{26}.\end{gathered}$$
+Among the rational numbers we would divide by $5$, but here the fraction $\frac{y-8}{5}$ is usually not even an integer. We will see that instead of dividing, we have to multiply by a suitable <em>integer</em>—the <em>inverse</em> of $5$ modulo $26$, whose value is $21$. Another question: why is $13x + 8$ a bad key? (Try it: A and C are sent to the same letter!)</p>
+<p>In competition problems the same thing shows up in different clothes. <em>For which integers $n$ is $5n + 2$ divisible by $13$? What is the smallest positive $n$ for which the last four digits of $2027 \cdot n$ are $2026$?</em> Each of these amounts to solving a linear congruence. By the end of the lesson you will answer such questions routinely, and you will also understand what they have in common with the cipher above.</p>
+
+<h2>Linear Congruences</h2>
+<p>Throughout this lesson $m$ is a positive integer (the modulus), and $a$ and $b$ are integers. Recall that $a \equiv b \pmod m$ means $m \mid a - b$. If $\gcd(c,\,m) = 1$, then we may cancel $c$ from both sides of a congruence, and in general (division in a congruence, general case)
+$$ac \equiv bc \pmod m \iff a \equiv b \pmod{m/d},$$
+where $d = \gcd(c,\,m)$. The notation $a \bmod m$ means the remainder of $a$ upon division by $m$ (it is always one of the numbers $0, 1, \ldots, m-1$).</p>
+
+<div class="box def" data-title="linear congruence">
+  <p>A condition of the form
+  $$ax \equiv b \pmod m$$
+  is called a <strong>linear congruence</strong> (in one unknown). Its <strong>solutions</strong> are all integers $x$ for which the congruence holds.</p>
+</div>
+
+<p>If $x_0$ is a solution and $x_1 \equiv x_0 \pmod m$, then $x_1$ is also a solution, since $a x_1 \equiv a x_0 \equiv b$. So the solution set always consists of whole residue classes. That is why we do not count the individual integer solutions (there are either none or infinitely many of them), but the residue classes.</p>
+
+<div class="box def" data-title="the number of solutions modulo $m$">
+  <p>The <strong>number of solutions modulo $m$</strong> of the congruence $ax \equiv b \pmod m$ is the number of residue classes modulo $m$ that consist of solutions. This is the same as the number of solutions among the numbers $0, 1, \ldots, m - 1$.</p>
+</div>
+
+<p>For example, among the numbers $0, \ldots, 17$ the solutions of the congruence $4x \equiv 12 \pmod{18}$ are $3$ and $12$ (we saw this in the lesson on congruences), so it has two solutions modulo $18$, even though it has infinitely many integer solutions: $\ldots, -6, 3, 12, 21, 30, \ldots$</p>
+
+<h3>The Connection with Linear Diophantine Equations</h3>
+<p>A linear congruence is really a linear Diophantine equation in disguise. By the definition of congruence,
+$$\begin{aligned}
+&ax \equiv b \pmod m\\
+&\quad\iff m \mid ax - b\\
+&\quad\iff ax - b = -my,\ \ y \in \Z\\
+&\quad\iff ax + my = b,\ \ y \in \Z.
+\end{aligned}$$
+So an integer $x$ is a solution of the congruence if and only if there is an integer $y$ such that $(x,\,y)$ is a solution of the Diophantine equation $ax + my = b$. Conversely, the $x$-coordinates of the solutions of the equation $ax + by = c$ ($b \ne 0$) are exactly the solutions of the congruence $ax \equiv c \pmod{\abs{b}}$. The two problems are the same; the congruence just “forgets” $y$—and this often makes the computation much shorter.</p>
+
+<p>The first main theorem of the lesson follows immediately from what we learned about Diophantine equations.</p>
+
+<div class="box thm" data-title="solvability of a linear congruence">
+  <p>Let $m$ be a positive integer, $a$ and $b$ integers, and $d = \gcd(a,\,m)$.</p>
+  <ol>
+    <li>The congruence $ax \equiv b \pmod m$ is solvable if and only if $d \mid b$.</li>
+    <li>If $d \mid b$ and $x_0$ is a solution, then the solutions are exactly the integers satisfying
+    $$x \equiv x_0 \pmod{\tfrac{m}{d}}.$$
+    Modulo $m$ these are exactly $d$ solutions:
+    $$\begin{gathered}x_0,\quad x_0 + \tfrac{m}{d},\quad x_0 + 2\cdot\tfrac{m}{d},\\ \ldots,\quad x_0 + (d-1)\cdot\tfrac{m}{d}.\end{gathered}$$</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>If $a = 0$, then $d = \gcd(0,\,m) = m$, and the congruence has the form $0 \equiv b \pmod m$: if $m \mid b$, every integer is a solution ($m$ solutions modulo $m$); otherwise none is. This agrees with the statement. From now on let $a \ne 0$.</p>
+  <p>1. By the equivalence above, the congruence is solvable if and only if the Diophantine equation $ax + my = b$ has an integer solution. By the theorem on linear Diophantine equations, this happens if and only if $\gcd(a,\,m) \mid b$.</p>
+  <p>2. Let $x_0$ be a solution, and let $y_0$ be the corresponding integer with $a x_0 + m y_0 = b$. All solutions of the Diophantine equation are
+  $$x = x_0 + \frac{m}{d}\,t, \qquad y = y_0 - \frac{a}{d}\,t \qquad (t \in \Z).$$
+  Hence the solutions of the congruence are exactly the numbers of the form $x_0 + \frac{m}{d}\,t$, that is, the residue class of $x_0$ modulo $\frac{m}{d}$.</p>
+  <p>Now let us count them modulo $m$. Divide $t$ by $d$ with remainder: $t = qd + s$, where $0 \le s \le d - 1$. Then
+  $$\begin{aligned}x_0 + \frac{m}{d}\,t &= x_0 + \frac{m}{d}\,s + qm\\[6pt] &\equiv x_0 + \frac{m}{d}\,s \pmod m,\end{aligned}$$
+  so every solution is congruent to one of the $d$ numbers listed. These are pairwise incongruent modulo $m$: for two different values $s_1$, $s_2$ their difference is $\frac{m}{d}(s_1 - s_2)$, where $0 \lt \abs{s_1 - s_2} \lt d$, so $0 \lt \abs{\frac{m}{d}(s_1 - s_2)} \lt m$, and this cannot be a multiple of $m$. Hence the number of solutions modulo $m$ is exactly $d$.</p>
+</div>
+
+<div class="box cor">
+  <p>If $\gcd(a,\,m) = 1$, then the congruence $ax \equiv b \pmod m$ has exactly one solution modulo $m$ for <strong>every</strong> $b$.</p>
+</div>
+
+<p>In practice the theorem is used like this. If $d \mid b$, then $a = da'$, $b = db'$, $m = dm'$, and by the general theorem on division in congruences (with the choice $c = d$, since $\gcd(d,\,m) = d$)
+$$\begin{gathered}da'x \equiv db' \pmod{dm'}\\ \iff a'x \equiv b' \pmod{m'}.\end{gathered}$$
+<strong>We divide all three numbers by $d$, including the modulus.</strong> Since $\gcd(a',\,m') = 1$, the new congruence has a single solution modulo $m'$, and this residue class splits into exactly $d$ classes modulo $m$.</p>
+
+<p>In the figure below, the top row shows the numbers $x = 0, 1, \ldots, m - 1$, the bottom row shows the possible remainders, and each $x$ is joined to the remainder $ax \bmod m$. The solutions of $ax \equiv b$ are the values of $x$ from which a line runs to $b$ (marked in red).</p>
+
+<figure class="geo wide" data-bbox="-1.6,8.3,16.4,-2.9" data-hint="Set m, a, and b with the sliders. Notice that when gcd(a, m) = 1, exactly one line runs to each bottom point.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 560, fs = narrow ? 11 : 15, ts = narrow ? 12 : 16;
+    const sopt = (name, col) => ({name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: col, strokeColor: col, highline: {strokeColor: col}, label: {fontSize: ts, strokeColor: C.fg}});
+    const sm = b.create('slider', [[0.3, 7.6], [6.3, 7.6], [2, 12, 16]], sopt('m', C.blue));
+    const sa = b.create('slider', [[0.3, 6.6], [6.3, 6.6], [1, 8, 20]], sopt('a', C.blue));
+    const sb = b.create('slider', [[0.3, 5.6], [6.3, 5.6], [0, 4, 15]], sopt('b', C.red));
+    const M = () => Math.round(sm.Value()), A = () => Math.round(sa.Value()), B = () => Math.round(sb.Value());
+    const mod = (x, m) => ((x % m) + m) % m;
+    const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
+    const off = () => (15 - (M() - 1)) / 2;
+    const X = (i) => off() + i;
+    const T = 3.4, L = 0.6;
+    const hit = (i) => mod(A() * i, M()) === mod(B(), M());
+    b.create('text', [-1.3, T, 'x'], {...fx, anchorY: 'middle', fontSize: ts, cssStyle: 'font-style:italic'});
+    b.create('text', [-1.3, L, 'ax'], {...fx, anchorY: 'middle', fontSize: ts, cssStyle: 'font-style:italic'});
+    for (let i = 0; i < 16; i++) {
+      const vis = () => i < M();
+      const P = b.create('point', [() => X(i), T], {...fx, name: '', withLabel: false, visible: vis, size: () => (hit(i) ? 5 : 3),
+        fillColor: () => (hit(i) ? C.red : C.blue), strokeColor: () => (hit(i) ? C.red : C.blue)});
+      const Q = b.create('point', [() => X(mod(A() * i, M())), L], {...fx, visible: false, name: '', withLabel: false});
+      b.create('segment', [P, Q], {...fx, visible: vis, strokeColor: C.gray, strokeOpacity: 0.7, strokeWidth: 1.3});
+      b.create('segment', [P, Q], {...fx, visible: () => vis() && hit(i), strokeColor: C.red, strokeWidth: 3});
+      b.create('text', [() => X(i), T + 0.6, String(i)], {...fx, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+        strokeColor: () => (hit(i) ? C.red : C.fg)});
+      const reached = () => mod(i, gcd(A(), M())) === 0;
+      const isB = () => i === mod(B(), M());
+      b.create('point', [() => X(i), L], {...fx, name: '', withLabel: false, visible: vis, size: () => (isB() ? 5 : reached() ? 3 : 2),
+        fillColor: () => (isB() ? C.red : reached() ? C.fg : C.gray), strokeColor: () => (isB() ? C.red : reached() ? C.fg : C.gray)});
+      b.create('text', [() => X(i), L - 0.6, String(i)], {...fx, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+        strokeColor: () => (isB() ? C.red : reached() ? C.fg : C.muted)});
+    }
+    const sols = () => { const r = []; for (let x = 0; x < M(); x++) if (hit(x)) r.push(x); return r; };
+    b.create('text', [-1.3, -1.35, () => {
+      const d = gcd(A(), M());
+      return 'gcd(' + A() + ', ' + M() + ') = ' + d + (d > 1 ? ' — lines run only to the multiples of ' + d : ' — exactly one line runs to each remainder');
+    }], {...fx, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-1.3, -2.3, () => {
+      const s = sols(), d = gcd(A(), M()), bb = B();
+      const head = A() + 'x ≡ ' + bb + ' (mod ' + M() + '): ';
+      if (!s.length) return head + 'no solution, since ' + d + ' does not divide ' + bb;
+      const list = s.length <= 6 ? s.join(', ') : s.slice(0, 3).join(', ') + ', …, ' + s[s.length - 1];
+      return head + s.length + (s.length === 1 ? ' solution' : ' solutions') + ': x = ' + list;
+    }], {...fx, anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+  </script>
+  <figcaption>The map $x \mapsto ax \bmod m$. If $\gcd(a,\,m) = 1$, exactly one line runs to each bottom point (for example, $m = 12$, $a = 5$). If $d = \gcd(a,\,m) \gt 1$, lines run only to the multiples of $d$, exactly $d$ lines to each (for example, $m = 12$, $a = 8$: $d = 4$).</figcaption>
+</figure>
+
+<div class="box example" data-title="several solutions">
+  <p><strong>Problem.</strong> Solve the congruence $20x \equiv 28 \pmod{72}$.</p>
+  <p><strong>Solution.</strong> $d = \gcd(20,\,72) = 4$, and $4 \mid 28$, so there are solutions—exactly $4$ of them modulo $72$. Dividing all three numbers by $4$ gives
+  $$5x \equiv 7 \pmod{18}.$$
+  Here $5 \cdot 11 = 55 = 3 \cdot 18 + 1$, so multiplying by $11$ gives $55x \equiv 77$, that is, $x \equiv 77 \equiv 5 \pmod{18}$. (Multiplying by $11$ does not introduce extraneous solutions, because $\gcd(11,\,18) = 1$, so we could multiply back by $5$.) Modulo $72$ the solutions are
+  $$x \equiv 5,\ 23,\ 41,\ 59 \pmod{72}.$$
+  <em>Check:</em> $20 \cdot 5 = 100 = 72 + 28$ ✓, and each of the others is $18$ larger, so $20$ times it increases by $360 = 5 \cdot 72$ ✓.</p>
+  <p><strong>What should we watch out for?</strong> In the step “divide by $4$” we had to divide the modulus too. And at the end we must return to the original modulus: the question was about modulo $72$, where there are $4$ solutions, not one.</p>
+</div>
+
+<div class="box warn" data-title="cancelling without changing the modulus">
+  <p>From the congruence $6x \equiv 4 \pmod{10}$ it does <em>not</em> follow that $3x \equiv 2 \pmod{10}$: $x = 9$ is a solution of the first ($54 \equiv 4$) but not of the second ($27 \equiv 7$). Correctly: $\gcd(6,\,10) = 2$, so $3x \equiv 2 \pmod 5$, that is, $x \equiv 4 \pmod 5$, and modulo $10$ there are two solutions: $4$ and $9$. We may cancel the $2$ only because we also divide the modulus by $2$.</p>
+</div>
+
+<h2>The Modular Inverse</h2>
+<p>Among the rational numbers we solve the equation $ax = b$ ($a \ne 0$) by multiplying both sides by $\frac1a$—the number whose product with $a$ is $1$. In the world of congruences we look for the same thing, only among the integers.</p>
+
+<div class="box def" data-title="modular inverse">
+  <p>An integer $a'$ is an <strong>inverse of $a$ modulo $m$</strong> if
+  $$a \cdot a' \equiv 1 \pmod m.$$
+  If the inverse exists, it is denoted by $a^{-1}$ (the modulus is given by the context, or we write it out: $a^{-1} \bmod m$).</p>
+</div>
+
+<p>For example, $5 \cdot 21 = 105 = 4 \cdot 26 + 1$, so $5^{-1} \equiv 21 \pmod{26}$—as we promised for the cipher. Modulo $7$: $3 \cdot 5 = 15 \equiv 1$, so $3^{-1} \equiv 5$ and $5^{-1} \equiv 3$. Modulo $10$, however, $4$ has no inverse: $4a'$ is always even, while the numbers that are $1$ more than a multiple of $10$ are odd.</p>
+
+<div class="box thm" data-title="existence and uniqueness of the inverse">
+  <p>An integer $a$ has an inverse modulo $m$ if and only if $\gcd(a,\,m) = 1$. In that case the inverse is unique modulo $m$: any two inverses are congruent, and any number congruent to an inverse is also an inverse. In particular, there is exactly one inverse among the numbers $0, 1, \ldots, m-1$.</p>
+</div>
+
+<div class="box proof">
+  <p>The inverse is a solution of the congruence $ax \equiv 1 \pmod m$. By the previous theorem, this is solvable if and only if $\gcd(a,\,m) \mid 1$, that is, $\gcd(a,\,m) = 1$; in that case the number of solutions modulo $m$ is exactly $\gcd(a,\,m) = 1$, so the solutions form a single residue class.</p>
+  <p>(This can also be seen directly: if $\gcd(a,\,m) = 1$, then by Bézout's identity there are $u$, $v$ with $au + mv = 1$, so $au \equiv 1$. And if $aa' \equiv 1$, that is, $aa' + mk = 1$, then every common divisor of $a$ and $m$ divides $1$.)</p>
+</div>
+
+<p>The inverse “divides” exactly the way we want it to:</p>
+
+<div class="box thm" data-title="dividing with the inverse">
+  <p>If $\gcd(a,\,m) = 1$, then for every integer $b$
+  $$\begin{gathered}ax \equiv b \pmod m\\ \iff x \equiv a^{-1} b \pmod m.\end{gathered}$$</p>
+</div>
+
+<div class="box proof">
+  <p>($\Rightarrow$) Multiply the congruence by $a^{-1}$: $a^{-1}a\,x \equiv a^{-1}b$, and $a^{-1}a \equiv 1$, so $x \equiv a^{-1}b$. ($\Leftarrow$) Multiply by $a$: $ax \equiv a a^{-1} b \equiv b$.</p>
+</div>
+
+<p>In one line this also gives back the cancellation rule we already know: if $ac \equiv bc \pmod m$ and $\gcd(c,\,m) = 1$, then multiplying by $c^{-1}$ gives $a \equiv b$. A few more properties that are easy to check (all modulo $m$, for numbers relatively prime to $m$):</p>
+<ul>
+  <li>$(a^{-1})^{-1} \equiv a$, because $a^{-1} \cdot a \equiv 1$;</li>
+  <li>$(ab)^{-1} \equiv a^{-1} b^{-1}$, because $ab \cdot a^{-1}b^{-1} = (aa^{-1})(bb^{-1}) \equiv 1$;</li>
+  <li>$(-1)^{-1} \equiv -1$ and $1^{-1} \equiv 1$.</li>
+</ul>
+
+<div class="box warn" data-title="$a^{-1}$ is not a fraction">
+  <p>Here the notation $a^{-1}$ does <em>not</em> mean the fraction $\frac1a$, but an integer (more precisely, a residue class): $5^{-1} \equiv 21 \pmod{26}$, but $5^{-1} \equiv 3 \pmod 7$. The same number has different inverses for different moduli—or none at all: $4^{-1}$ modulo $10$ does not exist.</p>
+</div>
+
+<h3>Prime Modulus</h3>
+<p>If $p$ is prime and $p \nmid a$, then $\gcd(a,\,p) = 1$ (the only positive divisors of $p$ are $1$ and $p$). Therefore:</p>
+
+<div class="box cor" data-title="prime modulus">
+  <p>If $p$ is prime, then every number not divisible by $p$ has an inverse modulo $p$. So modulo $p$ we can “divide” by every number not congruent to $0$, just as among the rational numbers.</p>
+</div>
+
+<p>Modulo $11$ the inverses come in pairs: $2 \cdot 6 = 12$, $3 \cdot 4 = 12$, $5 \cdot 9 = 45$, $7 \cdot 8 = 56$, and each of these products is $\equiv 1 \pmod{11}$. Two numbers, $1$ and $10 \equiv -1$, are their own inverses.</p>
+
+<figure class="svg">
+  <svg viewBox="30 0 470 190" role="img" aria-label="The numbers 1, 2, ..., 10 in a row; arcs join the inverse pairs modulo 11: 2 and 6, 5 and 9 above, 3 and 4, 7 and 8 below; 1 and 10 are circled because they are their own inverses">
+    <g fill="none" stroke-width="2.2">
+      <path d="M 104 84 A 80 52 0 0 1 264 84" stroke="var(--blue)"/>
+      <path d="M 224 84 A 80 52 0 0 1 384 84" stroke="var(--blue)"/>
+      <path d="M 144 112 A 20 22 0 0 0 184 112" stroke="var(--orange)"/>
+      <path d="M 304 112 A 20 22 0 0 0 344 112" stroke="var(--orange)"/>
+      <circle cx="64" cy="98" r="15" stroke="var(--red)"/>
+      <circle cx="424" cy="98" r="15" stroke="var(--red)"/>
+    </g>
+    <g font-size="20" fill="currentColor" text-anchor="middle">
+      <text x="64" y="104">1</text><text x="104" y="104">2</text><text x="144" y="104">3</text><text x="184" y="104">4</text><text x="224" y="104">5</text>
+      <text x="264" y="104">6</text><text x="304" y="104">7</text><text x="344" y="104">8</text><text x="384" y="104">9</text><text x="424" y="104">10</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <text x="184" y="24" fill="var(--blue)">2 · 6 = 12</text>
+      <text x="324" y="24" fill="var(--blue)">5 · 9 = 45</text>
+      <text x="164" y="160" fill="var(--orange)">3 · 4 = 12</text>
+      <text x="324" y="160" fill="var(--orange)">7 · 8 = 56</text>
+      <text x="64" y="140" fill="var(--red)">1 · 1</text>
+      <text x="424" y="140" fill="var(--red)">10 · 10 = 100</text>
+    </g>
+    <text x="265" y="186" font-size="15" text-anchor="middle" fill="var(--fg-muted)">each product is congruent to 1 modulo 11</text>
+  </svg>
+  <figcaption>The inverse pairs modulo $11$. Every number from $1$ to $10$ appears in exactly one pair; $1$ and $10 \equiv -1$ are paired with themselves.</figcaption>
+</figure>
+
+<h3>Finding the Inverse with the Euclidean Algorithm</h3>
+<p>For a small modulus the inverse can be found by trial and error. For larger numbers the proof of Bézout's identity gives a recipe: using the Euclidean algorithm we write $1$ in the form $au + mv$, and $u$ is the inverse. An important simplification: <strong>modulo $m$ the term $mv$ disappears</strong>, so it is enough to keep track of the coefficient of $a$. In the “forward” table we learned for linear Diophantine equations, each row contains a remainder $r$ and a coefficient $v$ such that
+$$r \equiv v \cdot a \pmod m$$
+holds. The first two rows are $m \equiv 0 \cdot a$ and $a \equiv 1 \cdot a$. If the next remainder is $r = r' - q\,r''$ (from the previous two rows), then the coefficient is $v = v' - q\,v''$.</p>
+
+<div class="box example" data-title="inverse with the Euclidean algorithm">
+  <p><strong>Problem.</strong> Find the inverse of $43$ modulo $120$, and solve the congruence $43x \equiv 7 \pmod{120}$.</p>
+  <p><strong>Solution.</strong> The table (the second column is the division with remainder, the third is the coefficient):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>from</th><th>$v$ (i.e., $r \equiv v \cdot 43$)</th></tr></thead>
+    <tbody>
+      <tr><td>$120$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$43$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$34$</td><td>$120 - 2 \cdot 43$</td><td>$0 - 2 \cdot 1 = -2$</td></tr>
+      <tr><td>$9$</td><td>$43 - 1 \cdot 34$</td><td>$1 - 1 \cdot (-2) = 3$</td></tr>
+      <tr><td>$7$</td><td>$34 - 3 \cdot 9$</td><td>$-2 - 3 \cdot 3 = -11$</td></tr>
+      <tr><td>$2$</td><td>$9 - 1 \cdot 7$</td><td>$3 - 1 \cdot (-11) = 14$</td></tr>
+      <tr><td>$1$</td><td>$7 - 3 \cdot 2$</td><td>$-11 - 3 \cdot 14 = -53$</td></tr>
+    </tbody>
+  </table>
+  <p>By the last row, $43 \cdot (-53) \equiv 1 \pmod{120}$, so $43^{-1} \equiv -53 \equiv 67 \pmod{120}$. <em>Check:</em> $43 \cdot 67 = 2881 = 24 \cdot 120 + 1$ ✓.</p>
+  <p>By the theorem on dividing with the inverse, the solution of the congruence is
+  $$x \equiv 67 \cdot 7 = 469 \equiv 109 \pmod{120}.$$
+  <em>Check:</em> $43 \cdot 109 = 4687 = 39 \cdot 120 + 7$ ✓.</p>
+  <p><strong>What should we watch out for?</strong> If at the end of the algorithm the last nonzero remainder is not $1$ but some $d \gt 1$, then $\gcd(a,\,m) = d$, and the inverse does not exist. The table is still useful: its last row has the form $d \equiv v \cdot a$, and if $d \mid b$, then $x \equiv v \cdot \frac{b}{d}$ is a solution of the congruence $ax \equiv b$.</p>
+</div>
+
+<div class="box history">
+  <p>The solution of equations of the form $ax - by = 1$ based on the Euclidean algorithm was described in detail by the French mathematician Claude-Gaspard Bachet de Méziriac at the beginning of the 17th century, in his book of recreational number puzzles. The method itself can essentially be found already in the work of ancient Indian mathematicians (Aryabhata, 5th–6th century); it was called the “pulverizer” (kuttaka), because it “grinds” large numbers “to powder” step by step.</p>
+</div>
+
+<h3>Clever Shortcuts</h3>
+<p>In a competition it is often faster not to run the algorithm mechanically, but to use the fact that in a congruence any number may be replaced by one congruent to it.</p>
+
+<div class="box method" data-title="solving a linear congruence quickly">
+  <ol>
+    <li><strong>Small representatives.</strong> Replace $a$ and $b$ by congruent numbers of small absolute value, possibly negative.</li>
+    <li><strong>Shifting $b$.</strong> Add multiples of $m$ to the right-hand side until you get a number divisible by $a$ (or by a common factor of it), then cancel—but only by a factor relatively prime to $m$!</li>
+    <li><strong>A good multiplier.</strong> Multiply by a number $c$ relatively prime to $m$ for which $ca \equiv \pm 1$, or at least small (look for a multiple of $a$ close to a multiple of $m$).</li>
+    <li><strong>Swapping roles.</strong> $ax \equiv b \pmod m$ if and only if $ax = b + my$; looking at this modulo $a$ gives $my \equiv -b \pmod a$—a congruence in $y$ with a smaller modulus. (This is just one step of the Euclidean algorithm.)</li>
+    <li><strong>Check</strong> by substitution—always.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="three shortcuts">
+  <p><strong>(a)</strong> $7x \equiv 3 \pmod{19}$. Adding $19$ to the right-hand side repeatedly: $3, 22, 41, 60, 79, 98$, and $98 = 7 \cdot 14$. So $7x \equiv 7 \cdot 14$, and since $\gcd(7,\,19) = 1$, we may cancel: $x \equiv 14 \pmod{19}$. <em>Check:</em> $7 \cdot 14 = 98 = 5 \cdot 19 + 3$ ✓.</p>
+  <p><strong>(b)</strong> $17x \equiv 5 \pmod{30}$. We notice that $17 \cdot 7 = 119 = 120 - 1 \equiv -1 \pmod{30}$. Since $7$ is relatively prime to $30$, multiplying by $7$ gives an equivalent congruence:
+  $$\begin{gathered}-x \equiv 35 \equiv 5 \pmod{30},\\ \text{that is,}\quad x \equiv -5 \equiv 25 \pmod{30}.\end{gathered}$$
+  <em>Check:</em> $17 \cdot 25 = 425 = 14 \cdot 30 + 5$ ✓.</p>
+  <p><strong>(c)</strong> $12x \equiv 9 \pmod{35}$. Both sides are divisible by $3$, and $\gcd(3,\,35) = 1$, so we may cancel (the modulus stays the same!): $4x \equiv 3 \pmod{35}$. Shifting the right-hand side: $3 + 35 = 38$, $38 + 35 = 73$, $73 + 35 = 108 = 4 \cdot 27$, so $x \equiv 27 \pmod{35}$. <em>Check:</em> $12 \cdot 27 = 324 = 9 \cdot 35 + 9$ ✓.</p>
+  <p><strong>How could we come up with this?</strong> In part (b) the question was: which multiple of $17$ lies close to a multiple of $30$? $17 \cdot 7 = 119$ and $120$ are neighbors. Looking for such an “almost multiple” often gives the inverse in a single step: $17^{-1} \equiv -7 \equiv 23 \pmod{30}$.</p>
+</div>
+
+<div class="box warn" data-title="multiply or cancel only by a number relatively prime to the modulus">
+  <p>If we multiply a congruence by a number that is not relatively prime to the modulus, extraneous solutions may appear. Multiplying the congruence $x \equiv 1 \pmod 6$ by $2$ gives $2x \equiv 2 \pmod 6$, and $x = 4$ is a solution of this one but not of the original. In part (c), cancelling $3$ was fine because $\gcd(3,\,35) = 1$; for $12x \equiv 9 \pmod{36}$, the same step would also change the modulus.</p>
+</div>
+
+<h2>Applications: A Diophantine Equation and a Cipher</h2>
+
+<div class="box example" data-title="a Diophantine equation via congruences">
+  <p><strong>Problem.</strong> Solve the equation $47x + 30y = 5$ in integers.</p>
+  <p><strong>Solution.</strong> Look at the equation modulo $30$: the term $30y$ disappears, and $47 \equiv 17$, so
+  $$17x \equiv 5 \pmod{30}.$$
+  We already solved this in part (b) of the previous example: $x \equiv 25 \pmod{30}$, that is, $x = 25 + 30t$. Substituting back,
+  $$\begin{aligned}
+  30y &= 5 - 47(25 + 30t)\\
+  &= -1170 - 1410t,
+  \end{aligned}$$
+  so $y = -39 - 47t$. Hence all solutions are $x = 25 + 30t$, $y = -39 - 47t$ ($t \in \Z$).</p>
+  <p><strong>Comparison.</strong> In the lesson on linear Diophantine equations we solved the same equation by six lines of back-substitution and obtained the solution $x_0 = -35$, $y_0 = 55$. It also belongs to the family above ($t = -2$). The congruence is shorter because it simply “zeroes out” one of the unknowns, and in the remaining congruence we can freely switch to smaller numbers.</p>
+</div>
+
+<div class="box example" data-title="breaking the cipher">
+  <p><strong>Problem.</strong> Decode the message FPWQC from the introduction, and show that the key $13x + 8$ cannot be used.</p>
+  <p><strong>Solution.</strong> For the $x$ belonging to the secret letter $y$ we have $5x \equiv y - 8 \pmod{26}$. Since $5^{-1} \equiv 21$, by the theorem on dividing with the inverse
+  $$x \equiv 21\,(y - 8) \pmod{26}.$$
+  The letters:</p>
+  <ul>
+    <li>$\mathrm{F} = 5$: $21 \cdot (-3) = -63 = -3 \cdot 26 + 15$, so $x = 15$, that is, P;</li>
+    <li>$\mathrm{P} = 15$: $21 \cdot 7 = 147 = 5 \cdot 26 + 17$, that is, R;</li>
+    <li>$\mathrm{W} = 22$: $21 \cdot 14 = 294 = 11 \cdot 26 + 8$, that is, I;</li>
+    <li>$\mathrm{Q} = 16$: $21 \cdot 8 = 168 = 6 \cdot 26 + 12$, that is, M;</li>
+    <li>$\mathrm{C} = 2$: $21 \cdot (-6) = -126 = -5 \cdot 26 + 4$, that is, E.</li>
+  </ul>
+  <p>The message is: PRIME.</p>
+  <p>For the key $13x + 8$ we have $\gcd(13,\,26) = 13$, and the remainder of $13x$ can only be $0$ or $13$ ($0$ for even $x$, $13$ for odd $x$). So the $26$ letters are sent to just two letters (I and V), and decoding is impossible. In general, the key $ax + c$ works if and only if the encoding sends different letters to different letters—and by the theorem in the next section, this is guaranteed exactly when $\gcd(a,\,26) = 1$.</p>
+</div>
+
+<h2>Complete and Reduced Residue Systems</h2>
+<p>One of the most powerful features of congruences is that a statement need not be proved for all integers, only for one representative of each residue class. For this we must say precisely when a set of numbers “covers” every class.</p>
+
+<div class="box def" data-title="complete residue system">
+  <p>A set $\{r_1, r_2, \ldots, r_m\}$ of integers is a <strong>complete residue system modulo $m$</strong> if it contains exactly one element from each residue class modulo $m$; in other words, every integer is congruent modulo $m$ to exactly one of its elements.</p>
+</div>
+
+<p>For example, $\{0, 1, 2, 3, 4\}$, $\{0, \pm1, \pm2\}$, and $\{10, 6, -3, 13, 4\}$ are all complete residue systems modulo $5$ (the remainders are $0, 1, 2, 3, 4$, respectively). Whether a set is a complete residue system can be decided by a simple count:</p>
+
+<div class="box thm" data-title="criterion for a complete residue system">
+  <p>If $m$ integers are pairwise incongruent modulo $m$, then they form a complete residue system.</p>
+</div>
+
+<div class="box proof">
+  <p>Each number belongs to a residue class, and since the numbers are pairwise incongruent, these classes are distinct. So we get $m$ distinct classes. There are only $m$ classes modulo $m$ altogether, so exactly one number comes from each class.</p>
+</div>
+
+<p>Now comes one of the most frequently used theorems of the lesson: multiplying a complete residue system by a number relatively prime to the modulus (and shifting it by any number) gives a complete residue system again.</p>
+
+<div class="box thm" data-title="linear image of a complete residue system">
+  <p>Let $\gcd(a,\,m) = 1$, let $c$ be any integer, and let $\{r_1, \ldots, r_m\}$ be a complete residue system modulo $m$. Then
+  $$\{a r_1 + c,\ a r_2 + c,\ \ldots,\ a r_m + c\}$$
+  is also a complete residue system modulo $m$. In particular, the map $x \mapsto (ax + c) \bmod m$ is a <strong>permutation</strong> of the set $\{0, 1, \ldots, m-1\}$: it takes every remainder exactly once.</p>
+</div>
+
+<div class="box proof">
+  <p>By the criterion, it suffices to show that the $m$ numbers are pairwise incongruent. If $a r_i + c \equiv a r_j + c \pmod m$, then subtracting $c$ gives $a r_i \equiv a r_j$, and multiplying by $a^{-1}$ gives $r_i \equiv r_j$. Two different elements of a complete residue system are not congruent, so $i = j$.</p>
+  <p>For the second statement, apply this to the system $\{0, 1, \ldots, m-1\}$: the remainders $(ax + c) \bmod m$ are all distinct, and each lies among $0, \ldots, m - 1$, so they are exactly these numbers, in some order.</p>
+</div>
+
+<p>If $\gcd(a,\,m) = d \gt 1$, then the map is not a permutation: by the first theorem, $ax \equiv b$ is solvable only when $d \mid b$, and then it has $d$ solutions. For example, modulo $12$:</p>
+
+<table class="compact">
+  <thead><tr><th>$x$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th><th>$10$</th><th>$11$</th></tr></thead>
+  <tbody>
+    <tr><th>$5x \bmod 12$</th><td>$0$</td><td>$5$</td><td>$10$</td><td>$3$</td><td>$8$</td><td>$1$</td><td>$6$</td><td>$11$</td><td>$4$</td><td>$9$</td><td>$2$</td><td>$7$</td></tr>
+    <tr><th>$8x \bmod 12$</th><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+
+<p>In the first row every remainder appears exactly once; in the second, only the multiples of $4$ appear, each four times. This is also the secret behind the good and bad keys of the affine cipher.</p>
+
+<h3>Reduced Residue Systems</h3>
+<p>Being relatively prime to $m$ is a property of the residue class: if $x' \equiv x \pmod m$, then $x' = x + km$, and the common divisors of $x$ and $m$ are the same as the common divisors of $x + km$ and $m$ (a common divisor divides every linear combination). Hence
+$$\gcd(x + km,\,m) = \gcd(x,\,m).$$
+So it makes sense to say that a residue class is <em>relatively prime</em> to $m$. Modulo $12$ the classes $[1]$, $[5]$, $[7]$, and $[11]$ are, and the others are not.</p>
+
+<div class="box def" data-title="reduced residue system">
+  <p>A set of integers is a <strong>reduced residue system modulo $m$</strong> if it contains exactly one element from each residue class relatively prime to $m$, and no other elements. Equivalently: its elements are relatively prime to $m$ and pairwise incongruent, and every integer relatively prime to $m$ is congruent to one of them.</p>
+</div>
+
+<p>We get a reduced residue system from a complete one by deleting the elements that are not relatively prime to $m$. Examples:</p>
+<ul>
+  <li>modulo $12$: $\{1, 5, 7, 11\}$, or symmetrically $\{\pm 1, \pm 5\}$, or even $\{13, 5, -5, 35\}$;</li>
+  <li>modulo $p$ (prime): $\{1, 2, \ldots, p - 1\}$—every nonzero remainder;</li>
+  <li>modulo $26$: the odd numbers except $13$: $\{1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25\}$—exactly the $12$ good multipliers of the affine cipher.</li>
+</ul>
+<p>A reduced residue system always has the same number of elements: the number of classes relatively prime to $m$, that is, the number of integers $1 \le j \le m$ with $\gcd(j,\,m) = 1$. For now we simply denote this number by $k_m$ (for example, $k_{12} = 4$, $k_{26} = 12$, and for a prime, $k_p = p - 1$). Computing it is the subject of a later lesson, where it also gets its own name.</p>
+
+<p>Reduced systems also have a simple criterion and a “multiplication” theorem. For this we first need a lemma.</p>
+
+<div class="box lemma">
+  <p>If $\gcd(a,\,m) = 1$ and $\gcd(r,\,m) = 1$, then $\gcd(ar,\,m) = 1$.</p>
+</div>
+
+<div class="box proof">
+  <p>Both numbers have inverses modulo $m$, and $ar \cdot a^{-1} r^{-1} \equiv 1$. So $ar$ also has an inverse, and by the theorem on the existence of the inverse, $\gcd(ar,\,m) = 1$.</p>
+</div>
+
+<div class="box thm" data-title="reduced residue systems">
+  <ol>
+    <li>If $k_m$ integers are all relatively prime to $m$ and pairwise incongruent modulo $m$, then they form a reduced residue system.</li>
+    <li>If $\gcd(a,\,m) = 1$ and $\{r_1, \ldots, r_{k_m}\}$ is a reduced residue system modulo $m$, then so is $\{a r_1, \ldots, a r_{k_m}\}$.</li>
+    <li>If $\{r_1, \ldots, r_{k_m}\}$ is a reduced residue system, then so are their inverses $\{r_1^{-1}, \ldots, r_{k_m}^{-1}\}$.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>1. The numbers fall into $k_m$ distinct classes relatively prime to $m$. There are $k_m$ such classes altogether, so each of them received exactly one number.</p>
+  <p>2. By the lemma, every $a r_i$ is relatively prime to $m$. They are pairwise incongruent, because multiplying $a r_i \equiv a r_j$ by $a^{-1}$ gives $r_i \equiv r_j$, that is, $i = j$. By part 1, we get a reduced residue system.</p>
+  <p>3. Every $r_i^{-1}$ is relatively prime to $m$ (because it has an inverse too, namely $r_i$ itself). If $r_i^{-1} \equiv r_j^{-1}$, then taking the inverse of both sides gives $r_i \equiv r_j$, so $i = j$. Again part 1 completes the proof.</p>
+</div>
+
+<p>Part 2 means the same as for complete systems: if $\gcd(a,\,m) = 1$, then $x \mapsto ax$ also <em>permutes</em> the remainders relatively prime to $m$. Modulo $12$: $5 \cdot \{1, 5, 7, 11\} = \{5, 25, 35, 55\}$, with remainders $\{5, 1, 11, 7\}$—the same four numbers in a different order.</p>
+
+<p>In the next figure a frog hops around a circle of $m$ stones: it starts from $0$ and moves $k$ stones forward with each hop. After the $j$th hop it sits on stone $jk \bmod m$, so the stones it visits are exactly the values of the map $x \mapsto kx \bmod m$.</p>
+
+<figure class="geo" data-bbox="-5,6.5,5,-5.4" data-hint="Set m and k. When does the frog visit every stone? Try, for example, k = 5, 8, 9 with m = 12.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14, ts = narrow ? 12 : 16;
+    const sopt = (name, col) => ({name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: col, strokeColor: col, highline: {strokeColor: col}, label: {fontSize: ts, strokeColor: C.fg}});
+    const sm = b.create('slider', [[-4.5, 5.9], [0.5, 5.9], [3, 12, 24]], sopt('m', C.blue));
+    const sk = b.create('slider', [[-4.5, 5.1], [0.5, 5.1], [1, 5, 23]], sopt('k', C.red));
+    const M = () => Math.round(sm.Value()), K = () => Math.round(sk.Value());
+    const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
+    const D = () => gcd(K(), M());
+    const cx = 0, cy = -0.9, R = 3.25;
+    const th = (i) => Math.PI / 2 - 2 * Math.PI * i / M();
+    const px = (i) => cx + R * Math.cos(th(i)), py = (i) => cy + R * Math.sin(th(i));
+    b.create('circle', [[cx, cy], R], {...fx, strokeColor: C.muted, strokeWidth: 1, dash: 2});
+    for (let j = 0; j < 24; j++) {
+      const s = () => (j * K()) % M(), t = () => ((j + 1) * K()) % M();
+      const P = b.create('point', [() => px(s()), () => py(s())], {...fx, visible: false, name: '', withLabel: false});
+      const Q = b.create('point', [() => px(t()), () => py(t())], {...fx, visible: false, name: '', withLabel: false});
+      b.create('segment', [P, Q], {...fx, visible: () => j < M() / D(), strokeColor: C.blue, strokeWidth: 2});
+    }
+    for (let i = 0; i < 24; i++) {
+      const vis = () => i < M(), on = () => i % D() === 0;
+      b.create('point', [() => px(i), () => py(i)], {...fx, name: '', withLabel: false, visible: vis,
+        size: () => (on() ? 5 : 3), fillColor: () => (on() ? C.red : C.gray), strokeColor: () => (on() ? C.red : C.gray)});
+      b.create('text', [() => cx + (R + 0.55) * Math.cos(th(i)), () => cy + (R + 0.55) * Math.sin(th(i)), String(i)], {...fx,
+        visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: () => (on() ? C.fg : C.muted)});
+    }
+    b.create('text', [-4.6, 4.2, () => 'gcd(' + K() + ', ' + M() + ') = ' + D() + ', stones visited: ' + (M() / D()) + ' / ' + M()],
+      {...fx, anchorY: 'middle', fontSize: ts, strokeColor: () => (D() === 1 ? C.green : C.red)});
+  </script>
+  <figcaption>The frog's path. If $\gcd(k,\,m) = 1$, the frog lands on every stone exactly once in $m$ hops (the blue lines draw a “star”). If $d = \gcd(k,\,m) \gt 1$, it lands only on the multiples of $d$, and it is back at $0$ after just $m/d$ hops.</figcaption>
+</figure>
+
+<p>The permuting property is often used by computing a sum or a product in two ways: once over the original system and once over the “shuffled” one. Here is a classic example, which in addition uses the permutation given by the inverses.</p>
+
+<div class="box example" data-title="the numerator of the harmonic sum">
+  <p><strong>Problem.</strong> Let $p \ge 3$ be a prime. Prove that if the sum
+  $$1 + \frac12 + \frac13 + \ldots + \frac{1}{p-1}$$
+  is written as a fraction in lowest terms, then its numerator is divisible by $p$. (For example, $p = 5$: $\frac{25}{12}$; $p = 7$: $\frac{49}{20}$.)</p>
+  <p><strong>How could we come up with this?</strong> We want to say something about the numerator of the fraction modulo $p$. We cannot treat fractions directly as remainders, but modulo $p$ the “role” of $\frac1k$ is played by the inverse $k^{-1}$. And $k \mapsto k^{-1}$ is a permutation of the reduced system $\{1, \ldots, p-1\}$, so the sum of the inverses is the same as the sum of the numbers.</p>
+  <p><strong>Solution.</strong> Let $N = 1 \cdot 2 \cdot \ldots \cdot (p - 1)$ be the common denominator. Then
+  $$1 + \frac12 + \ldots + \frac{1}{p-1} = \frac{S}{N}, \qquad S = \sum_{k=1}^{p-1} \frac{N}{k},$$
+  where every $\frac{N}{k}$ is an integer. We show two things: $p \mid S$, and from this, $p$ also divides the numerator of the fraction in lowest terms.</p>
+  <p><em>Step 1: $p \mid S$.</em> Since $k \cdot \frac{N}{k} = N$, multiplying by $k^{-1}$ (modulo $p$) gives $\frac{N}{k} \equiv N \cdot k^{-1} \pmod p$. Summing,
+  $$S \equiv N \cdot \sum_{k=1}^{p-1} k^{-1} \pmod p.$$
+  If each $k^{-1}$ is chosen from the numbers $1, \ldots, p - 1$, then by part 3 of the theorem on reduced residue systems, the inverses are the same numbers in a different order. Therefore
+  $$\begin{aligned}\sum_{k=1}^{p-1} k^{-1} &\equiv \sum_{k=1}^{p-1} k = \frac{(p-1)\,p}{2}\\[6pt] &= p \cdot \frac{p-1}{2} \equiv 0 \pmod p,\end{aligned}$$
+  since $p$ is odd, so $\frac{p-1}{2}$ is an integer. Hence $p \mid S$.</p>
+  <p><em>Step 2: the fraction in lowest terms.</em> Let $\frac{S}{N} = \frac{A}{B}$ be the fraction in lowest terms; then $S \cdot B = A \cdot N$. Since $p \mid S$, we get $p \mid A \cdot N$. Every factor of $N$ is less than $p$, and so are its prime factors, hence $\gcd(p,\,N) = 1$. By the theorem “if $p \mid AN$ and $\gcd(p,\,N) = 1$, then $p \mid A$,” we get $p \mid A$.</p>
+</div>
+
+<details class="more"><summary>Going further: Wolstenholme's theorem</summary>
+  <p>The examples ($\frac{25}{12}$, $\frac{49}{20}$, and for $p = 11$, $\frac{7381}{2520}$, where $7381 = 11^2 \cdot 61$) suggest more: the numerator is even divisible by $p^2$. This is indeed true for every prime $p \ge 5$—it is Joseph Wolstenholme's theorem of $1862$. The proof needs a finer computation than what we have learned here (pairing $\frac{1}{k} + \frac{1}{p-k}$ and studying the sum $\sum k^{-2}$ modulo $p$; one of the problems in the problem set is about the latter).</p>
+</details>
+
+<h2>Simple Systems of Congruences</h2>
+<p>Often several congruences have to hold at the same time. We deal with two simple types: one unknown with different moduli, and two unknowns with the same prime modulus. Both can be reduced to a single linear congruence.</p>
+
+<h3>One Unknown, Several Moduli: Substitution</h3>
+<p>The idea: write all solutions of the first congruence in terms of a parameter, and substitute this into the second. This gives a linear congruence for the parameter.</p>
+
+<div class="box example" data-title="Sunzi's problem">
+  <p><strong>Problem.</strong> Which number leaves remainder $2$ when divided by $3$, remainder $3$ when divided by $5$, and remainder $2$ when divided by $7$? (A Chinese problem from the book <em>Sunzi Suanjing</em>, 3rd–5th century CE.)</p>
+  <p><strong>Solution.</strong> The conditions are $x \equiv 2 \pmod 3$, $x \equiv 3 \pmod 5$, $x \equiv 2 \pmod 7$.</p>
+  <p>By the first, $x = 3k + 2$ ($k \in \Z$). Substituting into the second gives $3k + 2 \equiv 3 \pmod 5$, that is, $3k \equiv 1 \pmod 5$. Since $3 \cdot 2 = 6 \equiv 1$, we get $k \equiv 2 \pmod 5$, that is, $k = 5j + 2$, and
+  $$x = 3(5j + 2) + 2 = 15j + 8.$$
+  So the first two conditions together mean $x \equiv 8 \pmod{15}$. Substituting into the third gives $15j + 8 \equiv 2 \pmod 7$; here $15 \equiv 1$ and $8 \equiv 1$, so $j + 1 \equiv 2$, $j \equiv 1 \pmod 7$, that is, $j = 7t + 1$, and
+  $$x = 15(7t + 1) + 8 = 105t + 23.$$
+  The solutions are $x \equiv 23 \pmod{105}$; the smallest positive one is $23$. <em>Check:</em> $23 = 7 \cdot 3 + 2 = 4 \cdot 5 + 3 = 3 \cdot 7 + 2$ ✓.</p>
+  <p><strong>What should we watch out for?</strong> At each step we solved a linear congruence, and for this the coefficient ($3$ and then $15$) had to be invertible with respect to the next modulus. That was the case here, because the moduli $3$, $5$, $7$ are pairwise relatively prime. Why this always works, and what happens when the moduli are not relatively prime, is the subject of the lesson on the Chinese remainder theorem.</p>
+</div>
+
+<div class="box note">
+  <p>Substitution also reveals when there is no solution. In the system $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 6$, from $x = 4k + 1$ we get $4k + 1 \equiv 2 \pmod 6$, that is, $4k \equiv 1 \pmod 6$—which is unsolvable, because $\gcd(4,\,6) = 2 \nmid 1$. (Directly: by the first condition $x$ is odd, by the second it is even.)</p>
+</div>
+
+<h3>Two Unknowns, Prime Modulus: Elimination</h3>
+<p>Modulo a prime every nonzero number has an inverse, so with two unknowns we can also eliminate one of them: either express it from one congruence and substitute into the other, or multiply the two congruences by suitable numbers (not divisible by $p$) and subtract them so that one unknown drops out. Either way, a linear congruence in one unknown remains. The only rule: multiply a congruence only by a number not divisible by $p$, because only then can the step be reversed.</p>
+
+<div class="box example" data-title="a system in two unknowns">
+  <p><strong>Problem.</strong> Solve the following system modulo $7$:
+  $$\begin{aligned}
+  2x + 3y &\equiv 6 \pmod 7,\\
+  5x + y &\equiv 6 \pmod 7.
+  \end{aligned}$$</p>
+  <p><strong>Solution.</strong> From the second congruence, $y \equiv 6 - 5x$. Substituting this into the first gives
+  $$\begin{gathered}2x + 18 - 15x \equiv 6,\\ \text{that is,}\quad {-13}x \equiv -12 \pmod 7.\end{gathered}$$
+  Since $-13 \equiv 1$ and $-12 \equiv 2 \pmod 7$, this says $x \equiv 2$. Then $y \equiv 6 - 10 = -4 \equiv 3$. The only solution of the system modulo $7$ is $x \equiv 2$, $y \equiv 3$. <em>Check:</em> $4 + 9 = 13 \equiv 6$ ✓, $10 + 3 = 13 \equiv 6$ ✓.</p>
+  <p><strong>What should we watch out for?</strong> At the end of the elimination a congruence $cx \equiv e$ remains. If $c \not\equiv 0$, there is exactly one solution. If $c \equiv 0$, the system is either inconsistent or has infinitely many solutions (seven modulo $7$). For example, in the system $2x + 3y \equiv 1$, $5x + 4y \equiv 2$, the left side of the second is congruent to $6$ times the first ($12x + 18y \equiv 5x + 4y$), but the right side is not ($6 \not\equiv 2$): there is no solution.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="the number of solutions">
+  <p>Dividing the congruence $20x \equiv 28 \pmod{72}$ by $4$ gives $x \equiv 5 \pmod{18}$. If the problem asks for the number of solutions <em>modulo $72$</em>, the answer is $4$ (namely $5, 23, 41, 59$), not $1$. Always be clear about which modulus you are working with.</p>
+</div>
+
+<div class="box warn" data-title="an inverse that does not exist">
+  <p>You may use the inverse only when $\gcd(a,\,m) = 1$. The congruence $4x \equiv 6 \pmod{10}$ cannot be “multiplied by $4^{-1}$.” Correctly: $d = 2 \mid 6$, so $2x \equiv 3 \pmod 5$, $x \equiv 4 \pmod 5$, and modulo $10$ there are two solutions: $4$ and $9$.</p>
+</div>
+
+<div class="box warn" data-title="residue systems: exactly one from each class">
+  <p>The elements of $\{1, 5, 13, 17\}$ are all relatively prime to $12$, yet it is not a reduced residue system modulo $12$, because $13 \equiv 1$ and $17 \equiv 5$, while the classes of $7$ and $11$ are missing. For $m \ge 2$, $0$ (or any number congruent to it) is never an element of a reduced system, since $\gcd(0,\,m) = m$. And for even $m$, $\{2r_1, \ldots, 2r_m\}$ is not a complete system: the multiplier is not relatively prime to the modulus.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which of these congruences are solvable? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$6x \equiv 9 \pmod{15}$</li>
+    <li>$10x \equiv 4 \pmod{25}$</li>
+    <li data-correct>$14x \equiv 7 \pmod{21}$</li>
+    <li>$12x \equiv 20 \pmod{18}$</li>
+  </ul>
+  <details class="hint"><p>For each one, compute $\gcd(a,\,m)$ and check whether it divides the right-hand side.</p></details>
+  <details class="solution"><p>By the theorem, the condition is $\gcd(a,\,m) \mid b$.</p>
+  <ul>
+    <li>$\gcd(6,\,15) = 3 \mid 9$: solvable, with three solutions modulo $15$ ($2x \equiv 3 \pmod 5$, that is, $x \equiv 4, 9, 14$).</li>
+    <li>$\gcd(10,\,25) = 5 \nmid 4$: not solvable.</li>
+    <li>$\gcd(14,\,21) = 7 \mid 7$: solvable, with seven solutions modulo $21$ ($2x \equiv 1 \pmod 3$, that is, $x \equiv 2 \pmod 3$).</li>
+    <li>$\gcd(12,\,18) = 6 \nmid 20$: not solvable.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Solve the congruence $7x \equiv 5 \pmod{12}$. Enter the solution with $0 \le x \le 11$.</p>
+  <div class="check" data-answer="11" data-label="$x =$"></div>
+  <details class="hint"><p>What is $7 \cdot 7$ modulo $12$? Or: $7 \equiv -5$.</p></details>
+  <details class="solution"><p>$\gcd(7,\,12) = 1$, so there is a single solution. <em>First way:</em> $7 \cdot 7 = 49 = 4 \cdot 12 + 1$, so $7^{-1} \equiv 7$, and $x \equiv 7 \cdot 5 = 35 \equiv 11 \pmod{12}$. <em>Second way:</em> $7 \equiv -5$, so the congruence is $-5x \equiv 5$; since $\gcd(5,\,12) = 1$, we may cancel $5$: $-x \equiv 1$, $x \equiv -1 \equiv 11$. <em>Check:</em> $7 \cdot 11 = 77 = 6 \cdot 12 + 5$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1" data-tag="IMO 1959/1">
+  <p>(a) Prove that the fraction $\dfrac{21n + 4}{14n + 3}$ is irreducible for every natural number $n$.</p>
+  <p>(b) Which number is the inverse of $14n + 3$ modulo $21n + 4$? Give the answer between $1$ and $10$ that does not depend on $n$.</p>
+  <div class="check" data-answer="3" data-label="inverse:"></div>
+  <details class="hint"><p>Look for integers $u$, $v$ such that $n$ drops out of $u(14n + 3) + v(21n + 4)$.</p></details>
+  <details class="solution"><p>(a) $42$ is a common multiple of $14$ and $21$, so it is worth taking $3$ times one and $2$ times the other:
+  $$\begin{aligned}&3(14n + 3) - 2(21n + 4)\\ &\quad= 42n + 9 - 42n - 8 = 1.\end{aligned}$$
+  Any common divisor of the two numbers divides this linear combination, that is, $1$, so $\gcd(21n + 4,\,14n + 3) = 1$, and the fraction is irreducible.</p>
+  <p>(b) Reading the same equality modulo $21n + 4$: $3 \cdot (14n + 3) \equiv 1$. So the inverse of $14n + 3$ is $3$, for every $n$. (Similarly, $(21n + 4) \cdot (-2) \equiv 1 \pmod{14n + 3}$.) Part (a) was essentially finding an inverse.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>(a) Find all solutions of the congruence $12x \equiv 18 \pmod{30}$ in the range $0 \le x \le 29$ (separated by semicolons). (b) How many solutions are there among the integers $1 \le x \le 1000$?</p>
+  <div class="check" data-type="set" data-answer="4;9;14;19;24;29" data-label="(a)"></div>
+  <div class="check" data-answer="200" data-label="(b)"></div>
+  <details class="solution"><p>(a) $d = \gcd(12,\,30) = 6$, and $6 \mid 18$, so there are six solutions modulo $30$. Dividing all three numbers by $6$ gives $2x \equiv 3 \pmod 5$. Shifting the right-hand side, $3 \equiv 8$, so $2x \equiv 8$, and since $\gcd(2,\,5) = 1$, $x \equiv 4 \pmod 5$. Modulo $30$: $x \in \{4, 9, 14, 19, 24, 29\}$. <em>Check:</em> $12 \cdot 4 = 48 = 30 + 18$ ✓.</p>
+  <p>(b) The solutions are the numbers of the form $x = 5j + 4$. The condition $1 \le 5j + 4 \le 1000$ holds for $j = 0, 1, \ldots, 199$ ($5 \cdot 199 + 4 = 999$), so there are $200$ solutions.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Find the inverse of $89$ modulo $233$ (the value between $0$ and $232$).</p>
+  <div class="check" data-answer="144" data-label="$89^{-1} \equiv$"></div>
+  <details class="hint"><p>Run the Euclidean algorithm and keep track only of the coefficient of $89$. Familiar numbers will show up.</p></details>
+  <details class="solution"><p>The table ($r \equiv v \cdot 89 \pmod{233}$):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>from</th><th>$v$</th></tr></thead>
+    <tbody>
+      <tr><td>$233$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$89$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$55$</td><td>$233 - 2 \cdot 89$</td><td>$-2$</td></tr>
+      <tr><td>$34$</td><td>$89 - 55$</td><td>$3$</td></tr>
+      <tr><td>$21$</td><td>$55 - 34$</td><td>$-5$</td></tr>
+      <tr><td>$13$</td><td>$34 - 21$</td><td>$8$</td></tr>
+      <tr><td>$8$</td><td>$21 - 13$</td><td>$-13$</td></tr>
+      <tr><td>$5$</td><td>$13 - 8$</td><td>$21$</td></tr>
+      <tr><td>$3$</td><td>$8 - 5$</td><td>$-34$</td></tr>
+      <tr><td>$2$</td><td>$5 - 3$</td><td>$55$</td></tr>
+      <tr><td>$1$</td><td>$3 - 2$</td><td>$-89$</td></tr>
+    </tbody>
+  </table>
+  <p>So $89 \cdot (-89) \equiv 1$, that is, $89^{-1} \equiv -89 \equiv 144 \pmod{233}$. <em>Check:</em> $89 \cdot 144 = 12{,}816 = 55 \cdot 233 + 1$ ✓.</p>
+  <p><em>Remark.</em> Both the remainders and the coefficients are Fibonacci numbers ($1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233$). Between $233$ and $89$ the number $144 = 233 - 89$ was skipped, which is why the first quotient is $2$; after that every quotient is $1$. For two consecutive Fibonacci numbers (e.g., $144$ and $89$) even the first quotient is $1$: this is the “worst case” of the Euclidean algorithm, the one that needs the most steps relative to the size of the numbers. Fun fact: the result also shows that $89^2 \equiv -1 \pmod{233}$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>What is the smallest positive integer $n$ for which the last four digits of the product $2027 \cdot n$ are $2026$?</p>
+  <div class="check" data-answer="5038" data-label="$n =$"></div>
+  <details class="hint"><p>The condition is $2027n \equiv 2026 \pmod{10{,}000}$. Rewrite it as $2027(n - 1) \equiv -1$, and find the inverse of $2027$.</p></details>
+  <details class="solution"><p>The condition is $2027 n \equiv 2026 \pmod{10{,}000}$. Here $\gcd(2027,\,10{,}000) = 1$ ($2027$ is odd and does not end in $5$), so there is a single solution modulo $10{,}000$. Since $2026 = 2027 - 1$, the congruence becomes
+  $$2027\,(n - 1) \equiv -1 \pmod{10{,}000}.$$
+  The inverse with the Euclidean algorithm ($r \equiv v \cdot 2027$):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>from</th><th>$v$</th></tr></thead>
+    <tbody>
+      <tr><td>$10{,}000$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$2027$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$1892$</td><td>$10{,}000 - 4 \cdot 2027$</td><td>$-4$</td></tr>
+      <tr><td>$135$</td><td>$2027 - 1892$</td><td>$5$</td></tr>
+      <tr><td>$2$</td><td>$1892 - 14 \cdot 135$</td><td>$-74$</td></tr>
+      <tr><td>$1$</td><td>$135 - 67 \cdot 2$</td><td>$5 + 67 \cdot 74 = 4963$</td></tr>
+    </tbody>
+  </table>
+  <p>So $2027^{-1} \equiv 4963$, and $n - 1 \equiv -4963 \equiv 5037$, that is, $n \equiv 5038 \pmod{10{,}000}$. The smallest positive solution is $n = 5038$. <em>Check:</em> $2027 \cdot 5038 = 10{,}212{,}026$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Solve the following system of congruences modulo $11$:
+  $$\begin{aligned}
+  3x + 4y &\equiv 5 \pmod{11},\\
+  2x + 7y &\equiv 1 \pmod{11}.
+  \end{aligned}$$
+  Enter $x$ and $y$ between $0$ and $10$.</p>
+  <div class="check" data-answer="10" data-label="$x =$"></div>
+  <div class="check" data-answer="2" data-label="$y =$"></div>
+  <details class="hint"><p>Multiply the first congruence by $2$ and the second by $3$, and subtract them.</p></details>
+  <details class="solution"><p>Neither $2$ nor $3$ is divisible by $11$, so multiplying by them is a reversible step:
+  $$\begin{aligned}6x + 8y &\equiv 10 \pmod{11},\\ 6x + 21y &\equiv 3 \pmod{11}.\end{aligned}$$
+  Subtracting: $13y \equiv -7$, that is, $2y \equiv 4 \pmod{11}$, and since $\gcd(2,\,11) = 1$, $y \equiv 2$. Substituting into the first congruence: $3x + 8 \equiv 5$, $3x \equiv -3$, $x \equiv -1 \equiv 10$. (The original system can be recovered from the new one, because $3$ has an inverse, so there is no other solution.) <em>Check:</em> $30 + 8 = 38 = 3 \cdot 11 + 5$ ✓, $20 + 14 = 34 = 3 \cdot 11 + 1$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="Eötvös Competition 1894/1">
+  <p>Prove that for integers $x$ and $y$, the number $2x + 3y$ is divisible by $17$ if and only if $9x + 5y$ is divisible by $17$.</p>
+  <details class="hint"><p>Look for an integer $c$ such that $c\,(2x + 3y) \equiv 9x + 5y \pmod{17}$ for all $x$, $y$. This requires $2c \equiv 9$ and $3c \equiv 5$.</p></details>
+  <details class="solution"><p><strong>How could we come up with this?</strong> If $9x + 5y$ is, modulo $17$, some multiple $c$ times $2x + 3y$, we are done, provided that $c$ is invertible. We solve the congruence $2c \equiv 9 \pmod{17}$ using the inverse $2^{-1} \equiv 9$ ($2 \cdot 9 = 18 \equiv 1$): $c \equiv 81 \equiv 13$. Luckily, the other condition holds too: $3 \cdot 13 = 39 = 2 \cdot 17 + 5 \equiv 5$.</p>
+  <p><strong>Proof.</strong> For all integers $x$, $y$,
+  $$\begin{aligned}13\,(2x + 3y) &= 26x + 39y\\ &= (9x + 5y) + 17\,(x + 2y),\end{aligned}$$
+  so $13\,(2x + 3y) \equiv 9x + 5y \pmod{17}$.</p>
+  <ul>
+    <li>If $17 \mid 2x + 3y$, then the left side is $\equiv 0$, so $17 \mid 9x + 5y$.</li>
+    <li>If $17 \mid 9x + 5y$, then $13\,(2x + 3y) \equiv 0 \pmod{17}$. Since $\gcd(13,\,17) = 1$, multiplying by the inverse of $13$ ($13 \cdot 4 = 52 = 3 \cdot 17 + 1$, so $13^{-1} \equiv 4$) gives $2x + 3y \equiv 0$.</li>
+  </ul>
+  <p>(This was the very first problem of the Hungarian Eötvös competition—today's Kürschák competition, Hungary's oldest math competition.)</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Find all integers $n$ for which $13 \mid 5n + 2$ and $17 \mid 3n + 1$ hold simultaneously. Enter the smallest positive such $n$.</p>
+  <div class="check" data-answer="62" data-label="$n =$"></div>
+  <details class="solution"><p>The first condition is $5n \equiv -2 \pmod{13}$. Since $5 \cdot 8 = 40 \equiv 1$, we get $n \equiv -16 \equiv 10 \pmod{13}$. The second is $3n \equiv -1 \pmod{17}$; $3 \cdot 6 = 18 \equiv 1$, so $n \equiv -6 \equiv 11 \pmod{17}$.</p>
+  <p>By substitution: $n = 13k + 10$, and $13k + 10 \equiv 11 \pmod{17}$, that is, $13k \equiv 1$. Since $13 \equiv -4$, this is $-4k \equiv 1 \equiv -16$, and since $\gcd(4,\,17) = 1$, $k \equiv 4 \pmod{17}$. So $k = 17t + 4$ and
+  $$n = 13(17t + 4) + 10 = 221t + 62.$$
+  The solutions are $n \equiv 62 \pmod{221}$, and the smallest positive one is $n = 62$. <em>Check:</em> $5 \cdot 62 + 2 = 312 = 13 \cdot 24$ ✓, $3 \cdot 62 + 1 = 187 = 17 \cdot 11$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>What is the following sum, where each term is a remainder upon division by $101$?
+  $$\begin{gathered}(7 \bmod 101) + (14 \bmod 101)\\ + (21 \bmod 101) + \ldots + (700 \bmod 101)\end{gathered}$$
+  (The sum has $100$ terms: the remainders of the numbers $7k$, $k = 1, \ldots, 100$.)</p>
+  <div class="check" data-answer="5050"></div>
+  <details class="hint"><p>You don't have to compute them one by one. Which numbers will the remainders be?</p></details>
+  <details class="solution"><p>$101$ is prime, so $\{1, 2, \ldots, 100\}$ is a reduced residue system modulo $101$, and $\gcd(7,\,101) = 1$. By the theorem on reduced residue systems, $\{7 \cdot 1, 7 \cdot 2, \ldots, 7 \cdot 100\}$ is also a reduced residue system, so their remainders are pairwise distinct and none of them is $0$—they are exactly the numbers $1, 2, \ldots, 100$, in a different order. The sum is
+  $$1 + 2 + \ldots + 100 = \frac{100 \cdot 101}{2} = 5050.$$
+  In general: if $\gcd(a,\,m) = 1$, then $\sum_{x=0}^{m-1} (ax \bmod m) = \frac{m(m-1)}{2}$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>(a) Let $p$ be a prime. Prove that an integer $x$ is its own inverse modulo $p$ (that is, $x^2 \equiv 1 \pmod p$) if and only if $x \equiv 1$ or $x \equiv -1 \pmod p$.</p>
+  <p>(b) How many of the numbers $0, 1, \ldots, 23$ are their own inverses modulo $24$?</p>
+  <div class="check" data-answer="8" data-label="(b)"></div>
+  <details class="solution"><p>(a) If $x \equiv \pm 1$, then clearly $x^2 \equiv 1$. Conversely, if $x^2 \equiv 1$, then $p \mid x^2 - 1 = (x - 1)(x + 1)$. If $p \nmid x - 1$, then $\gcd(p,\,x - 1) = 1$ (since $p$ is prime), and by the theorem on relatively prime factors, $p \mid x + 1$. So $x \equiv 1$ or $x \equiv -1$. (If $p = 2$, the two coincide.) Hence for a prime modulus at most two numbers are their own inverses—we saw this modulo $11$ in the figure.</p>
+  <p>(b) Only the numbers relatively prime to $24$ have inverses: these are $1, 5, 7, 11, 13, 17, 19, 23$. We show that all $8$ of them are their own inverses. These numbers are odd, so (by what we know about odd squares) $x^2 \equiv 1 \pmod 8$; and they are not divisible by $3$, so $x^2 \equiv 1 \pmod 3$. Hence $x^2 - 1 = 8u$ and $3 \mid 8u$; since $\gcd(3,\,8) = 1$, we get $3 \mid u$, so $24 \mid x^2 - 1$. The answer is $8$. (A check, for example: $5^2 = 25$, $7^2 = 49 = 2 \cdot 24 + 1$, $11^2 = 121 = 5 \cdot 24 + 1$ ✓.) The takeaway: for a composite modulus, statement (a) is false.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>There are $2026$ stones around a circle, numbered from $0$ to $2025$. A frog starts from stone $0$ and moves $k$ stones forward with each hop. For how many $k \in \{1, 2, \ldots, 2026\}$ does the frog sooner or later land on every stone?</p>
+  <div class="check" data-answer="1012"></div>
+  <details class="hint"><p>After the $j$th hop the frog sits on stone $jk \bmod 2026$. When does $jk$ run through every remainder? After that: $2026 = 2 \cdot 1013$.</p></details>
+  <details class="solution"><p>After the $j$th hop the frog sits on stone $jk \bmod 2026$. Since $jk \bmod 2026$ depends only on the remainder of $j$, the set of stones visited is $\{jk \bmod 2026 : 0 \le j \le 2025\}$.</p>
+  <ul>
+    <li>If $\gcd(k,\,2026) = 1$, then by the theorem on the linear image of a complete residue system these remainders are all distinct, so the frog lands on every stone.</li>
+    <li>If $d = \gcd(k,\,2026) \gt 1$, then the congruence $jk \equiv 1 \pmod{2026}$ is unsolvable ($d \nmid 1$), so the frog never lands on stone $1$.</li>
+  </ul>
+  <p>So the question is: how many $k \in \{1, \ldots, 2026\}$ are relatively prime to $2026$? $1013$ is prime (it is not divisible by any of the primes below $\sqrt{1013} \lt 32$: $2, 3, 5, \ldots, 31$), so $2026 = 2 \cdot 1013$, and $k$ is relatively prime to it if and only if it is divisible by neither $2$ nor $1013$. By the inclusion–exclusion principle, the number of multiples of $2$ is $1013$, the number of multiples of $1013$ is $2$, and the number of multiples of both (that is, of $2026$) is $1$, so the number we want is
+  $$2026 - 1013 - 2 + 1 = 1012.$$</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="B. A. Williams, 1926 — variant">
+  <p>Five castaways spend the whole day gathering coconuts, put them in one pile, and go to sleep. During the night all five wake up one after another (only one is awake at a time). Each divides the pile into five equal parts; each time exactly one coconut is left over, which he tosses to the monkey; he hides his own fifth and puts the other four fifths back into one pile. In the morning they divide the remaining coconuts into five equal parts—again one coconut is left over, and it also goes to the monkey. What is the smallest possible number of coconuts in the original pile? (The puzzle was made famous by Ben Ames Williams's 1926 short story <em>Coconuts</em>; in that version no coconut is left over at the morning division. This is the older version.)</p>
+  <div class="check" data-answer="15621" data-unit="coconuts"></div>
+  <details class="hint"><p>If the pile contains $N$ coconuts, then after one night's division ${4(N - 1)/5}$ remain. See what happens to the quantity $N + 4$. (Which number of coconuts would not change under the division?)</p></details>
+  <details class="solution"><p>Let $N_0$ be the original number of coconuts, and $N_i$ the number remaining after the $i$th division ($i = 1, \ldots, 5$). The conditions are $N_i \equiv 1 \pmod 5$ for all $i = 0, 1, \ldots, 5$ (five night divisions and one morning division), and $N_{i+1} = {4(N_i - 1)/5}$.</p>
+  <p><strong>How could we come up with this?</strong> The map ${N \mapsto 4(N - 1)/5}$ has a “fixed point”:
+  $$N = -4:\quad \frac{4\,(-4-1)}{5} = -4.$$
+  So it is worth watching the deviation from $-4$, that is, the numbers $M_i = N_i + 4$:
+  $$\begin{aligned}M_{i+1} &= \frac{4(N_i - 1)}{5} + 4\\[6pt] &= \frac{4(N_i + 4)}{5} = \frac45\, M_i.\end{aligned}$$
+  And the condition $N_i \equiv 1 \pmod 5$ means that $5 \mid M_i$.</p>
+  <p>If the conditions hold, then every $M_i$ is an integer, and
+  $$M_5 = \frac{4^5}{5^5}\,M_0, \quad\text{that is,}\quad 5^5 M_5 = 4^5 M_0.$$
+  Since $5 \mid M_5$, the left side is divisible by $5^6$, so $5^6 \mid 4^5 M_0$. The prime factorizations of $4^5$ and $5^6$ have no prime in common, so $\gcd(5^6,\,4^5) = 1$, and therefore $5^6 \mid M_0$. Hence $N_0 + 4 \ge 5^6 = 15{,}625$, that is, $N_0 \ge 15{,}621$.</p>
+  <p>Conversely, for $N_0 = 15{,}621$ we have $M_0 = 5^6$, and $M_i = 4^i \cdot 5^{6-i}$ is an integer divisible by $5$ for every $i \le 5$, so every division goes through. The sizes of the piles are $15{,}621 \to 12{,}496 \to 9{,}996 \to 7{,}996 \to 6{,}396 \to 5{,}116$, and in the morning $5{,}116 = 5 \cdot 1023 + 1$ ✓. The answer: there were at least $15{,}621$ coconuts.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Let $m \ge 2$ be an integer, and let $\{r_1, \ldots, r_m\}$ and $\{s_1, \ldots, s_m\}$ be two complete residue systems modulo $m$.</p>
+  <p>(a) Prove that if $m$ is even, then the numbers $\{r_1 + s_1, r_2 + s_2, \ldots, r_m + s_m\}$ cannot form a complete residue system modulo $m$ (no matter how the elements of the two systems are numbered).</p>
+  <p>(b) Show that for odd $m$ they can.</p>
+  <details class="hint"><p>What is the sum of the elements of a complete residue system modulo $m$?</p></details>
+  <details class="solution"><p><em>Lemma.</em> The sum of the elements of any complete residue system is congruent modulo $m$ to $0 + 1 + \ldots + (m-1) = \frac{m(m-1)}{2}$. Indeed, each element is congruent to exactly one number between $0$ and $m - 1$, and each such number corresponds to exactly one element; adding up the congruences gives the claim.</p>
+  <p>(a) Let $m = 2n$. Then
+  $$\begin{aligned}\frac{m(m-1)}{2} &= n(2n - 1) = 2n^2 - n\\[6pt] &\equiv -n \equiv n \pmod{2n}.\end{aligned}$$
+  So $\sum r_i \equiv n$ and $\sum s_i \equiv n$, hence $\sum (r_i + s_i) \equiv 2n \equiv 0 \pmod m$. If the numbers $r_i + s_i$ formed a complete residue system, then by the lemma their sum would be congruent to $n$. But $0 \lt n \lt 2n$, so $n \not\equiv 0 \pmod{2n}$—a contradiction.</p>
+  <p>(b) If $m$ is odd, let $r_i = s_i = i - 1$ ($i = 1, \ldots, m$). Then $r_i + s_i = 2(i - 1)$, and since $\gcd(2,\,m) = 1$, by the theorem on the linear image of a complete residue system, $\{0, 2, 4, \ldots, 2(m-1)\}$ is a complete residue system. For example, $m = 5$: $\{0, 2, 4, 6, 8\}$, with remainders $0, 2, 4, 1, 3$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="Wolstenholme, 1862">
+  <p>Let $p \ge 5$ be a prime. Prove that if the sum
+  $$1 + \frac{1}{2^2} + \frac{1}{3^2} + \ldots + \frac{1}{(p-1)^2}$$
+  is written as a fraction in lowest terms, then its numerator is divisible by $p$. Why is the condition $p \ge 5$ needed?</p>
+  <details class="hint"><p>Follow the worked example on the harmonic sum. You will need the formula $1^2 + 2^2 + \ldots + n^2 = \frac{n(n+1)(2n+1)}{6}$.</p></details>
+  <details class="solution"><p>Let $N = \left(1 \cdot 2 \cdot \ldots \cdot (p-1)\right)^2$ and $S = \sum_{k=1}^{p-1} \frac{N}{k^2}$; these are integers, and the sum is $\frac{S}{N}$. Since $k^2 \cdot \frac{N}{k^2} = N$, multiplying by $(k^{-1})^2$ gives $\frac{N}{k^2} \equiv N \cdot (k^{-1})^2 \pmod p$. Hence
+  $$S \equiv N \cdot \sum_{k=1}^{p-1} (k^{-1})^2 \pmod p.$$
+  The inverses (chosen from $1, \ldots, p - 1$) are the same numbers in a different order, so modulo $p$
+  $$\begin{aligned}\sum_{k=1}^{p-1} (k^{-1})^2 &\equiv \sum_{k=1}^{p-1} k^2\\[6pt] &= \frac{(p-1)\,p\,(2p-1)}{6}.\end{aligned}$$
+  Call this integer $T$. Then $6T = p\,(p-1)(2p-1)$, so $p \mid 6T$. Since $p \ge 5$ is prime, $\gcd(p,\,6) = 1$, so $p \mid T$. Therefore $p \mid S$.</p>
+  <p>If $\frac{S}{N} = \frac{A}{B}$ is the fraction in lowest terms, then $SB = AN$, so $p \mid AN$. The prime factors of $N$ are all less than $p$, so $\gcd(p,\,N) = 1$, and therefore $p \mid A$.</p>
+  <p>The condition $p \ge 5$ is needed because when dividing by $6$ we used that $p \nmid 6$. Indeed, for $p = 3$ the sum is $1 + \frac14 = \frac54$, and $3 \nmid 5$. (And for $p = 2$ the sum is simply $1 = \frac11$; the numerator is not divisible by $2$.) (For $p = 5$: $1 + \frac14 + \frac19 + \frac1{16} = \frac{205}{144}$, and $205 = 5 \cdot 41$ ✓.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>The <strong>linear congruence</strong> $ax \equiv b \pmod m$ is the same as the Diophantine equation $ax + my = b$, viewed as a condition on $x$. It is solvable if and only if $d = \gcd(a,\,m) \mid b$, and then it has exactly <strong>$d$ solutions</strong> modulo $m$, which form a single residue class modulo $\frac{m}{d}$.</li>
+    <li>Solving: divide $a$, $b$, <em>and</em> $m$ by $d$, then multiply by the inverse of the new coefficient. You may multiply or cancel only by a number relatively prime to the modulus (keeping the modulus).</li>
+    <li>The <strong>modular inverse</strong>: $a a^{-1} \equiv 1 \pmod m$. It exists if and only if $\gcd(a,\,m) = 1$, and it is unique modulo $m$. For a prime modulus, every nonzero remainder has an inverse. It can be found with the Euclidean algorithm (it is enough to keep track of the coefficient of $a$), and for small numbers with a clever multiplier or by shifting the right-hand side.</li>
+    <li><strong>Complete residue system:</strong> exactly one element from each class; any $m$ pairwise incongruent numbers form one. <strong>Reduced residue system:</strong> exactly one element from each class relatively prime to $m$.</li>
+    <li>If $\gcd(a,\,m) = 1$, then $x \mapsto ax + c$ <strong>permutes</strong> the complete residue system, and $x \mapsto ax$ and $x \mapsto x^{-1}$ permute the reduced residue system. This makes it possible to compute sums and products in two ways.</li>
+    <li><strong>Systems of congruences:</strong> with one unknown we use substitution ($x = m_1 k + r_1$), and with two unknowns and a prime modulus we use elimination to reduce the system to a single linear congruence.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

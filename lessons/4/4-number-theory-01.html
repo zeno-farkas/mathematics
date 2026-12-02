@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Properties of Divisibility and the Euclidean Algorithm</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-number-theory-01">
+<main class="lesson">
+
+<h1>Properties of Divisibility and the Euclidean Algorithm</h1>
+<p class="lead">Starting from the definition of divisibility, we prove the basic properties of divisibility and the division algorithm step by step. We then meet the Euclidean algorithm, which computes the greatest common divisor of two numbers with just a few divisions and no prime factorization. By back-substitution we also write the gcd as a linear combination of the two numbers, and from this we derive the theorems about relatively prime numbers and about the product of the gcd and the lcm.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>What is $\gcd(9{,}991,\,8{,}633)$? With the method you learned in middle school, you would factor both numbers into primes. But to do that, you would have to divide $8{,}633$ by the primes $2, 3, 5, 7, 11, \dots$ one after another, and you would not find the first divisor until the $24$th prime, $89$: $8{,}633 = 89 \cdot 97$. With $9{,}991$ it would take even longer. In this lesson you will learn a method that gives the answer in four or five divisions, with no factoring at all.</p>
+<p>Another question: are there integers $x$ and $y$ such that
+$$9{,}991\,x + 8{,}633\,y = 97?$$
+Searching by trial and error is hopeless. By the end of the lesson you will see that the same method also delivers such an $x$ and $y$.</p>
+<p>There is a third, deeper reason as well. At level 2 we read off the gcd and the lcm from the prime factorization, and there we took it on faith that every number has essentially only one factorization. We have not proved that yet. Now we build everything from the bare definitions, without prime factorization. In the next lesson we will rely on exactly the theorems proved here to show that the factorization is unique.</p>
+
+<h2>Divisibility and Its Basic Properties</h2>
+<p>In this lesson every letter stands for an <strong>integer</strong>, unless we say otherwise. So far we have used divisibility mainly for positive numbers; now we extend it to negative numbers and to $0$ as well.</p>
+
+<div class="box def" data-title="divisibility">
+  <p>We say that the integer $a$ is a <strong>divisor</strong> of the integer $b$ (or $b$ is <strong>divisible</strong> by $a$, or $b$ is a <strong>multiple</strong> of $a$) if there is an integer $k$ such that
+  $$b = a \cdot k.$$
+  Notation: $a \mid b$ (read “$a$ divides $b$”). If there is no such $k$, we write $a \nmid b$.</p>
+</div>
+
+<p>A few examples: $3 \mid 12$, because $12 = 3 \cdot 4$; $-3 \mid 12$, because $12 = (-3)\cdot(-4)$; $5 \mid -35$, because $-35 = 5 \cdot (-7)$. On the other hand, $4 \nmid 10$, since $10 = 4 \cdot k$ would give $k = 2.5$, which is not an integer.</p>
+
+<div class="box note" data-title="$0$ and $1$">
+  <ul>
+    <li>Every integer $a$ is a divisor of $0$, because $0 = a \cdot 0$. So $0$ is a multiple of every integer.</li>
+    <li>$0$ is a divisor only of $0$: if $0 \mid b$, then $b = 0 \cdot k = 0$.</li>
+    <li>$1$ and $-1$ are divisors of every integer: $b = 1 \cdot b = (-1)\cdot(-b)$.</li>
+    <li>$a \mid b$ is a <em>statement</em> (true or false), not an operation. Don’t confuse it with the division $a / b$, and watch the order: $3 \mid 12$ is true, $12 \mid 3$ is false.</li>
+  </ul>
+</div>
+
+<p>The next theorem collects the properties on which the rest of the lesson is built. We saw some of them already at level 3; now we prove each of them from the definition.</p>
+
+<div class="box thm" data-title="basic properties of divisibility">
+  <p>Let $a, b, c, d, x, y$ be integers.</p>
+  <ol>
+    <li><strong>Reflexivity:</strong> $a \mid a$.</li>
+    <li><strong>Transitivity:</strong> if $a \mid b$ and $b \mid c$, then $a \mid c$.</li>
+    <li><strong>Multiples:</strong> if $a \mid b$, then $a \mid bc$.</li>
+    <li><strong>Sum and difference:</strong> if $d \mid a$ and $d \mid b$, then $d \mid a + b$ and $d \mid a - b$.</li>
+    <li><strong>Linear combinations:</strong> if $d \mid a$ and $d \mid b$, then $d \mid ax + by$ for all integers $x$, $y$.</li>
+    <li><strong>Size:</strong> if $a \mid b$ and $b \ne 0$, then $\abs{a} \le \abs{b}$.</li>
+    <li><strong>Mutual divisibility:</strong> if $a \mid b$ and $b \mid a$, then $a = b$ or $a = -b$.</li>
+    <li><strong>Multiplying and canceling:</strong> if $a \mid b$, then $ac \mid bc$; conversely, if $c \ne 0$ and $ac \mid bc$, then $a \mid b$.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>Every part follows the same recipe: we use the definition to write the hypotheses as equations, and we produce the required form by algebraic manipulation.</p>
+  <p><strong>1.</strong> $a = a \cdot 1$.</p>
+  <p><strong>2.</strong> By hypothesis, $b = ak$ and $c = bl$ for some integers $k$, $l$. Then $c = bl = (ak)l = a(kl)$, and $kl$ is an integer, so $a \mid c$.</p>
+  <p><strong>3.</strong> If $b = ak$, then $bc = a(kc)$.</p>
+  <p><strong>4.</strong> If $a = dk$ and $b = dl$, then $a + b = d(k + l)$ and $a - b = d(k - l)$. (We need two <em>different</em> letters, since the two quotients are in general not equal.)</p>
+  <p><strong>5.</strong> If $a = dk$ and $b = dl$, then factoring out $d$ gives $ax + by = dkx + dly = d(kx + ly)$, and $kx + ly$ is an integer.</p>
+  <p><strong>6.</strong> Let $b = ak$. Since $b \ne 0$, $k$ is not $0$ either, so $\abs{k} \ge 1$. Therefore $\abs{b} = \abs{a}\cdot\abs{k} \ge \abs{a}$.</p>
+  <p><strong>7.</strong> If $a = 0$, then $a \mid b$ forces $b = 0$ too, and we are done. Similarly, if $b = 0$, then $b \mid a$ forces $a = 0$. If neither is $0$, then applying part 6 twice gives $\abs{a} \le \abs{b}$ and $\abs{b} \le \abs{a}$, that is, $\abs{a} = \abs{b}$, so $a = b$ or $a = -b$.</p>
+  <p><strong>8.</strong> If $b = ak$, then $bc = (ac)k$. Conversely, if $bc = (ac)k$, then $c(b - ak) = 0$. A product is $0$ only if one of its factors is $0$; since $c \ne 0$, we must have $b - ak = 0$, that is, $b = ak$.</p>
+</div>
+
+<p>Property 5 is one of the stars of this lesson, so we give a name to the expression that appears in it.</p>
+
+<div class="box def" data-title="linear combination">
+  <p>A <strong>linear combination</strong> (with integer coefficients) of the integers $a$ and $b$ is any number of the form $ax + by$, where $x$ and $y$ are integers.</p>
+  <p>For example, some linear combinations of $12$ and $18$ are $12 \cdot 1 + 18 \cdot 1 = 30$, $\;12 \cdot 2 - 18 \cdot 1 = 6$, $\;12 \cdot (-3) + 18 \cdot 2 = 0$, …</p>
+</div>
+
+<p>So property 5 can also be stated like this: <em>whatever divides $a$ and $b$ also divides every linear combination of $a$ and $b$.</em> This sentence is enormously powerful. If some linear combination of two numbers is small (for example, $1$), then their common divisors can only be small too.</p>
+
+<div class="box example" data-title="a fraction that can never be simplified">
+  <p>Let’s prove that the fraction $\dfrac{3n + 2}{5n + 3}$ is in lowest terms for every nonnegative integer $n$.</p>
+  <p><strong>Idea.</strong> The fraction can be simplified if the numerator and the denominator have a common divisor greater than $1$. Let’s look for a linear combination in which $n$ drops out.</p>
+  <p><strong>Solution.</strong> Let $d$ be a positive common divisor: $d \mid 3n + 2$ and $d \mid 5n + 3$. By property 5, $d$ also divides this linear combination:
+  $$\begin{aligned}
+  &5\,(3n + 2) - 3\,(5n + 3)\\
+  &\quad= 15n + 10 - 15n - 9 = 1.
+  \end{aligned}$$
+  So $d \mid 1$, and therefore (being positive) $d = 1$. The only positive common divisor of the numerator and the denominator is $1$, so the fraction cannot be simplified.</p>
+  <p><strong>Where did the $5$ and the $3$ come from?</strong> We wanted the terms with $n$ to cancel: multiplying $3n$ by $5$ and $5n$ by $3$ turns both into $15n$. After that, all we had to do was subtract the two products.</p>
+</div>
+
+<div class="box warn" data-title="the properties cannot be reversed">
+  <ul>
+    <li>If $d \mid a + b$, it does <strong>not</strong> follow that $d \mid a$: $\;5 \mid 2 + 3$, but $5 \nmid 2$.</li>
+    <li>If $a \mid c$ and $b \mid c$, it does <strong>not</strong> follow that $ab \mid c$: $\;4 \mid 12$ and $6 \mid 12$, but $24 \nmid 12$.</li>
+    <li>If $a \mid bc$, it does <strong>not</strong> follow that $a \mid b$ or $a \mid c$: $\;6 \mid 4 \cdot 9$, but $6 \nmid 4$ and $6 \nmid 9$.</li>
+  </ul>
+  <p>The last two statements do become true under certain conditions; we will see this in the <a href="#relativ">section on relatively prime numbers</a>.</p>
+</div>
+
+<h2>The Division Algorithm</h2>
+<p>In the lesson <a href="../3/3-number-theory-01.html">Arithmetic of Remainders</a> we met the form of division with remainder: $a = q \cdot b + r$, where $0 \le r \lt b$. There we used the number line, cut into “compartments,” to see that such a representation always exists and is unique. Now we give a different proof, built on the high school methods of proof: we use the <em>least element</em> principle (the well-ordering principle). It says that every nonempty set of nonnegative integers has a smallest element.</p>
+
+<div class="box thm" data-title="the division algorithm">
+  <p>If $a$ is an integer and $b$ is a positive integer, then there is <strong>exactly one</strong> pair of integers $q$ and $r$ such that
+  $$a = q \cdot b + r \qquad\text{and}\qquad 0 \le r \lt b.$$
+  Here $q$ is the <strong>quotient</strong> and $r$ is the <strong>remainder</strong>.</p>
+</div>
+
+<p>The idea of the proof: subtract $b$ from $a$ again and again (or add it, if $a$ is negative), and look at the resulting numbers $a - kb$. The remainder will be the one among them that is not yet negative but is as small as possible.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 130" role="img" aria-label="Number line: for a = 23, b = 5, the numbers a − kb are 23, 18, 13, 8, 3, and −2; the smallest nonnegative one among them is 3, which is the remainder.">
+    <path d="M5,80H418" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <path d="M425,80l-9,-4.5v9z" fill="currentColor"/>
+    <path d="M15,76V84M28.75,76V84M42.5,76V84M56.25,76V84M70,76V84M83.75,76V84M97.5,76V84M111.25,76V84M125,76V84M138.75,76V84M152.5,76V84M166.25,76V84M180,76V84M193.75,76V84M207.5,76V84M221.25,76V84M235,76V84M248.75,76V84M262.5,76V84M276.25,76V84M290,76V84M303.75,76V84M317.5,76V84M331.25,76V84M345,76V84M358.75,76V84M372.5,76V84M386.25,76V84M400,76V84M413.75,76V84" stroke="var(--fg-muted)" stroke-width="1"/>
+    <path d="M70,72V88" stroke="currentColor" stroke-width="2"/>
+    <g fill="none" stroke="var(--def)" stroke-width="1.6">
+      <path d="M386.25,73Q351.9,45 317.5,73"/>
+      <path d="M317.5,73Q283.1,45 248.75,73"/>
+      <path d="M248.75,73Q214.4,45 180,73"/>
+      <path d="M180,73Q145.6,45 111.25,73"/>
+    </g>
+    <path d="M111.25,73Q76.9,45 42.5,73" fill="none" stroke="var(--fg-muted)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M70,80H111.25" stroke="var(--orange)" stroke-width="6"/>
+    <g fill="var(--def)">
+      <circle cx="386.25" cy="80" r="4.5"/>
+      <circle cx="317.5" cy="80" r="4.5"/>
+      <circle cx="248.75" cy="80" r="4.5"/>
+      <circle cx="180" cy="80" r="4.5"/>
+    </g>
+    <circle cx="111.25" cy="80" r="5.5" fill="var(--red)"/>
+    <circle cx="42.5" cy="80" r="4.5" fill="var(--bg)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="386.25" y="44" font-style="italic">a</text>
+      <text x="317.5" y="44"><tspan font-style="italic">a</tspan> − <tspan font-style="italic">b</tspan></text>
+      <text x="248.75" y="44"><tspan font-style="italic">a</tspan> − 2<tspan font-style="italic">b</tspan></text>
+      <text x="180" y="44"><tspan font-style="italic">a</tspan> − 3<tspan font-style="italic">b</tspan></text>
+      <text x="111.25" y="44" fill="var(--red)"><tspan font-style="italic">a</tspan> − 4<tspan font-style="italic">b</tspan></text>
+      <text x="42.5" y="44" fill="var(--fg-muted)"><tspan font-style="italic">a</tspan> − 5<tspan font-style="italic">b</tspan></text>
+      <text x="386.25" y="105">23</text>
+      <text x="317.5" y="105">18</text>
+      <text x="248.75" y="105">13</text>
+      <text x="180" y="105">8</text>
+      <text x="111.25" y="105" fill="var(--red)">3</text>
+      <text x="70" y="105">0</text>
+      <text x="42.5" y="105" fill="var(--fg-muted)">−2</text>
+      <text x="90.6" y="126" font-style="italic" fill="var(--orange)">r</text>
+      <text x="42.5" y="126" font-size="15" fill="var(--fg-muted)">∉ <tspan font-style="italic">S</tspan></text>
+    </g>
+  </svg>
+  <figcaption>For $a = 23$, $b = 5$, the set of nonnegative numbers of the form $a - kb$ is $S = \{23, 18, 13, 8, 3, \dots\}$ (it also contains larger numbers, when $k$ is negative). Its smallest element is $r = 3 = 23 - 4 \cdot 5$: this is the remainder. Subtracting one more $b$ would give a negative number.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Existence.</strong> Consider the set
+  $$S = \{\, a - kb \;:\; k \text{ is an integer and } a - kb \ge 0 \,\}.$$
+  It is nonempty: choosing $k = -\abs{a}$ gives $a - kb = a + \abs{a}\cdot b \ge a + \abs{a} \ge 0$, since $b \ge 1$ and $a + \abs{a}$ is never negative. $S$ consists of nonnegative integers, so it has a smallest element; call it $r = a - qb$. Then $a = qb + r$, and $r \ge 0$ because $r \in S$.</p>
+  <p>It remains to show that $r \lt b$. Suppose, for contradiction, that $r \ge b$. Then
+  $$r - b = a - (q + 1)\,b \ge 0,$$
+  so $r - b$ is also an element of $S$, and it is smaller than $r$. This contradicts the fact that $r$ is the smallest element. Hence $0 \le r \lt b$.</p>
+  <p><strong>Uniqueness.</strong> Suppose that $a = qb + r = q'b + r'$, where $0 \le r \lt b$ and $0 \le r' \lt b$. Rearranging,
+  $$r - r' = (q' - q)\,b,$$
+  so $b \mid r - r'$. On the other hand, $0 \le r \lt b$ and $0 \le r' \lt b$, so $-b \lt r - r' \lt b$, that is, $\abs{r - r'} \lt b$. If $r - r'$ were not $0$, property 6 would give $b \le \abs{r - r'}$, which is false. So $r = r'$. Then $(q' - q)\,b = 0$, and since $b \ne 0$, $q = q'$.</p>
+</div>
+
+<div class="box example" data-title="a negative dividend">
+  <p>What are the quotient and the remainder when $-23$ is divided by $5$?</p>
+  <p>Writing $-23 = (-4)\cdot 5 - 3$ is <em>not</em> correct, because $-3$ is negative. We have to “borrow” one more $5$:
+  $$-23 = (-5)\cdot 5 + 2.$$
+  Here $0 \le 2 \lt 5$, so by uniqueness $q = -5$ and $r = 2$. Check: $(-5)\cdot 5 + 2 = -25 + 2 = -23$.</p>
+</div>
+
+<div class="box cor" data-title="divisibility and the remainder">
+  <p>If $b$ is a positive integer, then $b \mid a$ if and only if the remainder when $a$ is divided by $b$ is $0$.</p>
+</div>
+<p>Indeed, if $a = bk$, then $a = k \cdot b + 0$ is an allowed representation, and by uniqueness the remainder is $0$. Conversely, if the remainder is $0$, then $a = q \cdot b$.</p>
+
+<h2>Common Divisors and the Greatest Common Divisor</h2>
+<p>At level 2 we worked with the greatest common divisor of two positive integers. Now we extend the definition to arbitrary integers.</p>
+
+<div class="box def" data-title="greatest common divisor">
+  <p>If $d \mid a$ and $d \mid b$, then $d$ is a <strong>common divisor</strong> of $a$ and $b$. If $a$ and $b$ are not both $0$, the largest of their common divisors is called their <strong>greatest common divisor</strong>. Notation: $\gcd(a,\,b)$.</p>
+</div>
+
+<p>Why does this greatest common divisor exist? $1$ is always a common divisor, so the set of common divisors is nonempty. If, say, $a \ne 0$, then by property 6 every common divisor satisfies $\abs{d} \le \abs{a}$, so there are only finitely many common divisors, and one of them is the largest. It is at least $1$, so the gcd is always <strong>positive</strong>. (If $a = b = 0$, then every integer is a common divisor and there is no largest one, so $\gcd(0,\,0)$ is not defined.)</p>
+
+<p>The definition immediately gives:</p>
+<ul>
+  <li>$\gcd(a,\,b) = \gcd(b,\,a)$, since the notion of a “common divisor” is symmetric;</li>
+  <li>$\gcd(a,\,b) = \gcd(\abs{a},\,\abs{b})$, because $d$ divides $a$ if and only if it divides $-a$ (if $a = dk$, then $-a = d\cdot(-k)$);</li>
+  <li>$\gcd(a,\,0) = \abs{a}$ if $a \ne 0$, because every divisor of $a$ is also a divisor of $0$, and the largest divisor of $a$ is $\abs{a}$.</li>
+</ul>
+
+<p>The key to the whole lesson is the following simple observation.</p>
+
+<div class="box lemma" data-title="the key lemma">
+  <p>Let $a$, $b$, $k$ be integers. The common divisors of $a$ and $b$ are exactly the same as the common divisors of $a - kb$ and $b$. Consequently (if $a$ and $b$ are not both $0$)
+  $$\gcd(a,\,b) = \gcd(a - kb,\,b).$$
+  In particular, if $a = qb + r$ is the division with remainder, then
+  $$\gcd(a,\,b) = \gcd(b,\,r).$$</p>
+</div>
+
+<div class="box proof">
+  <p>If $d \mid a$ and $d \mid b$, then $d$ divides their linear combination $a - kb = a\cdot 1 + b\cdot(-k)$. Conversely, if $d \mid a - kb$ and $d \mid b$, then $d$ also divides the linear combination
+  $$(a - kb)\cdot 1 + b \cdot k = a.$$
+  So the two pairs of numbers have the same set of common divisors, and therefore the same largest element. The “in particular” part is the choice $k = q$: then $a - qb = r$.</p>
+</div>
+
+<div class="box example" data-title="consecutive numbers and their relatives">
+  <p><strong>(a)</strong> Two consecutive integers are always relatively prime:
+  $$\begin{aligned}
+  \gcd(n + 1,\,n) &= \gcd\big((n + 1) - n,\,n\big)\\
+  &= \gcd(1,\,n) = 1.
+  \end{aligned}$$</p>
+  <p><strong>(b)</strong> Similarly, with the choice $k = 2$:
+  $$\begin{aligned}
+  \gcd(2n + 1,\,n) &= \gcd\big((2n + 1) - 2n,\,n\big)\\
+  &= \gcd(1,\,n) = 1.
+  \end{aligned}$$</p>
+  <p><strong>(c)</strong> Here $k = 1$:
+  $$\begin{aligned}
+  &\gcd(n + 6,\,n + 2)\\
+  &\quad= \gcd\big((n + 6) - (n + 2),\,n + 2\big)\\
+  &\quad= \gcd(4,\,n + 2).
+  \end{aligned}$$
+  This can be $1$, $2$, or $4$: it is the largest divisor of $4$ that divides $n + 2$. For example, it is $1$ for $n = 1$, $2$ for $n = 0$, and $4$ for $n = 2$.</p>
+</div>
+
+<h2>The Euclidean Algorithm</h2>
+<p>The key lemma gives an efficient procedure. When we divide $a$ by $b$, the gcd does not change, but the larger number is replaced by a smaller one, the remainder. We repeat this until the remainder becomes $0$.</p>
+
+<div class="box method" data-title="the Euclidean algorithm">
+  <p>Let $a$ and $b$ be positive integers. Carry out the following divisions with remainder one after another (in each step, divide the previous divisor by the previous remainder):
+  $$\begin{aligned}
+  a &= q_1 b + r_1, & 0 &\lt r_1 \lt b,\\
+  b &= q_2 r_1 + r_2, & 0 &\lt r_2 \lt r_1,\\
+  r_1 &= q_3 r_2 + r_3, & 0 &\lt r_3 \lt r_2,\\
+  &\;\;\vdots\\
+  r_{n-2} &= q_n r_{n-1} + r_n, & 0 &\lt r_n \lt r_{n-1},\\
+  r_{n-1} &= q_{n+1} r_n + 0.
+  \end{aligned}$$
+  Stop the first time the remainder is $0$. <strong>The last nonzero remainder, $r_n$, is exactly $\gcd(a,\,b)$.</strong> (If the remainder of the very first division is $0$, then $b \mid a$ and $\gcd(a,\,b) = b$.)</p>
+</div>
+
+<div class="box thm" data-title="correctness of the Euclidean algorithm">
+  <p>The Euclidean algorithm stops after finitely many steps, and the last nonzero remainder is $\gcd(a,\,b)$.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>It stops.</strong> The remainders satisfy $b \gt r_1 \gt r_2 \gt r_3 \gt \dots \ge 0$, since every remainder is smaller than its own divisor, and the divisor is the previous remainder. This is a strictly decreasing sequence of nonnegative integers, and such a sequence cannot go on forever: it decreases by at least $1$ in each step, so it reaches $0$ after at most $b$ steps.</p>
+  <p><strong>It gives the right answer.</strong> Apply the key lemma to every line:
+  $$\begin{aligned}
+  \gcd(a,\,b) &= \gcd(b,\,r_1) = \gcd(r_1,\,r_2)\\
+  &= \dots = \gcd(r_{n-1},\,r_n)\\
+  &= \gcd(r_n,\,0) = r_n.
+  \end{aligned}$$
+  The second-to-last equality holds because $r_{n-1} = q_{n+1} r_n + 0$ is also a division with remainder.</p>
+</div>
+
+<p>The algorithm also has an intuitive geometric meaning. From an $a \times b$ rectangle, cut off as many squares of side $b$ as you can: there are $q_1$ of them, and an $r_1 \times b$ rectangle is left over. From this, cut off squares of side $r_1$, and so on. The side of the very last, smallest square is the gcd: the whole original rectangle can be tiled with these squares without gaps, but not with any larger square.</p>
+
+<figure class="geo" data-bbox="-0.2,10.3,12.6,-0.9" data-hint="Use the sliders to set the two sides of the rectangle (between 1 and 60). Squares of the same color belong to the same division.">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sl = (y, v, name) => b.create('slider', [[0.4, y], [6.4, y], [1, v, 60]], {
+      name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const sa = sl(9.6, 42, 'a');
+    const sb = sl(8.6, 30, 'b');
+    const A = () => Math.round(sa.Value());
+    const B = () => Math.round(sb.Value());
+    const pal = [C.blue, C.orange, C.green, C.purple, C.teal, C.red, C.yellow, C.gray];
+    const X0 = 0.4, W = 10.2, H = 7.6;
+    let key = '', sq = [], steps = [], s = 1;
+    function lay() {
+      const a = A(), c = B(), k = a + ',' + c;
+      if (k === key) return;
+      key = k; sq = []; steps = [];
+      s = Math.min(W / a, H / c);
+      let x = 0, y = 0, w = a, h = c, st = 0;
+      while (w > 0 && h > 0) {
+        if (w >= h) {
+          const q = Math.floor(w / h);
+          for (let i = 0; i < q; i++) sq.push([x + i * h, y, h, st]);
+          steps.push([w, q, h, w - q * h]); x += q * h; w -= q * h;
+        } else {
+          const q = Math.floor(h / w);
+          for (let i = 0; i < q; i++) sq.push([x, y + i * w, w, st]);
+          steps.push([h, q, w, h - q * w]); y += q * w; h -= q * w;
+        }
+        st++;
+      }
+    }
+    // one curve per color: the squares of that color, separated by NaN
+    pal.forEach((col, ci) => {
+      const cv = b.create('curve', [[0], [0]], {...fix, strokeColor: C.fg, strokeWidth: 1.2, fillColor: col, fillOpacity: 0.34});
+      cv.updateDataArray = function () {
+        lay();
+        const X = [], Y = [];
+        for (const [x, y, d, st] of sq) {
+          if (st % pal.length !== ci) continue;
+          const x1 = X0 + x * s, y1 = y * s, x2 = x1 + d * s, y2 = y1 + d * s;
+          X.push(x1, x2, x2, x1, x1, NaN); Y.push(y1, y1, y2, y2, y1, NaN);
+        }
+        this.dataX = X; this.dataY = Y;
+      };
+    });
+    // the outline of the rectangle
+    const fr = b.create('curve', [[0], [0]], {...fix, strokeColor: C.fg, strokeWidth: 2.2});
+    fr.updateDataArray = function () {
+      lay();
+      const x2 = X0 + A() * s, y2 = B() * s;
+      this.dataX = [X0, x2, x2, X0, X0]; this.dataY = [0, 0, y2, y2, 0];
+    };
+    b.create('text', [() => { lay(); return X0 + A() * s / 2; }, -0.45, 'a'],
+      {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 16, cssStyle: 'font-style:italic'});
+    b.create('text', [() => { lay(); return X0 + A() * s + 0.2; }, () => { lay(); return B() * s / 2; }, 'b'],
+      {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 16, cssStyle: 'font-style:italic'});
+    // the list of steps below the figure
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.euklid-lepesek');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'euklid-lepesek';
+      panel.setAttribute('aria-live', 'polite');
+      b.containerObj.after(panel);
+    }
+    panel.style.cssText = 'display:table;margin:.5rem auto .2rem;text-align:left;line-height:1.6;font-variant-numeric:tabular-nums;';
+    let shown = '';
+    const render = () => {
+      lay();
+      if (shown === key) return;
+      shown = key;
+      const sw = (i) => '<span style="display:inline-block;width:.85em;height:.85em;margin-right:.5em;vertical-align:-.1em;border:1px solid ' + C.fg + ';background:' + pal[i % pal.length] + ';opacity:.6"></span>';
+      let h = steps.map(([u, q, v, r], i) => '<div>' + sw(i) + u + ' = ' + q + ' · ' + v + ' + ' + r +
+        '<span style="color:' + C.muted + '"> &nbsp;(' + q + (q === 1 ? ' square' : ' squares') + ' of side ' + v + ')</span></div>').join('');
+      const g = steps[steps.length - 1][2];
+      h += '<div style="margin-top:.2rem"><strong>gcd(' + A() + ', ' + B() + ') = ' + g + '</strong>: the side of the smallest square.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>The Euclidean algorithm as cutting off squares. Each division corresponds to one color: for $a = q \cdot b + r$, we cut off $q$ squares of side $b$, and a strip of width $r$ is left over. Try the pairs $42$ and $30$, $60$ and $35$, and then $55$ and $34$! The last pair produces a great many smaller and smaller squares.</figcaption>
+</figure>
+
+<div class="box example" data-title="$\gcd(9{,}991,\,8{,}633)$: the opening question">
+  <p>We write the divisions one below the other; in each line we divide the previous line’s divisor by the previous line’s remainder:
+  $$\begin{aligned}
+  9{,}991 &= 1 \cdot 8{,}633 + 1{,}358,\\
+  8{,}633 &= 6 \cdot 1{,}358 + 485,\\
+  1{,}358 &= 2 \cdot 485 + 388,\\
+  485 &= 1 \cdot 388 + 97,\\
+  388 &= 4 \cdot 97 + 0.
+  \end{aligned}$$
+  The last nonzero remainder is $97$, so $\gcd(9{,}991,\,8{,}633) = 97$. Five divisions, and we never had to try a single prime.</p>
+  <p><strong>Check:</strong> $9{,}991 = 97 \cdot 103$ and $8{,}633 = 97 \cdot 89$. As a bonus, we also found that
+  $$\frac{8{,}633}{9{,}991} = \frac{89}{103},$$
+  and this fraction cannot be simplified any further, because after dividing by the gcd, the numerator and the denominator become relatively prime. (We will prove this shortly.)</p>
+</div>
+
+<p>The proof that the algorithm is correct also yields a fact that at level 2 we could only see from the prime factorization.</p>
+
+<div class="box cor" data-title="the common divisors are the divisors of the gcd">
+  <p>If $a$ and $b$ are not both $0$, then the common divisors of $a$ and $b$ are exactly the divisors of $\gcd(a,\,b)$. In particular, <strong>every common divisor divides the gcd.</strong></p>
+</div>
+
+<div class="box proof">
+  <p>It is enough to prove this for positive $a$ and $b$, because signs don’t matter, and if one of the numbers is $0$, the statement is obvious. By the key lemma, the <em>set</em> of common divisors (not just its largest element) does not change in any step of the algorithm. So the common divisors of $a$ and $b$ are the same as the common divisors of $r_n$ and $0$. Since every number divides $0$, these are exactly the divisors of $r_n = \gcd(a,\,b)$.</p>
+</div>
+
+<div class="box history">
+  <p>The procedure appears in Book VII of Euclid’s <em>Elements</em> (around 300 BCE), and it is probably even older. It is one of the oldest algorithms still in use: computers run it today for everything from simplifying fractions to encryption. In 1844 the French engineer and mathematician Gabriel Lamé proved that the number of divisions is at most five times the number of digits of the smaller number. This was one of the first theorems to study the <em>speed</em> of an algorithm.</p>
+</div>
+
+<h2>Back-Substitution: The gcd as a Linear Combination</h2>
+<p>The lines of the Euclidean algorithm give us more than just the gcd. If we read them backward, we can also write the gcd as a linear combination of the two original numbers. Let’s start with an example.</p>
+
+<div class="box example" data-title="writing $\gcd(1{,}071,\,462)$ as a linear combination">
+  <p><strong>1. The algorithm.</strong>
+  $$\begin{aligned}
+  1{,}071 &= 2 \cdot 462 + 147,\\
+  462 &= 3 \cdot 147 + 21,\\
+  147 &= 7 \cdot 21 + 0.
+  \end{aligned}$$
+  So $\gcd(1{,}071,\,462) = 21$.</p>
+  <p><strong>2. Solve for each remainder</strong> (from the second-to-last line upward):
+  $$\begin{aligned}
+  21 &= 462 - 3 \cdot 147,\\
+  147 &= 1{,}071 - 2 \cdot 462.
+  \end{aligned}$$</p>
+  <p><strong>3. Back-substitute.</strong> In the first line, replace $147$ with the right-hand side of the second line, and combine terms, treating $462$ and $1{,}071$ “like letters”:
+  $$\begin{aligned}
+  21 &= 462 - 3\cdot(1{,}071 - 2 \cdot 462)\\
+  &= 462 - 3 \cdot 1{,}071 + 6 \cdot 462\\
+  &= 7 \cdot 462 - 3 \cdot 1{,}071.
+  \end{aligned}$$</p>
+  <p><strong>4. Check:</strong> $7 \cdot 462 = 3{,}234$, $\;3 \cdot 1{,}071 = 3{,}213$, and $3{,}234 - 3{,}213 = 21$. Indeed, $1{,}071 \cdot (-3) + 462 \cdot 7 = 21$.</p>
+</div>
+
+<div class="box thm" data-title="Bézout’s identity: the gcd as a linear combination">
+  <p>If at least one of the integers $a$ and $b$ is not $0$, then there are integers $x$ and $y$ such that
+  $$ax + by = \gcd(a,\,b).$$</p>
+</div>
+
+<div class="box proof">
+  <p>First let $a$ and $b$ be positive, and run the Euclidean algorithm. For brevity, write $r_{-1} = a$ and $r_0 = b$; then every line of the algorithm has the form
+  $$r_{i-2} = q_i\, r_{i-1} + r_i,$$
+  and $r_n = \gcd(a,\,b)$. We show that <em>every</em> $r_i$ can be written as a linear combination of $a$ and $b$.</p>
+  <p>$r_{-1} = a = a\cdot 1 + b \cdot 0$ and $r_0 = b = a \cdot 0 + b \cdot 1$ can. Suppose, for contradiction, that some remainder cannot be written this way, and let $r_i$ be the one with the smallest index. Then $i \ge 1$, and the two previous ones, $r_{i-2}$ and $r_{i-1}$, can be written this way:
+  $$r_{i-2} = ax + by, \qquad r_{i-1} = ax' + by'.$$
+  But then
+  $$\begin{aligned}
+  r_i &= r_{i-2} - q_i\, r_{i-1}\\
+  &= ax + by - q_i\,(ax' + by')\\
+  &= a\,(x - q_i x') + b\,(y - q_i y'),
+  \end{aligned}$$
+  and this is a linear combination too. This is a contradiction, so every remainder, and in particular $r_n = \gcd(a,\,b)$, can be written this way.</p>
+  <p>If $a$ or $b$ is negative, we use $\gcd(a,\,b) = \gcd(\abs{a},\,\abs{b})$: if $\abs{a}x + \abs{b}y = d$, then changing the sign of $x$ or $y$ as needed gives a representation for $a$ and $b$ as well. Finally, if $b = 0$, then $\gcd(a,\,0) = \abs{a} = a \cdot (\pm 1) + 0 \cdot 0$.</p>
+</div>
+
+<p>The proof also suggests a second way to compute, which is often more convenient: instead of working backward, we can compute the coefficients going forward, <em>along with</em> the algorithm.</p>
+
+<div class="box method" data-title="the table of coefficients">
+  <p>In the first two rows, write $a = a\cdot 1 + b\cdot 0$ and $b = a\cdot 0 + b \cdot 1$, that is, the coefficient pairs $(x,\,y)$ are $(1,\,0)$ and $(0,\,1)$. After that, each new row comes from the two rows above it: from the row two above, subtract $q$ times the row directly above, where $q$ is the quotient obtained by dividing the two remainders above. Do this to the remainder and to both coefficients. Since $\text{remainder} = a\,x + b\,y$ holds in every row, the row of the last nonzero remainder contains the $x$ and $y$ we are looking for.</p>
+</div>
+
+<div class="box example" data-title="solving the opening equation">
+  <p>Let’s find $x$ and $y$ such that $9{,}991\,x + 8{,}633\,y = 97$. The quotients of the algorithm (see above) are $1, 6, 2, 1$.</p>
+  <table>
+    <thead><tr><th>row</th><th>remainder</th><th>quotient</th><th>$x$</th><th>$y$</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>$9{,}991$</td><td></td><td>$1$</td><td>$0$</td></tr>
+      <tr><td>2</td><td>$8{,}633$</td><td></td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>3</td><td>$1{,}358$</td><td>$1$</td><td>$1$</td><td>$-1$</td></tr>
+      <tr><td>4</td><td>$485$</td><td>$6$</td><td>$-6$</td><td>$7$</td></tr>
+      <tr><td>5</td><td>$388$</td><td>$2$</td><td>$13$</td><td>$-15$</td></tr>
+      <tr><td>6</td><td>$97$</td><td>$1$</td><td>$-19$</td><td>$22$</td></tr>
+    </tbody>
+  </table>
+  <p>From row 3 on, row $k$ $=$ row $(k-2)$ $- \,q \,\cdot$ row $(k-1)$, where $q$ is the quotient in row $k$. For example, in row 4: $x = 0 - 6 \cdot 1 = -6$ and $y = 1 - 6\cdot(-1) = 7$. Indeed:
+  $$\begin{aligned}
+  &9{,}991 \cdot (-6) + 8{,}633 \cdot 7\\
+  &\quad= -59{,}946 + 60{,}431 = 485.
+  \end{aligned}$$</p>
+  <p>From the last row: $x = -19$, $y = 22$. Check:
+  $$\begin{aligned}
+  &9{,}991 \cdot (-19) + 8{,}633 \cdot 22\\
+  &\quad= -189{,}829 + 189{,}926 = 97.
+  \end{aligned}$$
+  So the answer to the opening question is yes.</p>
+</div>
+
+<div class="box note" data-title="the representation is not unique">
+  <p>If $ax + by = d$, then
+  $$\begin{aligned}
+  &a\,(x + b) + b\,(y - a)\\
+  &\quad= ax + ab + by - ab = d
+  \end{aligned}$$
+  also holds. For example,
+  $$1{,}071 \cdot 459 + 462 \cdot (-1{,}064) = 21$$
+  is also a valid representation. Bézout’s identity only says that suitable $x$, $y$ <em>exist</em>; exactly which pairs work is what we investigate in the lesson “Linear Diophantine Equations.”</p>
+</div>
+
+<p>Bézout’s identity has two immediate consequences, which we will use again and again.</p>
+
+<div class="box cor" data-title="characterizing relatively prime numbers">
+  <p>$a$ and $b$ are relatively prime (that is, $\gcd(a,\,b) = 1$) if and only if there are integers $x$, $y$ such that $ax + by = 1$.</p>
+</div>
+<div class="box proof">
+  <p>If $\gcd(a,\,b) = 1$, Bézout’s identity provides such an $x$ and $y$. Conversely, if $ax + by = 1$, then every positive common divisor of $a$ and $b$ divides $1$ (property 5), so it can only be $1$.</p>
+</div>
+
+<div class="box cor" data-title="dividing out the gcd">
+  <p>If $d = \gcd(a,\,b)$, and $a = d\,a'$, $b = d\,b'$, then $\gcd(a',\,b') = 1$.</p>
+</div>
+<div class="box proof">
+  <p>By Bézout’s identity, $ax + by = d$, that is, $d\,a'x + d\,b'y = d$. Dividing both sides by $d$ (which is not $0$): $a'x + b'y = 1$. By the previous corollary, $\gcd(a',\,b') = 1$.</p>
+</div>
+
+<details class="more"><summary>Going further: the gcd is the smallest positive linear combination</summary>
+  <p>Bézout’s identity also has a short, “algorithm-free” proof based on the least element principle. Let $a$ and $b$ be not both $0$, and let $L$ be the set of positive linear combinations of $a$ and $b$. This set is nonempty ($a^2 + b^2 \gt 0$ belongs to it), so it has a smallest element: $m = ax_0 + by_0$.</p>
+  <p>We claim that $m \mid a$. Divide $a$ by $m$: $a = qm + r$, $0 \le r \lt m$. Then
+  $$r = a - qm = a\,(1 - qx_0) + b\,(-qy_0)$$
+  is also a linear combination. If $r$ were positive, $L$ would have an element smaller than $m$, which is impossible. So $r = 0$, and $m \mid a$. In the same way, $m \mid b$. So $m$ is a common divisor, that is, $m \le \gcd(a,\,b)$. On the other hand, the gcd divides the linear combination $m = ax_0 + by_0$, so $\gcd(a,\,b) \le m$. Hence $m = \gcd(a,\,b)$.</p>
+  <p>This proof is elegant, but it does not tell us <em>how</em> to find $x_0$ and $y_0$. The Euclidean algorithm, on the other hand, actually computes them.</p>
+</details>
+
+<h2 id="relativ">Relatively Prime Numbers</h2>
+<p>In the warning above we saw that $6 \mid 4 \cdot 9$, but $6$ divides neither factor. The trouble is that the two “parts” of $6$ sit in two different factors: the $2$ in the $4$, and the $3$ in the $9$. But if $a$ has nothing in common with $b$, that is, they are relatively prime, then $a$ can “take” divisors only from the factor $c$ of the product $bc$.</p>
+
+<div class="box thm" data-title="dropping a relatively prime factor">
+  <p>If $a \mid bc$ and $\gcd(a,\,b) = 1$, then $a \mid c$.</p>
+</div>
+
+<div class="box proof">
+  <p>Since $\gcd(a,\,b) = 1$, by Bézout’s identity there are integers $x$ and $y$ such that
+  $$ax + by = 1.$$
+  Multiply both sides by $c$:
+  $$c = a\,(cx) + (bc)\,y.$$
+  $a$ divides itself, and by hypothesis it also divides $bc$. So it divides their linear combination, the right-hand side, that is, $c$.</p>
+</div>
+
+<div class="box cor" data-title="product of relatively prime divisors">
+  <p>If $a \mid c$, $b \mid c$, and $\gcd(a,\,b) = 1$, then $ab \mid c$.</p>
+</div>
+
+<div class="box proof">
+  <p>Since $a \mid c$, we have $c = ak$ for some integer $k$. Then $b \mid ak$ and $\gcd(b,\,a) = 1$, so by the previous theorem $b \mid k$, that is, $k = bl$. So $c = abl$, and therefore $ab \mid c$.</p>
+</div>
+
+<p>This result justifies the “combined” divisibility rules. A number is divisible by $6$ if and only if it is divisible by both $2$ and $3$, because $\gcd(2,\,3) = 1$. Similarly, it is divisible by $12$ if it is divisible by both $3$ and $4$. But divisibility by $2$ and by $6$ does not imply divisibility by $12$: $6$ is divisible by $2$ and by $6$, but not by $12$.</p>
+
+<div class="box example" data-title="$24 \mid n^2 - 1$">
+  <p>Let’s prove that if the integer $n$ is divisible neither by $2$ nor by $3$, then $24 \mid n^2 - 1$.</p>
+  <p><strong>Plan.</strong> $24 = 8 \cdot 3$ and $\gcd(8,\,3) = 1$, so it is enough to show separately that $8 \mid n^2 - 1$ and $3 \mid n^2 - 1$.</p>
+  <p><strong>The factor $8$.</strong> $n$ is odd, so $n = 2k + 1$ for some integer $k$. Then
+  $$n^2 - 1 = 4k^2 + 4k = 4k\,(k + 1).$$
+  One of $k$ and $k + 1$ is even, so $k(k + 1)$ is even, and therefore $4k(k + 1)$ is divisible by $8$.</p>
+  <p><strong>The factor $3$.</strong> The square of a number not divisible by $3$ leaves a remainder of $1$ when divided by $3$ (we saw this at level 3: for $n = 3m \pm 1$, $n^2 = 9m^2 \pm 6m + 1$). So $3 \mid n^2 - 1$.</p>
+  <p><strong>Putting it together.</strong> $8 \mid n^2 - 1$, $3 \mid n^2 - 1$, and $\gcd(8,\,3) = 1$, so by the corollary $24 \mid n^2 - 1$. For example, for $n = 5$ we get $24$, for $n = 7$ we get $48$, and for $n = 11$ we get $120$.</p>
+</div>
+
+<h2>The Product of the gcd and the lcm</h2>
+<p>As a reminder: the <strong>least common multiple</strong> of two positive integers, $\lcm(a,\,b)$, is the smallest of their positive common multiples. At level 2 we could also see from the prime factorization that, for example, $\gcd(12,\,18) = 6$ and $\lcm(12,\,18) = 36$, and their product is $6 \cdot 36 = 216 = 12 \cdot 18$. Now we prove this in general, without factorization.</p>
+
+<div class="box thm" data-title="the relationship between the gcd and the lcm">
+  <p>If $a$ and $b$ are positive integers, then
+  $$\gcd(a,\,b) \cdot \lcm(a,\,b) = a \cdot b.$$
+  Moreover, every common multiple of $a$ and $b$ is a multiple of $\lcm(a,\,b)$.</p>
+</div>
+
+<div class="box proof">
+  <p>Let $d = \gcd(a,\,b)$, and write $a = d\,a'$, $b = d\,b'$. By the corollary “dividing out the gcd,” $\gcd(a',\,b') = 1$. Let
+  $$m = d\,a'b' = \frac{ab}{d}.$$
+  We have to show that $m = \lcm(a,\,b)$.</p>
+  <p><strong>$m$ is a common multiple:</strong> $m = (d\,a')\,b' = a\,b'$, and $m = (d\,b')\,a' = b\,a'$. So $a \mid m$ and $b \mid m$, and $m$ is positive.</p>
+  <p><strong>Every common multiple is a multiple of $m$:</strong> let $M$ be a common multiple. Since $a \mid M$, $M = ak = d\,a'k$ for some integer $k$. Since $b \mid M$, we get $d\,b' \mid d\,a'k$, and canceling $d$ (property 8) gives $b' \mid a'k$. Since $\gcd(b',\,a') = 1$, dropping the relatively prime factor gives $b' \mid k$, that is, $k = b'\,t$. So
+  $$M = d\,a'b'\,t = m\,t.$$</p>
+  <p><strong>$m$ is the smallest:</strong> if $M$ is a positive common multiple, then $M = mt$, where $t$ is a positive integer, so $M \ge m$. So $m$ is the smallest positive common multiple: $m = \lcm(a,\,b)$, and $d \cdot m = ab$.</p>
+</div>
+
+<div class="box example" data-title="the lcm via the Euclidean algorithm">
+  <p>What is $\lcm(1{,}071,\,462)$?</p>
+  <p>Above we computed that $\gcd(1{,}071,\,462) = 21$. By the theorem,
+  $$\begin{aligned}
+  \lcm(1{,}071,\,462) &= \frac{1{,}071 \cdot 462}{21}\\
+  &= 51 \cdot 462 = 23{,}562.
+  \end{aligned}$$
+  A clever order: divide first, $1{,}071 / 21 = 51$, and only then multiply, so that you work with smaller numbers.</p>
+</div>
+
+<div class="box example" data-title="pairs of numbers with a given gcd and lcm">
+  <p>Which two positive integers have greatest common divisor $6$ and least common multiple $90$?</p>
+  <p>Let $a = 6a'$, $b = 6b'$, where $\gcd(a',\,b') = 1$. By the theorem, $ab = 6 \cdot 90 = 540$, that is, $36\,a'b' = 540$, so $a'b' = 15$. The ways to write $15$ as a product of two positive factors are $1 \cdot 15$ and $3 \cdot 5$. In both pairs the factors are relatively prime. So the solutions (with $a \le b$) are
+  $$(a,\,b) = (6,\,90) \quad\text{or}\quad (a,\,b) = (18,\,30).$$
+  Check: $\gcd(18,\,30) = 6$, and $\lcm(18,\,30) = 540 / 6 = 90$.</p>
+  <p><strong>What should we watch out for?</strong> The condition $a'b' = 15$ alone is not enough; we must also require relative primality. If, for example, the conditions were $\gcd = 2$ and $\lcm = 24$, then $a'b' = 12$, but the factorization $2 \cdot 6$ does not work, because $\gcd(2,\,6) = 2$. Indeed, $\gcd(4,\,12) = 4$, not $2$.</p>
+</div>
+
+<div class="box warn" data-title="true only for two numbers">
+  <p>For three numbers the product formula fails: $\gcd(2,\,2,\,2) = 2$ and $\lcm(2,\,2,\,2) = 2$, so their product is $4$, while the product of the three numbers is $8$.</p>
+</div>
+
+<h2>More Worked Examples</h2>
+
+<div class="box example" data-title="the gcd of algebraic expressions">
+  <p>What values can $\gcd(n^2 + 1,\,n + 1)$ take if $n$ is a nonnegative integer?</p>
+  <p><strong>Idea.</strong> The steps of the Euclidean algorithm work with algebraic expressions too: by the key lemma, we may subtract any integer multiple of $n + 1$ from $n^2 + 1$. We look for a multiplier that makes $n^2$ disappear. Since $(n - 1)(n + 1) = n^2 - 1$,
+  $$n^2 + 1 = (n - 1)(n + 1) + 2.$$</p>
+  <p><strong>Computation.</strong> By the key lemma (with $k = n - 1$),
+  $$\gcd(n^2 + 1,\,n + 1) = \gcd(2,\,n + 1).$$
+  This is $2$ if $n + 1$ is even, and $1$ if $n + 1$ is odd. So the gcd is <strong>$2$ if $n$ is odd</strong> and <strong>$1$ if $n$ is even</strong>.</p>
+  <p><strong>Check:</strong> $n = 3$: $\gcd(10,\,4) = 2$. $\;n = 4$: $\gcd(17,\,5) = 1$.</p>
+  <p><strong>What should we watch out for?</strong> For $n = 0$ and $n = 1$, the expression $(n - 1)(n + 1) + 2$ is not a division with remainder (the $2$ is not smaller than the divisor $n + 1$), but that’s no problem: the key lemma holds for every integer $k$.</p>
+</div>
+
+<div class="box example" data-title="simplifying a fraction, or not">
+  <p>Can the fraction $\dfrac{391}{299}$ be simplified? If so, simplify it.</p>
+  <p>The Euclidean algorithm:
+  $$\begin{aligned}
+  391 &= 1 \cdot 299 + 92,\\
+  299 &= 3 \cdot 92 + 23,\\
+  92 &= 4 \cdot 23 + 0.
+  \end{aligned}$$
+  So $\gcd(391,\,299) = 23$, and $391 = 23 \cdot 17$, $299 = 23 \cdot 13$, so
+  $$\frac{391}{299} = \frac{17}{13}.$$
+  The result cannot be simplified any further, because after dividing by the gcd, the numerator and the denominator are relatively prime.</p>
+</div>
+
+<details class="more"><summary>Going further: the greatest common divisor of Fibonacci numbers</summary>
+  <p>In the Fibonacci sequence, the first two terms are $1$, and every further term is the sum of the previous two:
+  $$1,\ 1,\ 2,\ 3,\ 5,\ 8,\ 13,\ 21,\ 34,\ 55,\ 89,\ 144,\ \dots$$
+  Let $F_n$ denote the $n$th term: $F_1 = F_2 = 1$, and $F_{n+1} = F_n + F_{n-1}$. It is also convenient to set $F_0 = 0$: then the relation $F_2 = F_1 + F_0$ holds as well.</p>
+  <p><strong>Consecutive Fibonacci numbers are relatively prime.</strong> Applying the key lemma repeatedly:
+  $$\begin{aligned}
+  \gcd(F_{n+1},\,F_n) &= \gcd(F_n,\,F_{n-1})\\
+  &= \dots = \gcd(F_2,\,F_1) = 1.
+  \end{aligned}$$
+  Along the way, every quotient of the Euclidean algorithm is $1$ (except the very last one), so the remainders decrease as slowly as possible. In the figure, with the setting $a = 55$, $b = 34$, you can see eight divisions. Lamé’s theorem rests on exactly this: pairs of consecutive Fibonacci numbers are the “worst cases.”</p>
+  <p><strong>A surprising theorem.</strong> $\gcd(F_m,\,F_n) = F_{\gcd(m,\,n)}$. For example,
+  $$\gcd(F_{12},\,F_{18}) = \gcd(144,\,2{,}584) = 8 = F_6,$$
+  and indeed $\gcd(12,\,18) = 6$. A sketch of the proof: from the identity
+  $$F_{m+n} = F_{m+1}F_n + F_m F_{n-1}$$
+  (which can be proved later by mathematical induction), the key lemma and what we learned about relatively prime numbers give $\gcd(F_{m+n},\,F_n) = \gcd(F_m,\,F_n)$. So the indices undergo the same thing as in the subtraction version of the Euclidean algorithm: $(m + n,\,n) \to (m,\,n)$. Hence at the end of the process we arrive at the gcd of the indices.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="the gcd is not the quotient">
+  <p>In the Euclidean algorithm, the gcd is the <strong>last nonzero remainder</strong>, that is, the divisor in the line where the remainder is $0$. It is not the $0$, and it is not the last quotient either. In the line $147 = 7 \cdot 21 + 0$, the gcd is $21$, not $7$.</p>
+</div>
+
+<div class="box warn" data-title="dividing the wrong number">
+  <p>In each new line, divide the <em>previous divisor</em> by the <em>previous remainder</em>. A common mistake is to keep dividing the original $a$ by the new remainder. That is not the Euclidean algorithm, and it can give a wrong answer. For example, for $\gcd(8,\,3)$: $8 = 2 \cdot 3 + 2$, then $8 = 4 \cdot 2 + 0$, so the wrong answer would be $2$, although $\gcd(8,\,3) = 1$. Correctly: $8 = 2 \cdot 3 + 2$, $\;3 = 1 \cdot 2 + 1$, $\;2 = 2 \cdot 1 + 0$.</p>
+  <p>Careful: the wrong method sometimes gives the right answer by accident. For $9{,}991$ and $8{,}633$, for example (dividing $9{,}991$ successively by $8{,}633$, $1{,}358$, $485$, $291$, and $97$), it happens to give exactly $97$. So a correct final answer does not prove that the method is correct.</p>
+</div>
+
+<div class="box warn" data-title="don’t multiply out the products when back-substituting">
+  <p>During back-substitution, you must treat the two original numbers ($a$ and $b$) and the intermediate remainders “like letters” all the way through. If you simply evaluate the expression $462 - 3 \cdot (1{,}071 - 2 \cdot 462)$, you only get $21$ back, not the representation. Combine only equal numbers: $462 + 6 \cdot 462 = 7 \cdot 462$. And always check your result at the end!</p>
+</div>
+
+<div class="box warn" data-title="the relatively prime condition cannot be dropped">
+  <p>The inference “$a \mid bc \Rightarrow a \mid c$” is valid only when $\gcd(a,\,b) = 1$: $6 \mid 4 \cdot 3$, but $6 \nmid 3$. Likewise, “$a \mid c,\ b \mid c \Rightarrow ab \mid c$” is true only for relatively prime $a$ and $b$. Always check the condition before you apply the theorem!</p>
+</div>
+
+<div class="box warn" data-title="a negative remainder">
+  <p>A remainder is never negative. When $-17$ is divided by $3$, the remainder is not $-2$ but $1$, because $-17 = (-6) \cdot 3 + 1$.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>What are the quotient and the remainder when $-47$ is divided by $6$? Enter the remainder.</p>
+  <div class="check" data-answer="1" data-label="$r =$"></div>
+  <details class="hint"><p>Look for the multiple of $6$ that is not greater than $-47$ but is as close to it as possible.</p></details>
+  <details class="solution"><p>The multiples of $6$ near $-47$ are $-42$ and $-48$. $-42$ is greater than $-47$, so it doesn’t work (it would give a negative remainder: $-47 = (-7)\cdot 6 - 5$). Since $-48 \le -47$,
+  $$-47 = (-8) \cdot 6 + 1,$$
+  and $0 \le 1 \lt 6$. The quotient is $q = -8$ and the remainder is $r = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which statements are true for <em>all</em> integers $a$, $b$, $c$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>If $3 \mid a$ and $3 \mid b$, then $3 \mid 5a - 7b$.</li>
+    <li>If $6 \mid a + b$, then $6 \mid a$ or $6 \mid b$.</li>
+    <li data-correct>If $a \mid b$ and $b \mid c$, then $a \mid c$.</li>
+    <li>If $4 \mid c$ and $6 \mid c$, then $24 \mid c$.</li>
+    <li data-correct>If $5 \mid 7c$, then $5 \mid c$.</li>
+  </ul>
+  <details class="solution"><ul>
+    <li><strong>True:</strong> $5a - 7b$ is a linear combination of $a$ and $b$ ($x = 5$, $y = -7$), and every common divisor divides it.</li>
+    <li><strong>False:</strong> for $a = 2$, $b = 4$ we have $6 \mid 6$, but $6 \nmid 2$ and $6 \nmid 4$.</li>
+    <li><strong>True:</strong> this is transitivity.</li>
+    <li><strong>False:</strong> $c = 12$ is a counterexample. ($4$ and $6$ are not relatively prime, so the corollary does not apply; only $\lcm(4,\,6) = 12 \mid c$ is true.)</li>
+    <li><strong>True:</strong> $\gcd(5,\,7) = 1$ and $5 \mid 7c$, so the relatively prime factor can be dropped: $5 \mid c$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Use the Euclidean algorithm to compute $\gcd(2{,}024,\,1{,}518)$.</p>
+  <div class="check" data-answer="506"></div>
+  <details class="solution"><p>
+  $$\begin{aligned}
+  2{,}024 &= 1 \cdot 1{,}518 + 506,\\
+  1{,}518 &= 3 \cdot 506 + 0.
+  \end{aligned}$$
+  The last nonzero remainder is $506$, so $\gcd(2{,}024,\,1{,}518) = 506$. (Indeed, $2{,}024 = 4 \cdot 506$ and $1{,}518 = 3 \cdot 506$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Using the result of the previous problem, compute $\lcm(2{,}024,\,1{,}518)$.</p>
+  <div class="check" data-answer="6072"></div>
+  <details class="solution"><p>The product of the gcd and the lcm is the product of the two numbers, so
+  $$\begin{aligned}
+  \lcm(2{,}024,\,1{,}518) &= \frac{2{,}024 \cdot 1{,}518}{506}\\
+  &= 4 \cdot 1{,}518 = 6{,}072.
+  \end{aligned}$$
+  Check: $6{,}072 = 3 \cdot 2{,}024 = 4 \cdot 1{,}518$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Find $\gcd(126,\,49)$, and write it in the form $126x + 49y$. What is $x$ if $y = -5$?</p>
+  <div class="check" data-answer="2" data-label="$x =$"></div>
+  <details class="solution"><p><strong>The algorithm:</strong>
+  $$\begin{aligned}
+  126 &= 2 \cdot 49 + 28,\\
+  49 &= 1 \cdot 28 + 21,\\
+  28 &= 1 \cdot 21 + 7,\\
+  21 &= 3 \cdot 7 + 0.
+  \end{aligned}$$
+  So $\gcd(126,\,49) = 7$.</p>
+  <p><strong>Back-substitution</strong> (the remainders: $7 = 28 - 21$, $21 = 49 - 28$, $28 = 126 - 2 \cdot 49$):
+  $$\begin{aligned}
+  7 &= 28 - 21 = 28 - (49 - 28)\\
+  &= 2 \cdot 28 - 49\\
+  &= 2\cdot(126 - 2 \cdot 49) - 49\\
+  &= 2 \cdot 126 - 5 \cdot 49.
+  \end{aligned}$$
+  So $x = 2$, $y = -5$. Check: $252 - 245 = 7$. (Once $y = -5$ is given, $126x = 7 + 245 = 252$ determines $x = 2$ uniquely.)</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>What values can $\gcd(n + 7,\,n + 2)$ take if $n$ is a nonnegative integer? Enter all possible values.</p>
+  <div class="check" data-type="set" data-answer="1;5" data-placeholder="e.g. 1;3"></div>
+  <details class="solution"><p>By the key lemma,
+  $$\begin{aligned}
+  &\gcd(n + 7,\,n + 2)\\
+  &\quad= \gcd\big((n + 7) - (n + 2),\,n + 2\big)\\
+  &\quad= \gcd(5,\,n + 2).
+  \end{aligned}$$
+  This is a positive divisor of $5$, so it is $1$ or $5$. Both actually occur: for $n = 0$, $\gcd(7,\,2) = 1$; for $n = 3$, $\gcd(10,\,5) = 5$. The gcd is $5$ exactly when $5 \mid n + 2$, that is, when $n$ leaves a remainder of $3$ when divided by $5$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="IMO 1959/1">
+  <p>Prove that the fraction $\dfrac{21n + 4}{14n + 3}$ cannot be simplified for any positive integer $n$.</p>
+  <details class="hint"><p>Look for a linear combination in which the terms with $n$ cancel. The least common multiple of $21$ and $14$ is $42$.</p></details>
+  <details class="solution"><p>Let $d$ be a positive common divisor of the numerator and the denominator. Then $d$ also divides the following linear combination:
+  $$\begin{aligned}
+  &3\,(14n + 3) - 2\,(21n + 4)\\
+  &\quad= 42n + 9 - 42n - 8 = 1.
+  \end{aligned}$$
+  So $d \mid 1$, hence $d = 1$: the numerator and the denominator are relatively prime, and the fraction cannot be simplified.</p>
+  <p><em>Alternatively, with the steps of the Euclidean algorithm:</em>
+  $$\begin{aligned}
+  &\gcd(21n + 4,\,14n + 3)\\
+  &\quad= \gcd(7n + 1,\,14n + 3)\\
+  &\quad= \gcd(7n + 1,\,1) = 1,
+  \end{aligned}$$
+  where we first subtracted $14n + 3$ from $21n + 4$, and then subtracted $2\,(7n + 1)$ from $14n + 3$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>The greatest common divisor of two positive integers is $15$, and their least common multiple is $450$. What are the two numbers if both are two-digit numbers?</p>
+  <div class="check" data-type="set" data-answer="75;90" data-placeholder="e.g. 10;20"></div>
+  <details class="solution"><p>Let $a = 15a'$, $b = 15b'$, where $\gcd(a',\,b') = 1$. From $ab = \gcd \cdot \lcm = 15 \cdot 450$ we get $225\,a'b' = 6{,}750$, that is, $a'b' = 30$. The ways to write $30$ as a product of two relatively prime positive factors with $a' \le b'$ are
+  $$1 \cdot 30,\quad 2 \cdot 15,\quad 3 \cdot 10,\quad 5 \cdot 6.$$
+  (In all four, the factors are relatively prime.) The pairs of numbers are $(15,\,450)$, $(30,\,225)$, $(45,\,150)$, $(75,\,90)$. Of these, only $(75,\,90)$ consists of two two-digit numbers.</p>
+  <p>Check: $90 = 1 \cdot 75 + 15$, $75 = 5 \cdot 15$, so $\gcd(75,\,90) = 15$, and $\lcm(75,\,90) = 75 \cdot 90 / 15 = 450$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What values can $\gcd(n^2 + 3,\,n + 1)$ take if $n$ is a nonnegative integer? Enter all possible values.</p>
+  <div class="check" data-type="set" data-answer="1;2;4"></div>
+  <details class="hint"><p>Write $n^2 + 3$ in the form $(n - 1)(n + 1) + \text{something}$.</p></details>
+  <details class="solution"><p>Since $(n - 1)(n + 1) = n^2 - 1$, we have $n^2 + 3 = (n - 1)(n + 1) + 4$. By the key lemma (with $k = n - 1$),
+  $$\gcd(n^2 + 3,\,n + 1) = \gcd(4,\,n + 1).$$
+  This is one of the positive divisors of $4$: $1$, $2$, or $4$. All three actually occur:</p>
+  <ul>
+    <li>$n = 0$: $\gcd(3,\,1) = 1$;</li>
+    <li>$n = 1$: $\gcd(4,\,2) = 2$;</li>
+    <li>$n = 3$: $\gcd(12,\,4) = 4$.</li>
+  </ul>
+  <p>In general: if $n$ is even, the gcd is $1$; if $n$ leaves a remainder of $1$ when divided by $4$, it is $2$; if it leaves a remainder of $3$, it is $4$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Let $a$, $b$, $k$ be positive integers. Prove that $\gcd(ka,\,kb) = k \cdot \gcd(a,\,b)$.</p>
+  <details class="hint"><p>What happens to the lines of the Euclidean algorithm if you multiply each of them by $k$?</p></details>
+  <details class="solution"><p>Write down the Euclidean algorithm for $a$ and $b$, and multiply every line by $k$:
+  $$\begin{aligned}
+  ka &= q_1\,(kb) + kr_1, & 0 &\lt kr_1 \lt kb,\\
+  kb &= q_2\,(kr_1) + kr_2, & 0 &\lt kr_2 \lt kr_1,\\
+  &\;\;\vdots\\
+  kr_{n-1} &= q_{n+1}\,(kr_n) + 0.
+  \end{aligned}$$
+  The inequalities for the remainders are preserved too ($k$ is positive), so these lines are exactly the Euclidean algorithm for $ka$ and $kb$ (division with remainder is unique). The last nonzero remainder is $kr_n = k \cdot \gcd(a,\,b)$. (If $b \mid a$, then the very first line is already $ka = q_1\,(kb) + 0$, and both sides give $kb = k\cdot\gcd(a,\,b)$.)</p>
+  <p><em>Another solution, using Bézout’s identity:</em> let $d = \gcd(a,\,b)$. Since $d \mid a$ and $d \mid b$, we have $kd \mid ka$ and $kd \mid kb$, so $kd$ is a common divisor, and therefore $kd \le \gcd(ka,\,kb)$. On the other hand, $ax + by = d$, so $(ka)x + (kb)y = kd$; hence $\gcd(ka,\,kb)$ divides $kd$, and therefore it is not larger than $kd$. So the two are equal.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="proof">
+  <p>Let $\gcd(a,\,b) = 1$. Prove that $\gcd(a + b,\,a - b)$ is $1$ or $2$. Give an example of each case.</p>
+  <details class="hint"><p>A common divisor also divides the sum and the difference of the two numbers. What are they?</p></details>
+  <details class="solution"><p>Let $d$ be a positive common divisor of $a + b$ and $a - b$. Then $d$ divides both their sum and their difference:
+  $$\begin{aligned}
+  (a + b) + (a - b) &= 2a,\\
+  (a + b) - (a - b) &= 2b.
+  \end{aligned}$$
+  Since $\gcd(a,\,b) = 1$, there are $x$, $y$ such that $ax + by = 1$. Then $2a \cdot x + 2b \cdot y = 2$, and $d$ divides this linear combination as well: $d \mid 2$. So $d = 1$ or $d = 2$, and therefore the gcd is also $1$ or $2$.</p>
+  <p>Examples: $a = 3$, $b = 2$: $\gcd(5,\,1) = 1$. $\;a = 3$, $b = 1$: $\gcd(4,\,2) = 2$. (The gcd is $2$ exactly when $a$ and $b$ are both odd.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p><strong>(a)</strong> Prove that if $\gcd(a,\,b) = 1$ and $\gcd(a,\,c) = 1$, then $\gcd(a,\,bc) = 1$.<br>
+  <strong>(b)</strong> Use this to prove that if $\gcd(a,\,b) = 1$, then $\gcd(a + b,\,ab) = 1$.</p>
+  <details class="hint"><p>(a) Write both conditions using Bézout’s identity, and multiply the two equations together.<br>(b) What are $\gcd(a + b,\,a)$ and $\gcd(a + b,\,b)$?</p></details>
+  <details class="solution"><p><strong>(a)</strong> By hypothesis, there are integers $x, y, u, v$ such that $ax + by = 1$ and $au + cv = 1$. Multiplying the two equations together:
+  $$\begin{aligned}
+  1 &= (ax + by)(au + cv)\\
+  &= a^2xu + axcv + byau + bcyv\\
+  &= a\,(axu + xcv + byu) + bc\,(yv).
+  \end{aligned}$$
+  This is a linear combination of $a$ and $bc$ whose value is $1$, so (by the characterization of relatively prime numbers) $\gcd(a,\,bc) = 1$.</p>
+  <p><strong>(b)</strong> By the key lemma, $\gcd(a + b,\,a) = \gcd(b,\,a) = 1$ and $\gcd(a + b,\,b) = \gcd(a,\,b) = 1$. Applying part (a) to the three numbers $a + b$, $a$, $b$: $\gcd(a + b,\,ab) = 1$.</p>
+  <p>Example: $a = 4$, $b = 9$: $\gcd(13,\,36) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>The remainders of the Euclidean algorithm are $r_1 \gt r_2 \gt r_3 \gt \dots$ (with the notation of the description of the method). Let $r_0 = b$.</p>
+  <p><strong>(a)</strong> Prove that at every step $r_{i+2} \lt \dfrac{r_i}{2}$, that is, in two steps the remainder decreases to less than half.<br>
+  <strong>(b)</strong> Show that if $b \lt 1{,}000$, then the algorithm stops after at most $20$ divisions.</p>
+  <details class="hint"><p>(a) There are two cases: $r_{i+1} \le \dfrac{r_i}{2}$ or $r_{i+1} \gt \dfrac{r_i}{2}$. In the second case, what is the quotient when $r_i$ is divided by $r_{i+1}$?</p></details>
+  <details class="solution"><p><strong>(a)</strong> The remainder $r_{i+2}$ comes from dividing $r_i$ by $r_{i+1}$: $r_i = q\,r_{i+1} + r_{i+2}$, where $0 \le r_{i+2} \lt r_{i+1}$.</p>
+  <ul>
+    <li>If $r_{i+1} \le \dfrac{r_i}{2}$, then $r_{i+2} \lt r_{i+1} \le \dfrac{r_i}{2}$.</li>
+    <li>If $r_{i+1} \gt \dfrac{r_i}{2}$, then $2r_{i+1} \gt r_i$, so $r_{i+1} \le r_i \lt 2r_{i+1}$; hence the quotient is $q = 1$, and
+  $$r_{i+2} = r_i - r_{i+1} \lt r_i - \frac{r_i}{2} = \frac{r_i}{2}.$$</li>
+  </ul>
+  <p><strong>(b)</strong> By part (a),
+  $$r_2 \lt \frac{b}{2},\quad r_4 \lt \frac{b}{4},\quad \dots,\quad r_{2k} \lt \frac{b}{2^k}.$$
+  Since $b \lt 1{,}000 \lt 1{,}024 = 2^{10}$, we get $r_{20} \lt \dfrac{b}{2^{10}} \lt 1$, that is, $r_{20} = 0$ (if the algorithm gets that far at all). The remainder $r_{20}$ arises in the $20$th division, so the remainder of the $20$th division is $0$ at the latest, and the algorithm stops.</p>
+  <p>Remark: the true worst case is better than this. If $b \lt 1{,}000$, at most $15$ divisions are needed, and that many are actually needed, for example, for the pair $a = 1{,}597$, $b = 987$ (consecutive Fibonacci numbers). If both numbers are below $1{,}000$ and $a \ge b$, the largest number of divisions, $14$, is needed for $987$ and $610$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Let $m \ge n$ be positive integers.</p>
+  <p><strong>(a)</strong> Verify that
+  $$2^m - 1 = 2^{m-n}\,(2^n - 1) + (2^{m-n} - 1).$$
+
+  <strong>(b)</strong> Prove that $\gcd(2^m - 1,\,2^n - 1) = 2^{\gcd(m,\,n)} - 1$.<br>
+  <strong>(c)</strong> Compute $\gcd(4{,}095,\,262{,}143)$. (Hint: $4{,}095 = 2^{12} - 1$ and $262{,}143 = 2^{18} - 1$.)</p>
+  <div class="check" data-answer="63" data-label="(c) $\gcd =$"></div>
+  <details class="hint"><p>(b) By part (a) and the key lemma, the gcd of the numbers of the form $2^{\,\cdot} - 1$ does not change if we replace the larger exponent by the difference of the two exponents. What happens to the exponents meanwhile?</p></details>
+  <details class="solution"><p><strong>(a)</strong> Expanding the right-hand side:
+  $$2^{m-n}\cdot 2^n - 2^{m-n} + 2^{m-n} - 1 = 2^m - 1.$$</p>
+  <p><strong>(b)</strong> Let $A_k = 2^k - 1$ (so $A_0 = 0$). By part (a), $A_m = 2^{m-n}A_n + A_{m-n}$, so by the key lemma (with $k = 2^{m-n}$)
+  $$\gcd(A_m,\,A_n) = \gcd(A_{m-n},\,A_n).$$
+  At the same time, for the exponents we also have $\gcd(m,\,n) = \gcd(m - n,\,n)$. Repeat this step: always replace the larger exponent by the difference of the two exponents. During this, neither the gcd of the numbers $2^{\,\cdot} - 1$ nor the gcd of the exponents changes, but the sum of the exponents decreases in every step. So at some point one of the exponents becomes $0$; then the pair of exponents has the form $(g,\,0)$, where $g = \gcd(g,\,0) = \gcd(m,\,n)$. Therefore
+  $$\begin{aligned}
+  \gcd(A_m,\,A_n) &= \gcd(A_g,\,A_0)\\
+  &= \gcd(2^g - 1,\,0)\\
+  &= 2^g - 1.
+  \end{aligned}$$</p>
+  <p><strong>(c)</strong> $\gcd(12,\,18) = 6$, so $\gcd(2^{12} - 1,\,2^{18} - 1) = 2^6 - 1 = 63$. Direct check: $262{,}143 = 64 \cdot 4{,}095 + 63$ and $4{,}095 = 65 \cdot 63$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$a \mid b$ if $b = ak$ for some integer $k$. Divisibility is transitive; if $d \mid a$ and $d \mid b$, then $d$ divides every <strong>linear combination</strong> $ax + by$ of $a$ and $b$. If $a \mid b \ne 0$, then $\abs{a} \le \abs{b}$.</li>
+    <li><strong>Division algorithm:</strong> for $b \gt 0$ there is exactly one pair $q$, $r$ with $a = qb + r$ and $0 \le r \lt b$. (Existence: the smallest nonnegative $a - kb$; uniqueness: $b \mid r - r'$ and $\abs{r - r'} \lt b$.)</li>
+    <li><strong>Key lemma:</strong> $\gcd(a,\,b) = \gcd(a - kb,\,b)$, in particular $\gcd(a,\,b) = \gcd(b,\,r)$; even the set of common divisors does not change.</li>
+    <li><strong>Euclidean algorithm:</strong> repeated division with remainder (divide the previous divisor by the previous remainder); the last nonzero remainder is the gcd. The common divisors are exactly the divisors of the gcd.</li>
+    <li><strong>Bézout’s identity:</strong> $\gcd(a,\,b) = ax + by$ for suitable integers $x$, $y$; these can be computed by back-substitution or with the table of coefficients. $\gcd(a,\,b) = 1 \iff$ some $ax + by$ equals $1$.</li>
+    <li><strong>Relatively prime numbers:</strong> if $a \mid bc$ and $\gcd(a,\,b) = 1$, then $a \mid c$. If $a \mid c$, $b \mid c$, and $\gcd(a,\,b) = 1$, then $ab \mid c$.</li>
+    <li><strong>gcd and lcm:</strong> for positive $a$, $b$, $\gcd(a,\,b) \cdot \lcm(a,\,b) = ab$, and every common multiple is a multiple of the lcm.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

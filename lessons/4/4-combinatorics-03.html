@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursion in Counting</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-combinatorics-03">
+<main class="lesson">
+
+<h1>Recursion in Counting</h1>
+<p class="lead">Some counting problems have no ready-made formula, and listing all the possibilities would take hopelessly long. In such cases it often helps to reduce the problem to <em>smaller problems of the same kind</em>: we build the answer for size $n$ from the answers for smaller cases. In this lesson we use this idea to count ways of climbing stairs, domino tilings, the moves in the Tower of Hanoi, and the regions into which lines divide the plane—and we prove the resulting formulas by mathematical induction.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We are climbing a staircase with $10$ steps. With each stride we go up either $1$ or $2$ steps. In how many ways can we reach the top? (Two climbs are different if their sequences of strides are different: $1, 2, 2, \ldots$ and $2, 1, 2, \ldots$ are different climbs.)</p>
+<p>The first idea is to list them all—but even with $5$ steps there are $8$ climbs, and with $10$ there are so many that we could easily miss one or count one twice. We have no ready-made formula either: the number of strides is not fixed (it can be anything from $5$ to $10$), so the formulas for arrangements and selections cannot be applied directly.</p>
+<p>The key to the solution is a simple question: <strong>what is the first stride?</strong> If we go up $1$ step, then a staircase of $9$ steps remains; if we go up $2$, a staircase of $8$ steps remains. So we have reduced the problem for the $10$-step staircase to two <em>smaller problems of the same kind</em>. This is the idea of <strong>recursive counting</strong>—and by the end of the lesson we will see that the “proof counterpart” of this idea is exactly mathematical induction.</p>
+
+<h2>Climbing Stairs: Split by the First Stride</h2>
+<p>Let $a_n$ denote the number of ways to climb a staircase of $n$ steps if each stride goes up $1$ or $2$ steps. We describe a climb by its sequence of strides; for example, $1, 2, 1$ means that we first go up $1$ step, then $2$, and finally $1$ again—this is one of the climbs of a $4$-step staircase. For small $n$ we can list all of them:</p>
+<table>
+  <thead><tr><th>$n$</th><th>the climbs</th><th>$a_n$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$2$</td><td>$1,1$ &nbsp;·&nbsp; $2$</td><td>$2$</td></tr>
+    <tr><td>$3$</td><td>$1,1,1$ &nbsp;·&nbsp; $1,2$ &nbsp;·&nbsp; $2,1$</td><td>$3$</td></tr>
+    <tr><td>$4$</td><td>$1,1,1,1$ &nbsp;·&nbsp; $1,1,2$ &nbsp;·&nbsp; $1,2,1$ &nbsp;·&nbsp; $2,1,1$ &nbsp;·&nbsp; $2,2$</td><td>$5$</td></tr>
+  </tbody>
+</table>
+<p>Look at the row for $4$! The first three climbs start with $1$, and if we delete the first stride, we get exactly the three climbs of the $3$-step staircase ($1,1,1$; $1,2$; $2,1$). The last two start with $2$, and without the first stride the two climbs of the $2$-step staircase remain ($1,1$; $2$). So $a_4 = a_3 + a_2 = 3 + 2$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 300 206" role="img" aria-label="A staircase with six steps. Two arcs start from the ground: a blue one to the first step (a stride of 1) and an orange one to the second step (a stride of 2).">
+    <path d="M10,180 H50 V155 H90 V130 H130 V105 H170 V80 H210 V55 H250 V30 H290 V202 H10 Z" fill="var(--def-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="30" y="194">0</text><text x="70" y="171">1</text><text x="110" y="146">2</text><text x="150" y="121">3</text><text x="190" y="96">4</text><text x="230" y="71">5</text><text x="270" y="46">6</text>
+    </g>
+    <circle cx="30" cy="176" r="4" fill="currentColor"/>
+    <path d="M32,172 Q48,130 68,150" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <polygon points="70,152 62,149 67,143" fill="var(--blue)"/>
+    <path d="M30,171 Q66,90 108,125" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <polygon points="110,127 101,126 105,119" fill="var(--orange)"/>
+    <text x="22" y="150" font-size="15" fill="var(--blue)" font-weight="bold">1</text>
+    <text x="62" y="104" font-size="15" fill="var(--orange)" font-weight="bold">2</text>
+    <text x="10" y="22" font-size="13" fill="var(--blue)">first stride 1: then <tspan font-style="italic">n</tspan> − 1 steps remain</text>
+    <text x="10" y="42" font-size="13" fill="var(--orange)">first stride 2: then <tspan font-style="italic">n</tspan> − 2 steps remain</text>
+  </svg>
+  <figcaption>Every climb begins with exactly one kind of first stride. In the blue case we start from step $1$, in the orange case from step $2$, and we still have to climb a staircase of $n-1$ or of $n-2$ steps, respectively.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the stair-climbing recursion">
+  <p>For the number of climbs with strides of $1$ or $2$ steps, $a_1 = 1$, $a_2 = 2$, and for every integer $n \ge 3$,
+  $$a_n = a_{n-1} + a_{n-2}.$$</p>
+</div>
+<div class="box proof">
+  <p>We obtained the values $a_1 = 1$ and $a_2 = 2$ by listing them in the table. Let $n \ge 3$, and split the climbs of the $n$-step staircase into two groups according to the first stride.</p>
+  <p><em>Group 1: the first stride goes up $1$ step.</em> If we delete the first stride from such a climb, the remaining strides take us from step $1$ to step $n$, so they form a climb of an $(n-1)$-step staircase. Conversely, writing a $1$ in front of any climb of an $(n-1)$-step staircase gives a climb of the $n$-step staircase that starts with $1$. This correspondence is one-to-one (deleting and prepending undo each other), so Group 1 contains exactly $a_{n-1}$ climbs.</p>
+  <p><em>Group 2: the first stride goes up $2$ steps.</em> In the same way, deleting the first stride gives a climb of an $(n-2)$-step staircase, and this is again a one-to-one correspondence; here $n - 2 \ge 1$, so it makes sense. So Group 2 contains $a_{n-2}$ climbs.</p>
+  <p>Every climb belongs to exactly one of the groups (the first stride is either $1$ or $2$, but not both), so by the addition principle $a_n = a_{n-1} + a_{n-2}$.</p>
+</div>
+
+<p>With the recursion in hand we no longer have to list anything, only add. Each new number is the sum of the previous two:</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>$a_n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$8$</td><td>$13$</td><td>$21$</td><td>$34$</td><td>$55$</td><td>$89$</td></tr></tbody>
+</table>
+<p>So the answer to the opening question is: we can climb the $10$-step staircase in $89$ ways.</p>
+
+<div class="box def" data-title="recursive counting">
+  <p>We solve a counting problem that depends on $n$ <strong>recursively</strong> if we split the possibilities for size $n$ (usually according to the first or last step, piece, or element) into cases, each of which is a problem of the same kind but of <em>smaller</em> size. This gives a <strong>recursion</strong> (recurrence relation): a relation that expresses the number belonging to $n$ in terms of the numbers belonging to smaller indices. Together with the <strong>initial values</strong> (which we compute directly), the recursion determines every term uniquely.</p>
+</div>
+
+<div class="box note" data-title="how many initial values do we need?">
+  <p>As many as the recursion reaches back: if computing the $n$th term requires going back at most to the $(n-m)$th term, then we need $m$ initial values. The rule $a_n = a_{n-1} + a_{n-2}$ reaches back two terms, so we need two initial values: $a_1$ and $a_2$. (What matters is not how many terms appear in the rule: the recursion $x_n = x_{n-1} + x_{n-3}$ uses only two earlier terms, yet it needs three initial values, because it could not produce $x_3$ from $x_1$ and $x_2$.) If we knew only $a_1 = 1$, the rule could not give us $a_2$ (“$a_0$” is not yet defined).</p>
+  <p>A convenient convention is $a_0 = 1$: there is one way to “climb” a $0$-step staircase—by not taking any stride at all. With this, $a_2 = a_1 + a_0 = 2$ also follows from the rule. This is a convention, not a consequence; the point is that it is consistent with the recursion.</p>
+</div>
+
+<h2>The Fibonacci Sequence</h2>
+<p>The numbers $1, 2, 3, 5, 8, 13, \ldots$ may look familiar from what you have learned about sequences: up to a shift of one term, this is the famous Fibonacci sequence.</p>
+
+<div class="box def" data-title="Fibonacci sequence">
+  <p>The terms of the <strong>Fibonacci sequence</strong> are $F_1 = 1$, $F_2 = 1$, and for every integer $n \ge 1$,
+  $$F_{n+2} = F_{n+1} + F_n.$$</p>
+</div>
+<p>(In the lesson on sequences we wrote it with a lowercase $f$; now we use the customary capital $F$ so as not to confuse it with the notation $f$ for functions.) The first terms are:</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>$F_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$8$</td><td>$13$</td><td>$21$</td><td>$34$</td><td>$55$</td></tr></tbody>
+</table>
+<p>The next two terms are $F_{11} = 34 + 55 = 89$ and $F_{12} = 55 + 89 = 144$. Comparing the tables, it seems that $a_n = F_{n+1}$. This needs a proof—and in the proof we will also learn an important trick.</p>
+
+<div class="box thm" data-title="stair climbing and the Fibonacci numbers">
+  <p>For every positive integer $n$, $a_n = F_{n+1}$.</p>
+</div>
+<div class="box proof">
+  <p>With the simple statement “$A(n)$: $a_n = F_{n+1}$” the inductive step would get stuck: computing $a_{k+1}$ requires <em>two</em> earlier terms ($a_k$ and $a_{k-1}$), but the hypothesis is about only one. So we put two neighboring terms into the statement:</p>
+  <p>$A(n)$: $a_n = F_{n+1}$ <strong>and</strong> $a_{n+1} = F_{n+2}$.</p>
+  <p><strong>Base case.</strong> $n = 1$: $a_1 = 1 = F_2$ and $a_2 = 2 = F_3$. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $a_k = F_{k+1}$ and $a_{k+1} = F_{k+2}$.</p>
+  <p><strong>Inductive claim.</strong> $a_{k+1} = F_{k+2}$ and $a_{k+2} = F_{k+3}$.</p>
+  <p><strong>Step.</strong> The first equality is part of the hypothesis. For the second we use the stair-climbing recursion ($k + 2 \ge 3$), the hypothesis, and the rule of the Fibonacci sequence:
+  $$\begin{aligned}a_{k+2} &= a_{k+1} + a_k\\ &= F_{k+2} + F_{k+1} = F_{k+3}.\end{aligned}$$</p>
+  <p>By the principle of induction, $A(n)$ holds for every $n \ge 1$; in particular, $a_n = F_{n+1}$ for every positive integer $n$.</p>
+</div>
+
+<div class="box note" data-title="“paired” induction">
+  <p>The trick above is general: if each term of a sequence is computed from the two terms immediately before it, then we put two consecutive terms into the inductive claim. In the language of dominoes: now it is not a single domino that knocks over the next one; instead, two neighboring dominoes together always knock over the third—so at the start we also have to push two of them (two initial values!).</p>
+  <p>The heart of the proof is really just this: <strong>two sequences that start with the same two initial values and follow the same “sum of the previous two terms” rule agree term by term.</strong> From now on we will say this briefly as “the two sequences have the same initial values and the same recursion.”</p>
+</div>
+
+<div class="box history">
+  <p>The sequence is named after the Italian mathematician Leonardo Pisano (better known as Fibonacci), who described it in his book <em>Liber Abaci</em>, published in $1202$, in a problem about a rabbit population: starting from its second month, every pair of rabbits produces a new pair each month—how many pairs will there be after one year? The name “Fibonacci sequence” was given only in the $19$th century by the French mathematician Édouard Lucas—the same person who invented the Tower of Hanoi puzzle that appears later in this lesson. Indian scholars had arrived at similar counts (the number of poetic meters made up of short and long syllables) much earlier.</p>
+</div>
+
+<h2>Dominoes on a 2 × <em>n</em> Board</h2>
+<p>We tile a $2 \times n$ board (two rows, $n$ columns) with $1 \times 2$ dominoes, without gaps or overlaps. Let $d_n$ denote the number of tilings. A domino is either <em>vertical</em> (covering the two squares of a column) or <em>horizontal</em> (covering two neighboring squares of a row). Small cases: $d_1 = 1$ (one vertical domino), $d_2 = 2$ (two vertical or two horizontal), $d_3 = 3$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 362 172" role="img" aria-label="The five tilings of the 2×4 board in two groups: three in which the first column is a vertical domino, and two in which two horizontal dominoes lie one above the other on the left.">
+    <text x="10" y="20" font-size="13" fill="currentColor">top-left square on a vertical domino:</text>
+    <text x="10" y="110" font-size="13" fill="currentColor">top-left square on a horizontal domino (and the one below it, too):</text>
+    <rect x="10" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="32" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="52" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="72" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="110" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="112" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="132" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="32" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="52" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="210" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="212" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="232" y="32" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="232" y="52" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="272" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="10" y="120" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="122" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="12" y="142" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="52" y="122" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="72" y="122" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="110" y="120" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="112" y="122" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="112" y="142" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="152" y="122" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="142" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="298" y="56" font-size="15" fill="var(--def)">→ <tspan font-style="italic">d</tspan><tspan font-size="12" dy="3">3</tspan><tspan dy="-3"> = 3</tspan></text>
+    <text x="198" y="146" font-size="15" fill="var(--def)">→ <tspan font-style="italic">d</tspan><tspan font-size="12" dy="3">2</tspan><tspan dy="-3"> = 2</tspan></text>
+  </svg>
+  <figcaption>All $5$ tilings of the $2\times 4$ board. The highlighted dominoes show the “first decision” on the left; the rest is an arbitrary tiling of a $2 \times 3$ or of a $2 \times 2$ board, respectively. So $d_4 = d_3 + d_2 = 3 + 2$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the domino tiling recursion">
+  <p>For the number of domino tilings of the $2 \times n$ board, $d_1 = 1$, $d_2 = 2$, and for every integer $n \ge 3$,
+  $$d_n = d_{n-1} + d_{n-2}.$$
+  Consequently, $d_n = F_{n+1}$ for every positive integer $n$.</p>
+</div>
+<div class="box proof">
+  <p>Let $n \ge 3$, and look at the <em>top-left</em> square of the board! In every tiling it is covered by exactly one domino, and there are two possibilities for this domino.</p>
+  <p><em>Case 1: it is covered by a vertical domino.</em> This domino covers both squares of the first column. What remains is a $2 \times (n-1)$ board, and any tiling of it, together with the vertical domino in the first column, gives a tiling of the original board; moreover, every tiling of this kind arises in exactly this way. So in this case there are $d_{n-1}$ tilings.</p>
+  <p><em>Case 2: it is covered by a horizontal domino</em> (on the $1$st and $2$nd squares of the first row). What can cover the <em>bottom-left</em> square? Not a vertical domino, because the square above it is already taken; so it can only be covered by the horizontal domino lying on the $1$st and $2$nd squares of the second row. So in this case the first two columns are covered by two horizontal dominoes, and what remains is a $2 \times (n-2)$ board, which can be tiled in $d_{n-2}$ ways.</p>
+  <p>The two cases are mutually exclusive, and every tiling belongs to one of them; by the addition principle, $d_n = d_{n-1} + d_{n-2}$.</p>
+  <p>The sequence $(d_n)$ has the same initial values ($d_1 = 1 = F_2$, $d_2 = 2 = F_3$) and the same recursion as the sequence $(a_n)$, so the proof of the previous theorem can be repeated word for word: $d_n = F_{n+1}$.</p>
+</div>
+
+<div class="box note" data-title="the same problem in different clothes">
+  <p>There is also a direct one-to-one correspondence between stair climbing and domino tiling. Read a tiling from left to right: let a vertical domino correspond to a stride of $1$, and a pair of horizontal dominoes stacked one above the other to a stride of $2$. For example, the five tilings of the $2 \times 4$ board above correspond to the climbs $1,1,1,1$; $1,1,2$; $1,2,1$; $2,1,1$; $2,2$, respectively. This explains why the numbers are the same: the two problems are “the same,” just dressed differently.</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="a broken step">
+  <p>Step $5$ of a $10$-step staircase is broken, so we cannot step on it. In how many ways can we climb the staircase if each stride goes up $1$ or $2$ steps?</p>
+  <p><strong>Solution 1 (with the multiplication principle).</strong> The only way to avoid step $5$ is to go from step $4$ to step $6$ with a stride of $2$—there is no other place from which we could jump over it. So every valid climb consists of three parts: climbing to step $4$ ($a_4 = 5$ ways), the stride $4 \to 6$ (one way), and then climbing from step $6$ to step $10$, which is a $4$-step staircase ($a_4 = 5$ ways). By the multiplication principle there are $5 \cdot 1 \cdot 5 = 25$ climbs.</p>
+  <p><strong>Solution 2 (with complementary counting).</strong> The total number of climbs is $a_{10} = 89$. Of these, the ones that land on step $5$: climb to step $5$ ($a_5 = 8$ ways), then from step $5$ to step $10$ ($a_5 = 8$ ways), for a total of $8 \cdot 8 = 64$. The number of valid climbs is $89 - 64 = 25$.</p>
+  <p><strong>What should we watch out for?</strong> The two different approaches gave the same result—a good check. The numbers obtained from the recursion (here $a_4$, $a_5$, $a_{10}$) can be combined with other counting rules as “building blocks.”</p>
+</div>
+
+<div class="box example" data-title="subsets without neighboring elements">
+  <p>How many subsets of the set $\{1, 2, \ldots, 10\}$ (including the empty set) contain no two neighboring numbers (that is, for no $i$ do they contain both $i$ and $i+1$)?</p>
+  <p><strong>Solution.</strong> Let's generalize: let $r_n$ denote the number of such “good” subsets of the set $\{1, 2, \ldots, n\}$. This time we split into cases according to the <em>largest</em> element, $n$ ($n \ge 3$).</p>
+  <ul>
+    <li><em>$n$ is not in the subset.</em> Then the subset is a good subset of $\{1, \ldots, n-1\}$, and every such subset qualifies: $r_{n-1}$ possibilities.</li>
+    <li><em>$n$ is in the subset.</em> Then $n-1$ cannot be in it, and the other elements form a good subset of $\{1, \ldots, n-2\}$; conversely, adding $n$ to such a subset gives a good subset (since $n-1$ is missing). That is $r_{n-2}$ possibilities.</li>
+  </ul>
+  <p>So $r_n = r_{n-1} + r_{n-2}$. Initial values: $r_1 = 2$ ($\emptyset$, $\{1\}$), $r_2 = 3$ ($\emptyset$, $\{1\}$, $\{2\}$). This is the Fibonacci rule again, now with the initial values $r_1 = 2 = F_3$ and $r_2 = 3 = F_4$, so $r_n = F_{n+2}$. The answer to the question is $r_{10} = F_{12} = 144$.</p>
+  <p><strong>Why does this idea work?</strong> Instead of the specific number “$10$” we worked with a general $n$—only this way could we reduce the problem to smaller problems of the same kind. Here we chose the last element for the case analysis; splitting by the first element ($1$) would have given the same recursion.</p>
+</div>
+
+<h2>The Tower of Hanoi</h2>
+<p>Three vertical pegs stand on a board: $A$, $B$, and $C$. On peg $A$ there are $n$ disks of different sizes, each with a hole in the middle, stacked in order of size with the largest at the bottom. The goal: move all the disks to peg $C$ according to the following rules.</p>
+<ul>
+  <li>In one move we move one disk: we take the <em>top</em> disk of some peg and put it on another peg.</li>
+  <li>A larger disk may never be placed on a smaller one.</li>
+</ul>
+<p>Let $h_n$ denote the <strong>smallest</strong> number of moves needed to solve the puzzle with $n$ disks. It is easy to see that $h_1 = 1$ and $h_2 = 3$ (the small disk to $B$, the large one to $C$, the small one to $C$). With three disks, it is worth trying it out in the figure below.</p>
+
+<figure class="geo wide" data-bbox="-0.2,5.5,13.6,-2.65" data-hint="Set the number of disks with the slider and step through the moves with the buttons (‹ ›), or start the playback!">
+  <script type="text/geo">
+    const PX = [2.3, 6.8, 11.3], DH = 0.46, MAXN = 6;
+    const halfW = (i) => 0.42 + 0.3 * i;
+    const cols = [C.blue, C.orange, C.green, C.purple, C.red, C.teal];
+    const names = ['A', 'B', 'C'];
+    const fixedOpt = {fixed: true, highlight: false};
+    // the board and the pegs
+    b.create('polygon', [[0.1, -0.22], [13.3, -0.22], [13.3, 0], [0.1, 0]], {...fixedOpt, fillColor: C.gray, fillOpacity: 0.6,
+      vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+    for (let k = 0; k < 3; k++) {
+      b.create('segment', [[PX[k], 0], [PX[k], 3.25]], {...fixedOpt, strokeColor: C.gray, strokeWidth: 5});
+      b.create('text', [PX[k], -0.55, names[k]], {...fixedOpt, anchorX: 'middle', anchorY: 'middle', fontSize: 16});
+    }
+    const sl = b.create('slider', [[0.5, 4.95], [4.3, 4.95], [1, 3, MAXN]], {name: 'n', snapWidth: 1, precision: 0,
+      label: {fontSize: 15, strokeColor: C.fg}});
+    // the moves of the recursive solution
+    const cache = {};
+    const movesFor = (n) => {
+      if (cache[n]) return cache[n];
+      const list = [];
+      const go = (m, from, to, via) => {
+        if (m === 0) return;
+        go(m - 1, from, via, to);
+        list.push([m, from, to]);
+        go(m - 1, via, to, from);
+      };
+      go(n, 0, 2, 1);
+      return (cache[n] = list);
+    };
+    let n = 3, t = 0, key = '', pos = [];
+    let timer = null, playBtn = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; if (playBtn) playBtn.rendNodeButton.textContent = 'play'; } };
+    const N = () => Math.round(sl.Value());
+    const total = () => Math.pow(2, n) - 1;
+    const sync = () => {
+      if (N() !== n) { n = N(); t = 0; stop(); }
+      const k = n + ':' + t;
+      if (k === key) return;
+      key = k;
+      const pegs = [[], [], []];
+      for (let i = n; i >= 1; i--) pegs[0].push(i);
+      const mv = movesFor(n);
+      for (let s = 0; s < t; s++) { const m = mv[s]; pegs[m[1]].pop(); pegs[m[2]].push(m[0]); }
+      pos = [];
+      pegs.forEach((st, p) => st.forEach((d, h) => { pos[d] = [PX[p], h]; }));
+    };
+    const cx = (i) => { sync(); return pos[i] ? pos[i][0] : -50; };
+    const cy = (i) => { sync(); return pos[i] ? pos[i][1] * DH : -50; };
+    for (let i = 1; i <= MAXN; i++) {
+      const P = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) =>
+        b.create('point', [() => cx(i) + u * halfW(i), () => cy(i) + v * (DH - 0.04)], {visible: false, withLabel: false}));
+      b.create('polygon', P, {...fixedOpt, fillColor: cols[i - 1], fillOpacity: 0.8,
+        vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1, highlight: false}});
+    }
+    b.create('text', [13.3, 4.95, () => { sync(); return 'move: ' + t + ' / ' + total(); }],
+      {...fixedOpt, anchorX: 'right', anchorY: 'middle', fontSize: 15});
+    b.create('text', [0.15, 4.2, () => {
+      sync();
+      const half = Math.pow(2, n - 1) - 1;
+      if (t === 0) return n === 1 ? 'Starting position: the disk is on peg A.' : 'Starting position: all disks are on peg A.';
+      if (t === total()) return 'Done! ' + total() + (total() === 1 ? ' move, the disk is on peg C.' : ' moves, all disks on peg C.');
+      if (n >= 2 && t === half) return 'The top ' + (n - 1) + (n === 2 ? ' disk is' : ' disks are') + ' on B: now the largest one moves!';
+      if (n >= 2 && t === half + 1) return 'The largest disk moved to C in a single move.';
+      const m = movesFor(n)[t - 1];
+      return 'Move ' + t + ': disk ' + m[0] + ' ' + names[m[1]] + ' → ' + names[m[2]];
+    }], {...fixedOpt, anchorY: 'middle', fontSize: 15});
+    const go = (d) => { sync(); stop(); t = Math.max(0, Math.min(total(), t + d)); b.update(); };
+    const mk = (x, label, f) => { const bt = b.create('button', [x, -1.75, label, f], {fixed: true, fontSize: 15}); bt.rendNodeButton.className = 'btn'; return bt; };
+    mk(0.15, '«', () => go(-1000));
+    mk(1.75, '‹', () => go(-1));
+    mk(3.35, '›', () => go(1));
+    mk(4.95, '»', () => go(1000));
+    playBtn = mk(6.7, 'play', () => {
+      sync();
+      if (timer) { stop(); return; }
+      if (t === total()) t = 0;
+      playBtn.rendNodeButton.textContent = 'pause';
+      timer = setInterval(() => { sync(); if (t >= total()) { stop(); b.update(); return; } t++; b.update(); }, 500);
+    });
+  </script>
+  <figcaption>The recursive solution step by step. (The disks are numbered starting from the smallest: disk $1$ is the smallest.) Look at the position after move number $2^{n-1}-1$: at that moment the top $n-1$ disks are exactly on peg $B$, the largest one is alone on $A$—and it moves next.</figcaption>
+</figure>
+
+<p>The solution used in the figure is based on recursive reasoning. For the largest disk to move from $A$ to $C$ at all, every disk above it must be gone—and there can be nothing on $C$ either, because the largest disk can only be placed on an empty peg. So the other $n-1$ disks must be on $B$. This gives the strategy: <em>(1)</em> move the top $n-1$ disks to $B$, <em>(2)</em> move the largest disk to $C$, <em>(3)</em> move the $n-1$ disks from $B$ to $C$, on top of the largest one.</p>
+
+<div class="box thm" data-title="Tower of Hanoi: the recursion">
+  <p>$h_1 = 1$, and for every integer $n \ge 2$,
+  $$h_n = 2h_{n-1} + 1.$$</p>
+</div>
+<div class="box proof">
+  <p>We have to show two things: that $2h_{n-1} + 1$ moves are <em>enough</em>, and that fewer are <em>not enough</em>. First an observation: if $m$ disks have to be moved from one peg to another, this also takes at least $h_m$ moves, and $h_m$ moves are enough—no matter from which peg to which, since the pegs differ only in their names.</p>
+  <p><strong>$2h_{n-1} + 1$ moves are enough.</strong> Follow the strategy above. In part (1) the largest disk is not in the way: since it is the largest, any disk can be put on it, so it behaves as if it were not there at all. So moving the top $n-1$ disks from $A$ to $B$ can be done in $h_{n-1}$ moves. Part (2) is $1$ move, and part (3)—for the same reason—is again $h_{n-1}$ moves. That is $2h_{n-1} + 1$ moves in total, so $h_n \le 2h_{n-1} + 1$.</p>
+  <p><strong>Fewer are not enough.</strong> Take any solution. The largest disk has to move at least once. When it moves for the <em>first</em> time, it is alone on peg $A$ (it is the top disk), and the target peg is empty (it cannot go on a smaller disk)—so the other $n-1$ disks are all on the third peg. Until then only the smaller disks moved, and all $n-1$ of them got from $A$ to another peg: this took at least $h_{n-1}$ moves. When the largest disk moves for the <em>last</em> time (to $C$), for the same reason the other $n-1$ disks are all on the third peg, and from there all of them still have to get to $C$: that is at least $h_{n-1}$ more moves. The moves before the first one and the moves after the last one are different, and between them there is at least one move of the largest disk. So every solution consists of at least $h_{n-1} + 1 + h_{n-1}$ moves: $h_n \ge 2h_{n-1} + 1$.</p>
+  <p>From the two inequalities, $h_n = 2h_{n-1} + 1$.</p>
+</div>
+
+<p>Let's compute! $h_1 = 1$, $h_2 = 2\cdot 1 + 1 = 3$, $h_3 = 7$, $h_4 = 15$, $h_5 = 31$, $h_6 = 63$. Each of these is one less than a power of two: $2, 4, 8, 16, 32, 64$. The conjecture: $h_n = 2^n - 1$. A few examples are not a proof—but induction is.</p>
+
+<div class="box thm" data-title="Tower of Hanoi: the closed formula">
+  <p>For every positive integer $n$, $h_n = 2^n - 1$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: $h_1 = 1 = 2^1 - 1$.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $h_k = 2^k - 1$.</p>
+  <p><strong>Step.</strong> By the recursion ($k + 1 \ge 2$),
+  $$\begin{aligned}h_{k+1} &= 2h_k + 1 = 2\left(2^k - 1\right) + 1\\ &= 2^{k+1} - 2 + 1 = 2^{k+1} - 1.\end{aligned}$$
+  This is the inductive claim, so by the principle of induction $h_n = 2^n - 1$ for every $n \ge 1$.</p>
+</div>
+
+<div class="box note" data-title="a clever rewriting">
+  <p>The formula can also be “derived,” not just conjectured. Add $1$ to both sides of the recursion:
+  $$h_n + 1 = 2h_{n-1} + 2 = 2\,(h_{n-1} + 1).$$
+  So the sequence $h_n + 1$ doubles at every step, and it starts from $h_1 + 1 = 2$: its values are $2, 4, 8, \ldots$, that is, $h_n + 1 = 2^n$.</p>
+</div>
+
+<div class="box history">
+  <p>The puzzle was introduced in $1883$ by the French mathematician Édouard Lucas, together with an invented legend: in a distant temple, monks are moving $64$ golden disks among three diamond pegs, and when they finish, the world will end. If the monks move one disk per second and work without mistakes, using the fewest possible moves, they need $2^{64} - 1 \approx 1.8 \cdot 10^{19}$ seconds—roughly $585$ billion years, far more than the age of the universe so far.</p>
+</div>
+
+<h2>Dividing the Plane with Lines</h2>
+<p>Into how many regions do $n$ lines divide the plane? The answer depends on how they are positioned: two parallel lines cut the plane into $3$ regions, two intersecting lines into $4$. We study the case of the “most regions.”</p>
+
+<div class="box def" data-title="lines in general position">
+  <p>A set of lines is in <strong>general position</strong> if no two of them are parallel (so any two of them intersect) and no three of them pass through a common point.</p>
+</div>
+
+<p>Let $s_n$ denote the number of regions into which $n$ lines in general position divide the plane. Without any lines, the plane is a single region: $s_0 = 1$. Furthermore, $s_1 = 2$, $s_2 = 4$, $s_3 = 7$ (draw it!). Careful: after $1, 2, 4$ the next number is not $8$—conjectures call for proper caution. For the recursion we need to understand what happens when we draw one more line.</p>
+
+<div class="box lemma" data-title="a new line">
+  <p>If some lines are already drawn in the plane, and we draw a new one that coincides with none of them and that the earlier lines intersect in a total of $k$ distinct points, then the number of regions of the plane increases by exactly $k + 1$.</p>
+</div>
+<div class="box proof">
+  <p>The $k$ intersection points cut the new line into $k + 1$ pieces (two rays and $k - 1$ segments; if $k = 0$, the single piece is the whole line). There is no intersection point in the interior of a piece, so a piece crosses none of the earlier lines: it runs entirely inside a single earlier region, from one boundary of it to another (or off to infinity). So it cuts that region into two.</p>
+  <p>Different pieces run through different regions. The reason is that the earlier regions are <em>convex</em>: together with any two of their points, they also contain the segment joining them. (A region consists of the points that lie on a fixed side of each earlier line; and the segment between two points on one side of a line also lies on that side.) If two pieces ran through the same region, then the segment between them would also lie in that region—but between them there is an intersection point, which lies on an earlier line, that is, on the boundary of the region. Contradiction.</p>
+  <p>So exactly $k + 1$ earlier regions are cut in two, and the others are unchanged: the number of regions increases by $k + 1$.</p>
+</div>
+
+<div class="box thm" data-title="dividing the plane">
+  <p>$n$ lines in general position divide the plane into
+  $$s_n = \frac{n(n+1)}{2} + 1$$
+  regions. This follows from $s_0 = 1$ and $s_n = s_{n-1} + n$ for every $n \ge 1$.</p>
+</div>
+<div class="box proof">
+  <p><strong>The recursion.</strong> Draw the lines one after another! The $n$th line intersects each of the earlier $n-1$ lines (there are no parallel lines), and these $n-1$ intersection points are distinct (no three lines pass through a common point). By the lemma (with $k = n-1$), the number of regions increases by $n$: $s_n = s_{n-1} + n$.</p>
+  <p><strong>The closed formula by induction.</strong> For $n = 0$, $\frac{0 \cdot 1}{2} + 1 = 1 = s_0$. If $s_k = \frac{k(k+1)}{2} + 1$ for some $k \ge 0$, then
+  $$\begin{aligned}s_{k+1} &= s_k + (k+1)\\ &= \frac{k(k+1)}{2} + (k+1) + 1\\ &= \frac{(k+1)(k+2)}{2} + 1,\end{aligned}$$
+  which is the formula for $n = k+1$. By the principle of induction, the formula holds for every $n \ge 0$.</p>
+  <p>(We can also get here without induction: applying the recursion repeatedly gives $s_n = 1 + 1 + 2 + \dots + n$, and by Gauss's summation formula $1 + 2 + \dots + n = \frac{n(n+1)}{2}$.)</p>
+</div>
+
+<p>For example, $s_3 = 7$, $s_4 = 11$, $s_{10} = 56$. In the figure below you can move the lines yourself. The lemma works not only in general position: for each line, the figure counts how many <em>distinct</em> points the earlier lines meet it in, and from this it computes the number of regions.</p>
+
+<figure class="geo" data-bbox="-5.4,4.4,5.4,-5.4" data-hint="Drag the points (they snap to half units, so you can also make parallel lines and lines through a common point), and set the number of lines with the slider!">
+  <script type="text/geo">
+    const X0 = -5, X1 = 5, Y0 = -3, Y1 = 4, MAXN = 5;
+    const start = [[[-3.5, 0.5], [3.5, 1]], [[-1.5, 2.5], [1.5, -2.5]], [[1, 0.5], [-3.5, 3.5]], [[-4, 1.5], [1.5, -0.5]], [[3, 1.5], [-2, -2.5]]];
+    b.create('polygon', [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], {fixed: true, highlight: false, fillColor: C.yellow, fillOpacity: C.fill * 0.6,
+      vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+    const sl = b.create('slider', [[-3.6, -3.8], [1.6, -3.8], [1, 4, MAXN]], {name: 'n', snapWidth: 1, precision: 0,
+      label: {fontSize: 15, strokeColor: C.fg}});
+    const N = () => Math.round(sl.Value());
+    const pts = start.map((pq, i) => pq.map((c) => b.create('point', c, {name: '', size: 4, snapToGrid: true, snapSizeX: 0.5, snapSizeY: 0.5,
+      visible: () => i < N(), strokeColor: () => (i === N() - 1 ? C.red : C.blue), fillColor: () => (i === N() - 1 ? C.red : C.blue)})));
+    const P = (i) => pts[i].map((p) => [p.X(), p.Y()]);
+    const clip = (p, q) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      let t0 = -1e9, t1 = 1e9;
+      for (const [pp, qq] of [[-dx, p[0] - X0], [dx, X1 - p[0]], [-dy, p[1] - Y0], [dy, Y1 - p[1]]]) {
+        if (Math.abs(pp) < 1e-12) { if (qq < 0) return null; }
+        else { const t = qq / pp; if (pp < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+      }
+      if (t0 > t1) return null;
+      return [[p[0] + t0 * dx, p[1] + t0 * dy], [p[0] + t1 * dx, p[1] + t1 * dy]];
+    };
+    const same = (i) => { const [p, q] = P(i); return Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9; };
+    // intersection point of two lines; 'par' = parallel, 'eq' = coincident
+    const meet = (i, j) => {
+      const [p, q] = P(i), [r, s] = P(j);
+      const d1 = [q[0] - p[0], q[1] - p[1]], d2 = [s[0] - r[0], s[1] - r[1]];
+      const det = d1[0] * d2[1] - d1[1] * d2[0];
+      const w = [r[0] - p[0], r[1] - p[1]];
+      if (Math.abs(det) < 1e-9) return Math.abs(w[0] * d1[1] - w[1] * d1[0]) < 1e-9 ? 'eq' : 'par';
+      const t = (w[0] * d2[1] - w[1] * d2[0]) / det;
+      return [p[0] + t * d1[0], p[1] + t * d1[1]];
+    };
+    // the distinct intersection points of line i with the earlier lines
+    const cuts = (i) => {
+      const list = [];
+      for (let j = 0; j < i; j++) {
+        const m = meet(i, j);
+        if (m === 'eq') return 'eq';
+        if (m === 'par') continue;
+        if (!list.some((u) => Math.hypot(u[0] - m[0], u[1] - m[1]) < 1e-6)) list.push(m);
+      }
+      return list;
+    };
+    for (let i = 0; i < MAXN; i++) {
+      const end = (e) => b.create('point', [
+        () => { const c = clip(...P(i)); return c && i < N() ? c[e][0] : -60; },
+        () => { const c = clip(...P(i)); return c && i < N() ? c[e][1] : -60; }], {visible: false, withLabel: false});
+      b.create('segment', [end(0), end(1)], {fixed: true, highlight: false,
+        strokeColor: () => (i === N() - 1 ? C.red : C.fg), strokeWidth: () => (i === N() - 1 ? 3 : 2)});
+    }
+    for (let j = 0; j < MAXN - 1; j++) {
+      const c = (e) => () => { const L = cuts(N() - 1); return L !== 'eq' && L[j] ? L[j][e] : -60; };
+      b.create('point', [c(0), c(1)], {name: '', fixed: true, size: 5, face: 'o', fillColor: C.bg, strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    }
+    // error message if a line is not determined or two lines coincide
+    const badMsg = () => {
+      for (let i = 0; i < N(); i++) { if (same(i)) return 'The two points of a line coincide—drag them apart!'; }
+      for (let i = 0; i < N(); i++) { if (cuts(i) === 'eq') return 'Two lines coincide—drag them apart!'; }
+      return '';
+    };
+    const bad = () => badMsg() !== '';
+    b.create('text', [-5.0, -4.45, () => {
+      if (bad()) return badMsg();
+      const terms = [];
+      for (let i = 0; i < N(); i++) terms.push(cuts(i).length + 1);
+      return 'number of regions: 1 + ' + terms.join(' + ') + ' = ' + (1 + terms.reduce((x, y) => x + y, 0));
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: 15});
+    b.create('text', [-5.0, -5.05, () => {
+      if (bad()) return '';
+      const k = cuts(N() - 1).length;
+      return 'red: ' + k + (k === 1 ? ' intersection point, ' : ' intersection points, ') + (k + 1) + (k === 0 ? ' piece, +' : ' pieces, +') + (k + 1) + (k === 0 ? ' region' : ' regions');
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: 15, strokeColor: C.red});
+  </script>
+  <figcaption>The red line is the one drawn last, and the circles are its intersection points with the earlier lines. In the sum, the $i$th term is $k_i + 1$, where $k_i$ is the number of distinct intersection points of the $i$th line with the earlier ones. Try it: if two lines are parallel, or three pass through one point, there will be fewer regions. (The yellow rectangle is only a “window” onto the plane: the lines continue beyond its edges, and intersection points can also lie outside the window.)</figcaption>
+</figure>
+
+<div class="box example" data-title="when the lines are not in general position">
+  <p>Three lines pass through a common point, and a fourth line is parallel to none of them and does not pass through the common point. Into how many regions do they divide the plane?</p>
+  <p><strong>Solution.</strong> Draw them one after another and apply the lemma. The first line, with $0$ intersection points, adds $1$ region: $2$ regions. The second, with $1$ point, adds $2$: $4$ regions. The third is met by the two earlier lines at the same single point: $k = 1$, so it adds $2$ regions, $6$ in total. The fourth is met by the earlier three at $3$ distinct points: it adds $4$, so there are $10$ regions in total. (In general position we would have $s_4 = 11$—the common point “took away” one region.)</p>
+</div>
+
+<details class="more"><summary>Going further: dividing a circle with chords</summary>
+  <p>In the lesson on sequences we saw that if we take $n$ points on a circle and connect each of them to every other one, then (if no three chords pass through a common interior point) the circle falls into $1, 2, 4, 8, 16$ regions, and then, for $n = 6$, into $31$. The exact formula can be written with the number of selections:
+  $$1 + \binom{n}{2} + \binom{n}{4},$$
+  for example, for $n = 6$ it is $1 + 15 + 15 = 31$. The proof rests on the same idea as our lemma: each new chord adds as many regions as the number of pieces into which the earlier chords cut it. We leave working this out to a later, competition-level lesson.</p>
+</details>
+
+<h2>Fibonacci Identities by Induction</h2>
+<p>There are surprisingly many beautiful relations among the Fibonacci numbers. We usually conjecture them from a table and prove them by mathematical induction; in the inductive step we always use the rule $F_{n+2} = F_{n+1} + F_n$.</p>
+
+<div class="box thm" data-title="the sum of the first $n$ Fibonacci numbers">
+  <p>For every positive integer $n$,
+  $$F_1 + F_2 + \dots + F_n = F_{n+2} - 1.$$</p>
+</div>
+<p>Check: $1 + 1 + 2 + 3 + 5 = 12 = 13 - 1 = F_7 - 1$.</p>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: the left side is $F_1 = 1$, the right side is $F_3 - 1 = 2 - 1 = 1$.</p>
+  <p><strong>Inductive step.</strong> Suppose that $F_1 + \dots + F_k = F_{k+2} - 1$ for some $k \ge 1$. We split off the last term:
+  $$\begin{aligned}F_1 + \dots + F_k + F_{k+1} &= \left(F_{k+2} - 1\right) + F_{k+1}\\ &= F_{k+3} - 1,\end{aligned}$$
+  because $F_{k+2} + F_{k+1} = F_{k+3}$. This is the statement for $n = k + 1$, so by the principle of induction it holds for every $n \ge 1$.</p>
+</div>
+
+<div class="box thm" data-title="the sum of the squares">
+  <p>For every positive integer $n$,
+  $$F_1^2 + F_2^2 + \dots + F_n^2 = F_n \cdot F_{n+1}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 310 206" role="img" aria-label="A 13 × 8 rectangle divided into squares with sides 1, 1, 2, 3, 5, and 8.">
+    <rect x="8" y="8" width="21" height="21" fill="var(--blue)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="18.5" y="22.7" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="29" y="8" width="21" height="21" fill="var(--orange)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="39.5" y="22.7" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="8" y="29" width="42" height="42" fill="var(--green)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="29" y="55.25" text-anchor="middle" font-size="15" fill="currentColor">2²</text>
+    <rect x="50" y="8" width="63" height="63" fill="var(--purple)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="81.5" y="45.8" text-anchor="middle" font-size="18" fill="currentColor">3²</text>
+    <rect x="8" y="71" width="105" height="105" fill="var(--red)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="60.5" y="129.8" text-anchor="middle" font-size="18" fill="currentColor">5²</text>
+    <rect x="113" y="8" width="168" height="168" fill="var(--yellow)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="197" y="98.3" text-anchor="middle" font-size="18" fill="currentColor">8²</text>
+    <text x="144.5" y="196" text-anchor="middle" font-size="14" fill="currentColor">5 + 8 = 13</text>
+    <text x="296" y="97" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+  </svg>
+  <figcaption>The squares with sides $1, 1, 2, 3, 5, 8$ fit together without gaps into an $8 \times 13$ rectangle: $1^2 + 1^2 + 2^2 + 3^2 + 5^2 + 8^2 = 104 = 8 \cdot 13$. Each new square is attached to the longer side of the rectangle built so far.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>The figure shows the inductive step: if the first $k$ squares form an $F_k \times F_{k+1}$ rectangle, then attaching a square of side $F_{k+1}$ to its longer side (of length $F_{k+1}$) gives a rectangle of size $F_{k+1} \times (F_k + F_{k+1}) = F_{k+1} \times F_{k+2}$. By computation:</p>
+  <p><strong>Base case.</strong> $n = 1$: $F_1^2 = 1 = F_1 \cdot F_2$.</p>
+  <p><strong>Inductive step.</strong> Suppose that $F_1^2 + \dots + F_k^2 = F_k F_{k+1}$ for some $k \ge 1$. Then
+  $$\begin{aligned}F_1^2 + \dots + F_k^2 + F_{k+1}^2 &= F_k F_{k+1} + F_{k+1}^2\\ &= F_{k+1}\left(F_k + F_{k+1}\right)\\ &= F_{k+1} F_{k+2}.\end{aligned}$$
+  This is the statement for $n = k + 1$; by the principle of induction it holds for every $n \ge 1$.</p>
+</div>
+
+<p>The third identity is about a difference of products. Let's see what $F_{n+1} F_{n-1} - F_n^2$ equals: for $n = 2$ it is $2 \cdot 1 - 1 = 1$, for $n = 3$ it is $3 \cdot 1 - 4 = -1$, for $n = 4$ it is $5 \cdot 2 - 9 = 1$, for $n = 5$ it is $8 \cdot 3 - 25 = -1$. Alternately $1$ and $-1$!</p>
+
+<div class="box thm" data-title="Cassini's identity">
+  <p>For every integer $n \ge 2$,
+  $$F_{n+1} F_{n-1} - F_n^2 = (-1)^n.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 2$: $F_3 F_1 - F_2^2 = 2 - 1 = 1 = (-1)^2$.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 2$, $F_{k+1} F_{k-1} - F_k^2 = (-1)^k$.</p>
+  <p><strong>Inductive claim.</strong> $F_{k+2} F_k - F_{k+1}^2 = (-1)^{k+1}$.</p>
+  <p><strong>Step.</strong> We replace $F_{k+2}$ by $F_{k+1} + F_k$, then combine the terms containing $F_{k+1}$, and use the fact that $F_{k+1} - F_k = F_{k-1}$ (this is also the rule, rearranged):
+  $$\begin{aligned}F_{k+2} F_k - F_{k+1}^2 &= \left(F_{k+1} + F_k\right) F_k - F_{k+1}^2\\
+  &= F_k^2 + F_{k+1} F_k - F_{k+1}^2\\
+  &= F_k^2 - F_{k+1}\left(F_{k+1} - F_k\right)\\
+  &= F_k^2 - F_{k+1} F_{k-1}\\
+  &= -(-1)^k = (-1)^{k+1}.\end{aligned}$$
+  In the next-to-last step we used the hypothesis (the expression is exactly the opposite of the difference in the hypothesis). By the principle of induction, the identity holds for every $n \ge 2$.</p>
+</div>
+
+<details class="more"><summary>Going further: where did an extra square come from?</summary>
+  <p>We cut an $8 \times 8$ square (area $64$ square units) into four pieces and, apparently, rearrange the pieces into a $5 \times 13$ rectangle (area $65$ square units). The trick: in the rectangle the pieces do not actually fit together exactly; a barely visible, narrow gap remains along the diagonal—with an area of exactly $1$ square unit. The numbers are no accident: $5$, $8$, $13$ are consecutive Fibonacci numbers, and by Cassini's identity $F_5 F_7 - F_6^2 = 5 \cdot 13 - 64 = 1$. With larger Fibonacci numbers ($21 \times 21$ and $13 \times 34$, where we get $442$ instead of $441$) the gap is even thinner and the error is even harder to see. (In the $13 \times 13 \to 8 \times 21$ version, on the other hand, we get $168$ instead of $169$: there the pieces overlap instead of leaving a gap—and this, too, is told by the sign in Cassini's identity.)</p>
+</details>
+
+<h2>Recursion and Induction</h2>
+<p>The same duality has appeared in every problem of this lesson. <strong>Recursion</strong> is a way of reasoning in counting: it reduces the large case to smaller cases (“if I know $a_{n-1}$ and $a_{n-2}$, then I also know $a_n$”). <strong>Mathematical induction</strong> is a method of proof: a statement is “inherited” from the smaller cases by the larger ones (“if it is true for $k$, then it is also true for $k+1$”). The two are two sides of the same idea:</p>
+<ul>
+  <li>A statement about a sequence built by recursion (a closed formula, an identity) is almost always proved by induction, and <strong>the inductive step is the recursion itself</strong>: for the Hanoi formula it was $h_{k+1} = 2h_k + 1$, for dividing the plane $s_{k+1} = s_k + k + 1$, and for the Fibonacci identities $F_{k+2} = F_{k+1} + F_k$ that carried the statement from $k$ to $k+1$.</li>
+  <li>The <strong>initial values</strong> in the recursion and the <strong>base case</strong> in the induction correspond to each other: as many initial values as the recursion needs, that many cases must be checked at the start of the induction (two for “paired” induction).</li>
+  <li>The recursive relation itself is also a theorem that has to be proved—and we prove it not by induction but by a counting argument: by case analysis and one-to-one correspondence (stairs, dominoes), or by an upper and a lower bound (Hanoi).</li>
+</ul>
+
+<div class="box method" data-title="recursive counting step by step">
+  <ol>
+    <li><strong>Name it!</strong> Introduce a sequence for the general case: “$a_n$ = the number of solutions of the problem of size $n$.” Work with a general $n$ instead of a specific number (e.g., $10$).</li>
+    <li><strong>Small cases.</strong> Compute $a_1$, $a_2$, and perhaps also $a_3$ and $a_4$ by hand. These give the initial values and, later, a check.</li>
+    <li><strong>Split into cases</strong> according to the first (or last) step, piece, or element! Check that the cases are mutually exclusive and together cover every possibility.</li>
+    <li><strong>Recognize the smaller problem</strong> in each case: what “remains” is a problem of the same kind but smaller. This gives you the recursion.</li>
+    <li><strong>Compute with a table</strong>, or conjecture a closed formula and prove it by induction.</li>
+    <li><strong>Check:</strong> does the recursion give back the small cases you computed by hand?</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Going further: is there a closed formula for the Fibonacci numbers?</summary>
+  <p>There is, and surprisingly it contains irrational numbers, even though every $F_n$ is an integer:
+  $$F_n = \frac{1}{\sqrt5}\left[\left(\frac{1+\sqrt5}{2}\right)^{\!n} - \left(\frac{1-\sqrt5}{2}\right)^{\!n}\,\right].$$
+  This is Binet's formula. The number $\frac{1+\sqrt5}{2} \approx 1.618$ is the golden ratio; the quotients of neighboring Fibonacci numbers ($\frac{13}{8} = 1.625$, $\frac{21}{13} \approx 1.615$, $\frac{34}{21} \approx 1.619$) approach it more and more closely. The method for finding the formula (the theory of linear recurrences) is covered in competition-level algebra; checking it, however, can already be done now with “paired” induction.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+
+<div class="box warn" data-title="overlapping or missing cases">
+  <p>The recursion is correct only if the cases are <em>mutually exclusive</em> and <em>together cover every possibility</em>. A wrong case split on the $2 \times n$ board: “the first two columns are covered either by two vertical or by two horizontal dominoes.” This misses, for example, the tiling in which the first column is vertical and the $2$nd and $3$rd columns are covered by two horizontal dominoes. That is why it is worth looking at a single square (the top-left one) or a single step (the first one): for it there is always exactly one answer.</p>
+</div>
+
+<div class="box warn" data-title="initial values and indices">
+  <ul>
+    <li>Initial values must always be computed, not guessed: for the stairs $a_2 = 2$, not $1$. With a wrong initial value, even a correct recursion gives wrong numbers.</li>
+    <li>Watch out for the index shift: $a_n = F_{n+1}$, not $F_n$. For the $10$-step staircase the answer is $F_{11} = 89$, not $F_{10} = 55$.</li>
+    <li>In “paired” induction, two terms must be checked in the base case; the inductive hypothesis is also about two terms.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="a strategy is not yet a minimum">
+  <p>If we have found a solution of the Tower of Hanoi with $2^n - 1$ moves, all that follows is that $h_n \le 2^n - 1$. That fewer moves are not enough has to be proved separately (using the first and last moves of the largest disk). Every “at least how many?” question needs two parts: an example that does it with that many, and a proof that it cannot be done with fewer.</p>
+</div>
+
+<div class="box warn" data-title="reasons, not patterns">
+  <p>From the start $s_0, s_1, s_2 = 1, 2, 4$ it is easy to conjecture “powers of two”—yet $s_3 = 7$. Don't guess the rule of a sequence from its first few terms; <em>derive</em> the recursion from the structure of the problem, and prove the conjecture by induction.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>In how many ways can we climb an $11$-step staircase if each stride goes up $1$ or $2$ steps?</p>
+  <div class="check" data-answer="144"></div>
+  <details class="hint"><p>Continue the table in the lesson: $a_{10} = 89$, $a_9 = 55$.</p></details>
+  <details class="solution"><p>By the recursion, $a_{11} = a_{10} + a_9 = 89 + 55 = 144$. (By the formula: $a_{11} = F_{12} = 144$.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>In how many ways can a $2 \times 8$ board be tiled with $1 \times 2$ dominoes?</p>
+  <div class="check" data-answer="34"></div>
+  <details class="solution"><p>$d_n = d_{n-1} + d_{n-2}$, $d_1 = 1$, $d_2 = 2$, so the sequence is $1, 2, 3, 5, 8, 13, 21, 34$. So $d_8 = 34$ $(= F_9)$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>In the Tower of Hanoi puzzle, what is the smallest number of moves needed to move $7$ disks from one peg to another?</p>
+  <div class="check" data-answer="127" data-unit="moves"></div>
+  <details class="solution"><p>By the theorem in the lesson, $h_7 = 2^7 - 1 = 127$. With the recursion, too: $h_6 = 63$, so $h_7 = 2 \cdot 63 + 1 = 127$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Into how many regions do $5$ lines in general position divide the plane?</p>
+  <ul class="mc">
+    <li>$32$</li>
+    <li>$15$</li>
+    <li data-correct>$16$</li>
+    <li>$11$</li>
+  </ul>
+  <details class="solution"><p>$s_4 = 11$, and the fifth line is met by the earlier four at $4$ distinct points, so they cut it into $5$ pieces, and $5$ new regions are created: $s_5 = 11 + 5 = 16$. By the formula: $\frac{5 \cdot 6}{2} + 1 = 16$. $32 = 2^5$ is the trap of the “powers of two” conjecture, $11$ is the case of four lines, and $15$ comes from the recursion $s_n = s_{n-1} + n$ computed with the wrong initial value $s_0 = 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>We climb a $10$-step staircase so that each stride goes up $1$, $2$, or $3$ steps. In how many ways can we reach the top?</p>
+  <div class="check" data-answer="274"></div>
+  <details class="hint"><p>Split by the first stride! How many initial values do you need now?</p></details>
+  <details class="solution">
+    <p>Let $t_n$ denote the number of climbs. The first stride goes up $1$, $2$, or $3$ steps; deleting it gives a climb of a staircase of $n-1$, $n-2$, or $n-3$ steps, respectively (by a one-to-one correspondence). So for $n \ge 4$,
+    $$t_n = t_{n-1} + t_{n-2} + t_{n-3}.$$
+    The recursion reaches back three terms, so we need three initial values: $t_1 = 1$; $t_2 = 2$ ($1,1$ and $2$); $t_3 = 4$ ($1,1,1$; $1,2$; $2,1$; $3$).</p>
+    <p>The terms: $1, 2, 4, 7, 13, 24, 44, 81, 149, 274$. For example, $t_4 = 4 + 2 + 1 = 7$, $t_{10} = 149 + 81 + 44 = 274$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>In the recursive solution of the Tower of Hanoi (the one shown in the figure), how many times does the smallest disk move if there are $6$ disks? Show that, in general, with $n$ disks it moves $2^{n-1}$ times!</p>
+  <div class="check" data-answer="32"></div>
+  <details class="solution">
+    <p>Let $m_n$ denote the number of times the smallest disk moves in the recursive solution with $n$ disks. If $n = 1$, the smallest disk is the only disk: $m_1 = 1$. If $n \ge 2$, the solution has three parts: moving the $n-1$ disks (by the recursive solution), one move of the largest disk, and then moving the $n-1$ disks again. In the middle move it is not the smallest disk that moves, and in the two outer parts the recursive solution for $n - 1$ disks runs, in which the smallest disk moves $m_{n-1}$ times. So $m_n = 2m_{n-1}$.</p>
+    <p>From this, $m_1 = 1$, $m_2 = 2$, $m_3 = 4$, …; by induction: $m_1 = 2^0$, and if $m_k = 2^{k-1}$, then $m_{k+1} = 2 \cdot 2^{k-1} = 2^k$. So $m_n = 2^{n-1}$, and for $n = 6$, $m_6 = 32$. So in $32$ of the $63$ moves it is the smallest disk that moves—in fact, it moves in every other move (you can check this in the figure).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>We tile a $1 \times 6$ strip (six squares in a row) with red and blue $1 \times 1$ tiles and white $1 \times 2$ tiles, without gaps or overlaps. How many tilings are there? (Tiles of the same color are indistinguishable.)</p>
+  <div class="check" data-answer="169"></div>
+  <details class="hint"><p>What can the leftmost tile be? There are three possibilities, and they are not all the same size.</p></details>
+  <details class="solution">
+    <p>Let $c_n$ denote the number of tilings of the $1 \times n$ strip. The leftmost tile is either a red or a blue $1 \times 1$ tile (then a $1 \times (n-1)$ strip remains) or a white $1 \times 2$ tile (then a $1 \times (n-2)$ strip remains). So for $n \ge 3$,
+    $$c_n = 2c_{n-1} + c_{n-2}.$$
+    Initial values: $c_1 = 2$ (R or B), $c_2 = 5$ (RR, RB, BR, BB, and one white tile). The terms: $2, 5, 12, 29, 70, 169$; for example, $c_3 = 2 \cdot 5 + 2 = 12$. So $c_6 = 169$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>How many $6$-letter “words” can be formed from the letters $a$, $b$, $c$ (letters may repeat, and the word need not mean anything) that contain no two neighboring letters $a$?</p>
+  <div class="check" data-answer="448"></div>
+  <details class="hint"><p>Split by the <em>last</em> letter! If the last letter is $a$, what can the letter before it be?</p></details>
+  <details class="solution">
+    <p>Let $x_n$ denote the number of good $n$-letter words. By the last letter ($n \ge 3$):</p>
+    <ul>
+      <li>if it is $b$ or $c$, then it is preceded by an arbitrary good $(n-1)$-letter word: $2x_{n-1}$ possibilities;</li>
+      <li>if it is $a$, then the next-to-last letter is $b$ or $c$, and it is preceded by an arbitrary good $(n-2)$-letter word: $2x_{n-2}$ possibilities.</li>
+    </ul>
+    <p>In both cases the resulting word is indeed good, and every good word belongs to exactly one case. So $x_n = 2x_{n-1} + 2x_{n-2}$. Initial values: $x_1 = 3$, $x_2 = 3^2 - 1 = 8$ (only $aa$ is bad). The terms: $3, 8, 22, 60, 164, 448$; for example, $x_3 = 2\cdot 8 + 2 \cdot 3 = 22$. So $x_6 = 448$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove by mathematical induction that for every positive integer $n$,
+  $$F_1 + F_3 + F_5 + \dots + F_{2n-1} = F_{2n}.$$</p>
+  <details class="hint"><p>In the case $n = k+1$, the last term of the sum is $F_{2k+1}$.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: the left side is $F_1 = 1$, the right side is $F_2 = 1$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $F_1 + F_3 + \dots + F_{2k-1} = F_{2k}$ for some $k \ge 1$. In the case $n = k+1$, the sum gets one more term, $F_{2(k+1)-1} = F_{2k+1}$:
+    $$\begin{aligned}F_1 + \dots + F_{2k-1} + F_{2k+1} &= F_{2k} + F_{2k+1}\\ &= F_{2k+2},\end{aligned}$$
+    by the Fibonacci rule. This is the statement for $n = k+1$, since $2(k+1) = 2k+2$. By the principle of induction, the identity holds for every $n \ge 1$.</p>
+    <p>Check: $1 + 2 + 5 + 13 = 21 = F_8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>There are $10$ lines in the plane. $4$ of them are parallel to each other; no two of the other $6$ are parallel, and none of these $6$ is parallel to the $4$ parallel lines either. No three of the lines pass through a common point. Into how many regions do they divide the plane?</p>
+  <div class="check" data-answer="50"></div>
+  <details class="hint"><p>First draw the $6$ lines in general position, then the parallel lines one at a time, and use the lemma!</p></details>
+  <details class="solution">
+    <p>The $6$ nonparallel lines are in general position, so they divide the plane into $s_6 = \frac{6 \cdot 7}{2} + 1 = 22$ regions. Then we draw the $4$ parallel lines one at a time. Each of them is met by the $6$ lines at $6$ distinct points (no three lines pass through a common point), and it does not meet the other parallel lines. By the lemma, each of them adds $6 + 1 = 7$ new regions. In total there are $22 + 4 \cdot 7 = 50$ regions.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3">
+  <p>There are $n$ circles in the plane; any two of them intersect in two points, and no three of them pass through a common point. Into how many regions do they divide the plane? Give the answer for $n = 10$, and prove the general formula! (You may take for granted—similarly to the lemma about lines—that if the new circle is met by the earlier ones at $m \ge 1$ distinct points, then the number of regions increases by $m$.)</p>
+  <div class="check" data-answer="92"></div>
+  <details class="hint"><p>At how many points do the earlier $n - 1$ circles meet the $n$th circle? Into how many arcs do these points cut it?</p></details>
+  <details class="solution">
+    <p>Let $c_n$ denote the number of regions. One circle divides the plane into $2$ regions (inside and outside): $c_1 = 2$. If $n \ge 2$, each of the earlier $n-1$ circles meets the $n$th circle at $2$ points, and these $2(n-1)$ points are distinct (no three circles pass through a common point). These points cut the circle into $2(n-1)$ arcs, and each arc cuts one region in two. So
+    $$c_n = c_{n-1} + 2(n-1) \qquad (n \ge 2).$$
+    Applying this repeatedly:
+    $$\begin{aligned}c_n &= 2 + 2\bigl(1 + 2 + \dots + (n-1)\bigr)\\ &= 2 + n(n-1) = n^2 - n + 2.\end{aligned}$$
+    <strong>By induction:</strong> for $n = 1$, $1 - 1 + 2 = 2 = c_1$. If $c_k = k^2 - k + 2$, then
+    $$\begin{aligned}c_{k+1} &= k^2 - k + 2 + 2k = k^2 + k + 2\\ &= (k+1)^2 - (k+1) + 2,\end{aligned}$$
+    because $(k+1)^2 - (k+1) = k^2 + 2k + 1 - k - 1 = k^2 + k$. So $c_{10} = 100 - 10 + 2 = 92$.</p>
+    <p>Remark: the terms are $2, 4, 8, 14, 22, \ldots$—here, too, the powers-of-two conjecture fails after the first three terms.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3">
+  <p>In a variant of the Tower of Hanoi, the pegs stand in a row: $A$, $B$, $C$, and disks may be moved only between <em>neighboring</em> pegs ($A \leftrightarrow B$ and $B \leftrightarrow C$; not directly from $A$ to $C$). Let $g_n$ denote the smallest number of moves needed to move $n$ disks from $A$ to $C$. Prove that $g_n = 3g_{n-1} + 2$ ($n \ge 2$) and $g_n = 3^n - 1$! What is $g_4$?</p>
+  <div class="check" data-answer="80"></div>
+  <details class="hint"><p>The largest disk has to move at least twice ($A \to B$, then $B \to C$). Where are the others at those moments?</p></details>
+  <details class="solution">
+    <p>The case $n = 1$: the disk has to travel the route $A \to B \to C$, so $g_1 = 2$. Notice that going from $A$ to $C$ and from $C$ to $A$ takes the same number of moves (reverse the row).</p>
+    <p><strong>$3g_{n-1} + 2$ moves are enough.</strong> We move the top $n-1$ disks from $A$ to $C$ ($g_{n-1}$ moves; the largest disk is not in the way); we put the largest disk from $A$ onto $B$ ($1$); we move the $n - 1$ disks from $C$ back to $A$ ($g_{n-1}$); we put the largest disk from $B$ onto $C$ ($1$); finally we move the $n - 1$ disks from $A$ to $C$ ($g_{n-1}$). That is $3g_{n-1} + 2$ in total.</p>
+    <p><strong>Fewer are not enough.</strong> The largest disk can get to $C$ only through $B$, so it moves at least once in the direction $A \to B$ and at least once in the direction $B \to C$. When it first moves $A \to B$, the other $n-1$ disks (because of the Hanoi rule) are neither on $A$ nor on $B$, so they are all on $C$: getting there took at least $g_{n-1}$ moves. When it first moves $B \to C$, the others are all on $A$; at the earlier moment they were all on $C$, so between the two moments they got from $C$ to $A$: at least $g_{n-1}$ moves. Finally, after this all $n-1$ disks still have to get from $A$ to $C$: at least $g_{n-1}$ moves. The moves of the three stages are different, and at least two moves of the largest disk lie outside them. So $g_n \ge 3g_{n-1} + 2$, and therefore $g_n = 3g_{n-1} + 2$.</p>
+    <p><strong>The formula by induction.</strong> $g_1 = 2 = 3^1 - 1$. If $g_k = 3^k - 1$, then $g_{k+1} = 3(3^k - 1) + 2 = 3^{k+1} - 1$. So $g_n = 3^n - 1$, and $g_4 = 81 - 1 = 80$.</p>
+    <p>(With a clever rewriting: $g_n + 1 = 3(g_{n-1} + 1)$, so the sequence $g_n + 1$ triples at every step.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove that $F_n$ is even if and only if $n$ is divisible by $3$! Based on this, how many even numbers are there among $F_1, F_2, \ldots, F_{100}$?</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>Write down the parities: odd, odd, even, odd, odd, even, … Put three neighboring terms into the inductive claim at once!</p></details>
+  <details class="solution">
+    <p>We prove by induction the following statement $A(k)$ for every positive integer $k$: $F_{3k-2}$ and $F_{3k-1}$ are odd, and $F_{3k}$ is even.</p>
+    <p><strong>Base case.</strong> $k = 1$: $F_1 = 1$ and $F_2 = 1$ are odd, $F_3 = 2$ is even.</p>
+    <p><strong>Inductive step.</strong> Assume $A(k)$. Then</p>
+    <ul>
+      <li>$F_{3k+1} = F_{3k} + F_{3k-1}$ = even + odd, so it is odd;</li>
+      <li>$F_{3k+2} = F_{3k+1} + F_{3k}$ = odd + even, so it is odd;</li>
+      <li>$F_{3k+3} = F_{3k+2} + F_{3k+1}$ = odd + odd, so it is even.</li>
+    </ul>
+    <p>Since $3k + 1 = 3(k+1) - 2$, $3k + 2 = 3(k+1) - 1$, and $3k + 3 = 3(k+1)$, this is exactly $A(k+1)$. By the principle of induction, $A(k)$ holds for every $k \ge 1$.</p>
+    <p>Every positive integer $n$ can be written in the form $3k-2$, $3k-1$, or $3k$; in the first two cases $F_n$ is odd, and in the third (that is, exactly when $3 \mid n$) it is even. Among the numbers $1, 2, \ldots, 100$, the ones divisible by $3$ are $3, 6, \ldots, 99$, and there are $33$ of them. So there are $33$ even Fibonacci numbers among the first $100$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Prove that two neighboring Fibonacci numbers are always relatively prime, that is, $\gcd(F_n, F_{n+1}) = 1$ for every positive integer $n$!</p>
+  <details class="hint"><p>If $d$ is a divisor of both $F_{k+1}$ and $F_{k+2}$, then it also divides their difference.</p></details>
+  <details class="solution">
+    <p>We use mathematical induction.</p>
+    <p><strong>Base case.</strong> $n = 1$: $\gcd(F_1, F_2) = \gcd(1, 1) = 1$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $\gcd(F_k, F_{k+1}) = 1$ for some $k \ge 1$, and let $d$ be any positive common divisor of $F_{k+1}$ and $F_{k+2}$. Then $d$ also divides their difference: $F_{k+2} - F_{k+1} = F_k$. So $d$ is a common divisor of $F_k$ and $F_{k+1}$ as well, and therefore $d = 1$ by the hypothesis. So the only positive common divisor of $F_{k+1}$ and $F_{k+2}$ is $1$, that is, $\gcd(F_{k+1}, F_{k+2}) = 1$.</p>
+    <p>By the principle of induction, the statement holds for every $n \ge 1$.</p>
+    <p>(We can also argue by contradiction: if there were an $n$ with $\gcd(F_n, F_{n+1}) \gt 1$, then for the smallest such $n$ we would have $n \ge 2$, and a common divisor $d \gt 1$ would also divide $F_{n-1} = F_{n+1} - F_n$—so $n - 1$ would be a smaller counterexample.)</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Recursive counting:</strong> we split the possibilities for size $n$ (according to the first or last step, piece, or element) into mutually exclusive cases that cover everything, each of which is a smaller problem of the same kind. This gives a recursion, which, together with the initial values, determines every term.</li>
+    <li><strong>Climbing stairs</strong> with strides of $1$ and $2$: $a_n = a_{n-1} + a_{n-2}$, $a_1 = 1$, $a_2 = 2$. <strong>Domino tilings of the $2 \times n$ board:</strong> the same, $d_n = a_n = F_{n+1}$.</li>
+    <li><strong>Fibonacci sequence:</strong> $F_1 = F_2 = 1$, $F_{n+2} = F_{n+1} + F_n$. Identities: $\sum_{i=1}^n F_i = F_{n+2} - 1$, $\sum_{i=1}^n F_i^2 = F_n F_{n+1}$, $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$.</li>
+    <li><strong>Tower of Hanoi:</strong> $h_n = 2h_{n-1} + 1$ (proved with an upper and a lower bound), so $h_n = 2^n - 1$.</li>
+    <li><strong>Dividing the plane:</strong> a new line that the earlier ones meet at $k$ distinct points adds $k + 1$ new regions. For $n$ lines in general position, $s_n = s_{n-1} + n$ and $s_n = \frac{n(n+1)}{2} + 1$.</li>
+    <li><strong>Recursion and induction:</strong> we prove the recursive relation by counting and the formulas that follow from it by induction; the inductive step is the recursion itself. If the recursion uses the two terms immediately before, we put two neighboring terms into the inductive claim.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

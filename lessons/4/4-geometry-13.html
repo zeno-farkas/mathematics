@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chords, Secants, and Tangent Segments</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-geometry-13">
+<main class="lesson">
+
+<h1>Chords, Secants, and Tangent Segments</h1>
+<p class="lead">If we draw a line through a point so that it meets a circle at two points, the product of the distances from the point to the two intersection points does not depend on which line we chose. In this lesson we prove this with similar triangles for chords, secants, and tangents, compute the value of the product with the Pythagorean theorem, look at the converses of the theorems, and apply them in many computational problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>At an archaeological dig, a piece of the rim of a round bowl turns up. The rest of the bowl is missing, but the restorer needs to know what its diameter was. She marks two points on the fragment and measures the chord between them, as well as how high the rim “bulges” above the chord. From these two measurements you can compute the radius of the circle, even though the center isn’t there at all. How? For that we will need one of the most beautiful relationships in a circle.</p>
+<p>Let’s do an experiment. In the figure below, two lines pass through point $P$, and each of them meets the circle at two points. Drag points $A$ and $C$ along the circle: the lines turn, and the lengths of the segments change. Meanwhile, watch the products $PA\cdot PB$ and $PC\cdot PD$! Then drag point $P$ outside the circle, too.</p>
+
+<figure class="geo" data-bbox="-4.6,7.3,9.4,-3.7" data-hint="Drag points A and C along the circle, then drag point P (both inside and outside the circle)!">
+  <script type="text/geo">
+    const r = 3;
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, size: 2, color: C.gray, label: {offset: [-16, -10], strokeColor: C.muted}});
+    const k = b.create('circle', [O, r], {strokeColor: C.fg, strokeWidth: 2, fixed: true, highlight: false});
+    const P = b.create('point', [0.9, -0.7], {name: 'P', size: 4, label: {offset: [8, -14]}});
+    const A = b.create('glider', [r * Math.cos(2.6), r * Math.sin(2.6), k], {name: 'A', label: {offset: [-18, 8], strokeColor: C.fg}});
+    const Cg = b.create('glider', [r * Math.cos(1.15), r * Math.sin(1.15), k], {name: 'C', label: {offset: [4, 12], strokeColor: C.fg}});
+    const other = (X) => {
+      const px = P.X(), py = P.Y();
+      let ux = X.X() - px, uy = X.Y() - py;
+      const L = Math.hypot(ux, uy);
+      if (L < 1e-6) return [X.X(), X.Y()];
+      ux /= L; uy /= L;
+      const s = (px * px + py * py - r * r) / L;
+      return [px + s * ux, py + s * uy];
+    };
+    const B = b.create('point', [() => other(A)[0], () => other(A)[1]], {name: 'B', fixed: true, color: C.red, label: {offset: [6, -12]}});
+    const D = b.create('point', [() => other(Cg)[0], () => other(Cg)[1]], {name: 'D', fixed: true, color: C.green, label: {offset: [6, -12]}});
+    b.create('segment', [P, A], {strokeColor: C.red, strokeWidth: 6, strokeOpacity: 0.35, highlight: false});
+    b.create('segment', [P, A], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [P, B], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [P, Cg], {strokeColor: C.green, strokeWidth: 6, strokeOpacity: 0.35, highlight: false});
+    b.create('segment', [P, Cg], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [P, D], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    const dd = () => Math.hypot(P.X(), P.Y());
+    const E = b.create('point', [
+      () => { const d = dd(); if (d <= r + 1e-6) return NaN; const q = r * Math.sqrt(d * d - r * r) / (d * d); return r * r / (d * d) * P.X() - q * P.Y(); },
+      () => { const d = dd(); if (d <= r + 1e-6) return NaN; const q = r * Math.sqrt(d * d - r * r) / (d * d); return r * r / (d * d) * P.Y() + q * P.X(); }
+    ], {name: 'E', fixed: true, color: C.purple, label: {offset: [-6, 14], strokeColor: C.purple}});
+    b.create('segment', [P, E], {strokeColor: C.purple, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [O, E], {strokeColor: C.gray, strokeWidth: 1, dash: 2, highlight: false});
+    const f = (x) => x.toFixed(2);
+    const t = {fontSize: 14, fixed: true, highlight: false};
+    b.create('text', [-4.4, 6.85, () => 'PA · PB ≈ ' + f(P.Dist(A)) + ' · ' + f(P.Dist(B)) + ' ≈ ' + f(P.Dist(A) * P.Dist(B))], {...t, strokeColor: C.red});
+    b.create('text', [-4.4, 6.15, () => 'PC · PD ≈ ' + f(P.Dist(Cg)) + ' · ' + f(P.Dist(D)) + ' ≈ ' + f(P.Dist(Cg) * P.Dist(D))], {...t, strokeColor: C.green});
+    b.create('text', [-4.4, 5.45, () => dd() > r + 1e-6 ? 'PE² ≈ ' + f(Math.sqrt(dd() * dd() - r * r)) + '² ≈ ' + f(dd() * dd() - r * r) : 'P is not outside the circle: no tangent'], {...t, strokeColor: C.purple});
+    b.create('text', [-4.4, 4.75, () => 'r = 3,  d = OP ≈ ' + f(dd()) + ',  |d² − r²| ≈ ' + f(Math.abs(dd() * dd() - r * r))], t);
+  </script>
+  <figcaption>The segments highlighted with a faint band are $PA$ and $PC$. Whichever line through $P$ we choose, the product of the distances to the two intersection points is the same. If $P$ is outside the circle, the square of the tangent segment $PE$ drawn from $P$ is also equal to it. The last line reveals what this number depends on: only on the radius $r$ of the circle and on the distance $d$ from $P$ to the center.</figcaption>
+</figure>
+
+<p>The experiment suggests that the product is <em>constant</em>: it depends only on the point $P$ and the circle, not on the line. Of course, a measurement is not a proof. The goal of this lesson is to actually prove this in three situations (intersecting chords, two secants, a tangent and a secant), and to show that the common value is always $\abs{d^2 - r^2}$.</p>
+
+<h2>Review: Inscribed Angles and Similar Triangles</h2>
+<p>For the proofs we will use two tools from earlier lessons. The first one is about inscribed angles (see the lesson <a href="4-geometry-08.html">Inscribed and Central Angles</a>).</p>
+
+<div class="box note" data-title="what we know about inscribed angles">
+  <ul>
+    <li><strong>Inscribed angles subtending the same arc are equal.</strong> If $X$ and $Y$ are two points of the circle on the same side of the line of chord $UV$, then $\angle UXV = \angle UYV$.</li>
+    <li><strong>Tangent–chord angle.</strong> A ray of the tangent line at a point $E$ of the circle forms an angle with the chord $EU$; one of the two arcs $EU$ of the circle lies inside this angle. This angle is equal to the inscribed angles subtending that arc, that is, to the angle $\angle EXU$, where $X$ is a point of the circle on the <em>other</em> side of line $EU$.</li>
+  </ul>
+</div>
+
+<p>The second tool is similarity. Two triangles are similar if two angles of one are equal to two angles of the other; in similar triangles the ratios of corresponding sides are equal. So if $\triangle XYZ \sim \triangle X'Y'Z'$, then, for example,
+$$\frac{XY}{X'Y'} = \frac{XZ}{X'Z'},$$
+and cross-multiplying gives an <strong>equality of products</strong>: $XY\cdot X'Z' = XZ\cdot X'Y'$. You saw this kind of rewriting in the lesson <a href="4-geometry-04.html">Similar Triangles and Figures</a>, too (“a product from a proportion”). In this lesson it will be our main trick: we try to see <em>an equality of products as a proportion, and the proportion as a pair of similar triangles</em>.</p>
+
+<p>Let’s clarify one more term. If a line meets a circle at two points, it is a <strong>secant</strong> of the circle. If the secant passes through point $P$ and meets the circle at points $A$ and $B$, then segments $PA$ and $PB$ are called the <strong>secant segments</strong> from $P$. ($P$ may also be inside the circle: then $PA$ and $PB$ are the two pieces into which point $P$ divides the chord $AB$.)</p>
+
+<h2>Intersecting Chords</h2>
+
+<div class="box thm" data-title="intersecting chords theorem">
+  <p>If chords $AB$ and $CD$ of a circle intersect at a point $P$ inside the circle, then
+  $$PA\cdot PB = PC\cdot PD.$$
+  In words: <em>for two intersecting chords, the product of the two pieces of one chord equals the product of the two pieces of the other.</em></p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="30 10 250 215" role="img" aria-label="Chords AB and CD intersect at P; triangles PAC and PDB are shaded">
+    <circle cx="150" cy="115" r="95" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polygon points="136.4,108.1 60.7,147.5 95.5,37.2" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <polygon points="136.4,108.1 190.1,201.1 227.8,60.5" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.5"/>
+    <line x1="60.7" y1="147.5" x2="227.8" y2="60.5" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="95.5" y1="37.2" x2="190.1" y2="201.1" stroke="currentColor" stroke-width="2.5"/>
+    <g fill="currentColor">
+      <circle cx="60.7" cy="147.5" r="3"/><circle cx="227.8" cy="60.5" r="3"/>
+      <circle cx="95.5" cy="37.2" r="3"/><circle cx="190.1" cy="201.1" r="3"/>
+      <circle cx="136.4" cy="108.1" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="42" y="158">A</text><text x="232" y="56">B</text>
+      <text x="80" y="33">C</text><text x="192" y="218">D</text>
+      <text x="114" y="134">P</text>
+    </g>
+    <g font-size="14" fill="var(--warn)">
+      <text x="70" y="137">α</text><text x="181" y="185">α</text>
+    </g>
+  </svg>
+  <figcaption>Triangles $PAC$ (blue) and $PDB$ (green) are similar: the angles $\alpha$ at $A$ and at $D$ subtend the same arc $CB$, and the angles at $P$ are vertical angles.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Idea:</strong> the equality $PA\cdot PB = PC\cdot PD$ can be rewritten as the proportion $\dfrac{PA}{PD} = \dfrac{PC}{PB}$. The numerators of the two fractions are $PA$ and $PC$, which are sides of triangle $PAC$; the denominators are $PD$ and $PB$, which are sides of triangle $PDB$. So it is enough to show that these two triangles are similar.</p>
+  <p><strong>1. Angles at $P$.</strong> $\angle APC$ and $\angle DPB$ are vertical angles (at the intersection point of lines $AB$ and $CD$), so they are equal.</p>
+  <p><strong>2. Inscribed angles.</strong> Since $P$ lies on segment $AB$, ray $AP$ is the same as ray $AB$, so $\angle PAC = \angle BAC$. Likewise, $P$ lies on segment $DC$, so $\angle PDB = \angle CDB$. Both are inscribed angles on the chord $CB$. Do they subtend the same arc? Yes: points $A$ and $D$ are on the same side of line $CB$. ($A$ lies on ray $BP$, and this ray has only its endpoint $B$ in common with line $CB$, so $A$ is on the same side as $P$. Similarly, $D$ lies on ray $CP$, so $D$ is also on $P$’s side.) Therefore
+  $$\angle PAC = \angle BAC = \angle BDC = \angle PDB.$$</p>
+  <p><strong>3. Similarity.</strong> Two angles of triangle $PAC$ are equal to two angles of triangle $PDB$, so
+  $$\triangle PAC \sim \triangle PDB$$
+  (with the correspondence $P \leftrightarrow P$, $A \leftrightarrow D$, $C \leftrightarrow B$).</p>
+  <p><strong>4. Proportion.</strong> The ratios of corresponding sides are equal: $\dfrac{PA}{PD} = \dfrac{PC}{PB}$. Multiplying both sides by $PD\cdot PB$ gives
+  $$PA\cdot PB = PC\cdot PD.$$</p>
+</div>
+
+<div class="box note">
+  <p>We read off the correspondence from the equal angles, not from “which side of which triangle is at the bottom” in the figure. That is why it is important to write the similarity with the vertices in the correct order: $\triangle PAC \sim \triangle PDB$. Then the pairs of letters in the same positions ($PA \leftrightarrow PD$, $PC \leftrightarrow PB$, $AC \leftrightarrow DB$) are corresponding sides.</p>
+</div>
+
+<h2>Two Secants from an External Point</h2>
+<p>Now let $P$ be outside the circle, and draw two secants from it. One of them meets the circle at $A$ and $B$, the other at $C$ and $D$; label the points so that $A$ and $C$ are the ones closer to $P$.</p>
+
+<div class="box thm" data-title="secant–secant theorem">
+  <p>If two secants drawn from a point $P$ outside a circle meet the circle at $A, B$ and at $C, D$, respectively, then
+  $$PA\cdot PB = PC\cdot PD.$$
+  In words: <em>for secants drawn from an external point, the product of the distances from the point to the two intersection points is the same for every secant.</em></p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 20 300 175" role="img" aria-label="Two secants from an external point P; one meets the circle at A and B, the other at C and D; triangles PBC and PDA are shaded">
+    <circle cx="200" cy="110" r="80" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polygon points="20,150 232.6,37 139.7,162.6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <polygon points="20,150 248,174 121.2,96.2" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.5"/>
+    <line x1="20" y1="150" x2="232.6" y2="37" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="20" y1="150" x2="248" y2="174" stroke="currentColor" stroke-width="2.5"/>
+    <g fill="currentColor">
+      <circle cx="20" cy="150" r="3"/><circle cx="121.2" cy="96.2" r="3"/><circle cx="232.6" cy="37" r="3"/>
+      <circle cx="139.7" cy="162.6" r="3"/><circle cx="248" cy="174" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="6" y="146">P</text><text x="110" y="86">A</text><text x="236" y="33">B</text>
+      <text x="133" y="182">C</text><text x="252" y="190">D</text>
+    </g>
+    <g font-size="14" fill="var(--warn)">
+      <text x="192" y="76">β</text><text x="226" y="166">β</text>
+    </g>
+  </svg>
+  <figcaption>Triangles $PBC$ (blue) and $PDA$ (green) are similar: they share the angle at $P$, and the angles $\beta$ at $B$ and at $D$ subtend the same arc $AC$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Idea:</strong> this time we are looking for the proportion $\dfrac{PA}{PC} = \dfrac{PD}{PB}$, that is, we want to show that triangles $PDA$ and $PBC$ are similar.</p>
+  <p><strong>1. Common angle.</strong> The angle at vertex $P$ is the same angle in both triangles ($A$ lies on segment $PB$, and $C$ lies on segment $PD$).</p>
+  <p><strong>2. Inscribed angles.</strong> $\angle PBC = \angle ABC$ and $\angle PDA = \angle CDA$, because $A$ lies on segment $BP$ and $C$ lies on segment $DP$. Both are inscribed angles on the chord $AC$. Points $B$ and $D$ are on the same side of line $AC$: segment $PB$ crosses line $AC$ at $A$, so $B$ is on the opposite side from $P$; likewise, segment $PD$ crosses it at $C$, so $D$ is also on the opposite side from $P$. Hence the two inscribed angles subtend the same arc:
+  $$\angle PBC = \angle ABC = \angle ADC = \angle PDA.$$</p>
+  <p><strong>3. Similarity.</strong> Two angles are equal, so
+  $$\triangle PBC \sim \triangle PDA$$
+  ($P \leftrightarrow P$, $B \leftrightarrow D$, $C \leftrightarrow A$).</p>
+  <p><strong>4. Proportion.</strong> The ratio of corresponding sides gives $\dfrac{PB}{PD} = \dfrac{PC}{PA}$. Cross-multiplying,
+  $$PA\cdot PB = PC\cdot PD.$$</p>
+</div>
+
+<div class="box warn">
+  <p>For a secant, the factors of the product are the distances <strong>measured from $P$</strong>: $PA$ (the external segment) and $PB$ (the <em>whole</em> secant segment). Not $PA\cdot AB$! $AB$ is the chord lying inside the circle, and $PB = PA + AB$.</p>
+</div>
+
+<h2>Tangent and Secant</h2>
+<p>What happens if we rotate the second line until it becomes a tangent? The intersection points $C$ and $D$ get closer and closer to each other, and in the end both fall on the point of tangency $E$. If the theorem still held in that case, $PC\cdot PD$ would be replaced by $PE\cdot PE = PE^2$. This conjecture is indeed true, but it has to be proved; a “limiting case” is not a proof.</p>
+
+<div class="box thm" data-title="tangent–secant theorem">
+  <p>If the tangent drawn from a point $P$ outside a circle touches the circle at $E$, and a secant from $P$ meets the circle at $A$ and $B$, then
+  $$PE^2 = PA\cdot PB.$$
+  In words: <em>the square of the tangent segment equals the product of the secant segments.</em> (In other words: $PE = \sqrt{PA\cdot PB}$.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 30 300 165" role="img" aria-label="From an external point P, a tangent touching the circle at E and a secant through A and B; triangles PEA and PBE are shaded">
+    <circle cx="200" cy="105" r="75" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polygon points="20,165 150.1,49 269,134.4" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.5"/>
+    <polygon points="20,165 150.1,49 140.2,150.2" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <line x1="20" y1="165" x2="166" y2="35" stroke="var(--thm)" stroke-width="2.5"/>
+    <line x1="20" y1="165" x2="269" y2="134.4" stroke="currentColor" stroke-width="2.5"/>
+    <g fill="currentColor">
+      <circle cx="20" cy="165" r="3"/><circle cx="150.1" cy="49" r="3"/>
+      <circle cx="140.2" cy="150.2" r="3"/><circle cx="269" cy="134.4" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="6" y="160">P</text><text x="140" y="44">E</text>
+      <text x="134" y="171">A</text><text x="274" y="140">B</text>
+    </g>
+    <g font-size="14" fill="var(--warn)">
+      <text x="131" y="84">ε</text><text x="246" y="128">ε</text>
+    </g>
+  </svg>
+  <figcaption>Triangles $PEA$ (blue) and $PBE$ (green) are similar: they share the angle at $P$, and the angle between the tangent and chord $EA$ is equal to the inscribed angle $\angle EBA$ subtending arc $EA$ (both are $\varepsilon$).</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Idea:</strong> the equality $PE^2 = PA\cdot PB$ is equivalent to the proportion $\dfrac{PE}{PA} = \dfrac{PB}{PE}$. Here $PE$ appears twice: once as a side of triangle $PEA$ and once as a side of triangle $PBE$.</p>
+  <p><strong>1. Common angle.</strong> Triangles $PEA$ and $PBE$ share the angle at $P$.</p>
+  <p><strong>2. Tangent–chord angle.</strong> $\angle PEA$ is the angle between the tangent $EP$ and the chord $EA$. The arc $EA$ lying inside this angle is on the same side of line $EA$ as $P$. Point $B$ is on the other side, because segment $PB$ crosses line $EA$ at $A$. Therefore, by the theorem on the tangent–chord angle,
+  $$\angle PEA = \angle EBA = \angle EBP.$$</p>
+  <p><strong>3. Similarity.</strong> Two angles are equal, so
+  $$\triangle PEA \sim \triangle PBE$$
+  ($P \leftrightarrow P$, $E \leftrightarrow B$, $A \leftrightarrow E$).</p>
+  <p><strong>4. Proportion.</strong> $\dfrac{PE}{PB} = \dfrac{PA}{PE}$, and cross-multiplying gives
+  $$PE^2 = PA\cdot PB.$$</p>
+</div>
+
+<p>Since two tangents can be drawn from $P$, and we know that the two tangent segments are equal in length, the theorem gives the same result for both of them. And if we apply it to two different secants, we get the secant–secant theorem again: $PA\cdot PB = PE^2 = PC\cdot PD$.</p>
+
+<h2>A Unified Form: What Is the Product?</h2>
+<p>The theorems so far only said that the product is <em>the same</em> for every line. The last line of the first figure also showed <em>what it is</em>: $\abs{d^2 - r^2}$, where $r$ is the radius of the circle and $d$ is the distance between point $P$ and the center $O$. We now prove this with the Pythagorean theorem, and this will also give a new, unified proof of all three theorems.</p>
+
+<figure class="svg wide">
+  <svg viewBox="5 4 492 168" role="img" aria-label="Two figures. On the left P is outside the circle, on the right it is inside; in both, F is the foot of the perpendicular from the center O to the secant, and F is the midpoint of chord AB">
+    <circle cx="150" cy="80" r="70" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="10" y1="122" x2="240" y2="122" stroke="currentColor" stroke-width="2"/>
+    <line x1="150" y1="80" x2="150" y2="122" stroke="var(--def)" stroke-width="2.5"/>
+    <line x1="150" y1="80" x2="206" y2="122" stroke="var(--example)" stroke-width="2"/>
+    <line x1="150" y1="80" x2="30" y2="122" stroke="var(--thm)" stroke-width="2" stroke-dasharray="6 4"/>
+    <polyline points="150,112 160,112 160,122" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <g fill="currentColor">
+      <circle cx="150" cy="80" r="3"/><circle cx="30" cy="122" r="3"/><circle cx="94" cy="122" r="3"/>
+      <circle cx="206" cy="122" r="3"/><circle cx="150" cy="122" r="3"/>
+    </g>
+    <g font-size="19" fill="currentColor">
+      <text x="144" y="70">O</text><text x="23" y="144">P</text><text x="86" y="144">A</text>
+      <text x="203" y="144">B</text><text x="144" y="144">F</text>
+    </g>
+    <g font-size="19" font-style="italic">
+      <text x="136" y="108" fill="var(--def)">t</text>
+      <text x="182" y="94" fill="var(--example)">r</text>
+      <text x="80" y="94" fill="var(--thm)">d</text>
+    </g>
+    <text x="150" y="168" text-anchor="middle" font-size="16" fill="var(--fg-muted)">P outside the circle</text>
+
+    <circle cx="400" cy="80" r="70" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="310" y1="122" x2="490" y2="122" stroke="currentColor" stroke-width="2"/>
+    <line x1="400" y1="80" x2="400" y2="122" stroke="var(--def)" stroke-width="2.5"/>
+    <line x1="400" y1="80" x2="456" y2="122" stroke="var(--example)" stroke-width="2"/>
+    <line x1="400" y1="80" x2="366" y2="122" stroke="var(--thm)" stroke-width="2" stroke-dasharray="6 4"/>
+    <polyline points="400,112 410,112 410,122" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <g fill="currentColor">
+      <circle cx="400" cy="80" r="3"/><circle cx="366" cy="122" r="3"/><circle cx="344" cy="122" r="3"/>
+      <circle cx="456" cy="122" r="3"/><circle cx="400" cy="122" r="3"/>
+    </g>
+    <g font-size="19" fill="currentColor">
+      <text x="394" y="70">O</text><text x="362" y="144">P</text><text x="332" y="144">A</text>
+      <text x="453" y="144">B</text><text x="394" y="144">F</text>
+    </g>
+    <g font-size="19" font-style="italic">
+      <text x="404" y="108" fill="var(--def)">t</text>
+      <text x="432" y="94" fill="var(--example)">r</text>
+      <text x="366" y="100" fill="var(--thm)">d</text>
+    </g>
+    <text x="400" y="168" text-anchor="middle" font-size="16" fill="var(--fg-muted)">P inside the circle</text>
+  </svg>
+  <figcaption>$F$ is the foot of the perpendicular from $O$ to the secant line; it bisects chord $AB$. The Pythagorean theorem applied to the right triangles $OFP$ and $OFB$ gives the value of the product.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the value of the product">
+  <p>Let a circle have center $O$ and radius $r$, and let $P$ be a point with $OP = d$. If a line through $P$ meets the circle at $A$ and $B$, then
+  $$PA\cdot PB = \abs{d^2 - r^2}.$$
+  So this number depends only on $d$ and $r$, not on the direction of the line. If $d \gt r$ ($P$ is outside the circle), the product is $d^2 - r^2$; if $d \lt r$ ($P$ is inside), it is $r^2 - d^2$; if $P$ is on the circle, it is $0$.</p>
+</div>
+
+<div class="box proof">
+  <p>Let $F$ be the foot of the perpendicular from $O$ to line $AB$, and let $OF = t$. We know that $F$ is the midpoint of chord $AB$, and in the right triangle $OFB$
+  $$FA^2 = FB^2 = r^2 - t^2.$$
+  Triangle $OFP$ is also a right triangle (with the right angle at $F$), and its hypotenuse is $OP = d$, so
+  $$PF^2 = d^2 - t^2.$$
+  (If $P = F$, then $PF = 0$ and $d = t$; if the line passes through $O$, then $F = O$ and $t = 0$. The formulas remain valid in these cases, too.)</p>
+  <p><strong>If $P$ is outside segment $AB$</strong> (on the left in the figure, with $A$ the closer point), then $PF \gt FA$, and
+  $$\begin{aligned}PA &= PF - FA,\\ PB &= PF + FB = PF + FA.\end{aligned}$$
+  Using the difference of squares:
+  $$\begin{aligned}PA\cdot PB &= PF^2 - FA^2\\ &= (d^2 - t^2) - (r^2 - t^2)\\ &= d^2 - r^2.\end{aligned}$$</p>
+  <p><strong>If $P$ is in the interior of segment $AB$</strong> (on the right in the figure, with $P$ between $A$ and $F$ or exactly at $F$), then $PF \lt FA$, and
+  $$\begin{aligned}PA &= FA - PF,\\ PB &= FB + PF = FA + PF,\end{aligned}$$
+  so
+  $$\begin{aligned}PA\cdot PB &= FA^2 - PF^2\\ &= (r^2 - t^2) - (d^2 - t^2)\\ &= r^2 - d^2.\end{aligned}$$
+  (If $P$ is between $F$ and $B$, swapping the roles of $A$ and $B$ gives the same result.)</p>
+  <p><strong>If $P$ is on the circle</strong>, then $P$ coincides with $A$ or with $B$, so one factor of the product is $0$, that is, $PA\cdot PB = 0$; on the other hand, $d = r$, so $\abs{d^2 - r^2} = 0$ holds as well.</p>
+  <p>In all three cases the product is $\abs{d^2 - r^2}$: in the first case $d^2 - r^2$ and in the second case $r^2 - d^2$ is a positive number, and in the third case both are $0$.</p>
+</div>
+
+<p>A useful by-product can also be read off from the proof. If a point $X$ on the line of chord $AB$ is at distance $XF$ from $F$, then
+$$\begin{aligned}OX^2 - r^2 &= (t^2 + XF^2) - (t^2 + FA^2)\\ &= XF^2 - FA^2.\end{aligned}$$
+This is negative exactly when $XF \lt FA$, that is, when $X$ is an interior point of segment $AB$.</p>
+
+<div class="box lemma" data-title="position of the points of a secant line">
+  <p>A point on the line of a chord $AB$ of a circle is inside the circle if and only if it is an interior point of segment $AB$. The points outside the segment are outside the circle.</p>
+</div>
+
+<p>This has two consequences that we will need for the converse. If $P$ is <em>outside</em> the circle, then the two intersection points of any secant through it lie <em>on the same side</em> of $P$. And if $P$ is <em>inside</em> the circle, then it lies between the two intersection points, that is, the intersection points are <em>on opposite sides</em> of $P$.</p>
+
+<div class="box cor" data-title="the tangent segment again">
+  <p>In the case $d \gt r$ the product is $d^2 - r^2$, and this is exactly the square of the tangent segment from $P$, since triangle $OEP$ has a right angle at $E$: $PE^2 = d^2 - r^2$. So <strong>the Pythagorean theorem alone proves</strong> all three theorems. We therefore have two proofs: the one using similarity shows <em>why</em> the products are equal (because similar triangles are hidden in the figure), and the one using the Pythagorean theorem also tells us <em>what</em> the common value is.</p>
+</div>
+
+<div class="box note">
+  <p>Among the chords through $P$, the <strong>longest</strong> is the diameter, and the <strong>shortest</strong> is the chord perpendicular to $OP$. You can see this from the proof: the length of chord $AB$ is $2\sqrt{r^2 - t^2}$, where $t = OF \le OP = d$, and $t = d$ exactly when $F = P$, that is, when the chord is perpendicular to $OP$ (if $P = O$, every chord is a diameter). For this last chord $P = F$, i.e., $P$ bisects the chord, so the half-chord is $\sqrt{r^2 - d^2}$ and the chord is $2\sqrt{r^2 - d^2}$. On the diameter the two pieces are $r - d$ and $r + d$, and their product is indeed $(r - d)(r + d) = r^2 - d^2$.</p>
+</div>
+
+<details class="more"><summary>Going further: the power of a point with respect to a circle</summary>
+  <p>In competition math the number $d^2 - r^2$ is used <em>with its sign</em>, and it is called the <strong>power</strong> of the point $P$ with respect to the circle: it is positive if $P$ is outside the circle, negative if it is inside, and $0$ if it is on the circle. With this concept one can also state beautiful theorems about how two or three circles relate to each other. These belong to the level 6 material; we do not use them in this lesson.</p>
+</details>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="intersecting chords">
+  <p><strong>Problem.</strong> Chords $AB$ and $CD$ of a circle intersect at point $P$. $PA = 4$ cm, $PB = 6$ cm, $PC = 3$ cm. How long is segment $PD$, and how long is chord $CD$?</p>
+  <p><strong>Solution.</strong> By the intersecting chords theorem, $PA\cdot PB = PC\cdot PD$, that is,
+  $$4\cdot 6 = 3\cdot PD, \qquad PD = \frac{24}{3} = 8 \text{ cm}.$$
+  Chord $CD$ consists of the two pieces on either side of $P$: $CD = PC + PD = 3 + 8 = 11$ cm.</p>
+  <p><em>What should we watch out for?</em> Always multiply the two pieces of <em>the same chord</em>. The incorrect equation $PA\cdot PC = PB\cdot PD$ would give $12 = 6\cdot PD$, that is, the wrong result $PD = 2$.</p>
+</div>
+
+<div class="box example" data-title="two secants and a tangent from the same point">
+  <p><strong>Problem.</strong> A secant drawn from a point $P$ outside a circle meets the circle at $A$ and $B$, with $PA = 4$ cm and chord $AB = 5$ cm. Another secant through $P$ meets the circle at $C$ and $D$, with $PC = 3$ cm. a) How long is chord $CD$? b) How long is the tangent segment drawn from $P$?</p>
+  <p><strong>Solution.</strong> First we write down the distances measured from $P$: $PB = PA + AB = 4 + 5 = 9$ cm.</p>
+  <p>a) By the secant–secant theorem, $PA\cdot PB = PC\cdot PD$:
+  $$4\cdot 9 = 3\cdot PD, \qquad PD = 12 \text{ cm},$$
+  so $CD = PD - PC = 12 - 3 = 9$ cm.</p>
+  <p>b) By the tangent–secant theorem,
+  $$PE^2 = PA\cdot PB = 36, \qquad PE = 6 \text{ cm}.$$
+  <em>Check:</em> with the other secant, too, $PC\cdot PD = 3\cdot 12 = 36$. ✓ The tangent segment ($6$) lies between $PA = 4$ and $PB = 9$; this is always the case, since $PA^2 \lt PA\cdot PB \lt PB^2$.</p>
+  <p><em>What should we watch out for?</em> Anyone who computes the product $4\cdot 5$ ($PA\cdot AB$) gets a wrong result. The factors of the product are always the segments starting at $P$.</p>
+</div>
+
+<div class="box example" data-title="using the value of the product">
+  <p><strong>Problem.</strong> Inside a circle of radius $7$ cm, point $P$ is $5$ cm from the center. a) One piece of a chord through $P$ is $3$ cm. How long is the chord? b) How long are the shortest and the longest chords through $P$?</p>
+  <p><strong>Solution.</strong> $P$ is inside the circle, so for every chord through $P$
+  $$PA\cdot PB = r^2 - d^2 = 49 - 25 = 24.$$</p>
+  <p>a) $3\cdot PB = 24$, so $PB = 8$ cm, and the chord is $AB = 3 + 8 = 11$ cm.</p>
+  <p>b) The longest chord is the diameter: $14$ cm (its pieces are $7 - 5 = 2$ and $7 + 5 = 12$ cm, and their product is indeed $24$). The shortest is the chord perpendicular to $OP$, which $P$ bisects: if half of it is $x$, then $x\cdot x = 24$, $x = \sqrt{24} = 2\sqrt6$, so the chord is
+  $$2x = 4\sqrt6 \approx 9.80 \text{ cm}.$$
+  <em>Check:</em> the $11$ cm found in part a) does lie between $9.80$ and $14$.</p>
+</div>
+
+<div class="box example" data-title="the radius of the broken bowl">
+  <p><strong>Problem.</strong> Let’s return to the archaeological find from the introduction. The chord between the two points marked on the fragment of the bowl’s rim is $24$ cm. Measured at the midpoint of the chord, perpendicular to the chord, the rim bulges $8$ cm above the chord. What was the radius of the bowl?</p>
+  <figure class="svg small">
+    <svg viewBox="0 40 300 215" role="img" aria-label="A circular arc with its chord; a perpendicular from the midpoint of the chord up to the arc, and its extension to the opposite point of the circle, dashed">
+      <circle cx="150" cy="150" r="91" fill="none" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <path d="M 66 115 A 91 91 0 0 1 234 115" fill="none" stroke="currentColor" stroke-width="4"/>
+      <line x1="66" y1="115" x2="234" y2="115" stroke="var(--def)" stroke-width="2.5"/>
+      <line x1="150" y1="59" x2="150" y2="115" stroke="var(--example)" stroke-width="2.5"/>
+      <line x1="150" y1="115" x2="150" y2="241" stroke="var(--thm)" stroke-width="2" stroke-dasharray="6 4"/>
+      <polyline points="150,105 160,105 160,115" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <g fill="currentColor">
+        <circle cx="66" cy="115" r="3"/><circle cx="234" cy="115" r="3"/><circle cx="150" cy="115" r="3"/>
+        <circle cx="150" cy="59" r="3"/><circle cx="150" cy="241" r="3"/>
+      </g>
+      <g font-size="15" fill="currentColor">
+        <text x="50" y="120">A</text><text x="239" y="120">B</text><text x="155" y="132">F</text>
+        <text x="156" y="56">M</text><text x="156" y="252">N</text>
+      </g>
+      <g font-size="14">
+        <text x="106" y="108" fill="var(--def)">12</text><text x="184" y="108" fill="var(--def)">12</text>
+        <text x="138" y="92" fill="var(--example)">8</text>
+        <text x="158" y="186" fill="var(--thm)">2<tspan font-style="italic">r</tspan> − 8</text>
+      </g>
+    </svg>
+    <figcaption>The diameter $MN$ is perpendicular to chord $AB$ and bisects it at point $F$; $FM = 8$ is the “bulge,” and $FN = 2r - 8$.</figcaption>
+  </figure>
+  <p><strong>Solution.</strong> Let the chord be $AB$ with midpoint $F$, and let the perpendicular to the chord at $F$ meet the rim at point $M$: $FM = 8$ cm. The perpendicular bisector of chord $AB$ passes through the center of the circle (the center is equidistant from $A$ and $B$), so line $FM$ is the line of a diameter of the circle. Let $N$ be the other endpoint of this diameter; then $MN = 2r$ and $FN = 2r - 8$.</p>
+  <p>Chords $AB$ and $MN$ intersect at point $F$, so by the intersecting chords theorem
+  $$\begin{gathered}FA\cdot FB = FM\cdot FN,\\ 12\cdot 12 = 8\cdot(2r - 8).\end{gathered}$$
+  From this, $144 = 16r - 64$, that is, $16r = 208$, so the radius is $13$ cm. The bowl had a diameter of $26$ cm.</p>
+  <p><em>Why does this idea work?</em> We could also reach the goal with the Pythagorean theorem: the center $O$ lies on line $FM$, $OF = r - 8$, so in the right triangle $OFA$ we have $r^2 = 12^2 + (r - 8)^2$, which likewise leads to $16r = 208$. The intersecting chords theorem, however, gives the linear equation in a single step, using only the <em>measurable</em> segments (the two $12$ cm half-chords and the $8$ cm bulge). In general: if the chord is $h$ and the bulge is $m$, then $\left(\frac h2\right)^2 = m(2r - m)$.</p>
+</div>
+
+<div class="box example" data-title="how far can we see?">
+  <p><strong>Problem.</strong> The radius of the Earth is about $6370$ km. How far can we see over the sea from a mountain about $1$ km high, if nothing blocks the view up to the horizon? (Treat the Earth as a sphere; it is enough to examine the cross section by the plane through our eye and the center of the Earth.)</p>
+  <p><strong>Solution.</strong> In this cross section the Earth is a circle of radius $6370$ km, and our eye is the point $P$, $1$ km outside the circle. The farthest visible point is the point of tangency $E$ of the tangent drawn from $P$. The secant through $P$ and the center meets the circle at the point $A$ beneath our feet ($PA = 1$ km) and at the opposite point $B$ ($PB = 1 + 12{,}740 = 12{,}741$ km). By the tangent–secant theorem,
+  $$PE^2 = PA\cdot PB = 1\cdot 12{,}741 = 12{,}741,$$
+  $$PE = \sqrt{12{,}741} \approx 112.9 \text{ km}.$$</p>
+  <p><em>Remark:</em> since $PA$ is very small compared with the Earth’s diameter, $PB \approx 2R$, so a good approximation is $PE \approx \sqrt{2R\cdot h}$, where $h$ is the height. This shows that from four times the height we can see only twice as far.</p>
+</div>
+
+<h2>Converses of the Theorems: When Do Four Points Lie on a Circle?</h2>
+<p>So far we started from the assumption that the points lie on a circle, and we concluded that the products are equal. The converse goes in the other direction: if the products are equal, do the points lie on a circle? This question matters because we know a lot about four points on a circle (inscribed angles, similar triangles), so if we manage to show in a problem that four points lie on a circle, we have often as good as solved it.</p>
+
+<div class="box thm" data-title="converses of the theorems">
+  <p>Two lines intersect at point $P$. Let $A$ and $B$ lie on one of them, and $C$ and $D$ on the other (all four points are different from $P$, and $A \ne B$, $C \ne D$). Suppose that
+  $$PA\cdot PB = PC\cdot PD,$$
+  and that $P$ is an interior point <strong>either of both</strong> segments ($AB$ and $CD$) <strong>or of neither</strong>. Then $A$, $B$, $C$, and $D$ lie on a circle.</p>
+  <p>The tangent version: if $P$ lies on line $AB$ outside segment $AB$, $E$ is not on line $AB$, and $PE^2 = PA\cdot PB$, then the circle through $A$, $B$, and $E$ is tangent to line $PE$ at point $E$.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Idea:</strong> take the circle through $A$, $B$, and $C$, and show that $D$ lies on it, too.</p>
+  <p><strong>1.</strong> $C$ is not on line $AB$ (the two lines meet only at $P$, and $C \ne P$), so $A$, $B$, $C$ form a triangle, and this triangle has a circumcircle; call it $k$.</p>
+  <p><strong>2.</strong> Line $PC$ meets circle $k$ at point $C$. Do they have another common point? If they did not, line $PC$ would be tangent to $k$ at $C$. If we are in the first case ($P$ is an interior point of neither segment), then $P$ is outside segment $AB$, so by the lemma it is outside the circle, and by the tangent–secant theorem $PC^2 = PA\cdot PB = PC\cdot PD$, that is, $PD = PC$. Since $P$ is not an interior point of segment $CD$, point $D$ lies on the same ray as $C$, so $D = C$—but the two points are distinct. If we are in the second case ($P$ is an interior point of segment $AB$), then $P$ is inside $k$, and a line through an interior point cannot be a tangent (the distance of the line from the center is at most the distance of the interior point from the center, and that is less than the radius, so the line is a secant). In both cases we have reached a contradiction, so line $PC$ also meets $k$ at a second point $D'$ different from $C$.</p>
+  <p><strong>3.</strong> Applying the theorems we have already proved (the intersecting chords theorem or the secant–secant theorem) to circle $k$ and point $P$:
+  $$PA\cdot PB = PC\cdot PD'.$$
+  By hypothesis, $PA\cdot PB = PC\cdot PD$ also holds, so $PC\cdot PD' = PC\cdot PD$, and dividing by $PC$ gives $PD' = PD$.</p>
+  <p><strong>4.</strong> It remains to see that $D'$ is on the same side of $P$ as $D$. If $P$ is an interior point of neither segment, then $P$ is outside $k$, so the intersection points $C$ and $D'$ are on the same side of $P$—and $D$ is also on $C$’s side. If $P$ is an interior point of both segments, then $P$ is inside $k$, so $D'$ is on the side opposite $C$—and so is $D$. On a ray there is only one point at a given distance from $P$, so $D' = D$; that is, $D$ lies on circle $k$.</p>
+  <p><strong>The tangent version</strong> works the same way. Let $k$ be the circle through $A$, $B$, and $E$; by the lemma, $P$ is outside $k$. If line $PE$ had another common point $E'$ with $k$ besides $E$, then by the secant–secant theorem $PE\cdot PE' = PA\cdot PB = PE^2$, that is, $PE' = PE$. Since $P$ is an external point, $E$ and $E'$ would be on the same side of $P$, so $E' = E$. This is a contradiction; so line $PE$ has exactly one common point with the circle, that is, it is a tangent.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>The condition on the position cannot be dropped!</strong> Let $PA = PB = 2$ with $P$ the midpoint of segment $AB$, and on the other line let $PC = 1$ and $PD = 4$, on the same side of $P$. Then $PA\cdot PB = 4 = PC\cdot PD$, but the four points do <em>not</em> lie on a circle. Indeed, $P$ is an interior point of the circle through $A$, $B$, and $C$ (since $P$ is inside chord $AB$), so line $PC$ meets that circle, apart from $C$, on the <em>other</em> side of $P$—whereas $D$ is on $C$’s side.</p>
+</div>
+
+<p>Try out the converse in the figure below! Points $A$ and $C$ are fixed ($PA = 2$, $PC = 3$), and you can move points $B$ and $D$ along their lines. The purple circle always passes through $A$, $B$, and $C$. Find where $D$ has to be so that it also falls on the circle! Then drag point $B$ to the other side of $P$, too.</p>
+
+<figure class="geo" data-bbox="-4.4,6.6,8.8,-3.6" data-hint="Drag points B and D along their lines!">
+  <script type="text/geo">
+    const ang = 50 * Math.PI / 180, ux = Math.cos(ang), uy = Math.sin(ang);
+    const Pp = b.create('point', [0, 0], {name: 'P', fixed: true, color: C.gray, label: {offset: [-14, -14]}});
+    const e = b.create('line', [[0, 0], [1, 0]], {strokeColor: C.muted, strokeWidth: 1.5, fixed: true, highlight: false});
+    const g = b.create('line', [[0, 0], [ux, uy]], {strokeColor: C.muted, strokeWidth: 1.5, fixed: true, highlight: false});
+    const A = b.create('point', [2, 0], {name: 'A', fixed: true, color: C.red, label: {offset: [-4, -16]}});
+    const B = b.create('glider', [6, 0, e], {name: 'B', label: {offset: [4, -16], strokeColor: C.fg}});
+    const Cp = b.create('point', [3 * ux, 3 * uy], {name: 'C', fixed: true, color: C.green, label: {offset: [-18, 4]}});
+    const D = b.create('glider', [5 * ux, 5 * uy, g], {name: 'D', label: {offset: [-18, 4], strokeColor: C.fg}});
+    const k = b.create('circumcircle', [A, B, Cp], {strokeColor: C.purple, strokeWidth: 2, highlight: false, center: {visible: false}});
+    const sB = () => B.X();
+    const sD = () => D.X() * ux + D.Y() * uy;
+    const f = (x) => x.toFixed(2);
+    const t = {fontSize: 14, fixed: true, highlight: false};
+    b.create('text', [-4.2, 6.15, () => 'PA · PB = 2 · ' + f(Math.abs(sB())) + ' ≈ ' + f(2 * Math.abs(sB()))], {...t, strokeColor: C.red});
+    b.create('text', [-4.2, 5.45, () => 'PC · PD = 3 · ' + f(Math.abs(sD())) + ' ≈ ' + f(3 * Math.abs(sD()))], {...t, strokeColor: C.green});
+    b.create('text', [8.6, -2.45, () => 'Is P an interior point?  AB: ' + (sB() < 0 ? 'yes' : 'no') + ',  CD: ' + (sD() < 0 ? 'yes' : 'no')], {...t, anchorX: 'right'});
+    // the gliders snap to a grid (B: steps of 0.5, D: steps of 1/3), so equal products can be set exactly
+    B.on('drag', () => { const s = Math.round(B.X() * 2) / 2; B.moveTo([s, 0]); });
+    D.on('drag', () => { const s = Math.round(sD() * 3) / 3; D.moveTo([s * ux, s * uy]); });
+    b.create('text', [8.6, -3.15, () => {
+      if (Math.abs(sB()) < 1e-6 || Math.abs(sB() - 2) < 1e-6 || Math.abs(sD()) < 1e-6) return 'D is not on the circle';
+      const ok = Math.abs(2 * Math.abs(sB()) - 3 * Math.abs(sD())) < 1e-6 && ((sB() > 0) === (sD() > 0));
+      return ok ? 'D is on the circle ✓' : 'D is not on the circle';
+    }], {...t, strokeColor: C.purple, anchorX: 'right'});
+  </script>
+  <figcaption>If $B$ is on the same side of $P$ as $A$, and $D$ is on the same side as $C$, then $D$ lands on the circle exactly when the two products are equal (initially: at $PD = 4$). If you move $B$ to the other side of $P$, then $P$ ends up inside the circle, and the circle meets the line of $D$ on the side opposite $C$.</figcaption>
+</figure>
+
+<div class="box example" data-title="four points on a circle">
+  <p><strong>Problem.</strong> In triangle $ABC$, $AB = 9$ cm and $AC = 12$ cm. Point $D$ is on side $AB$ and point $E$ is on side $AC$, with $AD = 4$ cm and $AE = 3$ cm. Prove that $B$, $C$, $D$, $E$ lie on a circle, and compute the length of segment $DE$ if $BC = 10.5$ cm.</p>
+  <p><strong>Solution.</strong> Lines $AB$ and $AC$ intersect at point $A$. Points $D$ and $B$ are on one of them, $E$ and $C$ on the other, and
+  $$\begin{aligned}AD\cdot AB &= 4\cdot 9 = 36,\\ AE\cdot AC &= 3\cdot 12 = 36.\end{aligned}$$
+  The products are equal, and $A$ is an interior point of neither segment ($DB$ nor $EC$), since $D$ and $B$, and likewise $E$ and $C$, are on the same side of $A$. By the converse, $B$, $C$, $D$, $E$ lie on a circle.</p>
+  <p>To compute $DE$, the same idea as in the proof of the theorem gets us there. The equality $AD\cdot AB = AE\cdot AC$ can be rewritten as $\dfrac{AD}{AC} = \dfrac{AE}{AB} = \dfrac{1}{3}$. So in triangles $ADE$ and $ACB$, two pairs of sides are in the same ratio, and the included angle (at $A$) is common, so $\triangle ADE \sim \triangle ACB$ with $\lambda = \frac13$. The corresponding sides are $DE \leftrightarrow CB$, so
+  $$DE = \frac{1}{3}\cdot 10.5 = 3.5 \text{ cm}.$$</p>
+  <p><em>What should we watch out for?</em> Segment $DE$ is <em>not</em> parallel to $BC$ (otherwise we would have $\frac{AD}{AB} = \frac{AE}{AC}$, but $\frac49 \ne \frac{3}{12}$). In the similarity, $D$ corresponds to $C$ and $E$ to $B$—“crosswise.”</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Wrong factors for a secant:</strong> $PA\cdot AB$ instead of the correct $PA\cdot PB$. The factors are always distances measured from <em>the common point $P$</em>.</li>
+    <li><strong>Wrong pairing for chords:</strong> $PA\cdot PC = PB\cdot PD$. Each product always consists of the two pieces of <em>the same</em> chord.</li>
+    <li><strong>Forgetting to square:</strong> $PE = PA\cdot PB$ is wrong; the correct statement is $PE^2 = PA\cdot PB$. (The units show it, too: the left side would be in cm, the right side in cm².)</li>
+    <li><strong>The sign of $d^2 - r^2$:</strong> for an interior point the product is $r^2 - d^2$. If you mechanically compute $d^2 - r^2$, you get a negative “product of lengths.”</li>
+    <li><strong>Using the converse without checking the position:</strong> the equality of the products alone is not enough; $P$ must be either inside both segments or outside both.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Chords $AB$ and $CD$ of a circle intersect at point $P$. $PA = 3$ cm, $PB = 8$ cm, $PC = 4$ cm. How long is segment $PD$?</p>
+  <div class="check" data-answer="6" data-unit="cm" data-label="$PD =$"></div>
+  <details class="solution"><p>By the intersecting chords theorem, $PA\cdot PB = PC\cdot PD$, that is, $3\cdot 8 = 4\cdot PD$, so $PD = \dfrac{24}{4} = 6$ cm. (So chord $CD$ is $10$ cm long, and chord $AB$ is $11$ cm long.)</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Two secants are drawn from a point $P$ outside a circle. One of them meets the circle at $A$ and $B$, with $PA = 5$ cm and $PB = 12$ cm; the other meets it at $C$ and $D$, with $PC = 6$ cm ($C$ is the point closer to $P$). How long is chord $CD$?</p>
+  <div class="check" data-answer="4" data-unit="cm" data-label="$CD =$"></div>
+  <details class="solution"><p>By the secant–secant theorem, $PA\cdot PB = PC\cdot PD$: $5\cdot 12 = 6\cdot PD$, so $PD = 10$ cm. The chord is the difference between the whole secant segment and the external part: $CD = PD - PC = 10 - 6 = 4$ cm.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>A secant drawn from a point $P$ outside a circle meets the circle at $A$ and $B$, with $PA = 4$ cm and $AB = 12$ cm. How long is the tangent segment drawn from $P$ to the circle?</p>
+  <div class="check" data-answer="8" data-unit="cm" data-label="$PE =$"></div>
+  <details class="solution"><p>$PB = PA + AB = 16$ cm. By the tangent–secant theorem, $PE^2 = PA\cdot PB = 4\cdot 16 = 64$, so $PE = 8$ cm.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>The tangent drawn from point $P$ touches the circle at $E$, and a secant from $P$ meets the circle at $A$ and $B$ ($A$ is the point closer to $P$). Which equation is certainly true?</p>
+  <ul class="mc">
+    <li>$PE = PA\cdot PB$</li>
+    <li>$PE^2 = PA\cdot AB$</li>
+    <li data-correct>$PE^2 = PA\cdot PB$</li>
+    <li>$PE^2 = PA^2 + AB^2$</li>
+  </ul>
+  <details class="solution"><p>The tangent–secant theorem says $PE^2 = PA\cdot PB$. The first option is wrong because it compares a length with an area-like quantity; the second uses the chord instead of $PB$, which is measured from $P$; the fourth is a misapplication of the Pythagorean theorem (triangle $PEA$ has no right angle).</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Chords $AB$ and $CD$ of a circle intersect at point $P$; $PA = 2$ cm and $PB = 8$ cm, and point $P$ bisects chord $CD$. How long is chord $CD$?</p>
+  <div class="check" data-answer="8" data-unit="cm" data-label="$CD =$"></div>
+  <details class="solution"><p>Let $PC = PD = x$. By the intersecting chords theorem, $x\cdot x = 2\cdot 8 = 16$, and since $x \gt 0$, $x = 4$ cm. The chord is $CD = 2x = 8$ cm.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>An interior point $P$ of a circle of radius $10$ cm is $6$ cm from the center. One piece of a chord through $P$ is $5$ cm. How long is the other piece?</p>
+  <div class="check" data-answer="12.8" data-unit="cm"></div>
+  <details class="hint"><p>For every chord through $P$, $PA\cdot PB = r^2 - d^2$.</p></details>
+  <details class="solution"><p>$P$ is inside the circle, so for every chord through it, $PA\cdot PB = r^2 - d^2 = 100 - 36 = 64$. If $PA = 5$, then $PB = \dfrac{64}{5} = 12.8$ cm. (The chord is $17.8$ cm long; this indeed lies between the length of the shortest chord, $2\sqrt{64} = 16$ cm, and that of the longest, $20$ cm.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>An interior point $P$ of a circle of radius $13$ cm is $12$ cm from the center. Point $P$ divides a chord through it into two parts in the ratio $1 : 4$. How long is the chord?</p>
+  <div class="check" data-answer="12.5|25/2" data-unit="cm"></div>
+  <details class="solution"><p>The product is $PA\cdot PB = r^2 - d^2 = 169 - 144 = 25$. Let $PA = x$ and $PB = 4x$. Then $4x^2 = 25$, $x^2 = \dfrac{25}{4}$, and since $x \gt 0$, $x = \dfrac52 = 2.5$ cm. The chord is $AB = x + 4x = 5x = 12.5$ cm.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>In a circle of radius $7$ cm, point $P$ divides a chord into parts of $3$ cm and $5$ cm. How far is $P$ from the center of the circle? (You can also enter the answer in radical form, e.g., <code>sqrt(10)</code>.)</p>
+  <div class="check" data-answer="sqrt(34)" data-tol="1e-3" data-unit="cm" data-label="$d =$"></div>
+  <details class="solution"><p>$P$ is inside the circle (it is an interior point of the chord), so $PA\cdot PB = r^2 - d^2$: $3\cdot 5 = 49 - d^2$, hence $d^2 = 34$ and $d = \sqrt{34} \approx 5.83$ cm.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>The tangent segment drawn from a point $P$ to a circle is $8$ cm long, and $P$ is $4$ cm from the nearest point of the circle. What is the radius of the circle?</p>
+  <div class="check" data-answer="6" data-unit="cm" data-label="$r =$"></div>
+  <details class="hint"><p>The point of the circle nearest to $P$ lies on segment $PO$. Draw the secant through $P$ and the center!</p></details>
+  <details class="solution"><p>The secant through $P$ and the center $O$ meets the circle at $A$ and $B$; the nearer point $A$ is the point of the circle nearest to $P$ (since $PA = d - r$, and for any point $X$ of the circle, the triangle inequality gives $PX \ge PO - OX = d - r$). So $PA = 4$, and $PB = PA + AB = 4 + 2r$. By the tangent–secant theorem,
+  $$PE^2 = PA\cdot PB, \qquad 64 = 4\cdot(4 + 2r),$$
+  so $4 + 2r = 16$ and $r = 6$ cm. <em>Check:</em> $d = 10$, $d^2 - r^2 = 100 - 36 = 64 = 8^2$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="word problem">
+  <p>The arch of a stone bridge is a circular arc. Its span (the chord between the two abutments) is $40$ m, and the highest point of the arch is $8$ m above the chord. What is the radius of the arc?</p>
+  <div class="check" data-answer="29" data-unit="m" data-label="$r =$"></div>
+  <details class="solution"><p>This is the same situation as in the example of the broken bowl. The midpoint of the chord is $F$, and half the chord is $20$ m; the highest point of the arch is $M$, with $FM = 8$ m (the perpendicular bisector of the chord passes through the center, so $FM$ is part of a diameter). The other endpoint of the diameter is $N$, with $FN = 2r - 8$. By the intersecting chords theorem,
+  $$20\cdot 20 = 8\cdot(2r - 8),$$
+  that is, $400 = 16r - 64$, $16r = 464$, $r = 29$ m.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>The lamp at the top of a lighthouse is $50$ m above sea level. From at most what distance can the lamp be seen at sea level (looking from the surface of the water)? Take the radius of the Earth to be $6370$ km. Give the result in km, rounded to two decimal places.</p>
+  <div class="check" data-answer="25.24" data-tol="2e-4" data-unit="km"></div>
+  <details class="solution"><p>The lamp is the point $P$; in the cross section through the center of the Earth, the point of tangency $E$ of the tangent drawn from $P$ is the farthest place on the water from which the lamp can still be seen. On the secant through the center, $PA = 0.05$ km and $PB = 0.05 + 12{,}740 = 12{,}740.05$ km. So
+  $$PE^2 = 0.05\cdot 12{,}740.05 = 637.0025,$$
+  $$PE \approx 25.24 \text{ km}.$$
+  (The approximate formula $\sqrt{2Rh} = \sqrt{637} \approx 25.24$ km gives the same result.)</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2">
+  <p>Two lines intersect at point $P$; points $A$ and $B$ are on one of them, and points $C$ and $D$ on the other. In which case do the four points certainly lie on a circle? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$PA = 2$, $PB = 6$, $PC = 3$, $PD = 4$, and $P$ is an interior point of both segments ($AB$ and $CD$).</li>
+    <li data-correct>$PA = 2$, $PB = 9$, $PC = 3$, $PD = 6$, and $P$ is an interior point of neither segment.</li>
+    <li>$PA = 2$, $PB = 6$, $PC = 3$, $PD = 4$, and $P$ is an interior point of $AB$ but not of $CD$.</li>
+    <li>$PA = 2$, $PB = 8$, $PC = 3$, $PD = 5$, and $P$ is an interior point of neither segment.</li>
+  </ul>
+  <details class="solution"><p>In the first case $2\cdot 6 = 12 = 3\cdot 4$, in the second case $2\cdot 9 = 18 = 3\cdot 6$, and the condition on the position also holds, so by the converse the points lie on a circle. In the third case the products are equal, but $P$ is an interior point of only one of the segments: $P$ is an interior point of the circle through $A$, $B$, and $C$, so line $PC$ meets the circle the second time on the side opposite $C$; thus $D$ is not on the circle. In the fourth case $16 \ne 15$; if the points lay on a circle, the products would be equal by the secant–secant theorem, so they do not lie on a circle.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>A circle passes through vertices $A$ and $B$ of a square $ABCD$ with side length $8$ cm and is tangent to side $CD$. What is the radius of the circle?</p>
+  <div class="check" data-answer="5" data-unit="cm" data-label="$r =$"></div>
+  <details class="hint"><p>Where does the circle touch side $CD$? Use the symmetry of the square, then look for two intersecting chords!</p></details>
+  <details class="solution"><p>The center $O$ of the circle is equidistant from $A$ and $B$, so it lies on the perpendicular bisector of $AB$, that is, on the square’s line of symmetry $t$ (which passes through the midpoints of $AB$ and $CD$ and is perpendicular to both). The point of tangency $E$ is the foot of the perpendicular from $O$ to line $CD$ (a tangent is perpendicular to the radius drawn to the point of tangency). Since $O$ is on $t$ and $t \perp CD$, this foot is the intersection point of $t$ and $CD$, that is, the midpoint of $CD$.</p>
+  <p>Let $F$ be the midpoint of $AB$; then $FE = 8$ cm. Line $EF$ passes through $O$, so it is the line of a diameter; let the other endpoint of this diameter be $E'$. Chords $AB$ and $EE'$ intersect at $F$ (since $F$ is an interior point of chord $AB$), so by the intersecting chords theorem
+  $$\begin{gathered}FA\cdot FB = FE\cdot FE',\\ 4\cdot 4 = 8\cdot FE',\end{gathered}$$
+  hence $FE' = 2$ cm. The diameter is $EE' = 8 + 2 = 10$ cm, and the radius is $r = 5$ cm.</p>
+  <p><em>Check:</em> $O$ is $5$ cm from $E$, so it is $3$ cm from $F$; $OA^2 = 3^2 + 4^2 = 25$, so indeed $OA = 5$. ✓</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>In the acute triangle $ABC$, the feet of the altitudes from $A$ and from $B$ are $A'$ and $B'$, respectively, and the orthocenter is $M$. Prove that
+  $$MA\cdot MA' = MB\cdot MB'.$$</p>
+  <details class="hint"><p>Which circle passes through the points $A$, $B$, $A'$, $B'$? Think of Thales’s theorem!</p></details>
+  <details class="solution"><p>Angles $AA'B$ and $AB'B$ are right angles, since $AA' \perp BC$ and $BB' \perp AC$. By the converse of Thales’s theorem, $A'$ and $B'$ both lie on the circle with diameter $AB$. In an acute triangle the feet of the altitudes are interior points of the sides, and the orthocenter is inside the triangle, so $M$ is an interior point of both segments $AA'$ and $BB'$. Thus $AA'$ and $BB'$ are two chords of this circle that intersect at $M$, inside the circle. By the intersecting chords theorem,
+  $$MA\cdot MA' = MB\cdot MB'.$$
+  Similarly (using the circle with diameter $BC$), $MB\cdot MB' = MC\cdot MC'$, where $C'$ is the foot of the altitude from $C$. So the orthocenter divides all three altitudes into pieces with “the same product.”</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>In the right triangle $ABC$, the right angle is at vertex $C$, and the foot of the altitude from $C$ is $T$. Using the theorems of this lesson, prove that
+  <br>a) $CT^2 = AT\cdot TB$;
+  <br>b) $AC^2 = AT\cdot AB$.</p>
+  <details class="hint"><p>a) Reflect $C$ across line $AB$, and look at the circle with diameter $AB$! b) Which circle is line $AC$ tangent to?</p></details>
+  <details class="solution"><p><strong>a)</strong> By the converse of Thales’s theorem, $C$ lies on the circle $k$ with diameter $AB$. Reflect $C$ across line $AB$; its image $C'$ also lies on $k$, because the center of $k$ is on $AB$, so the reflection maps the circle onto itself. Segment $CC'$ is perpendicular to $AB$, so it passes through point $T$, and $TC = TC'$. Chords $AB$ and $CC'$ intersect at $T$ ($T$ is inside the circle, since it is an interior point of the diameter $AB$: in a right triangle the foot of the altitude to the hypotenuse lies within the hypotenuse, because the angles at $A$ and at $B$ are acute). By the intersecting chords theorem,
+  $$TA\cdot TB = TC\cdot TC' = CT^2.$$</p>
+  <p><strong>b)</strong> Angle $CTB$ is a right angle, so by the converse of Thales’s theorem, $T$ lies on the circle $k'$ with diameter $BC$. The center of this circle is the midpoint of $BC$, so its radius drawn to $C$ lies on line $BC$. Line $AC$ is perpendicular to $BC$, that is, perpendicular to the radius drawn to $C$, so line $AC$ is tangent to circle $k'$ at point $C$. Point $A$ is outside $k'$ (it is a point of the tangent line other than $C$), and line $AB$ meets $k'$ at points $T$ and $B$. By the tangent–secant theorem,
+  $$AC^2 = AT\cdot AB.$$
+  (This relationship is called the geometric mean (leg) theorem, and the one in part a) the geometric mean (altitude) theorem; they are treated in detail in the lesson <a href="4-geometry-05.html">The Geometric Mean Theorems in Right Triangles</a>.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Intersecting chords:</strong> if chords $AB$ and $CD$ intersect at $P$, then $PA\cdot PB = PC\cdot PD$.</li>
+    <li><strong>Two secants from an external point:</strong> $PA\cdot PB = PC\cdot PD$, where the factors are the distances measured from $P$ (not the chords!).</li>
+    <li><strong>Tangent and secant:</strong> $PE^2 = PA\cdot PB$; the length of the tangent segment is $\sqrt{PA\cdot PB}$.</li>
+    <li><strong>Proof:</strong> we write the equality of products as a proportion and look for two similar triangles; the equal angles come from inscribed angles (or from the tangent–chord angle).</li>
+    <li><strong>The common value:</strong> $PA\cdot PB = \abs{d^2 - r^2}$, where $d = OP$; this follows from the Pythagorean theorem, and it proves all three theorems again.</li>
+    <li><strong>Converse:</strong> if $PA\cdot PB = PC\cdot PD$, and $P$ is either inside both segments or outside both, then $A$, $B$, $C$, $D$ lie on a circle. Without the condition on the position, the statement is false.</li>
+    <li><strong>Applications:</strong> the radius of a circular arc from the chord $h$ and the bulge $m$: $\left(\frac h2\right)^2 = m(2r - m)$; the distance to the horizon; proving that four points lie on a circle.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

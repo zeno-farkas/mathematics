@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyzing Functions with Derivatives</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-15">
+<main class="lesson">
+
+<h1>Analyzing Functions with Derivatives</h1>
+<p class="lead">The derivative measures how fast a function changes at a single point. In this lesson we show how to draw conclusions from this local information that hold on <em>whole intervals</em>: from the sign of the derivative we learn about monotonicity, from its zeros about extrema, and from the second derivative about the bending (concavity) of the graph. With these tools we carry out complete analyses of functions and prove inequalities.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's graph the function $f(x)=x^3-3x$ “point by point.&rdquo; We compute its values at $-2$, $0$, and $2$: $f(-2)=-2$, $f(0)=0$, $f(2)=2$. If we just connected these three points, we would get the line $y=x$—yet $f(1)=-2$ and $f(-1)=2$, so the graph actually wiggles up and down in between. No matter how many points we compute, a bend can always “hide&rdquo; between two of them.</p>
+<p>The derivative gives a reliable answer to this. $f'(x)$ is the slope of the tangent line: where it is positive, the graph rises; where it is negative, the graph falls. The question, however, is whether this intuitive picture can be <em>proved</em>: if $f'(x) \gt 0$ at every point of an interval, does the function really increase on the whole interval? After all, the derivative is defined point by point, through a limit, while monotonicity compares two arbitrary points that may be far apart. The two are connected by a theorem: the <strong>mean value theorem</strong>.</p>
+<p>A common problem on the advanced-level matura (the higher-level version of the Hungarian school-leaving exam) is “Carry out a complete analysis of the function $f$.&rdquo; or “Depending on the value of the parameter, how many solutions does the equation have?&rdquo; By the end of this lesson, we will have the tools for both.</p>
+
+<h2>The Mean Value Theorem</h2>
+<p>A car covers $160$ km in $2$ hours, so its average speed is $80$ km/h. We can be sure that at some moment the speedometer showed <em>exactly</em> $80$ km/h: if the car had been slower the whole time, it would have covered less distance; if faster the whole time, more. So at some instant, the instantaneous speed equals the average rate of change.</p>
+<p>The same thing geometrically: the slope of the chord joining two points of the graph is the difference quotient. If we slide the chord parallel to itself, it becomes a tangent line at the “farthest&rdquo; point of the curve—and there the slope of the tangent equals the slope of the chord.</p>
+
+<div class="box thm" data-title="mean value theorem (Lagrange)">
+  <p>If the function $f$ is continuous on the closed interval $\intcc{a}{b}$ and differentiable on the open interval $\intoo{a}{b}$, then there is a point $\xi\in\intoo{a}{b}$ such that
+  $$f'(\xi)=\frac{f(b)-f(a)}{b-a}.$$</p>
+  <p>In words: the graph has an interior point where the tangent line is parallel to the chord joining the points $\big(a,\,f(a)\big)$ and $\big(b,\,f(b)\big)$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.4,3.7,3.4,-1.6" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => 0.2 * x ** 3 - 1.2 * x + 1, df = (x) => 0.6 * x * x - 1.2;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    const G = b.create('functiongraph', [f, -3.6, 3.6], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const A = b.create('glider', [-2.6, f(-2.6), G], {name: 'A', size: 4, label: {offset: [-6, 14]}});
+    const B = b.create('glider', [2.5, f(2.5), G], {name: 'B', size: 4, label: {offset: [10, -6]}});
+    const m = () => (B.Y() - A.Y()) / (B.X() - A.X());
+    b.create('segment', [A, B], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    const xi = (k) => () => {
+      const lo = Math.min(A.X(), B.X()), hi = Math.max(A.X(), B.X());
+      if (hi - lo < 1e-3) return NaN;
+      const s = Math.sqrt(Math.max(0, (m() + 1.2) / 0.6));
+      const x = k ? s : -s;
+      return (x > lo && x < hi) ? x : NaN;
+    };
+    for (const k of [0, 1]) {
+      const X = xi(k);
+      b.create('functiongraph', [(x) => { const x0 = X(); return isNaN(x0) ? NaN : m() * (x - x0) + f(x0); }, -3.6, 3.6],
+        {strokeColor: C.red, strokeWidth: 2, dash: 3, highlight: false});
+      b.create('point', [X, () => f(X())], {name: k ? 'ξ₂' : 'ξ₁', fixed: true, size: 3, strokeColor: C.red, fillColor: C.red, highlight: false,
+        label: {offset: k ? [4, -16] : [-8, 16], strokeColor: C.red}});
+    }
+    b.create('text', [-3.3, 3.55, () => {
+      const lo = Math.min(A.X(), B.X()), hi = Math.max(A.X(), B.X());
+      const s = Math.sqrt(Math.max(0, (m() + 1.2) / 0.6));
+      const ins = [-s, s].filter((x) => x > lo && x < hi).map(fmt);
+      return '<span style="color:' + C.orange + '">slope of the chord: ' + (hi - lo < 1e-3 ? '—' : fmt(m())) + '</span><br>' +
+        '<span style="color:' + C.red + '">parallel tangent: ξ = ' + (ins.length ? ins.join(', ') : '—') + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>The graph of $f(x)=0.2x^3-1.2x+1$, the chord $AB$ (orange), and the tangent lines parallel to it (red, dashed) at the points $\xi$. Drag the points $A$ and $B$! However you choose them, there is always at least one $\xi$ in the interval $\intoo{a}{b}$—sometimes even two.</figcaption>
+</figure>
+
+<p>In this lesson we <strong>accept the theorem without proof</strong> (we sketch the proof in a “Going further&rdquo; section after the part on local extrema). The hypotheses are not decoration:</p>
+<ul>
+  <li>If $f$ fails to be differentiable somewhere, the theorem can break down: take $f(x)=\abs{x}$ on the interval $\intcc{-1}{2}$. The slope of the chord is $\frac{2-1}{3}=\frac13$, but $f'(x)$ can only be $-1$ or $1$.</li>
+  <li>The theorem only asserts that $\xi$ <em>exists</em>; it does not tell us where it is. Its strength lies precisely in the fact that we don't need to know where $\xi$ is—it is enough to know the sign of $f'(\xi)$.</li>
+</ul>
+
+<h2>The Sign of the Derivative and Monotonicity</h2>
+<p>The most important consequence of the mean value theorem is the answer to the question we asked in the introduction. As a reminder: $f$ is <strong>strictly increasing</strong> on the interval $I$ if $f(x_1) \lt f(x_2)$ whenever $x_1 \lt x_2$ ($x_1, x_2\in I$); it is <strong>increasing</strong> (in the weak sense, also called nondecreasing) if in this case $f(x_1)\le f(x_2)$. Decreasing is defined similarly.</p>
+
+<div class="box thm" data-title="a sufficient condition for monotonicity">
+  <p>Let $I$ be an interval, and let $f$ be continuous on $I$ and differentiable at the interior points of $I$.</p>
+  <ul>
+    <li>If $f'(x) \gt 0$ at every interior point of $I$, then $f$ is strictly increasing on $I$.</li>
+    <li>If $f'(x) \lt 0$ at every interior point of $I$, then $f$ is strictly decreasing on $I$.</li>
+    <li>If $f'(x) \ge 0$ (or $\le 0$), then $f$ is increasing (or decreasing) on $I$.</li>
+    <li>If $f'(x)=0$ at every interior point, then $f$ is constant on $I$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Let $x_1 \lt x_2$ be any two points of $I$. Since $I$ is an interval, $\intcc{x_1}{x_2}\subseteq I$; $f$ is continuous on it, and every point of $\intoo{x_1}{x_2}$ is an interior point of $I$, so $f$ is differentiable there. By the mean value theorem, there is a $\xi\in\intoo{x_1}{x_2}$ such that
+  $$f(x_2)-f(x_1)=f'(\xi)\,(x_2-x_1).$$
+  Here $x_2-x_1 \gt 0$. If $f'(\xi) \gt 0$, the right-hand side is positive, so $f(x_1) \lt f(x_2)$. If $f'(\xi) \lt 0$, then $f(x_1) \gt f(x_2)$; if $f'(\xi)\ge 0$, then $f(x_1)\le f(x_2)$; if $f'(\xi)=0$, then $f(x_1)=f(x_2)$. Since $x_1$ and $x_2$ were arbitrary, the statements hold.</p>
+</div>
+
+<p>Notice that the theorem also covers the <em>endpoints</em> of the interval if $f$ is continuous there. For example, for $f(x)=x^2$ we have $f'(x)=2x \gt 0$ on $\intoo{0}{\infty}$, and $f$ is continuous at $0$, so $f$ is strictly increasing on the interval $\intco{0}{\infty}$. This is why intervals of monotonicity may be written either as open or as closed intervals—if the function is continuous at the endpoint, both are correct.</p>
+
+<div class="box warn" data-title="only on an interval!">
+  <p>For the function $f(x)=\frac1x$ we have $f'(x)=-\frac{1}{x^2} \lt 0$ at every point of the domain, yet it is not true that $f$ “is decreasing on its domain&rdquo;: $f(-1)=-1 \lt 1=f(1)$. The theorem can be applied to the intervals $\intoo{-\infty}{0}$ and $\intoo{0}{\infty}$ <em>separately</em>, but not to their union—the union is not an interval, and the step $\intcc{x_1}{x_2}\subseteq I$ of the proof depends on exactly that. The correct answer: “$f$ is strictly decreasing on $\intoo{-\infty}{0}$ and on $\intoo{0}{\infty}$.&rdquo;</p>
+</div>
+
+<p>What about the converse? If $f$ is strictly increasing, does it follow that $f' \gt 0$? No: $f(x)=x^3$ is strictly increasing on $\R$, but $f'(0)=3\cdot0^2=0$. Only the weak inequality survives in the converse. To prove it, we need a simple lemma.</p>
+
+<div class="box lemma" data-title="limits preserve sign">
+  <p>Let $\lim\limits_{h\to 0} q(h)=L$.</p>
+  <ul>
+    <li>(a) If $q(h)\ge 0$ for all sufficiently small positive $h$ (or for all negative $h$ of sufficiently small absolute value), then $L\ge 0$.</li>
+    <li>(b) If $L \gt 0$, then there is a $\delta \gt 0$ such that $q(h) \gt 0$ whenever $0 \lt \abs{h} \lt \delta$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>(a) By the sequential criterion, $q(h_n)\to L$ for every sequence $h_n\to 0$ with $h_n\ne0$. Choose a positive sequence tending to $0$, e.g., $h_n=\frac1n$ (dropping the finitely many terms that are too large). If $L \lt 0$, then by the definition of the limit we would have $\abs{q(h_n)-L} \lt \frac{\abs L}{2}$ from some index $N$ on, that is, $q(h_n) \lt \frac{L}{2} \lt 0$—a contradiction. For negative $h$, argue the same way with $h_n=-\frac1n$.</p>
+  <p>(b) Suppose, for contradiction, that there is no such $\delta$. Then for every $n$ there is an $h_n$ with $0 \lt \abs{h_n} \lt \frac1n$ and $q(h_n)\le 0$. Then $h_n\to 0$, so $q(h_n)\to L$, and the reasoning of part (a) gives $L\le 0$—a contradiction.</p>
+</div>
+
+<div class="box thm" data-title="a necessary condition for monotonicity">
+  <p>If $f$ is differentiable on the open interval $I$ and increasing on it, then $f'(x)\ge 0$ for every $x\in I$. (For a decreasing $f$, $f'(x)\le 0$.)</p>
+</div>
+<div class="box proof">
+  <p>Let $x\in I$. If $h \gt 0$ (and $x+h\in I$), then $f(x+h)\ge f(x)$, so the difference quotient satisfies $\frac{f(x+h)-f(x)}{h}\ge 0$. If $h \lt 0$, then $f(x+h)\le f(x)$, and because the denominator is negative, the quotient is again $\ge 0$. Since limits preserve sign, $f'(x)\ge 0$.</p>
+</div>
+
+<p>The example of $x^3$ shows that $f'$ can be $0$ at isolated points without destroying strict monotonicity. We can state this precisely:</p>
+
+<div class="box cor" data-title="isolated zeros">
+  <p>Let $f$ be continuous on the interval $I$ and differentiable in its interior. If $f'(x)\ge 0$ there, and $f'$ has only finitely many zeros in every bounded subinterval of $I$, then $f$ is <em>strictly</em> increasing on $I$.</p>
+</div>
+<div class="box proof">
+  <p>By the theorem, $f$ is increasing. Suppose, for contradiction, that there are $x_1 \lt x_2$ with $f(x_1)=f(x_2)$. Then $f(x_1)\le f(x)\le f(x_2)=f(x_1)$ for every $x\in\intcc{x_1}{x_2}$, that is, $f$ is constant on $\intcc{x_1}{x_2}$. The derivative of a constant function is $0$, so $f'(x)=0$ at <em>every</em> point of $\intoo{x_1}{x_2}$—infinitely many zeros in a bounded interval. This is a contradiction.</p>
+</div>
+
+<h2>Local Extrema</h2>
+<p>We already know what an extremum (the greatest or least value) is. Now we need a weaker, “local&rdquo; version: a mountain peak is not necessarily the highest point of the whole region, only of its surroundings.</p>
+
+<div class="box def" data-title="local extremum">
+  <p>Let $f$ be defined on a neighborhood of $x_0$. We say that $f$ has a <strong>local maximum</strong> at $x_0$ if there is a $\delta \gt 0$ such that
+  $$f(x)\le f(x_0)$$
+  for every $x\in\intoo{x_0-\delta}{x_0+\delta}$.
+  <strong>Local minimum</strong>: $f(x)\ge f(x_0)$. If the inequality is strict for $x\ne x_0$, we speak of a <strong>strict</strong> local extremum. The point $x_0$ is the <em>location</em> of the extremum, and $f(x_0)$ is its <em>value</em>.</p>
+  <p>To distinguish it from now on, the extremum we already know—the greatest or least value on the whole domain—is also called an <strong>absolute</strong> (global) extremum.</p>
+</div>
+
+<p>If an absolute extremum occurs at an interior point of the domain, then there is also a local extremum there. The converse is false: the value of a local maximum may even be smaller than that of a local minimum (see the problems).</p>
+
+<div class="box thm" data-title="a necessary condition for a local extremum">
+  <p>If $f$ has a local extremum at $x_0$ and $f$ is differentiable at $x_0$, then
+  $$f'(x_0)=0.$$</p>
+</div>
+<div class="box proof">
+  <p>Suppose $f$ has a local maximum at $x_0$ (for a minimum, argue the same way with the inequalities reversed). Then $f(x_0+h)-f(x_0)\le 0$ whenever $0 \lt \abs{h} \lt \delta$.</p>
+  <ul>
+    <li>If $h \gt 0$: $\frac{f(x_0+h)-f(x_0)}{h}\le 0$, so, since limits preserve sign, $f'(x_0)\le 0$.</li>
+    <li>If $h \lt 0$: because the denominator is negative, $\frac{f(x_0+h)-f(x_0)}{h}\ge 0$, so $f'(x_0)\ge 0$.</li>
+  </ul>
+  <p>The two inequalities give $f'(x_0)=0$. (Here it matters that the derivative is a two-sided limit: the same number $f'(x_0)$ is obtained from the right and from the left.)</p>
+</div>
+
+<p>Geometrically: at a local extremum, the tangent line (if it exists) is horizontal. The theorem, however, gives only a <em>necessary</em> condition:</p>
+<ul>
+  <li><strong>It is not sufficient:</strong> for $f(x)=x^3$ we have $f'(0)=0$, but there is no extremum at $0$, since $f$ is strictly increasing on $\R$: $f(x) \lt 0$ if $x \lt 0$, and $f(x) \gt 0$ if $x \gt 0$.</li>
+  <li><strong>It says something only at points of differentiability:</strong> the function $\abs{x}$ has a minimum at $0$, but it is not even differentiable there.</li>
+</ul>
+<p>So a local extremum at an interior point can occur at only two kinds of points: where $f'(x)=0$ (a zero of the derivative, also called a <strong>stationary point</strong>), or where $f$ is not differentiable. (Together these are often called <em>critical points</em>.) Which of them is a genuine extremum is decided by the next theorem.</p>
+
+<div class="box thm" data-title="a sufficient condition for a local extremum (sign change)">
+  <p>Let $f$ be continuous at $x_0$ and differentiable on the intervals $\intoo{x_0-\delta}{x_0}$ and $\intoo{x_0}{x_0+\delta}$.</p>
+  <ul>
+    <li>If $f'$ is positive to the left of $x_0$ and negative to the right (<em>it changes from positive to negative</em>), then $f$ has a strict local maximum at $x_0$.</li>
+    <li>If $f'$ changes from negative to positive, then $f$ has a strict local minimum there.</li>
+    <li>If $f'$ has the same sign on both sides of $x_0$, then there is no extremum at $x_0$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>In the first case, $f$ is continuous on the interval $\intoc{x_0-\delta}{x_0}$ (at the interior points because it is differentiable there, and at $x_0$ by hypothesis), and $f' \gt 0$ in its interior, so by the monotonicity theorem $f$ is strictly increasing there: $f(x) \lt f(x_0)$ for $x \lt x_0$. Likewise, $f$ is strictly decreasing on $\intco{x_0}{x_0+\delta}$: $f(x) \lt f(x_0)$ for $x \gt x_0$. So $x_0$ is the location of a strict local maximum. The second case works the same way. In the third, if, e.g., $f' \gt 0$ on both sides, then $f$ is strictly increasing on both half-intervals, and hence on the whole interval $\intoo{x_0-\delta}{x_0+\delta}$: for $x \lt x_0 \lt x'$ we have $f(x) \lt f(x_0) \lt f(x')$, so there is no extremum.</p>
+</div>
+
+<p>Notice that the theorem does not require differentiability at $x_0$—it also detects the minimum of $\abs{x}$: $f'(x)=-1$ if $x \lt 0$, and $f'(x)=1$ if $x \gt 0$.</p>
+
+<div class="box example" data-title="when does $x^3+ax$ have an extremum?">
+  <p>Let $f(x)=x^3+ax$, where $a$ is a real parameter. Then $f'(x)=3x^2+a$.</p>
+  <p><strong>If $a \lt 0$:</strong> $f'(x)=0 \iff x^2=-\frac a3 \iff x=\pm s$, where $s=\sqrt{-\frac a3}$. The graph of $f'$ is a parabola that opens up, so $f'$ is positive outside its roots and negative between them. At $-s$, $f'$ changes from positive to negative: a local maximum; at $s$, from negative to positive: a local minimum.</p>
+  <p><strong>If $a \gt 0$:</strong> $f'(x)\ge a \gt 0$ everywhere, so $f$ is strictly increasing and has no extremum.</p>
+  <p><strong>If $a=0$:</strong> $f(x)=x^3$, $f'(x)=3x^2\ge0$, and it is $0$ only at $0$—by the corollary on isolated zeros, $f$ is strictly increasing. The point $0$ is a stationary point, but not the location of an extremum.</p>
+  <p><strong>Answer:</strong> $f$ has a local extremum if and only if $a \lt 0$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3,5.8,3,-6.2" data-keepaspect="false" data-ratio="0.9" data-axis="true">
+  <script type="text/geo">
+    const s = b.create('slider', [[-2.75, 5.1], [-1.25, 5.1], [-4, -3, 3]], {name: 'a', snapWidth: 0.5});
+    const a = () => s.Value();
+    const f = (x) => x * x * x + a() * x, df = (x) => 3 * x * x + a(), d2f = (x) => 6 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    const cb = b.create('checkbox', [-2.85, 4.2, ' graph of f′'], {fixed: true, checked: false, fontSize: 13});
+    b.create('functiongraph', [(x) => (cb.Value() ? df(x) : NaN), -3.2, 3.2], {strokeColor: C.orange, strokeWidth: 2, dash: 2, highlight: false});
+    b.create('functiongraph', [f, -3.2, 0], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, 0, 3.2], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -3.2, 3.2], {visible: false});
+    const P = b.create('glider', [1.6, f(1.6), G], {name: 'P', size: 4, label: {offset: [10, -10]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -3.2, 3.2], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const sx = (sg) => () => (a() < 0 ? sg * Math.sqrt(-a() / 3) : NaN);
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    const X1 = sx(-1), X2 = sx(1);
+    b.create('point', [X1, () => f(X1())], opt('max', [-16, 14]));
+    b.create('point', [X2, () => f(X2())], opt('min', [-12, -16]));
+    b.create('point', [0, 0], opt('inflection', [8, 12]));
+    b.create('text', [0.2, -3.6, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'horizontal tangent' : (d > 0 ? 'increasing' : 'decreasing');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflection' : (d2 > 0 ? 'concave up' : 'concave down');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>The graph of $f(x)=x^3+ax$. Move the slider $a$! For negative $a$ there is a local maximum and a local minimum; at $a=0$ the two “merge&rdquo; at $0$ and disappear. The tangent line at the point $P$ is green where $f$ is increasing and red where it is decreasing. The color of the graph shows its concavity (purple: concave down, teal: concave up—see later). Turn on the graph of $f'$ as well, and watch where it changes sign!</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: why is the mean value theorem true?</summary>
+  <p>We can already put together a sketch of the proof from what we have just learned. Let $m=\frac{f(b)-f(a)}{b-a}$ be the slope of the chord, and subtract the line of the chord from $f$:
+  $$g(x)=f(x)-\big(f(a)+m(x-a)\big).$$
+  Then $g(a)=g(b)=0$, $g$ is continuous on $\intcc{a}{b}$ and differentiable on $\intoo{a}{b}$, and $g'(x)=f'(x)-m$. By the extreme value theorem, $g$ attains its greatest and least values on $\intcc{a}{b}$. If it attains both at the endpoints, then both the greatest and the least value of $g$ are $0$, so $g$ is constant, and any $\xi$ works. Otherwise one of the extrema occurs at an interior point $\xi\in\intoo{a}{b}$; this is also a local extremum, so by the necessary condition $g'(\xi)=0$, that is, $f'(\xi)=m$. (The special case $g(a)=g(b)$ is called <em>Rolle's theorem</em>; we study it in detail at level 6.)</p>
+</details>
+
+<h2>The Sign Chart</h2>
+<p>The analysis of monotonicity and extrema is usually summarized in a table. This is the same sign chart we used for quadratic and rational inequalities—only now we study the sign of $f'$, and at the end we read off the behavior of the function.</p>
+
+<div class="box method" data-title="monotonicity and extrema with a sign chart">
+  <ol>
+    <li>Find the domain of $f$, and compute $f'(x)$.</li>
+    <li>Find the zeros of $f'$ and the points where $f$ is not differentiable. These (together with the “holes&rdquo; in the domain) split the domain into intervals.</li>
+    <li>If possible, <strong>factor</strong> $f'(x)$ (or write it as a quotient), and determine the sign of each factor on each interval.</li>
+    <li>Where $f' \gt 0$, $f$ is strictly increasing ($\nearrow$); where $f' \lt 0$, it is strictly decreasing ($\searrow$).</li>
+    <li>Where $f'$ changes sign and $f$ is defined and continuous, there is a local extremum; compute its value too. (At the “holes&rdquo; of the domain there is no extremum, even if $f'$ changes sign: for example, for $f(x)=\frac{1}{x^2}$ we have $f'(x)=-\frac{2}{x^3}$, which changes from positive to negative at $0$, but $f$ has no value there.)</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$f(x)=x^4-4x^3$">
+  <p>$f$ is defined on $\R$, and $f'(x)=4x^3-12x^2=4x^2(x-3)$. Zeros: $x=0$ (a double zero) and $x=3$. The factor $4x^2$ is positive except at $0$, so the sign of $f'$ agrees with the sign of $x-3$, and at $0$ we have $f'(0)=0$:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{3}$</th><th>$3$</th><th>$\intoo{3}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$4x^2$</th><td>$+$</td><td>$0$</td><td>$+$</td><td>$+$</td><td>$+$</td></tr>
+      <tr><th>$x-3$</th><td>$-$</td><td>$-$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$0$</td><td>$\searrow$</td><td>$-27$<br>min</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>At $x=0$ the tangent line is horizontal, but $f'$ does not change sign: there is <em>no</em> extremum. By the corollary on isolated zeros, $f$ is strictly decreasing on the whole interval $\intoc{-\infty}{3}$ and strictly increasing on $\intco{3}{\infty}$. At $x=3$ there is a strict local minimum with value $f(3)=81-108=-27$; since $f$ decreases all the way up to it and increases all the way after it, this is also the absolute minimum.</p>
+  <p><strong>What should we watch out for?</strong> A factor of even multiplicity ($x^2$) causes no sign change. We see this immediately from the factored form—which is why it pays to factor $f'$.</p>
+</div>
+
+<h2>The Second Derivative: Concavity</h2>
+<p>The sign of the first derivative tells us which way the graph is heading. The second question is: <em>how</em> does it bend? Both $x^2$ and $\sqrt x$ increase on $\intoo{0}{\infty}$, but one gets steeper and steeper, while the other gets flatter and flatter. The difference lies in how the slope of the tangent line changes—that is, in the monotonicity of $f'$.</p>
+
+<div class="box def" data-title="second derivative">
+  <p>If the derivative function $f'$ is itself differentiable at a point, then its derivative is called the <strong>second derivative</strong> of $f$: $f''(x)=\big(f'(x)\big)'$. If it exists at every point of the interval $I$, we say that $f$ is twice differentiable on $I$.</p>
+  <p>For example, for $f(x)=x^3-3x$ we have $f'(x)=3x^2-3$ and $f''(x)=6x$; for $g(x)=x\,e^x$ we have $g'(x)=e^x+x\,e^x=(x+1)\,e^x$ and $g''(x)=e^x+(x+1)\,e^x=(x+2)\,e^x$.</p>
+</div>
+
+<div class="box def" data-title="concave up and concave down functions">
+  <p>Let $f$ be differentiable on the interval $I$. We say that $f$ is <strong>concave up</strong> (or <strong>convex</strong>) on $I$ if $f'$ is strictly increasing on $I$, and <strong>concave down</strong> (or <strong>concave</strong>) on $I$ if $f'$ is strictly decreasing on $I$.</p>
+  <p>Intuitively: as we move from left to right along the graph of a concave up function, the slope of the tangent line increases, and the curve “turns left,&rdquo; like a bowl that opens up ($\cup$). A concave down function turns right ($\cap$).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 250" role="img" aria-label="A concave up curve on the left and a concave down curve on the right, each with three tangent lines; for the concave up curve the tangents lie below the curve, for the concave down curve above it">
+    <polyline points="30,75 35.3,86.2 40.5,96.9 45.8,106.9 51,116.4 56.3,125.3 61.5,133.7 66.8,141.4 72,148.6 77.3,155.2 82.5,161.3 87.8,166.7 93,171.6 98.3,175.9 103.5,179.7 108.8,182.8 114,185.4 119.3,187.4 124.5,188.9 129.8,189.7 135,190 140.3,189.7 145.5,188.9 150.8,187.4 156,185.4 161.3,182.8 166.5,179.7 171.8,175.9 177,171.6 182.3,166.7 187.5,161.3 192.8,155.2 198,148.6 203.3,141.4 208.5,133.7 213.8,125.3 219,116.4 224.3,106.9 229.5,96.9 234.8,86.2 240,75" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <line x1="35.3" y1="98.7" x2="104.6" y2="192.9" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="69.9" cy="145.8" r="3.5" fill="var(--red)"/>
+    <line x1="100.4" y1="190" x2="169.7" y2="190" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="135" cy="190" r="3.5" fill="var(--red)"/>
+    <line x1="165.5" y1="192.9" x2="234.8" y2="98.7" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="200.1" cy="145.8" r="3.5" fill="var(--red)"/>
+    <g font-size="15" fill="var(--red)" font-style="italic">
+      <text x="20" y="128">m₁</text><text x="128" y="210">m₂</text><text x="232" y="128">m₃</text>
+    </g>
+    <text x="135" y="26" font-size="17" fill="currentColor" text-anchor="middle" font-weight="bold">concave up</text>
+    <text x="135" y="48" font-size="15" fill="var(--fg-muted)" text-anchor="middle">m₁ &lt; m₂ &lt; m₃: <tspan font-style="italic">f</tspan>′ increases</text>
+    <text x="135" y="238" font-size="15" fill="var(--fg-muted)" text-anchor="middle">tangents below the curve</text>
+    <line x1="265" y1="12" x2="265" y2="240" stroke="var(--fg-faint)" stroke-width="1" stroke-dasharray="4 4"/>
+    <polyline points="290,177 295.3,165.8 300.5,155.2 305.8,145.1 311,135.6 316.3,126.7 321.5,118.4 326.8,110.6 332,103.4 337.3,96.8 342.5,90.8 347.8,85.3 353,80.4 358.3,76.1 363.5,72.4 368.8,69.2 374,66.6 379.3,64.6 384.5,63.2 389.8,62.3 395,62 400.3,62.3 405.5,63.2 410.8,64.6 416,66.6 421.3,69.2 426.5,72.4 431.8,76.1 437,80.4 442.3,85.3 447.5,90.8 452.8,96.8 458,103.4 463.3,110.6 468.5,118.4 473.8,126.7 479,135.6 484.3,145.1 489.5,155.1 494.8,165.8 500,177" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <line x1="295.3" y1="153.3" x2="364.6" y2="59.1" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="329.9" cy="106.2" r="3.5" fill="var(--red)"/>
+    <line x1="360.4" y1="62" x2="429.7" y2="62" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="395" cy="62" r="3.5" fill="var(--red)"/>
+    <line x1="425.5" y1="59.1" x2="494.8" y2="153.3" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="460.1" cy="106.2" r="3.5" fill="var(--red)"/>
+    <g font-size="15" fill="var(--red)" font-style="italic">
+      <text x="282" y="124">m₁</text><text x="388" y="50">m₂</text><text x="492" y="124">m₃</text>
+    </g>
+    <text x="395" y="26" font-size="17" fill="currentColor" text-anchor="middle" font-weight="bold">concave down</text>
+    <text x="395" y="210" font-size="15" fill="var(--fg-muted)" text-anchor="middle">m₁ &gt; m₂ &gt; m₃: <tspan font-style="italic">f</tspan>′ decreases</text>
+    <text x="395" y="238" font-size="15" fill="var(--fg-muted)" text-anchor="middle">tangents above the curve</text>
+  </svg>
+  <figcaption>A concave up and a concave down graph, each with three tangent lines. For a concave up function, the slopes of the tangent lines increase from left to right, and every tangent line lies below the graph; for a concave down function, it is the other way around.</figcaption>
+</figure>
+
+<div class="box note" data-title="terminology">
+  <p>US textbooks usually say <em>concave up</em> and <em>concave down</em>; in higher mathematics (and in this curriculum from level 6 on) the standard terms are <em>convex</em> and <em>concave</em>. Older Hungarian textbooks also used names such as <em>convex from below</em> for concave up and <em>concave from below</em> or <em>convex from above</em> for concave down. The definition above applies to differentiable functions, and, more precisely, it describes <em>strict</em> convexity. At level 6 we will meet a more general definition (using chords) that does not require the derivative: between any two of its points, the graph of a convex function lies below the chord.</p>
+</div>
+
+<p>Applied to $f'$, the monotonicity theorem immediately gives the condition used in practice.</p>
+
+<div class="box thm" data-title="concavity via the second derivative">
+  <p>Let $f$ be twice differentiable on the interval $I$. If $f''(x) \gt 0$ at the interior points of $I$, then $f$ is concave up on $I$; if $f''(x) \lt 0$, then $f$ is concave down on $I$.</p>
+</div>
+<div class="box proof">
+  <p>The function $f'$ is differentiable on $I$ (its derivative is $f''$), so it is also continuous. If $(f')'=f'' \gt 0$ in the interior of $I$, then by the monotonicity theorem $f'$ is strictly increasing on $I$—and this is the definition of concave up. The concave down case is the same.</p>
+</div>
+<p>The corollary on isolated zeros carries over too: if $f''\ge 0$ and $f''$ is $0$ only at isolated points, then $f$ is still concave up. For example, for $f(x)=x^4$ we have $f''(x)=12x^2$, which is zero only at $0$, and $f'(x)=4x^3$ is indeed strictly increasing—$x^4$ is concave up on $\R$.</p>
+
+<p>The most important geometric consequence of concavity can be seen in the figure as well: a concave up graph lies above its tangent lines. We will use this when proving inequalities.</p>
+
+<div class="box thm" data-title="a concave up function lies above its tangent lines">
+  <p>If $f$ is concave up on the interval $I$ and $x_0\in I$, then for every $x\in I$ with $x\ne x_0$
+  $$f(x) \gt f(x_0)+f'(x_0)\,(x-x_0).$$
+  For a concave down $f$, the inequality is reversed: the graph lies below its tangent lines.</p>
+</div>
+<div class="box proof">
+  <p>Let $g(x)=f(x)-f(x_0)-f'(x_0)(x-x_0)$, the “vertical distance&rdquo; between the graph and the tangent line. Then $g(x_0)=0$ and $g'(x)=f'(x)-f'(x_0)$. Since $f'$ is strictly increasing, $g'(x) \lt 0$ for $x \lt x_0$ and $g'(x) \gt 0$ for $x \gt x_0$. So $g$ is strictly decreasing up to $x_0$ and strictly increasing from there on ($g$ is differentiable, hence continuous), that is, $g(x) \gt g(x_0)=0$ for $x\ne x_0$.</p>
+</div>
+
+<p>The second derivative can also help decide whether there is an extremum when making a sign chart is awkward.</p>
+
+<div class="box thm" data-title="the second derivative test for local extrema">
+  <p>Let $f$ be differentiable on a neighborhood of $x_0$, let $f'(x_0)=0$, and suppose $f''(x_0)$ exists.</p>
+  <ul>
+    <li>If $f''(x_0) \gt 0$, then $f$ has a strict local minimum at $x_0$.</li>
+    <li>If $f''(x_0) \lt 0$, then $f$ has a strict local maximum there.</li>
+    <li>If $f''(x_0)=0$, the test is inconclusive.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Let $f''(x_0) \gt 0$. By the definition and since $f'(x_0)=0$,
+  $$\begin{aligned}f''(x_0)&=\lim_{h\to0}\frac{f'(x_0+h)-f'(x_0)}{h}\\&=\lim_{h\to0}\frac{f'(x_0+h)}{h} \gt 0.\end{aligned}$$
+  Since limits preserve sign, there is a $\delta \gt 0$ such that $\frac{f'(x_0+h)}{h} \gt 0$ whenever $0 \lt \abs h \lt \delta$; that is, $f'(x_0+h)$ has the same sign as $h$: it is negative to the left of $x_0$ and positive to the right. By the sign-change condition, $f$ has a strict local minimum at $x_0$. The case $f''(x_0) \lt 0$ works the same way.</p>
+  <p>For the case $f''(x_0)=0$, look at $0$: $x^4$ has a minimum there, $-x^4$ has a maximum, and $x^3$ has neither—yet for all three, $f'(0)=f''(0)=0$.</p>
+</div>
+
+<h2>Inflection Points</h2>
+<p>The graph of $x^3-3x$ is concave down to the left of $0$ and concave up to the right: at $0$ the curve “switches direction,&rdquo; like the middle of the letter S.</p>
+
+<div class="box def" data-title="inflection point">
+  <p>Let $f$ be differentiable on a neighborhood of $x_0$. We say that $f$ has an <strong>inflection</strong> at $x_0$ (and the point $\big(x_0,\,f(x_0)\big)$ of the graph is an <strong>inflection point</strong>) if there is a $\delta \gt 0$ such that $f$ is concave up on $\intoc{x_0-\delta}{x_0}$ and concave down on $\intco{x_0}{x_0+\delta}$, or the other way around.</p>
+</div>
+
+<div class="box thm" data-title="necessary and sufficient conditions for an inflection">
+  <ul>
+    <li><strong>Necessary:</strong> if $f$ has an inflection at $x_0$ and $f''(x_0)$ exists, then $f''(x_0)=0$.</li>
+    <li><strong>Sufficient:</strong> if $f$ is twice differentiable on a neighborhood of $x_0$ and $f''$ changes sign at $x_0$, then $f$ has an inflection at $x_0$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>Necessity.</em> If, e.g., $f$ is concave up on the left and concave down on the right, then $f'$ is strictly increasing on $\intoc{x_0-\delta}{x_0}$ and strictly decreasing on $\intco{x_0}{x_0+\delta}$, so $f'$ has a local maximum at $x_0$. Applying the necessary condition for a local extremum to $f'$ gives $(f')'(x_0)=f''(x_0)=0$.</p>
+  <p><em>Sufficiency.</em> If, e.g., $f''$ is positive on the left and negative on the right, then by the second derivative condition for concavity ($f'' \gt 0 \Rightarrow$ concave up, $f'' \lt 0 \Rightarrow$ concave down), $f$ is concave up on $\intoc{x_0-\delta}{x_0}$ and concave down on $\intco{x_0}{x_0+\delta}$ (what matters is the sign of $f''$ in the interiors of the intervals).</p>
+</div>
+
+<p>Here, too, the necessary condition is not sufficient: for $f(x)=x^4$ we have $f''(0)=0$, but $x^4$ is concave up everywhere and has no inflection. At an inflection point, the tangent line <strong>crosses</strong> the graph: on the concave up side the graph runs above the tangent line, and on the concave down side below it. If in addition $f'(x_0)=0$, we get an inflection point with a horizontal tangent (like $x^3$ at $0$, or the function $x^4-4x^3$ above at $0$: there $f''(x)=12x(x-2)$ changes sign).</p>
+
+<h2>The Complete Analysis of a Function</h2>
+<p>We now have all the tools we need to “get to know&rdquo; a function from its formula and to draw a reliable graph of it. This step-by-step procedure is often called <em>curve sketching</em>.</p>
+
+<div class="box method" data-title="the steps of a complete analysis of a function">
+  <ol>
+    <li><strong>Domain</strong> (and points of discontinuity, if any).</li>
+    <li><strong>Zeros and sign</strong>; the $y$-intercept.</li>
+    <li><strong>Symmetry</strong> (even or odd function) and periodicity—if present, it is enough to study half of the domain.</li>
+    <li><strong>Limits</strong> at the “edges&rdquo; of the domain (at $\pm\infty$ and at the points of discontinuity): <strong>asymptotes</strong>.</li>
+    <li><strong>Sign of $f'$</strong>: monotonicity and local extrema (sign chart).</li>
+    <li><strong>Sign of $f''$</strong>: concavity and inflection points.</li>
+    <li><strong>Sketch</strong> of the graph based on the above.</li>
+    <li><strong>Range</strong> and absolute extrema—from the monotonicity and the limits, using continuity (the intermediate value theorem).</li>
+  </ol>
+</div>
+
+<p>About step 8: it follows from the intermediate value theorem that a function continuous on an interval takes on every value between any two of its values. (If $f(u) \lt c \lt f(v)$, then the continuous function $f-c$ is negative at $u$ and positive at $v$, so it has a zero between them.) And if $f$ is strictly monotonic on an interval, it takes on each value at most once there.</p>
+
+<p>In step 4, for exponential expressions, we often need the following fact, which for now we justify intuitively and accept (we give its proof in a “Going further&rdquo; section later in the lesson).</p>
+
+<div class="box thm" data-title="$e^x$ grows faster than any polynomial">
+  <p>For every positive integer $n$,
+  $$\lim_{x\to+\infty}\frac{x^n}{e^x}=0.$$
+  Consequently, $\lim\limits_{x\to+\infty}\frac{p(x)}{e^x}=0$ for every polynomial $p$, and $\lim\limits_{x\to-\infty}x^n e^x=0$.</p>
+</div>
+<p><strong>Intuitively:</strong> when $x$ increases by $1$, $e^x$ is always multiplied by $e\approx2.718$, while $x^n$ is multiplied only by $\left(\frac{x+1}{x}\right)^n=\left(1+\frac1x\right)^n$, which for large $x$ is barely more than $1$. Sooner or later the exponential always “overtakes&rdquo; the power, however large $n$ is. In the case $n=10$, the power stays ahead for a long time (from about $x=1.12$ on):</p>
+<table class="compact">
+  <thead><tr><th>$x$</th><th>$x^{10}$</th><th>$e^x$</th><th>$x^{10}/e^x$</th></tr></thead>
+  <tbody>
+    <tr><td>$10$</td><td>$10^{10}$</td><td>$\approx 2.2\cdot10^{4}$</td><td>$\approx 4.5\cdot10^{5}$</td></tr>
+    <tr><td>$20$</td><td>$\approx 1.0\cdot10^{13}$</td><td>$\approx 4.9\cdot10^{8}$</td><td>$\approx 2.1\cdot10^{4}$</td></tr>
+    <tr><td>$30$</td><td>$\approx 5.9\cdot10^{14}$</td><td>$\approx 1.1\cdot10^{13}$</td><td>$\approx 55$</td></tr>
+    <tr><td>$40$</td><td>$\approx 1.0\cdot10^{16}$</td><td>$\approx 2.4\cdot10^{17}$</td><td>$\approx 0.045$</td></tr>
+    <tr><td>$50$</td><td>$\approx 9.8\cdot10^{16}$</td><td>$\approx 5.2\cdot10^{21}$</td><td>$\approx 1.9\cdot10^{-5}$</td></tr>
+  </tbody>
+</table>
+<p>(The final turnaround happens at about $x\approx 35.8$; from there on, $e^x$ is always greater than $x^{10}$. Near $0$, by the way, $e^x$ is also the larger one, since $e^0=1 \gt 0$.) The second statement follows from the first: with the substitution $x=-t$ we get $x^n e^x=(-t)^n e^{-t}=\pm\frac{t^n}{e^t}$, and $t\to+\infty$ as $x\to-\infty$.</p>
+
+<div class="box example" data-title="complete analysis: $f(x)=x^3-3x$">
+  <p><strong>1–3.</strong> $D_f=\R$. Zeros: $x(x^2-3)=0$, so $x=0$ and $x=\pm\sqrt3\approx\pm1.73$. The graph crosses the $y$-axis at the origin. $f(-x)=-x^3+3x=-f(x)$: $f$ is <strong>odd</strong>, and its graph is symmetric about the origin.</p>
+  <p><strong>4.</strong> $f(x)=x^3\left(1-\frac{3}{x^2}\right)$, so $\lim\limits_{x\to+\infty}f(x)=+\infty$ and $\lim\limits_{x\to-\infty}f(x)=-\infty$. There is no asymptote.</p>
+  <p><strong>5.</strong> $f'(x)=3x^2-3=3(x+1)(x-1)$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-1}$</th><th>$-1$</th><th>$\intoo{-1}{1}$</th><th>$1$</th><th>$\intoo{1}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$2$<br>max</td><td>$\searrow$</td><td>$-2$<br>min</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Local maximum: $f(-1)=-1+3=2$; local minimum: $f(1)=1-3=-2$.</p>
+  <p><strong>6.</strong> $f''(x)=6x$: negative if $x \lt 0$, positive if $x \gt 0$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>concave down</td><td>inflection</td><td>concave up</td></tr>
+    </tbody>
+  </table>
+  <p>The inflection point is the origin; the tangent line there is $y=-3x$ (since $f'(0)=-3$), and it crosses the graph.</p>
+  <p><strong>7.</strong> Sketch of the graph: see the figure below (with the key points marked).</p>
+  <p><strong>8.</strong> The function is continuous and unbounded both above and below, so it takes on every real value: $R_f=\R$. It has no absolute extremum—$2$ and $-2$ are only <em>local</em> extrema.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.6,4.9,2.6,-3.5" data-keepaspect="false" data-ratio="1.15" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x ** 3 - 3 * x, df = (x) => 3 * x * x - 3, d2f = (x) => 6 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    b.create('functiongraph', [f, -3, 0], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, 0, 3], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -3, 3], {visible: false});
+    const P = b.create('glider', [1.6, f(1.6), G], {name: 'P', size: 4, label: {offset: [10, -10]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -3, 3], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [-1, 2], opt('max', [-14, 14]));
+    b.create('point', [1, -2], opt('min', [-12, -16]));
+    b.create('point', [0, 0], opt('inflection', [8, 12]));
+    b.create('text', [-2.5, 4.8, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'horizontal tangent' : (d > 0 ? 'increasing' : 'decreasing');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflection' : (d2 > 0 ? 'concave up' : 'concave down');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>The graph of $f(x)=x^3-3x$ (purple: concave down part, teal: concave up part). Drag the point $P$! The tangent line is green where $f$ is increasing and red where it is decreasing; at the extrema it is horizontal. Notice that at the inflection point the tangent line crosses the curve.</figcaption>
+</figure>
+
+<div class="box example" data-title="complete analysis: $f(x)=x\,e^x$">
+  <p><strong>1–3.</strong> $D_f=\R$. Since $e^x \gt 0$, the sign of $f(x)$ is the sign of $x$: the only zero is $x=0$, $f(x) \lt 0$ if $x \lt 0$, and $f(x) \gt 0$ if $x \gt 0$. The function is neither even nor odd (e.g., $f(1)=e$, $f(-1)=-\frac1e$).</p>
+  <p><strong>4.</strong> $\lim\limits_{x\to+\infty}x\,e^x=+\infty$ (a product of two factors tending to $+\infty$). At $-\infty$ the expression is of the form “$-\infty\cdot0$&rdquo;; the theorem above settles it: $\lim\limits_{x\to-\infty}x\,e^x=0$. The line $y=0$ (the $x$-axis) is a <strong>horizontal asymptote</strong> at $-\infty$; the graph approaches it from below, since $f(x) \lt 0$ there.</p>
+  <p><strong>5.</strong> By the product rule, $f'(x)=e^x+x\,e^x=(x+1)\,e^x$. Because the factor $e^x$ is positive, the sign of $f'$ is the sign of $x+1$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-1}$</th><th>$-1$</th><th>$\intoo{-1}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$-\frac1e$<br>min</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Local (and also absolute) minimum: $f(-1)=-\frac1e\approx-0.368$.</p>
+  <p><strong>6.</strong> $f''(x)=e^x+(x+1)\,e^x=(x+2)\,e^x$, whose sign is the sign of $x+2$: $f$ is concave down on $\intoc{-\infty}{-2}$ and concave up on $\intco{-2}{\infty}$. Inflection point: $\left(-2,\,-\frac{2}{e^2}\right)\approx(-2,\,-0.271)$.</p>
+  <p><strong>7.</strong> Sketch of the graph: see the figure below (with the key points and the asymptote marked).</p>
+  <p><strong>8.</strong> On $\intoc{-\infty}{-1}$, $f$ is strictly decreasing, and its values are less than $0$ and at least $-\frac1e$; on $\intco{-1}{\infty}$ it is strictly increasing from $-\frac1e$ to $+\infty$ and continuous, so it takes on every value not less than $-\frac1e$. Therefore $R_f=\intco{-\frac1e}{\infty}$.</p>
+  <p><strong>What should we watch out for?</strong> The two “key points&rdquo; ($x=-2$ and $x=-1$) are barely visible on the graph—without the analysis, it would be easy to draw the minimum in the wrong place, or not even notice the inflection.</p>
+</div>
+
+<figure class="geo" data-bbox="-5.6,1.2,1.2,-0.7" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x * Math.exp(x), df = (x) => (x + 1) * Math.exp(x), d2f = (x) => (x + 2) * Math.exp(x);
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    b.create('functiongraph', [f, -6, -2], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, -2, 1.5], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -6, 1.5], {visible: false});
+    const P = b.create('glider', [0.4, f(0.4), G], {name: 'P', size: 4, label: {offset: [-20, 8]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -6, 1.5], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [-1, -1 / Math.E], opt('min', [-6, -16]));
+    b.create('point', [-2, -2 / Math.E ** 2], opt('inflection', [-70, -16]));
+    b.create('text', [-5.5, 1.15, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'horizontal tangent' : (d > 0 ? 'increasing' : 'decreasing');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflection' : (d2 > 0 ? 'concave up' : 'concave down');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>The graph of $f(x)=x\,e^x$ (the axes have different scales). On the left, the graph hugs the $x$-axis from below (horizontal asymptote). Drag the point $P$ around the minimum and the inflection point!</figcaption>
+</figure>
+
+<div class="box example" data-title="complete analysis: $f(x)=\dfrac{x^2-1}{x^2+1}$">
+  <p><strong>1–3.</strong> The denominator is always positive, so $D_f=\R$. Zeros: $x^2-1=0$, that is, $x=\pm1$; $f(x) \lt 0$ if $\abs x \lt 1$, and $f(x) \gt 0$ if $\abs x \gt 1$. The graph crosses the $y$-axis at the point $(0,\,-1)$. $f(-x)=f(x)$: $f$ is <strong>even</strong>, and its graph is symmetric about the $y$-axis.</p>
+  <p>A useful rewriting:
+  $$f(x)=\frac{(x^2+1)-2}{x^2+1}=1-\frac{2}{x^2+1}.$$</p>
+  <p><strong>4.</strong> As $x\to\pm\infty$, $\frac{2}{x^2+1}\to0$, so $\lim\limits_{x\to\pm\infty}f(x)=1$: the line $y=1$ is a horizontal asymptote in both directions. Since $\frac{2}{x^2+1} \gt 0$, we always have $f(x) \lt 1$: the graph approaches the asymptote from below.</p>
+  <p><strong>5.</strong> By the quotient rule,
+  $$\begin{aligned}f'(x)&=\frac{2x\,(x^2+1)-(x^2-1)\cdot 2x}{(x^2+1)^2}\\&=\frac{4x}{(x^2+1)^2}.\end{aligned}$$
+  The denominator is positive, so the sign of $f'$ is the sign of $x$: $f$ is strictly decreasing on $\intoc{-\infty}{0}$, strictly increasing on $\intco{0}{\infty}$, and has a minimum at $x=0$: $f(0)=-1$.</p>
+  <p><strong>6.</strong> We differentiate $f'(x)=4x\,(x^2+1)^{-2}$ with the product rule and the chain rule:
+  $$\begin{aligned}f''(x)&=4\,(x^2+1)^{-2}\\&\quad+4x\cdot(-2)(x^2+1)^{-3}\cdot 2x\\&=\frac{4\,(x^2+1)-16x^2}{(x^2+1)^3}\\&=\frac{4\,(1-3x^2)}{(x^2+1)^3}.\end{aligned}$$
+  $f''(x)=0\iff x^2=\frac13\iff x=\pm q$, where $q=\frac{1}{\sqrt3}=\frac{\sqrt3}{3}\approx0.577$. The sign of the numerator $4(1-3x^2)$: positive if $\abs x \lt q$, negative if $\abs x \gt q$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-q}$</th><th>$-q$</th><th>$\intoo{-q}{q}$</th><th>$q$</th><th>$\intoo{q}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td><td>$0$</td><td>$-$</td></tr>
+      <tr><th>$f(x)$</th><td>concave down</td><td>infl.</td><td>concave up</td><td>infl.</td><td>concave down</td></tr>
+    </tbody>
+  </table>
+  <p>At the inflection points $x^2=\frac13$, so
+  $$f\Big({\pm}\tfrac{\sqrt3}{3}\Big)=\frac{\frac13-1}{\frac13+1}=-\frac12,$$
+  and therefore the inflection points are $\left(\pm\frac{\sqrt3}{3},\,-\frac12\right)$.</p>
+  <p><strong>7.</strong> Sketch of the graph: see the figure below (with the key points and the asymptote marked).</p>
+  <p><strong>8.</strong> $-1=f(0)\le f(x) \lt 1$ for every $x$, and on $\intco{0}{\infty}$ the continuous function $f$ starts at $-1$ and gets arbitrarily close to $1$, so it takes on every value in between: $R_f=\intco{-1}{1}$. The absolute minimum is $-1$, and there is no maximum (the value $1$ is never attained).</p>
+</div>
+
+<figure class="geo" data-bbox="-4.6,2.5,4.6,-1.7" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => (x * x - 1) / (x * x + 1), df = (x) => 4 * x / (x * x + 1) ** 2, d2f = (x) => 4 * (1 - 3 * x * x) / (x * x + 1) ** 3;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    const q = 1 / Math.sqrt(3);
+    b.create('line', [[0, 1], [1, 1]], {strokeColor: C.muted, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    b.create('text', [-4.4, 1.15, 'y = 1'], {fontSize: 13, strokeColor: C.muted, anchorY: 'bottom'});
+    // the key points would cover the axis labels −0.5 and −1, so we omit those labels (the point labels show the values)
+    const yt = b.defaultAxes && b.defaultAxes.y && b.defaultAxes.y.defaultTicks;
+    if (yt) {
+      const orig = yt.generateLabelText.bind(yt);
+      yt.generateLabelText = function (t, e, i) {
+        const v = (i !== undefined && i !== null) ? i : this.getDistanceFromZero(e, t) / this.evalVisProp('scale');
+        return (Math.abs(v + 0.5) < 1e-6 || Math.abs(v + 1) < 1e-6) ? '' : orig(t, e, i);
+      };
+      yt.fullUpdate();
+    }
+    b.create('functiongraph', [f, -5, -q], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, -q, q], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, q, 5], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -5, 5], {visible: false});
+    const P = b.create('glider', [1.5, f(1.5), G], {name: 'P', size: 4, label: {offset: [8, -14]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -5, 5], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [0, -1], opt('min (0, −1)', [8, -14]));
+    b.create('point', [-q, -0.5], opt('inflection', [-72, -14]));
+    b.create('point', [q, -0.5], opt('inflection', [8, -14]));    b.create('text', [-4.5, 2.45, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'horizontal tangent' : (d > 0 ? 'increasing' : 'decreasing');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflection' : (d2 > 0 ? 'concave up' : 'concave down');
+      return 'x₀ = ' + fmt(x0) + ',  <span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>The graph of $f(x)=\frac{x^2-1}{x^2+1}$ and the asymptote $y=1$ (the axes have different scales). The minimum point is $(0,\,-1)$, and the inflection points are $\left(\pm\frac{\sqrt3}{3},\,-\frac12\right)$. The graph is concave up in the middle and concave down at both ends. Drag the point $P$ far out: the tangent line gets flatter and flatter, and the curve hugs the asymptote.</figcaption>
+</figure>
+
+<div class="box example" data-title="the number of solutions of an equation: $x^3-3x=c$">
+  <p><strong>Problem.</strong> Depending on the value of the real parameter $c$, how many real solutions does the equation $x^3-3x=c$ have?</p>
+  <p><strong>Idea.</strong> The number of solutions is the number of common points of the graph $y=x^3-3x$ and the horizontal line $y=c$. From the analysis of the function we know: $f$ is strictly increasing on $\intoc{-\infty}{-1}$ (from $-\infty$ up to $2$), strictly decreasing on $\intcc{-1}{1}$ (from $2$ down to $-2$), and strictly increasing on $\intco{1}{\infty}$ (from $-2$ up to $+\infty$). On each of the three pieces it is continuous and strictly monotonic, so on each piece it takes on every value in that piece's “range of values&rdquo; exactly once.</p>
+  <ul>
+    <li>$c \gt 2$: there is a solution only on the third piece (on the first two, $f\le 2$): <strong>$1$ solution</strong>. Similarly, for $c \lt -2$: <strong>$1$ solution</strong> (on the first piece).</li>
+    <li>$c=2$: $x=-1$ (the common point of the first two pieces) and one solution with $x \gt 1$: <strong>$2$ solutions</strong>. (Indeed, $x^3-3x-2=(x+1)^2(x-2)$, and the solutions are $-1$ and $2$.) Similarly, for $c=-2$: $2$ solutions ($1$ and $-2$).</li>
+    <li>$-2 \lt c \lt 2$: exactly one solution on each of the three pieces: <strong>$3$ solutions</strong>.</li>
+  </ul>
+  <p><strong>Why does this method work?</strong> We don't have to solve the cubic equation—the number of solutions is decided by the local extrema ($2$ and $-2$). This kind of “graphical analysis of a parameter&rdquo; is a favorite problem type on the advanced-level matura.</p>
+</div>
+
+<h2>Proving Inequalities by Analyzing a Function</h2>
+<p>If we need to show that $f(x)\ge g(x)$ at every point of an interval $I$, let's study the difference function $h=f-g$! It is enough to show that the least value of $h$ on $I$ is nonnegative. To do this, we determine the monotonicity of $h$ from the sign of its derivative.</p>
+
+<div class="box method" data-title="inequalities by analyzing a function">
+  <ol>
+    <li>Move everything to one side: $h(x)=f(x)-g(x)$; the goal is $h(x)\ge0$.</li>
+    <li>Look for a “convenient&rdquo; point where $h(x_0)=0$ (often this is the equality case).</li>
+    <li>From the sign of $h'$, show that $h$ decreases up to $x_0$ and increases from there on (or that it increases to the right of $x_0$, if the inequality is needed only for $x\ge x_0$).</li>
+    <li>If the sign of $h'$ is not obvious, study $h''$: it can reveal the monotonicity of $h'$, and through that the sign of $h'$.</li>
+  </ol>
+</div>
+
+<div class="box thm" data-title="$e^x\ge 1+x$">
+  <p>For every real $x$, $e^x\ge 1+x$, with equality only for $x=0$.</p>
+</div>
+<div class="box proof">
+  <p>Let $h(x)=e^x-1-x$. Then $h(0)=0$ and $h'(x)=e^x-1$. Since $e^x$ is strictly increasing and $e^0=1$, we have $h'(x) \lt 0$ if $x \lt 0$ and $h'(x) \gt 0$ if $x \gt 0$. So $h$ is strictly decreasing on $\intoc{-\infty}{0}$ and strictly increasing on $\intco{0}{\infty}$, and therefore $h(x) \gt h(0)=0$ for $x\ne0$.</p>
+  <p><em>Another proof:</em> $(e^x)''=e^x \gt 0$, so $e^x$ is concave up, and hence its graph lies above its tangent lines. The tangent line at $0$ is $y=e^0+e^0(x-0)=1+x$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 280" role="img" aria-label="The curve y = e^x and the line y = 1 + x; the line is tangent to the curve at the point (0, 1) and lies below it everywhere">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <line x1="12" y1="199.6" x2="348" y2="199.6"/><line x1="209.6" y1="272" x2="209.6" y2="6"/>
+      <polyline points="342,195 349,199.6 342,204.2"/><polyline points="205,13 209.6,6 214.2,13"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="31.9" y1="195.6" x2="31.9" y2="203.6"/><line x1="91.1" y1="195.6" x2="91.1" y2="203.6"/><line x1="150.4" y1="195.6" x2="150.4" y2="203.6"/><line x1="268.9" y1="195.6" x2="268.9" y2="203.6"/><line x1="328.2" y1="195.6" x2="328.2" y2="203.6"/>
+      <line x1="205.6" y1="258.9" x2="213.6" y2="258.9"/><line x1="205.6" y1="140.4" x2="213.6" y2="140.4"/><line x1="205.6" y1="81.1" x2="213.6" y2="81.1"/><line x1="205.6" y1="21.9" x2="213.6" y2="21.9"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="31.9" y="218">−3</text><text x="91.1" y="218">−2</text><text x="150.4" y="218">−1</text><text x="268.9" y="218">1</text><text x="328.2" y="218">2</text>
+      <text x="198" y="263" text-anchor="end">−1</text><text x="198" y="145" text-anchor="end">1</text><text x="198" y="86" text-anchor="end">2</text><text x="198" y="27" text-anchor="end">3</text>
+    </g>
+    <text x="340" y="190" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+    <text x="218" y="16" font-size="16" fill="currentColor" font-style="italic">y</text>
+    <line x1="79.3" y1="270.7" x2="340" y2="10" stroke="var(--red)" stroke-width="2.2"/>
+    <polyline points="20,197.2 23,197.1 25.9,197 28.9,196.8 31.9,196.7 34.8,196.5 37.8,196.4 40.7,196.2 43.7,196 46.7,195.8 49.6,195.6 52.6,195.4 55.6,195.2 58.5,195 61.5,194.8 64.4,194.5 67.4,194.3 70.4,194 73.3,193.7 76.3,193.4 79.3,193.1 82.2,192.7 85.2,192.4 88.1,192 91.1,191.6 94.1,191.2 97,190.8 100,190.3 103,189.8 105.9,189.3 108.9,188.8 111.9,188.3 114.8,187.7 117.8,187.1 120.7,186.4 123.7,185.7 126.7,185 129.6,184.3 132.6,183.5 135.6,182.7 138.5,181.8 141.5,180.9 144.4,179.9 147.4,178.9 150.4,177.8 153.3,176.7 156.3,175.5 159.3,174.3 162.2,173 165.2,171.6 168.1,170.2 171.1,168.7 174.1,167.1 177,165.4 180,163.7 183,161.8 185.9,159.9 188.9,157.9 191.9,155.7 194.8,153.5 197.8,151.1 200.7,148.6 203.7,146 206.7,143.3 209.6,140.4 212.6,137.3 215.6,134.1 218.5,130.8 221.5,127.3 224.4,123.5 227.4,119.6 230.4,115.5 233.3,111.2 236.3,106.7 239.3,101.9 242.2,96.9 245.2,91.7 248.2,86.1 251.1,80.3 254.1,74.2 257,67.7 260,61 263,53.9 265.9,46.4 268.9,38.5 271.9,30.3 274.8,21.6 277.8,12.5" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+    <circle cx="209.6" cy="140.4" r="4.5" fill="currentColor"/>
+    <text x="222" y="152" font-size="15" fill="currentColor">(0, 1)</text>
+    <text x="198" y="58" font-size="17" fill="var(--blue)" font-style="italic" text-anchor="end">y = e<tspan font-size="12" dy="-7">x</tspan></text>
+    <text x="262" y="178" font-size="17" fill="var(--red)" font-style="italic">y = 1 + x</text>
+  </svg>
+  <figcaption>$e^x$ is concave up, so its graph lies above its tangent line at $(0,\,1)$, the line $y=1+x$.</figcaption>
+</figure>
+
+<p>Many other inequalities follow from this single one.</p>
+<div class="box cor" data-title="consequences">
+  <ul>
+    <li><strong>$\ln x\le x-1$</strong> for every $x \gt 0$ (with equality only at $x=1$). Substitute $\ln x$ for $x$ in the theorem: $x=e^{\ln x}\ge 1+\ln x$.</li>
+    <li><strong>Estimating $e$:</strong> with the substitution $x=\frac1n$ we get $e^{1/n} \gt 1+\frac1n$, and raising both sides to the $n$th power (both are positive) gives $e \gt \left(1+\frac1n\right)^n$. With the substitution $x=-\frac{1}{n+1}$ we get $e^{-\frac{1}{n+1}} \gt \frac{n}{n+1}$; taking reciprocals, $e^{\frac{1}{n+1}} \lt 1+\frac1n$, and raising to the $(n+1)$st power gives $e \lt \left(1+\frac1n\right)^{n+1}$. So for every positive integer $n$,
+    $$\left(1+\tfrac1n\right)^n \lt e \lt \left(1+\tfrac1n\right)^{n+1}.$$
+    For example, for $n=10$: $2.5937 \lt e \lt 2.8531$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="$\sin x \lt x$ for $x \gt 0$">
+  <p>Let $h(x)=x-\sin x$. Then $h(0)=0$ and $h'(x)=1-\cos x\ge0$, with equality only at the points $x=2k\pi$ ($k\in\Z$)—and only finitely many of these lie in any bounded interval. By the corollary on isolated zeros, $h$ is strictly increasing on $\R$, so $h(x) \gt h(0)=0$ for $x \gt 0$, that is, $\sin x \lt x$.</p>
+  <p><strong>What should we watch out for?</strong> Here $h'\ge0$ by itself would only give $h(x)\ge0$. For the <em>strict</em> inequality we needed $h'$ to be zero only at isolated points. This inequality is good to know alongside the limit $\frac{\sin x}{x}\to1$: near $0$, $\sin x$ is “almost $x$,&rdquo; but always less than it.</p>
+</div>
+
+<details class="more"><summary>Going further: a proof that $e^x$ grows faster</summary>
+  <p>The theorem we accepted above can also be proved from the inequality $e^x\ge1+x$. Let $n$ be a positive integer and $x \gt 0$. At the point $\frac{x}{n+1}$:
+  $$e^{\frac{x}{n+1}}\ge 1+\frac{x}{n+1} \gt \frac{x}{n+1}.$$
+  Both sides are positive; raising them to the $(n+1)$st power gives $e^x \gt \frac{x^{n+1}}{(n+1)^{n+1}}$, and from this
+  $$0 \lt \frac{x^n}{e^x} \lt \frac{(n+1)^{n+1}}{x}.$$
+  The right-hand side tends to $0$ as $x\to+\infty$ (the numerator is a fixed number), so by the squeeze theorem (reduced to sequences via the sequential criterion) $\frac{x^n}{e^x}\to0$.</p>
+  <p>A similar substitution ($x=e^t$) shows that the logarithm grows more slowly than any power: $\lim\limits_{x\to+\infty}\frac{\ln x}{x}=0$.</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="“$f'(x_0)=0$, so there is an extremum there&rdquo;">
+  <p>$f'(x_0)=0$ is only a <em>necessary</em> condition. Both $x^3$ and $x^4-4x^3$ have a stationary point at $0$, yet neither has an extremum there. Always check for a sign change (or the sign of $f''(x_0)$)!</p>
+</div>
+<div class="box warn" data-title="“$f''(x_0)=0$, so there is an inflection there&rdquo;">
+  <p>This, too, is only a necessary condition: for $x^4$ we have $f''(0)=0$, but $x^4$ is concave up. An inflection requires $f''$ to change sign.</p>
+</div>
+<div class="box warn" data-title="monotonicity on a set that is not an interval">
+  <p>If $f$ is decreasing on both $\intoo{-\infty}{0}$ and $\intoo{0}{\infty}$, it does not follow that it is decreasing on their union (see $\frac1x$). Write “decreasing on $\intoo{-\infty}{0}$ and on $\intoo{0}{\infty}$,&rdquo; not on their union.</p>
+</div>
+<div class="box warn" data-title="confusing local and absolute extrema">
+  <p>A local maximum is not necessarily the greatest value: the local maximum of $x^3-3x$ is $2$, but the function is not bounded above. For absolute extrema you also have to look at the limits (and the endpoints of the domain).</p>
+</div>
+<div class="box warn" data-title="forgotten points">
+  <p>The candidates for extrema also include the points where $f$ is not differentiable (e.g., $\abs{x}$ at $0$). The “holes&rdquo; of the domain must also be entered in the sign chart—the function has no value there, but the sign of $f'$ may change.</p>
+</div>
+
+<div class="box history">
+  <p>Pierre de Fermat used the idea of a horizontal tangent at an extremum in the 1630s, even before the concept of the derivative was born. The mean value theorem was stated by Joseph-Louis Lagrange in 1797, in his book on the theory of functions. The modern, step-by-step form of the “complete analysis of a function&rdquo; took shape in 19th-century calculus textbooks, when Cauchy and his followers made differential calculus rigorous by building it on the concept of the limit.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>The derivative of a function $f$ that is differentiable on $\R$ is $f'(x)=(x-2)^2(x+1)$. Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$f$ has a local minimum at $x=-1$.</li>
+    <li>$f$ has a local maximum at $x=2$.</li>
+    <li data-correct>$f$ is strictly increasing on the interval $\intco{-1}{\infty}$.</li>
+    <li>$f$ has two local extrema.</li>
+  </ul>
+  <details class="solution"><p>The factor $(x-2)^2$ is positive except at $2$, so the sign of $f'$ agrees with the sign of $x+1$ (and $f'(2)=0$). At $x=-1$, $f'$ changes from negative to positive: a local minimum. At $x=2$ there is no sign change ($f'$ is positive on both sides), so there is no extremum there—there is only one local extremum. On $\intco{-1}{\infty}$ we have $f'\ge0$, and it is zero only at $-1$ and at $2$, so by the corollary on isolated zeros $f$ is strictly increasing there.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Find the locations and values of the local extrema of the function $f(x)=x^3-6x^2+9x+1$.</p>
+  <div class="check" data-answer="1" data-label="local max at $x=$"></div>
+  <div class="check" data-answer="5" data-label="local max value:"></div>
+  <div class="check" data-answer="3" data-label="local min at $x=$"></div>
+  <div class="check" data-answer="1" data-label="local min value:"></div>
+  <details class="solution"><p>$f'(x)=3x^2-12x+9=3(x^2-4x+3)=3(x-1)(x-3)$. This is a parabola that opens up: it is positive for $x \lt 1$ and $x \gt 3$, and negative on $\intoo{1}{3}$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{1}$</th><th>$1$</th><th>$\intoo{1}{3}$</th><th>$3$</th><th>$\intoo{3}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$5$<br>max</td><td>$\searrow$</td><td>$1$<br>min</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>$f(1)=1-6+9+1=5$ (local maximum), $f(3)=27-54+27+1=1$ (local minimum).</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Where does the function $f(x)=x^4-6x^2$ have inflections, and what is the value of the function there? On which interval is the function concave down?</p>
+  <div class="check" data-type="set" data-answer="-1;1" data-label="inflections at $x=$"></div>
+  <div class="check" data-answer="-5" data-label="function value:"></div>
+  <ul class="mc">
+    <li>$\intoo{-\infty}{-1}$ and $\intoo{1}{\infty}$</li>
+    <li data-correct>$\intoo{-1}{1}$</li>
+    <li>$\intoo{0}{\infty}$</li>
+  </ul>
+  <details class="solution"><p>$f'(x)=4x^3-12x$, $f''(x)=12x^2-12=12(x-1)(x+1)$. This is negative if $-1 \lt x \lt 1$, and positive if $\abs x \gt 1$. So $f$ is concave down on $\intcc{-1}{1}$, and concave up on $\intoc{-\infty}{-1}$ and on $\intco{1}{\infty}$. $f''$ changes sign at $\pm1$, so $f$ has inflections there; $f(\pm1)=1-6=-5$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="complete analysis">
+  <p>Carry out a complete analysis of the function $f(x)=x+\frac4x$ ($x\ne0$) following steps 1–8 of the method! Compute the one-sided limits at $0$ and the limits at $\pm\infty$; also find the intervals of concavity and the range. Give the value of the local maximum and of the local minimum, and the number of inflection points! What is surprising about the result?</p>
+  <div class="check" data-answer="-4" data-label="local max value:"></div>
+  <div class="check" data-answer="4" data-label="local min value:"></div>
+  <div class="check" data-answer="0" data-label="number of inflection points:"></div>
+  <details class="hint"><p>$f$ is not defined at $0$: study the two branches (on $\intoo{-\infty}{0}$ and on $\intoo{0}{\infty}$) in separate sign charts! The second derivative is $f''(x)=\frac{8}{x^3}$.</p></details>
+  <details class="solution"><p><strong>1–3.</strong> $D_f=\R\setminus\{0\}$; $f$ is not defined at $0$, which splits the domain into two intervals. Over a common denominator,
+  $$f(x)=\frac{x^2+4}{x}.$$
+  The numerator is always positive, so there are no zeros, and the sign of $f(x)$ is the sign of $x$: $f(x) \lt 0$ if $x \lt 0$, and $f(x) \gt 0$ if $x \gt 0$. The graph does not cross the $y$-axis ($0\notin D_f$). $f(-x)=-x-\frac4x=-f(x)$: $f$ is <strong>odd</strong>, and the graph is symmetric about the origin.</p>
+  <p><strong>4.</strong> At $0$: as $x\to0^{+}$, $\frac4x\to+\infty$ (and $x\to0$), so $\lim\limits_{x\to0^{+}}f(x)=+\infty$; similarly, $\lim\limits_{x\to0^{-}}f(x)=-\infty$. So the line $x=0$ (the $y$-axis) is a <strong>vertical asymptote</strong>. At infinity $\frac4x\to0$, so $\lim\limits_{x\to+\infty}f(x)=+\infty$ and $\lim\limits_{x\to-\infty}f(x)=-\infty$; there is no horizontal asymptote. (Since $f(x)-x=\frac4x\to0$, at $\pm\infty$ the graph hugs the line $y=x$—this is a <em>slant</em> (oblique) asymptote; see the “Going further&rdquo; section of the lesson <a href="5-functions-10.html">Limits of Functions</a>.)</p>
+  <p><strong>5.</strong>
+  $$f'(x)=1-\frac{4}{x^2}=\frac{(x-2)(x+2)}{x^2}.$$
+  The denominator is positive; the numerator is positive if $\abs x \gt 2$ and negative if $\abs x \lt 2$. We study the two branches in separate tables:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-2}$</th><th>$-2$</th><th>$\intoo{-2}{0}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$-4$<br>max</td><td>$\searrow$</td></tr>
+    </tbody>
+  </table>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{0}{2}$</th><th>$2$</th><th>$\intoo{2}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$4$<br>min</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Local maximum: $f(-2)=-2-2=-4$; local minimum: $f(2)=2+2=4$. Careful: $f$ is decreasing on $\intco{-2}{0}$ and on $\intoc{0}{2}$ separately, but not on their union: $f(-1)=-5 \lt 5=f(1)$.</p>
+  <p><strong>6.</strong> $f'(x)=1-4x^{-2}$, so $f''(x)=8x^{-3}=\frac{8}{x^3}$. Its sign is the sign of $x$:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>undefined</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>concave down</td><td>undefined</td><td>concave up</td></tr>
+    </tbody>
+  </table>
+  <p>Although the sign of $f''$ is different on the two sides of $0$, the point $0$ does not belong to the domain, so there is no point of the graph there, and hence no inflection point either: the number of inflection points is $0$.</p>
+  <p><strong>7.</strong> Sketch of the graph: two branches; the left branch is concave down with its peak at $(-2,\,-4)$, and the right branch is concave up with its lowest point at $(2,\,4)$. Both branches hug the $y$-axis as $x$ approaches $0$, and the line $y=x$ at infinity.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 340 300" role="img" aria-label="The two branches of the function x plus 4 over x: on the left a concave down branch with maximum (−2, −4), on the right a concave up branch with minimum (2, 4); the y-axis and the line y = x are asymptotes">
+      <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+        <line x1="4" y1="150" x2="334" y2="150"/><line x1="170" y1="296" x2="170" y2="6"/>
+        <polyline points="327,145.4 334,150 327,154.6"/><polyline points="165.4,13 170,6 174.6,13"/>
+      </g>
+      <g stroke="var(--fg-muted)" stroke-width="1">
+        <line x1="120" y1="146" x2="120" y2="154"/><line x1="220" y1="146" x2="220" y2="154"/>
+        <line x1="166" y1="198" x2="174" y2="198"/><line x1="166" y1="102" x2="174" y2="102"/>
+      </g>
+      <line x1="10" y1="226.8" x2="330" y2="73.2" stroke="var(--fg-muted)" stroke-width="1.4" stroke-dasharray="6 5"/>
+      <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="120" y="139">−2</text><text x="220" y="168">2</text>
+        <text x="182" y="203" text-anchor="start">−4</text><text x="160" y="107" text-anchor="end">4</text>
+      </g>
+      <text x="328" y="140" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+      <text x="160" y="18" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">y</text>
+      <text x="306" y="116" font-size="15" fill="var(--fg-muted)" font-style="italic" text-anchor="middle">y = x</text>
+      <polyline points="10.0,234.3 12.5,233.2 15.0,232.1 17.5,231.0 20.1,230.0 22.6,228.9 25.1,227.8 27.6,226.8 30.1,225.7 32.6,224.7 35.2,223.6 37.7,222.6 40.2,221.5 42.7,220.5 45.2,219.5 47.7,218.5 50.3,217.5 52.8,216.5 55.3,215.5 57.8,214.5 60.3,213.6 62.8,212.6 65.4,211.7 67.9,210.8 70.4,209.9 72.9,209.0 75.4,208.1 78.0,207.2 80.5,206.4 83.0,205.6 85.5,204.8 88.0,204.0 90.5,203.2 93.0,202.5 95.6,201.8 98.1,201.2 100.6,200.6 103.1,200.0 105.6,199.5 108.1,199.1 110.7,198.7 113.2,198.4 115.7,198.2 118.2,198.0 120.7,198.0 123.3,198.1 125.8,198.4 128.3,198.8 130.8,199.4 133.3,200.3 135.8,201.5 138.3,203.1 140.9,205.2 143.4,207.9 145.9,211.4 148.4,216.0 150.9,222.1 153.4,230.5 156.0,242.2 158.5,259.7 161.0,287.7" fill="none" stroke="var(--purple)" stroke-width="2.6"/>
+      <polyline points="179.0,12.3 181.5,40.3 184.0,57.8 186.6,69.5 189.1,77.9 191.6,84.0 194.1,88.6 196.6,92.1 199.1,94.8 201.7,96.9 204.2,98.5 206.7,99.7 209.2,100.6 211.7,101.2 214.2,101.6 216.8,101.9 219.3,102.0 221.8,102.0 224.3,101.8 226.8,101.6 229.3,101.3 231.8,100.9 234.4,100.5 236.9,100.0 239.4,99.4 241.9,98.8 244.4,98.2 246.9,97.5 249.5,96.8 252.0,96.0 254.5,95.2 257.0,94.4 259.5,93.6 262.1,92.8 264.6,91.9 267.1,91.0 269.6,90.1 272.1,89.2 274.6,88.3 277.1,87.4 279.7,86.4 282.2,85.5 284.7,84.5 287.2,83.5 289.7,82.5 292.3,81.5 294.8,80.5 297.3,79.5 299.8,78.5 302.3,77.4 304.8,76.4 307.4,75.3 309.9,74.3 312.4,73.2 314.9,72.2 317.4,71.1 319.9,70.0 322.5,69.0 325.0,67.9 327.5,66.8 330.0,65.7" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+      <circle cx="120" cy="198" r="4.5" fill="currentColor"/><circle cx="220" cy="102" r="4.5" fill="currentColor"/>
+      <text x="120" y="225" font-size="14" fill="currentColor" text-anchor="middle">max</text>
+      <text x="220" y="88" font-size="14" fill="currentColor" text-anchor="middle">min</text>
+    </svg>
+    <figcaption>The graph of $f(x)=x+\frac4x$ (purple: concave down branch, blue: concave up branch). Asymptotes: the line $x=0$ (the $y$-axis) and the line $y=x$ (dashed).</figcaption>
+  </figure>
+  <p><strong>8.</strong> On $\intoo{0}{\infty}$, $f$ is continuous; it is strictly decreasing from $+\infty$ down to $4$ on $\intoc{0}{2}$ and strictly increasing from $4$ up to $+\infty$ on $\intco{2}{\infty}$, so here it takes on exactly the values not less than $4$: the set of these is $\intco{4}{\infty}$. Since $f$ is odd, the set of values it takes on $\intoo{-\infty}{0}$ is $\intoc{-\infty}{-4}$. Therefore
+  $$R_f=\intoc{-\infty}{-4}\;\cup\;\intco{4}{\infty}.$$
+  There is no absolute extremum (the function is unbounded both above and below), and $f$ takes on no value at all in the interval $\intoo{-4}{4}$.</p>
+  <p><strong>The surprise:</strong> the value of the local maximum ($-4$) is <em>less</em> than that of the local minimum ($4$). This is not a contradiction: the word “local&rdquo; refers only to a small neighborhood of the point, and between the two branches there is a “gap&rdquo; at $0$—the function is not defined there.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Where does the function $f(x)=x\ln x$ ($x \gt 0$) attain its minimum, and what is the minimum value? (You can enter the number $e$ as <code>e</code>, e.g., <code>1/e</code>.) Is the function concave up or concave down?</p>
+  <div class="check" data-answer="1/e" data-tol="1e-3" data-label="location: $x=$"></div>
+  <div class="check" data-answer="-1/e" data-tol="1e-3" data-label="value:"></div>
+  <details class="solution"><p>By the product rule, $f'(x)=\ln x+x\cdot\frac1x=\ln x+1$. $f'(x)=0\iff\ln x=-1\iff x=e^{-1}=\frac1e$. Since $\ln$ is strictly increasing, $f'(x) \lt 0$ for $x \lt \frac1e$ and $f'(x) \gt 0$ for $x \gt \frac1e$: there is an (absolute) minimum at $\frac1e$, with value $f\!\left(\frac1e\right)=\frac1e\cdot(-1)=-\frac1e\approx-0.368$.</p>
+  <p>$f''(x)=\frac1x \gt 0$ on the whole domain (which is an interval), so $f$ is concave up.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>A function $f$ defined on $\R$ satisfies $f'(x)=(x-1)(x-3)\,e^x$. Where does $f$ have inflections? (Separate the two values with a semicolon; you can enter a square root as <code>sqrt(...)</code>, e.g., <code>2-sqrt(3); 2+sqrt(3)</code>.)</p>
+  <div class="check" data-type="set" data-answer="1-sqrt(2);1+sqrt(2)" data-tol="1e-3"></div>
+  <details class="hint"><p>To compute $f''=(f')'$, multiply out the first two factors and use the product rule!</p></details>
+  <details class="solution"><p>$f'(x)=(x^2-4x+3)\,e^x$, so by the product rule
+  $$\begin{aligned}f''(x)&=(2x-4)\,e^x+(x^2-4x+3)\,e^x\\&=(x^2-2x-1)\,e^x.\end{aligned}$$
+  Since $e^x \gt 0$, the sign of $f''$ is the sign of $x^2-2x-1$. Its roots are $x=\frac{2\pm\sqrt{8}}{2}=1\pm\sqrt2$; both are simple roots, so $f''$ changes sign at each of them (it is positive outside them and negative between them). Inflections at: $1-\sqrt2\approx-0.414$ and $1+\sqrt2\approx2.414$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="with a parameter">
+  <p>For which values of the real parameter $a$ is the function $f(x)=x^3+ax^2+3x$ strictly increasing on $\R$? Give the smallest and the largest of the suitable values of $a$!</p>
+  <div class="check" data-answer="-3" data-label="smallest $a=$"></div>
+  <div class="check" data-answer="3" data-label="largest $a=$"></div>
+  <details class="solution"><p>$f'(x)=3x^2+2ax+3$ is a parabola that opens up, with discriminant $D=4a^2-36$.</p>
+  <ul>
+    <li>If $D \lt 0$, that is, $\abs a \lt 3$: $f'(x) \gt 0$ everywhere, and $f$ is strictly increasing.</li>
+    <li>If $D=0$, that is, $a=\pm3$: $f'(x)=3(x\pm1)^2\ge0$, with a single zero; by the corollary on isolated zeros, $f$ is still strictly increasing.</li>
+    <li>If $D \gt 0$: $f'$ is negative between its two roots, and $f$ decreases there—not suitable.</li>
+  </ul>
+  <p>So the condition is $a\in\intcc{-3}{3}$; the smallest value is $-3$, and the largest is $3$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="matura-style">
+  <p>How many real solutions does the equation $x^2e^{-x}=\dfrac12$ have?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Study the function $g(x)=x^2e^{-x}$: monotonicity, extrema, and limits at $\pm\infty$! It helps to know that $e^2\approx7.39$.</p></details>
+  <details class="solution"><p>$g'(x)=2x\,e^{-x}+x^2\cdot(-e^{-x})=x(2-x)\,e^{-x}$. Its sign: negative for $x \lt 0$, positive for $0 \lt x \lt 2$, negative for $x \gt 2$. So $g$ is decreasing on $\intoc{-\infty}{0}$, increasing on $\intcc{0}{2}$, and decreasing on $\intco{2}{\infty}$. Local minimum: $g(0)=0$; local maximum: $g(2)=\frac{4}{e^2}\approx0.541$.</p>
+  <p>Limits: as $x\to-\infty$, $x^2\to\infty$ and $e^{-x}\to\infty$, so $g\to+\infty$; as $x\to+\infty$, $g(x)=\frac{x^2}{e^x}\to0$ ($e^x$ grows faster), and $g(x) \gt 0$.</p>
+  <ul>
+    <li>On $\intoc{-\infty}{0}$, $g$ is continuous and strictly decreasing from $+\infty$ to $0$: it takes on the value $\frac12$ exactly once.</li>
+    <li>On $\intcc{0}{2}$, it is strictly increasing from $0$ to $0.541$, and $0 \lt \frac12 \lt \frac{4}{e^2}$ (because $e^2 \lt 8$): exactly one solution.</li>
+    <li>On $\intco{2}{\infty}$, it is strictly decreasing from $0.541$ and gets arbitrarily close to $0$: exactly one solution.</li>
+  </ul>
+  <p>In total there are $3$ solutions (approximately $-0.54$, $1.49$, and $2.62$).</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that</p>
+  <p>a) $\ln(1+x)\le x$ for every $x \gt -1$, with equality only for $x=0$;</p>
+  <p>b) $\ln(1+x) \gt x-\dfrac{x^2}{2}$ for every $x \gt 0$!</p>
+  <p>Based on these, between which two numbers does $\ln 1.1$ lie?</p>
+  <details class="solution"><p>a) Let $h(x)=x-\ln(1+x)$, $x \gt -1$. By the chain rule, $h'(x)=1-\frac{1}{1+x}=\frac{x}{1+x}$. The denominator is positive, so $h'(x) \lt 0$ on $\intoo{-1}{0}$ and $h'(x) \gt 0$ on $\intoo{0}{\infty}$. Therefore $h$ is strictly decreasing on $\intoc{-1}{0}$ and strictly increasing on $\intco{0}{\infty}$, and $h(x) \gt h(0)=0$ for $x\ne0$. (By the way, this is just the inequality $\ln y\le y-1$ with the substitution $y=1+x$.)</p>
+  <p>b) Let $k(x)=\ln(1+x)-x+\frac{x^2}{2}$, $x\ge0$. Then $k(0)=0$ and
+  $$\begin{aligned}k'(x)&=\frac{1}{1+x}-1+x\\&=\frac{1-(1+x)+x(1+x)}{1+x}\\&=\frac{x^2}{1+x}.\end{aligned}$$
+  This is positive for $x \gt 0$, and $k$ is continuous at $0$, so $k$ is strictly increasing on $\intco{0}{\infty}$: $k(x) \gt k(0)=0$ for $x \gt 0$.</p>
+  <p>For $x=0.1$: $0.1-0.005 \lt \ln1.1 \lt 0.1$, that is, $0.095 \lt \ln 1.1 \lt 0.1$. (In fact, $\ln1.1\approx0.0953$.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3">
+  <p>Carry out a complete analysis of the function $f(x)=e^{-x^2/2}$! Give the maximum value, the $x$-coordinates of the inflection points, and the function value at the inflection points!</p>
+  <div class="check" data-answer="1" data-label="maximum value:"></div>
+  <div class="check" data-type="set" data-answer="-1;1" data-label="inflections at $x=$"></div>
+  <div class="check" data-answer="1/sqrt(e)|e^(-1/2)" data-tol="1e-3" data-label="value at the inflection points:"></div>
+  <details class="solution"><p><strong>Basic properties.</strong> $D_f=\R$, $f(x) \gt 0$ everywhere (no zeros), $f(0)=1$. $f(-x)=f(x)$: $f$ is even.</p>
+  <p><strong>Limits.</strong> As $x\to\pm\infty$, $\frac{x^2}{2}\to+\infty$, so $f(x)=\frac{1}{e^{x^2/2}}\to0$: the $x$-axis is a horizontal asymptote in both directions.</p>
+  <p><strong>Monotonicity.</strong> By the chain rule, $f'(x)=e^{-x^2/2}\cdot(-x)=-x\,e^{-x^2/2}$. Its sign is the sign of $-x$: $f$ is strictly increasing on $\intoc{-\infty}{0}$ and strictly decreasing on $\intco{0}{\infty}$; the maximum is $f(0)=1$ (it is also the absolute maximum).</p>
+  <p><strong>Concavity.</strong> By the product rule,
+  $$\begin{aligned}f''(x)&=-e^{-x^2/2}+(-x)\cdot(-x)\,e^{-x^2/2}\\&=(x^2-1)\,e^{-x^2/2}.\end{aligned}$$
+  Its sign is the sign of $x^2-1$: $f$ is concave up on $\intoc{-\infty}{-1}$ and on $\intco{1}{\infty}$, and concave down on $\intcc{-1}{1}$. Inflections at: $\pm1$, where the function value is $e^{-1/2}=\frac{1}{\sqrt e}\approx0.607$.</p>
+  <p><strong>Range.</strong> On $\intco{0}{\infty}$, $f$ is continuous and strictly decreasing from $1$, and it gets arbitrarily close to $0$ but never reaches it: $R_f=\intoc{0}{1}$.</p>
+  <p>(This is the “bell curve&rdquo;; later, in probability, you may meet it again in connection with the normal distribution.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="with a parameter">
+  <p>Let $a \gt 0$ be a real parameter. For which value of $a$ does the equation $e^x=ax$ have exactly one real solution? And how many solutions does it have for $a=3$?</p>
+  <div class="check" data-answer="e" data-tol="1e-3" data-label="$a=$"></div>
+  <div class="check" data-answer="2" data-label="number of solutions for $a=3$:"></div>
+  <details class="hint"><p>$x=0$ is not a solution, so you may divide by $x$. Study the function $g(x)=\dfrac{e^x}{x}$!</p></details>
+  <details class="solution"><p>$x=0$ is not a solution ($e^0=1\ne0$). For $x\ne0$, the equation can be written as $\frac{e^x}{x}=a$. If $x \lt 0$, then $\frac{e^x}{x} \lt 0 \lt a$, so there is no solution there. Let's study the function $g(x)=\frac{e^x}{x}$ on $\intoo{0}{\infty}$!</p>
+  <p>By the quotient rule,
+  $$g'(x)=\frac{e^x\,x-e^x}{x^2}=\frac{(x-1)\,e^x}{x^2},$$
+  whose sign is the sign of $x-1$. So $g$ is strictly decreasing on $\intoc{0}{1}$ and strictly increasing on $\intco{1}{\infty}$, with minimum $g(1)=e$. Limits: as $x\to0^+$, $e^x\to1$ and $\frac1x\to+\infty$, so $g\to+\infty$; as $x\to+\infty$, $\frac{e^x}{x}\to+\infty$ (because $\frac{x}{e^x}\to0$ and is positive).</p>
+  <ul>
+    <li>$0 \lt a \lt e$: no solution ($g\ge e$);</li>
+    <li>$a=e$: exactly one solution, $x=1$;</li>
+    <li>$a \gt e$: exactly one on each monotonic piece, two solutions in total.</li>
+  </ul>
+  <p>So there is exactly one solution for $a=e$. For $a=3 \gt e$ there are $2$ solutions (approximately $0.62$ and $1.51$). Geometrically: for $a=e$, the line $y=ex$ is the tangent line to the graph of $e^x$ at the point $(1,\,e)$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>Which is greater: $e^\pi$ or $\pi^e$? Decide without a calculator, by analyzing a function!</p>
+  <ul class="mc">
+    <li data-correct>$e^\pi \gt \pi^e$</li>
+    <li>$e^\pi=\pi^e$</li>
+    <li>$e^\pi \lt \pi^e$</li>
+  </ul>
+  <details class="hint"><p>Take the natural logarithm of both, and divide the resulting inequality by $e\pi$. Study the function $f(x)=\dfrac{\ln x}{x}$!</p></details>
+  <details class="solution"><p>Since $\ln$ is strictly increasing,
+  $$\begin{aligned}e^\pi \gt \pi^e &\iff \pi \gt e\ln\pi\\ &\iff \frac{\ln e}{e} \gt \frac{\ln\pi}{\pi}\end{aligned}$$
+  (we divided by the positive number $e\pi$, and $\ln e=1$).</p>
+  <p>Let $f(x)=\frac{\ln x}{x}$, $x \gt 0$. By the quotient rule,
+  $$f'(x)=\frac{\frac1x\cdot x-\ln x}{x^2}=\frac{1-\ln x}{x^2}.$$
+  This is positive if $x \lt e$ and negative if $x \gt e$, so $f$ has a strict (absolute) maximum at $e$: $f(x) \lt f(e)=\frac1e$ for $x\ne e$. In particular, since $\pi\ne e$, we get $\frac{\ln\pi}{\pi} \lt \frac1e$, so $e^\pi \gt \pi^e$. (Numerically, $e^\pi\approx23.14$ and $\pi^e\approx22.46$.)</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove that for every $x \gt 0$,
+  $$x-\frac{x^3}{6} \lt \sin x \lt x.$$</p>
+  <details class="hint"><p>The right-hand inequality appeared in the lesson. For the left-hand one, let $h(x)=\sin x-x+\frac{x^3}{6}$, and study the sign of $h''$!</p></details>
+  <details class="solution"><p>We proved the inequality $\sin x \lt x$ ($x \gt 0$) in the worked example.</p>
+  <p>Let $h(x)=\sin x-x+\frac{x^3}{6}$. Then
+  $$\begin{gathered}h'(x)=\cos x-1+\frac{x^2}{2},\\ h''(x)=x-\sin x.\end{gathered}$$
+  By the previous part, $h''(x) \gt 0$ for $x \gt 0$, so $h'$ is strictly increasing on $\intco{0}{\infty}$, and $h'(0)=1-1+0=0$. Hence $h'(x) \gt 0$ for $x \gt 0$. Therefore $h$ is also strictly increasing on $\intco{0}{\infty}$, and $h(0)=0$, so $h(x) \gt 0$ for $x \gt 0$, which is exactly $\sin x \gt x-\frac{x^3}{6}$.</p>
+  <p><strong>The method:</strong> if the sign of $h'$ is not obvious, we proceed “step by step&rdquo;: the sign of $h''$ gives the monotonicity of $h'$, which (with the starting value $h'(0)=0$) gives the sign of $h'$, which in turn gives the monotonicity of $h$. Example: for $x=0.5$, $0.47917 \lt \sin0.5\approx0.47943 \lt 0.5$—the estimate is surprisingly accurate.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Let $f(x)=ax^3+bx^2+cx+d$, where $a\ne0$. Prove that</p>
+  <p>a) $f$ has exactly one inflection, at $x_0=-\dfrac{b}{3a}$;</p>
+  <p>b) the graph is symmetric about the inflection point, that is, $f(x_0+t)+f(x_0-t)=2f(x_0)$ for every real number $t$.</p>
+  <details class="solution"><p>a) $f'(x)=3ax^2+2bx+c$, $f''(x)=6ax+2b$. This is a linear function ($a\ne0$) whose only zero is $x_0=-\frac{b}{3a}$, and it changes sign there. By the sufficient condition, $f$ has an inflection at $x_0$; there is no other inflection, because by the necessary condition $f''$ would have to be $0$ there.</p>
+  <p>b) Expand $f(x_0+t)$ in powers of $t$:
+  $$\begin{aligned}&f(x_0+t)\\&\ =a(x_0+t)^3+b(x_0+t)^2\\&\qquad+c(x_0+t)+d\\&\ =f(x_0)+(3ax_0^2+2bx_0+c)\,t\\&\qquad+(3ax_0+b)\,t^2+a\,t^3.\end{aligned}$$
+  Here $3ax_0+b=0$ by the choice of $x_0$, so $f(x_0+t)=f(x_0)+f'(x_0)\,t+a\,t^3$. The function $t\mapsto f'(x_0)\,t+a\,t^3$ is odd, so replacing $t$ by $-t$ gives
+  $$f(x_0-t)=f(x_0)-f'(x_0)\,t-a\,t^3.$$
+  Adding the two gives $f(x_0+t)+f(x_0-t)=2f(x_0)$: the midpoint of the points $\big(x_0+t,\,f(x_0+t)\big)$ and $\big(x_0-t,\,f(x_0-t)\big)$ is the inflection point. So the graph of every cubic function is point-symmetric about its inflection point (for $x^3-3x$, this is the origin).</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Mean value theorem:</strong> if $f$ is continuous on $\intcc{a}{b}$ and differentiable on $\intoo{a}{b}$, then there is a $\xi\in\intoo{a}{b}$ with $f'(\xi)=\frac{f(b)-f(a)}{b-a}$ (there is a tangent line parallel to the chord).</li>
+    <li><strong>Monotonicity:</strong> on an interval, $f' \gt 0\Rightarrow f$ is strictly increasing, $f' \lt 0\Rightarrow$ strictly decreasing, $f'=0\Rightarrow$ constant. If $f'\ge0$ and it is $0$ only at isolated points, $f$ is still strictly increasing ($x^3$). Valid only on an <em>interval</em> ($\frac1x$)!</li>
+    <li><strong>Local extremum:</strong> at a point of differentiability, $f'(x_0)=0$ is necessary but not sufficient ($x^3$). Sufficient: a sign change of $f'$ ($+\to-$: maximum, $-\to+$: minimum), or $f'(x_0)=0$ and $f''(x_0)\ne0$.</li>
+    <li><strong>Sign chart:</strong> we factor $f'$; its zeros and the “holes&rdquo; of the domain split the domain into intervals, and we examine the sign factor by factor.</li>
+    <li><strong>Concavity:</strong> $f$ is concave up (convex) if $f'$ is strictly increasing ($f'' \gt 0$ suffices), and concave down (concave) if $f'$ is strictly decreasing ($f'' \lt 0$ suffices). The graph of a concave up function lies above its tangent lines.</li>
+    <li><strong>Inflection point:</strong> where the graph switches from concave up to concave down or vice versa; $f''(x_0)=0$ is necessary, and a sign change of $f''$ is sufficient ($x^4$ has no inflection).</li>
+    <li><strong>Complete analysis:</strong> domain, zeros, symmetry, limits and asymptotes, $f'$ (monotonicity, extrema), $f''$ (concavity, inflection), graph, range.</li>
+    <li><strong>Inequalities:</strong> instead of $f\ge g$, we study the minimum of $h=f-g$; for example, $e^x\ge1+x$, and from it $\ln x\le x-1$ and $\left(1+\frac1n\right)^n \lt e \lt \left(1+\frac1n\right)^{n+1}$.</li>
+    <li><strong>$e^x$ grows faster than any polynomial:</strong> $\frac{x^n}{e^x}\to0$ as $x\to+\infty$; hence $x^ne^x\to0$ as $x\to-\infty$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

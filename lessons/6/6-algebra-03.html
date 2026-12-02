@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Identity Theorem for Polynomials and Interpolation</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-03">
+<main class="lesson">
+
+<h1>The Identity Theorem for Polynomials and Interpolation</h1>
+<p class="lead">A polynomial of degree at most $n$ is uniquely determined by its values at $n + 1$ points. In this lesson we turn this simple fact into three tools: Lagrange interpolation, the method of auxiliary polynomials, and computing with finite differences. At the end we characterize the polynomials that take an integer value at every integer.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A game: I am thinking of a polynomial of degree at most three, and I will tell you its value at any point you like. How many questions do you need to figure it out? The answer: <em>four</em>, no matter which four distinct points you ask about. Fewer are never enough, and a fifth question is never needed.</p>
+<p>Another question. How does the sequence
+$$1,\ 2,\ 4,\ 8,\ 16,\ \ldots$$
+continue? Most people say $32$. But if we take $1, 2, 3, 4, 5, 6$ points on a circle and join every pair of them with a chord (so that no three chords pass through a common interior point), the disk is divided into $1, 2, 4, 8, 16$, and $31$ regions, respectively. It turns out that the number of regions is a polynomial of degree four in the number of points. And if we know that a sequence consists of the values of a polynomial of degree at most four, then after its first five terms the sixth can <em>only</em> be $31$. By the end of the lesson you will be able to compute this in your head.</p>
+<p>The third is a classic competition problem (USAMO 1975/3, from the USA Mathematical Olympiad): a polynomial $P$ of degree $n$ satisfies $P(k) = \frac{k}{k+1}$ for every $k = 0, 1, \ldots, n$. What is $P(n+1)$? The obvious guess, $\frac{n+1}{n+2}$, is wrong, since $\frac{x}{x+1}$ is not a polynomial. The correct answer is surprising, and a clever auxiliary polynomial gets us there in a few lines.</p>
+
+<h2>Review: What We Build On</h2>
+<p>From the lesson <a href="../5/5-algebra-06.html">Polynomials</a> and the previous lesson, <a href="6-algebra-02.html">Roots and Coefficients of Polynomials</a>, we use the following.</p>
+<ul>
+  <li><strong>Equality of polynomials:</strong> two polynomials are equal if, in standard form, they have the same coefficient for every exponent. The zero polynomial has no degree; $\deg P$ denotes the degree of $P$.</li>
+  <li><strong>Factor theorem:</strong> if $P(a) = 0$, then $P(x) = (x - a)\,Q(x)$, where $\deg Q = \deg P - 1$.</li>
+  <li><strong>The number of roots:</strong> a (nonzero) polynomial of degree $n$ has at most $n$ distinct roots. Moreover, if a polynomial $P$ of degree $n$ with leading coefficient $a_n$ has $n$ distinct roots $x_1, \ldots, x_n$, then $P(x) = a_n(x - x_1)\cdots(x - x_n)$.</li>
+  <li><strong>Polynomials with integer coefficients:</strong> if $P$ has integer coefficients and $a \ne b$ are integers, then $a - b \mid P(a) - P(b)$.</li>
+  <li><strong>Binomial coefficients</strong> (<a href="../4/4-combinatorics-02.html">The Binomial Theorem and Pascal's Triangle</a>): $(a + b)^n = \sum_{k=0}^{n} \binom{n}{k} a^{n-k} b^k$; Pascal's rule $\binom{n}{k-1} + \binom{n}{k} = \binom{n+1}{k}$; and $\sum_{k=0}^n \binom{n}{k} = 2^n$. We adopt the convention that $\binom{n}{k} = 0$ if $k \gt n$ or $k \lt 0$; with it, Pascal's rule holds for every $n \ge 0$ and every integer $k$.</li>
+</ul>
+<p>We state everything for polynomials with real coefficients, but the proofs work word for word for complex coefficients as well.</p>
+
+<h2>The Identity Theorem</h2>
+<p>The first theorem is just a reformulation of the theorem on the number of roots, yet it is the cornerstone of the lesson: whether two polynomials are equal can be decided from their <em>values</em>.</p>
+
+<div class="box thm" data-title="identity theorem">
+  <p>Let $P$ and $Q$ be polynomials of degree at most $n$ (either of them may also be the zero polynomial). If their values agree at $n + 1$ distinct points, then $P = Q$; that is, all their corresponding coefficients are equal.</p>
+</div>
+<div class="box proof">
+  <p>The difference $D = P - Q$ is either the zero polynomial or a polynomial of degree at most $n$. By hypothesis, $D$ has at least $n + 1$ distinct roots. If $D$ were not the zero polynomial, it could have at most $n$ roots. This is a contradiction, so $D = 0$, and hence $P = Q$.</p>
+</div>
+
+<p>Two frequently used reformulations:</p>
+<div class="box cor" data-title="infinitely many common values">
+  <p>If two polynomials agree at infinitely many points (for example, at every positive integer, or at every point of an interval), then they are equal.</p>
+</div>
+<div class="box cor" data-title="roots of a nonzero polynomial">
+  <p>If a polynomial of degree at most $n$ has $n + 1$ distinct roots, then it is the zero polynomial.</p>
+</div>
+<p>Proof of the first corollary: if $P$ has degree at most $p$ and $Q$ has degree at most $q$, then with $n = \max(p,\,q)$, already $n + 1$ of the infinitely many common points suffice. The second is the theorem in the case $Q = 0$.</p>
+
+<div class="box warn">
+  <p>Both hypotheses of the theorem are essential. <strong>The degree bound:</strong> the polynomials $x$ and $x + (x-1)(x-2)(x-3)$ take the same values at $1, 2, 3$, yet they are not equal. Three points only “tell apart” polynomials of degree at most two, and this one has degree three. <strong>Distinct points:</strong> asking about the same point twice gives only one condition.</p>
+</div>
+
+<div class="box method" data-title="proving an identity by substitution">
+  <p>If you need to prove a complicated identity that is polynomial in $x$, you do not have to expand it. It is enough to (1) bound the degree of both sides, say by $n$; and (2) find $n + 1$ points where the values of the two sides are easy to compute and are equal. Good points are those where most of the terms vanish.</p>
+</div>
+
+<div class="box example" data-title="an identity without expanding">
+  <p>Let $a, b, c$ be distinct numbers. Prove that for every $x$,
+  $$\begin{aligned}
+  &\frac{(x-b)(x-c)}{(a-b)(a-c)} + \frac{(x-c)(x-a)}{(b-c)(b-a)}\\
+  &\quad+ \frac{(x-a)(x-b)}{(c-a)(c-b)} = 1.
+  \end{aligned}$$</p>
+  <p><strong>Idea.</strong> The left side is a polynomial in $x$ of degree at most two (the denominators are numbers). So is the right side. Hence it is enough to find three points where they agree. Which three points? Where the numerators vanish: $x = a$, $x = b$, $x = c$.</p>
+  <p><strong>Computation.</strong> If $x = a$, the numerators of the second and third fractions contain the factor $(x - a)$, so these fractions are $0$; the first fraction equals $\frac{(a-b)(a-c)}{(a-b)(a-c)} = 1$. So the left side equals $1$. In the same way, for $x = b$ and $x = c$ only one term survives, and its value is $1$. The two sides agree at three distinct points and both have degree at most two, so by the identity theorem they are equal.</p>
+  <p><strong>Bonus.</strong> The coefficient of $x^2$ on the left side is the sum of the leading coefficients of the three fractions. Since there is no $x^2$ term on the right side, we get another identity for free:
+  $$\begin{aligned}
+  &\frac{1}{(a-b)(a-c)} + \frac{1}{(b-c)(b-a)}\\
+  &\quad+ \frac{1}{(c-a)(c-b)} = 0.
+  \end{aligned}$$</p>
+</div>
+
+<p>It is worth remembering what we did: each term on the left side was a polynomial that equals $1$ at one of $a, b, c$ and $0$ at the other two. This idea becomes the method of the next section.</p>
+
+<h2>Existence: Lagrange Interpolation</h2>
+<p>The identity theorem gives <em>uniqueness</em>: at most one polynomial of degree at most $n$ can take prescribed values at $n + 1$ given points. But is there always such a polynomial? This is the question of <strong>interpolation</strong>.</p>
+
+<div class="box def" data-title="interpolation problem">
+  <p>We are given distinct numbers $x_0, x_1, \ldots, x_n$ (the <strong>nodes</strong>) and arbitrary numbers $y_0, y_1, \ldots, y_n$. We seek a polynomial $P$ of degree at most $n$ (or the zero polynomial) such that $P(x_i) = y_i$ for every $i = 0, 1, \ldots, n$. Such a $P$ is called the <strong>interpolation polynomial</strong>.</p>
+</div>
+
+<p><strong>How could we come up with the solution?</strong> The problem is “linear”: if $P_1$ solves it for the values $(y_0, \ldots, y_n)$ and $P_2$ for the values $(z_0, \ldots, z_n)$, then $P_1 + P_2$ solves it for $(y_0 + z_0, \ldots, y_n + z_n)$, and $cP_1$ for $(cy_0, \ldots, cy_n)$. So it is enough to solve it in the simplest cases: when a single $y_i$ equals $1$ and all the others are $0$.</p>
+<p>So we look for the polynomial $L_i$ of degree at most $n$ that is $1$ at $x_i$ and $0$ at the other nodes. The other $n$ nodes are roots of it, so (by the factored form) $L_i$ is divisible by the product $\prod_{j \ne i} (x - x_j)$, which already has degree $n$ by itself. Hence $L_i$ can only be a constant multiple of this product. We get the constant from $L_i(x_i) = 1$:
+$$L_i(x) = \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}.$$
+These are the <strong>Lagrange basis polynomials</strong>. For example, for three nodes
+$$L_0(x) = \frac{(x - x_1)(x - x_2)}{(x_0 - x_1)(x_0 - x_2)}.$$</p>
+
+<div class="box thm" data-title="Lagrange interpolation">
+  <p>The interpolation problem always has exactly one solution:
+  $$P(x) = \sum_{i=0}^{n} y_i\, L_i(x) = \sum_{i=0}^{n} y_i \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}.$$
+  This is the <strong>Lagrange form</strong>.</p>
+</div>
+<div class="box proof">
+  <p><em>Existence.</em> Each $L_i$ is a product of $n$ linear factors divided by a number, so it is a polynomial of degree $n$; hence $P$ has degree at most $n$ (or is the zero polynomial). If $k \ne i$, then $L_i(x_k) = 0$, because the product contains the factor $(x_k - x_k)$. Moreover, $L_k(x_k) = 1$, because every factor is $\frac{x_k - x_j}{x_k - x_j} = 1$. Therefore
+  $$P(x_k) = \sum_{i=0}^{n} y_i L_i(x_k) = y_k \cdot 1 = y_k.$$</p>
+  <p><em>Uniqueness.</em> Two solutions both have degree at most $n$ and agree at the $n + 1$ distinct nodes, so by the identity theorem they are equal.</p>
+</div>
+
+<p>The figure below has four nodes. The thick curve is the interpolation polynomial of degree at most three, and the dashed curves are the terms $y_i L_i(x)$: the thick curve is their sum. Notice that each dashed curve passes through its “own” point and is $0$ above the other three nodes.</p>
+
+<figure class="geo" data-bbox="-5,7.4,5,-3.6" data-axis="true" data-hint="Drag the four points! The thick curve always passes through all four; the dashed curves are the terms being added.">
+  <script type="text/geo">
+    const cols = [C.blue, C.red, C.green, C.orange];
+    const start = [[-3.5, 1], [-1.2, 3], [1, 0.5], [3.5, 2]];
+    const names = ['A', 'B', 'C', 'D'];
+    const pts = start.map((c, i) => b.create('point', c, {name: names[i], fillColor: cols[i], strokeColor: cols[i], size: 4, label: {offset: [6, 12], strokeColor: cols[i], fontSize: 15}}));
+    const L = (i, x) => {
+      let r = 1;
+      for (let j = 0; j < 4; j++) if (j !== i) r *= (x - pts[j].X()) / (pts[i].X() - pts[j].X());
+      return r;
+    };
+    const cut = (y) => (y < 6.3 ? y : NaN); // keep the strip for the label clear
+    for (let i = 0; i < 4; i++) {
+      b.create('functiongraph', [(x) => cut(pts[i].Y() * L(i, x))], {strokeColor: cols[i], strokeWidth: 1.5, dash: 2, highlight: false, fixed: true});
+    }
+    b.create('functiongraph', [(x) => { let s = 0; for (let i = 0; i < 4; i++) s += pts[i].Y() * L(i, x); return cut(s); }], {strokeColor: C.fg, strokeWidth: 3, highlight: false, fixed: true});
+    // computing the coefficients
+    const coef = () => {
+      const c = [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) {
+        let p = [1], den = 1;
+        for (let j = 0; j < 4; j++) {
+          if (j === i) continue;
+          const xj = pts[j].X(), q = new Array(p.length + 1).fill(0);
+          for (let k = 0; k < p.length; k++) { q[k + 1] += p[k]; q[k] -= xj * p[k]; }
+          p = q; den *= pts[i].X() - pts[j].X();
+        }
+        for (let k = 0; k < 4; k++) c[k] += pts[i].Y() * p[k] / den;
+      }
+      return c;
+    };
+    const num = (v) => Math.abs(v).toFixed(2).replace('.', '.');
+    b.create('text', [-4.8, 6.9, () => {
+      const c = coef(), mon = ['', 'x', 'x^2', 'x^3'];
+      if (c.some((v) => !isFinite(v))) return '\\text{two points lie on the same vertical line}';
+      let s = '';
+      for (let k = 3; k >= 0; k--) {
+        if (Math.abs(c[k]) < 0.005) continue;
+        s += (c[k] < 0 ? ' - ' : (s ? ' + ' : '')) + num(c[k]) + mon[k];
+      }
+      return 'P(x) = ' + (s || '0');
+    }], {useKatex: true, fixed: true, fontSize: 15, anchorY: 'middle', strokeColor: C.fg, cssStyle: 'background: var(--bg-elev); padding: 0 4px; border-radius: 4px'});
+  </script>
+  <figcaption>Visualizing the Lagrange form. Try it: if you put the four points on a line, the polynomial has degree at most one (the cubic and quadratic terms vanish). If you drag two points so that one is directly above the other, the problem has no solution.</figcaption>
+</figure>
+
+<div class="box example" data-title="a quadratic from three values">
+  <p>Find the polynomial $P$ of degree at most two such that $P(-1) = 6$, $P(1) = 2$, and $P(2) = 3$.</p>
+  <p>Here it is convenient to index the basis polynomials by the nodes themselves: $L_{-1}$ is the polynomial that is $1$ at $-1$ and $0$ at the other two nodes (and similarly for $L_1$ and $L_2$). The basis polynomials are
+  $$\begin{aligned}
+  L_{-1}(x) &= \frac{(x-1)(x-2)}{(-1-1)(-1-2)}\\
+  &= \frac{(x-1)(x-2)}{6},\\
+  L_{1}(x) &= \frac{(x+1)(x-2)}{(1+1)(1-2)}\\
+  &= -\frac{(x+1)(x-2)}{2},\\
+  L_{2}(x) &= \frac{(x+1)(x-1)}{(2+1)(2-1)}\\
+  &= \frac{x^2-1}{3}.
+  \end{aligned}$$
+  From these,
+  $$\begin{aligned}
+  P(x) &= 6L_{-1} + 2L_1 + 3L_2\\
+  &= (x-1)(x-2) - (x+1)(x-2)\\
+  &\quad + (x^2 - 1)\\
+  &= -2(x - 2) + x^2 - 1\\
+  &= x^2 - 2x + 3.
+  \end{aligned}$$
+  Check: $P(-1) = 1 + 2 + 3 = 6$, $P(1) = 2$, $P(2) = 3$.</p>
+  <p><strong>Remark.</strong> We could get the same result by the method of undetermined coefficients: $P(x) = ax^2 + bx + c$, and the three conditions give a system of three linear equations in three unknowns. The interpolation theorem says precisely that this system (for distinct nodes) always has exactly one solution. The advantage of the Lagrange form is that it <em>writes down the solution immediately</em>, and it is also easy to handle in theoretical arguments. If we need only a single value, say $P(3)$, we do not even have to simplify: $L_{-1}(3) = \frac13$, $L_1(3) = -2$, $L_2(3) = \frac83$, so $P(3) = 2 - 4 + 8 = 6$.</p>
+</div>
+
+<div class="box note" data-title="the leading coefficient">
+  <p>The coefficient of $x^n$ can also be read off from the Lagrange form: the leading coefficient of each $L_i$ is $\prod_{j \ne i} \frac{1}{x_i - x_j}$, so the coefficient of $x^n$ in the interpolation polynomial is
+  $$\sum_{i=0}^{n} \frac{y_i}{\prod_{j \ne i}(x_i - x_j)}.$$
+  If this is $0$, then the polynomial has degree less than $n$. The “Bonus” of the example “an identity without expanding” in the section on the identity theorem is the case $n = 2$, $x_0 = a$, $x_1 = b$, $x_2 = c$, $y_0 = y_1 = y_2 = 1$ of this fact.</p>
+</div>
+
+<h2>Auxiliary Polynomials: $P(x) - x$ and Its Relatives</h2>
+<p>In competition problems you rarely have to write out an interpolation polynomial in full. Much more often the given values follow a simple pattern: $P(k) = k$, $P(k) = k^2$, $P(k) = \frac{1}{k}$… In such cases, “subtracting” the pattern gives a polynomial whose roots we know.</p>
+
+<div class="box method" data-title="auxiliary polynomial">
+  <p>Suppose $P(x_i) = f(x_i)$ at the points $x_0, \ldots, x_n$, where $f$ is a simple expression:</p>
+  <ol>
+    <li>Form a <strong>polynomial</strong> that vanishes at these points: $Q(x) = P(x) - f(x)$ if $f$ is a polynomial; if $f$ is a fraction, first multiply through by its denominator (for example, $Q(x) = (x + 1)P(x) - x$).</li>
+    <li>Determine the degree of $Q$ (and, if possible, its leading coefficient).</li>
+    <li>By the factored form, $Q(x) = c\,(x - x_0)(x - x_1)\cdots(x - x_n)\cdot R(x)$, where the degree of $R$ is the difference of the degrees. If $\deg Q = n + 1$, then $R$ is a constant and $Q(x) = c\prod (x - x_i)$.</li>
+    <li>The unknown $c$ comes from an <em>additional</em> piece of information: the leading coefficient, or a point where the value of $Q$ is known (for example, where the denominator we multiplied by vanishes).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$P(x) - x$">
+  <p>A polynomial $P$ of degree at most $n$ ($n \ge 1$) satisfies $P(k) = k$ for every $k = 1, 2, \ldots, n$, and $P(0) = 1$. What is $P(n+1)$?</p>
+  <p>The polynomial $Q(x) = P(x) - x$ has degree at most $n$, and each of the numbers $1, 2, \ldots, n$ is a root of it. It is not the zero polynomial, because $Q(0) = 1$. Hence it has degree exactly $n$, and $Q(x) = c\,(x-1)(x-2)\cdots(x-n)$. At $x = 0$,
+  $$\begin{aligned}1 = Q(0) &= c\,(-1)(-2)\cdots(-n)\\ &= c\,(-1)^n n!,\end{aligned}$$
+  so $c = \frac{(-1)^n}{n!}$. Finally, $Q(n+1) = c \cdot n!$, that is, $Q(n+1) = (-1)^n$, and
+  $$P(n+1) = n + 1 + (-1)^n.$$
+  For even $n$ this is $n + 2$; for odd $n$ it is $n$. (For $n \ge 2$, $P$ has degree exactly $n$, because $P(x) = x + c\,(x-1)\cdots(x-n)$ and $c \ne 0$; for $n = 1$, however, $P(x) = x - (x - 1) = 1$ is constant, and indeed $P(2) = 1$.) So the “pattern” ($P(k) = k$) does not continue: a single deviation ($P(0) = 1$) makes itself felt everywhere else too.</p>
+</div>
+
+<div class="box example" data-title="USAMO 1975/3">
+  <p>A polynomial $P$ of degree $n$ satisfies $P(k) = \frac{k}{k+1}$ for every $k = 0, 1, \ldots, n$. Find $P(n+1)$.</p>
+  <p><strong>How could we come up with this?</strong> The difference $P(x) - \frac{x}{x+1}$ is not a polynomial, but it becomes one after we multiply by the denominator:
+  $$Q(x) = (x + 1)\,P(x) - x.$$
+  This is a polynomial of degree $n + 1$ (its leading term is $x$ times the leading term of $P$), and each of the numbers $0, 1, \ldots, n$ is a root of it, since $(k+1)\cdot\frac{k}{k+1} - k = 0$. That is exactly $n + 1$ roots, so
+  $$Q(x) = c\,x(x-1)(x-2)\cdots(x-n).$$
+  To determine $c$ we need a point where we know the value of $Q$ even though we do not know that of $P$. The point $x = -1$ is one: there the coefficient of $P$, namely $(x + 1)$, vanishes.</p>
+  <p><strong>Computation.</strong> $Q(-1) = 0 \cdot P(-1) + 1 = 1$; on the other hand,
+  $$\begin{aligned}
+  Q(-1) &= c\,(-1)(-2)\cdots(-(n+1))\\
+  &= c\,(-1)^{n+1}(n+1)!,
+  \end{aligned}$$
+  so $c = \frac{(-1)^{n+1}}{(n+1)!}$. At $x = n + 1$ the product equals $(n+1)!$, so $Q(n+1) = (-1)^{n+1}$, and
+  $$\begin{aligned}P(n+1) &= \frac{Q(n+1) + n + 1}{n + 2}\\ &= \frac{n + 1 + (-1)^{n+1}}{n+2}.\end{aligned}$$</p>
+  <p><strong>Answer:</strong> if $n$ is odd, $P(n+1) = 1$; if $n$ is even, $P(n+1) = \frac{n}{n+2}$. (Check for $n = 1$: $P(0) = 0$, $P(1) = \frac12$, so $P(x) = \frac{x}{2}$ and $P(2) = 1$.)</p>
+</div>
+
+<figure class="geo" data-bbox="-1.2,2.5,9.4,-2.3" data-axis="true" data-keepaspect="false" data-ratio="1.45" data-hint="Move the n slider! The red point is P(n + 1).">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[0.6, -1.8], [4.6, -1.8], [1, 4, 7]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const n = () => Math.round(s.Value());
+    const P = (x) => {
+      const N = n(); let r = 0;
+      for (let i = 0; i <= N; i++) {
+        let t = i / (i + 1);
+        for (let j = 0; j <= N; j++) if (j !== i) t *= (x - j) / (i - j);
+        r += t;
+      }
+      return r;
+    };
+    b.create('functiongraph', [(x) => x / (x + 1), -0.55, 9.4], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 2});
+    const cv = b.create('curve', [[0], [0]], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    cv.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -1.2; x <= 9.4; x += 0.01) {
+        const y = P(x);
+        this.dataX.push(x); this.dataY.push(y > -1.35 && y < 2.3 ? y : NaN);
+      }
+    };
+    for (let k = 0; k <= 7; k++) {
+      b.create('point', [k, k / (k + 1)], {...fx, name: '', withLabel: false, size: 3, fillColor: C.blue, strokeColor: C.blue, visible: () => k <= n()});
+    }
+    b.create('point', [() => n() + 1, () => (n() + 1) / (n() + 2)], {...fx, name: '', withLabel: false, size: 3, fillColor: 'none', strokeColor: C.muted, strokeWidth: 2});
+    b.create('point', [() => n() + 1, () => P(n() + 1)], {...fx, name: '', withLabel: false, size: 4, fillColor: C.red, strokeColor: C.red});
+    b.create('text', [6.0, -1.8, () => {
+      const N = n();
+      return N % 2 ? 'P(' + (N + 1) + ') = 1' : 'P(' + (N + 1) + ') = \\tfrac{' + (N / 2) + '}{' + (N / 2 + 1) + '}';
+    }], {...fx, useKatex: true, fontSize: 16, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Blue: the polynomial $P$ of degree $n$ that agrees with the function $\frac{x}{x+1}$ (gray, dashed) at the points $k = 0, 1, \ldots, n$. At the next integer it already differs from it (red point; the open circle is the value $\frac{n+1}{n+2}$). Beyond the $n + 1$ points, the polynomial quickly breaks away from the function.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>With an auxiliary polynomial, always count the <strong>degree</strong> and the <strong>roots</strong>! The degree of $(x+1)P(x) - x$ is $n + 1$, not $n$. If there are fewer roots than the degree, then the remaining factor is not a constant but an unknown polynomial (see Problem 6). And if you find more roots than the degree, then the auxiliary polynomial is the zero polynomial—which is also useful information.</p>
+</div>
+
+<h2>Finite Differences</h2>
+<p>When the nodes are consecutive integers, there is a much more convenient tool than the Lagrange form: the <em>difference table</em>. This tool comes from the world of sequences.</p>
+
+<div class="box def" data-title="difference">
+  <p>The <strong>(first) difference sequence</strong> of a sequence $a_0, a_1, a_2, \ldots$ is the sequence $\Delta a_k = a_{k+1} - a_k$. The <strong>$j$th difference sequence</strong> is the sequence $\Delta^j a$ obtained by repeating this: $\Delta^0 a = a$, $\Delta^{j+1} a = \Delta(\Delta^j a)$.</p>
+  <p>The <strong>difference polynomial</strong> of a polynomial $P$ is $\Delta P(x) = P(x + 1) - P(x)$, and $\Delta^{j+1} P = \Delta(\Delta^j P)$. The difference sequences of the sequence of values $P(0), P(1), P(2), \ldots$ are exactly the sequences $\Delta^j P(0), \Delta^j P(1), \ldots$.</p>
+</div>
+
+<p>Differences are usually written in a table: in each row, the difference of two neighboring numbers goes below them (between them). Let's look at the sequence from the introduction!</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 250" role="img" aria-label="Difference table: 1, 2, 4, 8, 16, 31; differences 1, 2, 4, 8, 15; second differences 1, 2, 4, 7; third 1, 2, 3; fourth 1, 1. The extension is in red.">
+    <g font-size="21" text-anchor="middle" fill="currentColor">
+      <text x="28" y="40" font-style="italic" fill="var(--fg-muted)">a</text>
+      <text x="28" y="86" fill="var(--fg-muted)">Δ</text>
+      <text x="28" y="132" fill="var(--fg-muted)">Δ²</text>
+      <text x="28" y="178" fill="var(--fg-muted)">Δ³</text>
+      <text x="28" y="224" fill="var(--fg-muted)">Δ⁴</text>
+      <text x="90" y="40">1</text><text x="170" y="40">2</text><text x="250" y="40">4</text><text x="330" y="40">8</text><text x="410" y="40">16</text>
+      <text x="130" y="86">1</text><text x="210" y="86">2</text><text x="290" y="86">4</text><text x="370" y="86">8</text>
+      <text x="170" y="132">1</text><text x="250" y="132">2</text><text x="330" y="132">4</text>
+      <text x="210" y="178">1</text><text x="290" y="178">2</text>
+      <text x="250" y="224">1</text>
+    </g>
+    <g font-size="21" text-anchor="middle" fill="var(--red)" font-weight="bold">
+      <text x="490" y="40">31</text>
+      <text x="450" y="86">15</text>
+      <text x="410" y="132">7</text>
+      <text x="370" y="178">3</text>
+      <text x="330" y="224">1</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1" opacity="0.6">
+      <line x1="56" y1="56" x2="520" y2="56"/>
+    </g>
+    <rect x="300" y="202" width="60" height="32" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="220" y="202" width="60" height="32" rx="6" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </svg>
+  <figcaption>The difference table of the sequence $1, 2, 4, 8, 16$. If the sequence consists of the values of a polynomial of degree at most four, then the fourth differences are constant (see the theorem), so the fourth row continues with $1$. From there, working from the bottom up by addition, we get the extension (red): $2 + 1 = 3$, then $4 + 3 = 7$, $8 + 7 = 15$, and $16 + 15 = 31$.</figcaption>
+</figure>
+
+<p>The key is the following lemma: taking differences lowers the degree by <em>exactly one</em>.</p>
+
+<div class="box lemma" data-title="the degree of the difference">
+  <p>If $P$ has degree $n \ge 1$ and leading coefficient $a_n$, then $\Delta P$ has degree $n - 1$ and leading coefficient $n\,a_n$. If $P$ is constant, then $\Delta P = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Let $P(x) = \sum_{k=0}^{n} a_k x^k$. Then
+  $$\Delta P(x) = \sum_{k=0}^{n} a_k \big[(x+1)^k - x^k\big].$$
+  By the binomial theorem,
+  $$\begin{aligned}&(x+1)^k - x^k\\ &= k\,x^{k-1} + \binom{k}{2}x^{k-2} + \cdots + 1,\end{aligned}$$
+  which for $k \ge 1$ is a polynomial of degree $k - 1$ with leading coefficient $k$, and for $k = 0$ is $0$. So the term $k = n$ contributes the leading term $n a_n x^{n-1}$, and all the other terms have degree at most $n - 2$. Hence the leading term of $\Delta P$ is $n a_n x^{n-1}$, and $n a_n \ne 0$.</p>
+</div>
+
+<div class="box thm" data-title="the $n$th difference is constant">
+  <p>If $P$ is a polynomial of degree $n$ with leading coefficient $a_n$, then
+  $$\Delta^n P = n!\,a_n \quad\text{(constant)},\qquad \Delta^{n+1} P = 0.$$</p>
+</div>
+<div class="box proof">
+  <p>Applying the lemma $n$ times, the degree drops by one at each step, and the leading coefficient gets multiplied by $n$, $n-1$, …, $1$ in turn: $\Delta^j P$ has degree $n - j$ and leading coefficient $n(n-1)\cdots(n-j+1)\,a_n$. For $j = n$ this is the constant $n!\,a_n$, and its difference is $0$.</p>
+</div>
+
+<p>For example, the values of $x^3$ are $0, 1, 8, 27, 64, \ldots$; the differences are $1, 7, 19, 37, \ldots$, the second differences $6, 12, 18, \ldots$, and the third differences $6, 6, \ldots$—indeed, $3! = 6$.</p>
+
+<p>The differences can also be computed directly from the terms of the sequence, and vice versa. The two formulas are “relatives” of the binomial theorem, and their proofs also rest on Pascal's rule.</p>
+
+<div class="box thm" data-title="differences and terms">
+  <p>For every sequence $a_0, a_1, a_2, \ldots$ and every $n \ge 0$,
+  $$\text{(D)}\qquad \Delta^n a_0 = \sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}\, a_k,$$
+  $$\text{(N)}\qquad a_n = \sum_{k=0}^{n} \binom{n}{k}\, \Delta^k a_0.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>(D)</strong> Induction on $n$, <em>for all sequences at once</em>. If $n = 0$, both sides equal $a_0$. Suppose the statement holds for $n$ for every sequence, and apply it to the sequence $b_k = \Delta a_k = a_{k+1} - a_k$:
+  $$\begin{aligned}
+  \Delta^{n+1} a_0 &= \Delta^n b_0\\
+  &= \sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}(a_{k+1} - a_k).
+  \end{aligned}$$
+  In the terms with $a_{k+1}$, replace $k$ by $k - 1$:
+  $$\begin{aligned}
+  \Delta^{n+1} a_0 &= \sum_{k=1}^{n+1} (-1)^{n+1-k}\binom{n}{k-1} a_k\\
+  &\quad+ \sum_{k=0}^{n} (-1)^{n+1-k}\binom{n}{k} a_k\\
+  &= \sum_{k=0}^{n+1} (-1)^{n+1-k}\binom{n+1}{k} a_k,
+  \end{aligned}$$
+  where we used Pascal's rule (and the fact that $\binom{n}{-1} = \binom{n}{n+1} = 0$).</p>
+  <p><strong>(N)</strong> Again induction on $n$, for all sequences at once. If $n = 0$, both sides equal $a_0$. In the inductive step, $a_{n+1} = a_n + b_n$, where $b = \Delta a$, and we apply the inductive hypothesis to both sequences $a$ and $b$ (with $\Delta^k b_0 = \Delta^{k+1} a_0$):
+  $$\begin{aligned}
+  a_{n+1} &= \sum_{k=0}^{n} \binom{n}{k}\Delta^k a_0 + \sum_{k=0}^{n} \binom{n}{k}\Delta^{k+1} a_0\\
+  &= \sum_{k=0}^{n+1} \left[\binom{n}{k} + \binom{n}{k-1}\right]\Delta^k a_0\\
+  &= \sum_{k=0}^{n+1} \binom{n+1}{k}\Delta^k a_0.
+  \end{aligned}$$</p>
+</div>
+
+<p>Applying formula (D) to the sequence $a_k = P(x + k)$ (for any fixed $x$), we get $\Delta^n P(x) = \sum_{k} (-1)^{n-k}\binom{n}{k} P(x+k)$. Comparing this with the theorem yields a whole series of nice summation formulas.</p>
+
+<div class="box cor" data-title="alternating sums">
+  <p>If $P$ has degree less than $n$ (or $P = 0$), then
+  $$\sum_{k=0}^{n} (-1)^{k}\binom{n}{k} P(k) = 0.$$
+  If $P$ has degree $n$ and leading coefficient $a_n$, then $\sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k} P(k) = n!\,a_n$.</p>
+</div>
+<p>For example, for $P = 1$ this is the identity $\binom{n}{0} - \binom{n}{1} + \cdots + (-1)^n\binom{n}{n} = 0$ ($n \ge 1$) for the <a href="../4/4-combinatorics-02.html">alternating sum</a>. And choosing $P(x) = x^n$ gives
+$$\sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}\,k^n = n!,$$
+which is not easy to prove combinatorially either. (Here $0^0 = 1$.)</p>
+
+<div class="box example" data-title="the opening sequence: $2^k$">
+  <p>Let $P$ be a polynomial of degree at most $n$ such that $P(k) = 2^k$ for every $k = 0, 1, \ldots, n$. What is $P(n+1)$?</p>
+  <p><strong>Solution 1 (alternating sum).</strong> The degree of $P$ is less than $n + 1$, so
+  $$\sum_{k=0}^{n+1} (-1)^{k}\binom{n+1}{k} P(k) = 0.$$
+  In the terms with $k \le n$, $P(k) = 2^k$. By the binomial theorem, $\sum_{k=0}^{n+1} \binom{n+1}{k}(-2)^k = (1 - 2)^{n+1} = (-1)^{n+1}$, so
+  $$\begin{aligned}
+  0 &= \sum_{k=0}^{n} \binom{n+1}{k}(-2)^k + (-1)^{n+1}P(n+1)\\
+  &= (-1)^{n+1} - (-2)^{n+1} + (-1)^{n+1}P(n+1).
+  \end{aligned}$$
+  Dividing by $(-1)^{n+1}$ gives $0 = 1 - 2^{n+1} + P(n+1)$, that is, $P(n+1) = 2^{n+1} - 1$.</p>
+  <p><strong>Solution 2 (table).</strong> The difference sequence of $2^k$ is the sequence itself: $2^{k+1} - 2^k = 2^k$. So row $j$ ($j = 0, 1, \ldots, n$) of the table built from the values $P(0), \ldots, P(n)$ is $1, 2, 4, \ldots, 2^{n-j}$. Since $P$ has degree at most $n$, row $n$ is constant, so its next entry is $1 = 2^1 - 1$. Working from the bottom up, we show that the new entry of row $j$ is $2^{n+1-j} - 1$: if the new entry of row $j+1$ is $2^{n-j} - 1$, then the new entry of row $j$ is the sum of the last old entry of that row and this number, $2^{n-j} + 2^{n-j} - 1 = 2^{n+1-j} - 1$. So in the top row ($j = 0$) we get $P(n+1) = 2^{n+1} - 1$. The figure above shows the case $n = 4$: $P(5) = 31$.</p>
+  <p>This settles the opening question about the regions of the disk: if the number of regions really is a polynomial of degree at most four in the number of points, then after $1, 2, 4, 8, 16$ only $31$ can come next.</p>
+</div>
+
+<h2>The Newton Form and the Binomial Basis</h2>
+<p>Formula (N) suggests that polynomials are best written not in terms of the powers $1, x, x^2, \ldots$ but in terms of binomial coefficients. To do this, we extend the binomial coefficient to an arbitrary number.</p>
+
+<div class="box def" data-title="binomial polynomials">
+  <p>For every integer $k \ge 1$, let
+  $$\binom{x}{k} = \frac{x(x-1)(x-2)\cdots(x-k+1)}{k!},$$
+  and let $\binom{x}{0} = 1$. This is a polynomial of degree $k$ with leading coefficient $\frac{1}{k!}$ and roots $0, 1, \ldots, k-1$.</p>
+</div>
+<p>If $x = m$ is a nonnegative integer, the formula gives the usual binomial coefficient: $\frac{m!}{k!(m-k)!}$ for $m \ge k$, and $0$ for $0 \le m \lt k$ (because the numerator contains the factor $0$)—exactly in line with our convention. For example, $\binom{x}{2} = \frac{x(x-1)}{2}$ and $\binom{x}{3} = \frac{x(x-1)(x-2)}{6}$.</p>
+
+<div class="box lemma" data-title="Pascal's rule for polynomials">
+  <p>For every $k \ge 1$, $\Delta\binom{x}{k} = \binom{x+1}{k} - \binom{x}{k} = \binom{x}{k-1}$.</p>
+</div>
+<div class="box proof">
+  <p><em>First proof.</em> Both sides are polynomials of degree at most $k$, and they are equal at every nonnegative integer $x = m$ by Pascal's rule. They agree at infinitely many points, so they are equal. (A typical application of the identity theorem: an identity known for integers automatically extends to all real numbers.)</p>
+  <p><em>Second proof (directly).</em> Factor out the common product $x(x-1)\cdots(x-k+2)$:
+  $$\begin{aligned}
+  &\binom{x+1}{k} - \binom{x}{k}\\
+  &= \frac{x(x-1)\cdots(x-k+2)}{k!}\\
+  &\quad\cdot\big[(x+1) - (x-k+1)\big]\\
+  &= \frac{x(x-1)\cdots(x-k+2)}{(k-1)!}\\
+  &= \binom{x}{k-1}.
+  \end{aligned}$$</p>
+</div>
+
+<div class="box thm" data-title="Newton form of the interpolation polynomial">
+  <p>If $P$ is a polynomial of degree at most $n$, then
+  $$P(x) = \sum_{k=0}^{n} \Delta^k P(0)\,\binom{x}{k}.$$
+  This representation is unique: if $P(x) = \sum_{k=0}^{n} c_k\binom{x}{k}$, then necessarily $c_k = \Delta^k P(0)$.</p>
+</div>
+<div class="box proof">
+  <p>Formula (N) for the sequence $a_m = P(m)$ gives, for every integer $m \ge 0$,
+  $$\begin{aligned}P(m) &= \sum_{k=0}^{m} \binom{m}{k}\Delta^k P(0)\\ &= \sum_{k=0}^{n} \binom{m}{k}\Delta^k P(0).\end{aligned}$$
+  The second equality holds because if $m \lt n$, then in the added terms with $m \lt k \le n$ we have $\binom{m}{k} = 0$; and if $m \gt n$, then in the omitted terms with $k \gt n$ we have $\Delta^k P(0) = 0$. Indeed, by the theorem “the $n$th difference is constant,” a polynomial of degree $d$ satisfies $\Delta^{d+1} P = 0$, so all its further differences are $0$ as well, and here $d \le n \lt k$ (and if $P$ is the zero polynomial, then all its differences are $0$). So the two sides of the equality to be proved agree at every nonnegative integer, and both are polynomials of degree at most $n$. By the identity theorem they are equal.</p>
+  <p>For uniqueness, apply $\Delta$ $j$ times to the representation $P(x) = \sum c_k\binom{x}{k}$. By the lemma, $\Delta^j P(x) = \sum_{k \ge j} c_k\binom{x}{k-j}$. At $x = 0$ we have $\binom{0}{0} = 1$, and every other $\binom{0}{i}$ is $0$, so $\Delta^j P(0) = c_j$.</p>
+</div>
+
+<div class="box method" data-title="the binomial coefficients of a polynomial">
+  <p>Compute $P(0), P(1), \ldots, P(n)$, make a difference table, and read off the <em>leftmost diagonal</em>: $P(0), \Delta P(0), \Delta^2 P(0), \ldots$ These are the coefficients of $\binom{x}{0}, \binom{x}{1}, \binom{x}{2}, \ldots$</p>
+</div>
+
+<div class="box example" data-title="sum of cubes">
+  <p>Compute the sum $0^3 + 1^3 + 2^3 + \cdots + (m-1)^3$.</p>
+  <p><strong>Idea.</strong> Pascal's rule for polynomials says that $\binom{j}{k} = \binom{j+1}{k+1} - \binom{j}{k+1}$, so the sum of the numbers $\binom{j}{k}$ <em>telescopes</em>:
+  $$\begin{aligned}
+  &\sum_{j=0}^{m-1}\binom{j}{k}\\
+  &= \sum_{j=0}^{m-1}\left[\binom{j+1}{k+1} - \binom{j}{k+1}\right]\\
+  &= \binom{m}{k+1} - \binom{0}{k+1} = \binom{m}{k+1}.
+  \end{aligned}$$
+  So once we write the polynomial $x^3$ in the binomial basis, the summation is immediate.</p>
+  <p><strong>Computation.</strong> The values of $x^3$: $0, 1, 8, 27$; the leftmost diagonal of the differences is $0, 1, 6, 6$ (the table: $1, 7, 19$; $6, 12$; $6$). Therefore
+  $$x^3 = \binom{x}{1} + 6\binom{x}{2} + 6\binom{x}{3}.$$
+  (Check for $x = 4$: $4 + 36 + 24 = 64$.) From this,
+  $$\sum_{j=0}^{m-1} j^3 = \binom{m}{2} + 6\binom{m}{3} + 6\binom{m}{4}.$$
+  Simplifying, we get $\binom{m}{2}^2 = \left(\frac{m(m-1)}{2}\right)^2$; for example, for $m = 4$, $0 + 1 + 8 + 27 = 36 = 6^2$.</p>
+</div>
+
+<div class="box cor" data-title="recognizing polynomial sequences">
+  <p>If the $(n+1)$st difference sequence of a sequence $a_0, a_1, \ldots$ is identically $0$, then there is a polynomial $P$ of degree at most $n$ such that $a_m = P(m)$ for every $m \ge 0$, namely $P(x) = \sum_{k=0}^{n}\Delta^k a_0\binom{x}{k}$.</p>
+</div>
+<p>This follows immediately from formula (N), since the terms with $k \gt n$ vanish. So for sequences, “consists of the values of a polynomial” and “one of its difference sequences is identically $0$” mean the same thing.</p>
+
+<h2>Integer-Valued Polynomials</h2>
+<p>The coefficients of the polynomial $\frac{x(x-1)}{2}$ are not integers, yet it takes an integer value at every integer: of two consecutive integers, one is even. The same goes for $\frac{x^3 - x}{6} = \frac{(x-1)x(x+1)}{6}$, since the product of three consecutive integers is divisible by $6$. The binomial basis shows that all these phenomena have the same source.</p>
+
+<div class="box def" data-title="integer-valued polynomial">
+  <p>A polynomial $P$ is <strong>integer-valued</strong> if $P(m)$ is an integer for every integer $m$.</p>
+</div>
+
+<div class="box lemma" data-title="binomial polynomials are integer-valued">
+  <p>For every $k \ge 0$, the polynomial $\binom{x}{k}$ is integer-valued.</p>
+</div>
+<div class="box proof">
+  <p>If $m \ge 0$, then $\binom{m}{k}$ is a number of subsets (or $0$), so it is an integer. If $m = -r$ with $r \ge 1$, then factoring $(-1)$ out of each of the $k$ factors of the numerator $(-r)(-r-1)\cdots(-r-k+1)$ gives
+  $$\begin{aligned}
+  \binom{-r}{k} &= (-1)^k\,\frac{r(r+1)\cdots(r+k-1)}{k!}\\
+  &= (-1)^k\binom{r+k-1}{k},
+  \end{aligned}$$
+  which is also an integer.</p>
+</div>
+
+<div class="box thm" data-title="characterization of integer-valued polynomials">
+  <p>Let $P$ be a polynomial of degree at most $n$. The following statements are equivalent.</p>
+  <ol type="a">
+    <li>$P$ is integer-valued.</li>
+    <li>There are $n + 1$ consecutive integers at which $P$ takes integer values: for some integer $a$, the numbers $P(a)$, $P(a+1)$, …, $P(a+n)$ are all integers.</li>
+    <li>$P(x) = \sum_{k=0}^{n} c_k\binom{x}{k}$, where the coefficients $c_k$ are <em>integers</em>.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>(c) ⇒ (a):</strong> an integer linear combination of integers is an integer, and by the lemma every $\binom{m}{k}$ is an integer.</p>
+  <p><strong>(a) ⇒ (b):</strong> obvious.</p>
+  <p><strong>(b) ⇒ (a):</strong> Let $Q(x) = P(x + a)$; this also has degree at most $n$, and $Q(0), Q(1), \ldots, Q(n)$ are integers. By formula (D), $\Delta^k Q(0) = \sum_{i=0}^{k}(-1)^{k-i}\binom{k}{i}Q(i)$ is an integer for every $k \le n$. By the Newton form, $Q(x) = \sum_{k=0}^{n}\Delta^k Q(0)\binom{x}{k}$, which is of the form (c), so by the already proved implication (c) ⇒ (a), $Q$ is integer-valued. Then $P(m) = Q(m - a)$ is also an integer for every integer $m$.</p>
+  <p><strong>(a) ⇒ (c):</strong> In the Newton form, $c_k = \Delta^k P(0) = \sum_{i=0}^{k}(-1)^{k-i}\binom{k}{i}P(i)$, which is an integer linear combination of integers.</p>
+</div>
+
+<p>In practice, statement (b) is the most powerful: to check that a polynomial of degree $n$ is integer-valued, it is enough to compute its values at $n + 1$ consecutive points.</p>
+
+<figure class="geo" data-bbox="-2.7,6.5,6.7,-2.85" data-axis="false" data-keepaspect="false" data-ratio="1.25" data-hint="Move the k slider! The points are the values taken at the integers.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    b.create('arrow', [[-2.65, 0], [6.6, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -1.45], [0, 6.4]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let m = -2; m <= 6; m++) { if (m) b.create('text', [m, -0.32, String(m).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted}); }
+    for (let m = -1; m <= 6; m++) { if (m) b.create('text', [-0.12, m, String(m).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted}); }
+    const s = b.create('slider', [[-2.2, -1.95], [1.3, -1.95], [1, 3, 5]], {name: 'k', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const k = () => Math.round(s.Value());
+    const fact = (m) => (m <= 1 ? 1 : m * fact(m - 1));
+    const B = (x) => { let r = 1; for (let i = 0; i < k(); i++) r *= x - i; return r / fact(k()); };
+    const cv = b.create('curve', [[0], [0]], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    cv.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -2.7; x <= 6.7; x += 0.01) { const y = B(x); this.dataX.push(x); this.dataY.push(y > -1.35 && y < 6.3 ? y : NaN); }
+    };
+    for (let m = -2; m <= 6; m++) {
+      b.create('point', [m, () => B(m)], {...fx, name: '', withLabel: false, size: 3, fillColor: C.red, strokeColor: C.red, visible: () => B(m) > -1.35 && B(m) < 6.3});
+    }
+    b.create('text', [-2.55, -2.5, () => {
+      const v = [];
+      for (let m = -2; m <= 6; m++) v.push(String(Math.round(B(m))).replace('-', '−'));
+      return 'values (−2…6): ' + v.join(', ');
+    }], {...fx, fontSize: 13, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>The graph of the polynomial $\binom{x}{k}$ ($k = 1, \ldots, 5$). Its roots are $0, 1, \ldots, k-1$, and it takes an integer value at every integer (red points; the values listed below also include those that fall outside the graph area). Between two integers, however, it also takes fractional values.</figcaption>
+</figure>
+
+<div class="box cor" data-title="the denominators">
+  <p>If $P$ is an integer-valued polynomial of degree $n$, then the coefficients of $n!\,P(x)$ are integers.</p>
+</div>
+<div class="box proof">
+  <p>By form (c), $n!\,P(x) = \sum_{k=0}^{n} c_k\,\frac{n!}{k!}\cdot x(x-1)\cdots(x-k+1)$. Here $\frac{n!}{k!}$ and $c_k$ are integers, and the coefficients of the product $x(x-1)\cdots(x-k+1)$ are clearly integers.</p>
+</div>
+
+<div class="box example" data-title="an integer at every integer?">
+  <p>Is the polynomial $P(x) = \frac{x^4 - x^2}{12}$ integer-valued?</p>
+  <p>By part (b) of the theorem, it is enough to check five consecutive points. $P(0) = 0$, $P(1) = 0$, $P(2) = \frac{12}{12} = 1$, $P(3) = \frac{72}{12} = 6$, $P(4) = \frac{240}{12} = 20$. All are integers, so $P$ is integer-valued. We can also write down the binomial form: the rows of the difference table are $0, 1, 5, 14$; $1, 4, 9$; $3, 5$; $2$, so the leftmost diagonal is $0, 0, 1, 3, 2$, and
+  $$\frac{x^4 - x^2}{12} = \binom{x}{2} + 3\binom{x}{3} + 2\binom{x}{4}.$$
+  The coefficients are integers, as the theorem promises. As a check on the last one: $\Delta^4 P = 4! \cdot \frac{1}{12} = 2$.</p>
+  <p>For comparison, $\frac{x^2}{2}$ is not integer-valued (it equals $\frac12$ at $x = 1$), even though its denominator is smaller.</p>
+</div>
+
+<div class="box warn" data-title="integer-valued but without integer coefficients">
+  <p>For polynomials with integer coefficients, $a - b \mid P(a) - P(b)$ holds. For integer-valued polynomials this is <strong>not</strong> true! For example, for $P(x) = \binom{x}{2}$ we have $P(2) - P(0) = 1$, which is not divisible by $2 - 0 = 2$. So if a problem only says that “$P(n)$ is an integer for every integer $n$,” you must not use this tool. In that case the binomial basis is the natural framework.</p>
+</div>
+
+<div class="box history">
+  <p>Newton already used the difference table (in 1687, in a lemma of the <em>Principia</em>): he interpolated the orbits of comets from observed positions. The Lagrange form was first published by Edward Waring in 1779, and Euler also found it; Lagrange's lectures of 1795 made it widely known, which is why it bears his name. Since then, the calculus of finite differences has been a basic tool of numerical methods (tables, approximations).</p>
+</div>
+
+<details class="more"><summary>Going further: secret sharing with interpolation</summary>
+  <p>We want to distribute a secret number (for example, the combination of a safe) among $10$ people so that any $3$ of them together can compute it, but $2$ people learn nothing at all about it. Solution: choose a random quadratic polynomial whose constant term is the secret, $P(0) = s$, and give the $i$th person the value $P(i)$. Any $3$ values uniquely determine the polynomial of degree at most two (Lagrange), and hence $P(0)$ as well. Two values, however, are compatible with every possible $s$: for each $s$ there is exactly one polynomial of degree at most two that takes the two distributed values and also $P(0) = s$. (In practice one computes with residues modulo a prime, so that the “randomness” is truly uniform; the method was published by Adi Shamir in 1979.)</p>
+</details>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>The “continuation” of a sequence is not unique</strong> unless we know a bound on the degree of the polynomial whose values it consists of. After $1, 2, 4, 8, 16$, both $32$ and $31$ are “good” continuations—under different assumptions.</li>
+    <li><strong>The pattern does not continue:</strong> if $P(k) = \frac{k}{k+1}$ at the points $k = 0, \ldots, n$, nothing follows about $P(n+1)$ by “following the pattern”; $\frac{x}{x+1}$ is not a polynomial.</li>
+    <li><strong>The degree of the auxiliary polynomial:</strong> $(x+1)P(x) - x$ has degree $n + 1$. If you get the degree wrong, the representation “$Q = c\prod(x - x_i)$” will be false.</li>
+    <li><strong>The constant $n$th difference</strong> holds only for equally spaced points ($0, 1, 2, \ldots$ or $a, a+h, a+2h, \ldots$; the latter because $x \mapsto P(a + hx)$ is also a polynomial of degree $n$, and its values at $0, 1, 2, \ldots$ are exactly $P(a), P(a+h), P(a+2h), \ldots$). For arbitrary nodes you have to use the Lagrange form.</li>
+    <li><strong>An integer-valued polynomial does not necessarily have integer coefficients.</strong> The polynomial $\frac{x(x+1)}{2}$ is integer-valued, but the property $a - b \mid P(a) - P(b)$ does not hold for it.</li>
+    <li><strong>The $n + 1$ points:</strong> a polynomial of degree at most $n$ requires $n + 1$ <em>distinct</em> points, and that many is also enough. Infinitely many such polynomials take prescribed values at fewer points.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>A polynomial $P$ of degree at most two satisfies $P(-1) = 2$, $P(1) = 4$, and $P(2) = 11$. What is $P(3)$?</p>
+  <div class="check" data-answer="22" data-label="$P(3) =$"></div>
+  <details class="hint"><p>Write down the Lagrange form and substitute $x = 3$ right away—no need to simplify!</p></details>
+  <details class="solution">
+    <p><strong>With the Lagrange form.</strong> The values of the basis polynomials at $x = 3$:
+    $$\begin{aligned}
+    L_{-1}(3) &= \frac{(3-1)(3-2)}{(-1-1)(-1-2)} = \frac{2}{6} = \frac13,\\
+    L_{1}(3) &= \frac{(3+1)(3-2)}{(1+1)(1-2)} = \frac{4}{-2} = -2,\\
+    L_{2}(3) &= \frac{(3+1)(3-1)}{(2+1)(2-1)} = \frac{8}{3}.
+    \end{aligned}$$
+    So
+    $$\begin{aligned}P(3) &= 2 \cdot \frac13 + 4 \cdot (-2) + 11 \cdot \frac83\\ &= \frac{2 - 24 + 88}{3} = 22.\end{aligned}$$</p>
+    <p><strong>Check with coefficients.</strong> $P(x) = ax^2 + bx + c$: $a - b + c = 2$, $a + b + c = 4$, $4a + 2b + c = 11$. The first two give $b = 1$ and $a + c = 3$; the third gives $4a + c = 9$, so $a = 2$, $c = 1$. Thus $P(x) = 2x^2 + x + 1$, and $P(3) = 18 + 3 + 1 = 22$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>There is exactly one polynomial of degree at most three such that $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li>There is exactly one polynomial of degree (exactly) three such that $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li data-correct>There are infinitely many polynomials of degree at most four such that $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li>There is a polynomial of degree at most two such that $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 5$.</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>True: $P(x) = x$ is one, and by the identity theorem (four points, polynomials of degree at most three) there is no other.</li>
+      <li>False: the only solution of degree at most three is the linear polynomial $x$, so there is no solution of degree exactly three.</li>
+      <li>True: $P(x) = x + c\,(x-1)(x-2)(x-3)(x-4)$ works for every number $c$.</li>
+      <li>False: the only solution of degree at most two to the first three conditions is $P(x) = x$ (three points!), and it gives $P(4) = 4 \ne 5$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>The terms of a sequence are the values of a polynomial of degree at most three at the points $0, 1, 2, \ldots$. The first five terms are $5,\ 5,\ 11,\ 35,\ 89$. What is the sixth term?</p>
+  <div class="check" data-answer="185"></div>
+  <details class="hint"><p>Make a difference table! The third differences are constant.</p></details>
+  <details class="solution">
+    <p>The differences: $0, 6, 24, 54$; the second differences: $6, 18, 30$; the third differences: $12, 12$. This is indeed constant, as it must be for a polynomial of degree at most three. Extending from the bottom up: the third row continues with $12$, the second with $30 + 12 = 42$, the first with $54 + 42 = 96$, and the sequence with $89 + 96 = 185$.</p>
+    <p>(Incidentally, the polynomial is $2x^3 - 3x^2 + x + 5$; from the Newton form: $5 + 0\binom{x}{1} + 6\binom{x}{2} + 12\binom{x}{3}$. Check: $2 \cdot 125 - 75 + 5 + 5 = 185$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="proof">
+  <p>a) Prove that if a polynomial $P$ satisfies $P(x + 1) = P(x)$ for every real $x$, then $P$ is constant.</p>
+  <p>b) Find all polynomials $P$ such that $P(x + 1) - P(x) = 2x + 1$ for every real $x$.</p>
+  <details class="hint"><p>a) What can you say about the roots of the polynomial $P(x) - P(0)$? b) Find one solution and subtract it!</p></details>
+  <details class="solution">
+    <p>a) Applying the condition at $x = 0, 1, 2, \ldots$ gives $P(0) = P(1) = P(2) = \cdots$. So every nonnegative integer is a root of the polynomial $P(x) - P(0)$; that is, it has infinitely many roots, so it is the zero polynomial. Hence $P(x) = P(0)$ is constant.</p>
+    <p>b) One solution is $x^2$, since $(x+1)^2 - x^2 = 2x + 1$. If $P$ is any solution, then $R(x) = P(x) - x^2$ satisfies $R(x+1) - R(x) = (2x + 1) - (2x + 1) = 0$, so by part a) it is constant. The solutions are therefore the polynomials $P(x) = x^2 + c$ ($c$ an arbitrary number), and these do work.</p>
+    <p>(In the language of the difference lemma: $\Delta P = 0$ is possible only for constant $P$, because for $P$ of degree $n \ge 1$, $\Delta P$ has degree $n - 1 \ge 0$, so it is not the zero polynomial.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Which polynomials are integer-valued? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$\dfrac{x(x+1)}{2}$</li>
+    <li>$\dfrac{x^2}{2}$</li>
+    <li data-correct>$\dfrac{x^3 - x}{6}$</li>
+    <li>$\dfrac{x(x-1)(x-2)}{4}$</li>
+    <li data-correct>$\dfrac{x^5 - x}{30} + \dfrac{x^3 - x}{6}$</li>
+  </ul>
+  <details class="hint"><p>For a polynomial of degree $n$, it is enough to check $n + 1$ consecutive points.</p></details>
+  <details class="solution">
+    <ul>
+      <li>$\frac{x(x+1)}{2} = \binom{x+1}{2}$: the product of two consecutive integers is even, so it is integer-valued.</li>
+      <li>$\frac{x^2}{2}$ equals $\frac12$ at $x = 1$: not integer-valued.</li>
+      <li>$\frac{x^3 - x}{6} = \frac{(x-1)x(x+1)}{6} = \binom{x+1}{3}$: integer-valued.</li>
+      <li>$\frac{x(x-1)(x-2)}{4} = \frac32\binom{x}{3}$ equals $\frac{6}{4} = \frac32$ at $x = 3$: not integer-valued.</li>
+      <li>It has degree five, so it is enough to check the points $0, 1, \ldots, 5$. The values of the first term are $0, 0, 1, 8, 34, 104$, and those of the second are $0, 0, 1, 4, 10, 20$: all integers. So the polynomial is integer-valued.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="classic">
+  <p>A polynomial $P$ of degree four has leading coefficient $1$, and $P(1) = 10$, $P(2) = 20$, $P(3) = 30$. Compute $\frac{P(12) + P(-8)}{10}$.</p>
+  <div class="check" data-answer="1984"></div>
+  <details class="hint"><p>You know three roots of the polynomial $P(x) - 10x$. What is its degree, and what is its leading coefficient? The fourth root remains unknown—fortunately, it cancels.</p></details>
+  <details class="solution">
+    <p>The polynomial $Q(x) = P(x) - 10x$ has degree four, leading coefficient $1$, and roots $1$, $2$, $3$. By the factor theorem, $Q(x) = (x-1)(x-2)(x-3)(x - r)$ for some number $r$ (the fourth factor has degree $1$ and leading coefficient $1$). Then
+    $$\begin{aligned}
+    P(12) &= 11 \cdot 10 \cdot 9 \cdot (12 - r) + 120,\\
+    P(-8) &= (-9)(-10)(-11)(-8 - r) - 80\\
+    &= 990\,(8 + r) - 80.
+    \end{aligned}$$
+    Adding these gives $990\,(12 - r + 8 + r) + 40 = 19{,}800 + 40 = 19{,}840$, so the requested value is $1984$. The unknown $r$ canceled—that is why the problem could be posed with only three values.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="Canada 1970/10">
+  <p>A polynomial $P$ with integer coefficients takes the value $5$ at the <em>distinct</em> integers $a, b, c, d$. Prove that there is no integer $k$ such that $P(k) = 8$.</p>
+  <details class="hint"><p>Write $P(x) - 5$ in factored form! What do you know about the remaining factor $Q$ if $P$ has integer coefficients?</p></details>
+  <details class="solution">
+    <p>The roots of the polynomial $P(x) - 5$ are $a, b, c, d$, so applying the factor theorem four times gives
+    $$\begin{aligned}P(x) - 5 &= (x-a)(x-b)\\ &\quad\cdot(x-c)(x-d)\,Q(x).\end{aligned}$$
+    Since at each step we divide by a factor with leading coefficient $1$ and an integer root, synthetic division (Horner's method) shows that the coefficients of the quotient remain integers; so $Q$ has integer coefficients.</p>
+    <p>Suppose that $P(k) = 8$ for some integer $k$. Then
+    $$3 = (k-a)(k-b)(k-c)(k-d)\,Q(k),$$
+    where all five factors are integers and the first four are distinct (because $a, b, c, d$ are distinct). In a factorization of $3$, the integer factors can only be $\pm 1$ and $\pm 3$, and at most one factor can be $\pm 3$. So at least three of the four distinct factors would have to be $\pm 1$, but there are only two such distinct values ($1$ and $-1$). This is a contradiction, so no such $k$ exists.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>A polynomial $P$ of degree at most three satisfies $P(k) = \frac1k$ for every $k = 1, 2, 3, 4$. Compute $P(0)$. (Bonus: what is $P(5)$, and what is the general case, when $P$ has degree at most $n$ and $P(k) = \frac1k$ for $k = 1, \ldots, n+1$?)</p>
+  <div class="check" data-answer="25/12" data-label="$P(0) =$"></div>
+  <details class="hint"><p>Auxiliary polynomial: $Q(x) = x\,P(x) - 1$. How is $P(0)$ related to the coefficient of the linear term of $Q$?</p></details>
+  <details class="solution">
+    <p>The polynomial $Q(x) = xP(x) - 1$ has degree at most four, its roots are $1, 2, 3, 4$, and $Q(0) = -1$, so it is not the zero polynomial. Hence
+    $$Q(x) = c\,(x-1)(x-2)(x-3)(x-4).$$
+    At $x = 0$ we get $-1 = c \cdot 24$, so $c = -\frac{1}{24}$.</p>
+    <p>From the form $Q(x) = xP(x) - 1$, the coefficient of $x$ is exactly $P(0)$ (because the $x$ term of $xP(x)$ comes from the constant term of $P$). In the product $(x-1)(x-2)(x-3)(x-4)$, the coefficient of $x$ is obtained by choosing $x$ from one of the four factors and the constant term from the other three:
+    $$\begin{aligned}
+    &-(2\cdot3\cdot4 + 1\cdot3\cdot4\\
+    &\quad + 1\cdot2\cdot4 + 1\cdot2\cdot3)\\
+    &= -(24 + 12 + 8 + 6) = -50.
+    \end{aligned}$$
+    So $P(0) = c \cdot (-50) = \frac{50}{24} = \frac{25}{12}$. More elegantly: $P(0) = 1 + \frac12 + \frac13 + \frac14$.</p>
+    <p><strong>Bonus.</strong> $Q(5) = -\frac{1}{24}\cdot 4 \cdot 3 \cdot 2 \cdot 1 = -1$, so $5P(5) = Q(5) + 1 = 0$, that is, $P(5) = 0$. In general, in the same way, $Q(x) = xP(x) - 1 = c\,(x-1)(x-2)\cdots(x-n-1)$ and $c = \frac{(-1)^n}{(n+1)!}$. In the product, the coefficient of $x$ is obtained by choosing $x$ from one factor (say from $(x - i)$) and the constant from the other $n$ factors; this gives $(-1)^n\frac{(n+1)!}{i}$, and we add these up for $i = 1, \ldots, n+1$. Multiplying by $c$,
+    $$\begin{aligned}
+    P(0) &= \frac{(-1)^n}{(n+1)!}\cdot(-1)^n (n+1)!\sum_{i=1}^{n+1}\frac1i\\
+    &= 1 + \frac12 + \cdots + \frac{1}{n+1},
+    \end{aligned}$$
+    and since $Q(n+2) = c\,(n+1)! = (-1)^n$, we get $P(n+2) = \frac{1 + (-1)^n}{n+2}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>Compute the following sum without computing its terms:
+  $$\sum_{k=0}^{5}(-1)^k\binom{5}{k}k^5$$
+  What would the sum be with $k^4$ in place of $k^5$? And what is $\sum_{k=0}^{n}(-1)^k\binom{n}{k}k^n$ in general?</p>
+  <div class="check" data-answer="-120" data-label="With $k^5$:"></div>
+  <details class="hint"><p>This is the fifth difference of which polynomial, and what is that difference?</p></details>
+  <details class="solution">
+    <p>By formula (D), $\Delta^5 P(0) = \sum_{k=0}^{5}(-1)^{5-k}\binom5k P(k)$. The polynomial $P(x) = x^5$ has degree five and leading coefficient $1$, so $\Delta^5 P = 5! = 120$. In the given sum the sign is $(-1)^k = -(-1)^{5-k}$, so the sum is $-120$.</p>
+    <p>In the $k^4$ version, $P(x) = x^4$ has degree less than $5$, so by the corollary on alternating sums the sum is $0$. In general, the leading coefficient of $x^n$ is $1$, so $\sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}k^n = n!$, and therefore $\sum_{k=0}^{n}(-1)^k\binom{n}{k}k^n = (-1)^n\, n!$; for $n = 5$ this is $-120$.</p>
+    <p>Direct check:
+    $$\begin{aligned}
+    &0 - 5 + 10 \cdot 32 - 10 \cdot 243\\
+    &\quad + 5 \cdot 1024 - 3125 = -120,\\
+    &0 - 5 + 10 \cdot 16 - 10 \cdot 81\\
+    &\quad + 5 \cdot 256 - 625 = 0.
+    \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="proof">
+  <p>Let $a, b, c$ be distinct numbers, and let
+  $$\begin{aligned}S_m &= \frac{a^m}{(a-b)(a-c)} + \frac{b^m}{(b-a)(b-c)}\\ &\quad + \frac{c^m}{(c-a)(c-b)}.\end{aligned}$$
+  Prove that $S_0 = S_1 = 0$, $S_2 = 1$, and $S_3 = a + b + c$.</p>
+  <details class="hint"><p>$S_m$ is the coefficient of $x^2$ in the interpolation polynomial that takes the values of $x^m$ at the nodes $a, b, c$. For $x^3$, find this polynomial: $x^3 - (x-a)(x-b)(x-c)$ has degree at most two!</p></details>
+  <details class="solution">
+    <p>By the note on the leading coefficient, the coefficient of $x^2$ in the interpolation polynomial of degree at most two that takes the values $y_a, y_b, y_c$ at the nodes $a, b, c$ is
+    $$\begin{aligned}&\frac{y_a}{(a-b)(a-c)} + \frac{y_b}{(b-a)(b-c)}\\ &\quad + \frac{y_c}{(c-a)(c-b)}.\end{aligned}$$
+    With the choice $y = a^m, b^m, c^m$, this is exactly $S_m$. So $S_m$ is the coefficient of $x^2$ in the polynomial of degree at most two that agrees with $x^m$ at $a, b, c$.</p>
+    <ul>
+      <li>$m = 0, 1, 2$: $x^m$ itself has degree at most two, so by uniqueness it is the interpolation polynomial. Its coefficient of $x^2$ is $0$, $0$, and $1$, respectively.</li>
+      <li>$m = 3$: in the polynomial $R(x) = x^3 - (x-a)(x-b)(x-c)$ the $x^3$ terms cancel, so $R$ has degree at most two, and $R(a) = a^3$, $R(b) = b^3$, $R(c) = c^3$. So $R$ is the interpolation polynomial. Expanding, $(x-a)(x-b)(x-c) = x^3 - (a+b+c)x^2 + \cdots$, so the coefficient of $x^2$ in $R$ is $a + b + c$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3">
+  <p>A polynomial $P$ of degree at most $5$ satisfies $P(k) = 3^k$ for every $k = 0, 1, \ldots, 5$. What is $P(6)$? Generalize the result to polynomials of degree at most $n$.</p>
+  <div class="check" data-answer="665" data-label="$P(6) =$"></div>
+  <details class="hint"><p>What is the difference sequence of the sequence $3^k$? Use the Newton form!</p></details>
+  <details class="solution">
+    <p>The difference sequence of $3^k$ is $3^{k+1} - 3^k = 2 \cdot 3^k$, so the $j$th difference sequence is $2^j \cdot 3^k$, and the value of $\Delta^j(3^k)$ at $k = 0$ is $2^j$. The values $P(0), \ldots, P(n)$ agree with the values $3^k$, and by formula (D) the number $\Delta^j P(0)$ depends only on the values $P(0), \ldots, P(j)$, so $\Delta^j P(0) = 2^j$ for every $j \le n$. By the Newton form,
+    $$P(x) = \sum_{j=0}^{n} 2^j\binom{x}{j}.$$
+    At $x = n + 1$, by the binomial theorem,
+    $$\begin{aligned}
+    P(n+1) &= \sum_{j=0}^{n}\binom{n+1}{j}2^j\\
+    &= (1 + 2)^{n+1} - 2^{n+1}\\
+    &= 3^{n+1} - 2^{n+1}.
+    \end{aligned}$$
+    For $n = 5$, $P(6) = 729 - 64 = 665$.</p>
+    <p>(The same idea works for any $q^k$: $P(n+1) = q^{n+1} - (q-1)^{n+1}$. The case $q = 2$ is the result $2^{n+1} - 1$ of the worked example.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="IMO 1981, proposed problem">
+  <p>A polynomial $P$ of degree $n$ satisfies $P(k) = \binom{n+1}{k}^{-1}$ for every $k = 0, 1, \ldots, n$. Find $P(n+1)$. Give the answer for $n = 2026$.</p>
+  <div class="check" data-answer="1" data-label="$P(2027) =$"></div>
+  <details class="hint"><p>The degree of $P$ is less than $n + 1$, so the value of the sum $\sum_{k=0}^{n+1}(-1)^k\binom{n+1}{k}P(k)$ is known. What happens to the binomial coefficients?</p></details>
+  <details class="solution">
+    <p>Since $\deg P = n \lt n + 1$, by the corollary on alternating sums,
+    $$\sum_{k=0}^{n+1}(-1)^k\binom{n+1}{k}P(k) = 0.$$
+    In the terms with $k \le n$ we have $\binom{n+1}{k}P(k) = 1$, and the term $k = n + 1$ is $(-1)^{n+1}P(n+1)$. Therefore
+    $$\sum_{k=0}^{n}(-1)^k + (-1)^{n+1}P(n+1) = 0.$$
+    The sum $1 - 1 + 1 - \cdots + (-1)^n$ is $1$ for even $n$ and $0$ for odd $n$. Hence for odd $n$, $P(n+1) = 0$; for even $n$, $1 - P(n+1) = 0$, that is, $P(n+1) = 1$.</p>
+    <p>$n = 2026$ is even, so $P(2027) = 1$. (Check for $n = 1$: $P(0) = 1$, $P(1) = \frac12$, so $P(x) = 1 - \frac x2$ and $P(2) = 0$. ✓)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove that the number
+  $$\frac{n^5}{5} + \frac{n^4}{2} + \frac{n^3}{3} - \frac{n}{30}$$
+  is an integer for every integer $n$.</p>
+  <details class="hint"><p>This is a polynomial of degree five, so it is enough to check six consecutive integers. At which six is it easiest?</p></details>
+  <details class="solution">
+    <p>Let
+    $$\begin{aligned}P(x) &= \frac{x^5}{5} + \frac{x^4}{2} + \frac{x^3}{3} - \frac{x}{30}\\ &= \frac{6x^5 + 15x^4 + 10x^3 - x}{30}.\end{aligned}$$
+    This is a polynomial of degree five, so by part (b) of the theorem on integer-valued polynomials it is enough to show that its value is an integer at six consecutive integers. At the points $0, 1, 2, 3, 4, 5$, the numerator $30P(k) = 6k^5 + 15k^4 + 10k^3 - k$ takes the values $0$, $30$, $510$, $2940$, $10{,}620$, and $29{,}370$, respectively. These are all divisible by $30$, with quotients $P(0) = 0$, $P(1) = 1$, $P(2) = 17$, $P(3) = 98$, $P(4) = 354$, $P(5) = 979$. All are integers, so $P$ is integer-valued.</p>
+    <p>Remark: the leftmost diagonal of the difference table is $0, 1, 15, 50, 60, 24$, so
+    $$\begin{aligned}P(x) &= \binom{x}{1} + 15\binom{x}{2} + 50\binom{x}{3}\\ &\quad + 60\binom{x}{4} + 24\binom{x}{5}.\end{aligned}$$
+    The first differences are $1, 16, 81, 256, 625$—fourth powers! Indeed, the polynomials $P(x+1) - P(x)$ and $(x+1)^4$ both have degree at most four and agree at the points $0, 1, 2, 3, 4$, so by the identity theorem they are equal. Hence $P(n) = 1^4 + 2^4 + \cdots + n^4$ for every $n \ge 1$. This gives another proof, but only for nonnegative $n$; for the negative integers, part (b) of the theorem is the convenient route.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="key idea">
+  <p>I am thinking of a polynomial all of whose coefficients are nonnegative integers; I won't tell you its degree. I will tell you its value at any integer you choose. Prove that the polynomial can be determined with <em>two</em> questions! (Compare this with the identity theorem: there, even knowing the degree, you need $n + 1$ questions.)</p>
+  <details class="hint"><p>First ask for $P(1)$. What is this number good for? Then ask at a large power of $10$!</p></details>
+  <details class="solution">
+    <p>Let $P(x) = a_d x^d + \cdots + a_1 x + a_0$, where the $a_i \ge 0$ are integers. The first question: $S = P(1) = a_0 + a_1 + \cdots + a_d$. Since every coefficient is nonnegative, each is at most $S$.</p>
+    <p>Choose a positive integer $m$ with $10^m \gt S$ (for example, let $m$ be the number of digits of $S$), and ask for the value $N = P(10^m)$:
+    $$N = a_d\,10^{md} + \cdots + a_1\,10^m + a_0.$$
+    Since $0 \le a_i \lt 10^m$, each $a_i$ has at most $m$ digits. Therefore, cutting the decimal representation of $N$ into blocks of $m$ digits from the right, the blocks are exactly $a_0, a_1, \ldots, a_d$ (padded with leading zeros where necessary): the terms do not “spill into each other,” because there are no carries. For example, if $P(1) = 15$, then $m = 2$ works ($100 \gt 15$). If the answer to the second question is $P(100) = 30{,}507$, then the blocks from the right are $07$, $05$, $3$, so $a_0 = 7$, $a_1 = 5$, $a_2 = 3$; that is, $P(x) = 3x^2 + 5x + 7$ (and indeed $3 + 5 + 7 = 15$).</p>
+    <p>So two questions are enough. There is no contradiction with the identity theorem: there we allow arbitrary real coefficients, whereas here the condition “nonnegative integer” is a huge amount of extra information.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="classic">
+  <p>Let $P$ be a polynomial of degree $n$ with leading coefficient $1$. Prove that at least one of the numbers $\abs{P(0)}, \abs{P(1)}, \ldots, \abs{P(n)}$ is at least $\frac{n!}{2^n}$.</p>
+  <details class="hint"><p>What is $\Delta^n P(0)$, and how can it be expressed in terms of the values $P(k)$?</p></details>
+  <details class="solution">
+    <p><strong>How could we come up with this?</strong> We are looking for an expression built from the values $P(0), \ldots, P(n)$ whose value we know exactly from the hypothesis (leading coefficient $1$). The $n$th difference is exactly such an expression.</p>
+    <p>By the theorem, $\Delta^n P = n! \cdot 1 = n!$, and by formula (D), $\Delta^n P(0) = \sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}P(k)$. Let $M$ be the largest of the numbers $\abs{P(k)}$ ($k = 0, \ldots, n$). By the triangle inequality,
+    $$\begin{aligned}
+    n! &= \Big|\sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}P(k)\Big|\\
+    &\le \sum_{k=0}^{n}\binom{n}{k}\abs{P(k)}\\
+    &\le M\sum_{k=0}^{n}\binom{n}{k} = M \cdot 2^n.
+    \end{aligned}$$
+    Hence $M \ge \frac{n!}{2^n}$.</p>
+    <p><strong>The bound is sharp.</strong> Let $P$ be the interpolation polynomial of degree at most $n$ with $P(k) = (-1)^{n-k}\frac{n!}{2^n}$ for $k = 0, 1, \ldots, n$. By formula (D), $\Delta^n P(0) = \sum_{k}\binom{n}{k}\frac{n!}{2^n} = n!$. This is not $0$, so $P$ has degree exactly $n$, and the relation $\Delta^n P = n!\,a_n$ gives $a_n = 1$. For this polynomial, every $\abs{P(k)}$ is exactly $\frac{n!}{2^n}$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Identity theorem:</strong> if two polynomials of degree at most $n$ agree at $n + 1$ distinct points, then they are equal. This is a reformulation of the theorem on the number of roots, and it is also good for proving complicated identities without expanding.</li>
+    <li><strong>Lagrange interpolation:</strong> for $n + 1$ distinct nodes and arbitrary values there is exactly one polynomial of degree at most $n$: $P(x) = \sum_i y_i \prod_{j \ne i}\frac{x - x_j}{x_i - x_j}$. The coefficient of $x^n$ is $\sum_i y_i / \prod_{j \ne i}(x_i - x_j)$.</li>
+    <li><strong>Auxiliary polynomial:</strong> if $P(x_i) = f(x_i)$ for a simple $f$, then $P - f$ (multiplied by the denominator if necessary) is a polynomial with known roots: $Q = c\prod(x - x_i)$. The constant $c$ comes from an additional point or from the leading coefficient. Always check the degree!</li>
+    <li><strong>Finite differences:</strong> $\Delta P(x) = P(x+1) - P(x)$ lowers the degree by one; for $P$ of degree $n$, $\Delta^n P = n!\,a_n$ and $\Delta^{n+1} P = 0$. From the terms: $\Delta^n a_0 = \sum (-1)^{n-k}\binom nk a_k$; in reverse: $a_n = \sum \binom nk \Delta^k a_0$.</li>
+    <li><strong>Newton form:</strong> $P(x) = \sum_k \Delta^k P(0)\binom{x}{k}$; the coefficients can be read off the leftmost diagonal of the difference table. In the basis $\binom xk$, summation telescopes.</li>
+    <li><strong>Integer-valued polynomials:</strong> exactly the combinations $\sum c_k\binom{x}{k}$ with integer coefficients; for degree $n$ it is enough to check $n + 1$ consecutive integers. For them, $a - b \mid P(a) - P(b)$ no longer holds.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

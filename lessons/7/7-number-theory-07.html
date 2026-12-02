@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vieta Jumping and Infinite Descent</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-07">
+<main class="lesson">
+
+<h1>Vieta Jumping and Infinite Descent</h1>
+<p class="lead">If a Diophantine equation is quadratic in one of its unknowns, then Vieta's formulas turn one solution into another at once: we swap the root for its partner. This is Vieta jumping. Jumping downward gives an infinite descent that ends, at the smallest solution, in a contradiction or in a base case. Jumping upward produces infinite families of solutions. In this lesson we tour the most important variants of the method, from IMO 1988/6 to the Markov equation.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let's compute the quotient</p>
+$$\frac{a^2 + b^2}{ab + 1}$$
+<p>for a few pairs $(a,\,b)$ of positive integers. Most of the time it is not an integer: for $(1,\,2)$ it is $\frac53$, for $(2,\,3)$ it is $\frac{13}{7}$, and for $(3,\,5)$ it is $\frac{17}{8}$. Checking all pairs with $b \le a \le 300$ by computer, we find an integer in only nine cases:</p>
+<table class="compact">
+  <tr><th>$b$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$8$</td><td>$4$</td><td>$30$</td><td>$5$</td><td>$6$</td><td>$27$</td></tr>
+  <tr><th>$a$</th><td>$1$</td><td>$8$</td><td>$27$</td><td>$30$</td><td>$64$</td><td>$112$</td><td>$125$</td><td>$216$</td><td>$240$</td></tr>
+  <tr><th>quotient</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$4$</td><td>$16$</td><td>$4$</td><td>$25$</td><td>$36$</td><td>$9$</td></tr>
+</table>
+<p>Something stands out: the quotient is always a <strong>perfect square</strong>; in fact, it is always $\gcd(a,\,b)^2$. The conjecture is easy to state, but the usual tools fail. There is no factorization to exploit. Bounding cannot reduce the problem to finitely many cases either, since there are infinitely many solutions ($2, 8, 30, 112, \ldots$ form a chain). And no residue argument can show that something is a “perfect square.”</p>
+<p>The key idea is surprisingly simple. Write the condition as an equation, $a^2 + b^2 = k(ab + 1)$, and view it as a <em>quadratic equation in $a$</em>. It has two roots: one of them is $a$, and by Vieta's formulas the other one is an integer too. This gives a new, <em>smaller</em> solution, and by jumping down through smaller and smaller solutions we eventually reach a solution about which everything is clear.</p>
+
+<div class="box history">
+  <p>This was the last problem of the 1988 International Mathematical Olympiad in Canberra (IMO 1988/6, proposed by West Germany). According to Arthur Engel, no one on the host country's problem selection committee could solve it in the allotted time, and the renowned Australian number theorists who were consulted did not succeed either. Yet at the competition eleven students solved it completely. Emanouil Atanassov of Bulgaria received a special prize for his short, elegant solution. The argument used there is what we now call <em>Vieta jumping</em>. The name comes from François Viète (Latinized as Vieta).</p>
+</div>
+
+<h2>The Basic Idea: Root Flipping</h2>
+<p>Let $k$ be a positive integer, and suppose that the pair of integers $(a,\,b)$ is a solution of the equation</p>
+$$a^2 - kab + b^2 - k = 0$$
+<p>(a rearrangement of $a^2 + b^2 = k(ab+1)$). Fix $b$ and consider the polynomial</p>
+$$f(x) = x^2 - kb\,x + (b^2 - k).$$
+<p>One of its roots is $a$. Call the other root $a'$. By <a href="../4/4-algebra-07.html">Vieta's formulas</a>,</p>
+$$a + a' = kb, \qquad a\cdot a' = b^2 - k.$$
+<p>So $(a',\,b)$ is also a solution, and we can write $a'$ in two forms. Each has its own role:</p>
+$$a' = kb - a \qquad\text{and}\qquad a' = \frac{b^2 - k}{a}.$$
+<ul>
+  <li>The <strong>sum form</strong> ($a' = kb - a$) shows that $a'$ is an <em>integer</em>.</li>
+  <li>The <strong>product form</strong> ($a' = \frac{b^2-k}{a}$) shows its <em>size</em> and its <em>sign</em>. For example, if $a \ge b \gt 0$, then $a' \lt \frac{b^2}{a} \le b$.</li>
+</ul>
+
+<div class="box def" data-title="Vieta jumping (root flipping)">
+  <p>Let $F(x,\,y) = 0$ be an equation with integer coefficients that is quadratic in $x$ with leading coefficient $1$:</p>
+  $$F(x,\,y) = x^2 + B(y)\,x + C(y),$$
+  <p>where $B(y)$ and $C(y)$ are expressions in $y$ with integer coefficients. If $(x_0,\,y_0)$ is an integer solution, then the other root of the quadratic equation $F(x,\,y_0) = 0$ is</p>
+  $$x_0' = -B(y_0) - x_0 = \frac{C(y_0)}{x_0}$$
+  <p>(the second form for $x_0 \ne 0$). It is also an integer, and $(x_0',\,y_0)$ is also a solution. The step $(x_0,\,y_0) \mapsto (x_0',\,y_0)$ is called a <strong>Vieta jump</strong> or <strong>root flipping</strong>. If $x_0' = x_0$, we have a double root, and the jump stays in place.</p>
+</div>
+
+<div class="box note">
+  <p>The jump is <em>its own inverse</em>: if we jump from $x_0$ to $x_0'$, then the same step takes us from $x_0'$ back to $x_0$. For a symmetric equation (one in which $x$ and $y$ can be interchanged), we can jump alternately in the two unknowns. This is why the solutions arrange themselves into chains, and, with three unknowns, into trees.</p>
+</div>
+
+<p>For estimating sizes, the following simple but very useful observation often comes in handy.</p>
+
+<div class="box lemma" data-title="root separation">
+  <p>Let $x_1 \le x_2$ be the real roots of $f(x) = x^2 + px + q$. For a real number $t$:</p>
+  <ul>
+    <li>$f(t) \lt 0$ if and only if $x_1 \lt t \lt x_2$ ($t$ lies strictly between the two roots);</li>
+    <li>$f(t) \gt 0$ if and only if $t \lt x_1$ or $t \gt x_2$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>By the factored form, $f(t) = (t - x_1)(t - x_2)$. This product is negative if and only if the two factors have opposite signs. Since $t - x_1 \ge t - x_2$, this means $t - x_1 \gt 0 \gt t - x_2$. The product is positive if and only if the two factors have the same sign and are nonzero, that is, $t$ is less than both roots or greater than both.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 205" role="img" aria-label="An upward-opening parabola with its two roots; the point b lies between the roots, where the function value is negative">
+    <line x1="10" y1="120" x2="350" y2="120" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="350,120 341,116 341,124" fill="currentColor"/>
+    <text x="344" y="140" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <path d="M 20 24 Q 185 346 350 24" fill="none" stroke="var(--def)" stroke-width="2.5"/>
+    <circle cx="80" cy="120" r="4" fill="var(--accent)"/>
+    <circle cx="290" cy="120" r="4" fill="var(--accent)"/>
+    <text x="72" y="141" font-size="16" text-anchor="end" fill="currentColor" font-style="italic">a′</text>
+    <text x="298" y="141" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <line x1="185" y1="114" x2="185" y2="126" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="185" y="108" font-size="14" text-anchor="middle" fill="var(--fg-muted)"><tspan font-style="italic">kb</tspan>/2</text>
+    <line x1="230" y1="120" x2="230" y2="173" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="230" cy="120" r="3.5" fill="currentColor"/>
+    <text x="230" y="108" font-size="16" text-anchor="middle" fill="currentColor" font-style="italic">b</text>
+    <circle cx="230" cy="173" r="4" fill="var(--warn)"/>
+    <text x="244" y="192" font-size="15" fill="var(--warn)"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">b</tspan>) &lt; 0</text>
+  </svg>
+  <figcaption>The two roots of the parabola $f(x) = x^2 - kb\,x + (b^2 - k)$ are $a'$ and $a$; they lie symmetrically about the point $\frac{kb}{2}$. If $f(b) \lt 0$, then $b$ lies strictly between the two roots, so the smaller root is less than $b$.</figcaption>
+</figure>
+
+<div class="box method" data-title="the Vieta jumping recipe">
+  <ol>
+    <li><strong>Equation.</strong> Write the condition as an equation. For a divisibility condition, introduce the quotient as a new unknown: instead of $ab + 1 \mid a^2 + b^2$, write $a^2 + b^2 = k(ab + 1)$.</li>
+    <li><strong>Extremal choice.</strong> Fix $k$, and among the (supposedly existing, “bad”) solutions choose one with $a + b$ (or $\max(a,\,b)$) as small as possible. By symmetry we may assume $a \ge b$.</li>
+    <li><strong>Jump in the larger one.</strong> Jump in $a$: $a' = kb - a$. Verify three properties:
+      <ul>
+        <li>$a'$ is an integer (sum form);</li>
+        <li>$a'$ lies in the allowed range, for example, it is positive (product form or the equation itself);</li>
+        <li>$a' \lt a$ (product form or the sign of $f(b)$).</li>
+      </ul>
+    </li>
+    <li><strong>Conclusion.</strong> The smaller solution $(a',\,b)$ contradicts minimality. And if one of the three properties fails, that can only happen in an exceptional situation (e.g., $a' = 0$ or $a = b$): this is the <em>base case</em>, and it gives the answer.</li>
+  </ol>
+</div>
+
+<p>The geometric picture helps a lot. For $k \ge 3$, the equation $x^2 - kxy + y^2 = k$ describes a hyperbola. If we fix $x$, the vertical line meets the curve at two points: these are the two $y$-roots. So a Vieta jump is a vertical (or horizontal) step from one branch of the curve to the other. The staircase of successive jumps moves toward the origin.</p>
+
+<figure class="geo" data-bbox="-5,34,34,-8" data-axis="true" data-hint="Drag the point P along the curve, set the slider k, or press the “To lattice point” button.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[1, -6.3], [14, -6.3], [3, 4, 10]], {name: 'k', snapWidth: 1, label: {fontSize: fs}, ticks: {insertTicks: false, ticksDistance: 13 / 7, minorTicks: 0, drawLabels: false, majorHeight: 8}});
+    const K = () => Math.round(s.Value());
+    const disc = (x) => Math.sqrt((K() * K() - 4) * x * x + 4 * K());
+    const up = (x) => (K() * x + disc(x)) / 2, lo = (x) => (K() * x - disc(x)) / 2;
+    b.create('segment', [[-5, -5], [12, 12]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1});
+    const gUp = b.create('functiongraph', [up, -5, 34], {...fx, strokeColor: C.blue, strokeWidth: 2.4});
+    b.create('functiongraph', [lo, -5, 34], {...fx, strokeColor: C.blue, strokeWidth: 2.4});
+    const P = b.create('glider', [8, 30, gUp], {name: 'P', size: 5, color: C.purple, label: {fontSize: fs, offset: [-22, 6]}});
+    const keepVisible = () => { if (up(P.X()) > 31) { const kk = K(), Y0 = 28; const x0 = (kk * Y0 - Math.sqrt(kk * kk * Y0 * Y0 - 4 * (Y0 * Y0 - kk))) / 2; P.moveTo([x0, Y0]); } };
+    s.on('drag', keepVisible); s.on('up', keepVisible);
+    const sq = () => { const c = Math.round(Math.sqrt(K())); return c * c === K() ? c : 0; };
+    const chain = () => { const c = sq(); if (!c) return []; const u = [0, c]; while (u.length < 6) u.push(c * c * u[u.length - 1] - u[u.length - 2]); return u; };
+    for (let i = 0; i < 4; i++) for (const sw of [false, true]) {
+      const coord = (j) => () => { const u = chain(); if (!u.length) return -100; const p = [u[i + 1], u[i]]; return sw ? p[1 - j] : p[j]; };
+      b.create('point', [coord(0), coord(1)], {...fx, name: '', size: 3.5, fillColor: C.orange, strokeColor: C.orange, showInfobox: false});
+    }
+    const snap = (v) => Math.abs(v - Math.round(v)) < 2e-3 ? Math.round(v) : v;
+    let seq = [], landed = false;
+    const zz = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.2, fixed: true, highlight: false});
+    zz.updateDataArray = function () {
+      const kk = K(); let x = snap(P.X()), y = snap(P.Y());
+      const X = [x], Y = [y]; seq = []; landed = false;
+      if (x > 0 && y > x) {
+        seq.push(y); let vert = true;
+        for (let g = 0; g < 30; g++) {
+          if (vert) { y = snap(kk * x - y); X.push(x); Y.push(y); seq.push(y); if (y <= 1e-9) break; }
+          else { x = snap(kk * y - x); X.push(x); Y.push(y); seq.push(x); if (x <= 1e-9) break; }
+          vert = !vert;
+        }
+        landed = Math.abs(seq[seq.length - 1]) < 1e-6;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(Math.abs(v) < 1 ? 2 : 1)).replace('-', '−');
+    const tx = 13.5, ty = narrow ? 25 : 26, dy = narrow ? 2.6 : 2.4;
+    b.create('text', [tx, ty, () => { const c = sq(); return 'k = ' + K() + (c ? ' = ' + c + '², a perfect square' : ', not a perfect square'); }], {...fx, fontSize: fs, strokeColor: C.fg});
+    b.create('text', [tx, ty - dy, () => 'P = (' + fmt(snap(P.X())) + ', ' + fmt(snap(P.Y())) + ')'], {...fx, fontSize: fs, strokeColor: C.purple});
+    b.create('text', [tx, ty - 2 * dy, () => {
+      if (!seq.length) return 'drag P into the first quadrant';
+      const sh = seq.slice(0, 4).map(fmt).join(' → ');
+      return 'jumps: ' + sh + (seq.length > 4 ? ' → …' : '');
+    }], {...fx, fontSize: fs, strokeColor: C.red});
+    b.create('text', [tx, ty - 3 * dy, () => !seq.length ? '' : (landed ? 'the staircase stops on an axis' : 'the staircase leaves the quadrant')], {...fx, fontSize: fs, strokeColor: C.fg});
+    b.create('button', [narrow ? 22.5 : 23, -6.3, 'To lattice point', () => {
+      const u = chain(); if (!u.length) return;
+      let i = 0; while (i + 2 < u.length && u[i + 2] <= 33) i++;
+      P.moveTo([u[i], u[i + 1]]); b.update();
+    }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+  </script>
+  <figcaption>The curve $x^2 - kxy + y^2 = k$ (blue) and the staircase of jumps starting from the point $P$ (red). A vertical step fixes $x$ and jumps to the other $y$-root: $y \mapsto kx - y$. A horizontal step fixes $y$ and jumps to the other $x$-root: $x \mapsto ky - x$. From a point $P$ in general position, the staircase sooner or later leaves the first quadrant. But if $k$ is a perfect square and $P$ is a lattice point (orange points; the button jumps to one), then the staircase stops <em>exactly on an axis</em>. If $k$ is not a perfect square, the curve has no lattice points in the first quadrant at all. This is the content of IMO 1988/6.</figcaption>
+</figure>
+
+<h2>Warm-Up: The Equation $x^2 + y^2 + 1 = kxy$</h2>
+
+<div class="box example" data-title="for which $k$ is there a positive solution?">
+  <p><strong>Problem.</strong> For which positive integers $k$ does the equation $x^2 + y^2 + 1 = kxy$ have a solution in positive integers?</p>
+  <p><strong>Experiment.</strong> For $(1,\,1)$ we get $3 = k$; for $(1,\,2)$, $6 = 2k$; for $(2,\,5)$, $30 = 10k$. We always get $k = 3$. Conjecture: only $k = 3$.</p>
+  <p><strong>Solution.</strong> Fix $k$ so that a positive solution exists. Among the positive solutions there is one with the smallest $x + y$ (a nonempty set of positive integers has a least element). Call it $(x,\,y)$. By symmetry we may assume $x \le y$.</p>
+  <p>The equation is quadratic in $y$: $y^2 - kx\,y + (x^2 + 1) = 0$. The other root is</p>
+  $$y' = kx - y = \frac{x^2 + 1}{y}.$$
+  <p>The first form shows that $y'$ is an integer, and the second that it is positive. So $(x,\,y')$ is also a positive solution, and by minimality $x + y' \ge x + y$, that is, $y' \ge y$. Hence</p>
+  $$x^2 + 1 = y\,y' \ge y^2.$$
+  <p>If we had $y \gt x$, then $y \ge x + 1$ and $y^2 \ge x^2 + 2x + 1 \gt x^2 + 1$, a contradiction. So $y = x$, and the equation becomes $2x^2 + 1 = kx^2$, that is, $x^2(k - 2) = 1$. Thus $x = 1$ and $k = 3$.</p>
+  <p><strong>What should we watch out for?</strong> Here the minimal solution did not lead to a contradiction but to a <em>base case</em> ($x = y = 1$). Minimality told us that the jump cannot decrease, and that is possible only for the “symmetric” solution. This base case we could then see through directly.</p>
+</div>
+
+<p>We can learn even more: we can write down all the solutions. For this we also use the jump <em>upward</em>.</p>
+
+<div class="box thm" data-title="all solutions of $x^2 + y^2 + 1 = 3xy$">
+  <p>Let $v_1 = v_2 = 1$ and $v_{n+1} = 3v_n - v_{n-1}$ ($n \ge 2$), that is,</p>
+  $$1,\ 1,\ 2,\ 5,\ 13,\ 34,\ 89,\ 233,\ 610,\ \ldots$$
+  <p>The solutions of $x^2 + y^2 + 1 = 3xy$ in positive integers with $x \le y$ are exactly the pairs $(v_n,\,v_{n+1})$ ($n \ge 1$).</p>
+</div>
+<div class="box proof">
+  <p><em>Every such pair is a solution.</em> By induction on $n$. The case $n = 1$: $1 + 1 + 1 = 3$. If $(v_{n-1},\,v_n)$ is a solution, fix $y = v_n$. One root of the equation $x^2 - 3v_n\,x + v_n^2 + 1 = 0$ is $v_{n-1}$, and the other is $3v_n - v_{n-1} = v_{n+1}$. So $(v_{n+1},\,v_n)$ is also a solution, and by symmetry so is $(v_n,\,v_{n+1})$. The sequence is nondecreasing ($v_{n+1} - v_n = 2v_n - v_{n-1} \ge v_n \gt 0$ by induction), so $v_n \le v_{n+1}$.</p>
+  <p><em>Every solution is such a pair.</em> By strong induction on $y$. (Strong induction: we assume the statement holds for every solution whose larger entry is less than $y$. This is equivalent to the minimal counterexample principle: if there were an exception, jumping from the exception with the smallest larger entry, as below, would give an even smaller exception.) Let $(x,\,y)$ be a solution with $x \le y$. If $x = y$, then by the warm-up example $x = y = 1$, which is the pair $(v_1,\,v_2)$. If $x \lt y$, jump in $y$: $y' = 3x - y = \frac{x^2 + 1}{y}$ is a positive integer, and</p>
+  $$y' = \frac{x^2+1}{y} \le \frac{x^2+1}{x+1} \le x,$$
+  <p>because $x^2 + 1 \le x^2 + x$. So $(y',\,x)$ is a solution with $y' \le x$ whose larger entry is $x \lt y$. By the inductive hypothesis, $(y',\,x) = (v_{m-1},\,v_m)$ for some $m$. Then $y = 3x - y' = 3v_m - v_{m-1} = v_{m+1}$, so $(x,\,y) = (v_m,\,v_{m+1})$.</p>
+</div>
+
+<div class="box note">
+  <p>The numbers $v_n$ ($n \ge 2$) are the odd-indexed terms of the Fibonacci sequence ($F_1 = F_2 = 1$, $F_{n+1} = F_n + F_{n-1}$: $1,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ 3,\allowbreak\ 5,\allowbreak\ 8,\allowbreak\ 13,\allowbreak\ 21,\allowbreak\ 34,\allowbreak\ \ldots$): $v_n = F_{2n-3}$, that is, $1,\allowbreak\ 2,\allowbreak\ 5,\allowbreak\ 13,\allowbreak\ 34,\allowbreak\ \ldots = F_1,\allowbreak\ F_3,\allowbreak\ F_5,\allowbreak\ \ldots$ The structure of the proof is worth remembering. Jumping <strong>downward</strong>, we get from every solution to the base case. Jumping <strong>upward</strong>, we get every solution from the base case. Since the jump is reversible, both traverse the same chain.</p>
+</div>
+
+<h2>The Great Classic: IMO 1988/6</h2>
+
+<div class="box thm" data-title="IMO 1988/6">
+  <p>If $a$ and $b$ are positive integers and $ab + 1 \mid a^2 + b^2$, then $\dfrac{a^2 + b^2}{ab + 1}$ is a perfect square.</p>
+</div>
+<div class="box proof">
+  <p>Let $k = \frac{a^2+b^2}{ab+1}$; this is a positive integer. Suppose, for contradiction, that $k$ is not a perfect square. Fix this $k$ and consider the set</p>
+  $$\begin{aligned}S = \bigl\{(x,\,y) :\ &x, y \in \Z^+,\\ &x^2 + y^2 = k(xy + 1)\bigr\}.\end{aligned}$$
+  <p>It is nonempty, since $(a,\,b) \in S$. Choose a pair $(A,\,B) \in S$ with $A + B$ minimal. By symmetry we may assume $A \ge B$.</p>
+  <p>The equation $x^2 - kB\,x + (B^2 - k) = 0$ has the root $A$. Its other root is</p>
+  $$A' = kB - A = \frac{B^2 - k}{A}.$$
+  <ul>
+    <li><em>$A'$ is an integer</em> by the first form.</li>
+    <li><em>$A' \ne 0$</em>, since otherwise $B^2 = k$, but $k$ is not a perfect square.</li>
+    <li><em>$A' \gt 0$.</em> If $A' \le -1$, then $A'B + 1 \le -B + 1 \le 0$, and we would have $A'^2 + B^2 = k(A'B + 1) \le 0$. This is impossible, because the left-hand side is positive.</li>
+    <li><em>$A' \lt A$.</em> By the second form, $A' = \frac{B^2 - k}{A} \lt \frac{B^2}{A} \le \frac{A^2}{A} = A$.</li>
+  </ul>
+  <p>So $(A',\,B) \in S$ and $A' + B \lt A + B$. This contradicts the choice of $(A,\,B)$. Hence $k$ is a perfect square.</p>
+</div>
+
+<div class="box note" data-title="How could we come up with this?">
+  <p>What makes the proof work? Two small but decisive details.</p>
+  <ul>
+    <li>The <strong>sign</strong>: a negative $A'$ is ruled out because then the factor $A'B + 1$, and with it the right-hand side, is not positive. This is where we used the $+1$ in the denominator. In the $-1$ version, where the question is about $(a^2+b^2)/(ab-1)$, $A' = \frac{B^2 + k}{A}$ is automatically positive, and the jump gets stuck somewhere else entirely (see the problems).</li>
+    <li>The <strong>zero</strong>: the descent can get stuck in only one way, namely if $A' = 0$. But then $B^2 = k$. So this is not an “annoying exception”; it is exactly <em>the</em> content of the theorem: the staircase stops on an axis (see the figure).</li>
+  </ul>
+</div>
+
+<p>The same argument can also be written without the assumption for contradiction, as a direct descent. From that version we can even read off a stronger statement.</p>
+
+<div class="box thm" data-title="the quotient is $\gcd(a,\,b)^2$">
+  <p>If $a, b$ are positive integers and $k = \frac{a^2+b^2}{ab+1}$ is an integer, then $k = \gcd(a,\,b)^2$.</p>
+</div>
+<div class="box proof">
+  <p>Two things do not change during a jump: the value of $k$ (since the new pair solves the same equation) and, as long as the pair is positive, the $\gcd$. Indeed, if $a' = kb - a$, then $a = kb - a'$, so by the <a href="../4/4-number-theory-01.html">linear combination property of divisibility</a>, every common divisor of the pair $(a,\,b)$ divides $a'$, and every common divisor of the pair $(b,\,a')$ divides $a$. So the two pairs have the same common divisors, and therefore $\gcd(b,\,a') = \gcd(a,\,b)$.</p>
+  <p>Start from the pair $(a,\,b)$ with $a \ge b \ge 1$. If $a = b$, then $a^2 + 1 \mid 2a^2$, so $a^2 + 1 \mid 2(a^2 + 1) - 2a^2 = 2$. Then $a = 1$ and $k = 1 = \gcd(1,\,1)^2$. If $a \gt b$, jump: $a' = kb - a = \frac{b^2 - k}{a}$. As in the previous proof, $a' \ge 0$, since for negative $a'$ the right-hand side would not be positive, and $a' \lt \frac{b^2}{a} \lt b$. The new pair is $(b,\,a')$ with $b \gt a' \ge 0$.</p>
+  <p>If $a' \ge 1$, repeat the step with the pair $(b,\,a')$ (it has the same $\gcd$ and the same $k$). The larger entry strictly decreases at every step ($a \gt b \gt a' \gt \ldots$). A strictly decreasing sequence of positive integers cannot be infinite, so after finitely many steps we reach a pair $(p,\,q)$ ($p \gt q \ge 1$) from which the jump gives $p' = 0$. Then $p\cdot p' = q^2 - k = 0$, that is, $k = q^2$, and $p = kq - p' = q^3$. Thus $\gcd(p,\,q) = \gcd(q^3,\,q) = q$, so $k = \gcd(p,\,q)^2$. Finally, by the invariance of the $\gcd$, $\gcd(p,\,q) = \gcd(a,\,b)$, that is, $k = \gcd(a,\,b)^2$.</p>
+</div>
+
+<div class="box example" data-title="the descent along a concrete chain">
+  <p>$a = 240$, $b = 27$: $k = \frac{57{,}600 + 729}{6481} = \frac{58{,}329}{6481} = 9$. The steps:</p>
+  $$\begin{aligned}
+  (240,\,27) &\to (27,\,9\cdot 27 - 240) = (27,\,3),\\
+  (27,\,3) &\to (3,\,9\cdot 3 - 27) = (3,\,0).
+  \end{aligned}$$
+  <p>The chain stops at the pair $(3,\,0)$, and indeed $k = 3^2$ and $\gcd(240,\,27) = 3$.</p>
+</div>
+
+<h2>Generating Families of Solutions</h2>
+<p>Run in reverse, “from the bottom up,” the descent <em>builds</em> all the solutions. Starting from the base case, the pair $(c,\,0)$, we jump upward:</p>
+$$(c,\,0) \to (c^3,\,c) \to (c^5 - c,\,c^3) \to \ldots$$
+
+<div class="box thm" data-title="all solutions of $a^2 + b^2 = c^2(ab+1)$">
+  <p>Let $c \ge 2$ be an integer, $k = c^2$, and let $u_0 = 0$, $u_1 = c$, and $u_{n+1} = c^2u_n - u_{n-1}$ ($n \ge 1$). The integer solutions of $a^2 + b^2 = k(ab + 1)$ with $a \ge b \ge 0$ are exactly the pairs $(u_{n+1},\,u_n)$ ($n \ge 0$).</p>
+</div>
+<div class="box proof">
+  <p><em>The sequence is strictly increasing.</em> By induction: if $u_n \gt u_{n-1} \ge 0$, then</p>
+  $$\begin{aligned}u_{n+1} - u_n &= (c^2 - 1)u_n - u_{n-1}\\ &\ge 3u_n - u_{n-1} \gt 0.\end{aligned}$$
+  <p><em>The pairs are solutions.</em> $(u_1,\,u_0) = (c,\,0)$ is a solution: $c^2 = c^2\cdot 1$. If $(u_n,\,u_{n-1})$ is a solution, then fixing $x = u_n$, one root of the equation $y^2 - c^2u_n\,y + (u_n^2 - c^2) = 0$ is $u_{n-1}$. Its other root is $c^2u_n - u_{n-1} = u_{n+1}$, so $(u_n,\,u_{n+1})$ is a solution, and by symmetry so is $(u_{n+1},\,u_n)$.</p>
+  <p><em>There are no other solutions.</em> As before, by strong induction on $a$. Let $(a,\,b)$ be a solution with $a \ge b \ge 0$. If $b = 0$, then $a^2 = c^2$, so $a = c$: this is $(u_1,\,u_0)$. If $b \ge 1$, then $a \ne b$, because for $a = b$ the previous proof would give $k = 1$. Jump: $a' = kb - a$, and as shown above, $0 \le a' \lt b$. By the inductive hypothesis, the pair $(b,\,a')$ has the form $(u_{m+1},\,u_m)$. Then $a = kb - a' = c^2u_{m+1} - u_m = u_{m+2}$, so $(a,\,b) = (u_{m+2},\,u_{m+1})$.</p>
+</div>
+
+<p>For example:</p>
+<ul>
+  <li>$c = 2$: $0,\allowbreak\ 2,\allowbreak\ 8,\allowbreak\ 30,\allowbreak\ 112,\allowbreak\ 418,\allowbreak\ 1560,\allowbreak\ 5822,\allowbreak\ \ldots$</li>
+  <li>$c = 3$: $0,\allowbreak\ 3,\allowbreak\ 27,\allowbreak\ 240,\allowbreak\ 2133,\allowbreak\ 18{,}957,\allowbreak\ \ldots$</li>
+  <li>$c = 5$: $0,\allowbreak\ 5,\allowbreak\ 125,\allowbreak\ 3120,\allowbreak\ 77{,}875,\allowbreak\ \ldots$</li>
+</ul>
+<p>Every column of the introductory table except $(1,\,1)$ consists of two neighboring terms of one of these chains: $c = 2$ (three pairs), $c = 3$ (two pairs), and $c = 4$, $5$, $6$ ($u_1 = c$, $u_2 = c^3$: $(4,\,64)$, $(5,\,125)$, $(6,\,216)$). The case $k = 1$ is exceptional: then the only solutions are $(1,\,0)$ and $(1,\,1)$, and the “chain” does not grow any further.</p>
+
+<div class="box method" data-title="a structure theorem by descent">
+  <p>A complete description always consists of the same three steps:</p>
+  <ol>
+    <li><strong>Downward:</strong> from any solution that is not a base solution, the jump gives a strictly smaller solution of the same type.</li>
+    <li><strong>Base cases:</strong> we find where the descent gets stuck (here: $b = 0$; in the warm-up: $x = y$).</li>
+    <li><strong>Upward:</strong> the jump is reversible, so every solution can be obtained from a base case by jumps. The recursive sequence answers the question of “what can be obtained.”</li>
+  </ol>
+  <p>If only <em>existence</em> is asked (“are there infinitely many solutions?”), step 3 with a single base solution is enough. In that case you have to prove that the jump really increases, so that the solutions are pairwise distinct.</p>
+</div>
+
+<h2>Both Roots at Once: IMO 2003/2</h2>
+<p>We do not always have to choose a minimal solution. Sometimes we study both roots at once: we bound the larger one from below and the smaller one from above. Then we squeeze the smaller root between such tight bounds that only one possibility remains.</p>
+
+<div class="box example" data-title="IMO 2003/2">
+  <p><strong>Problem.</strong> Find all pairs $(a,\,b)$ of positive integers for which $\dfrac{a^2}{2ab^2 - b^3 + 1}$ is a positive integer.</p>
+  <p><strong>Solution.</strong> Let $d = 2ab^2 - b^3 + 1$ and let $k = \frac{a^2}{d}$ be a positive integer. Then $d \gt 0$.</p>
+  <p><em>$b = 1$:</em> $d = 2a$ and $k = \frac a2$, which is an integer if and only if $a$ is even: $(a,\,b) = (2l,\,1)$.</p>
+  <p><em>$b \ge 2$:</em> The condition reads $a^2 = k(2ab^2 - b^3 + 1)$, which is a quadratic equation in $a$:</p>
+  $$a^2 - 2kb^2\,a + k(b^3 - 1) = 0.$$
+  <p>Let its two roots be $a_1 \ge a_2$ (one of them is $a$). By Vieta's formulas,</p>
+  $$a_1 + a_2 = 2kb^2, \qquad a_1a_2 = k(b^3 - 1).$$
+  <p>One root is $a$, which is an integer, and the sum $2kb^2$ is also an integer, so the other root is an integer too. Both roots are real, and their sum and product are positive (now $b \ge 2$), so both are positive. Since both are roots of the same equation, $a_i^2 = k(2a_ib^2 - b^3 + 1)$ holds for both with the same $k$; since $a_i^2 \gt 0$ and $k \gt 0$, the denominator is positive for both roots. Now let's bound:</p>
+  <ul>
+    <li>$2a_1 \ge a_1 + a_2 = 2kb^2$, so $a_1 \ge kb^2$, and therefore $a_2 = \frac{k(b^3-1)}{a_1} \le \frac{b^3 - 1}{b^2} \lt b$.</li>
+    <li>$a_2^2 = k(2a_2b^2 - b^3 + 1) \gt 0$, so $2a_2b^2 \gt b^3 - 1$. Both sides are integers, so $2a_2b^2 \ge b^3$, that is, $2a_2 \ge b$.</li>
+  </ul>
+  <p>Thus $\frac b2 \le a_2 \lt b$. If $2a_2 \gt b$, then $2a_2 - b \ge 1$, and</p>
+  $$\begin{aligned}2a_2b^2 - b^3 + 1 &= b^2(2a_2 - b) + 1\\ &\ge b^2 + 1 \gt a_2^2.\end{aligned}$$
+  <p>Then we would have $k = \frac{a_2^2}{2a_2b^2 - b^3 + 1} \lt 1$, a contradiction. So $2a_2 = b$, that is, $b = 2l$ and $a_2 = l$. Then the denominator is $1$, $k = l^2$, and $a_1 = 2kb^2 - a_2 = 8l^4 - l$.</p>
+  <p><strong>Check.</strong> For $(l,\,2l)$: $d = 8l^3 - 8l^3 + 1 = 1$, and the quotient is $l^2$. For $(8l^4 - l,\,2l)$: $d = 64l^6 - 16l^3 + 1 = (8l^3 - 1)^2$ and $a^2 = l^2(8l^3 - 1)^2$, so the quotient is again $l^2$.</p>
+  <p><strong>Answer:</strong> $(2l,\,1)$, $(l,\,2l)$, and $(8l^4 - l,\,2l)$, where $l$ is any positive integer. (For example, $(7,\,2)$ and $(126,\,4)$.)</p>
+  <p><strong>Why does this idea work?</strong> The equation is not symmetric in $a$ and $b$, so we cannot “jump alternately.” A single jump is enough, though: the smaller of the two roots is so small ($a_2 \lt b$) that we could bound the denominator directly.</p>
+</div>
+
+<h2>The Markov Equation</h2>
+<p>Vieta jumping also works with three unknowns. The equation</p>
+$$x^2 + y^2 + z^2 = 3xyz$$
+<p>is quadratic in each of its three unknowns. The jump in $z$ is $z \mapsto z' = 3xy - z = \frac{x^2 + y^2}{z}$, and similarly in $x$ and in $y$. A positive solution yields a positive solution: $z'$ is an integer by the first form and positive by the second. The positive solutions are called <strong>Markov triples</strong>, and their entries <strong>Markov numbers</strong>: $1, 2, 5, 13, 29, 34, 89, 169, 194, 233, 433, \ldots$</p>
+
+<div class="box thm" data-title="Markov">
+  <p>Every solution of $x^2 + y^2 + z^2 = 3xyz$ in positive integers can be obtained from the triple $(1,\,1,\,1)$ by finitely many jumps (and by reordering the entries). There are infinitely many solutions.</p>
+</div>
+<div class="box proof">
+  <p><em>Lemma.</em> If $(x,\,y,\,z)$ is a solution with $x \le y \le z$ and $(x,\,y) \ne (1,\,1)$, then $z' = 3xy - z \lt y$.</p>
+  <p>Let $f(t) = t^2 - 3xy\,t + x^2 + y^2$; its roots are $z$ and $z'$. Then</p>
+  $$\begin{aligned}
+  f(y) &= x^2 + 2y^2 - 3xy^2\\
+  &\le y^2 + 2y^2 - 3xy^2\\
+  &= 3y^2(1 - x) \le 0.
+  \end{aligned}$$
+  <p>Equality could hold only if $x = y$ (first estimate) and $x = 1$ (second estimate), and we have excluded this. So $f(y) \lt 0$, and by the root separation lemma $y$ lies strictly between the two roots. Since $z \ge y$, $z$ is the larger root, and $z' \lt y$.</p>
+  <p><em>Descent.</em> From a solution with $x \le y \le z$, jump in the largest entry. If $(x,\,y) \ne (1,\,1)$, the new triple is $\{z', x, y\}$, and its largest entry is $y$. Since $f(y) \lt 0 = f(z)$, we have $y \ne z$, so $y \lt z$: the largest entry has strictly decreased. So the largest entry, a positive integer, strictly decreases, and the process reaches the case $x = y = 1$ in finitely many steps. Then $2 + z^2 = 3z$, so $z = 1$ or $z = 2$. From the triple $(1,\,1,\,2)$, one more jump ($2 \mapsto 3 - 2 = 1$) leads to the triple $(1,\,1,\,1)$.</p>
+  <p><em>Working backward.</em> The jumps are reversible, so performing the steps in reverse order starting from $(1,\,1,\,1)$, we get back the original triple.</p>
+  <p><em>Infinitely many.</em> In a solution with $x \le y \le z$, the jump in $x$ gives a new entry $3yz - x \ge 3z - z = 2z \gt z$. So this jump always produces a new triple with a larger maximum, and hence there are infinitely many solutions.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 290" role="img" aria-label="The tree of Markov triples from the root (1, 1, 1), four levels deep">
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="270" y1="38" x2="270" y2="68"/>
+      <line x1="270" y1="93" x2="270" y2="123"/>
+      <line x1="262" y1="148" x2="160" y2="178"/>
+      <line x1="278" y1="148" x2="380" y2="178"/>
+      <line x1="140" y1="203" x2="76" y2="236"/>
+      <line x1="160" y1="203" x2="207" y2="236"/>
+      <line x1="380" y1="203" x2="333" y2="236"/>
+      <line x1="400" y1="203" x2="464" y2="236"/>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="currentColor">
+      <text x="270" y="30">(1, 1, 1)</text>
+      <text x="270" y="85">(1, 1, <tspan fill="var(--accent)" font-weight="bold">2</tspan>)</text>
+      <text x="270" y="140">(1, 2, <tspan fill="var(--accent)" font-weight="bold">5</tspan>)</text>
+      <text x="150" y="195">(1, 5, <tspan fill="var(--accent)" font-weight="bold">13</tspan>)</text>
+      <text x="390" y="195">(2, 5, <tspan fill="var(--accent)" font-weight="bold">29</tspan>)</text>
+      <text x="68" y="255">(1, 13, <tspan fill="var(--accent)" font-weight="bold">34</tspan>)</text>
+      <text x="207" y="255">(5, 13, <tspan fill="var(--accent)" font-weight="bold">194</tspan>)</text>
+      <text x="333" y="255">(2, 29, <tspan fill="var(--accent)" font-weight="bold">169</tspan>)</text>
+      <text x="472" y="255">(5, 29, <tspan fill="var(--accent)" font-weight="bold">433</tspan>)</text>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="68" y="280">⋮</text><text x="207" y="280">⋮</text><text x="333" y="280">⋮</text><text x="472" y="280">⋮</text>
+    </g>
+  </svg>
+  <figcaption>The tree of Markov triples (each sorted in increasing order). The new entry produced by the jump is highlighted. For example, from $(1,\,5,\,13)$ the $5$ is replaced by $3\cdot 1\cdot 13 - 5 = 34$, and the $1$ by $3\cdot 5\cdot 13 - 1 = 194$. From $(1,\,2,\,5)$ on, every triple has two “children” and one “parent.”</figcaption>
+</figure>
+
+<details class="more"><summary>Going further: Markov numbers and the uniqueness conjecture</summary>
+  <p>The Russian mathematician Andrey Markov came across this equation in 1879–1880 while studying quadratic forms. It turned out that Markov numbers are closely tied to how well irrational numbers can be approximated by fractions. Among all irrational numbers, the golden ratio $\frac{1+\sqrt5}{2}$ is the one approximated “worst”; it corresponds to the Markov number $1$. The next “worst” number is $\sqrt 2$, which corresponds to $2$, and so on.</p>
+  <p>In 1913 Georg Frobenius conjectured that every Markov number is the largest entry of <em>exactly one</em> sorted Markov triple. For example, $13$ is the maximum only of the triple $(1,\,5,\,13)$. This is the <em>uniqueness conjecture</em>, which is still open more than a hundred years later.</p>
+  <p>Adolf Hurwitz generalized the question: the equation $x^2 + y^2 + z^2 = kxyz$ has positive solutions only for $k = 1$ and $k = 3$. We prove this ourselves in one of the problems.</p>
+</details>
+
+<h2>Advanced Forms of Infinite Descent</h2>
+<p>In the lesson <a href="../6/6-number-theory-07.html">Methods for Diophantine Equations</a> we saw the simple form of descent: a residue argument shows that every unknown is divisible by $p$, and dividing by $p$ gives a new solution. In the language of the <a href="../6/6-combinatorics-06.html">extremal principle</a>, this is the same as choosing the smallest solution. Vieta jumping extends this in several directions.</p>
+
+<div class="box method" data-title="variants of descent">
+  <ol>
+    <li><strong>Descent by division:</strong> $(x,\,y,\,z) \to \left(\frac x3,\,\frac y3,\,\frac z3\right)$. The new solution is a “scaled-down copy” of the original.</li>
+    <li><strong>Descent by jumping:</strong> the new solution is not a multiple of the old one but the partner of a root. The <em>measure</em> (the quantity we decrease) must be chosen well: $a + b$, $\max(a,\,b,\,c)$, $|x| + |y| + |z|$. The point is that it must be a nonnegative integer and the jump must strictly decrease it.</li>
+    <li><strong>Descent to a base case:</strong> the goal is not always a contradiction. If the descent gets stuck at a base case and the jump leaves certain quantities unchanged (invariants: $k$, $\gcd$), then whatever is true for the base case is true for every solution. This is how we proved that $k = \gcd(a,\,b)^2$.</li>
+    <li><strong>Descent within a family of equations:</strong> the parameter may also change from step to step. Dividing by $2$ turns the equation $x^2 + y^2 + z^2 = 2^j xyz$ into the equation with $2^{j+1}$. In such cases the descent step must be stated for the whole <em>family</em>.</li>
+    <li><strong>Combined descent:</strong> Vieta jumping bounds the parameter (e.g., $k \le 4$), and descent by division rules out the few remaining cases (Hurwitz's problem).</li>
+    <li><strong>Jumping upward (construction):</strong> the same step in reverse produces infinitely many solutions. Their distinctness follows from growth.</li>
+  </ol>
+  <p>The two formulations—“minimal counterexample” and “there is no infinite strictly decreasing sequence of positive integers”—are equivalent. In a write-up, the minimal-counterexample form is usually shorter and safer. For structure theorems, however, strong induction (see the proof of the theorem about $v_n$) is the cleanest.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="integrality and sign">
+  <p>The form $a' = \frac{b^2 - k}{a}$ does <em>not</em> by itself imply that $a'$ is an integer. For that you need the form $a' = kb - a$. Conversely, the sum form does not show the sign. Write down both forms, and use each of them explicitly.</p>
+</div>
+<div class="box warn" data-title="minimality holds only within the set">
+  <p>A “smaller solution” is a contradiction only if it belongs to the same set in which we chose the minimum: the same $k$, and every restriction must hold (positivity, $a \ne b$, not a perfect square, etc.). If the set is “positive solutions,” you must prove $a' \gt 0$; $a' \ge 0$ is not enough. The case $0$ must be handled separately.</p>
+</div>
+<div class="box warn" data-title="without loss of generality">
+  <p>“We may assume $a \ge b$” is valid only for a symmetric condition, and you must say so. For a nonsymmetric equation (like IMO 2003/2), we cannot swap the variables. In that case, state precisely which variable you jump in.</p>
+</div>
+<div class="box warn" data-title="jumping in the wrong variable">
+  <p>Always jump in the <em>larger</em> unknown. If $a \ge b$ and we jump in $b$, then $b' = ka - b$ is usually larger, and we move upward. That is good for a construction but not for a descent.</p>
+</div>
+<div class="box warn" data-title="equality and boundary cases">
+  <p>When $a = b$, the “strictly smaller” bound often breaks down (for example, for the equation $x^2 + y^2 + 1 = kxy$ with $x = y$, we get $y' = \frac{x^2+1}{x} \gt x$, so the jump goes upward and the bound $y' \le x$ fails). This case must be examined separately, and so must the case where a denominator would be $0$ (dividing by $a$ when $a = 0$ is possible).</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how do we write it up?">
+  <ol>
+    <li><strong>Name the set.</strong> “Let $S$ be the set of solutions of $x^2 + y^2 = k(xy+1)$ in positive integers, where $k$ is the fixed quotient.” State that $S$ is nonempty.</li>
+    <li><strong>Extremal choice, with justification.</strong> “Choose the element of $S$ with $x + y$ minimal (a nonempty set of positive integers has a least element). By symmetry we may assume $x \ge y$.”</li>
+    <li><strong>The other root in two forms.</strong> Write down the quadratic equation, and from Vieta's formulas both forms: $x' = ky - x = \frac{y^2 - k}{x}$.</li>
+    <li><strong>The three properties as separate items.</strong> Integer; in the allowed range (the $0$ and negative cases separately); strictly smaller. For each, indicate which form you use.</li>
+    <li><strong>Conclusion.</strong> “Thus $(x',\,y) \in S$ and $x' + y \lt x + y$, contradicting our choice.” For a structure theorem: list the base cases and do the upward jump by induction.</li>
+    <li><strong>Check.</strong> If the problem says “find all,” show that the solutions you found really are solutions.</li>
+  </ol>
+  <p>Typical point deductions: the proof of $a' \gt 0$ or of the integrality of $a'$ is missing; $k$ was not fixed before choosing the minimum; the case $a = b$ or $a' = 0$ was left out; for an “infinitely many” claim, it is not shown that the solutions are distinct.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>For positive integers $a$, $b$, the number $\dfrac{a^2 + b^2}{ab}$ is an integer. What can its value be?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Let $k$ be the quotient, and choose the solution with the smallest sum $a + b$, with $a \ge b$. What is the product form of the other root?</p></details>
+  <details class="solution">
+    <p>Let $k = \frac{a^2+b^2}{ab}$, and fix this value. Among the positive solutions of $a^2 + b^2 = kab$, choose one with the smallest sum $a + b$, with $a \ge b$. The other root of the equation $x^2 - kb\,x + b^2 = 0$ is $a' = kb - a = \frac{b^2}{a}$. It is an integer and positive, so $(a',\,b)$ is also a solution. By minimality $a' \ge a$, that is, $b^2 \ge a^2$, so $b \ge a$. Thus $a = b$, and $k = \frac{2a^2}{a^2} = 2$.</p>
+    <p>The value $k = 2$ is attained, for example, by $a = b = 1$. So the answer is: only $2$.</p>
+    <p>(It also works without jumping: if $d = \gcd(a,\,b)$, $a = dp$, $b = dq$, then $pq \mid p^2 + q^2$. Hence $p \mid q^2$, and since $\gcd(p,\,q) = 1$, $p = 1$; similarly $q = 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>The pair $(8,\,30)$ is a solution of the equation $a^2 + b^2 = 4(ab + 1)$. Using a single Vieta jump, find the solution $(30,\,b)$ with $b \gt 30$.</p>
+  <div class="check" data-answer="112" data-label="$b=$"></div>
+  <details class="solution">
+    <p>Check: $64 + 900 = 964 = 4\cdot 241$. Fix the $30$. One root of the equation $x^2 - 4\cdot 30\,x + (900 - 4) = 0$ is $8$, and the other is $4\cdot 30 - 8 = 112$. Indeed: $30^2 + 112^2 = 900 + 12{,}544 = 13{,}444 = 4\cdot(3360 + 1)$. The pair $(30,\,112)$ is the next link of the chain ($0, 2, 8, 30, 112, \ldots$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Without computation (using only the theorem from this lesson), find the value of the quotient $\dfrac{3120^2 + 125^2}{3120\cdot 125 + 1}$, given that it is an integer.</p>
+  <div class="check" data-answer="25"></div>
+  <details class="solution">
+    <p>By the theorem, the quotient is $\gcd(3120,\,125)^2$. Since $3120 = 2^4\cdot 3\cdot 5\cdot 13$ and $125 = 5^3$, the $\gcd$ is $5$, and the quotient is $25$. The descent confirms it: $(3120,\,125) \to (125,\,25\cdot 125 - 3120) = (125,\,5) \to (5,\,25\cdot 5 - 125) = (5,\,0)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>A student wrote up the descent step of IMO 1988/6 like this: “Let $(A,\,B)$ be the solution with minimal sum, $A \ge B$. The other root is $A' = \frac{B^2 - k}{A} \lt \frac{B^2}{A} \le B \le A$, so $(A',\,B)$ is a solution with a smaller sum, a contradiction.” Which statements are left unproved in this argument? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$A'$ is an integer.</li>
+    <li data-correct>$A'$ is positive.</li>
+    <li>$A' \lt A$.</li>
+    <li>$(A',\,B)$ gives the same quotient $k$.</li>
+  </ul>
+  <details class="solution">
+    <p>The bound $A' \lt A$ is there, and it is also true that $(A',\,B)$ is a solution of the same equation (the same $k$). This follows from Vieta's formulas, and the student does use it. What is missing, however, is that $A'$ is an integer: this cannot be seen from the product form; it requires the sum form $A' = kB - A$. Also missing is that $A'$ is positive. The case $A' \le 0$ must be ruled out separately: the negative case by the argument $A'B + 1 \le 0$, and the case $A' = 0$ by noting that then $k = B^2$ is a perfect square. This last case is the heart of the theorem, not a mere formality.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>How many Markov triples $(x,\,y,\,z)$ are there with $x \le y \le z \le 100$?</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>Show that as you move away from the root of the tree (downward in the figure), the largest entry increases. So it is enough to traverse the tree until the maximum exceeds $100$.</p></details>
+  <details class="solution">
+    <p>By Markov's theorem, every triple is in the tree. From a triple with $x \le y \le z$, the jump in $x$ gives the entry $3yz - x \ge 2z \gt z$, and the jump in $y$ gives $3xz - y \ge 3z - z = 2z \gt z$. So the maximum of each “child” is larger than that of its parent. Therefore every ancestor of a triple with maximum at most $100$ also has maximum at most $100$, and it is enough to traverse the branches where the maximum has not yet exceeded $100$.</p>
+    <p>The traversal: $(1,\,1,\,1)$, $(1,\,1,\,2)$, $(1,\,2,\,5)$, $(1,\,5,\,13)$, $(2,\,5,\,29)$, $(1,\,13,\,34)$, $(1,\,34,\,89)$. The other children are already too large: $(5,\,13,\,194)$, $(2,\,29,\,169)$, $(5,\,29,\,433)$, $(13,\,34,\,1325)$, $(1,\,89,\,233)$, $(34,\,89,\,9077)$. The answer: $7$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Prove that the solutions of $x^2 + y^2 + z^2 = xyz$ in positive integers are exactly the triples $(3p,\,3q,\,3r)$, where $(p,\,q,\,r)$ is a Markov triple.</p>
+  <details class="hint"><p>Look at the equation modulo $3$. A perfect square leaves remainder $0$ or $1$ when divided by $3$.</p></details>
+  <details class="solution">
+    <p>Let $(x,\,y,\,z)$ be a positive solution, and let $m$ be the number of entries among $x, y, z$ that are not divisible by $3$. The left-hand side is congruent to $m$ modulo $3$, because the square of a number not divisible by $3$ leaves remainder $1$, and the other squares leave remainder $0$.</p>
+    <ul>
+      <li>If $m = 3$, the left-hand side is $\equiv 0$, but the right-hand side $xyz$ is not divisible by $3$, a contradiction.</li>
+      <li>If $m = 1$ or $2$, the left-hand side is $\equiv 1$ or $2$, but the right-hand side is divisible by $3$ (one of its factors is divisible by $3$), a contradiction.</li>
+    </ul>
+    <p>So $m = 0$: $x = 3p$, $y = 3q$, $z = 3r$. Substituting gives $9(p^2 + q^2 + r^2) = 27pqr$, that is, $p^2 + q^2 + r^2 = 3pqr$, so $(p,\,q,\,r)$ is a Markov triple. Conversely, if $(p,\,q,\,r)$ is a Markov triple, the same computation run backward shows that $(3p,\,3q,\,3r)$ is a solution. So the smallest solution is $(3,\,3,\,3)$, followed by $(3,\,3,\,6)$ and $(3,\,6,\,15)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>For which positive integers $a$ is $\dfrac{a^2 + 64}{8a + 1}$ an integer? (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="2;30;512"></div>
+  <details class="hint"><p>The quotient is $\gcd(a,\,8)^2$, and the solution pair consists of two neighboring terms of the corresponding chain. Which chain contains $8$?</p></details>
+  <details class="solution">
+    <p>Let $k = \frac{a^2 + 8^2}{8a + 1}$ be an integer. By the theorem from this lesson, $k = c^2$, where $c = \gcd(a,\,8) \in \{1, 2, 4, 8\}$. In the case $c = 1$ ($k = 1$), the only solutions are $(1,\,0)$ and $(1,\,1)$, and neither contains $8$. If $c \ge 2$, then by the structure theorem the sorted pair consists of two neighboring terms of the chain $u_0 = 0$, $u_1 = c$, $u_{n+1} = c^2u_n - u_{n-1}$, and $8$ must be among them:</p>
+    <ul>
+      <li>$c = 2$: $0, 2, 8, 30, 112, \ldots$; the neighbors of $8$ are $2$ and $30$, so $a = 2$ or $a = 30$.</li>
+      <li>$c = 4$: $0, 4, 64, \ldots$; $8$ does not appear (the chain is strictly increasing).</li>
+      <li>$c = 8$: $0, 8, 512, \ldots$; the neighbors of $8$ are $0$ (not positive) and $512$, so $a = 512$.</li>
+    </ul>
+    <p>Check: $\frac{68}{17} = 4$, $\frac{964}{241} = 4$, $\frac{262{,}208}{4097} = 64$. The solutions: $a = 2$, $30$, $512$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic">
+  <p>How many pairs $(a,\,b)$ of positive integers are there with $a \le b \le 1000$, $a \mid b^2 + 1$, and $b \mid a^2 + 1$?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>Show that $\gcd(a,\,b) = 1$, and deduce that $ab \mid a^2 + b^2 + 1$. What can the quotient be?</p></details>
+  <details class="solution">
+    <p>If $d \mid a$ and $d \mid b$, then $d \mid b^2 + 1$ and $d \mid b^2$, so $d \mid 1$; hence $\gcd(a,\,b) = 1$. Since $a \mid b^2 + 1$, we have $a \mid a^2 + b^2 + 1$. Similarly, $b \mid a^2 + b^2 + 1$. Two relatively prime numbers both divide it, so their product does too: $ab \mid a^2 + b^2 + 1$. By the warm-up example, the quotient can only be $3$, and the solutions of $x^2 + y^2 + 1 = 3xy$ are the neighboring pairs $(v_n,\,v_{n+1})$.</p>
+    <p>Conversely, if $v_{n}^2 + v_{n+1}^2 + 1 = 3v_nv_{n+1}$, then $v_n \mid v_{n+1}^2 + 1$ and $v_{n+1} \mid v_n^2 + 1$. So the pairs we are looking for are exactly the pairs of neighboring terms:</p>
+    $$\begin{gathered}(1,\,1),\ (1,\,2),\ (2,\,5),\ (5,\,13),\\ (13,\,34),\ (34,\,89),\ (89,\,233),\ (233,\,610).\end{gathered}$$
+    <p>The next pair, $(610,\,1597)$, already exceeds $1000$. The answer: $8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof, classic">
+  <p>Let $a, b, c$ be positive integers, and suppose that $0 \lt a^2 + b^2 - abc \le c$. Prove that $a^2 + b^2 - abc$ is a perfect square. (IMO 1988/6 is the special case $c = k$ of this.)</p>
+  <details class="hint"><p>Fix $c$ and the value $k = a^2 + b^2 - abc$, and repeat the proof of IMO 1988/6. Where do you need the condition $k \le c$?</p></details>
+  <details class="solution">
+    <p>Let $k = a^2 + b^2 - abc$, and suppose, for contradiction, that $k$ is not a perfect square. For fixed $c$ and $k$, let $S$ be the set of solutions of $x^2 + y^2 - cxy = k$ in positive integers. It is nonempty. Choose its element $(A,\,B)$ with minimal sum $A + B$, with $A \ge B$ (symmetry). The other root is</p>
+    $$A' = cB - A = \frac{B^2 - k}{A}.$$
+    <ul>
+      <li>$A'$ is an integer, and $A' \ne 0$, since otherwise $k = B^2$.</li>
+      <li>$A' \gt 0$: if $A' \le -1$, then $-A'Bc \ge Bc \ge c \ge k$, and so $A'^2 + B^2 - cA'B \gt k$, since $A'^2 + B^2 \gt 0$. This is a contradiction. (This is where we need the condition $k \le c$.)</li>
+      <li>$A' \lt \frac{B^2}{A} \le B \le A$ (this is where we need the condition $k \gt 0$).</li>
+    </ul>
+    <p>So $(A',\,B) \in S$ has a smaller sum, a contradiction. Hence $k$ is a perfect square.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="classic">
+  <p>For positive integers $a$, $b$ with $ab \gt 1$, the number $\dfrac{a^2 + b^2}{ab - 1}$ is an integer. What can its value be?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>In the minimal solution both roots are at least $b$, so $f(b) \ge 0$. Use this to show that $b = 1$. It also helps that $a^2 + b^2 \ge 2ab$, so the quotient is greater than $2$.</p></details>
+  <details class="solution">
+    <p>Let $k = \frac{a^2+b^2}{ab-1}$. This is a positive integer; in fact, $k \gt \frac{a^2+b^2}{ab} \ge 2$, because $a^2 + b^2 - 2ab = (a-b)^2 \ge 0$. So $k \ge 3$.</p>
+    <p>For fixed $k$, choose the positive solution of $x^2 + y^2 = k(xy - 1)$ with minimal sum; from now on denote it by $(a,\,b)$, with $a \ge b$. Let $f(x) = x^2 - kb\,x + (b^2 + k)$. Its roots are $a$ and $a' = kb - a = \frac{b^2 + k}{a}$, which is a positive integer. The pair $(a',\,b)$ is also a solution ($a'b - 1 = \frac{a'^2 + b^2}{k} \gt 0$, so $a'b \gt 1$), so by minimality $a' \ge a$. Then $b \le a \le a'$, that is, $b$ is not greater than either root, so</p>
+    $$f(b) = (b - a)(b - a') \ge 0.$$
+    <p>On the other hand, $f(b) = (2 - k)b^2 + k$, so $k(b^2 - 1) \le 2b^2$. Since $k \ge 3$, this gives $3(b^2 - 1) \le 2b^2$, that is, $b^2 \le 3$, so $b = 1$.</p>
+    <p>Then $k = \frac{a^2 + 1}{a - 1}$ ($a \ge 2$). Since $a^2 + 1 = (a - 1)(a + 1) + 2$, we get $a - 1 \mid 2$, that is, $a = 2$ or $a = 3$. In both cases $k = 5$ ($\frac51 = \frac{10}{2} = 5$). The minimal solution belongs to the same $k$, so $k = 5$.</p>
+    <p>The answer: only $5$. (For example, $(1,\,2)$, $(1,\,3)$, $(2,\,9)$, $(3,\,14)$, and $(9,\,43)$ are such pairs.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="Hurwitz, classic">
+  <p>For which positive integers $k$ does the equation $x^2 + y^2 + z^2 = kxyz$ have a solution in positive integers? (Enter all of them, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;3"></div>
+  <details class="hint"><p>In the minimal solution ($x \le y \le z$), the jump in $z$ cannot decrease. This gives $z^2 \le x^2 + y^2$, and from there $kx \le 4$. Rule out the cases $k = 2$ and $k = 4$ using parity and descent by division.</p></details>
+  <details class="solution">
+    <p><em>Step 1: $k \le 4$.</em> For fixed $k$, let $(x,\,y,\,z)$ be the positive solution with minimal sum, $x \le y \le z$. The jump in $z$, $z' = kxy - z = \frac{x^2 + y^2}{z}$, is a positive integer, so by minimality $z' \ge z$, that is, $z^2 \le x^2 + y^2 \le 2y^2$. On the other hand,</p>
+    $$kxyz = x^2 + y^2 + z^2 \le 3z^2,$$
+    <p>so $kxy \le 3z$. Squaring and using $z^2 \le 2y^2$, we get $k^2x^2y^2 \le 9z^2 \le 18y^2$, that is, $(kx)^2 \le 18$, and so $kx \le 4$. Hence $k \le 4$.</p>
+    <p><em>Step 2: $k \ne 2, 4$.</em> We show that if $x^2 + y^2 + z^2 = 2^j xyz$ for some $j \ge 1$, then $x, y, z$ are all even. The right-hand side is even, so the number of odd entries is $0$ or $2$. If two are odd, the left-hand side is $\equiv 1 + 1 + 0 = 2 \pmod 4$. On the right-hand side, however, $xyz$ is even, so $2^j xyz$ is divisible by $4$, a contradiction. So all three are even, and dividing by $2$ gives $x_1^2 + y_1^2 + z_1^2 = 2^{j+1}x_1y_1z_1$. This is an equation of the same form. If there were a positive solution, halving the one with the smallest sum $x + y + z$ (allowing all exponents $j \ge 1$) would give a smaller one, a contradiction. So the cases $k = 2$ ($j = 1$) and $k = 4$ ($j = 2$) have no positive solutions.</p>
+    <p><em>Step 3: existence.</em> $k = 1$: $(3,\,3,\,3)$, since $27 = 27$. $k = 3$: $(1,\,1,\,1)$. The answer: $k = 1$ and $k = 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="IMO 2007/5 (ISL 2007 N6)">
+  <p>Let $a$ and $b$ be positive integers, and suppose that $4ab - 1 \mid (4a^2 - 1)^2$. Prove that $a = b$.</p>
+  <details class="hint"><p>First show that $4ab - 1 \mid (a - b)^2$. (Multiply by $b^2$ and use $4ab \equiv 1$.) Then apply Vieta jumping to the equation $(a - b)^2 = k(4ab - 1)$.</p></details>
+  <details class="solution">
+    <p><em>Reformulation.</em> Let $n = 4ab - 1$. Modulo $n$ we have $4ab \equiv 1$, so $4a^2b = a\cdot 4ab \equiv a$. Therefore</p>
+    $$\begin{aligned}b^2(4a^2 - 1)^2 &= (4a^2b - b)^2\\ &\equiv (a - b)^2 \pmod n.\end{aligned}$$
+    <p>Since $n \mid (4a^2 - 1)^2$, we have $n \mid b^2(4a^2-1)^2$, and so $n \mid (a - b)^2$.</p>
+    <p><em>Vieta jumping.</em> Suppose, for contradiction, that $a \ne b$. Then $(a - b)^2 = k(4ab - 1)$ for some integer $k \ge 1$. Fix $k$, and let $S$ be the set of pairs of positive integers satisfying</p>
+    $$(x - y)^2 = k(4xy - 1),\quad x \ne y.$$
+    <p>It is nonempty and symmetric. Let $(A,\,B) \in S$ have minimal sum, with $A \gt B$. Expanding:</p>
+    $$A^2 - (4k + 2)B\,A + (B^2 + k) = 0.$$
+    <p>The other root is $A' = (4k+2)B - A = \frac{B^2 + k}{A}$. It is an integer and positive. Moreover, $A' \ne B$, since $A' = B$ would give $0 = k(4B^2 - 1) \gt 0$. So $(A',\,B) \in S$, and by minimality $A' \ge A$, that is, $B^2 + k \ge A^2$, so $k \ge (A - B)(A + B)$. Substituting this:</p>
+    $$\begin{aligned}
+    (A - B)^2 &= k(4AB - 1)\\
+    &\ge (A-B)(A+B)(4AB - 1).
+    \end{aligned}$$
+    <p>Dividing by $A - B \gt 0$: $A - B \ge (A + B)(4AB - 1) \ge A + B \gt A - B$, a contradiction. Hence $a = b$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Vieta jumping:</strong> if the equation is quadratic in $x$ (with leading coefficient $1$), then from a solution $(x,\,y)$ we get another solution $(x',\,y)$, where $x + x' = -B(y)$ and $xx' = C(y)$. The sum form gives integrality; the product form gives size and sign.</li>
+    <li><strong>Minimal solution:</strong> fix the parameter ($k$), choose the solution with the smallest sum $a + b$, with $a \ge b$, and jump in the larger one. Prove that the new root is an integer, lies in the allowed range, and is strictly smaller.</li>
+    <li><strong>Root separation:</strong> $f(t) \lt 0 \iff t$ lies between the roots. This is how we show that the smaller root is less than $b$.</li>
+    <li><strong>IMO 1988/6:</strong> $ab + 1 \mid a^2 + b^2 \Rightarrow \frac{a^2+b^2}{ab+1} = \gcd(a,\,b)^2$. The descent stops at the pair $(c,\,0)$.</li>
+    <li><strong>Families of solutions:</strong> jumping upward from the base case gives a recursive chain: $u_{n+1} = ku_n - u_{n-1}$. Since the jump is reversible, these are all the solutions.</li>
+    <li><strong>The Markov equation:</strong> every solution of $x^2 + y^2 + z^2 = 3xyz$ can be obtained from $(1,\,1,\,1)$. The solutions form an infinite tree.</li>
+    <li><strong>Advanced descent:</strong> a well-chosen measure (sum, maximum); descent to a base case with invariants; families of equations; combining descent by jumping with descent by division.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

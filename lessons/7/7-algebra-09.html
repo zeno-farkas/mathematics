@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequences and Recurrences at the Olympiad Level</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-09">
+<main class="lesson">
+
+<h1>Sequences and Recurrences at the Olympiad Level</h1>
+<p class="lead">Olympiad problems on sequences are mostly about nonlinear recurrences, and the question is usually why every term is an integer, roughly how large the $n$th term is, or what the sequence does “in the long run.” In this lesson we practice the four main weapons: <em>linearization</em> (finding the linear recurrence hiding behind a nonlinear one), the connection between sequences and polynomials (Chebyshev polynomials), <em>asymptotic estimates</em>, and arguments by <em>periodicity and infinite descent</em>. At the end we look at how a recurrence can manufacture infinitely many solutions.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let $a_1 = a_2 = 1$ and
+$$a_{n+1} = \frac{a_n^2 + 1}{a_{n-1}} \qquad (n \ge 2).$$
+The first terms are $1,\ 1,\ 2,\ 5,\ 13,\ 34,\ 89,\ 233,\ 610, \ldots$ At each step we divide a perfect square plus one by the term two places back, and so far the division has always come out even. Is this a coincidence? If not, what is the reason?</p>
+<p>Now look at a similar sequence. Let $x_0 = 1$ and
+$$x_{n+1} = \frac{1 + x_0^2 + x_1^2 + \dots + x_n^2}{n+1}.$$
+The first terms are $2,\ 3,\ 5,\ 10,\ 28,\ 154, \ldots$, and this sequence consists entirely of integers all the way up to $x_{42}$. But $x_{43}$ is <em>not</em> an integer. Even after forty-two pieces of “evidence,” the conjecture would have been false. So a pattern proves nothing: we need a <em>structural reason</em>. For the first sequence there is such a reason, and that is exactly what we are going to find.</p>
+
+<div class="box history">
+  <p>The second sequence is named after the German mathematician Fritz Göbel. Its terms grow doubly exponentially ($x_{43}$ has more than a hundred billion digits), so the fact that the $43$rd term is not an integer was verified not by direct computation but with remainders. Richard Guy called the phenomenon that false patterns look regular in small cases “the strong law of small numbers.”</p>
+</div>
+
+<h2>Linearization: The Linear Recurrence behind a Nonlinear One</h2>
+<p>We know everything about <a href="../6/6-algebra-08.html">linear recurrences</a>: they have an explicit formula, and if the coefficients and the initial terms are integers, the terms are obviously integers. Nonlinear recurrences, on the other hand, are hard. So the first idea is always to hope that the nonlinear recurrence is just a linear recurrence in disguise.</p>
+
+<div class="box thm" data-title="the invariant $\frac{a_{n+1} + a_{n-1}}{a_n}$">
+  <p>Let $(a_n)$ be a sequence of nonzero real numbers, and suppose there is a constant $c$ such that
+  $$a_{n+1}a_{n-1} - a_n^2 = c \qquad \text{for all } n \ge 2.$$
+  Then the ratio $\dfrac{a_{n+1} + a_{n-1}}{a_n}$ is also constant ($n \ge 2$). If its value is $k$, then
+  $$a_{n+1} = k\,a_n - a_{n-1} \qquad (n \ge 2).$$</p>
+</div>
+<div class="box proof">
+  <p>Let $n \ge 3$. Writing the condition for $n$ and for $n-1$,
+  $$a_{n+1}a_{n-1} - a_n^2 = c = a_n a_{n-2} - a_{n-1}^2.$$
+  Rearrange so that the products containing $a_{n-1}$ are on one side and those containing $a_n$ are on the other:
+  $$a_{n+1}a_{n-1} + a_{n-1}^2 = a_n^2 + a_n a_{n-2},$$
+  that is, $a_{n-1}\,(a_{n+1} + a_{n-1}) = a_n\,(a_n + a_{n-2})$. Divide both sides by the nonzero product $a_{n-1}a_n$:
+  $$\frac{a_{n+1} + a_{n-1}}{a_n} = \frac{a_n + a_{n-2}}{a_{n-1}}.$$
+  So the value of the ratio does not change when we step from $n$ to $n-1$; hence it is constant from $n = 2$ on.</p>
+</div>
+
+<p>The statement also has a converse: linear recurrences of the form $a_{n+1} = k\,a_n - a_{n-1}$ always come with such a constant quadratic invariant. (In general, for $a_{n+1} = p\,a_n + q\,a_{n-1}$ we have $D_{n+1} = -q\cdot D_n$, so $D_n$ is constant only when $q = -1$. For the Fibonacci sequence $q = 1$, so the sign alternates: this is Cassini's identity, $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$.)</p>
+
+<div class="box lemma" data-title="the converse">
+  <p>If $a_{n+1} = k\,a_n - a_{n-1}$ for all $n \ge 2$, then $D_n = a_{n+1}a_{n-1} - a_n^2$ is constant: $D_n = D_2 = a_3a_1 - a_2^2$.</p>
+</div>
+<div class="box proof">
+  <p>By the recurrence, $a_{n+2} + a_n = k\,a_{n+1}$ and $a_{n+1} + a_{n-1} = k\,a_n$. Hence
+  $$\begin{aligned}D_{n+1} - D_n &= a_n(a_{n+2} + a_n)\\ &\quad - a_{n+1}(a_{n+1} + a_{n-1})\\ &= a_n\cdot k a_{n+1} - a_{n+1}\cdot k a_n\\ &= 0.\end{aligned}$$
+  (In the first line we grouped the terms of $D_{n+1} = a_{n+2}a_n - a_{n+1}^2$ and $D_n = a_{n+1}a_{n-1} - a_n^2$.)</p>
+</div>
+
+<div class="box example" data-title="the introductory sequence">
+  <p><strong>Problem.</strong> $a_1 = a_2 = 1$ and $a_{n+1} = \dfrac{a_n^2 + 1}{a_{n-1}}$. Prove that every term is an integer.</p>
+  <p><strong>Step 1: the sequence is well defined.</strong> By induction every term is positive: if $a_{n-1}, a_n \gt 0$, then $a_{n+1} = (a_n^2 + 1)/a_{n-1} \gt 0$. So we never divide by zero, and the hypothesis of the theorem ($a_n \ne 0$) holds.</p>
+  <p><strong>Step 2: the linear recurrence.</strong> Rearranging the definition gives $a_{n+1}a_{n-1} - a_n^2 = 1$, so by the theorem $\frac{a_{n+1} + a_{n-1}}{a_n}$ is constant. We get its value from the first triple ($a_3 = 2$):
+  $$k = \frac{a_3 + a_1}{a_2} = \frac{2 + 1}{1} = 3,$$
+  so $a_{n+1} = 3a_n - a_{n-1}$.</p>
+  <p><strong>Step 3: integrality.</strong> $a_1, a_2$ are integers, and if $a_{n-1}, a_n$ are integers, then so is $a_{n+1} = 3a_n - a_{n-1}$. By induction every term is an integer.</p>
+  <p><strong>Bonus.</strong> The characteristic equation is $r^2 - 3r + 1 = 0$, with roots $\frac{3 \pm \sqrt5}{2} = \varphi^{\pm 2}$, where $\varphi = \frac{1+\sqrt5}{2}$. In fact the sequence consists of every other term of the Fibonacci sequence: $a_n = F_{2n-3}$ ($n \ge 2$), that is, $a_2, a_3, a_4, a_5, \ldots = 1, 2, 5, 13, \ldots = F_1, F_3, F_5, F_7, \ldots$ (If we extend the Fibonacci sequence backward, $F_{-1} = F_1 - F_0 = 1$, so $a_1 = F_{-1}$ holds as well.)</p>
+  <p><strong>What should we watch out for?</strong> The order matters: first we prove that no term is $0$ (otherwise we could not divide in the proof of the theorem), and only then do we use the theorem. We compute $k$ from the very first triple for which the condition already holds.</p>
+</div>
+
+<p>The second common disguise is a recurrence with a <em>square root</em>. Here, after squaring, we are left with a quadratic relation that is symmetric in neighboring terms, and Vieta's formulas do the rest.</p>
+
+<div class="box example" data-title="the Vieta pair">
+  <p><strong>Problem</strong> (classic). $a_0 = 0$ and $a_{n+1} = 2a_n + \sqrt{3a_n^2 + 1}$. Prove that every term is an integer.</p>
+  <p><strong>Experiment.</strong> $a_1 = 0 + 1 = 1$, $a_2 = 2 + \sqrt4 = 4$, $a_3 = 8 + \sqrt{49} = 15$, $a_4 = 30 + \sqrt{676} = 56$. So far there has always been a perfect square under the root. We can also guess a linear recurrence: $15 = 4\cdot 4 - 1$, $56 = 4\cdot 15 - 4$.</p>
+  <p><strong>Monotonicity.</strong> By induction $a_n \ge 0$, and $a_{n+1} \ge 2a_n + 1 \gt a_n$, so the sequence is strictly increasing.</p>
+  <p><strong>Squaring.</strong> By the definition, $a_{n+1} - 2a_n = \sqrt{3a_n^2 + 1}$. Squaring and rearranging,
+  $$a_{n+1}^2 - 4a_na_{n+1} + a_n^2 - 1 = 0. \qquad (\ast)$$
+  This relation is <em>symmetric</em> in $a_n$ and $a_{n+1}$. Write $(\ast)$ for $n-1$ as well ($n \ge 1$): $a_n^2 - 4a_{n-1}a_n + a_{n-1}^2 - 1 = 0$. The two equalities say that both $a_{n+1}$ and $a_{n-1}$ are roots of the quadratic equation
+  $$x^2 - 4a_n\,x + (a_n^2 - 1) = 0.$$
+  Since $a_{n-1} \lt a_{n+1}$, these two numbers are the two <em>distinct</em> roots of the equation, so by Vieta's formulas
+  $$a_{n+1} + a_{n-1} = 4a_n,$$
+  that is, $a_{n+1} = 4a_n - a_{n-1}$ for all $n \ge 1$.</p>
+  <p><strong>Conclusion.</strong> $a_0 = 0$ and $a_1 = 1$ are integers, and the linear recurrence turns integers into integers. As a by-product, we also get that $\sqrt{3a_n^2 + 1} = a_{n+1} - 2a_n$ is an integer, that is, $3a_n^2 + 1$ is a perfect square for every $n$.</p>
+  <p><strong>Why does it work?</strong> Squaring eliminates the root and leaves a quadratic relation in which the roles of the two neighboring terms can be swapped. Then $a_{n-1}$ and $a_{n+1}$ are the two roots of the same quadratic equation, and this yields a linear recurrence for the sum of the roots.</p>
+</div>
+
+<div class="box warn" data-title="the two roots must be distinct">
+  <p>In the Vieta argument it is crucial that $a_{n-1} \ne a_{n+1}$. If the two numbers could be equal, the fact that both are roots would tell us nothing about the sum of the roots: both could be the same root. That is why we need monotonicity first: the square root is nonnegative, so $a_{n+1} \ge 2a_n + 1 \gt a_n$, that is, $a_{n+1}$ is the larger root of the equation and $a_{n-1}$ is the smaller one.</p>
+  <p>Squaring here is only an <em>implication</em>: $(\ast)$ follows from the definition, so extraneous roots cannot cause trouble. We would have to watch the sign only if we wanted to go backward and prove that a sequence given by a linear recurrence satisfies the square-root recurrence.</p>
+</div>
+
+<div class="box method" data-title="how to linearize">
+  <ol>
+    <li><strong>Experiment.</strong> Compute the first $6\text{–}8$ terms and look for a relation of the form $a_{n+1} = p\,a_n + q\,a_{n-1}$. Two unknowns need two equations, and the third and fourth triples are good for checking.</li>
+    <li><strong>Quadratic invariant.</strong> If the recurrence has the form $a_{n+1}a_{n-1} = a_n^2 + c$, then by the theorem above $\frac{a_{n+1} + a_{n-1}}{a_n}$ is constant.</li>
+    <li><strong>Vieta pair.</strong> If there is a symmetric quadratic relation between neighboring terms, then $a_{n-1}$ and $a_{n+1}$ are the two roots of the same equation.</li>
+    <li><strong>Substitution.</strong> $a_n = \cos\theta_n$ (if $2a^2 - 1$ appears), $a_n = \frac12\bigl(x_n + \frac1{x_n}\bigr)$, $a_n = \tan\theta_n$ (if you recognize the shape of the tangent addition formula), $a_n = \frac{u_n}{v_n}$ (for a linear fractional recurrence), $b_n = \log_2 a_n$ (for a multiplicative recurrence: in the sequence $a_{n+1} = a_na_{n-1}$, $a_1 = a_2 = 2$, $\log_2 a_n$ is exactly $F_n$).</li>
+  </ol>
+</div>
+
+<p>The linear fractional case deserves a short example, because the method is general: we linearize a recurrence $a_{n+1} = \frac{p a_n + q}{r a_n + s}$ by looking for the term as the quotient of a numerator and a denominator.</p>
+
+<div class="box example" data-title="a linear fractional recurrence">
+  <p><strong>Problem.</strong> $a_1 = 1$ and $a_{n+1} = \dfrac{a_n + 2}{a_n + 1}$. Find an explicit formula for $a_n$.</p>
+  <p><strong>Solution.</strong> Let $u_1 = v_1 = 1$ and
+  $$u_{n+1} = u_n + 2v_n, \qquad v_{n+1} = u_n + v_n.$$
+  By induction $u_n, v_n \gt 0$ and $a_n = \frac{u_n}{v_n}$: if this holds for $n$, then
+  $$a_{n+1} = \frac{\frac{u_n}{v_n} + 2}{\frac{u_n}{v_n} + 1} = \frac{u_n + 2v_n}{u_n + v_n} = \frac{u_{n+1}}{v_{n+1}}.$$
+  The pair $(u_n,\, v_n)$ follows a linear recurrence. A clever observation: $(u_n + v_n\sqrt2)(1 + \sqrt2) = (u_n + 2v_n) + (u_n + v_n)\sqrt2 = u_{n+1} + v_{n+1}\sqrt2$, so $u_n + v_n\sqrt2 = (1+\sqrt2)^n$, and likewise $u_n - v_n\sqrt2 = (1-\sqrt2)^n$. Hence
+  $$a_n = \sqrt2\cdot\frac{(1+\sqrt2)^n + (1-\sqrt2)^n}{(1+\sqrt2)^n - (1-\sqrt2)^n}.$$
+  Since $\abs{1 - \sqrt2} \lt 1 \lt 1 + \sqrt2$, the fraction tends to $1$, so $a_n \to \sqrt2$. (The terms $1,\ 1.5,\ 1.4,\ 1.41\overline{6},\ \ldots$ are the well-known rational approximations of $\sqrt2$.)</p>
+</div>
+
+<h2>Integrality</h2>
+<p>In problems of the type “prove that every term is an integer,” the recurrence involves a division or a square root, and at first glance nothing guarantees that the result is an integer. The possible routes:</p>
+
+<div class="box method" data-title="why an integer?">
+  <ol>
+    <li><strong>Linearization</strong> (the previous section): if the sequence follows a linear recurrence with integer coefficients and starts with integers, we are done.</li>
+    <li><strong>An explicit formula with conjugates:</strong> for example, $\frac{(2+\sqrt3)^n + (2-\sqrt3)^n}{2}$ is an integer, because it follows the recurrence $c_{n+1} = 4c_n - c_{n-1}$ (the characteristic roots are $2 \pm \sqrt3$), and $c_0 = 1$, $c_1 = 2$. This is useful in reverse, too: if an explicit formula is built from conjugate pairs, then there is a linear recurrence behind it.</li>
+    <li><strong>A stronger statement by induction:</strong> often it is not enough to assume that the terms so far are integers; we need more, for example that two neighboring terms are relatively prime, or that some auxiliary quantity is also an integer. Then the inductive hypothesis covers the whole package.</li>
+    <li><strong>A periodic “invariant”:</strong> even if the ratio $\frac{a_{n+1} + a_{n-1}}{a_n}$ is not constant, it may still be periodic, and that is enough too (see the next example).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a third-order recurrence with a periodic coefficient">
+  <p><strong>Problem</strong> (classic). $a_1 = a_2 = a_3 = 1$ and $a_{n+3}\,a_n = a_{n+2}\,a_{n+1} + 1$ ($n \ge 1$). Prove that every term is an integer.</p>
+  <p><strong>Experiment.</strong> $1,\allowbreak\ 1,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ 3,\allowbreak\ 7,\allowbreak\ 11,\allowbreak\ 26,\allowbreak\ 41,\allowbreak\ 97,\allowbreak\ 153,\allowbreak\ 362, \ldots$ Let's try the ratio from the theorem above. The values of $\frac{a_{n+1} + a_{n-1}}{a_n}$ for $n = 2, 3, 4, 5, 6$ are $\frac{1 + 1}{1} = 2$, $\frac{2 + 1}{1} = 3$, $\frac{3 + 1}{2} = 2$, $\frac{7 + 2}{3} = 3$, $\frac{11 + 3}{7} = 2$. The ratio is not constant, but it alternates between $2$ and $3$!</p>
+  <p><strong>Proof.</strong> First, every term is positive (by induction, as before), so the recurrence makes sense. Writing the condition for $n$ and for $n-1$ ($n \ge 2$):
+  $$\begin{aligned}a_{n+3}a_n - a_{n+2}a_{n+1} &= 1,\\ a_{n+2}a_{n-1} - a_{n+1}a_n &= 1.\end{aligned}$$
+  So the two left-hand sides are equal. Rearranging, $a_n(a_{n+3} + a_{n+1}) = a_{n+2}(a_{n+1} + a_{n-1})$. Introduce the notation $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$ ($m \ge 2$). Dividing the previous equality by $a_na_{n+2}$,
+  $$b_{n+2} = \frac{a_{n+3} + a_{n+1}}{a_{n+2}} = \frac{a_{n+1} + a_{n-1}}{a_n} = b_n.$$
+  So the sequence $(b_m)$ is periodic with period $2$: $b_m = b_2 = 2$ if $m$ is even, and $b_m = b_3 = 3$ if $m$ is odd. That is,
+  $$a_{m+1} = \begin{cases} 2a_m - a_{m-1}, & m \text{ even},\\ 3a_m - a_{m-1}, & m \text{ odd}.\end{cases}$$
+  From this, by induction (two initial values, $a_1 = a_2 = 1$, and the step above for $m \ge 2$), every term is an integer.</p>
+  <p><strong>Takeaway.</strong> The invariant does not have to be guessed: it emerges from the difference of <em>two consecutive</em> instances of the recurrence. If a $1$ or some other constant appears on the right-hand side, subtracting the two equalities or setting them equal makes the constant drop out, and what remains can be factored.</p>
+</div>
+
+<div class="box warn" data-title="ten terms are not a proof">
+  <p>The lesson of Göbel's sequence: computing the first few (even forty-two!) terms of a sequence only gives a conjecture. Full credit requires a proof: a linear recurrence, an explicit formula, or a stronger statement proved by induction.</p>
+</div>
+
+<h2>Sequences and Polynomials: Chebyshev Polynomials</h2>
+<p>If $x \ne 0$ and $t = x + \frac1x$, then $x^2 + \frac1{x^2} = t^2 - 2$ and $x^3 + \frac1{x^3} = t^3 - 3t$. We have already seen this with <a href="../6/6-algebra-01.html">symmetric expressions</a>. Now we state the general rule in the language of recurrences.</p>
+
+<div class="box thm" data-title="$x^n + x^{-n}$ as a polynomial in $x + \frac1x$">
+  <p>Let $x \ne 0$, $t = x + \frac1x$, and $s_n = x^n + \frac{1}{x^n}$. Then $s_0 = 2$, $s_1 = t$, and
+  $$s_{n+1} = t\,s_n - s_{n-1} \qquad (n \ge 1).$$
+  Consequently $s_n = P_n(t)$, where the polynomials $P_n$ are given by the recurrence $P_0 = 2$, $P_1 = t$, $P_{n+1} = tP_n - P_{n-1}$; for $n \ge 1$, $P_n$ has integer coefficients, degree $n$, and leading coefficient $1$.</p>
+</div>
+<div class="box proof">
+  <p>Multiplying out, $\left(x^n + \frac{1}{x^n}\right)\left(x + \frac1x\right) = x^{n+1} + \frac{1}{x^{n+1}} + x^{n-1} + \frac{1}{x^{n-1}}$, that is, $t\,s_n = s_{n+1} + s_{n-1}$. The statement about the $P_n$ follows by induction: if $P_{n-1}$ and $P_n$ have integer coefficients, their degrees are $n-1$ and $n$, and $P_n$ has leading coefficient $1$, then $tP_n - P_{n-1}$ has integer coefficients, degree $n+1$, and leading coefficient $1$. (In the case $n = 1$, $P_0 = 2$ is a constant, which does not spoil the degree either.)</p>
+</div>
+<p>The first few: $P_2 = t^2 - 2$, $P_3 = t^3 - 3t$, $P_4 = t^4 - 4t^2 + 2$, $P_5 = t^5 - 5t^3 + 5t$. An immediate consequence: <em>if $x + \frac1x$ is an integer, then $x^n + \frac1{x^n}$ is an integer for every $n$.</em></p>
+
+<p>Now comes the twist. By the cosine addition formula, $\cos(n\theta \pm \theta) = \cos n\theta\cos\theta \mp \sin n\theta\sin\theta$. Adding the two equalities, the sine terms cancel:
+$$\cos(n+1)\theta + \cos(n-1)\theta = 2\cos\theta\cdot\cos n\theta.$$
+This is the same recurrence as before, only with $2\cos\theta$ in place of $t$. (Indeed: if $x$ were a complex number with $x + \frac1x = 2\cos\theta$, then $x^n + \frac1{x^n} = 2\cos n\theta$; however, we will not take this route.)</p>
+
+<div class="box def" data-title="Chebyshev polynomials">
+  <p>The <strong>Chebyshev polynomials</strong> (of the first kind) are defined by the recurrence
+  $$T_0(x) = 1, \qquad T_1(x) = x,$$
+  $$T_{n+1}(x) = 2x\,T_n(x) - T_{n-1}(x).$$
+  </p>
+</div>
+
+<div class="box thm" data-title="$\cos n\theta$ as a polynomial in $\cos\theta$">
+  <p>For every integer $n \ge 0$ and every angle $\theta$, $\cos n\theta = T_n(\cos\theta)$. The polynomial $T_n$ has integer coefficients, degree $n$, and leading coefficient $2^{n-1}$ (if $n \ge 1$), and it has only terms whose exponents have the same parity as $n$. Moreover, $2\,T_n\!\left(\frac t2\right) = P_n(t)$, that is,
+  $$2\cos n\theta = P_n(2\cos\theta),$$
+  where $P_n$ is the polynomial with integer coefficients and leading coefficient $1$ from the previous theorem.</p>
+</div>
+<div class="box proof">
+  <p>The first statement follows by strong induction on $n$: for $n = 0$, $\cos 0 = 1 = T_0$; for $n = 1$, $\cos\theta = T_1(\cos\theta)$. If it holds for $n-1$ and $n$, then by the identity above, writing $c = \cos\theta$,
+  $$\begin{aligned}\cos(n+1)\theta &= 2c\cos n\theta - \cos(n-1)\theta\\ &= 2c\,T_n(c) - T_{n-1}(c)\\ &= T_{n+1}(c).\end{aligned}$$
+  The statements about the degree, the leading coefficient, and the parity follow from the recurrence by induction: the product $2x\,T_n$ has leading coefficient $2\cdot 2^{n-1} = 2^n$, subtracting $T_{n-1}$ does not affect the degree, and multiplying by $x$ switches the parity. ($n = 1 \to 2$: $2x\cdot x - 1$, with leading coefficient $2 = 2^1$.)</p>
+  <p>Finally, let $Q_n(t) = 2T_n\!\left(\frac t2\right)$. Then $Q_0 = 2$, $Q_1 = t$, and with $u = \frac t2$,
+  $$\begin{aligned}Q_{n+1}(t) &= 2T_{n+1}(u)\\ &= 2u\cdot 2T_n(u) - 2T_{n-1}(u)\\ &= t\,Q_n(t) - Q_{n-1}(t).\end{aligned}$$
+  This is the same recurrence with the same initial values as for the $P_n$, so $Q_n = P_n$.</p>
+</div>
+
+<p>The first Chebyshev polynomials:
+$$\begin{aligned}T_2(x) &= 2x^2 - 1,\\ T_3(x) &= 4x^3 - 3x,\\ T_4(x) &= 8x^4 - 8x^2 + 1,\\ T_5(x) &= 16x^5 - 20x^3 + 5x.\end{aligned}$$
+$T_2$ is the familiar double-angle formula, and $T_3$ is the triple-angle formula: $\cos3\theta = 4\cos^3\theta - 3\cos\theta$.</p>
+
+<figure class="geo" data-bbox="-1.6,2.15,1.6,-1.3" data-axis="true" data-hint="Move the n slider, and drag the point x along the segment [−1, 1].">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[-1.45, 1.92], [-0.65, 1.92], [1, 3, 8]], {name: 'n', snapWidth: 1, label: {fontSize: 15}});
+    const N = () => Math.round(s.Value());
+    const T = (n, x) => { if (n === 0) return 1; let p = 1, q = x; for (let k = 1; k < n; k++) { const r = 2 * x * q - p; p = q; q = r; } return q; };
+    const fmt = (v, d) => v.toFixed(d).replace('-', '−');
+    for (const y of [1, -1]) for (const [u, v] of [[-1, -0.1], [0.1, 1]]) {
+      b.create('segment', [[u, y], [v, y]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1.2});
+    }
+    b.create('functiongraph', [(x) => T(N(), x), -1, 1], {...fx, strokeColor: C.blue, strokeWidth: 2.6});
+    const track = b.create('segment', [[-1, 0], [1, 0]], {visible: false, fixed: true});
+    const P = b.create('glider', [0.3, 0, track], {name: 'x', size: 5, label: {offset: [10, 14], fontSize: 15}});
+    const Q = b.create('point', [() => P.X(), () => T(N(), P.X())], {...fx, name: '', size: 3, fillColor: C.red, strokeColor: C.red, showInfobox: false});
+    b.create('segment', [P, Q], {...fx, dash: 2, strokeColor: C.red, strokeWidth: 1.5});
+    b.create('text', [-1.52, 1.6, () => {
+      const x = P.X(), th = Math.acos(Math.max(-1, Math.min(1, x))) * 180 / Math.PI, n = N();
+      return 'θ = ' + fmt(th, 1) + '°';
+    }], {...fx, fontSize: 14, strokeColor: C.fg, anchorY: 'middle'});
+    b.create('text', [-1.52, 1.33, () => { const x = P.X(), n = N(); return 'cos(' + n + 'θ) = ' + fmt(T(n, x), 3); }], {...fx, fontSize: 14, strokeColor: C.red, anchorY: 'middle'});
+  </script>
+  <figcaption>The graph of the Chebyshev polynomial $T_n$ on the interval $\intcc{-1}{1}$. At the point $x = \cos\theta$ its value is $\cos n\theta$, so the graph oscillates between $-1$ and $1$ and takes the values $\pm1$ at $n+1$ points in all (counting the endpoints). As $\theta$ decreases from $180^\circ$ to $0^\circ$, the angle $n\theta$ sweeps through $n\cdot 180^\circ$. In the upper left corner, $\theta$ is the angle belonging to the point $x = \cos\theta$.</figcaption>
+</figure>
+
+<p>The first application is a beautiful theorem about when the cosine of a “nice” angle can be rational. For this we need a lemma about rational roots of polynomials with integer coefficients.</p>
+
+<div class="box lemma" data-title="rational root">
+  <p>If a polynomial with integer coefficients and leading coefficient $1$ has a rational root, then that root is an integer.</p>
+</div>
+<div class="box proof">
+  <p>Let the polynomial be $x^m + c_{m-1}x^{m-1} + \dots + c_1x + c_0$, and let $\frac pq$ be a root, where $q \ge 1$ and $\gcd(p,\,q) = 1$. Substituting and multiplying by $q^m$,
+  $$\begin{aligned}p^m = -\bigl(&c_{m-1}p^{m-1}q + \dots\\ &+ c_1p\,q^{m-1} + c_0q^m\bigr).\end{aligned}$$
+  Every term on the right-hand side is divisible by $q$, so $q \mid p^m$. If $q \gt 1$, then a prime divisor $r$ of $q$ would divide $p^m$, and hence $p$, contradicting $\gcd(p,\,q) = 1$. So $q = 1$.</p>
+</div>
+
+<div class="box thm" data-title="rational cosine of a rational angle">
+  <p>Let $r$ be a rational number and $\alpha = r\cdot 180^\circ$. If $\cos\alpha$ is rational, then
+  $$\cos\alpha \in \left\{0,\ \pm\tfrac12,\ \pm1\right\}.$$</p>
+</div>
+<div class="box proof">
+  <p>Let $r = \frac pq$ ($p$ an integer, $q \ge 1$ an integer). Then $2q\alpha = p\cdot 360^\circ$, so $\cos 2q\alpha = 1$. Let $c = 2\cos\alpha$; it is rational. By the previous theorem
+  $$P_{2q}(c) = 2\cos 2q\alpha = 2,$$
+  that is, $c$ is a root of the polynomial $P_{2q}(t) - 2$. This polynomial has integer coefficients, leading coefficient $1$, and degree $2q$, so by the lemma $c$ is an integer. Since $\abs{c} \le 2$, the only possibilities are $c \in \{-2, -1, 0, 1, 2\}$, that is, $\cos\alpha \in \{-1, -\frac12, 0, \frac12, 1\}$.</p>
+</div>
+<p>For example, $\cos 20^\circ$, $\cos 36^\circ$, and $\cos 1^\circ$ are irrational, since these angles are rational multiples of $180^\circ$ and their cosines are not on the list. (We compute the exact value $\cos 36^\circ = \frac{1 + \sqrt5}{4}$ in one of the problems.) The heart of the proof: $2\cos$ is the natural normalization, because it makes the Chebyshev polynomial have leading coefficient $1$.</p>
+
+<p>The second application is <em>linearization by substitution</em>. The recurrence $a_{n+1} = 2a_n^2 - 1$ is exactly the iteration of $T_2$. If $\abs{a_0} \le 1$, then $a_0 = \cos\theta$ and $a_n = \cos 2^n\theta$. If $a_0 \gt 1$, then $a_0 = \frac12\left(y + \frac1y\right)$ for some $y \gt 1$, and since
+$$2\left(\tfrac12\left(y + \tfrac1y\right)\right)^2 - 1 = \tfrac12\left(y^2 + \tfrac1{y^2}\right),$$
+by induction $a_n = \frac12\left(y^{2^n} + y^{-2^n}\right)$. For example, for $a_0 = \frac54$ we get $y = 2$. A classic problem from the International Mathematical Olympiad (IMO) hides the same idea.</p>
+
+<div class="box example" data-title="IMO 1976/6">
+  <p><strong>Problem.</strong> $u_0 = 2$, $u_1 = \frac52$, and $u_{n+1} = u_n\left(u_{n-1}^2 - 2\right) - u_1$ ($n \ge 1$). Prove that for every $n \ge 1$
+  $$\floor{u_n} = 2^{\frac{2^n - (-1)^n}{3}},$$
+  where $\floor{x}$ is the greatest integer not exceeding $x$ (the floor of $x$).</p>
+  <p><strong>Experiment.</strong> $u_0 = 2 = 1 + 1$, $u_1 = 2 + \frac12$, $u_2 = \frac52\cdot 2 - \frac52 = \frac52 = 2 + \frac12$, $u_3 = \frac52\cdot\frac{17}{4} - \frac52 = \frac{65}{8} = 8 + \frac18$. Each of them has the form $2^e + 2^{-e}$, with exponents $0, 1, 1, 3$. Conjecture: $u_n = 2^{e_n} + 2^{-e_n}$, where $e_n = \frac{2^n - (-1)^n}{3}$ (for $n = 0, 1, 2, 3$ this indeed gives $0, 1, 1, 3$).</p>
+  <p><strong>Why might this be the right form?</strong> If $u = y + \frac1y$, then $u^2 - 2 = y^2 + \frac1{y^2}$, and the product of two numbers of this form is again a sum of numbers of this form. So the recurrence works “inside,” on the exponents.</p>
+  <p><strong>The exponents.</strong> $e_n$ is an integer because $2^n \equiv (-1)^n \pmod 3$. We need two identities:
+  $$\begin{aligned}3(e_n + 2e_{n-1}) &= 2^{n+1} - (-1)^n + 2(-1)^n\\ &= 2^{n+1} - (-1)^{n+1} = 3e_{n+1},\\ 3(e_n - 2e_{n-1}) &= -(-1)^n - 2(-1)^n\\ &= -3\cdot(-1)^n.\end{aligned}$$
+  So $e_n + 2e_{n-1} = e_{n+1}$ and $e_n - 2e_{n-1} = -(-1)^n = \pm 1$. (Both come from rewriting $2e_{n-1} = \frac{2^n + 2(-1)^n}{3}$; the characteristic roots of the linear recurrence $e_{n+1} = e_n + 2e_{n-1}$ are exactly $2$ and $-1$.)</p>
+  <p><strong>Induction.</strong> Suppose that $u_{n-1} = 2^{e_{n-1}} + 2^{-e_{n-1}}$ and $u_n = 2^{e_n} + 2^{-e_n}$ ($n \ge 1$; the base cases are $n = 0, 1$). Then $u_{n-1}^2 - 2 = 2^{2e_{n-1}} + 2^{-2e_{n-1}}$, and
+  $$\begin{aligned}u_n\left(u_{n-1}^2 - 2\right) &= 2^{e_n + 2e_{n-1}} + 2^{-(e_n + 2e_{n-1})}\\ &\quad + 2^{e_n - 2e_{n-1}} + 2^{-(e_n - 2e_{n-1})}.\end{aligned}$$
+  The first two terms give $2^{e_{n+1}} + 2^{-e_{n+1}}$. In the last two the exponent is $\pm 1$, so their sum is $2 + \frac12 = \frac52 = u_1$. Hence $u_{n+1} = 2^{e_{n+1}} + 2^{-e_{n+1}}$.</p>
+  <p><strong>Conclusion.</strong> If $n \ge 1$, then $e_n \ge 1$ (the exponents are $e_1 = e_2 = 1$, then $3, 5, 11, \ldots$, and the recurrence $e_{n+1} = e_n + 2e_{n-1}$ turns positive values into positive values), so $0 \lt 2^{-e_n} \lt 1$ and $\floor{u_n} = 2^{e_n}$. (This is why the case $n = 0$ is excluded: $u_0 = 2$, but $2^{e_0} = 1$.)</p>
+</div>
+
+<details class="more"><summary>Going further: more properties of Chebyshev polynomials</summary>
+  <p>These facts come up in later studies; we list them here for your information only.</p>
+  <ul>
+    <li><strong>Roots:</strong> all roots of $T_n$ are real and lie in the interval $[-1,\,1]$: $x_k = \cos\frac{(2k-1)\cdot 90^\circ}{n}$, $k = 1, \ldots, n$. (This follows from the equation $\cos n\theta = 0$, and the number of roots equals the degree.)</li>
+    <li><strong>Extremal property:</strong> among all real polynomials of degree $n$ with leading coefficient $1$, $\frac{T_n}{2^{n-1}}$ is the one whose absolute value has the smallest possible maximum on the interval $[-1,\,1]$, and this maximum is $2^{1-n}$. This is why Chebyshev polynomials are important in numerical approximation.</li>
+    <li><strong>Polynomials of the second kind:</strong> the polynomials $U_n$ satisfy $U_0 = 1$, $U_1 = 2x$, and the same recurrence. For them, $\sin(n+1)\theta = \sin\theta\cdot U_n(\cos\theta)$.</li>
+    <li><strong>Composition:</strong> $T_m(T_n(x)) = T_{mn}(x)$, because $\cos m(n\theta) = \cos (mn)\theta$.</li>
+  </ul>
+</details>
+
+<div class="box history">
+  <p>The Russian mathematician Pafnuty Lvovich Chebyshev (1821–1894) studied the polynomials that deviate as little as possible from zero on an interval while investigating mechanisms that approximate the motion of machines. The notation $T$ comes from the French transliteration of his name (<em>Tchebychef</em>).</p>
+</div>
+
+<h2>Asymptotic Estimates</h2>
+<p>If a recursive sequence has no explicit formula, it is often interesting to know <em>roughly</em> how large its terms are. In the lesson <a href="../6/6-functions-02.html">Sequences at the Competition Level</a> we saw that the sequence $a_1 = 1$, $a_{n+1} = a_n + \frac1{a_n}$ satisfies $14 \lt a_{100} \lt 14.4$. Now we give a precise meaning to the statement “$a_n$ is about $\sqrt{2n}$.”</p>
+
+<div class="box def" data-title="asymptotic equality">
+  <p>The sequences $(a_n)$ and $(b_n)$ are <strong>asymptotically equal</strong>, written $a_n \sim b_n$, if $b_n \ne 0$ (for large enough $n$) and
+  $$\lim_{n\to\infty}\frac{a_n}{b_n} = 1.$$</p>
+</div>
+<div class="box warn" data-title="$\sim$ is not about the difference">
+  <p>$a_n \sim b_n$ does <em>not</em> mean that $a_n - b_n \to 0$. For example, $n + \sqrt n \sim n$, but the difference is $\sqrt n \to \infty$. The behavior of the ratio and the behavior of the difference are two separate questions, and problems often ask about the difference, which is a sharper statement.</p>
+</div>
+
+<p>Harmonic sums ($H_n = 1 + \frac12 + \dots + \frac1n$) always show up in these estimates. We know that $H_n \to \infty$, but very slowly: $H_{2^k - 1} \le k$. What we need now is that $H_n$ grows “much more slowly” than even $\sqrt n$.</p>
+
+<div class="box lemma" data-title="$H_n$ is small compared with $\sqrt n$">
+  <p>$\displaystyle\lim_{n\to\infty}\frac{H_n}{\sqrt n} = 0.$</p>
+</div>
+<div class="box proof">
+  <p>Let $m$ be a fixed positive integer and $n \gt m$. If $k \gt m$, then $\frac1k = \frac{1}{\sqrt k}\cdot\frac1{\sqrt k} \lt \frac{1}{\sqrt m}\cdot\frac1{\sqrt k}$. Using also the bound $\sum \frac{1}{\sqrt k} \lt 2\sqrt n$,
+  $$\begin{aligned}H_n &= H_m + \sum_{k=m+1}^{n}\frac1k\\ &\lt H_m + \frac{1}{\sqrt m}\sum_{k=1}^{n}\frac{1}{\sqrt k}\\ &\lt H_m + \frac{2\sqrt n}{\sqrt m}.\end{aligned}$$
+  So $0 \lt \frac{H_n}{\sqrt n} \lt \frac{H_m}{\sqrt n} + \frac{2}{\sqrt m}$. Let $\varepsilon \gt 0$. Choose $m$ so that $\frac{2}{\sqrt m} \lt \frac\varepsilon2$, then choose $n$ so large that $\frac{H_m}{\sqrt n} \lt \frac\varepsilon2$ also holds ($m$ is fixed, so $H_m$ is just a number). Then $\frac{H_n}{\sqrt n} \lt \varepsilon$.</p>
+</div>
+
+<div class="box thm" data-title="asymptotics of $a_{n+1} = a_n + \frac1{a_n}$">
+  <p>Let $a_1 \gt 0$ be arbitrary and $a_{n+1} = a_n + \dfrac1{a_n}$. Then
+  $$\lim_{n\to\infty}\left(a_n - \sqrt{2n}\right) = 0;$$
+  in particular, $a_n \sim \sqrt{2n}$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Telescoping.</strong> Every term is positive, and $a_{k+1}^2 = a_k^2 + 2 + \frac{1}{a_k^2}$. Summing this for $k = 1, \ldots, n-1$,
+  $$a_n^2 = a_1^2 + 2(n-1) + \sum_{k=1}^{n-1}\frac{1}{a_k^2}.$$
+  <strong>Crude lower bound.</strong> The sum is nonnegative, so $a_k^2 \ge 2(k-1)$ for every $k$.</p>
+  <p><strong>Bounding the error.</strong> Let $E_n = a_n^2 - 2n$. For indices $k \ge 2$ we have $\frac1{a_k^2} \le \frac{1}{2(k-1)}$, so
+  $$\begin{aligned}\abs{E_n} &= \Bigl|\,a_1^2 - 2 + \sum_{k=1}^{n-1}\frac1{a_k^2}\Bigr|\\ &\le \abs{a_1^2 - 2} + \frac1{a_1^2} + \frac12 H_{n-2} \le K + H_n,\end{aligned}$$
+  where $K = \abs{a_1^2 - 2} + \frac{1}{a_1^2}$ is a constant that depends only on the initial value.</p>
+  <p><strong>Rewriting as a difference.</strong> Rationalizing,
+  $$\abs{a_n - \sqrt{2n}} = \frac{\abs{a_n^2 - 2n}}{a_n + \sqrt{2n}} \le \frac{K + H_n}{\sqrt{2n}}.$$
+  The right-hand side tends to $0$: $\frac{K}{\sqrt{2n}} \to 0$, and by the lemma $\frac{H_n}{\sqrt{2n}} \to 0$. By the squeeze theorem, $a_n - \sqrt{2n} \to 0$. Finally, $\frac{a_n}{\sqrt{2n}} = 1 + \frac{a_n - \sqrt{2n}}{\sqrt{2n}} \to 1 + 0 = 1$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3,12,43,-1.6" data-ratio="1.3" data-keepaspect="false" data-axis="true" data-hint="Set the initial value a₁ with the slider.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[3, 11], [15, 11], [0.2, 1, 5]], {name: 'a₁', snapWidth: 0.1, withTicks: false, label: {fontSize: 15}});
+    const NMAX = 40;
+    let cacheV = null, cache = [];
+    const seq = () => {
+      const v = s.Value();
+      if (v !== cacheV) { cacheV = v; cache = [0, v]; for (let n = 1; n < NMAX; n++) cache.push(cache[n] + 1 / cache[n]); }
+      return cache;
+    };
+    b.create('functiongraph', [(x) => Math.sqrt(2 * x), 0, 42], {...fx, strokeColor: C.red, strokeWidth: 2.2});
+    for (let n = 1; n <= NMAX; n++) {
+      b.create('point', [n, () => seq()[n]], {...fx, name: '', size: 2.5, fillColor: C.blue, strokeColor: C.blue, showInfobox: false});
+    }
+    b.create('text', [30.5, 6.2, 'y = √(2x)'], {...fx, fontSize: 15, strokeColor: C.red, anchorY: 'top'});
+    const fmt = (v) => v.toFixed(3).replace('-', '−');
+    b.create('text', [17, 2.6, () => 'a₁₀ − √20 = ' + fmt(seq()[10] - Math.sqrt(20))], {...fx, fontSize: 14, strokeColor: C.fg});
+    b.create('text', [17, 1.2, () => 'a₄₀ − √80 = ' + fmt(seq()[40] - Math.sqrt(80))], {...fx, fontSize: 14, strokeColor: C.fg});
+  </script>
+  <figcaption>The first $40$ terms of the sequence $a_{n+1} = a_n + \frac1{a_n}$ (blue points) and the curve $y = \sqrt{2x}$ (red). Whatever the initial value, the points settle onto the curve: the initial value is “forgotten.” The difference, however, shrinks slowly, because the harmonic sum appears in the error term.</figcaption>
+</figure>
+
+<div class="box method" data-title="how to find the right quantity">
+  <p>If $a_{n+1} = a_n + f(a_n)$, where $f(a_n)$ is “small,” look for a function $g$ for which $g(a_{n+1}) - g(a_n)$ is nearly constant. Then telescoping gives $g(a_n) \approx$ constant $\cdot\, n$, and we bound the error term by substituting the first crude bound back in.</p>
+  <table class="compact">
+    <tr><th>recurrence</th><th>good $g$</th><th>change per step</th><th>result</th></tr>
+    <tr><td>$a + \frac1a$</td><td>$a^2$</td><td>$2 + \frac{1}{a^2}$</td><td>$a_n \sim \sqrt{2n}$</td></tr>
+    <tr><td>$a + \frac1{a^2}$</td><td>$a^3$</td><td>$3 + \frac{3}{a^3} + \frac1{a^6}$</td><td>$a_n \sim \sqrt[3]{3n}$</td></tr>
+    <tr><td>$a - a^2$</td><td>$\frac1a$</td><td>$1 + \frac{a}{1-a}$</td><td>$a_n \sim \frac1n$</td></tr>
+    <tr><td>$\frac{a}{1+a}$</td><td>$\frac1a$</td><td>exactly $1$</td><td>$a_n = \frac{1}{n - 1 + 1/a_1}$</td></tr>
+  </table>
+  <p>How do we find $g$? If $a_n$ is roughly proportional to $n^\beta$, then $a_n^{1/\beta}$ grows by roughly a constant at each step. For the recurrence $a + \frac1{a^k}$, the right choice is $a^{k+1}$. For $k = 1$ and $k = 2$ this can be seen by multiplying out: $\left(a + \frac1a\right)^2 = a^2 + 2 + \frac{1}{a^2}$ and $\left(a + \frac{1}{a^2}\right)^3 = a^3 + 3 + \frac{3}{a^3} + \frac{1}{a^6}$.</p>
+</div>
+
+<div class="box example" data-title="$x_{n+1} = x_n - x_n^2$">
+  <p><strong>Problem</strong> (classic). Let $0 \lt x_1 \lt 1$ and $x_{n+1} = x_n - x_n^2$. Prove that $\displaystyle\lim_{n\to\infty} n\,x_n = 1$.</p>
+  <p><strong>Setup.</strong> If $0 \lt x \lt 1$, then $0 \lt x(1-x) \lt 1$, so by induction every $x_n \in \intoo{0}{1}$. The sequence is strictly decreasing, but we do not even need that for the proof.</p>
+  <p><strong>The right quantity: $\frac1{x_n}$.</strong> Since $\frac{1}{x(1-x)} = \frac1x + \frac{1}{1-x}$, we have
+  $$\frac{1}{x_{n+1}} - \frac{1}{x_n} = \frac{1}{1 - x_n} = 1 + \frac{x_n}{1 - x_n}.$$</p>
+  <p><strong>Crude lower bound.</strong> The difference is greater than $1$, so by telescoping $\frac{1}{x_n} \gt \frac{1}{x_1} + (n-1) \gt n - 1$, that is, $x_n \lt \frac{1}{n-1}$ ($n \ge 2$).</p>
+  <p><strong>Refinement.</strong> If $n \ge 3$, then since $x_n \lt \frac{1}{n-1}$,
+  $$\frac{x_n}{1 - x_n} \lt \frac{\frac{1}{n-1}}{1 - \frac{1}{n-1}} = \frac{1}{n-2}.$$
+  Summing the differences from $k = 3$ to $n-1$,
+  $$\frac{1}{x_n} \lt \frac{1}{x_3} + (n - 3) + H_{n-3} \lt n + C + H_n$$
+  for all $n \ge 4$, where $C = \frac1{x_3}$.</p>
+  <p><strong>Conclusion.</strong> So $n - 1 \lt \frac1{x_n} \lt n + C + H_n$, and dividing by $n$,
+  $$1 - \frac1n \lt \frac{1}{n\,x_n} \lt 1 + \frac{C}{n} + \frac{H_n}{n}.$$
+  Since $\frac{H_n}{n} \le \frac{H_n}{\sqrt n} \to 0$, the squeeze theorem gives $\frac{1}{n x_n} \to 1$, so $n x_n \to 1$.</p>
+  <p><strong>What should we watch out for?</strong> The difference tends to $1$, but from this <em>alone</em> we may not conclude that $\frac{1}{n x_n} \to 1$ (it is true, but it requires proof). We gave concrete inequalities for the differences and summed those, thereby avoiding “adding up” limits.</p>
+</div>
+
+<details class="more"><summary>Going further: the next term in the asymptotics</summary>
+  <p>For the sequence $a_{n+1} = a_n + \frac{1}{a_n}$, the error term $E_n = a_n^2 - 2n$ actually grows like half the natural logarithm: $E_n - \frac12\ln n$ tends to a constant (which depends on the initial value). For $a_1 = 1$ this constant is $\approx -0.277$. Similarly, for the sequence $x_{n+1} = x_n - x_n^2$, the quantity $\frac{1}{x_n} - n$ grows roughly like $\ln n$. Proving these requires the convergence of the difference $H_n - \ln n$, which is easy to handle with the later tools of calculus.</p>
+</details>
+
+<h2>Periodicity and Infinite Descent</h2>
+<p>If the terms come from a finite set (for example, remainders), or if they are integers and bounded, then a recursive sequence eventually repeats. This is the recursive version of the pigeonhole principle.</p>
+
+<div class="box lemma" data-title="finite state space">
+  <p>Suppose the terms of the sequence $(a_n)$ come from a set $S$ with $m$ elements, and $a_{n+1}$ is determined by the pair $(a_{n-1},\, a_n)$, that is, $a_{n+1} = F(a_{n-1}, a_n)$. Then<br>
+  (a) the sequence is eventually periodic, with period at most $m^2$;<br>
+  (b) if, in addition, $a_{n-1}$ can also be determined from the pair $(a_n,\, a_{n+1})$ (the recurrence “can be run backward”), then the sequence is periodic from the very first term.</p>
+</div>
+<div class="box proof">
+  <p>(a) The pairs $(a_n,\, a_{n+1})$ can take at most $m^2$ different values, so two of the first $m^2 + 1$ pairs are equal: $(a_i,\, a_{i+1}) = (a_j,\, a_{j+1})$, $i \lt j$. By the lemma on the <a href="../6/6-functions-02.html">repetition of a state</a>, the sequence is periodic with period $j - i$ from the $i$th term on.</p>
+  <p>(b) Let $p$ be a period from the $i$th term on, and suppose $i \gt 1$. Since $a_{i-1}$ is determined by the pair $(a_i,\, a_{i+1})$, and $a_{i-1+p}$ by the pair $(a_{i+p},\, a_{i+1+p})$, and these two pairs are equal, we get $a_{i-1} = a_{i-1+p}$. So the sequence is periodic with period $p$ already from the $(i-1)$st term on. Repeating this, we get back to the first term.</p>
+</div>
+
+<div class="box example" data-title="divisibility of Fibonacci numbers">
+  <p><strong>Problem</strong> (classic). Prove that for every integer $m \ge 1$, infinitely many Fibonacci numbers are divisible by $m$.</p>
+  <p><strong>Solution.</strong> Let $r_n$ be the remainder of $F_n$ when divided by $m$ ($n \ge 0$). Then $r_n \in \{0, 1, \ldots, m-1\}$, and $r_{n+1}$ is the remainder of $r_{n-1} + r_n$, so $r_{n+1}$ is determined by the pair $(r_{n-1},\, r_n)$. Backward, too: $r_{n-1}$ is the remainder of $r_{n+1} - r_n$. By part (b) of the lemma, $(r_n)$ is periodic from the first term. Let $p$ be a period. Since $r_0 = 0$, we get $r_p = r_{2p} = r_{3p} = \ldots = 0$, that is, $m \mid F_{kp}$ for every $k \ge 1$.</p>
+  <p><strong>Remark.</strong> The smallest periods for $m = 2, 3, 4, 5, 10$ are $3, 8, 6, 20, 60$, respectively. This is why, for example, the last digits of the Fibonacci numbers repeat every $60$ terms.</p>
+</div>
+
+<p>Periodicity also comes in a more hidden form: if a recurrence has the shape of an addition formula for a trigonometric function, then after the substitution the sequence becomes a uniform “rotation” of an angle. In that case the periodicity comes from the periodicity of the trigonometric function (see the problems).</p>
+
+<p>The other big type of argument is <strong>infinite descent</strong>: <em>there is no infinite strictly decreasing sequence of positive integers</em>. This is a reformulation of the well-ordering principle (every nonempty set of positive integers has a smallest element). In sequence problems we use it like this: if we show that under a certain condition a smaller term always comes later, then the condition cannot hold forever.</p>
+
+<div class="box example" data-title="IMO 2017/1">
+  <p><strong>Problem.</strong> For each integer $a_0 \gt 1$, define the sequence $a_0, a_1, a_2, \ldots$ by
+  $$a_{n+1} = \begin{cases}\sqrt{a_n}, & \text{if } \sqrt{a_n} \text{ is an integer},\\ a_n + 3 & \text{otherwise}.\end{cases}$$
+  Determine all values of $a_0$ for which there is a number $A$ such that $a_n = A$ for infinitely many values of $n$.</p>
+  <p><strong>Answer:</strong> exactly the values of $a_0$ that are divisible by $3$.</p>
+  <p><strong>Key observation.</strong> A perfect square leaves remainder $0$ or $1$ when divided by $3$, and $3 \mid s^2$ if and only if $3 \mid s$ (because $3$ is prime). A $+3$ step does not change the remainder mod $3$. From a perfect square $s^2$, the $\sqrt{\phantom{x}}$ step leads to $s$: if $s^2 \equiv 0$, then $s \equiv 0$; if $s^2 \equiv 1$, then $s \equiv 1$ or $s \equiv 2 \pmod 3$.</p>
+  <p><strong>Case 1: $a_0 \equiv 2 \pmod 3$.</strong> Then no term is a perfect square, so we always add $3$: the sequence is strictly increasing, and no value repeats.</p>
+  <p><strong>Case 2: $a_0 \equiv 0 \pmod 3$.</strong> Every term is divisible by $3$. We show that if $a_n \gt 9$, then some later term is smaller than $a_n$. Let $t$ be the smallest positive integer with $(3t)^2 \ge a_n$. Since $a_n \gt 9$, we have $t \ge 2$ and $(3t-3)^2 \lt a_n$. The steps $a_n, a_n + 3, a_n + 6, \ldots$ climb through multiples of $3$ until they reach a perfect square. The perfect squares divisible by $3$ are the squares of multiples of $3$, and by the choice of $t$ there is none between $a_n$ and $(3t)^2$, so the sequence stops exactly at $(3t)^2$, and the next term is $3t$. Finally,
+  $$3t \le (3t - 3)^2 \lt a_n,$$
+  because for $t \ge 2$ we have $(3t-3)^2 - 3t = 9t^2 - 21t + 9 \gt 0$. So there is a smaller later term. By infinite descent this cannot go on forever: at some point a term not greater than $9$ appears, that is, $3$, $6$, or $9$. From there $3 \to 6 \to 9 \to 3 \to \cdots$, so the value $A = 3$ occurs infinitely many times.</p>
+  <p><strong>Case 3: $a_0 \equiv 1 \pmod 3$.</strong> We show that at some point a term with remainder $2$ appears, and from then on, by Case 1, the sequence is strictly increasing. Suppose, for contradiction, that every term has remainder $1$. No term equals $1$: $a_0 \gt 1$, a $+3$ step increases the term, and the square root of a number greater than $1$ is greater than $1$. So every term is at least $4$. Let $a_n$ be a term, and let $s$ be the smallest positive integer not divisible by $3$ with $s^2 \ge a_n$. The sequence climbs from $a_n$ in steps of $3$, and the perfect squares with remainder $1$ are exactly the squares of the numbers not divisible by $3$, so the first perfect square it reaches is $s^2$, and the next term is $s$. Since at least one of $\lceil\sqrt{a_n}\,\rceil$ and $\lceil\sqrt{a_n}\,\rceil + 1$ is not divisible by $3$,
+  $$s \le \lceil\sqrt{a_n}\,\rceil + 1 \lt \sqrt{a_n} + 2 \le a_n,$$
+  where the last step holds because $\sqrt{a_n} \ge 2$ ($u + 2 \le u^2$ if $u \ge 2$). So a smaller term always comes later, which is impossible by infinite descent. Hence at some point a term with remainder $2$ appears, and from then on the sequence is strictly increasing. Together with the finite stretch before it, this means every value occurs only finitely many times.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 240" role="img" aria-label="State diagram of the three residue classes mod 3: from remainder 0, both the +3 step and taking the square root lead back to remainder 0; from remainder 1, taking the square root leads to remainder 1 or to remainder 2; from remainder 2 there are only +3 steps.">
+    <defs>
+      <marker id="nyil-7a09-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/>
+      </marker>
+      <marker id="nyil-7a09-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/>
+      </marker>
+    </defs>
+    <g fill="var(--def-soft)" stroke="currentColor" stroke-width="2">
+      <circle cx="90" cy="120" r="40"/>
+      <circle cx="270" cy="120" r="40"/>
+      <circle cx="450" cy="120" r="40"/>
+    </g>
+    <g font-size="22" fill="currentColor" text-anchor="middle">
+      <text x="90" y="128">≡ 0</text>
+      <text x="270" y="128">≡ 1</text>
+      <text x="450" y="128">≡ 2</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#nyil-7a09-k)">
+      <path d="M70,86 C40,20 140,20 110,86"/>
+      <path d="M250,86 C220,20 320,20 290,86"/>
+      <path d="M430,86 C400,20 500,20 470,86"/>
+    </g>
+    <g font-size="20" fill="var(--blue)" text-anchor="start">
+      <text x="128" y="44">+3</text><text x="308" y="44">+3</text><text x="488" y="44">+3</text>
+    </g>
+    <g fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#nyil-7a09-p)">
+      <path d="M70,154 C40,220 140,220 110,154"/>
+      <path d="M250,154 C220,220 320,220 290,154"/>
+      <path d="M312,120 L404,120"/>
+    </g>
+    <g font-size="20" fill="var(--red)" text-anchor="start">
+      <text x="128" y="214">√</text><text x="308" y="214">√</text><text x="350" y="110">√</text>
+    </g>
+    <text x="450" y="190" font-size="17" fill="var(--fg-muted)" text-anchor="middle">no perfect</text>
+    <text x="450" y="210" font-size="17" fill="var(--fg-muted)" text-anchor="middle">squares</text>
+  </svg>
+  <figcaption>The steps of the IMO 2017/1 sequence, sorted by remainder mod $3$. There is no way out of the class with remainder $2$; there the sequence only increases. In the class with remainder $0$, taking square roots “pulls the sequence down,” and in the class with remainder $1$, infinite descent forces the sequence to cross over into class $2$ at some point.</figcaption>
+</figure>
+
+<h2>Infinitely Many Solutions: Construction by a Recurrence</h2>
+<p>“Prove that there are infinitely many $n$ (or pairs, or triples) such that …” In such problems we often do not need to find all solutions; it is enough to build a <em>machine</em> that turns every solution into a larger one.</p>
+
+<div class="box method" data-title="the solution-making machine">
+  <ol>
+    <li>Look for small solutions (no computer needed: a table, small cases).</li>
+    <li>Spot the connection between two consecutive solutions. It is often a linear recurrence or a Vieta pair.</li>
+    <li>Formulate the inductive claim, if necessary <em>stronger</em> than what the problem asks (the machine needs extra “fuel”; see the problem $n \mid 2^n + 2$).</li>
+    <li>Prove that the machine really produces solutions and that the solutions are <em>distinct</em> (for example, strictly increasing). Without this, “infinitely many” has not been proved!</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="mutual divisibility">
+  <p><strong>Problem</strong> (classic). Prove that there are infinitely many pairs $(a,\, b)$ of positive integers with $a \lt b$, $a \mid b^2 + 1$, and $b \mid a^2 + 1$.</p>
+  <p><strong>Small cases.</strong> The pair $(1,\, 2)$ works ($1 \mid 5$ and $2 \mid 2$), so does $(2,\, 5)$ ($2 \mid 26$ and $5 \mid 5$), and so does $(5,\, 13)$ ($5 \mid 170$ and $13 \mid 26$). Familiar numbers: this is the introductory sequence!</p>
+  <p><strong>Solution.</strong> Let $(a_n)$ be the introductory sequence: $a_1 = a_2 = 1$, $a_{n+1}a_{n-1} = a_n^2 + 1$. We already know that every term is a positive integer and that $a_{n+1} = 3a_n - a_{n-1}$. Let $n \ge 2$, $a = a_n$, and $b = a_{n+1}$. Then
+  $$\begin{aligned}a^2 + 1 &= a_{n+1}\,a_{n-1} = b\cdot a_{n-1},\\ b^2 + 1 &= a_{n+2}\,a_n = a_{n+2}\cdot a,\end{aligned}$$
+  so $b \mid a^2 + 1$ and $a \mid b^2 + 1$. The sequence is strictly increasing from $a_2$ on ($a_{n+1} - a_n = 2a_n - a_{n-1} \gt 0$ if $a_n \gt a_{n-1}$, and $a_3 \gt a_2$), so the pairs $(a_n,\, a_{n+1})$ are distinct, and $a \lt b$.</p>
+  <p><strong>Why this particular sequence?</strong> The condition requires $a^2 + 1$ to be divisible by $b$, and $b^2 + 1$ by $a$. The recurrence $a_{n+1}a_{n-1} = a_n^2 + 1$ says precisely that the square of each term plus one is divisible by both of its neighbors. So the recurrence “encodes” the condition itself.</p>
+</div>
+
+<div class="box example" data-title="$n \mid 2^n + 1$">
+  <p><strong>Problem.</strong> Prove that there are infinitely many positive integers $n$ such that $n \mid 2^n + 1$.</p>
+  <p><strong>Small cases.</strong> $n = 1$ ($1 \mid 3$), $n = 3$ ($3 \mid 9$), and $n = 9$ ($2^9 + 1 = 513 = 9\cdot 57$) all work. Conjecture: $n = 3^k$.</p>
+  <p><strong>Solution.</strong> We prove by induction that $3^k \mid 2^{3^k} + 1$. It holds for $k = 0$. Suppose it holds for $k$, and let $N = 3^k$, $x = 2^N$. Then
+  $$2^{3N} + 1 = x^3 + 1 = (x + 1)(x^2 - x + 1).$$
+  By the inductive hypothesis, the first factor is divisible by $3^k$. The second is divisible by $3$: $N$ is odd, so $x = 2^N \equiv (-1)^N = -1 \pmod 3$, and $x^2 - x + 1 \equiv 1 + 1 + 1 \equiv 0 \pmod 3$. So the product is divisible by $3^{k+1}$. The numbers $3^k$ are distinct, so there are infinitely many solutions.</p>
+  <p><strong>Remark.</strong> IMO 1990/3 studies the much sharper condition $n^2 \mid 2^n + 1$: only $n = 1$ and $n = 3$ satisfy it. Proving this requires later tools of number theory (orders and the $p$-adic valuation).</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="typical ways to lose points">
+  <ul>
+    <li><strong>A pattern instead of a proof.</strong> “The first ten terms are integers, so all of them are.” Göbel's sequence consists of integers up to term $42$, but not after that.</li>
+    <li><strong>Division by zero.</strong> Before using the invariant $\frac{a_{n+1} + a_{n-1}}{a_n}$, you must prove that $a_n \ne 0$ (and that the recurrence makes sense at all).</li>
+    <li><strong>The wrong starting index.</strong> The value of the invariant must be computed from a triple for which the condition already holds. A second-order induction needs two base cases.</li>
+    <li><strong>Vieta without distinct roots.</strong> The “sum of the two roots” argument works only if $a_{n-1} \ne a_{n+1}$; this is guaranteed by the monotonicity that comes from the sign of the square root. (Squaring here is only an implication, so no extraneous root can sneak in.)</li>
+    <li><strong>Confusing $\sim$ with the difference.</strong> $a_n \sim \sqrt{2n}$ is a weaker statement than $a_n - \sqrt{2n} \to 0$.</li>
+    <li><strong>Summing limits.</strong> From $d_n \to 1$ it does not follow “immediately” that $\frac{d_1 + \dots + d_n}{n} \to 1$ (it is true, but it has to be proved). It is safer to sum concrete inequalities.</li>
+    <li><strong>“Eventually periodic” versus “periodic.”</strong> Periodicity from the first term requires that the recurrence can be run backward. For example, if $a_{n+1}$ is the last digit of $a_n^2$, then $a_1 = 2$ gives $2, 4, 6, 6, 6, \ldots$: this is only eventually periodic, because $6$ has two “predecessors” ($4$ and $6$).</li>
+    <li><strong>“Infinitely many” without distinctness.</strong> If the machine gives back the same solution, you do not get infinitely many solutions. Always show that the solutions increase.</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how to write it up">
+  <ol>
+    <li><strong>Well-definedness.</strong> The first sentence should say that the sequence is well defined: the denominators are nonzero, and the number under the square root is nonnegative. This is usually a one-line induction (“every term is positive”), but if it is missing, points are deducted.</li>
+    <li><strong>State the conjecture precisely.</strong> “Claim: for all $n \ge 2$, $a_{n+1} = 3a_n - a_{n-1}$.” Don't let the reader find out only at the end of the computation what you have proved.</li>
+    <li><strong>Do the induction properly.</strong> Base cases (two for a second-order recurrence!), inductive hypothesis, inductive step. If the hypothesis is stronger than the statement of the problem, say so.</li>
+    <li><strong>Concrete inequalities in estimates.</strong> “About” and “$\approx$” belong only in the heuristics. The proof should state $n - 1 \lt \frac{1}{x_n} \lt n + C + H_n$, followed by the squeeze theorem.</li>
+    <li><strong>Clear case analysis.</strong> In problems like IMO 2017/1, the cases by residue class should go in separate paragraphs, each ending with its conclusion.</li>
+    <li><strong>Distinctness in constructions.</strong> “The numbers $3^k$ are pairwise distinct, so there are infinitely many solutions.”</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Let $a_1 = a_2 = 1$ and $a_{n+1} = \dfrac{a_n^2 + 2}{a_{n-1}}$ ($n \ge 2$). Which linear recurrence does the sequence satisfy? What is $a_7$?</p>
+  <div class="check" data-answer="571" data-label="$a_7 =$"></div>
+  <details class="hint"><p>Compute $a_3$, then the ratio $\frac{a_3 + a_1}{a_2}$.</p></details>
+  <details class="solution"><p>Every term is positive (by induction), and $a_{n+1}a_{n-1} - a_n^2 = 2$ is constant, so by the theorem $\frac{a_{n+1} + a_{n-1}}{a_n}$ is constant. Since $a_3 = \frac{1 + 2}{1} = 3$, the constant is $\frac{3 + 1}{1} = 4$, so $a_{n+1} = 4a_n - a_{n-1}$. Hence (by induction) every term is an integer, and the terms are $1, 1, 3, 11, 41, 153, 571$, so $a_7 = 571$. Check with the original recurrence: $\frac{153^2 + 2}{41} = \frac{23{,}411}{41} = 571$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Find the exact value of $\cos 36^\circ$ using Chebyshev polynomials. (You can enter it in radical form, e.g. <code>(1+sqrt(5))/4</code>.)</p>
+  <div class="check" data-answer="(1+sqrt(5))/4" data-label="$\cos 36^\circ =$"></div>
+  <details class="hint"><p>$3\cdot 36^\circ = 180^\circ - 2\cdot 36^\circ$, so $\cos 108^\circ = -\cos 72^\circ$.</p></details>
+  <details class="solution"><p>Let $c = \cos 36^\circ$. Since $108^\circ = 180^\circ - 72^\circ$, we have $\cos 108^\circ = -\cos 72^\circ$, that is, $T_3(c) = -T_2(c)$:
+  $$\begin{aligned}4c^3 - 3c &= -(2c^2 - 1),\\ 4c^3 + 2c^2 - 3c - 1 &= 0.\end{aligned}$$
+  $c = -1$ is a root, so we can factor it out: $(c + 1)(4c^2 - 2c - 1) = 0$. Since $c \gt 0$, $c \ne -1$, and the positive root of $4c^2 - 2c - 1 = 0$ is
+  $$c = \frac{2 + \sqrt{20}}{8} = \frac{1 + \sqrt5}{4} \approx 0.809.$$
+  This agrees with the theorem: $\cos 36^\circ$ is irrational.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Let $x_1 = 1$ and $x_{n+1} = \dfrac{x_n + \sqrt3}{1 - \sqrt3\,x_n}$. What is $x_{2026}$?</p>
+  <div class="check" data-answer="1" data-label="$x_{2026} =$"></div>
+  <details class="hint"><p>The tangent addition formula: $\tan(\alpha + 60^\circ) = \dfrac{\tan\alpha + \tan 60^\circ}{1 - \tan\alpha\tan60^\circ}$, and $\tan 60^\circ = \sqrt3$.</p></details>
+  <details class="solution"><p>If $x_n = \tan\alpha$ and the denominator is nonzero, then by the tangent addition formula $x_{n+1} = \tan(\alpha + 60^\circ)$. Since $x_1 = \tan 45^\circ$, by induction $x_n = \tan\bigl(45^\circ + (n-1)\cdot 60^\circ\bigr)$ as long as the recurrence makes sense. The tangent is periodic with period $180^\circ$, and $3\cdot 60^\circ = 180^\circ$, so the sequence is periodic with period $3$:
+  $$\begin{aligned}x_1 &= \tan 45^\circ = 1,\\ x_2 &= \tan 105^\circ = -2 - \sqrt3,\\ x_3 &= \tan 165^\circ = \sqrt3 - 2,\\ x_4 &= \tan 225^\circ = 1.\end{aligned}$$
+  The denominator is never zero, because $1 - \sqrt3\,x = 0$ only for $x = \frac{1}{\sqrt3}$, which is not among the three values. Since $2026 = 3\cdot 675 + 1$, we get $x_{2026} = x_1 = 1$.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>If $a_n \sim b_n$, then $a_n - b_n \to 0$.</li>
+    <li data-correct>If $x + \frac1x$ is an integer, then $x^7 + \frac1{x^7}$ is also an integer.</li>
+    <li data-correct>If a sequence of integers is bounded and $a_{n+1} = f(a_n)$ for some function $f$, then the sequence is eventually periodic.</li>
+    <li>If the first $40$ terms of a recursive sequence are integers, then all of its terms are integers.</li>
+    <li data-correct>If $r$ is rational and $\cos(r\cdot 180^\circ) = \frac{p}{q}$ is rational, then $q \in \{1, 2\}$ (with the fraction in lowest terms).</li>
+  </ul>
+  <details class="solution"><p>(1) False: $n + \sqrt n \sim n$, but the difference is $\sqrt n \to \infty$. (2) True: $x^n + \frac{1}{x^n} = P_n\bigl(x + \frac1x\bigr)$, where $P_n$ is a polynomial with integer coefficients. (3) True: the sequence can take only finitely many values, so some value repeats, and for a first-order recurrence the sequence is periodic from that point on. (4) False: Göbel's sequence is a counterexample (in fact, it consists of integers up to term $42$). (5) True: by the theorem, the value is one of $0, \pm\frac12, \pm1$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Find the smallest period of the remainders of the Fibonacci numbers mod $7$. For which $n$ is $F_n$ divisible by $7$? ($F_0 = 0$, $F_1 = 1$.)</p>
+  <div class="check" data-answer="16" data-label="smallest period:"></div>
+  <details class="solution"><p>The remainders for $n = 0, 1, 2, \ldots$ are
+  $$\begin{gathered}0, 1, 1, 2, 3, 5, 1, 6,\\ 0, 6, 6, 5, 4, 2, 6, 1,\\ 0, 1, \ldots\end{gathered}$$
+  The pair $(0,\, 1)$ first returns at $n = 16$, so (by the repetition of states) the smallest period is $16$. Within one period, the remainder $0$ occurs at $n = 0$ and at $n = 8$. So $7 \mid F_n$ if and only if $8 \mid n$. (For example, $F_8 = 21$ and $F_{16} = 987 = 7\cdot 141$.) Notice that the second half of the period is $6$ times the first half, that is, $-1$ times it modulo $7$: $F_{n+8} \equiv -F_n \pmod 7$.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Let $a_1 = a_2 = a_3 = 1$ and $a_{n+3} = \dfrac{a_{n+2}\,a_{n+1} + 2}{a_n}$ ($n \ge 1$). Prove that every term is an integer, and compute $a_{10}$.</p>
+  <div class="check" data-answer="577" data-label="$a_{10} =$"></div>
+  <details class="hint"><p>Follow the worked third-order example: write the recurrence for $n$ and for $n-1$, and examine the ratio $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$.</p></details>
+  <details class="solution"><p>Every term is positive (by induction), so the recurrence makes sense. Writing the condition for $n$ and for $n-1$ ($n \ge 2$),
+  $$\begin{aligned}a_{n+3}a_n - a_{n+2}a_{n+1} &= 2,\\ a_{n+2}a_{n-1} - a_{n+1}a_n &= 2,\end{aligned}$$
+  from which $a_n(a_{n+3} + a_{n+1}) = a_{n+2}(a_{n+1} + a_{n-1})$, that is, $b_{n+2} = b_n$ with the notation $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$. Since $a_4 = \frac{1 + 2}{1} = 3$, we get $b_2 = \frac{a_3 + a_1}{a_2} = 2$ and $b_3 = \frac{a_4 + a_2}{a_3} = 4$. Hence
+  $$a_{m+1} = \begin{cases} 2a_m - a_{m-1}, & m \text{ even},\\ 4a_m - a_{m-1}, & m \text{ odd},\end{cases}$$
+  and by induction every term is an integer. The terms: $1, 1, 1, 3, 5, 17, 29, 99, 169, 577$. For example, $a_9 = 2\cdot 99 - 29 = 169$ ($m = 8$ is even) and $a_{10} = 4\cdot 169 - 99 = 577$ ($m = 9$ is odd).</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Let $a_1 = 1$ and $a_{n+1} = a_n + \dfrac{1}{a_n^2}$. (In the lesson <a href="../6/6-functions-02.html">Sequences at the Competition Level</a> we saw that $14.4 \lt a_{1000} \lt 14.5$.) Prove that</p>
+  <p>(a) $\displaystyle\lim_{n\to\infty}\bigl(a_n - \sqrt[3]{3n}\,\bigr) = 0$, but<br>
+  (b) $a_n^3 - 3n \to \infty$.</p>
+  <details class="hint"><p>After cubing and telescoping, let $E_n = a_n^3 - 3n$. Show that $\abs{E_n} \le 2 + 3H_n$, and use the identity $a^3 - c^3 = (a - c)(a^2 + ac + c^2)$.</p></details>
+  <details class="hint"><p>For part (b), the upper bound gives $a_k^3 \le 6k$, so $\frac{3}{a_k^3} \ge \frac{1}{2k}$.</p></details>
+  <details class="solution"><p><strong>Telescoping.</strong> Every term is positive. Cubing,
+  $$a_{k+1}^3 = a_k^3 + 3 + \frac{3}{a_k^3} + \frac{1}{a_k^6},$$
+  and summing this for $k = 1, \ldots, n-1$,
+  $$a_n^3 = 3n - 2 + \sum_{k=1}^{n-1}\left(\frac{3}{a_k^3} + \frac{1}{a_k^6}\right).$$
+  Let $E_n = a_n^3 - 3n$.</p>
+  <p><strong>Bounding the error.</strong> The sum is nonnegative, so $E_n \ge -2$ and $a_k^3 \ge 3k - 2 \ge k$. Hence $\frac{3}{a_k^3} \le \frac3k$ and $\frac{1}{a_k^6} \le \frac{1}{k^2}$, so
+  $$\begin{aligned}E_n &\le -2 + 3H_{n-1} + \sum_{k=1}^{n-1}\frac{1}{k^2}\\ &\lt -2 + 3H_n + 2 = 3H_n.\end{aligned}$$
+  In summary, $-2 \le E_n \lt 3H_n$, so $\abs{E_n} \le 2 + 3H_n$.</p>
+  <p><strong>(a)</strong> Let $c = \sqrt[3]{3n}$. Then $E_n = a_n^3 - c^3 = (a_n - c)(a_n^2 + a_nc + c^2)$, and the second factor is at least $c^2 = (3n)^{2/3} \ge n^{2/3} \ge \sqrt n$ (because $a_n, c \gt 0$ and $n \ge 1$). Hence
+  $$\abs{a_n - \sqrt[3]{3n}} \le \frac{\abs{E_n}}{\sqrt n} \le \frac{2}{\sqrt n} + 3\cdot\frac{H_n}{\sqrt n}.$$
+  By the lemma on $H_n$, the right-hand side tends to $0$, so by the squeeze theorem $a_n - \sqrt[3]{3n} \to 0$.</p>
+  <p><strong>(b)</strong> From the upper bound, $a_k^3 = 3k + E_k \lt 3k + 3H_k \le 6k$ (since $H_k \le k$). Hence $\frac{3}{a_k^3} \gt \frac{1}{2k}$, and from the telescoped form (dropping the terms $\frac{1}{a_k^6}$)
+  $$E_n \ge -2 + \sum_{k=1}^{n-1}\frac{3}{a_k^3} \gt -2 + \frac12 H_{n-1}.$$
+  Since $H_{n-1} \to \infty$, we get $E_n \to \infty$.</p>
+  <p><strong>Takeaway.</strong> The difference tends to $0$, but the difference of the cubes tends to infinity: taking the cube root “squeezes” the error term, which grows logarithmically and is negligible compared with $3n$. Numerically, $a_{1000} - \sqrt[3]{3000} \approx 0.013$, but $a_{1000}^3 - 3000 \approx 8.05$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="ISL 1994 A1">
+  <p>Let $a_0 = 1994$ and $a_{n+1} = \dfrac{a_n^2}{a_n + 1}$ ($n \ge 0$). Prove that $\floor{a_n} = 1994 - n$ for $0 \le n \le 998$. What is $\floor{a_{998}}$?</p>
+  <div class="check" data-answer="996" data-label="$\lfloor a_{998} \rfloor =$"></div>
+  <details class="hint"><p>Write $a_{n+1}$ in the form $a_n - 1 + (\text{small})$: $a^2 = (a + 1)(a - 1) + 1$. Then telescope.</p></details>
+  <details class="solution"><p><strong>Well-definedness.</strong> By induction every term is positive: if $a_n \gt 0$, then $a_{n+1} = \frac{a_n^2}{a_n + 1} \gt 0$.</p>
+  <p><strong>The right form.</strong> Since $a^2 = (a + 1)(a - 1) + 1$,
+  $$a_{n+1} = a_n - 1 + \frac{1}{a_n + 1}.$$
+  So the sequence decreases by almost exactly $1$ at each step. By telescoping,
+  $$\begin{gathered}a_n = 1994 - n + S_n,\\ S_n = \sum_{k=0}^{n-1}\frac{1}{a_k + 1}.\end{gathered}$$</p>
+  <p><strong>Lower bound.</strong> $S_0 = 0$, and $S_n \gt 0$ for $n \ge 1$, so $a_n \ge 1994 - n$; in fact, $a_n \gt 1994 - n$ for $n \ge 1$.</p>
+  <p><strong>Upper bound.</strong> Let $0 \le k \le 997$. If $k = 0$, then $a_0 + 1 = 1995 \gt 998$; if $k \ge 1$, then by the lower bound $a_k + 1 \gt 1995 - k \ge 998$. So for every such $k$, $\frac{1}{a_k + 1} \lt \frac{1}{998}$, and for $1 \le n \le 998$
+  $$S_n \lt \frac{n}{998} \le 1.$$
+  Hence $1994 - n \le a_n \lt 1995 - n$, that is, $\floor{a_n} = 1994 - n$ for all $0 \le n \le 998$. In particular, $\floor{a_{998}} = 996$.</p>
+  <p><strong>Remark.</strong> This is the recipe from the method box with the simplest choice $g(a) = a$: $g(a_{n+1}) - g(a_n) = -1 + \frac{1}{a_n + 1}$ is nearly constant, and we bounded the error term (the sum of the terms $\frac{1}{a_k + 1}$) using the crude lower bound. The bound $998$ is not sharp: the terms $\frac{1}{a_k + 1}$ are smaller than our estimate, and a computer check shows that the statement holds all the way up to $n = 1261$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="classic">
+  <p>Prove that $\cos 1^\circ$ is irrational. Give two proofs: one using the theorem on rational cosines, and one that uses the recurrence for $T_n$ directly.</p>
+  <details class="solution"><p><strong>Proof 1.</strong> $1^\circ = \frac{1}{180}\cdot 180^\circ$, and $\frac12 = \cos 60^\circ \lt \cos 1^\circ \lt 1$, so $\cos 1^\circ \notin \{0, \pm\frac12, \pm1\}$. By the theorem, it cannot be rational.</p>
+  <p><strong>Proof 2.</strong> Suppose that $c = \cos 1^\circ$ is rational. From the recurrence $\cos(n+1)^\circ = 2c\cos n^\circ - \cos(n-1)^\circ$, by induction every $\cos n^\circ$ is rational (there are two rational initial values, $\cos0^\circ = 1$ and $c$, and on rational numbers the recurrence produces rational numbers). In particular, $\cos 30^\circ = \frac{\sqrt3}{2}$ would be rational, but $\sqrt3$ is irrational. Contradiction.</p>
+  <p>(Similarly, $\sin 1^\circ = \cos 89^\circ$ is also irrational: the theorem applies directly, since $0 \lt \cos 89^\circ \lt \cos 60^\circ = \frac12$.)</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2" data-tag="construction">
+  <p>The numbers $1 = \frac{1\cdot 2}{2}$, $36 = \frac{8\cdot 9}{2}$, and $1225 = \frac{49\cdot 50}{2}$ are both perfect squares and triangular numbers. Prove that there are infinitely many such numbers. Which one comes next after $1225$?</p>
+  <div class="check" data-answer="41616"></div>
+  <details class="hint"><p>$m^2 = \frac{n(n+1)}{2}$ if and only if $(2n+1)^2 - 2(2m)^2 = 1$. Look for a linear step that turns solutions of $x^2 - 2y^2 = 1$ into new solutions.</p></details>
+  <details class="solution"><p>$m^2 = \frac{n(n+1)}{2} \iff 8m^2 = 4n^2 + 4n \iff (2n+1)^2 - 2(2m)^2 = 1$. With $x = 2n+1$ and $y = 2m$, we need solutions of $x^2 - 2y^2 = 1$ with $x$ odd and $y$ even (then $n = \frac{x-1}{2}$ and $m = \frac y2$ are positive integers if $x \gt 1$).</p>
+  <p><strong>The machine:</strong> if $x^2 - 2y^2 = 1$, then $(x',\, y') = (3x + 4y,\ 2x + 3y)$ is also a solution, because
+  $$\begin{aligned}&(3x + 4y)^2 - 2(2x + 3y)^2\\ &\quad= 9x^2 + 24xy + 16y^2\\ &\qquad - 8x^2 - 24xy - 18y^2\\ &\quad= x^2 - 2y^2 = 1.\end{aligned}$$
+  The parity is inherited ($3x + 4y$ is odd, $2x + 3y$ is even), and $x' \gt x$, $y' \gt y$, so the solutions strictly increase, and hence there are infinitely many of them. Starting from the solution $(x,\, y) = (3,\, 2)$: $(17,\, 12)$, $(99,\, 70)$, $(577,\, 408)$, $\ldots$, which correspond to the values $n = 1, 8, 49, 288$ and $m = 1, 6, 35, 204$.</p>
+  <p><strong>No other solutions: infinite descent.</strong> We also have to show that the machine produces <em>every</em> solution; otherwise there could be another $m$ between $35$ and $204$. The machine also runs backward: if $x^2 - 2y^2 = 1$, $x \gt 0$, and $y \ge 1$, then $(x'',\, y'') = (3x - 4y,\ 3y - 2x)$ is also a solution (the same computation as before shows this), and the machine turns it back into exactly $(x,\, y)$: $3x'' + 4y'' = x$, $2x'' + 3y'' = y$. Moreover,
+  $$\begin{aligned}x'' \gt 0 &\iff 9x^2 \gt 16y^2\\ &\iff 18y^2 + 9 \gt 16y^2,\\ y'' \ge 0 &\iff 9y^2 \ge 4x^2 = 8y^2 + 4\\ &\iff y \ge 2,\\ y'' \lt y &\iff y \lt x,\end{aligned}$$
+  and $y \ge 2$ holds, because $y = 1$ would give $x^2 = 3$, while $y \lt x$ is true because $x^2 = 2y^2 + 1 \gt y^2$. So from every solution with $y \ge 1$ we step back to a solution with a smaller but nonnegative $y''$. Infinite descent is impossible, so after finitely many steps back we reach $y = 0$, that is, the solution $(1,\, 0)$. Reading this in the other direction: every solution with $x \gt 0$, $y \ge 0$ arises from $(1,\, 0)$ by applying the machine repeatedly, so the solutions are exactly $(1,\,0)$, $(3,\,2)$, $(17,\,12)$, $(99,\,70)$, $(577,\,408)$, $\ldots$ In this chain $y$ strictly increases, so there is no other $m$ between $35$ and $204$. (Parity is no problem either: since $x^2 = 2y^2 + 1$, $x$ is always odd, and $x^2 - 1 = 2y^2$ is divisible by $8$, so $y$ is even.) So the number after $1225$ is $204^2 = 41{,}616 = \frac{288\cdot 289}{2}$.</p>
+  <p>(The values of $m$ follow the linear recurrence $m_{k+1} = 6m_k - m_{k-1}$: $6\cdot 35 - 6 = 204$.)</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="classic">
+  <p>Let $a_0 = 1$ and
+  $$a_{n+1} = \frac{7a_n + \sqrt{45a_n^2 - 36}}{2}.$$
+  Prove that every term is a positive integer and that $a_na_{n+1} - 1$ is a perfect square for every $n$.</p>
+  <details class="hint"><p>Vieta pair: rearrange the recurrence and square it. For the perfect square, write out $(a_n + a_{n+1})^2$.</p></details>
+  <details class="solution"><p><strong>Well-definedness, monotonicity.</strong> By induction $a_n \ge 1$: then $45a_n^2 - 36 \ge 9 \gt 0$, and $a_{n+1} \ge \frac{7a_n}{2} \gt a_n$. So the sequence is well defined and strictly increasing.</p>
+  <p><strong>Vieta pair.</strong> $2a_{n+1} - 7a_n = \sqrt{45a_n^2 - 36} \ge 0$. Squaring and dividing by $4$,
+  $$a_{n+1}^2 - 7a_na_{n+1} + a_n^2 + 9 = 0. \qquad (\ast)$$
+  This is symmetric, so writing it for $n-1$ as well ($n \ge 1$), we get that both $a_{n-1}$ and $a_{n+1}$ are roots of the equation $x^2 - 7a_nx + a_n^2 + 9 = 0$. Since $a_{n-1} \lt a_{n+1}$, these are the two distinct roots, and by Vieta, $a_{n+1} + a_{n-1} = 7a_n$. Starting from the integers $a_0 = 1$ and $a_1 = \frac{7 + 3}{2} = 5$, by induction every term is an integer: $1, 5, 34, 233, 1597, \ldots$</p>
+  <p><strong>Perfect square.</strong> By $(\ast)$, $a_n^2 + a_{n+1}^2 = 7a_na_{n+1} - 9$, so
+  $$\begin{aligned}(a_n + a_{n+1})^2 &= 9a_na_{n+1} - 9,\\ a_na_{n+1} - 1 &= \left(\frac{a_n + a_{n+1}}{3}\right)^2.\end{aligned}$$
+  So it suffices to show that $3 \mid a_n + a_{n+1}$. Let $s_n = a_n + a_{n+1}$. Then $s_n = a_n + 7a_n - a_{n-1} = 8a_n - a_{n-1} \equiv -a_n - a_{n-1} = -s_{n-1} \pmod 3$. Since $s_0 = 6$ is divisible by $3$, by induction so is every $s_n$. For example, $a_1a_2 - 1 = 169 = 13^2$ and $a_2a_3 - 1 = 7921 = 89^2$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="classic">
+  <p>Let $a_0 = a_1 = 1$ and $a_{n+1} = 7a_n - a_{n-1} - 2$ ($n \ge 1$). Prove that every term is a perfect square.</p>
+  <details class="hint"><p>The terms are $1, 1, 4, 25, 169, \ldots$: they are the squares of which familiar sequence? What do you know about its consecutive terms?</p></details>
+  <details class="solution"><p>The terms are $1, 1, 4, 25, 169, 1156, \ldots$; these are the squares of the numbers $b_n$: $1, 1, 2, 5, 13, 34, \ldots$, where $b_0 = b_1 = 1$ and $b_{n+1} = 3b_n - b_{n-1}$ (the introductory sequence with shifted indices).</p>
+  <p><strong>Lemma:</strong> $b_n^2 + b_{n-1}^2 + 1 = 3b_nb_{n-1}$ for all $n \ge 1$. By the lemma on the converse, $b_{n+1}b_{n-1} - b_n^2$ is constant, with value $b_2b_0 - b_1^2 = 2 - 1 = 1$. Substituting $b_{n+1} = 3b_n - b_{n-1}$ gives $3b_nb_{n-1} - b_{n-1}^2 - b_n^2 = 1$, which is exactly the claim ($n \ge 1$).</p>
+  <p><strong>Induction:</strong> $a_n = b_n^2$. This holds for $n = 0, 1$. If $a_{n-1} = b_{n-1}^2$ and $a_n = b_n^2$, then
+  $$\begin{aligned}b_{n+1}^2 - a_{n+1} &= (3b_n - b_{n-1})^2\\ &\quad - 7b_n^2 + b_{n-1}^2 + 2\\ &= 2\bigl(b_n^2 + b_{n-1}^2 + 1\\ &\qquad - 3b_nb_{n-1}\bigr) = 0\end{aligned}$$
+  by the lemma. So $a_{n+1} = b_{n+1}^2$, and every term is a perfect square.</p>
+  <p><strong>How could we come up with this?</strong> If $b_{n+1} + b_{n-1} = kb_n$, then squaring gives $b_{n+1}^2 + b_{n-1}^2 = k^2b_n^2 - 2b_{n+1}b_{n-1} = (k^2 - 2)b_n^2 - 2D$, where $D = b_{n+1}b_{n-1} - b_n^2$ is the invariant. So the squares follow a nonhomogeneous second-order recurrence. Here $k = 3$ and $D = 1$, which gives exactly $7b_n^2 - b_{n-1}^2 - 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Bulgarian MO 2003/3">
+  <p>Let $k$ be an integer, $y_1 = y_2 = 1$, and
+  $$\begin{gathered}y_{n+2} = (4k - 5)\,y_{n+1} - y_n + 4 - 2k\\ (n \ge 1).\end{gathered}$$
+  Find all $k$ for which every term of the sequence is a perfect square. ($0$ counts as a perfect square. Separate your answers with semicolons.)</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="$k =$"></div>
+  <details class="hint"><p>The previous problem is the case $k = 3$. Compute $y_3$ and $y_4$, and, modeled on the invariant $\frac{a_{n+1} + a_{n-1}}{a_n}$, look for a constant of the form $y_{n+1}y_{n-1} - y_n^2 + (\ldots)$.</p></details>
+  <details class="hint"><p>If $y_3$ and $y_5$ are perfect squares, then so is $y_3y_5$. Show that for $k \ge 4$, $y_3y_5$ lies strictly between two consecutive perfect squares.</p></details>
+  <details class="solution"><p>Let $p = 4k - 5$ and $c = 4 - 2k$, so that $y_{n+2} + y_n = p\,y_{n+1} + c$. The first terms are
+  $$y_3 = 2k - 2, \qquad y_4 = 8k^2 - 20k + 13.$$</p>
+  <p><strong>An invariant.</strong> Let $D_n = y_{n+1}y_{n-1} - y_n^2 + c\,y_n$ ($n \ge 2$). Following the computation in the lemma on the converse,
+  $$\begin{aligned}D_{n+1} - D_n &= y_n(y_{n+2} + y_n)\\ &\quad - y_{n+1}(y_{n+1} + y_{n-1})\\ &\quad + c\,(y_{n+1} - y_n)\\ &= y_n(p\,y_{n+1} + c)\\ &\quad - y_{n+1}(p\,y_n + c)\\ &\quad + c\,(y_{n+1} - y_n) = 0.\end{aligned}$$
+  So $D_n = D_2 = y_3y_1 - y_2^2 + c\,y_2 = (2k - 2) - 1 + (4 - 2k) = 1$, that is, for all $n \ge 2$
+  $$y_{n+1}\,y_{n-1} = y_n^2 + (2k - 4)\,y_n + 1.$$</p>
+  <p><strong>Necessity.</strong> If $k \le 0$, then $y_3 = 2k - 2 \lt 0$; if $k = 2$, then $y_3 = 2$. Neither is a perfect square. Now let $k \ge 4$, and let $A = y_4 + k - 2$ (a positive integer). From the invariant with $n = 4$,
+  $$\begin{aligned}y_3\,y_5 &= y_4^2 + (2k - 4)\,y_4 + 1\\ &= A^2 - (k - 1)(k - 3).\end{aligned}$$
+  Since $(k - 1)(k - 3) \gt 0$, we have $y_3y_5 \lt A^2$. On the other hand,
+  $$\begin{aligned}&y_3y_5 - (A - 1)^2\\ &\quad= 2A - 1 - (k - 1)(k - 3)\\ &\quad= 2y_4 + 2k - 5 - (k^2 - 4k + 3)\\ &\quad= 15k^2 - 34k + 18 \gt 0,\end{aligned}$$
+  because for $k \ge 4$ we have $15k^2 - 34k = k(15k - 34) \gt 0$. So $(A - 1)^2 \lt y_3y_5 \lt A^2$, and hence $y_3y_5$ is not a perfect square. But if $y_3 = u^2$ and $y_5 = v^2$, then $y_3y_5 = (uv)^2$ would be one. So for $k \ge 4$ at least one of $y_3$ and $y_5$ is not a perfect square. Only $k = 1$ and $k = 3$ remain.</p>
+  <p><strong>Sufficiency.</strong> For $k = 1$, $y_{n+2} = 2 - y_{n+1} - y_n$, and the terms are $1, 1, 0, 1, 1, 0, \ldots$: the pair $(1,\,1)$ returns at $y_4, y_5$, so (by the repetition of states) the sequence is periodic with period $3$, and every term is $0$ or $1$, that is, a perfect square. For $k = 3$, $y_{n+2} = 7y_{n+1} - y_n - 2$, $y_1 = y_2 = 1$: this is the sequence of the previous problem ($y_n = a_{n-1}$), so every term is a perfect square.</p>
+  <p>The answer: $k = 1$ and $k = 3$.</p>
+  <p><strong>Remark.</strong> We used only $y_3$ and $y_5$. Each of them can be a perfect square on its own (for example, $y_3 = 16$ for $k = 9$, and $y_5 = 1681 = 41^2$ for $k = 5$), but their product never is for $k \ge 4$: the product argument settles every case with a single inequality.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="IMO 1977/6">
+  <p>The function $f$ is defined on the positive integers and takes positive integer values. Suppose that for every positive integer $n$
+  $$f(n+1) \gt f\bigl(f(n)\bigr).$$
+  Prove that $f(n) = n$ for every $n$.</p>
+  <details class="hint"><p>Prove by induction on $m$: “if $n \ge m$, then $f(n) \ge m$.”</p></details>
+  <details class="solution"><p><strong>Step 1: $f(n) \ge n$.</strong> We prove by induction the statement $A(m)$: “for all $n \ge m$, $f(n) \ge m$.” $A(1)$ is true because $f$ takes positive integer values. Suppose $A(m)$ is true, and let $n \ge m + 1$. Then $n - 1 \ge m$, so by $A(m)$, $f(n-1) \ge m$. We can now apply $A(m)$ again, this time to the number $f(n-1)$: $f\bigl(f(n-1)\bigr) \ge m$. By the condition, $f(n) \gt f\bigl(f(n-1)\bigr) \ge m$, that is, $f(n) \ge m + 1$. So $A(m+1)$ is also true. Applying the statement $A(n)$ to $n$ itself gives $f(n) \ge n$.</p>
+  <p><strong>Step 2: $f$ is strictly increasing.</strong> Applying Step 1 to the number $f(n)$ gives $f\bigl(f(n)\bigr) \ge f(n)$, so $f(n+1) \gt f\bigl(f(n)\bigr) \ge f(n)$.</p>
+  <p><strong>Step 3: $f(n) \le n$.</strong> If $f(n) \ge n + 1$ for some $n$, then by strict monotonicity $f\bigl(f(n)\bigr) \ge f(n+1)$, contradicting the condition. So $f(n) \le n$, and together with Step 1, $f(n) = n$. (This function indeed works: $n + 1 \gt n$.)</p>
+  <p><strong>Remark.</strong> Step 1 is an inductive form of the extremal principle: in essence, it shows that the smallest value of $f$ can only be $f(1)$, and then “pushes” this idea upward step by step.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="classic">
+  <p>Prove that there are infinitely many positive integers $n$ such that $n \mid 2^n + 2$.</p>
+  <details class="hint"><p>$n = 2$ and $n = 6$ work. Try the step $n \mapsto 2^n + 2$, and strengthen the inductive hypothesis: assume also that $n - 1 \mid 2^n + 1$ and that $n \equiv 2 \pmod 4$.</p></details>
+  <details class="solution"><p>If $k$ is odd, then $y + 1 \mid y^k + 1$, because $y^k + 1 = y^k - (-1)^k$ is divisible by $y - (-1)$. We will use this several times.</p>
+  <p><strong>A stronger claim.</strong> Call a number $n \ge 2$ good if (i) $n \equiv 2 \pmod 4$, (ii) $n \mid 2^n + 2$, and (iii) $n - 1 \mid 2^n + 1$. We show that if $n$ is good, then $m = 2^n + 2$ is also good. Since $m \gt n$ and $n = 2$ is good ($2 \equiv 2$, $2 \mid 6$, $1 \mid 5$), this gives infinitely many good numbers: $2, 6, 66, 2^{66} + 2, \ldots$</p>
+  <p><strong>(i)</strong> Since $n \ge 2$, $4 \mid 2^n$, so $m = 2^n + 2 \equiv 2 \pmod 4$.</p>
+  <p><strong>(iii) for $m$:</strong> By (ii), $m = 2^n + 2 = n\cdot q$ for some integer $q$. Since $m$ and $n$ are both $\equiv 2 \pmod 4$, the numbers $\frac m2$ and $\frac n2$ are odd, so $q = \frac{m/2}{n/2}$ is odd too. Hence $2^m + 1 = (2^n)^q + 1$ is divisible by $2^n + 1 = m - 1$.</p>
+  <p><strong>(ii) for $m$:</strong> $2^m + 2 = 2\left(2^{m-1} + 1\right)$ and $m = 2\left(2^{n-1} + 1\right)$, so it suffices to show that $2^{n-1} + 1 \mid 2^{m-1} + 1$. By condition (iii), $m - 1 = 2^n + 1 = (n-1)\cdot j$, and $j$ is odd because $m - 1$ is odd. So $2^{m-1} + 1 = \left(2^{n-1}\right)^j + 1$ is divisible by $2^{n-1} + 1$.</p>
+  <p><strong>Why did we need the stronger claim?</strong> The condition $n \mid 2^n + 2$ alone is not enough to guarantee that the number $2^n + 2$ works as well. In the proof, condition (iii) and the remainder mod $4$ “drive” the next step. This is what the method box meant by fuel.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Linearization:</strong> if $a_{n+1}a_{n-1} - a_n^2$ is constant (and $a_n \ne 0$), then $\frac{a_{n+1} + a_{n-1}}{a_n}$ is constant too, so $a_{n+1} = ka_n - a_{n-1}$. Conversely, every such linear recurrence has such a quadratic invariant. For a square-root recurrence, squaring leaves a symmetric quadratic relation, and Vieta's formulas give the linear recurrence (if the two roots are distinct).</li>
+    <li><strong>Integrality:</strong> a linear recurrence, an explicit formula with conjugates, a stronger inductive claim, a periodic “invariant.” A pattern is not a proof (Göbel).</li>
+    <li><strong>Sequences and polynomials:</strong> $x^n + x^{-n} = P_n(x + x^{-1})$ and $\cos n\theta = T_n(\cos\theta)$, where $T_{n+1} = 2xT_n - T_{n-1}$. Since $2\cos n\theta = P_n(2\cos\theta)$ for an integer polynomial with leading coefficient $1$, the cosine of a rational multiple of $180^\circ$, if rational, can only be $0, \pm\frac12, \pm1$.</li>
+    <li><strong>Substitutions:</strong> $2a^2 - 1 \leftrightarrow \cos 2\theta$, terms of the form $y + \frac1y$ (IMO 1976/6), the tangent addition formula, $\frac{u_n}{v_n}$ for linear fractional recurrences.</li>
+    <li><strong>Asymptotics:</strong> look for $g$ such that $g(a_{n+1}) - g(a_n)$ is nearly constant, telescope, and pin down the error term with the crude bound. For the recurrence $a + \frac1a$, $a_n - \sqrt{2n} \to 0$; for the recurrence $x - x^2$, $nx_n \to 1$.</li>
+    <li><strong>Periodicity and descent:</strong> in a finite state space the sequence is eventually periodic, and if the recurrence can be run backward, it is periodic from the first term (Fibonacci modulo $m$). There is no infinite strictly decreasing sequence of positive integers (IMO 2017/1).</li>
+    <li><strong>Construction:</strong> to get infinitely many solutions you need a “machine” that turns a solution into a larger one, often with a stronger inductive claim. Always prove distinctness.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

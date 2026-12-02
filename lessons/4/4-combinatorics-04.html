@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphs: Paths, Cycles, and Trees</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-combinatorics-04">
+<main class="lesson">
+
+<h1>Graphs: Paths, Cycles, and Trees</h1>
+<p class="lead">When can you get from any vertex of a graph to any other, and at least how many edges does that take? In this lesson we define walks, paths, and cycles precisely, get to know connected graphs and their components, and then meet trees—the &ldquo;economical&rdquo; connected graphs. Using mathematical induction, we prove that a tree with $n$ vertices always has $n-1$ edges, we list several equivalent characterizations of trees, and finally we show that of a graph and its complement, at least one is connected.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>A mountain district has $10$ villages, with no roads between them at all yet. The local governments start a joint road-building project: each road connects two villages, and the goal is to make it possible to get from any village to any other (possibly passing through other villages). Building roads is expensive, so they want to build as few roads as possible.</p>
+<ul>
+  <li>At least how many roads are needed?</li>
+  <li>The planners draw up several different networks. Will each of them have the same number of roads?</li>
+  <li>If a single road in an economical network is closed, what happens?</li>
+</ul>
+<p>A little trial and error quickly shows you that $9$ roads are enough: for example, a long &ldquo;chain&rdquo; that strings the villages together one after another, or a &ldquo;star&rdquo; in which every village is connected to a central one. But the facts that $8$ roads are <em>never</em> enough and that <em>every</em> economical network has exactly $9$ roads require proof. Economical networks are among the most important kinds of graphs in graph theory: they are the <strong>trees</strong>. By the end of the lesson, we will give precise answers to all three questions.</p>
+<p>We build on the lessons <a href="../3/3-combinatorics-03.html">First Steps with Graphs</a> (vertex, edge, degree, the handshake lemma, complete graphs) and <a href="4-logic-04.html">Mathematical Induction</a>. As a reminder: in a graph, every edge connects two <em>different</em> vertices, at most one edge runs between any two vertices, and the degree of a vertex $v$ is denoted by $d(v)$.</p>
+
+<h2>Walks, Paths, and Cycles</h2>
+<p>When we travel in the graph of a road network, we step from vertex to vertex, always along an edge. This kind of movement comes in three important versions, depending on what we allow.</p>
+
+<div class="box def" data-title="walk">
+  <p>A <strong>walk</strong> in a graph is a sequence of vertices $v_0, v_1, \ldots, v_k$ ($k \ge 0$) in which any two consecutive vertices are adjacent. We say that the walk goes from $v_0$ to $v_k$; $v_0$ is its starting point and $v_k$ is its endpoint. The <strong>length</strong> of the walk is $k$, that is, the number of steps (edges) taken. In a walk, both vertices and edges may repeat. If $v_0 = v_k$, the walk is <strong>closed</strong>.</p>
+</div>
+
+<div class="box def" data-title="path">
+  <p>A <strong>path</strong> is a walk in which all the vertices are different. (Then no edge can repeat either, since repeating an edge would also repeat its endpoints.) A path from $u$ to $v$ is called a <strong>$u$–$v$ path</strong> for short. A single vertex $v_0$ is also a path: the path of length $0$.</p>
+</div>
+
+<div class="box def" data-title="cycle">
+  <p>A <strong>cycle</strong> is a sequence of vertices $v_1, v_2, \ldots, v_k$ in which</p>
+  <ul>
+    <li>$k \ge 3$, and the vertices are all different;</li>
+    <li>any two consecutive vertices are adjacent, and $v_k$ is also adjacent to $v_1$.</li>
+  </ul>
+  <p>So the edges of the cycle are $v_1v_2$, $v_2v_3$, …, $v_{k-1}v_k$, and $v_kv_1$; the <strong>length</strong> of the cycle is $k$ (it has that many vertices and that many edges). Writing the same cycle starting from a different vertex, or in the opposite direction, does not give a new cycle. A graph is <strong>acyclic</strong> if it contains no cycle.</p>
+</div>
+
+<p>Why does a cycle need at least $3$ vertices? At most one edge runs between two vertices, so the only way to get a &ldquo;cycle with two vertices&rdquo; would be to set out along an edge and then come back along the same edge. That is a closed walk, but not a cycle: a cycle passes through each of its edges exactly once, and each edge takes it to a different vertex.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 235" role="img" aria-label="A graph with six vertices, A through F. The path A, D, E, F is highlighted in blue, and the cycle B, C, E in orange.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="50" y1="45" x2="170" y2="30"/><line x1="170" y1="30" x2="290" y2="45"/>
+      <line x1="50" y1="45" x2="45" y2="160"/><line x1="170" y1="30" x2="45" y2="160"/>
+      <line x1="170" y1="30" x2="170" y2="150"/><line x1="290" y1="45" x2="170" y2="150"/>
+      <line x1="290" y1="45" x2="295" y2="165"/><line x1="45" y1="160" x2="170" y2="150"/>
+      <line x1="170" y1="150" x2="295" y2="165"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="5" stroke-linecap="round">
+      <line x1="50" y1="45" x2="45" y2="160"/><line x1="45" y1="160" x2="170" y2="150"/><line x1="170" y1="150" x2="295" y2="165"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 6">
+      <line x1="170" y1="30" x2="290" y2="45"/><line x1="290" y1="45" x2="170" y2="150"/><line x1="170" y1="150" x2="170" y2="30"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="50" cy="45" r="6"/><circle cx="170" cy="30" r="6"/><circle cx="290" cy="45" r="6"/>
+      <circle cx="45" cy="160" r="6"/><circle cx="170" cy="150" r="6"/><circle cx="295" cy="165" r="6"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="30" y="40">A</text><text x="170" y="18">B</text><text x="311" y="40">C</text>
+      <text x="25" y="172">D</text><text x="170" y="178">E</text><text x="316" y="175">F</text>
+    </g>
+    <line x1="20" y1="212" x2="52" y2="212" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>
+    <text x="60" y="217" font-size="15" fill="currentColor">path: <tspan font-style="italic">A, D, E, F</tspan></text>
+    <line x1="190" y1="212" x2="222" y2="212" stroke="var(--orange)" stroke-width="5" stroke-dasharray="10 6"/>
+    <text x="230" y="217" font-size="15" fill="currentColor">cycle: <tspan font-style="italic">B, C, E</tspan></text>
+  </svg>
+  <figcaption>A path (<span style="color:var(--blue)">blue</span>) and a cycle (<span style="color:var(--orange)">orange, dashed</span>) in the same graph.</figcaption>
+</figure>
+
+<div class="box example" data-title="walk, path, or cycle?">
+  <p>The edges of the graph above are $AB$, $BC$, $AD$, $BD$, $BE$, $CE$, $CF$, $DE$, $EF$. Let’s see what each of a few vertex sequences is.</p>
+  <ul>
+    <li>$A, B, E, D, B, C$: a walk, because every step goes along an edge ($AB$, $BE$, $ED$, $DB$, $BC$). It is not a path, because $B$ appears twice. Its length is $5$.</li>
+    <li>$A, D, E, F$: a path of length $3$ (blue in the figure).</li>
+    <li>$A, E, F$: not even a walk, because $A$ and $E$ are not adjacent.</li>
+    <li>$B, C, E$: a cycle of length $3$ (orange): $BC$, $CE$, and the closing $EB$ are all edges.</li>
+    <li>$A, B, E, D$: a cycle of length $4$: its edges are $AB$, $BE$, $ED$, and the closing $DA$.</li>
+    <li>$B, E, B$: a closed walk, but not a cycle (it has only $2$ different vertices, and it goes along the edge $BE$ twice).</li>
+  </ul>
+  <p><strong>What should we watch out for?</strong> When writing down a cycle, we do not repeat the starting vertex at the end of the sequence, but we still have to check that the closing edge ($v_k v_1$) exists.</p>
+</div>
+
+<p>If you can get from one vertex to another, it matters whether you do it by a winding walk or by a &ldquo;straight&rdquo; path: paths are much easier to work with. Fortunately, the two mean the same thing.</p>
+
+<div class="box lemma" data-title="from a walk to a path">
+  <p>If a graph has a walk from $u$ to $v$, then it also has a $u$–$v$ path. Moreover, this path uses only vertices and edges of the walk.</p>
+</div>
+<div class="box proof">
+  <p>Among the walks from $u$ to $v$ that use only edges of the given walk—such walks exist, for example the original walk itself—choose a <strong>shortest</strong> one: $u = w_0, w_1, \ldots, w_m = v$. (An extremal element: the lengths are nonnegative integers, so there is a smallest one among them.) We show that this walk is a path.</p>
+  <p>Suppose, for contradiction, that some vertex repeats, that is, $w_i = w_j$ for some $i \lt j$. Delete the terms $w_{i+1}, \ldots, w_j$ from the sequence: the sequence $w_0, \ldots, w_i, w_{j+1}, \ldots, w_m$ is also a walk, because $w_i = w_j$ is adjacent to $w_{j+1}$. This walk also goes from $u$ to $v$, uses the same edges, and is shorter by $j - i \ge 1$ steps—a contradiction. So no vertex repeats, and the walk is a path.</p>
+</div>
+
+<p>Intuitively, the proof says: if the walk comes back to a vertex we have already visited, we simply cut out the &ldquo;detour&rdquo; in between. This way, the walk $A, B, E, D, B, C$ becomes the path $A, B, C$.</p>
+
+<h2>Connected Graphs and Components</h2>
+
+<div class="box def" data-title="connected graph">
+  <p>A graph is <strong>connected</strong> if there is a path between any two of its vertices. (By the lemma, this is the same as saying that there is a walk between any two of its vertices.)</p>
+</div>
+
+<p>If a graph is not connected, it &ldquo;falls apart into pieces.&rdquo; We would like to describe these pieces precisely. Let’s say that a vertex $v$ is <strong>reachable</strong> from a vertex $u$ if there is a $u$–$v$ path. Reachability has three simple properties:</p>
+<ol>
+  <li>every vertex is reachable from itself (by the path of length $0$);</li>
+  <li>if $v$ is reachable from $u$, then $u$ is also reachable from $v$ (traverse the path backward);</li>
+  <li>if $v$ is reachable from $u$ and $w$ is reachable from $v$, then $w$ is reachable from $u$: joining the two paths one after the other gives a walk from $u$ to $w$, and then by the lemma there is also a $u$–$w$ path.</li>
+</ol>
+
+<div class="box def" data-title="component">
+  <p>The <strong>component</strong> of a vertex $u$ is the set of vertices reachable from $u$, together with the edges running between them. The components of a graph are the components of its vertices.</p>
+</div>
+
+<div class="box thm" data-title="the components partition the graph">
+  <p>Any two components of a graph are either identical or have no vertex in common. Every vertex lies in exactly one component, both endpoints of every edge lie in the same component, and every component is connected. A graph is connected if and only if it has exactly one component.</p>
+</div>
+<p>Intuitively: reachability can be &ldquo;chained&rdquo; (property 3) and &ldquo;reversed&rdquo; (property 2), so if the components of two vertices share even a single vertex, then the two components are the same. Thus the vertices fall into groups that are isolated from one another. You can open the precise proof below.</p>
+
+<details class="more"><summary>Proof of the theorem</summary>
+<div class="box proof">
+  <p>Suppose that the components of $u$ and of $v$ have a common vertex $x$. Then $x$ is reachable both from $u$ and from $v$, so by properties 2 and 3, $v$ is reachable from $u$ ($u \to x \to v$), and $u$ is reachable from $v$. Now if $w$ is in the component of $v$, then because of $u \to v \to w$, it is also in the component of $u$; and vice versa. So the two components are identical.</p>
+  <p>The vertex $u$ lies in its own component (property 1), and by what we just showed, it can lie in only one. If $xy$ is an edge, then $y$ is reachable from $x$, so they are in the same component. Any two vertices of a component are reachable from $u$, hence from each other; every vertex of the connecting path is also reachable from $u$, so the path stays inside the component—the component is connected. Finally, if the graph is connected, every vertex is reachable from every other, so there is only one component; and if there is only one component, any two vertices lie in one component, so there is a path between them.</p>
+</div>
+</details>
+
+<p>So no edge runs between different components: when we draw the graph, the components are &ldquo;isolated islands.&rdquo; An isolated vertex (of degree $0$) forms a component by itself. The number of components is denoted by $k$ in the figure below and later in the section &ldquo;Edges and Components.&rdquo;</p>
+
+<p>Experiment! In the figure below, you can draw edges in a graph with $8$ vertices. Vertices in the same component have the same color, and gray vertices are isolated. The program also shows which edges lie on some cycle (these are red).</p>
+
+<figure class="geo" data-bbox="-4.6,4.6,4.6,-4.9" data-hint="Click two vertices one after the other to connect them, or to delete the edge between them. Use the buttons to clear the graph or to draw a random tree or a cycle.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 8, R = 2.25, cy = 0.5;
+    const names = 'ABCDEFGH'.split('');
+    const E = Array.from({length: N}, () => Array(N).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / N;
+    const px = (i, r = R) => r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const deg = (i) => E[i].filter(Boolean).length;
+    // reachability (optionally ignoring one edge)
+    const reach = (s, t, a, c) => {
+      const seen = Array(N).fill(false), st = [s]; seen[s] = true;
+      while (st.length) {
+        const x = st.pop(); if (x === t) return true;
+        for (let y = 0; y < N; y++) if (E[x][y] && !seen[y] && !((x === a && y === c) || (x === c && y === a))) { seen[y] = true; st.push(y); }
+      }
+      return false;
+    };
+    let comp = [], k = 0, m = 0, cyc = false, leaves = 0;
+    const analyse = () => {
+      comp = Array(N).fill(-1); k = 0;
+      for (let s = 0; s < N; s++) if (comp[s] < 0) {
+        const st = [s]; comp[s] = k;
+        while (st.length) { const x = st.pop(); for (let y = 0; y < N; y++) if (E[x][y] && comp[y] < 0) { comp[y] = k; st.push(y); } }
+        k++;
+      }
+      m = 0; cyc = false; leaves = 0;
+      for (let i = 0; i < N; i++) { if (deg(i) === 1) leaves++; for (let j = i + 1; j < N; j++) if (E[i][j]) { m++; if (reach(i, j, i, j)) cyc = true; } }
+    };
+    const pal = [C.blue, C.green, C.purple, C.teal];
+    const colorOf = (i) => {
+      if (deg(i) === 0) return C.gray;
+      // index of the component among the non-isolated ones
+      const big = []; for (let j = 0; j < N; j++) if (deg(j) > 0 && !big.includes(comp[j])) big.push(comp[j]);
+      return pal[big.indexOf(comp[i]) % pal.length];
+    };
+    const P = [], seg = [];
+    for (let i = 0; i < N; i++) { seg[i] = []; P[i] = b.create('point', [px(i), py(i)], {...T, name: '', size: narrow ? 9 : 11, showInfobox: false}); }
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++)
+      seg[i][j] = b.create('segment', [P[i], P[j]], {...T, strokeColor: C.fg, strokeWidth: 2.5, visible: false});
+    const L = [];
+    for (let i = 0; i < N; i++)
+      L[i] = b.create('text', [px(i, R + 0.6), py(i, R + 0.6), names[i]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1,
+        cssStyle: 'font-style:italic;font-weight:600'});
+    let sel = -1;
+    const refresh = () => {
+      analyse();
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const onC = E[i][j] && reach(i, j, i, j);
+          seg[i][j].setAttribute({visible: E[i][j], strokeColor: onC ? C.red : C.fg, strokeWidth: onC ? 4 : 2.5});
+        }
+        const c = colorOf(i);
+        P[i].setAttribute({fillColor: c, strokeColor: i === sel ? C.fg : c, strokeWidth: i === sel ? 4 : 1});
+        L[i].setAttribute({strokeColor: deg(i) === 1 ? C.orange : C.fg});
+      }
+      b.update();
+    };
+    for (let i = 0; i < N; i++) P[i].on('down', () => {
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    const clear = () => { for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) E[i][j] = false; sel = -1; };
+    const randTree = () => {
+      clear();
+      const p = [...Array(N).keys()];
+      for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      for (let t = 1; t < N; t++) { const u = p[t], v = p[Math.floor(Math.random() * t)]; E[u][v] = E[v][u] = true; }
+      refresh();
+    };
+    const cycle = () => { clear(); for (let i = 0; i < N; i++) { const j = (i + 1) % N; E[i][j] = E[j][i] = true; } refresh(); };
+    const xmin = -4.6, u = 9.2 / W;
+    let bx = xmin + 0.12;
+    const btn = (label, fn) => {
+      const e = b.create('button', [bx, 4.15, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      bx += ((e.rendNodeButton.offsetWidth || label.length * 9 + 26) + 8) * u;
+    };
+    btn('Clear', () => { clear(); refresh(); });
+    btn('Random tree', randTree);
+    btn('Cycle', cycle);
+    const tx = xmin + 0.15;
+    b.create('text', [tx, -2.95, () => 'Edges: ' + m + ' · components: ' + k + ' · n − k = ' + (N - k)], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [tx, -3.6, () => cyc ? 'There is a cycle (red edges), and e > n − k.' : 'Acyclic, and e = n − k.'],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (cyc ? C.red : C.fg)});
+    b.create('text', [tx, -4.25, () => {
+      if (k === 1 && !cyc) return 'This is a tree! Number of leaves: ' + leaves;
+      if (k === 1) return 'Connected, but not a tree (it has a cycle).';
+      if (!cyc) return 'Acyclic, but not connected: ' + k + ' components.';
+      return 'Not connected, and it has a cycle.';
+    }], {...T, anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:600', strokeColor: () => (k === 1 && !cyc ? C.green : C.muted)});
+    for (const [i, j] of [[0, 1], [1, 2], [1, 7], [3, 4], [4, 5], [5, 3]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>Components and cycles. Vertices of the same color belong to the same component, red edges lie on some cycle, and the vertices with <span style="color:var(--orange)">orange labels</span> have degree $1$. The bottom lines compare the number of edges $e$, the number of components $k$, and the value $n - k$; here $n = 8$.</figcaption>
+</figure>
+
+<p>Try it: start with an empty graph (Clear), and draw edges one at a time. If a new edge connects two different components, the number of components decreases by one. If you draw a new edge inside a component, the number of components does not change—but a red cycle appears. Later in the lesson we will prove this observation.</p>
+
+<h2>Trees</h2>
+<p>In the road-building problem from the introduction, we are looking for a network that is connected but has no &ldquo;unnecessary&rdquo; road. If the network had a cycle, we could close any road on it: you could still get everywhere by a detour along the other edges of the cycle. So an economical network has no cycle.</p>
+
+<div class="box def" data-title="tree, forest">
+  <p>A <strong>tree</strong> is a connected acyclic graph. A <strong>forest</strong> is an acyclic graph; the components of a forest are trees (since every component is connected, and the pieces of an acyclic graph have no cycles either).</p>
+</div>
+
+<div class="box def" data-title="leaf">
+  <p>A vertex of degree $1$ in a graph (a vertex with exactly one neighbor) is called a <strong>leaf</strong>.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 300" role="img" aria-label="Top row: three trees (a path with five vertices, a star, and a tree with seven vertices). Bottom row: three graphs that are not trees: a cycle in the shape of a pentagon, a graph with two components, and a connected graph that contains a cycle.">
+    <g stroke="currentColor" stroke-width="2.2">
+      <polyline fill="none" points="20,100 40,40 60,100 80,40 100,100"/>
+      <line x1="180" y1="70" x2="219.9" y2="57"/><line x1="180" y1="70" x2="180" y2="28"/><line x1="180" y1="70" x2="140.1" y2="57"/>
+      <line x1="180" y1="70" x2="155.3" y2="104"/><line x1="180" y1="70" x2="204.7" y2="104"/>
+      <line x1="300" y1="28" x2="262" y2="62"/><line x1="300" y1="28" x2="338" y2="62"/>
+      <line x1="262" y1="62" x2="240" y2="102"/><line x1="262" y1="62" x2="282" y2="102"/>
+      <line x1="338" y1="62" x2="322" y2="102"/><line x1="338" y1="62" x2="352" y2="102"/>
+      <line x1="140" y1="180" x2="165" y2="215"/><line x1="165" y1="215" x2="140" y2="250"/>
+      <line x1="210" y1="180" x2="210" y2="215"/><line x1="210" y1="215" x2="190" y2="250"/><line x1="210" y1="215" x2="230" y2="250"/>
+      <line x1="300" y1="215" x2="260" y2="250"/><line x1="300" y1="215" x2="340" y2="250"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="3.2">
+      <polygon fill="none" points="60,170 17.2,201.1 33.5,251.4 86.5,251.4 102.8,201.1"/>
+      <polygon fill="none" points="270,180 330,180 300,215"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="20" cy="100" r="5"/><circle cx="40" cy="40" r="5"/><circle cx="60" cy="100" r="5"/><circle cx="80" cy="40" r="5"/><circle cx="100" cy="100" r="5"/>
+      <circle cx="180" cy="70" r="5"/><circle cx="219.9" cy="57" r="5"/><circle cx="180" cy="28" r="5"/><circle cx="140.1" cy="57" r="5"/><circle cx="155.3" cy="104" r="5"/><circle cx="204.7" cy="104" r="5"/>
+      <circle cx="300" cy="28" r="5"/><circle cx="262" cy="62" r="5"/><circle cx="338" cy="62" r="5"/><circle cx="240" cy="102" r="5"/><circle cx="282" cy="102" r="5"/><circle cx="322" cy="102" r="5"/><circle cx="352" cy="102" r="5"/>
+      <circle cx="60" cy="170" r="5"/><circle cx="17.2" cy="201.1" r="5"/><circle cx="33.5" cy="251.4" r="5"/><circle cx="86.5" cy="251.4" r="5"/><circle cx="102.8" cy="201.1" r="5"/>
+      <circle cx="140" cy="180" r="5"/><circle cx="165" cy="215" r="5"/><circle cx="140" cy="250" r="5"/>
+      <circle cx="210" cy="180" r="5"/><circle cx="210" cy="215" r="5"/><circle cx="190" cy="250" r="5"/><circle cx="230" cy="250" r="5"/>
+      <circle cx="270" cy="180" r="5"/><circle cx="330" cy="180" r="5"/><circle cx="300" cy="215" r="5"/><circle cx="260" cy="250" r="5"/><circle cx="340" cy="250" r="5"/>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="60" y="135" fill="var(--green)">tree (path)</text>
+      <text x="180" y="135" fill="var(--green)">tree (star)</text>
+      <text x="300" y="135" fill="var(--green)">tree</text>
+      <text x="60" y="285" fill="var(--red)">cycle: not a tree</text>
+      <text x="185" y="285" fill="var(--red)">not connected</text>
+      <text x="300" y="285" fill="var(--red)">has a cycle</text>
+    </g>
+  </svg>
+  <figcaption>Top: three trees. Bottom: three graphs that are not trees. The bottom middle graph is a forest: it consists of two trees.</figcaption>
+</figure>
+
+<p>The leaves of the trees above are easy to count: the path with five vertices has $2$ leaves (its two ends), the star has $5$, and the tree at the top right has $4$ (its vertices in the bottom row). Some notation for later: if a graph consists of a single path, it is called a <strong>path graph</strong>, and if it has $n$ vertices, it is denoted by $P_n$; if it consists of a single cycle, it is a <strong>cycle graph</strong>, denoted by $C_n$ when it has $n$ vertices. So the tree at the top left is $P_5$, and the graph at the bottom left is $C_5$.</p>
+
+<p>In proofs, we will often remove a vertex or an edge.</p>
+<div class="box def" data-title="removing a vertex or an edge">
+  <p>If we remove the vertex $v$ and all edges at $v$ from the graph $G$, the resulting graph is denoted by $G - v$. If we remove only the edge $xy$ (keeping all the vertices), the resulting graph is denoted by $G - xy$. And if we connect two nonadjacent vertices $u$ and $v$ of $G$ by a new edge, the resulting graph is denoted by $G + uv$.</p>
+</div>
+
+<h2>Every Tree Has a Leaf</h2>
+<p>The key to studying trees is that they always have a leaf—a vertex that can be &ldquo;snipped off.&rdquo; We prove this with the help of a longest path: this is the same choice of an extremal element that you saw in the lesson <a href="4-logic-03.html">Methods of Proof in High School</a>.</p>
+
+<div class="box thm" data-title="existence of leaves">
+  <p>Every tree with at least $2$ vertices has at least two leaves. More precisely: both endpoints of any longest path in a tree are leaves.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 235" role="img" aria-label="Two cases: another neighbor of the starting point of the longest path lies on the path, and then a cycle is formed; or it does not lie on the path, and then a longer path is formed.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="40" y1="70" x2="320" y2="70"/>
+      <line x1="96" y1="175" x2="320" y2="175"/>
+    </g>
+    <path d="M40,70 Q124,8 208,70" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <line x1="40" y1="175" x2="96" y2="175" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="70" r="6"/><circle cx="96" cy="70" r="6"/><circle cx="152" cy="70" r="6"/><circle cx="208" cy="70" r="6"/><circle cx="264" cy="70" r="6"/><circle cx="320" cy="70" r="6"/>
+      <circle cx="96" cy="175" r="6"/><circle cx="152" cy="175" r="6"/><circle cx="208" cy="175" r="6"/><circle cx="264" cy="175" r="6"/><circle cx="320" cy="175" r="6"/>
+    </g>
+    <circle cx="40" cy="175" r="6" fill="var(--red)"/>
+    <g font-size="15" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="40" y="93">v<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="96" y="93">v<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="152" y="93">v<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="208" y="93">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="264" y="93">…</text>
+      <text x="320" y="93">v<tspan font-size="11" dy="4">m</tspan></text>
+      <text x="40" y="198" fill="var(--red)">w</text>
+      <text x="96" y="198">v<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="152" y="198">v<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="208" y="198">…</text>
+      <text x="320" y="198">v<tspan font-size="11" dy="4">m</tspan></text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="180" y="122">(a) the neighbor is on the path: a cycle forms</text>
+      <text x="180" y="228">(b) it is not on the path: we get a longer path</text>
+    </g>
+  </svg>
+  <figcaption>If the endpoint $v_0$ of a longest path had a neighbor other than $v_1$ (red dashed edge), this would lead to a contradiction in both cases.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Let $T$ be a tree with at least $2$ vertices. Since $T$ is connected, there is a path between any two different vertices, so there is a path of length at least $1$. The graph is finite, so it contains only finitely many paths; choose a <strong>longest</strong> one among them: $v_0, v_1, \ldots, v_m$, where $m \ge 1$.</p>
+  <p>We show that $d(v_0) = 1$. The vertex $v_0$ is adjacent to $v_1$. Suppose, for contradiction, that it also has another neighbor $w$, different from $v_1$. There are two cases.</p>
+  <ul>
+    <li><strong>(a) $w$ lies on the path:</strong> $w = v_i$ for some $i \ge 2$. Then $v_0, v_1, \ldots, v_i$ is a cycle (at least $3$ different vertices, consecutive ones are adjacent, and $v_i v_0$ is also an edge). But $T$ is acyclic—a contradiction.</li>
+    <li><strong>(b) $w$ does not lie on the path:</strong> then $w, v_0, v_1, \ldots, v_m$ is also a path, and its length is $m + 1$. This contradicts the choice of a longest path.</li>
+  </ul>
+  <p>So $v_0$ has only one neighbor: it is a leaf. In the same way (looking at the path from its other end), $v_m$ is also a leaf, and $v_0 \ne v_m$ because $m \ge 1$. Thus $T$ has at least two leaves.</p>
+</div>
+
+<div class="box note">
+  <p>The condition that the tree have at least $2$ vertices is necessary: the graph consisting of a single vertex is also a tree (connected and acyclic), but its vertex has degree $0$, so it has no leaf. In the proof, we used acyclicity in case (a); connectedness was needed only to make sure there is an edge. The same argument shows that <em>every</em> acyclic graph that has an edge has at least two leaves.</p>
+</div>
+
+<p>A leaf is useful because it can be removed without the tree &ldquo;falling apart.&rdquo;</p>
+
+<div class="box lemma" data-title="removing a leaf">
+  <p>If $T$ is a tree with at least $2$ vertices and $\ell$ is one of its leaves, then $T - \ell$ is also a tree. $T - \ell$ has one vertex fewer and one edge fewer than $T$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Acyclic:</strong> every cycle of $T - \ell$ would also be a cycle of $T$, but $T$ has no cycle.</p>
+  <p><strong>Connected:</strong> let $u$ and $v$ be two vertices of $T - \ell$. There is a $u$–$v$ path in $T$. This path does not pass through $\ell$: an interior vertex of a path has two different neighbors on the path (the vertices just before and just after it), but $\ell$ has only one neighbor; and $\ell$ cannot be an endpoint, since the endpoints are $u$ and $v$. So the path runs in $T - \ell$, and therefore $T - \ell$ is connected.</p>
+  <p>Since $\ell$ is a leaf, exactly one edge is incident to it, so we removed exactly one edge.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 150" role="img" aria-label="A tree with six vertices; one of its leaves, the vertex ℓ, is removed together with the edge to its neighbor w.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="60" y1="35" x2="130" y2="75"/><line x1="60" y1="115" x2="130" y2="75"/>
+      <line x1="130" y1="75" x2="210" y2="75"/><line x1="210" y1="75" x2="265" y2="30"/>
+    </g>
+    <line x1="210" y1="75" x2="265" y2="120" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="35" r="6"/><circle cx="60" cy="115" r="6"/><circle cx="130" cy="75" r="6"/><circle cx="210" cy="75" r="6"/><circle cx="265" cy="30" r="6"/>
+    </g>
+    <circle cx="265" cy="120" r="7" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <g font-size="16" font-style="italic" text-anchor="middle">
+      <text x="282" y="140" fill="var(--orange)">ℓ</text>
+      <text x="205" y="100" fill="currentColor">w</text>
+      <text x="95" y="145" fill="var(--fg-muted)" font-style="normal" font-size="14">T − ℓ</text>
+    </g>
+  </svg>
+  <figcaption>If we remove the <span style="color:var(--orange)">orange</span> leaf together with its only edge, the remaining graph $T - \ell$ is also a tree.</figcaption>
+</figure>
+
+<h2>The Number of Edges of a Tree with $n$ Vertices</h2>
+<p>Draw a few trees, or keep pressing the &ldquo;Random tree&rdquo; button in the figure above: trees with $8$ vertices always have $7$ edges. The path with five vertices has $4$ edges, the star with six vertices has $5$, and the tree with seven vertices has $6$. So the conjecture is: a tree with $n$ vertices has $n - 1$ edges. Removing a leaf gives exactly what we need for a proof by induction.</p>
+
+<div class="box thm" data-title="the number of edges of a tree">
+  <p>Every tree with $n$ vertices has exactly $n - 1$ edges ($n \ge 1$).</p>
+</div>
+<div class="box proof">
+  <p>We use induction on $n$. The statement $A(n)$ is: &ldquo;every tree with $n$ vertices has $n-1$ edges.&rdquo;</p>
+  <p><strong>Base case ($n = 1$).</strong> A graph with one vertex has no edges, since an edge connects two different vertices. So it has $0 = 1 - 1$ edges.</p>
+  <p><strong>Inductive hypothesis.</strong> For some integer $k \ge 1$, every tree with $k$ vertices has $k - 1$ edges.</p>
+  <p><strong>Inductive claim.</strong> Every tree with $k + 1$ vertices has $k$ edges.</p>
+  <p><strong>The inductive step.</strong> Let $T$ be an arbitrary tree with $k + 1$ vertices. Since ${k + 1 \ge 2}$, by the theorem on the existence of leaves, $T$ has a leaf $\ell$. By the lemma on removing a leaf, $T - \ell$ is also a tree, and it has $k$ vertices, so by the inductive hypothesis it has $k - 1$ edges. $T$ has exactly one more edge than this (the only edge of $\ell$), that is, ${(k - 1) + 1 = k}$ edges. This is what we had to prove.</p>
+  <p>By the principle of induction, the statement is true for every integer $n \ge 1$.</p>
+</div>
+
+<div class="box warn" data-title="the trap of &ldquo;building up&rdquo; induction">
+  <p>It is tempting to write the inductive step like this: &ldquo;Take a tree with $k$ vertices; it has $k - 1$ edges. Add a new vertex and connect it by an edge to one of the old vertices: we get a tree with $k + 1$ vertices and $k$ edges.&rdquo; This is <strong>incomplete</strong>! It proves something only about those trees with $k+1$ vertices that can be built up in this way—how do we know that every tree with $k+1$ vertices is like that? That is exactly what the existence of leaves tells us: every tree arises from a smaller tree by adding a leaf. That is why the correct step always starts like this: &ldquo;Let $T$ be an <em>arbitrary</em> tree with $k + 1$ vertices,&rdquo; and then we break it down into a smaller one.</p>
+</div>
+
+<h2>In a Tree, Any Two Vertices Are Joined by a Unique Path</h2>
+<p>For the road network in the introduction, this means that in an economical network, there is exactly one way to get between any two villages without passing through any village twice. Intuitively, it is easy to see why: if there were two different paths between two villages, the two paths together would &ldquo;enclose&rdquo; something.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 320 145" role="img" aria-label="Two different paths from u to v: where they separate and meet again, they enclose a cycle.">
+    <path d="M85,72 L140,25 L200,25 L250,72 L205,118 L130,118 Z" fill="var(--note-soft)" stroke="none"/>
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="30" y1="72" x2="85" y2="72"/><line x1="250" y1="72" x2="295" y2="72"/>
+    </g>
+    <polyline points="85,72 140,25 200,25 250,72" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+    <polyline points="85,72 130,118 205,118 250,72" fill="none" stroke="var(--orange)" stroke-width="3.5" stroke-dasharray="9 5"/>
+    <g fill="currentColor">
+      <circle cx="30" cy="72" r="6"/><circle cx="85" cy="72" r="6"/><circle cx="140" cy="25" r="6"/><circle cx="200" cy="25" r="6"/>
+      <circle cx="250" cy="72" r="6"/><circle cx="295" cy="72" r="6"/><circle cx="130" cy="118" r="6"/><circle cx="205" cy="118" r="6"/>
+    </g>
+    <g font-size="16" font-style="italic" text-anchor="middle" fill="currentColor">
+      <text x="30" y="98">u</text><text x="295" y="98">v</text>
+    </g>
+    <text x="167" y="77" font-size="14" text-anchor="middle" fill="var(--fg-muted)">cycle</text>
+  </svg>
+  <figcaption>Two different $u$–$v$ paths (<span style="color:var(--blue)">blue</span> and <span style="color:var(--orange)">orange</span>): where they separate and then meet again, they enclose a cycle.</figcaption>
+</figure>
+
+<p>We give the precise proof again by removing a leaf and using induction—this way we do not have to describe the &ldquo;separating and meeting&rdquo; of paths in a cumbersome way.</p>
+
+<div class="box thm" data-title="unique path">
+  <p>In a tree, there is exactly one path between any two different vertices.</p>
+</div>
+<div class="box proof">
+  <p>There is certainly a path, because a tree is connected; we have to show that there is at most one. We use induction on the number $n$ of vertices, for $n \ge 2$ (a tree with one vertex does not have two different vertices).</p>
+  <p><strong>Base case ($n = 2$).</strong> A tree with two vertices consists of a single edge $uv$ (it is connected, so the two vertices are adjacent). The only $u$–$v$ path is $u, v$.</p>
+  <p><strong>Inductive step.</strong> Suppose that for some $k \ge 2$ the statement holds for every tree with $k$ vertices, and let $T$ be a tree with $k + 1$ vertices. Let $\ell$ be a leaf of $T$ and $w$ its only neighbor; by the lemma, $T - \ell$ is a tree with $k$ vertices. Let $u \ne v$ be two vertices of $T$.</p>
+  <ul>
+    <li><strong>If neither of them is $\ell$:</strong> by the proof of the lemma on removing a leaf, no $u$–$v$ path passes through $\ell$, so every $u$–$v$ path of $T$ is also a path of the tree $T - \ell$. There, by the inductive hypothesis, there is only one such path.</li>
+    <li><strong>If one of them is $\ell$, say $u = \ell$:</strong> the second vertex of a path starting at $\ell$ can only be $w$. If $v = w$, the path is $\ell, w$, and it ends there (its endpoint is $v$). If $v \ne w$, the path has the form $\ell, w, \ldots, v$, and its part starting at $w$ is a $w$–$v$ path that does not contain $\ell$ (a path cannot repeat a vertex), so it is a path of $T - \ell$. By the inductive hypothesis, there is only one such path, so there is also only one $\ell$–$v$ path.</li>
+  </ul>
+  <p>By the principle of induction, the statement is true for every tree with at least $2$ vertices.</p>
+</div>
+
+<h2>Edges and Components</h2>
+<p>Now we examine a more general question, from which all the important properties of trees can be read off at once: how does the number of components change when we draw a new edge in a graph? You have already observed this in the interactive figure; now we prove it.</p>
+
+<div class="box lemma" data-title="adding a new edge">
+  <p>Let $u$ and $v$ be two nonadjacent vertices of a graph $G$.</p>
+  <ol type="a">
+    <li>If $u$ and $v$ lie in different components of $G$, then $G + uv$ has one component fewer than $G$, and $G + uv$ contains no cycle that was not already in $G$.</li>
+    <li>If $u$ and $v$ lie in the same component of $G$, then $G + uv$ has the same number of components as $G$, and $G + uv$ contains a cycle that contains the edge $uv$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Apart from $uv$, every edge of $G + uv$ runs inside a single component, and $uv$ connects the component of $u$ with the component of $v$. So in $G + uv$, the vertices of these two components are reachable from each other and form a single component, while the other components remain unchanged: the number of components decreases by one. If $G + uv$ had a new cycle containing the edge $uv$, say $u, v, x_1, \ldots, x_r$ (where $r \ge 1$), then $v, x_1, \ldots, x_r, u$ would be a $v$–$u$ path that does not use the edge $uv$, so it would already have existed in $G$. But then $u$ and $v$ would have been in the same component—a contradiction.</p>
+  <p><strong>b)</strong> The new edge runs inside a component, so the components do not change. Since $u$ and $v$ are in the same component, $G$ contains a path $u = p_0, p_1, \ldots, p_r = v$ between them, and $r \ge 2$ because $u$ and $v$ are not adjacent. Then $p_0, p_1, \ldots, p_r$ is a cycle in the graph $G + uv$: it has at least $3$ different vertices, and the closing $p_r p_0 = vu$ is also an edge.</p>
+</div>
+
+<div class="box thm" data-title="edges and components">
+  <p>If a graph has $n$ vertices, $e$ edges, and $k$ components, then
+  $$e \ge n - k,$$
+  with equality if and only if the graph is acyclic.</p>
+</div>
+<div class="box proof">
+  <p>Let’s build up the graph step by step. Start from the vertices of $G$ with no edges: this graph has $n$ components (every vertex is isolated) and no cycle. Add the edges of $G$ one at a time, in any order. By the lemma, there are two possibilities at each step:</p>
+  <ul>
+    <li>a step of type a): the number of components decreases by $1$, and no new cycle is formed;</li>
+    <li>a step of type b): the number of components does not change, and a cycle is formed (which remains when further edges are added).</li>
+  </ul>
+  <p>If $a$ of the $e$ steps are of type a), then at the end there are $k = n - a \ge n - e$ components, that is, $e \ge n - k$. Equality holds exactly when every step is of type a).</p>
+  <p>If $G$ is acyclic, no step can be of type b), since that would create a cycle in $G$: then $e = n - k$. If $G$ contains a cycle, look at the step in which we added the <em>last</em> edge of that cycle. The other edges of the cycle were already present, so there was already a path between the two endpoints of this edge—they were in the same component, and this step is of type b). So in this case $e \gt n - k$.</p>
+</div>
+
+<p>Some immediate consequences of the theorem:</p>
+<div class="box cor" data-title="consequences">
+  <ul>
+    <li>A <strong>connected</strong> graph with $n$ vertices ($k = 1$) has at least $n - 1$ edges.</li>
+    <li>A <strong>forest</strong> with $n$ vertices and $k$ components has exactly $n - k$ edges. In particular, a tree with $n$ vertices has $n - 1$ edges—this is a second proof of the theorem on the number of edges of a tree.</li>
+    <li>An acyclic graph with $n$ vertices has at most $n - 1$ edges. So if a graph with $n$ vertices has <strong>at least $n$ edges</strong>, then it certainly contains a cycle.</li>
+  </ul>
+</div>
+
+<p>Now we can answer the first two questions from the introduction: a connected road network on $10$ villages needs at least $9$ roads, and every economical (acyclic, connected) network has exactly $9$ roads.</p>
+
+<h2>Equivalent Characterizations of Trees</h2>
+<p>We defined a tree as a graph that is connected and acyclic. The theorems so far show that many other properties, which look different at first glance, also characterize exactly the trees. This is very useful in practice: if we need to prove that a graph is a tree, we can check whichever property is easiest.</p>
+
+<div class="box thm" data-title="characterizations of trees">
+  <p>For a graph $G$ with $n$ vertices, the following statements are equivalent:</p>
+  <ol>
+    <li>$G$ is a tree, that is, it is connected and acyclic;</li>
+    <li>there is exactly one path between any two different vertices of $G$;</li>
+    <li>$G$ is connected, but removing any of its edges makes it disconnected <em>(minimally connected)</em>;</li>
+    <li>$G$ is acyclic, but connecting any two nonadjacent vertices creates a cycle <em>(maximally acyclic)</em>;</li>
+    <li>$G$ is connected and has $n - 1$ edges;</li>
+    <li>$G$ is acyclic and has $n - 1$ edges.</li>
+  </ol>
+</div>
+
+<p>We show that each statement is equivalent to statement 1: it follows from statement 1 and it also implies statement 1. (An equivalence has to be proved in both directions, as we saw in the lesson on methods of proof.)</p>
+
+<div class="box proof">
+  <p><strong>1 ⇔ 2.</strong> The direction 1 ⇒ 2 is the theorem on the unique path. 2 ⇒ 1: if there is a path between any two vertices, $G$ is connected. If there were a cycle $v_1, v_2, \ldots, v_r$ ($r \ge 3$), then $v_1, v_2$ and $v_1, v_r, v_{r-1}, \ldots, v_2$ would be two different $v_1$–$v_2$ paths—a contradiction. So $G$ is acyclic.</p>
+  <p><strong>1 ⇔ 5 and 1 ⇔ 6.</strong> The directions 1 ⇒ 5 and 1 ⇒ 6 are the theorem on the number of edges of a tree. 5 ⇒ 1: here the number of components is $k = 1$ and the number of edges is $e = n - 1$, so $e = n - k$; by the equality case of the edges-and-components theorem, $G$ is acyclic. 6 ⇒ 1: $G$ is acyclic, so $e = n - k$, that is, $n - 1 = n - k$, hence $k = 1$: $G$ is connected.</p>
+  <p><strong>1 ⇔ 3.</strong> 1 ⇒ 3: removing any edge of a tree gives a graph with $n - 2$ edges, but a connected graph with $n$ vertices has at least $n - 1$ edges—so the resulting graph is not connected. 3 ⇒ 1: if $G$ had a cycle, remove one of its edges $xy$. Then $G - xy$ would still be connected: any walk that used the edge $xy$ can instead get from $x$ to $y$ (and back) along the other edges of the cycle. This contradicts condition 3, so $G$ is acyclic.</p>
+  <p><strong>1 ⇔ 4.</strong> 1 ⇒ 4: a tree is acyclic, and two nonadjacent vertices of it lie in the same component, its only one, so by part b) of the lemma, the new edge creates a cycle. 4 ⇒ 1: suppose that $G$ is not connected. Choose one vertex from each of two different components, $u$ and $v$; they are not adjacent. By part a) of the lemma, no cycle is formed in $G + uv$—a contradiction with condition 4. So $G$ is connected.</p>
+</div>
+
+<div class="box note">
+  <p>Properties 3 and 4 show the dual nature of trees: a tree stands exactly &ldquo;on the borderline.&rdquo; Taking away a single edge makes it fall apart, and adding a single edge creates a cycle in it. Among connected graphs, trees have the fewest edges ($n - 1$); among acyclic graphs, trees have the most ($n - 1$).</p>
+  <p>This also answers the third question from the introduction: if any road in an economical road network is closed, the villages fall into two groups cut off from each other (there will be exactly two components; see Problem 9).</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="roads that can be closed">
+  <p><strong>Problem.</strong> A region has $10$ villages and $12$ roads; each road connects two villages, and you can get from any village to any other. Because of repairs, some roads must be closed, but in such a way that you can still get from anywhere to anywhere. At most how many roads can be closed at the same time?</p>
+  <p><strong>Solution.</strong> The graph of the villages and roads is a connected graph with $10$ vertices and $12$ edges.</p>
+  <p><em>Upper bound.</em> After the closures, we must still have a connected graph with $10$ vertices, which has at least $9$ edges. So we can close at most ${12 - 9 = 3}$ roads.</p>
+  <p><em>This many can actually be closed.</em> As long as the graph has a cycle, remove one edge of a cycle: in the proof of the characterizations (3 ⇒ 1), we saw that the graph remains connected. The number of edges decreases by one at each step, so this process ends; at the end we are left with a connected acyclic graph, that is, a tree, which has $10 - 1 = 9$ edges. We removed exactly $3$ edges.</p>
+  <p>So at most $3$ roads can be closed. (The remaining tree is called a <strong>spanning tree</strong> of the original graph: a tree that contains all the vertices of the graph and consists only of edges of the graph. The argument also shows that every connected graph has a spanning tree.)</p>
+  <p><strong>What should we watch out for?</strong> For an &ldquo;at most how many&rdquo; question, you have to prove two things: that more is impossible (the bound) and that this many is possible (the construction). It is not enough to show a way of closing $3$ roads.</p>
+</div>
+
+<div class="box example" data-title="leaves from the degrees">
+  <p><strong>Problem.</strong> A tree has $3$ vertices of degree $3$ and $2$ vertices of degree $2$, and all its other vertices are leaves. How many leaves does it have?</p>
+  <p><strong>Solution.</strong> Let $L$ be the number of leaves. Then the tree has $n = 5 + L$ vertices, and by the theorem on the number of edges of a tree, it has $n - 1 = 4 + L$ edges. By the handshake lemma, the sum of the degrees is twice the number of edges:
+  $$3 \cdot 3 + 2 \cdot 2 + L \cdot 1 = 2(4 + L).$$
+  So $13 + L = 8 + 2L$, that is, $L = 5$.</p>
+  <p><strong>Check.</strong> $n = 10$ vertices, $9$ edges, and the sum of the degrees is $9 + 4 + 5 = 18 = 2 \cdot 9$. ✓ Such a tree really exists: draw a path $A, B, C$ through the three vertices of degree $3$, attach two leaves each to $A$ and to $C$, and attach a path $D, E, F$ to $B$ (where $D$ and $E$ have degree $2$ and $F$ is a leaf). This gives $10$ vertices and $5$ leaves: the two leaves of $A$, the two leaves of $C$, and $F$.</p>
+  <p><strong>Why does this idea work?</strong> We did not need to know the tree: the two relationships (the number of edges and the handshake lemma) together give an equation. In the same way, you can see that the degrees of a tree always satisfy $d(v_1) + \ldots + d(v_n) = 2n - 2$.</p>
+</div>
+
+<div class="box example" data-title="a cycle and the number of edges">
+  <p><strong>Problem.</strong> A graph with $9$ vertices and $8$ edges contains a cycle. Prove that it is not connected. At least how many components does it have?</p>
+  <p><strong>Solution.</strong> If it were connected, it would be connected with $n - 1 = 8$ edges, so by the characterization (statement 5) it would be a tree—but a tree has no cycle. This is a contradiction, so the graph is not connected.</p>
+  <p>More precisely: since it contains a cycle, the edges-and-components theorem gives $e \gt n - k$, that is, $8 \gt 9 - k$, so $k \gt 1$, that is, $k \ge 2$. Two components can be enough: for example, a cycle of length $3$ together with a tree with $6$ vertices has $3 + 6 = 9$ vertices and $3 + 5 = 8$ edges.</p>
+</div>
+
+<div class="box history">
+  <p>The first person to use trees deliberately was Gustav Kirchhoff (1847), who studied the equations of electrical circuits: to write down the independent equations, he chose a spanning tree. Arthur Cayley came across trees in 1857 while studying differential operators, and in 1874–75 he returned to them, motivated by chemistry: the atoms and bonds of hydrocarbon molecules often form a tree, and to find the number of possible molecules (isomers), the different trees had to be counted. The name &ldquo;tree&rdquo; also comes from Cayley.</p>
+</div>
+
+<details class="more"><summary>Going further: how many trees are there on $n$ labeled vertices?</summary>
+  <p>If the $n$ vertices are labeled (for example, $1, 2, \ldots, n$), and we consider two trees different when their edge sets are different, then there are $3$ trees on $3$ vertices (the three possible &ldquo;middles&rdquo; of the path) and $16$ on $4$ vertices: the path graph $P_4$ has $4!/2 = 12$ different labelings, and the star with three branches has $4$ (choosing the center). By Cayley’s theorem, the number of labeled trees on $n$ vertices is
+  $$n^{n-2},$$
+  which is $3$ for $n = 3$, $16$ for $n = 4$, and $125$ for $n = 5$. Proving the theorem requires a clever bijection (the Prüfer code); this is material for competition-level combinatorics.</p>
+</details>
+
+<h2>The Complement of a Graph</h2>
+<p>For a group of people, besides the graph of acquaintances, we can also draw the graph of &ldquo;strangers&rdquo;: the same people, with an edge between two people exactly when they do <em>not</em> know each other.</p>
+
+<div class="box def" data-title="complement of a graph">
+  <p>The <strong>complement</strong> of a graph $G$ is the graph $\overline{G}$ whose vertices are the same as those of $G$, and in which two different vertices are adjacent if and only if they are not adjacent in $G$.</p>
+</div>
+
+<p>A few properties follow immediately from the definition. Let $G$ have $n$ vertices.</p>
+<ul>
+  <li>Every pair of vertices is connected in exactly one of the two graphs, so the numbers of edges of $G$ and $\overline{G}$ add up to the number of pairs of vertices: $e(G) + e(\overline{G}) = \frac{n(n-1)}{2}$. In other words, the edges of $G$ and $\overline{G}$ together are exactly the edges of the complete graph $K_n$.</li>
+  <li>A vertex $v$ is adjacent to each of the other $n - 1$ vertices in exactly one of the two graphs, so its degree in $\overline{G}$ is $n - 1 - d(v)$.</li>
+  <li>The complement of the complement is the original graph: $\overline{\overline{G}} = G$.</li>
+  <li>The complement of a complete graph is the graph with no edges (every vertex is isolated), and vice versa.</li>
+</ul>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 170" role="img" aria-label="On the left, the path graph A, B, C, D with four vertices; on the right, its complement, which is also a path with four vertices: C, A, D, B.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="40" y1="30" x2="140" y2="30"/><line x1="140" y1="30" x2="140" y2="120"/><line x1="140" y1="120" x2="40" y2="120"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2.5">
+      <line x1="220" y1="30" x2="320" y2="120"/><line x1="220" y1="30" x2="220" y2="120"/><line x1="320" y1="30" x2="220" y2="120"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="30" r="6"/><circle cx="140" cy="30" r="6"/><circle cx="140" cy="120" r="6"/><circle cx="40" cy="120" r="6"/>
+      <circle cx="220" cy="30" r="6"/><circle cx="320" cy="30" r="6"/><circle cx="320" cy="120" r="6"/><circle cx="220" cy="120" r="6"/>
+    </g>
+    <g font-size="16" font-style="italic" text-anchor="middle" fill="currentColor">
+      <text x="24" y="26">A</text><text x="156" y="26">B</text><text x="156" y="134">C</text><text x="24" y="134">D</text>
+      <text x="204" y="26">A</text><text x="336" y="26">B</text><text x="336" y="134">C</text><text x="204" y="134">D</text>
+      <text x="90" y="160">G</text><text x="270" y="160">G</text>
+    </g>
+    <line x1="264" y1="144" x2="276" y2="144" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  <figcaption>The complement of the path graph $P_4$ ($A, B, C, D$) is the path $C, A, D, B$—also a $P_4$. Here $3 + 3 = 6 = \frac{4 \cdot 3}{2}$.</figcaption>
+</figure>
+
+<p>Experiment: draw edges in the graph $G$ on the left, and watch when $G$ is connected and when the graph $\overline{G}$ on the right is connected.</p>
+
+<figure class="geo" data-bbox="-6.4,4.5,6.4,-4.6" data-hint="Click two vertices of the graph G on the left to connect them, or to delete the edge between them. The complement on the right updates automatically.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 6, R = 2.0, cy = 0.45, cxL = -3.2, cxR = 3.2;
+    const names = 'ABCDEF'.split('');
+    const E = Array.from({length: N}, () => Array(N).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / N;
+    const px = (c, i, r = R) => c + r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const adj = (side, i, j) => i !== j && (side === 0 ? E[i][j] : !E[i][j]);
+    const comps = (side) => {
+      const c = Array(N).fill(-1); let k = 0;
+      for (let s = 0; s < N; s++) if (c[s] < 0) {
+        const st = [s]; c[s] = k;
+        while (st.length) { const x = st.pop(); for (let y = 0; y < N; y++) if (adj(side, x, y) && c[y] < 0) { c[y] = k; st.push(y); } }
+        k++;
+      }
+      return {c, k};
+    };
+    const pal = [C.blue, C.green, C.purple, C.teal, C.orange, C.gray];
+    let st = [comps(0), comps(1)], sel = -1;
+    const P = [[], []], S = [[], []];
+    [cxL, cxR].forEach((cx, side) => {
+      for (let i = 0; i < N; i++) {
+        P[side][i] = b.create('point', [px(cx, i), py(i)], {...T, name: '', size: narrow ? 8 : 10, showInfobox: false});
+        b.create('text', [px(cx, i, R + 0.55), py(i, R + 0.55), names[i]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+          cssStyle: 'font-style:italic;font-weight:600'});
+      }
+      for (let i = 0; i < N; i++) { S[side][i] = []; for (let j = i + 1; j < N; j++)
+        S[side][i][j] = b.create('segment', [P[side][i], P[side][j]], {...T, strokeColor: side ? C.blue : C.fg, strokeWidth: 2.5, visible: false}); }
+    });
+    b.create('text', [cxL, 3.95, 'G'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3, cssStyle: 'font-style:italic'});
+    b.create('text', [cxR, 3.95, '\\overline{G}'], {...T, useKatex: true, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3});
+    const ecount = (side) => { let m = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (adj(side, i, j)) m++; return m; };
+    const refresh = () => {
+      st = [comps(0), comps(1)];
+      for (let side = 0; side < 2; side++) {
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) S[side][i][j].setAttribute({visible: adj(side, i, j)});
+          const c = pal[st[side].c[i] % pal.length];
+          P[side][i].setAttribute({fillColor: c, strokeColor: side === 0 && i === sel ? C.fg : c, strokeWidth: side === 0 && i === sel ? 4 : 1});
+        }
+      }
+      b.update();
+    };
+    for (let i = 0; i < N; i++) P[0][i].on('down', () => {
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    [cxL, cxR].forEach((cx, side) => {
+      b.create('text', [cx, -2.85, () => 'edges: ' + ecount(side)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+      b.create('text', [cx, -3.45, () => 'components: ' + st[side].k], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+      b.create('text', [cx, -4.05, () => (st[side].k === 1 ? 'connected' : 'not connected')], {...T, anchorX: 'middle', anchorY: 'middle',
+        fontSize: fs, cssStyle: 'font-weight:600', strokeColor: () => (st[side].k === 1 ? C.green : C.muted)});
+    });
+    for (const [i, j] of [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>A graph and its complement. At first, $G$ consists of two triangles (two components), and its complement is connected. However you draw $G$, the two &ldquo;not connected&rdquo; labels never appear at the same time.</figcaption>
+</figure>
+
+<div class="box thm" data-title="G or its complement is connected">
+  <p>For any graph $G$, at least one of $G$ and its complement $\overline{G}$ is connected.</p>
+</div>
+<div class="box proof">
+  <p>If $G$ is connected, we are done. Suppose that $G$ is not connected; we show that then $\overline{G}$ is connected. Let $u$ and $v$ be any two different vertices.</p>
+  <ul>
+    <li>If $u$ and $v$ lie in different components of $G$, then they are not adjacent in $G$ (no edge runs between components), so they are adjacent in $\overline{G}$: $u, v$ is a path in $\overline{G}$.</li>
+    <li>If $u$ and $v$ lie in the same component of $G$, choose a vertex $w$ from <em>another</em> component—there is one, because $G$ has at least two components. In $G$, $w$ is adjacent to neither $u$ nor $v$, so in $\overline{G}$ it is adjacent to both: $u, w, v$ is a path in $\overline{G}$.</li>
+  </ul>
+  <p>So there is a path in $\overline{G}$ between any two vertices, that is, $\overline{G}$ is connected.</p>
+</div>
+
+<div class="box note">
+  <p>The proof gives even more: if $G$ is not connected, then in $\overline{G}$ any two vertices are joined by a path of length at most $2$. However, it is not true that <em>exactly</em> one of them is connected: both can be. For example, $P_4$ and its complement (also a $P_4$) are both connected.</p>
+</div>
+
+<div class="box example" data-title="the divided class">
+  <p><strong>Problem.</strong> It turns out that the acquaintance graph of the $30$ students in a grade is not connected: not everyone can be reached from everyone else through a &ldquo;chain of acquaintances.&rdquo; Prove that then the following is true for any two students: either they do not know each other, or there is a third student who knows neither of them.</p>
+  <p><strong>Solution.</strong> Let $G$ be the acquaintance graph and $\overline{G}$ the &ldquo;strangers&rdquo; graph. The statement says that any two vertices are joined in $\overline{G}$ by a path of length $1$ or $2$. That is exactly what the proof of the theorem showed: if the two students are in different components of $G$, they do not know each other; if they are in the same component, a student from another component knows neither of them.</p>
+  <p><strong>What should we watch out for?</strong> First, the everyday wording has to be translated into the language of graphs. The relation &ldquo;does not know&rdquo; corresponds to the edges of the complement.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Mixing up walks, paths, and cycles.</strong> In a walk, vertices may repeat; in a path, they may not. The &ldquo;there and back&rdquo; walk $A, B, A$ is not a cycle: a cycle has at least $3$ different vertices, and it passes through each of its edges once.</li>
+    <li><strong>&ldquo;$n - 1$ edges, so it’s a tree.&rdquo;</strong> The number of edges alone is not enough! The graph with $4$ vertices consisting of a triangle and an isolated vertex has $3$ edges, yet it is not a tree. By the characterization, besides having $n - 1$ edges, the graph must also be connected <em>or</em> acyclic.</li>
+    <li><strong>The leaf theorem for a single vertex.</strong> A tree with one vertex has no leaf. The existence of leaves holds only for trees with at least $2$ vertices—that is why it matters in the inductive step that $k + 1 \ge 2$.</li>
+    <li><strong>&ldquo;Building up&rdquo; induction.</strong> If we add a leaf to a smaller tree, we learn something only about the trees that can be obtained this way. The correct approach: start from an arbitrary larger tree and remove a leaf.</li>
+    <li><strong>Misunderstanding the complement.</strong> The complement is not obtained by &ldquo;removing&rdquo; edges: the edges of $\overline{G}$ are exactly the pairs of vertices that are missing from $G$. The numbers of edges add up to $\frac{n(n-1)}{2}$, not $0$.</li>
+    <li><strong>&ldquo;$G$ or $\overline{G}$ is connected&rdquo;—the &ldquo;or&rdquo; is inclusive.</strong> Both may be connected; what is impossible is that neither is.</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Which of the following vertex sequences are cycles in the graph below? (There may be more than one correct answer.)</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 180" role="img" aria-label="A graph with five vertices: a square P, Q, R, S with the diagonal PR, and the vertex T connected to Q and R.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="40" y1="30" x2="160" y2="30"/><line x1="160" y1="30" x2="160" y2="150"/><line x1="160" y1="150" x2="40" y2="150"/>
+        <line x1="40" y1="150" x2="40" y2="30"/><line x1="40" y1="30" x2="160" y2="150"/>
+        <line x1="160" y1="30" x2="260" y2="90"/><line x1="160" y1="150" x2="260" y2="90"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="40" cy="30" r="6"/><circle cx="160" cy="30" r="6"/><circle cx="160" cy="150" r="6"/><circle cx="40" cy="150" r="6"/><circle cx="260" cy="90" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="24" y="26">P</text><text x="164" y="18">Q</text><text x="164" y="172">R</text><text x="24" y="166">S</text><text x="278" y="95">T</text>
+      </g>
+    </svg>
+  </figure>
+  <ul class="mc">
+    <li data-correct>$P, Q, R$</li>
+    <li>$P, Q, P$</li>
+    <li data-correct>$S, P, Q, T, R$</li>
+    <li>$P, R, Q, T$</li>
+    <li>$S, Q, R$</li>
+  </ul>
+  <details class="solution">
+    <p>The edges are $PQ$, $QR$, $RS$, $SP$, $PR$, $QT$, $RT$.</p>
+    <ul>
+      <li>$P, Q, R$: three different vertices, and $PQ$, $QR$, and the closing $RP$ are all edges—a <strong>cycle</strong> (of length $3$).</li>
+      <li>$P, Q, P$: not a cycle, since it has only two different vertices (a there-and-back walk along the edge $PQ$).</li>
+      <li>$S, P, Q, T, R$: $SP$, $PQ$, $QT$, $TR$, and the closing $RS$ are all edges, and the vertices are different—a <strong>cycle</strong> (of length $5$).</li>
+      <li>$P, R, Q, T$: $PR$, $RQ$, $QT$ are edges, but the closing $TP$ is not an edge. This is a path, but not a cycle.</li>
+      <li>$S, Q, R$: $SQ$ is not an edge, so this is not even a walk.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>How many components does the graph below have? At least how many new edges must be drawn to make it connected? At least how many of its edges must be removed to make it acyclic?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 175" role="img" aria-label="A graph with nine vertices: a triangle A, B, C with D attached to C; a path E, F, G; and H and I joined by an edge.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="30" y1="40" x2="110" y2="30"/><line x1="110" y1="30" x2="70" y2="100"/><line x1="70" y1="100" x2="30" y2="40"/>
+        <line x1="70" y1="100" x2="130" y2="145"/>
+        <line x1="180" y1="40" x2="230" y2="95"/><line x1="230" y1="95" x2="290" y2="40"/>
+        <line x1="190" y1="148" x2="290" y2="140"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="30" cy="40" r="6"/><circle cx="110" cy="30" r="6"/><circle cx="70" cy="100" r="6"/><circle cx="130" cy="145" r="6"/>
+        <circle cx="180" cy="40" r="6"/><circle cx="230" cy="95" r="6"/><circle cx="290" cy="40" r="6"/>
+        <circle cx="190" cy="148" r="6"/><circle cx="290" cy="140" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="16" y="34">A</text><text x="124" y="26">B</text><text x="54" y="110">C</text><text x="132" y="168">D</text>
+        <text x="166" y="34">E</text><text x="230" y="120">F</text><text x="305" y="36">G</text>
+        <text x="176" y="166">H</text><text x="306" y="158">I</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="check" data-answer="3" data-label="components:"></div>
+  <div class="check" data-answer="2" data-label="new edges:"></div>
+  <div class="check" data-answer="1" data-label="removed edges:"></div>
+  <details class="solution">
+    <p>The components are $\{A, B, C, D\}$, $\{E, F, G\}$, and $\{H, I\}$, so $k = 3$.</p>
+    <p>Each new edge decreases the number of components by at most one (by the lemma, either by one or not at all), so going from $3$ to $1$ takes at least $2$ edges. Two are also enough: for example, $DE$ and $GI$.</p>
+    <p>The only cycle is the triangle $A, B, C$; removing one of its edges (for example, $AB$) makes the graph acyclic. Without removing an edge, it is not acyclic. A check using the theorem: $n = 9$, $e = 7$, $k = 3$, and $7 \gt 9 - 3 = 6$, so there is indeed a cycle; after removing one edge, $6 = 9 - 3$, and the graph is acyclic.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>a) How many edges does a tree with $15$ vertices have? b) How many edges does a forest with $20$ vertices have if it consists of $4$ trees? c) A graph with $20$ vertices has $16$ edges. At least how many components does it have?</p>
+  <div class="check" data-answer="14" data-label="a)" data-unit="edges"></div>
+  <div class="check" data-answer="16" data-label="b)" data-unit="edges"></div>
+  <div class="check" data-answer="4" data-label="c)" data-unit="components"></div>
+  <details class="solution">
+    <p>a) $n - 1 = 14$ edges.</p>
+    <p>b) A forest with $n$ vertices and $k$ components has $n - k = 20 - 4 = 16$ edges. (Another way: if the four trees have $n_1, n_2, n_3, n_4$ vertices, then $n_1 + n_2 + n_3 + n_4 = 20$, and the number of edges is
+    $$\begin{aligned} &(n_1 - 1) + (n_2 - 1) \\ &\quad + (n_3 - 1) + (n_4 - 1) \\ &= 20 - 4 = 16. \end{aligned}$$)</p>
+    <p>c) From the inequality $e \ge n - k$, we get $k \ge n - e = 20 - 16 = 4$. This is attainable: a forest with $20$ vertices consisting of $4$ trees has exactly $16$ edges.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Which statements are true?</p>
+  <ul class="mc">
+    <li>Every graph with $5$ vertices and $4$ edges is a tree.</li>
+    <li data-correct>Every tree is acyclic.</li>
+    <li>Every connected graph has a leaf.</li>
+    <li data-correct>A connected graph with $10$ vertices and $9$ edges is certainly a tree.</li>
+    <li data-correct>If a graph with $8$ vertices has $8$ edges, then it contains a cycle.</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>False: a triangle together with a separate edge has $5$ vertices and $4$ edges, but it is not connected (and it contains a cycle).</li>
+      <li>True: this is part of the definition.</li>
+      <li>False: the cycle graph $C_5$ is connected, but every vertex has degree $2$. (The graph with a single vertex is also a counterexample.)</li>
+      <li>True: this is statement 5 of the characterizations of trees (connected with $n - 1$ edges).</li>
+      <li>True: an acyclic graph with $8$ vertices has at most $7$ edges.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="1">
+  <p>A graph $G$ with $8$ vertices has $10$ edges, and it has a vertex $v$ of degree $3$. a) How many edges does $\overline{G}$ have? b) What is the degree of $v$ in $\overline{G}$?</p>
+  <div class="check" data-answer="18" data-label="a)" data-unit="edges"></div>
+  <div class="check" data-answer="4" data-label="b)"></div>
+  <details class="solution">
+    <p>a) $K_8$ has $\frac{8 \cdot 7}{2} = 28$ edges, and each of them appears in exactly one of the two graphs: $28 - 10 = 18$.</p>
+    <p>b) Of the other $7$ vertices, $v$ is adjacent to $3$ in $G$, and to the remaining $7 - 3 = 4$ in $\overline{G}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>A tree has $4$ vertices of degree $4$ and $3$ vertices of degree $3$, and all its other vertices are leaves. How many leaves does it have?</p>
+  <div class="check" data-answer="13" data-unit="leaves"></div>
+  <details class="hint"><p>Write the sum of the degrees in two ways: directly, and from the number of edges using the handshake lemma.</p></details>
+  <details class="solution">
+    <p>Let $L$ be the number of leaves. The number of vertices is $n = 7 + L$, and the number of edges is $n - 1 = 6 + L$. By the handshake lemma,
+    $$4 \cdot 4 + 3 \cdot 3 + L = 2(6 + L),$$
+    that is, $25 + L = 12 + 2L$, so $L = 13$.</p>
+    <p>Check: $n = 20$, $19$ edges, and the sum of the degrees is $16 + 9 + 13 = 38 = 2 \cdot 19$. ✓</p>
+    <p>In general: the number of leaves of a tree with at least $2$ vertices is $2 + \sum (d(v) - 2)$, where the sum runs over the vertices of degree at least $3$ (vertices of degree $2$ would contribute $0$, so they do not count). Here $2 + 4 \cdot 2 + 3 \cdot 1 = 13$; in the worked example, $2 + 3 \cdot 1 = 5$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="application">
+  <p>In a molecule of a saturated hydrocarbon (an alkane), every carbon atom is bonded to $4$ other atoms and every hydrogen atom to $1$ other atom, there is at most one bond between two atoms, and the graph of the atoms and bonds is a tree. How many hydrogen atoms are there in an alkane molecule with $n$ carbon atoms? What is this number for $n = 5$?</p>
+  <div class="check" data-answer="12" data-label="$n = 5$:" data-unit="hydrogen atoms"></div>
+  <details class="solution">
+    <p>Let $h$ be the number of hydrogen atoms. The tree has $n + h$ vertices and $n + h - 1$ edges. The sum of the degrees is $4n + h$, and by the handshake lemma this is twice the number of edges:
+    $$4n + h = 2(n + h - 1).$$
+    So $4n + h = 2n + 2h - 2$, that is, $h = 2n + 2$. So the formula of the alkanes is $\mathrm{C}_n\mathrm{H}_{2n+2}$; for example, pentane is $\mathrm{C}_5\mathrm{H}_{12}$: for $n = 5$ there are $12$ hydrogen atoms.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>How many essentially different trees with $5$ vertices are there? (We do not consider two trees essentially different if renaming the vertices of one gives the other.)</p>
+  <div class="check" data-answer="3" data-unit="trees"></div>
+  <details class="hint"><p>Classify the trees by the length of their longest path.</p></details>
+  <details class="solution">
+    <p>The length of a longest path in a tree with $5$ vertices is between $1$ and $4$. Let’s look at the cases.</p>
+    <ul>
+      <li><strong>Length $4$:</strong> the path contains all $5$ vertices, and the tree has $4$ edges, so the tree is the path itself: $P_5$.</li>
+      <li><strong>Length $3$:</strong> the path is $v_0, v_1, v_2, v_3$, which has $3$ edges; the fifth vertex, $x$, is attached by one more edge. If $x$ were attached to $v_0$ or to $v_3$, we would get a path of length $4$. So $x$ is attached to $v_1$ or to $v_2$—the two cases are mirror images of each other and give the same tree (a vertex of degree $3$ from which two leaves and a &ldquo;branch&rdquo; of two edges start).</li>
+      <li><strong>Length $2$:</strong> let the path be $a, c, b$. Let $x$ be another vertex, and suppose that it is not a neighbor of $c$. Then the $x$–$c$ path has the form $x, \ldots, y, c$ and has length at least $2$, where $y$ is a neighbor of $c$. At least one of $a$ and $b$ is different from $y$, say $a$. Also, $a$ does not lie on the portion $x, \ldots, y$ of the path: if it did, the part of the path from $a$ to $c$ (at least $3$ vertices, since $a \ne y$) together with the edge $ca$ would form a cycle, but the tree is acyclic. So in this case $x, \ldots, y, c, a$ is a path of length at least $3$—a contradiction. So every other vertex is a neighbor of $c$: the tree is the star.</li>
+      <li><strong>Length $1$:</strong> impossible. The sum of the degrees is $2 \cdot 4 = 8 \gt 5$, so there is a vertex $v$ of degree at least $2$; if $x$ and $y$ are two of its neighbors, then $x, v, y$ is a path of length $2$.</li>
+    </ul>
+    <p>Altogether, there are $3$ essentially different trees with $5$ vertices. (One has $2$ leaves, another has $3$, and the star has $4$, so they really are different.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that if we remove one edge from a tree, the resulting graph has exactly two components.</p>
+  <details class="solution">
+    <p>Let the tree have $n$ vertices; it has $n - 1$ edges, and after removing an edge, $n - 2$. The resulting graph is acyclic, since each of its cycles would also be a cycle of the tree. For an acyclic graph, equality holds in the edges-and-components theorem: $e = n - k$, that is, $n - 2 = n - k$, so $k = 2$.</p>
+    <p>Another way, using the lemma: if we put the edge $xy$ back into $T - xy$, we get back the tree, which has no cycle. By part b) of the lemma, if $x$ and $y$ were in the same component, a cycle would form; so they are in different components, and by part a), $T - xy$ has one more component than $T$: $2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>a) Is there a graph with $6$ vertices that has the same number of edges as its complement? b) Show that the complement of the cycle graph $C_5$ is also a cycle of length $5$.</p>
+  <div class="check" data-type="text" data-answer="no|there is none|none" data-label="a)" data-placeholder="yes / no"></div>
+  <details class="solution">
+    <p>a) No. The numbers of edges of $G$ and $\overline{G}$ add up to $\frac{6 \cdot 5}{2} = 15$. If they were equal, each would be $7.5$, which is not an integer.</p>
+    <p>b) Let the cycle be $A, B, C, D, E$; its edges are $AB$, $BC$, $CD$, $DE$, $EA$. There are $10$ pairs among the $5$ vertices, and the edges of the complement are the remaining $5$: $AC$, $AD$, $BD$, $BE$, $CE$. They form a cycle: $A, C, E, B, D$ (its edges are $AC$, $CE$, $EB$, $BD$, and the closing $DA$). In a drawing: the complement of the pentagon is the five-pointed star shape (the pentagram)—this is not the tree called a star, but again a cycle of length $5$, which can be traced around in a single stroke.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Prove that if every vertex of a graph has degree at least $2$, then the graph contains a cycle.</p>
+  <details class="hint"><p>Choose a longest path, and look at the neighbors of its starting point.</p></details>
+  <details class="solution">
+    <p>The graph has an edge (every vertex has degree at least $2$), so it has a path of length at least $1$. The number of paths is finite; let $v_0, v_1, \ldots, v_m$ be a longest path (${m \ge 1}$).</p>
+    <p>The degree of $v_0$ is at least $2$, so besides $v_1$ it has another neighbor $w$. If $w$ were not on the path, the path $w, v_0, \ldots, v_m$ would be longer—a contradiction. So $w = v_i$ for some $i$, and $i \ne 0$ ($v_0$ is not its own neighbor) and $i \ne 1$ ($w \ne v_1$), that is, $i \ge 2$. Then $v_0, v_1, \ldots, v_i$ is a cycle: it has at least $3$ different vertices, consecutive ones are adjacent, and $v_i v_0$ is also an edge.</p>
+    <p>(This is the same idea as in the proof of the leaf theorem. The contrapositive of the statement: if a graph has no cycle, then it has a vertex of degree at most $1$. This also follows from the leaf theorem: if there is no edge, every vertex has degree $0$; if there is an edge, the component containing it is a tree with at least $2$ vertices, and a leaf of this tree is a vertex of degree $1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>A tree has a vertex of degree $d$ ($d \ge 2$). Prove that the tree has at least $d$ leaves.</p>
+  <details class="hint"><p>The sum of the degrees of a tree is $2n - 2$. Find a lower bound for this sum.</p></details>
+  <details class="solution">
+    <p>Let the tree have $n$ vertices and $L$ leaves, and let $v$ be the vertex of degree $d$ ($v$ is not a leaf, since $d \ge 2$). A tree with $n \ge 2$ vertices has no isolated vertex (it is connected), so each of the $n - L - 1$ vertices other than $v$ and the leaves has degree at least $2$. By the handshake lemma and the theorem on the number of edges of a tree, the sum of the degrees is $2(n - 1)$, so
+    $$2n - 2 \ge d + L + 2(n - L - 1).$$
+    Rearranging: $2n - 2 \ge d + 2n - L - 2$, that is, $L \ge d$.</p>
+    <p>The bound is sharp: the star with $d$ branches has exactly $d$ leaves.</p>
+    <p><em>Another solution:</em> for each neighbor $s$ of $v$, choose a longest path among those that start with $v, s$. Its endpoint $z$ is a leaf: just as in the proof of the leaf theorem, if $z$ had a neighbor other than the vertex before it on the path, then either a cycle or a longer such path would arise. Different neighbors $s$ give different leaves, because the $v$–$z$ path is unique and its second vertex is exactly $s$. So there are at least $d$ leaves.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove by induction that the vertices of every tree can be colored with two colors so that any two adjacent vertices have different colors.</p>
+  <details class="solution">
+    <p>We use induction on the number $n$ of vertices. <strong>Base case ($n = 1$):</strong> color the only vertex with either color; there is no adjacent pair.</p>
+    <p><strong>Inductive step:</strong> suppose that the statement holds for every tree with $k$ vertices ($k \ge 1$), and let $T$ be an arbitrary tree with $k + 1$ vertices. Since $k + 1 \ge 2$, $T$ has a leaf $\ell$; let $w$ be its only neighbor. $T - \ell$ is a tree with $k$ vertices, so by the inductive hypothesis it can be properly colored. Give $\ell$ the color different from the color of $w$. The edges of $T$ are the edges of $T - \ell$—whose endpoints have different colors—and the edge $\ell w$, whose endpoints also have different colors. So $T$ is properly colored, too.</p>
+    <p>By the principle of induction, the statement is true for every tree. (For a cycle it does not always work: the vertices of a triangle cannot be colored this way with two colors.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>In a graph with $n \ge 2$ vertices, the sum of the degrees of any two different vertices is at least $n - 1$. Prove that the graph is connected.</p>
+  <details class="hint"><p>If two vertices are not adjacent, do they have a common neighbor? Use the inclusion–exclusion principle for two sets.</p></details>
+  <details class="solution">
+    <p>Let $u \ne v$ be two vertices. If they are adjacent, there is a path between them. If they are not adjacent, let $A$ be the set of neighbors of $u$ and $B$ the set of neighbors of $v$. Since $u$ and $v$ are not adjacent and neither is its own neighbor, both $A$ and $B$ consist of the other $n - 2$ vertices, so $|A \cup B| \le n - 2$. By the inclusion–exclusion principle,
+    $$|A \cap B| = |A| + |B| - |A \cup B|,$$
+    where $|A| + |B| = d(u) + d(v) \ge n - 1$. So $|A \cap B| \ge (n - 1) - (n - 2) = 1$.</p>
+    <p>So there is a common neighbor $w$, and $u, w, v$ is a path. There is a path between any two vertices, so the graph is connected.</p>
+    <p>In the condition, $n - 1$ cannot be replaced by $n - 2$: the complete graph $K_{n-1}$ together with an isolated vertex is a disconnected graph with $n$ vertices, and in it the sum of the degrees of any two vertices is at least $0 + (n - 2) = n - 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>How many vertices can a graph $G$ have if both $G$ and $\overline{G}$ are trees? (We are looking for graphs with at least $2$ vertices.)</p>
+  <div class="check" data-answer="4" data-unit="vertices"></div>
+  <details class="hint"><p>Write the sum of the numbers of edges of the two graphs in two ways.</p></details>
+  <details class="solution">
+    <p>If both are trees with $n$ vertices, each has $n - 1$ edges, for a total of $2(n - 1)$. On the other hand, the numbers of edges add up to $\frac{n(n-1)}{2}$. So
+    $$2(n - 1) = \frac{n(n-1)}{2},$$
+    that is, $4(n - 1) = n(n - 1)$.
+    Rearranging gives $n(n - 1) - 4(n - 1) = 0$, and factoring out gives $(n - 1)(n - 4) = 0$. A product is $0$ only if one of its factors is $0$: $n = 1$ or $n = 4$. Since $n \ge 2$, only $n = 4$ is possible.</p>
+    <p>And $n = 4$ really works: the path graph $P_4$ is a tree, and its complement is also $P_4$ (see the figure about the complement), which is also a tree.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Walk:</strong> a sequence of vertices in which consecutive vertices are adjacent (repetition allowed). <strong>Path:</strong> a walk with no repeated vertex. <strong>Cycle:</strong> at least $3$ different vertices joined in a closed loop. If there is a walk from $u$ to $v$, then there is also a path (a shortest walk is a path).</li>
+    <li>A graph is <strong>connected</strong> if there is a path between any two of its vertices. The <strong>components</strong> are the groups of vertices that are reachable from one another; no edge runs between them.</li>
+    <li><strong>Tree:</strong> a connected acyclic graph; <strong>forest:</strong> an acyclic graph. <strong>Leaf:</strong> a vertex of degree $1$. Every tree with at least $2$ vertices has at least two leaves: the two ends of a longest path.</li>
+    <li>Removing a leaf from a tree leaves a tree. Using this and induction: <strong>a tree with $n$ vertices has $n - 1$ edges</strong>, and in a tree there is <strong>exactly one path</strong> between any two vertices.</li>
+    <li>Adding a new edge either decreases the number of components by one or creates a cycle. Therefore $e \ge n - k$, with equality exactly for acyclic graphs.</li>
+    <li>Equivalent characterizations of a tree ($n$ vertices): connected and acyclic; exactly one path between any two vertices; minimally connected; maximally acyclic; connected with $n - 1$ edges; acyclic with $n - 1$ edges.</li>
+    <li><strong>Complement:</strong> in $\overline{G}$, exactly those pairs of vertices are adjacent that are not adjacent in $G$; $e(G) + e(\overline{G}) = \frac{n(n-1)}{2}$. At least one of $G$ and $\overline{G}$ is connected.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

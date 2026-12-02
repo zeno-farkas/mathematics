@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometric Identities</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-algebra-04">
+<main class="lesson">
+
+<h1>Trigonometric Identities</h1>
+<p class="lead">If we know the sine and cosine of two angles, can we compute the trigonometric functions of their sum and their difference? Yes—and all it takes is a single idea: write the dot product of two unit vectors in two different ways. From this we derive the sum and difference formulas, then from them the double-angle and half-angle formulas and the sum-to-product formulas, and finally we learn how to prove a trigonometric identity properly.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We know the exact values of the trigonometric functions of the special angles ($30^\circ$, $45^\circ$, $60^\circ$). What could $\sin 75^\circ$ be? An obvious idea is that $75^\circ = 45^\circ + 30^\circ$, so perhaps
+$$\sin 75^\circ \overset{?}{=} \sin 45^\circ + \sin 30^\circ = \frac{\sqrt2}{2} + \frac12 \approx 1.207.$$
+This is certainly wrong: the sine is never greater than $1$. So the trigonometric functions do <em>not</em> behave “term by term”: $\sin(\alpha+\beta)$ is not $\sin\alpha + \sin\beta$. The angle $15^\circ = 45^\circ - 30^\circ$ shows the same thing: $\sin 45^\circ - \sin 30^\circ \approx 0.207$, but a calculator gives $\sin 15^\circ \approx 0.259$.</p>
+<p>So what is the correct relationship? In this lesson we find it and prove it—for all rotation angles (angles of any size), not just acute angles. These formulas come up in a large share of the trigonometry problems on the advanced-level matura (the higher-level version of the Hungarian school-leaving exam): when computing exact values, simplifying expressions, proving identities, and, in the next lesson, solving trigonometric equations.</p>
+
+<h2>What We Build On</h2>
+<p>We use two earlier results. The first is the definition of the trigonometric functions of rotation angles: if we rotate the unit vector $\mathbf{e}(1,\,0)$ about the origin by an angle $\alpha$, the resulting unit vector $\mathbf{e}_\alpha$ has coordinates
+$$\mathbf{e}_\alpha(\cos\alpha,\,\sin\alpha).$$
+This holds for every rotation angle, including negative angles and angles greater than $360^\circ$. As a reminder, here are the reference-angle rules we will need:
+$$\begin{gathered}
+\cos(-\alpha) = \cos\alpha, \qquad \sin(-\alpha) = -\sin\alpha,\\
+\cos(\alpha + k\cdot 360^\circ) = \cos\alpha,\\
+\sin(\alpha + k\cdot 360^\circ) = \sin\alpha
+\end{gathered}$$
+(where $k \in \Z$), as well as $\sin^2\alpha + \cos^2\alpha = 1$.</p>
+
+<div class="box def" data-title="dot product (review)">
+  <p>The <strong>dot product</strong> of the vectors $\mathbf a$ and $\mathbf b$ is $\mathbf a\cdot\mathbf b = |\mathbf a|\cdot|\mathbf b|\cdot\cos\varphi$, where $\varphi$ is the angle between the two vectors ($0^\circ \le \varphi \le 180^\circ$). In coordinates: if $\mathbf a(a_1,\,a_2)$ and $\mathbf b(b_1,\,b_2)$, then
+  $$\mathbf a\cdot\mathbf b = a_1b_1 + a_2b_2.$$</p>
+</div>
+<p>So the dot product can be computed in two independent ways: one uses the lengths and the angle, the other uses the coordinates. If we write both for the same two vectors, we get an equation—and if the two vectors are unit vectors, this equation turns out to be exactly the trigonometric formula we are looking for.</p>
+
+<h2>The Key Theorem: $\cos(\alpha - \beta)$</h2>
+
+<figure class="geo" data-bbox="-1.75,1.4,1.75,-2.35" data-hint="Drag the blue and the orange point along the circle. The bottom two lines always show the same number.">
+  <script type="text/geo">
+    const r = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const O = b.create('point', [0, 0], {name: '', fixed: true, size: 2, color: C.gray});
+    b.create('arrow', [[-1.45, 0], [1.5, 0]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('arrow', [[0, -1.3], [0, 1.35]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    const circ = b.create('circle', [O, 1], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix});
+    const X = b.create('point', [1, 0], {visible: false, fixed: true});
+    const P = b.create('glider', [Math.cos(110 * r), Math.sin(110 * r), circ], {name: '', size: 5, color: C.blue});
+    const Q = b.create('glider', [Math.cos(25 * r), Math.sin(25 * r), circ], {name: '', size: 5, color: C.orange});
+    b.create('arrow', [O, P], {strokeColor: C.blue, strokeWidth: 2.5, ...nofix});
+    b.create('arrow', [O, Q], {strokeColor: C.orange, strokeWidth: 2.5, ...nofix});
+    b.create('angle', [X, O, P], {radius: 0.22, name: '', fillColor: C.blue, strokeColor: C.blue, fillOpacity: 0.15, ...nofix});
+    b.create('angle', [X, O, Q], {radius: 0.32, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.15, ...nofix});
+    b.create('nonreflexangle', [Q, O, P], {radius: 0.55, name: '', fillColor: C.green, strokeColor: C.green, fillOpacity: 0.2, ...nofix});
+    const deg = (Pt) => { let d = Math.round(Math.atan2(Pt.Y(), Pt.X()) / r); if (d < 0) d += 360; return d % 360; };
+    const fmt = (x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3).replace('-', '−');
+    const lab = (Pt, txt, col) => b.create('text', [() => 1.2 * Pt.X(), () => 1.2 * Pt.Y(), txt],
+      {fontSize: 16, strokeColor: col, anchorX: 'middle', anchorY: 'middle', ...nofix});
+    lab(P, '<b>e</b><sub>α</sub>', C.blue);
+    lab(Q, '<b>e</b><sub>β</sub>', C.orange);
+    const A = () => deg(P), B = () => deg(Q);
+    const phi = () => { let d = Math.abs(A() - B()); return d > 180 ? 360 - d : d; };
+    const T = {fontSize: 14, strokeColor: C.fg, anchorX: 'left', ...nofix};
+    b.create('text', [-1.65, -1.48, () => 'α = ' + A() + '°, β = ' + B() + '°, α − β = ' + (A() - B()) + '°'], T);
+    b.create('text', [-1.65, -1.72, () => 'angle between the vectors: φ = ' + phi() + '°'], {...T, strokeColor: C.green});
+    b.create('text', [-1.65, -1.98, () => 'cos α·cos β + sin α·sin β = ' + fmt(Math.cos(A() * r) * Math.cos(B() * r) + Math.sin(A() * r) * Math.sin(B() * r))], T);
+    b.create('text', [-1.65, -2.22, () => 'cos(α − β) = ' + fmt(Math.cos((A() - B()) * r)) + ', cos φ = ' + fmt(Math.cos(phi() * r))], T);
+  </script>
+  <figcaption>In coordinates, the dot product of the unit vectors $\mathbf{e}_\alpha$ and $\mathbf{e}_\beta$ is $\cos\alpha\cos\beta + \sin\alpha\sin\beta$; by the definition, it is the cosine of the angle $\varphi$ between them (green). Notice: if $\alpha - \beta$ is greater than $180^\circ$ or negative, then $\varphi \ne \alpha - \beta$, but their cosines are still equal.</figcaption>
+</figure>
+
+<div class="box thm" data-title="cosine of a difference">
+  <p>For all angles $\alpha$ and $\beta$,
+  $$\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Consider the unit vectors $\mathbf{e}_\alpha(\cos\alpha,\,\sin\alpha)$ and $\mathbf{e}_\beta(\cos\beta,\,\sin\beta)$, and compute their dot product in two ways.</p>
+  <p><strong>1. With coordinates:</strong>
+  $$\mathbf{e}_\alpha\cdot\mathbf{e}_\beta = \cos\alpha\cos\beta + \sin\alpha\sin\beta.$$</p>
+  <p><strong>2. With the definition:</strong> both vectors have length $1$, so
+  $$\mathbf{e}_\alpha\cdot\mathbf{e}_\beta = 1\cdot 1\cdot\cos\varphi = \cos\varphi,$$
+  where $\varphi$ is the angle between the two vectors, $0^\circ \le \varphi \le 180^\circ$.</p>
+  <p><strong>3. How $\varphi$ is related to $\alpha - \beta$.</strong> If we rotate the vector $\mathbf{e}_\beta$ by the angle $\delta = \alpha - \beta$, then in total we have rotated the vector $\mathbf{e}$ by $\beta + \delta = \alpha$, so we get $\mathbf{e}_\alpha$. Full turns do not matter, so instead of $\delta$ we may take the angle $\delta'$ with $\delta' = \delta + k\cdot 360^\circ$ for some integer $k$ and $0^\circ \le \delta' \lt 360^\circ$; then $\cos\delta' = \cos\delta$. There are two cases:</p>
+  <ul>
+    <li>if $\delta' \le 180^\circ$, then the angle between the two vectors is exactly $\varphi = \delta'$;</li>
+    <li>if $\delta' \gt 180^\circ$, then the smaller angle between the two vectors is measured the other way around: $\varphi = 360^\circ - \delta'$, and
+    $$\begin{aligned}\cos\varphi &= \cos(360^\circ - \delta')\\ &= \cos(-\delta') = \cos\delta'.\end{aligned}$$</li>
+  </ul>
+  <p>In both cases $\cos\varphi = \cos\delta' = \cos(\alpha - \beta)$.</p>
+  <p><strong>4. Comparison.</strong> Steps 1 and 2 give two forms of the same number, so
+  $\cos(\alpha - \beta) = \cos\varphi = \cos\alpha\cos\beta + \sin\alpha\sin\beta.$</p>
+</div>
+
+<div class="box note">
+  <p><strong>Two quick checks.</strong> If $\beta = \alpha$, the theorem says $\cos 0^\circ = \cos^2\alpha + \sin^2\alpha$, that is, $1 = 1$—the theorem contains the “trigonometric Pythagorean theorem.” If $\alpha = 90^\circ$ and $\beta = 30^\circ$, the left side is $\cos 60^\circ = \frac12$, and the right side is $0\cdot\frac{\sqrt3}{2} + 1\cdot\frac12 = \frac12$. ✓</p>
+</div>
+
+<p>Why did we start with the cosine of a <em>difference</em>? Because that is what the dot product gives directly: the angle between two vectors depends on the <em>difference</em> of the two rotation angles. We derive every other formula from this one, using clever substitutions.</p>
+
+<h2>The Sum and Difference Formulas</h2>
+
+<h3>Cosine of a sum</h3>
+<p>Replace $\beta$ with $-\beta$ in the theorem. Since $\cos(-\beta) = \cos\beta$ and $\sin(-\beta) = -\sin\beta$,
+$$\begin{aligned}\cos(\alpha + \beta) &= \cos\bigl(\alpha - (-\beta)\bigr)\\ &= \cos\alpha\cos\beta - \sin\alpha\sin\beta.\end{aligned}$$</p>
+
+<h3>Complementary angles in general</h3>
+<div class="box lemma" data-title="complementary angles">
+  <p>For every angle $x$,
+  $$\begin{gathered}\cos(90^\circ - x) = \sin x\quad\text{and}\\ \sin(90^\circ - x) = \cos x.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>By the theorem on the cosine of a difference, using $\cos 90^\circ = 0$ and $\sin 90^\circ = 1$:
+  $$\begin{aligned}\cos(90^\circ - x) &= \cos 90^\circ\cos x + \sin 90^\circ\sin x\\ &= 0\cdot\cos x + 1\cdot\sin x = \sin x.\end{aligned}$$
+  This holds for every $x$, so it also holds with $90^\circ - x$ in place of $x$: $\cos x = \sin(90^\circ - x)$.</p>
+</div>
+<p>For acute angles we already knew this from right triangles; now we see that it is valid for every rotation angle.</p>
+
+<h3>Sine of a sum and of a difference</h3>
+<p>We turn the sine into a cosine with the lemma and apply the formula for the cosine of a difference:
+$$\begin{aligned}
+\sin(\alpha + \beta) &= \cos\bigl(90^\circ - \alpha - \beta\bigr)\\
+&= \cos\bigl((90^\circ - \alpha) - \beta\bigr)\\
+&= \cos(90^\circ - \alpha)\cos\beta\\
+&\phantom{=}\; + \sin(90^\circ - \alpha)\sin\beta\\
+&= \sin\alpha\cos\beta + \cos\alpha\sin\beta.
+\end{aligned}$$
+Finally, replacing $\beta$ with $-\beta$ gives the sine of a difference as well.</p>
+
+<div class="box thm" data-title="sum and difference formulas">
+  <p>For all angles $\alpha$ and $\beta$,
+  $$\begin{aligned}
+  \sin(\alpha + \beta) &= \sin\alpha\cos\beta + \cos\alpha\sin\beta,\\
+  \sin(\alpha - \beta) &= \sin\alpha\cos\beta - \cos\alpha\sin\beta,\\
+  \cos(\alpha + \beta) &= \cos\alpha\cos\beta - \sin\alpha\sin\beta,\\
+  \cos(\alpha - \beta) &= \cos\alpha\cos\beta + \sin\alpha\sin\beta.
+  \end{aligned}$$</p>
+</div>
+
+<div class="box method" data-title="how to remember them">
+  <ul>
+    <li><strong>Sine:</strong> “mixed” products (sine–cosine, cosine–sine), and the sign is the <em>same</em> as between the angles.</li>
+    <li><strong>Cosine:</strong> “pure” products (cosine–cosine, sine–sine), and the sign is the <em>opposite</em>: minus for a sum, plus for a difference.</li>
+    <li>If you are unsure, check an easy case: $\beta = 0^\circ$ or $\alpha = \beta = 45^\circ$. For example, $\cos 90^\circ = \cos^2 45^\circ - \sin^2 45^\circ = \frac12 - \frac12 = 0$ ✓, whereas the wrong sign would give $1$.</li>
+    <li>And if you ever forget them completely: all of them can be rederived from the $\cos(\alpha - \beta)$ formula in half a minute.</li>
+  </ul>
+</div>
+
+<h3>Tangent of a sum and of a difference</h3>
+<div class="box thm" data-title="sum and difference formulas for the tangent">
+  <p>If $\tan\alpha$, $\tan\beta$, and $\tan(\alpha + \beta)$ are defined (that is, $\cos\alpha \ne 0$, $\cos\beta \ne 0$, $\cos(\alpha+\beta) \ne 0$), then
+  $$\tan(\alpha + \beta) = \frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\,\tan\beta}.$$
+  Similarly, if $\tan\alpha$, $\tan\beta$, and $\tan(\alpha - \beta)$ are defined, then
+  $$\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 + \tan\alpha\,\tan\beta}.$$</p>
+</div>
+<div class="box proof">
+  <p>By the definition of the tangent and the sum formulas,
+  $$\begin{aligned}\tan(\alpha + \beta) &= \frac{\sin(\alpha + \beta)}{\cos(\alpha + \beta)}\\ &= \frac{\sin\alpha\cos\beta + \cos\alpha\sin\beta}{\cos\alpha\cos\beta - \sin\alpha\sin\beta}.\end{aligned}$$
+  Divide both the numerator and the denominator by $\cos\alpha\cos\beta$, which is not $0$ by hypothesis:
+  $$\begin{aligned}\tan(\alpha + \beta) &= \frac{\dfrac{\sin\alpha}{\cos\alpha} + \dfrac{\sin\beta}{\cos\beta}}{1 - \dfrac{\sin\alpha}{\cos\alpha}\cdot\dfrac{\sin\beta}{\cos\beta}}\\[4pt] &= \frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\,\tan\beta}.\end{aligned}$$
+  The denominator here is not $0$ either, since
+  $$1 - \tan\alpha\tan\beta = \frac{\cos(\alpha+\beta)}{\cos\alpha\cos\beta} \ne 0.$$ For the difference, we replace $\beta$ with $-\beta$ and use $\tan(-\beta) = -\tan\beta$.</p>
+</div>
+<div class="box note">
+  <p>If $\tan\alpha\cdot\tan\beta = 1$, the denominator of the formula would be $0$—in that case, by the computation above, $\cos(\alpha + \beta) = 0$, so $\tan(\alpha+\beta)$ is undefined. For example, $\tan 30^\circ\cdot\tan 60^\circ = \frac{\sqrt3}{3}\cdot\sqrt3 = 1$, and indeed $30^\circ + 60^\circ = 90^\circ$.</p>
+</div>
+
+<h3>Exact values</h3>
+<div class="box example" data-title="$\sin 75^\circ$, $\cos 15^\circ$, and friends">
+  <p><strong>Problem.</strong> Find the exact values of $\sin 75^\circ$, $\cos 15^\circ$, and $\tan 75^\circ$.</p>
+  <p><strong>Solution.</strong> Using $75^\circ = 45^\circ + 30^\circ$:
+  $$\begin{aligned}
+  \sin 75^\circ &= \sin 45^\circ\cos 30^\circ + \cos 45^\circ\sin 30^\circ\\
+  &= \frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2} + \frac{\sqrt2}{2}\cdot\frac12\\
+  &= \frac{\sqrt6 + \sqrt2}{4} \approx 0.966.
+  \end{aligned}$$
+  Using $15^\circ = 45^\circ - 30^\circ$:
+  $$\begin{aligned}\cos 15^\circ &= \cos 45^\circ\cos 30^\circ + \sin 45^\circ\sin 30^\circ\\ &= \frac{\sqrt6 + \sqrt2}{4}.\end{aligned}$$
+  It is no coincidence that we got the same result: $75^\circ$ and $15^\circ$ are complementary angles. For the tangent we use the sum formula for the tangent ($\tan 45^\circ = 1$, $\tan 30^\circ = \frac{1}{\sqrt3}$):
+  $$\begin{aligned}\tan 75^\circ &= \frac{1 + \frac{1}{\sqrt3}}{1 - \frac{1}{\sqrt3}} = \frac{\sqrt3 + 1}{\sqrt3 - 1} = \frac{(\sqrt3 + 1)^2}{3 - 1}\\ &= \frac{4 + 2\sqrt3}{2} = 2 + \sqrt3.\end{aligned}$$
+  (Along the way we multiplied the numerator and the denominator by $\sqrt3$, and then rationalized the denominator by multiplying by $\sqrt3 + 1$.)</p>
+  <p><em>Check:</em> $2 + \sqrt3 \approx 3.732$, and a calculator gives $\tan 75^\circ \approx 3.732$. ✓</p>
+</div>
+
+<div class="box example" data-title="quadrants and signs">
+  <p><strong>Problem.</strong> We know that $\sin\alpha = \frac45$, where $0^\circ \lt \alpha \lt 90^\circ$, and $\sin\beta = \frac{5}{13}$, where $90^\circ \lt \beta \lt 180^\circ$. Find $\cos(\alpha - \beta)$ and $\sin(\alpha - \beta)$.</p>
+  <p><strong>Solution.</strong> For the difference formula we need both the sine and the cosine of each angle. From $\sin^2 + \cos^2 = 1$ we get $\cos^2\alpha = 1 - \frac{16}{25} = \frac{9}{25}$; in Quadrant I the cosine is positive, so $\cos\alpha = \frac35$. Similarly, $\cos^2\beta = 1 - \frac{25}{169} = \frac{144}{169}$; in Quadrant II the cosine is negative, so $\cos\beta = -\frac{12}{13}$. With these,
+  $$\begin{aligned}
+  \cos(\alpha - \beta) &= \frac35\cdot\left(-\frac{12}{13}\right) + \frac45\cdot\frac{5}{13}\\ &= \frac{-36 + 20}{65} = -\frac{16}{65},\\
+  \sin(\alpha - \beta) &= \frac45\cdot\left(-\frac{12}{13}\right) - \frac35\cdot\frac{5}{13}\\ &= \frac{-48 - 15}{65} = -\frac{63}{65}.
+  \end{aligned}$$</p>
+  <p><em>Check:</em> $16^2 + 63^2 = 256 + 3969 = 4225 = 65^2$, so the sum of the squares of the two results is indeed $1$. The position of the angle checks out too: $-180^\circ \lt \alpha - \beta \lt 0^\circ$, and both values are negative, so $\alpha - \beta$ lies between $-180^\circ$ and $-90^\circ$.</p>
+  <p><em>What should we watch out for?</em> The most common mistake here is not in the difference formula but in the sign: after taking a square root, the quadrant always decides which sign is correct.</p>
+</div>
+
+<h2>Double-Angle Formulas</h2>
+<p>Let $\beta = \alpha$ in the sum formulas. Then $\sin 2\alpha = \sin\alpha\cos\alpha + \cos\alpha\sin\alpha$ and $\cos 2\alpha = \cos\alpha\cos\alpha - \sin\alpha\sin\alpha$. Using $\sin^2\alpha + \cos^2\alpha = 1$, the formula for the cosine can be rewritten in two more ways: we express either $\sin^2\alpha$ or $\cos^2\alpha$ in terms of the other.</p>
+
+<div class="box thm" data-title="double-angle formulas">
+  <p>For every angle $\alpha$,
+  $$\sin 2\alpha = 2\sin\alpha\cos\alpha,$$
+  $$\begin{aligned}\cos 2\alpha &= \cos^2\alpha - \sin^2\alpha\\ &= 2\cos^2\alpha - 1\\ &= 1 - 2\sin^2\alpha.\end{aligned}$$
+  If $\tan\alpha$ and $\tan 2\alpha$ are defined, then
+  $$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}.$$</p>
+</div>
+<div class="box proof">
+  <p>The first two formulas follow from the sine and the cosine of a sum, respectively, by substituting $\beta = \alpha$. The other forms of $\cos 2\alpha$: $\cos^2\alpha - \sin^2\alpha = \cos^2\alpha - (1 - \cos^2\alpha) = 2\cos^2\alpha - 1$, and $\cos^2\alpha - \sin^2\alpha = (1 - \sin^2\alpha) - \sin^2\alpha = 1 - 2\sin^2\alpha$. The formula for the tangent comes from the tangent of a sum by substituting $\beta = \alpha$.</p>
+</div>
+
+<p>Which form should we choose for the cosine? The one that fits the problem: if the sine is given, the form $1 - 2\sin^2\alpha$; if the cosine is given, the form $2\cos^2\alpha - 1$; if we want to factor, the form $\cos^2\alpha - \sin^2\alpha = (\cos\alpha - \sin\alpha)(\cos\alpha + \sin\alpha)$. It is worth seeing the formulas “in reverse” as well:
+$$\begin{gathered}1 + \cos 2\alpha = 2\cos^2\alpha,\qquad 1 - \cos 2\alpha = 2\sin^2\alpha,\\ 1 \pm \sin 2\alpha = (\sin\alpha \pm \cos\alpha)^2.\end{gathered}$$
+The last one holds because $(\sin\alpha \pm \cos\alpha)^2 = \sin^2\alpha + \cos^2\alpha \pm 2\sin\alpha\cos\alpha$.</p>
+
+<div class="box example" data-title="double angle from the tangent">
+  <p><strong>Problem.</strong> We know that $\tan\alpha = 2$. What are $\sin 2\alpha$ and $\cos 2\alpha$?</p>
+  <p><strong>Solution.</strong> We do not need to compute the angle itself—we do not even need to know its quadrant! Write $1$ as $\sin^2\alpha + \cos^2\alpha$, then divide by $\cos^2\alpha$ (which is not $0$, since $\tan\alpha$ is defined):
+  $$\begin{aligned}\sin 2\alpha &= \frac{2\sin\alpha\cos\alpha}{\sin^2\alpha + \cos^2\alpha} = \frac{2\tan\alpha}{\tan^2\alpha + 1} = \frac{4}{5},\\[4pt]
+  \cos 2\alpha &= \frac{\cos^2\alpha - \sin^2\alpha}{\cos^2\alpha + \sin^2\alpha} = \frac{1 - \tan^2\alpha}{1 + \tan^2\alpha}\\[4pt] &= \frac{1 - 4}{5} = -\frac35.\end{aligned}$$</p>
+  <p><em>Why doesn't it depend on the quadrant?</em> $\tan\alpha = 2$ is possible in both Quadrant I and Quadrant III; the two angles differ by $180^\circ$, so their doubles differ by $360^\circ$—and have the same trigonometric values. As a check: $\left(\frac45\right)^2 + \left(\frac35\right)^2 = 1$ ✓, and $\tan 2\alpha = \frac{2\cdot 2}{1 - 4} = -\frac43 = \frac{4/5}{-3/5}$ ✓.</p>
+</div>
+
+<h2>Half-Angle Formulas</h2>
+<p>Solving $\cos 2\alpha = 2\cos^2\alpha - 1$ and $\cos 2\alpha = 1 - 2\sin^2\alpha$ for the squares, we get formulas in which the <em>double angle</em> appears instead of the <em>squares</em>:</p>
+
+<div class="box thm" data-title="the squares in terms of the double angle">
+  <p>For every angle $\alpha$,
+  $$\cos^2\alpha = \frac{1 + \cos 2\alpha}{2},\quad \sin^2\alpha = \frac{1 - \cos 2\alpha}{2}.$$</p>
+</div>
+
+<p>If we replace $\alpha$ with $\frac{\alpha}{2}$ here, we can express the trigonometric functions of the half angle in terms of those of the whole angle. But be careful when taking the square root: $\sqrt{x^2} = |x|$, so the root only gives the absolute value; the sign is determined by the quadrant of the angle $\frac{\alpha}{2}$.</p>
+
+<div class="box cor" data-title="half-angle formulas">
+  <p>For every angle $\alpha$,
+  $$\begin{gathered}\left|\sin\frac{\alpha}{2}\right| = \sqrt{\frac{1 - \cos\alpha}{2}},\\ \left|\cos\frac{\alpha}{2}\right| = \sqrt{\frac{1 + \cos\alpha}{2}}.\end{gathered}$$
+  If $\cos\frac{\alpha}{2} \ne 0$, or if $\sin\alpha \ne 0$, respectively, then
+  $$\begin{gathered}\tan\frac{\alpha}{2} = \frac{\sin\alpha}{1 + \cos\alpha},\quad\text{or}\\[4pt] \tan\frac{\alpha}{2} = \frac{1 - \cos\alpha}{\sin\alpha}.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>The first two formulas come from the theorem by substituting $\frac{\alpha}{2}$ and taking square roots. For the tangent, write the quotient $\tan\frac{\alpha}{2} = \sin\frac{\alpha}{2} / \cos\frac{\alpha}{2}$ as a fraction and multiply the numerator and the denominator by $2\cos\frac{\alpha}{2}$:
+  $$\tan\frac{\alpha}{2} = \frac{2\sin\frac{\alpha}{2}\cos\frac{\alpha}{2}}{2\cos^2\frac{\alpha}{2}} = \frac{\sin\alpha}{1 + \cos\alpha}.$$
+  Here the numerator is the sine of the double angle, and the denominator is $1 + \cos\alpha$ (by the theorem above); the denominator is not $0$, because $\cos\frac{\alpha}{2} \ne 0$. If we multiply by $2\sin\frac{\alpha}{2}$ instead (this requires $\sin\frac{\alpha}{2} \ne 0$, which holds when $\sin\alpha \ne 0$), we get the second form in the same way:
+  $$\tan\frac{\alpha}{2} = \frac{2\sin^2\frac{\alpha}{2}}{2\sin\frac{\alpha}{2}\cos\frac{\alpha}{2}} = \frac{1 - \cos\alpha}{\sin\alpha}.$$</p>
+</div>
+<p>The big advantage of the tangent formulas is that they contain no square root, so there is no trouble with signs either.</p>
+
+<div class="box example" data-title="$\cos 22.5^\circ$ and $\tan 22.5^\circ$">
+  <p>$22.5^\circ$ is half of $45^\circ$, and $\cos 45^\circ = \frac{\sqrt2}{2}$. This is an acute angle, so its cosine is positive:
+  $$\begin{aligned}\cos 22.5^\circ &= \sqrt{\frac{1 + \frac{\sqrt2}{2}}{2}} = \sqrt{\frac{2 + \sqrt2}{4}}\\ &= \frac{\sqrt{2 + \sqrt2}}{2} \approx 0.924.\end{aligned}$$
+  For the tangent we use a formula without a root:
+  $$\begin{aligned}\tan 22.5^\circ &= \frac{1 - \cos 45^\circ}{\sin 45^\circ} = \frac{1 - \frac{\sqrt2}{2}}{\frac{\sqrt2}{2}} = \frac{2 - \sqrt2}{\sqrt2}\\ &= \sqrt2 - 1 \approx 0.414.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="the sign of a half angle">
+  <p><strong>Problem.</strong> $\cos\alpha = -\frac{7}{25}$ and $180^\circ \lt \alpha \lt 270^\circ$. Find $\sin\frac{\alpha}{2}$, $\cos\frac{\alpha}{2}$, and $\tan\frac{\alpha}{2}$.</p>
+  <p><strong>Solution.</strong> First we locate the half angle: $90^\circ \lt \frac{\alpha}{2} \lt 135^\circ$, which is in Quadrant II, where the sine is positive and the cosine is negative. Therefore
+  $$\begin{aligned}\sin\frac{\alpha}{2} &= +\sqrt{\frac{1 - \cos\alpha}{2}} = \sqrt{\frac{1 + \frac{7}{25}}{2}} = \frac45,\\[4pt] \cos\frac{\alpha}{2} &= -\sqrt{\frac{1 + \cos\alpha}{2}} = -\sqrt{\frac{1 - \frac{7}{25}}{2}} = -\frac35,\end{aligned}$$
+  and $\tan\frac{\alpha}{2} = -\frac43$.</p>
+  <p><em>Check with the root-free formula:</em> in Quadrant III, $\sin\alpha = -\sqrt{1 - \frac{49}{625}} = -\frac{24}{25}$, and
+  $$\frac{\sin\alpha}{1 + \cos\alpha} = \frac{-24/25}{18/25} = -\frac43.\ ✓$$</p>
+  <p><em>What should we watch out for?</em> The sign comes from the quadrant of the <em>half</em> angle, not of the original angle: here $\alpha$ is in Quadrant III, where the sine is negative, and yet $\sin\frac{\alpha}{2}$ is positive.</p>
+</div>
+
+<div class="box thm" data-title="trigonometric functions in terms of the tangent of the half angle">
+  <p>If $t = \tan\frac{\alpha}{2}$ is defined, then
+  $$\sin\alpha = \frac{2t}{1 + t^2},\qquad \cos\alpha = \frac{1 - t^2}{1 + t^2}.$$</p>
+</div>
+<div class="box proof">
+  <p>This is the example “double angle from the tangent” in general form, for the angle $\frac{\alpha}{2}$:
+  $$\sin\alpha = \frac{2\sin\frac{\alpha}{2}\cos\frac{\alpha}{2}}{\sin^2\frac{\alpha}{2} + \cos^2\frac{\alpha}{2}},$$
+  and we divide the numerator and the denominator by $\cos^2\frac{\alpha}{2} \ne 0$; for the cosine, we start in the same way from the numerator $\cos^2\frac{\alpha}{2} - \sin^2\frac{\alpha}{2}$.</p>
+</div>
+<p>This theorem says that both the sine and the cosine of an angle are rational expressions in a <em>single</em> quantity, the tangent of the half angle. That makes it a useful substitution for simplifying expressions, and later for solving equations, too.</p>
+
+<h2>Sum-to-Product Formulas</h2>
+<p>The sum and difference formulas give the trigonometric functions of the <em>sum</em> (and difference) of two angles. Now we ask the reverse question: how can the <em>sum</em> of two trigonometric values be written as a product? This matters because a product is easy to simplify, and a product is $0$ if and only if one of its factors is $0$.</p>
+
+<p>Write the sine of a sum and the sine of a difference one below the other, and add and subtract them; do the same with the cosines:</p>
+
+<div class="box lemma" data-title="product-to-sum formulas">
+  <p>For all angles $\alpha$ and $\beta$,
+  $$\begin{aligned}
+  \sin\alpha\cos\beta &= \tfrac12\bigl[\sin(\alpha + \beta) + \sin(\alpha - \beta)\bigr],\\
+  \cos\alpha\cos\beta &= \tfrac12\bigl[\cos(\alpha - \beta) + \cos(\alpha + \beta)\bigr],\\
+  \sin\alpha\sin\beta &= \tfrac12\bigl[\cos(\alpha - \beta) - \cos(\alpha + \beta)\bigr].
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>From the sum and difference formulas: $\sin(\alpha + \beta) + \sin(\alpha - \beta) = 2\sin\alpha\cos\beta$, because the $\cos\alpha\sin\beta$ terms cancel. Similarly, $\cos(\alpha - \beta) + \cos(\alpha + \beta) = 2\cos\alpha\cos\beta$ and $\cos(\alpha - \beta) - \cos(\alpha + \beta) = 2\sin\alpha\sin\beta$. We divide all three equations by $2$.</p>
+</div>
+
+<p>Now let's “turn the lemma around.” If $x$ and $y$ are arbitrary angles, then there are $\alpha$ and $\beta$ with $\alpha + \beta = x$ and $\alpha - \beta = y$: adding and subtracting the two equations gives
+$$\alpha = \frac{x + y}{2},\qquad \beta = \frac{x - y}{2}.$$
+Just like the first line of the lemma (but from the difference of the two sines), $\cos\alpha\sin\beta = \frac12[\sin(\alpha+\beta) - \sin(\alpha-\beta)]$ also holds. Substituting into these equations and multiplying by $2$, we get the following theorem.</p>
+
+<div class="box thm" data-title="sum-to-product formulas">
+  <p>For all angles $x$ and $y$,
+  $$\begin{aligned}
+  \sin x + \sin y &= 2\sin\frac{x + y}{2}\cos\frac{x - y}{2},\\[6pt]
+  \sin x - \sin y &= 2\cos\frac{x + y}{2}\sin\frac{x - y}{2},\\[6pt]
+  \cos x + \cos y &= 2\cos\frac{x + y}{2}\cos\frac{x - y}{2},\\[6pt]
+  \cos x - \cos y &= -2\sin\frac{x + y}{2}\sin\frac{x - y}{2}.
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $\alpha = \frac{x+y}{2}$ and $\beta = \frac{x-y}{2}$; then $\alpha + \beta = x$ and $\alpha - \beta = y$. The first line: $\sin x + \sin y = \sin(\alpha + \beta) + \sin(\alpha - \beta) = 2\sin\alpha\cos\beta$. The second: $\sin x - \sin y = \sin(\alpha + \beta) - \sin(\alpha - \beta) = 2\cos\alpha\sin\beta$. The third: $\cos x + \cos y = \cos(\alpha + \beta) + \cos(\alpha - \beta) = 2\cos\alpha\cos\beta$. The fourth: $\cos x - \cos y = \cos(\alpha + \beta) - \cos(\alpha - \beta) = -2\sin\alpha\sin\beta$. Each of these is checked immediately by expanding with the sum and difference formulas.</p>
+</div>
+
+<div class="box warn">
+  <p>Watch out for the <strong>minus</strong> sign in the fourth line! Check: if $0^\circ \lt y \lt x \lt 180^\circ$, then $\cos x \lt \cos y$, so the left side is negative, while the right side contains the product of two positive sines—without the minus it would be positive.</p>
+</div>
+
+<h3>Visually: the sum of two unit vectors</h3>
+<figure class="svg small">
+  <svg viewBox="0 0 290 210" role="img" aria-label="The sum of two unit vectors, e_x and e_y, is a diagonal of a rhombus, lying on the angle bisector of the two vectors">
+    <defs>
+      <marker id="a04-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+      <marker id="a04-arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/></marker>
+      <marker id="a04-arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker>
+    </defs>
+    <line x1="30" y1="180" x2="275" y2="180" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="50" y1="200" x2="50" y2="12" stroke="var(--fg-muted)" stroke-width="1"/>
+    <path d="M160,180 A110 110 0 0 0 87.6,76.6" fill="none" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="50" y1="180" x2="212" y2="18" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+    <line x1="87.6" y1="76.6" x2="191" y2="39" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="153.4" y1="142.4" x2="191" y2="39" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <line x1="87.6" y1="76.6" x2="153.4" y2="142.4" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 3"/>
+    <line x1="50" y1="180" x2="87.6" y2="76.6" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#a04-arr-blue)"/>
+    <line x1="50" y1="180" x2="153.4" y2="142.4" stroke="var(--orange)" stroke-width="2.5" marker-end="url(#a04-arr-orange)"/>
+    <line x1="50" y1="180" x2="191" y2="39" stroke="var(--green)" stroke-width="2.5" marker-end="url(#a04-arr-green)"/>
+    <polyline points="113.4,116.6 120.4,123.6 127.4,116.6" fill="none" stroke="currentColor" stroke-width="1"/>
+    <path d="M78.2,169.7 A30 30 0 0 0 71.2,158.8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M71.2,158.8 A30 30 0 0 0 60.3,151.8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <text x="90" y="160" font-size="13" fill="currentColor" font-style="italic">δ</text>
+    <text x="68" y="140" font-size="13" fill="currentColor" font-style="italic">δ</text>
+    <circle cx="120.5" cy="109.5" r="2.5" fill="currentColor"/>
+    <text x="104" y="104" font-size="14" fill="currentColor" font-style="italic">F</text>
+    <text x="36" y="196" font-size="14" fill="currentColor" font-style="italic">O</text>
+    <text x="58" y="68" font-size="16" fill="var(--blue)"><tspan font-weight="bold">e</tspan><tspan font-size="11" dy="4" font-style="italic">x</tspan></text>
+    <text x="158" y="160" font-size="16" fill="var(--orange)"><tspan font-weight="bold">e</tspan><tspan font-size="11" dy="4" font-style="italic">y</tspan></text>
+    <text x="198" y="44" font-size="16" fill="var(--green)"><tspan font-weight="bold">e</tspan><tspan font-size="11" dy="4" font-style="italic">x</tspan><tspan dy="-4"> + </tspan><tspan font-weight="bold">e</tspan><tspan font-size="11" dy="4" font-style="italic">y</tspan></text>
+  </svg>
+  <figcaption>The sum of the unit vectors $\mathbf e_x$ and $\mathbf e_y$ is the diagonal of the rhombus they span. The diagonal of a rhombus bisects the angle, so the sum points in the direction $\frac{x+y}{2}$; the diagonals are perpendicular bisectors of each other, so $OF = \cos\delta$, where $F$ is the point where the diagonals meet and $\delta = \frac{x-y}{2}$, and the length of the sum is $2\cos\delta$.</figcaption>
+</figure>
+<p>The figure “shows” the first and third lines of the theorem at once. If $0^\circ \le x - y \lt 180^\circ$, then the vector $\mathbf e_x + \mathbf e_y$ has length $2\cos\frac{x-y}{2}$ and points in the direction of the unit vector with angle $\frac{x+y}{2}$, that is,
+$$\mathbf e_x + \mathbf e_y = 2\cos\frac{x-y}{2}\cdot\mathbf e_{(x+y)/2}.$$
+Coordinate by coordinate: $\cos x + \cos y = 2\cos\frac{x-y}{2}\cos\frac{x+y}{2}$ and $\sin x + \sin y = 2\cos\frac{x-y}{2}\sin\frac{x+y}{2}$—exactly the theorem. (Of course, the computational proof works for all $x$ and $y$; the figure only helps understanding.)</p>
+
+<div class="box history">
+  <p>At the end of the 16th century, astronomers used the product-to-sum formulas for multiplication. Multiplying numbers with very many digits by hand was tedious, but addition was quick. If two numbers were written as $\cos\alpha$ and $\cos\beta$ (looking up the angles in a table), then by the formula $\cos\alpha\cos\beta = \frac12[\cos(\alpha - \beta) + \cos(\alpha + \beta)]$ their product was obtained by adding two table values and halving the result. The method was called <em>prosthaphaeresis</em> (“addition and subtraction”), and it was used at Tycho Brahe's observatory too—a few decades before logarithms solved the same problem even more conveniently. The sum and difference formulas are older still: Ptolemy (2nd century CE) essentially knew them, stated in terms of chords, and used them to build his table of chords in steps of half a degree.</p>
+</div>
+
+<div class="box example" data-title="exact value of a sum by converting it to a product">
+  <p><strong>Problem.</strong> Find the exact value of $\cos 75^\circ + \cos 15^\circ$.</p>
+  <p><strong>Solution.</strong> By the third line of the theorem,
+  $$\begin{aligned}&\cos 75^\circ + \cos 15^\circ\\ &\quad= 2\cos\frac{75^\circ + 15^\circ}{2}\cos\frac{75^\circ - 15^\circ}{2}\\ &\quad= 2\cos 45^\circ\cos 30^\circ\\ &\quad= 2\cdot\frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2} = \frac{\sqrt6}{2}.\end{aligned}$$
+  We did not need to compute the two cosines separately: the half-sum and the half-difference turned out to be special angles. Keep an eye out for this—if the sum and the difference of two non-special angles are special angles, suspect that a sum-to-product formula will help.</p>
+</div>
+
+<div class="box example" data-title="simplifying a fraction">
+  <p><strong>Problem.</strong> Simplify the following fraction:
+  $$\frac{\sin\alpha + \sin 3\alpha}{\cos\alpha + \cos 3\alpha}.$$</p>
+  <p><strong>Solution.</strong> The fraction is defined wherever the denominator is not $0$. We write both the numerator and the denominator as products ($x = 3\alpha$, $y = \alpha$, so $\frac{x+y}{2} = 2\alpha$, $\frac{x-y}{2} = \alpha$):
+  $$\begin{aligned}\frac{\sin 3\alpha + \sin\alpha}{\cos 3\alpha + \cos\alpha} &= \frac{2\sin 2\alpha\cos\alpha}{2\cos 2\alpha\cos\alpha}\\[4pt] &= \frac{\sin 2\alpha}{\cos 2\alpha} = \tan 2\alpha.\end{aligned}$$
+  The cancellation is justified because the denominator is $2\cos 2\alpha\cos\alpha \ne 0$, so $\cos\alpha \ne 0$ and $\cos 2\alpha \ne 0$. The result: for every $\alpha$ with $\cos\alpha \ne 0$ and $\cos 2\alpha \ne 0$, the value of the fraction is $\tan 2\alpha$.</p>
+</div>
+
+<h2>Proving Identities: Which Side Should You Start From?</h2>
+<p>A <strong>trigonometric identity</strong> is an equation that holds for <em>every</em> value of the angles in it for which both sides are defined. All the theorems so far have been identities. A common matura problem asks you to prove that a given equation is an identity. Checking it for a few angles is not enough—you need a general argument, with the same care you learned for rational expressions.</p>
+
+<div class="box method" data-title="proving an identity">
+  <ol>
+    <li><strong>Domain.</strong> Write down the conditions under which the two sides make sense (denominator $\ne 0$; for $\tan$, cosine $\ne 0$). You only need to prove the equation for these angles.</li>
+    <li><strong>Start from the more complicated side,</strong> and transform it step by step into the other side. The more complicated side offers more “handles” (combining terms, factoring out, a known formula): it is easier to see what can be simplified than to figure out how to complicate the simpler side in exactly the right way.</li>
+    <li>If neither side is simpler, transform <strong>both sides into the same third form</strong>, or show that the difference of the two sides is $0$.</li>
+    <li><strong>Make the angles and the functions uniform:</strong> where both $2\alpha$ and $\alpha$ appear, rewrite everything in terms of $\alpha$ (or the other way around); rewrite $\tan$ and $\cot$ in terms of sine and cosine.</li>
+    <li><strong>Look for the hidden $1$:</strong> $1 = \sin^2\alpha + \cos^2\alpha$, $1 + \cos 2\alpha = 2\cos^2\alpha$, $1 - \cos 2\alpha = 2\sin^2\alpha$.</li>
+    <li><strong>Don't start from the statement you want to prove!</strong> If you transform the equation to be proved until you get a true statement, that is a proof only if every step is reversible (an equivalent transformation). Squaring, or multiplying by an expression that can be $0$, is not reversible.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="a false “proof”">
+  <p>“Let's prove” that $\sqrt{1 - \sin^2\alpha} = \cos\alpha$. Square both sides: $1 - \sin^2\alpha = \cos^2\alpha$, which is true. So the statement is true?</p>
+  <p><strong>No!</strong> For $\alpha = 120^\circ$, the left side is $\sqrt{1 - \frac34} = \frac12$, and the right side is $\cos 120^\circ = -\frac12$. The mistake: squaring only shows that the squares of the two sides are equal; the sides themselves may be opposites of each other. The correct statement is $\sqrt{1 - \sin^2\alpha} = |\cos\alpha|$.</p>
+</div>
+
+<div class="box example" data-title="starting from the more complicated side">
+  <p><strong>Problem.</strong> Prove that
+  $$\frac{\sin\alpha + \sin 2\alpha}{1 + \cos\alpha + \cos 2\alpha} = \tan\alpha$$
+  for every $\alpha$ for which both sides are defined.</p>
+  <p><strong>Solution.</strong> The left side is the more complicated one, and it contains two different angles: let's rewrite everything in terms of $\alpha$. In the denominator we choose the form $\cos 2\alpha = 2\cos^2\alpha - 1$, because it absorbs the $1$:
+  $$\begin{aligned}&\frac{\sin\alpha + \sin 2\alpha}{1 + \cos\alpha + \cos 2\alpha}\\[4pt] &\quad= \frac{\sin\alpha + 2\sin\alpha\cos\alpha}{1 + \cos\alpha + 2\cos^2\alpha - 1}\\[4pt] &\quad= \frac{\sin\alpha\,(1 + 2\cos\alpha)}{\cos\alpha\,(1 + 2\cos\alpha)}.\end{aligned}$$
+  Since the left side is defined, the denominator $\cos\alpha\,(1 + 2\cos\alpha)$ is not $0$; so $1 + 2\cos\alpha \ne 0$, and we may cancel it:
+  $$\frac{\sin\alpha\,(1 + 2\cos\alpha)}{\cos\alpha\,(1 + 2\cos\alpha)} = \frac{\sin\alpha}{\cos\alpha} = \tan\alpha.$$</p>
+  <p><em>The domain:</em> the left side requires $\cos\alpha \ne 0$ and $\cos\alpha \ne -\frac12$ (the latter fails, e.g., at $\alpha = 120^\circ$), and the right side requires $\cos\alpha \ne 0$. So the identity holds for the angles with $\cos\alpha \ne 0$ and $\cos\alpha \ne -\frac12$. If $\alpha = 120^\circ$, the right side $\tan 120^\circ = -\sqrt3$ makes sense, but the left side has the form $\frac00$, so it is undefined—that is why we must require <em>both</em> sides to be defined.</p>
+  <p><em>Why does this idea work?</em> Of the three forms of $\cos 2\alpha$, we chose the one that let us factor $\cos\alpha$ out of the denominator. After factoring, the cancellation came naturally.</p>
+</div>
+
+<div class="box example" data-title="difference of two squares">
+  <p><strong>Problem.</strong> Prove that $\cos^4\alpha - \sin^4\alpha = \cos 2\alpha$ for every $\alpha$, and use it to find the exact value of $\cos^4 15^\circ - \sin^4 15^\circ$.</p>
+  <p><strong>Solution.</strong> The left side is a difference of two squares:
+  $$\begin{aligned}&\cos^4\alpha - \sin^4\alpha\\ &\quad= (\cos^2\alpha - \sin^2\alpha)(\cos^2\alpha + \sin^2\alpha)\\ &\quad= \cos 2\alpha\cdot 1 = \cos 2\alpha.\end{aligned}$$
+  Hence $\cos^4 15^\circ - \sin^4 15^\circ = \cos 30^\circ = \frac{\sqrt3}{2}$.</p>
+</div>
+
+<div class="box example" data-title="transforming both sides">
+  <p><strong>Problem.</strong> Prove that
+  $$\frac{1 - \cos 2\alpha}{\sin 2\alpha} = \frac{\sin 2\alpha}{1 + \cos 2\alpha}$$
+  for every $\alpha$ for which both sides are defined.</p>
+  <p><strong>Solution.</strong> <em>Domain:</em> the left side requires $\sin 2\alpha \ne 0$, and the right side requires $\cos 2\alpha \ne -1$. Since $\sin 2\alpha = 2\sin\alpha\cos\alpha$, the first condition means that $\sin\alpha \ne 0$ and $\cos\alpha \ne 0$; and since $1 + \cos 2\alpha = 2\cos^2\alpha$, the second means that $\cos\alpha \ne 0$. So both sides are defined exactly when $\sin\alpha \ne 0$ and $\cos\alpha \ne 0$.</p>
+  <p>The two sides are equally complicated, and both contain the same angle. So we do not transform one into the other; instead, we rewrite each of them separately in terms of the trigonometric functions of $\alpha$, using the “hidden $1$”:
+  $$\begin{aligned}\frac{1 - \cos 2\alpha}{\sin 2\alpha} &= \frac{2\sin^2\alpha}{2\sin\alpha\cos\alpha} = \frac{\sin\alpha}{\cos\alpha} = \tan\alpha,\\[4pt]
+  \frac{\sin 2\alpha}{1 + \cos 2\alpha} &= \frac{2\sin\alpha\cos\alpha}{2\cos^2\alpha} = \frac{\sin\alpha}{\cos\alpha} = \tan\alpha.\end{aligned}$$
+  In the first line we canceled $\sin\alpha \ne 0$, and in the second $\cos\alpha \ne 0$, which is allowed on the domain. Both sides are equal to the same third expression, $\tan\alpha$, so they are equal to each other.</p>
+  <p><em>Why does this idea work?</em> If starting from one side does not show which way to go, it is often easier to find a “common target.” Notice also that these are exactly the two forms of the tangent of the half angle ($\tan\frac{x}{2} = \frac{1 - \cos x}{\sin x} = \frac{\sin x}{1 + \cos x}$) for the angle $x = 2\alpha$.</p>
+</div>
+
+<h2>Mixed Applications</h2>
+
+<div class="box example" data-title="maximum value">
+  <p><strong>Problem.</strong> What is the maximum value of the expression $3\sin\alpha + 4\cos\alpha$, and at which angle is it attained?</p>
+  <p><strong>First solution (with the sum formula).</strong> Factor out the number $\sqrt{3^2 + 4^2} = 5$:
+  $$3\sin\alpha + 4\cos\alpha = 5\left(\frac35\sin\alpha + \frac45\cos\alpha\right).$$
+  Since $\left(\frac35\right)^2 + \left(\frac45\right)^2 = 1$, the point $\left(\frac35,\,\frac45\right)$ lies on the unit circle, so there is an angle $\varphi$ ($\varphi \approx 53.13^\circ$) with $\cos\varphi = \frac35$ and $\sin\varphi = \frac45$. With it,
+  $$\begin{aligned}&3\sin\alpha + 4\cos\alpha\\ &\quad= 5(\sin\alpha\cos\varphi + \cos\alpha\sin\varphi)\\ &\quad= 5\sin(\alpha + \varphi).\end{aligned}$$
+  The sine is at most $1$, and it does attain the value $1$ (when $\alpha + \varphi = 90^\circ$). So the maximum value is $5$, attained at $\alpha = 90^\circ - \varphi \approx 36.87^\circ$ (and at the angles that differ from it by multiples of $360^\circ$). At this angle $\sin\alpha = \cos\varphi = \frac35$ and $\cos\alpha = \sin\varphi = \frac45$, and indeed $3\cdot\frac35 + 4\cdot\frac45 = 5$. ✓</p>
+  <p><strong>Second solution (with the dot product).</strong> The expression is the dot product of the vector $\mathbf v(4,\,3)$ and the unit vector $\mathbf e_\alpha(\cos\alpha,\,\sin\alpha)$: $\mathbf v\cdot\mathbf e_\alpha = 4\cos\alpha + 3\sin\alpha = |\mathbf v|\cdot 1\cdot\cos\psi = 5\cos\psi$, where $\psi$ is the angle between the two vectors. This is greatest when $\psi = 0^\circ$, that is, when $\mathbf e_\alpha$ points in the direction of $\mathbf v$—and then its value is $|\mathbf v| = 5$.</p>
+  <p>In the same way, the minimum value is $-5$. In general, the values of $a\sin\alpha + b\cos\alpha$ fill exactly the interval $\intcc{-\sqrt{a^2+b^2}}{\sqrt{a^2+b^2}}$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3,5,5,-3" data-axis="true" data-grid="true" data-hint="Drag the orange point along the unit circle, and the blue point (the endpoint of the vector v) on the grid.">
+  <script type="text/geo">
+    const r = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const O = b.create('point', [0, 0], {visible: false, fixed: true});
+    const circ = b.create('circle', [O, 1], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix});
+    const V = b.create('point', [4, 3], {name: '', snapToGrid: true, size: 5, color: C.blue});
+    const E = b.create('glider', [Math.cos(80 * r), Math.sin(80 * r), circ], {name: '', size: 6, color: C.orange});
+    b.create('line', [O, E], {strokeColor: C.orange, strokeWidth: 1, dash: 2, ...nofix});
+    const dot = () => V.X() * E.X() + V.Y() * E.Y();
+    const F = b.create('point', [() => dot() * E.X(), () => dot() * E.Y()], {visible: false});
+    b.create('segment', [V, F], {strokeColor: C.gray, strokeWidth: 1, dash: 3, ...nofix});
+    b.create('segment', [O, F], {strokeColor: C.green, strokeWidth: 3, strokeOpacity: 0.7, layer: 5, ...nofix});
+    b.create('arrow', [O, V], {strokeColor: C.blue, strokeWidth: 2.5, ...nofix});
+    b.create('arrow', [O, E], {strokeColor: C.orange, strokeWidth: 3, layer: 8, ...nofix});
+    b.create('text', [() => V.X() + 0.25, () => V.Y() + 0.35, '<b>v</b>'], {fontSize: 16, strokeColor: C.blue, ...nofix});
+    const fmt = (x) => (Math.abs(x) < 5e-3 ? 0 : x).toFixed(2).replace('-', '−');
+    const deg = () => { let d = Math.atan2(E.Y(), E.X()) / r; if (d < 0) d += 360; return Math.round(d) % 360; };
+    const T = {fontSize: 14, strokeColor: C.fg, anchorX: 'left', cssStyle: 'background: var(--bg); padding: 1px 3px;', ...nofix};
+    b.create('text', [-2.9, -1.65, () => '<b>v</b>(b, a) = (' + Math.round(V.X()) + ', ' + Math.round(V.Y()) + '), α = ' + deg() + '°'], T);
+    b.create('text', [-2.9, -2.2, () => 'a·sin α + b·cos α = ' + fmt(dot())], {...T, strokeColor: C.green});
+    b.create('text', [-2.9, -2.75, () => 'maximum value: |<b>v</b>| = ' + fmt(Math.hypot(V.X(), V.Y()))], T);
+  </script>
+  <figcaption>The number $a\sin\alpha + b\cos\alpha$ is the dot product of the vector $\mathbf v(b,\,a)$ and the unit vector $\mathbf e_\alpha$ (orange): the signed length of the perpendicular projection of $\mathbf v$ onto the line of $\mathbf e_\alpha$ (green). It is greatest when $\mathbf e_\alpha$ points in the direction of $\mathbf v$, and then it equals $|\mathbf v| = \sqrt{a^2 + b^2}$.</figcaption>
+</figure>
+
+<div class="box example" data-title="an identity for the angles of a triangle">
+  <p><strong>Problem.</strong> Prove that if $\alpha$, $\beta$, $\gamma$ are the angles of a triangle, then
+  $$\sin 2\alpha + \sin 2\beta + \sin 2\gamma = 4\sin\alpha\sin\beta\sin\gamma.$$</p>
+  <p><strong>Solution.</strong> The only condition we can use is $\alpha + \beta + \gamma = 180^\circ$, that is, $\alpha + \beta = 180^\circ - \gamma$. Hence
+  $$\begin{aligned}\sin(\alpha + \beta) &= \sin(180^\circ - \gamma) = \sin\gamma,\\ \cos(\alpha + \beta) &= \cos(180^\circ - \gamma) = -\cos\gamma.\end{aligned}$$
+  We write the first two terms as a product and expand the third with the double-angle formula:
+  $$\begin{aligned}
+  \sin 2\alpha + \sin 2\beta &= 2\sin(\alpha + \beta)\cos(\alpha - \beta)\\
+  &= 2\sin\gamma\cos(\alpha - \beta),\\
+  \sin 2\gamma &= 2\sin\gamma\cos\gamma\\
+  &= -2\sin\gamma\cos(\alpha + \beta).
+  \end{aligned}$$
+  Adding these, factoring out $2\sin\gamma$, and then using the product-to-sum lemma in reverse, the left side (call it $S$) is
+  $$\begin{aligned}
+  S &= 2\sin\gamma\,\bigl[\cos(\alpha - \beta) - \cos(\alpha + \beta)\bigr]\\
+  &= 2\sin\gamma\cdot 2\sin\alpha\sin\beta\\
+  &= 4\sin\alpha\sin\beta\sin\gamma.
+  \end{aligned}$$</p>
+  <p><em>What should we watch out for?</em> In identities about triangles, the key is almost always to express one angle in terms of the other two ($\gamma = 180^\circ - \alpha - \beta$) and to use the rules for the trigonometric functions of the angle $180^\circ - x$.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Computing “term by term.”</strong> $\sin(\alpha + \beta) \ne \sin\alpha + \sin\beta$, $\sin 2\alpha \ne 2\sin\alpha$, $\cos\frac{\alpha}{2} \ne \frac{\cos\alpha}{2}$. Counterexample: $\sin 60^\circ = \frac{\sqrt3}{2} \approx 0.87$, but $2\sin 30^\circ = 1$.</li>
+    <li><strong>A sign error in the sum formula:</strong> the formula for $\cos(\alpha + \beta)$ has a minus sign. Check it with $\alpha = \beta = 45^\circ$.</li>
+    <li><strong>The sign after taking a square root.</strong> $\sqrt{1 - \sin^2\alpha}$ is only $|\cos\alpha|$; in the half-angle formulas, the quadrant of the <em>half</em> angle decides the sign.</li>
+    <li><strong>Forgetting the domain.</strong> Before canceling, always check whether the thing you cancel could be $0$; the tangent formulas are valid only where every tangent in them is defined.</li>
+    <li><strong>A proof that starts from the statement to be proved</strong> and uses irreversible steps (squaring, multiplying by an expression that equals $0$).</li>
+    <li><strong>The wrong form of $\cos 2\alpha$.</strong> Not a mistake, but it slows you down: choose the form that fits the other terms (e.g., if $1 + \cos 2\alpha$ appears, the form $2\cos^2\alpha - 1$).</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Find the exact value of $\cos 75^\circ$. (You may also enter it with roots, e.g., <code>(sqrt(3)+1)/2</code>.)</p>
+  <div class="check" data-answer="(sqrt(6)-sqrt(2))/4" data-tol="1e-3" data-label="$\cos 75^\circ=$"></div>
+  <details class="hint"><p>$75^\circ = 45^\circ + 30^\circ$, and the formula for the cosine of a sum has a minus sign.</p></details>
+  <details class="solution"><p>$$\begin{aligned}\cos 75^\circ &= \cos 45^\circ\cos 30^\circ - \sin 45^\circ\sin 30^\circ\\ &= \frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2} - \frac{\sqrt2}{2}\cdot\frac12\\ &= \frac{\sqrt6 - \sqrt2}{4} \approx 0.259.\end{aligned}$$
+  This is also $\sin 15^\circ$ (complementary angles), in agreement with the calculator value we saw in the introduction.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Compute without a calculator: $\sin 15^\circ\cdot\cos 15^\circ$.</p>
+  <div class="check" data-answer="1/4|0.25"></div>
+  <details class="solution"><p>By the double-angle formula, $\sin 15^\circ\cos 15^\circ = \frac12\cdot 2\sin 15^\circ\cos 15^\circ = \frac12\sin 30^\circ = \frac12\cdot\frac12 = \frac14$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Which expressions are equal to $\sin 2\alpha$ for <em>every</em> $\alpha$? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$2\sin\alpha\cos\alpha$</li>
+    <li>$2\sin\alpha$</li>
+    <li data-correct>$(\sin\alpha + \cos\alpha)^2 - 1$</li>
+    <li>$\sin^2\alpha - \cos^2\alpha$</li>
+    <li data-correct>$\cos(90^\circ - 2\alpha)$</li>
+    <li>$\sin\alpha\cos\alpha$</li>
+  </ul>
+  <details class="solution"><p>$2\sin\alpha\cos\alpha$ is the formula itself. $(\sin\alpha + \cos\alpha)^2 - 1 = \sin^2\alpha + 2\sin\alpha\cos\alpha + \cos^2\alpha - 1 = 2\sin\alpha\cos\alpha$. By the lemma on complementary angles, $\cos(90^\circ - 2\alpha) = \sin 2\alpha$. The others are wrong: at $\alpha = 30^\circ$, $\sin 60^\circ \approx 0.87$, while $2\sin 30^\circ = 1$; $\sin^2\alpha - \cos^2\alpha = -\cos 2\alpha$, which is $-\frac12$ at $\alpha = 30^\circ$; and $\sin\alpha\cos\alpha$ is only half of it.</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>Compute by converting to a product: $\sin 75^\circ - \sin 15^\circ$.</p>
+  <div class="check" data-answer="sqrt(2)/2" data-tol="1e-3"></div>
+  <details class="solution"><p>By $\sin x - \sin y = 2\cos\frac{x+y}{2}\sin\frac{x-y}{2}$,
+  $$\begin{aligned}\sin 75^\circ - \sin 15^\circ &= 2\cos 45^\circ\sin 30^\circ\\ &= 2\cdot\frac{\sqrt2}{2}\cdot\frac12 = \frac{\sqrt2}{2}.\end{aligned}$$
+  (Check with the exact values: $\frac{\sqrt6 + \sqrt2}{4} - \frac{\sqrt6 - \sqrt2}{4} = \frac{2\sqrt2}{4}$ ✓.)</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>$\sin\alpha = \frac35$, where $90^\circ \lt \alpha \lt 180^\circ$, and $\cos\beta = \frac{5}{13}$, where $270^\circ \lt \beta \lt 360^\circ$. Find $\sin(\alpha + \beta)$. (Also find $\cos(\alpha + \beta)$ and $\tan(\alpha+\beta)$.)</p>
+  <div class="check" data-answer="63/65" data-label="$\sin(\alpha+\beta)=$"></div>
+  <details class="hint"><p>First compute the missing $\cos\alpha$ and $\sin\beta$, paying attention to the quadrants.</p></details>
+  <details class="solution"><p>$\cos^2\alpha = 1 - \frac{9}{25} = \frac{16}{25}$; in Quadrant II, $\cos\alpha = -\frac45$. $\sin^2\beta = 1 - \frac{25}{169} = \frac{144}{169}$; in Quadrant IV, $\sin\beta = -\frac{12}{13}$. With these,
+  $$\begin{aligned}
+  \sin(\alpha+\beta) &= \frac35\cdot\frac{5}{13} + \left(-\frac45\right)\cdot\left(-\frac{12}{13}\right)\\ &= \frac{15 + 48}{65} = \frac{63}{65},\\
+  \cos(\alpha+\beta) &= \left(-\frac45\right)\cdot\frac{5}{13} - \frac35\cdot\left(-\frac{12}{13}\right)\\ &= \frac{-20 + 36}{65} = \frac{16}{65},
+  \end{aligned}$$
+  and $\tan(\alpha + \beta) = \frac{63}{16}$. Check: $63^2 + 16^2 = 65^2$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>We know that $\tan\alpha = 3$. What is $\cos 2\alpha$? (Compute $\sin 2\alpha$ too.)</p>
+  <div class="check" data-answer="-4/5|-0.8" data-label="$\cos 2\alpha=$"></div>
+  <details class="solution"><p>With the method of the worked example (writing $1$ as $\sin^2\alpha + \cos^2\alpha$, then dividing by $\cos^2\alpha$):
+  $$\begin{aligned}\cos 2\alpha &= \frac{1 - \tan^2\alpha}{1 + \tan^2\alpha} = \frac{1 - 9}{10} = -\frac45,\\[4pt] \sin 2\alpha &= \frac{2\tan\alpha}{1 + \tan^2\alpha} = \frac{6}{10} = \frac35.\end{aligned}$$
+  Again the quadrant does not matter: the doubles of the two possible values of $\alpha$ differ by $360^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>We know that $\sin\alpha + \cos\alpha = \frac12$. What is $\sin 2\alpha$?</p>
+  <div class="check" data-answer="-3/4|-0.75"></div>
+  <details class="hint"><p>Square the given condition.</p></details>
+  <details class="solution"><p>$(\sin\alpha + \cos\alpha)^2 = \sin^2\alpha + \cos^2\alpha + 2\sin\alpha\cos\alpha = 1 + \sin 2\alpha$. By the condition, this is $\frac14$, so $\sin 2\alpha = \frac14 - 1 = -\frac34$. (Squaring causes no trouble here: we are not using it to prove that an equation is true, but to draw a consequence from a true condition.)</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>$\cos\alpha = \frac13$ and $270^\circ \lt \alpha \lt 360^\circ$. Find the exact value of $\cos\frac{\alpha}{2}$.</p>
+  <div class="check" data-answer="-sqrt(6)/3" data-tol="1e-3" data-label="$\cos\frac{\alpha}{2}=$"></div>
+  <details class="hint"><p>Where is $\frac{\alpha}{2}$? What is the sign of the cosine there?</p></details>
+  <details class="solution"><p>$135^\circ \lt \frac{\alpha}{2} \lt 180^\circ$, which is in Quadrant II, where the cosine is negative. So
+  $$\begin{aligned}\cos\frac{\alpha}{2} &= -\sqrt{\frac{1 + \frac13}{2}} = -\sqrt{\frac23}\\ &= -\frac{\sqrt6}{3} \approx -0.816.\end{aligned}$$
+  (Similarly, $\sin\frac{\alpha}{2} = +\sqrt{\frac{1 - \frac13}{2}} = \frac{\sqrt3}{3}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>What is the following fraction equal to for every $\alpha$ where it is defined?
+  $$\frac{\sin 3\alpha - \sin\alpha}{\cos 3\alpha + \cos\alpha}$$</p>
+  <ul class="mc">
+    <li data-correct>$\tan\alpha$</li>
+    <li>$\tan 2\alpha$</li>
+    <li>$\cot\alpha$</li>
+    <li>$\sin 2\alpha$</li>
+  </ul>
+  <details class="solution"><p>Converting to products ($\frac{3\alpha+\alpha}{2} = 2\alpha$, $\frac{3\alpha-\alpha}{2} = \alpha$):
+  $$\frac{\sin 3\alpha - \sin\alpha}{\cos 3\alpha + \cos\alpha} = \frac{2\cos 2\alpha\sin\alpha}{2\cos 2\alpha\cos\alpha} = \tan\alpha.$$
+  The cancellation is justified, because wherever the fraction is defined, $\cos 2\alpha\cos\alpha \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Compute without a calculator: $\cos 20^\circ\cdot\cos 40^\circ\cdot\cos 80^\circ$.</p>
+  <div class="check" data-answer="1/8|0.125"></div>
+  <details class="hint"><p>Multiply the product by $\sin 20^\circ$, and use the identity $\sin x\cos x = \frac12\sin 2x$ several times in a row.</p></details>
+  <details class="solution"><p>Let $P$ denote the product. Then
+  $$\begin{aligned}
+  \sin 20^\circ\cdot P &= \tfrac12\sin 40^\circ\cos 40^\circ\cos 80^\circ\\
+  &= \tfrac14\sin 80^\circ\cos 80^\circ\\
+  &= \tfrac18\sin 160^\circ = \tfrac18\sin 20^\circ,
+  \end{aligned}$$
+  because $\sin(180^\circ - 20^\circ) = \sin 20^\circ$. Since $\sin 20^\circ \ne 0$, we can divide by it: $P = \frac18$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>A statue $2$&nbsp;m tall stands on a pedestal $3$&nbsp;m high. A camera has been placed on the ground $4$&nbsp;m horizontally from the foot of the pedestal. What angle $\delta$ does the statue subtend at the camera? Give the exact value of $\tan\delta$, and then the angle $\delta$ in degrees, rounded to two decimal places.</p>
+  <div class="check" data-answer="8/31" data-label="$\tan\delta=$"></div>
+  <details class="hint"><p>From the camera, the top of the statue is seen at an angle of elevation $\beta$, and its base at an angle of elevation $\alpha$; $\delta = \beta - \alpha$.</p></details>
+  <details class="solution"><p>The camera, the foot of the pedestal, and the top and the base of the statue form two right triangles with a common horizontal leg of $4$&nbsp;m. The angle of elevation of the top of the statue is $\beta$, where $\tan\beta = \frac54$; that of the base of the statue is $\alpha$, where $\tan\alpha = \frac34$. The statue subtends the angle $\delta = \beta - \alpha$:
+  $$\begin{aligned}\tan\delta &= \frac{\tan\beta - \tan\alpha}{1 + \tan\beta\tan\alpha} = \frac{\frac54 - \frac34}{1 + \frac{15}{16}}\\[4pt] &= \frac{\frac12}{\frac{31}{16}} = \frac{8}{31}.\end{aligned}$$
+  From this (using the inverse tangent on a calculator), $\delta \approx 14.47^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="proof">
+  <p>Prove that
+  $$\frac{1 + \sin 2\alpha}{\cos 2\alpha} = \frac{\cos\alpha + \sin\alpha}{\cos\alpha - \sin\alpha}$$
+  for every $\alpha$ for which both sides are defined. Which side has the larger domain?</p>
+  <details class="hint"><p>Factor both the numerator and the denominator of the left side.</p></details>
+  <details class="solution"><p>We start from the left side. The numerator is $1 + \sin 2\alpha = (\cos\alpha + \sin\alpha)^2$, and the denominator is $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = (\cos\alpha - \sin\alpha)(\cos\alpha + \sin\alpha)$. If the left side is defined, the denominator is not $0$, so $\cos\alpha + \sin\alpha \ne 0$ and $\cos\alpha - \sin\alpha \ne 0$, and we may cancel:
+  $$\begin{aligned}&\frac{1 + \sin 2\alpha}{\cos 2\alpha}\\[4pt] &\quad= \frac{(\cos\alpha + \sin\alpha)^2}{(\cos\alpha - \sin\alpha)(\cos\alpha + \sin\alpha)}\\[4pt] &\quad= \frac{\cos\alpha + \sin\alpha}{\cos\alpha - \sin\alpha}.\end{aligned}$$
+  <em>Domain:</em> the left side requires $\cos\alpha \ne \sin\alpha$ and $\cos\alpha \ne -\sin\alpha$, while the right side requires only $\cos\alpha \ne \sin\alpha$. So the right side has the larger domain: for example, at $\alpha = 135^\circ$ we have $\cos\alpha = -\sin\alpha$, the value of the right side is $0$, and the left side has the form $\frac00$, so it is undefined. The identity holds for the angles with $\cos 2\alpha \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <figure class="svg">
+    <svg viewBox="0 0 330 135" role="img" aria-label="Three congruent squares side by side; segments drawn from the upper left vertex to three points on the bottom side">
+      <rect x="15" y="15" width="300" height="100" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="115" y1="15" x2="115" y2="115" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="215" y1="15" x2="215" y2="115" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="15" y1="15" x2="115" y2="115" stroke="var(--blue)" stroke-width="2"/>
+      <line x1="15" y1="15" x2="215" y2="115" stroke="var(--orange)" stroke-width="2"/>
+      <line x1="15" y1="15" x2="315" y2="115" stroke="var(--green)" stroke-width="2"/>
+      <path d="M93,115 A22 22 0 0 1 99.4,99.4" fill="none" stroke="var(--blue)" stroke-width="1.5"/>
+      <path d="M185,115 A30 30 0 0 1 188.2,101.6" fill="none" stroke="var(--orange)" stroke-width="1.5"/>
+      <path d="M275,115 A40 40 0 0 1 277.1,102.4" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+      <text x="80" y="110" font-size="13" fill="var(--blue)" font-style="italic">α</text>
+      <text x="170" y="111" font-size="13" fill="var(--orange)" font-style="italic">β</text>
+      <text x="260" y="111" font-size="13" fill="var(--green)" font-style="italic">γ</text>
+      <g font-size="14" fill="currentColor" font-style="italic">
+        <text x="2" y="130">A</text><text x="110" y="131">E</text><text x="210" y="131">F</text><text x="317" y="130">B</text>
+        <text x="317" y="14">C</text><text x="2" y="14">D</text>
+      </g>
+    </svg>
+  </figure>
+  <p>Placing three congruent squares side by side, we get the rectangle $ABCD$ (see the figure). Let $\alpha$, $\beta$, $\gamma$ denote the angles that the segments $DE$, $DF$, $DB$ make with the side $AB$. Prove that $\alpha = \beta + \gamma$.</p>
+  <details class="hint"><p>What are the tangents of the three angles? Compute $\tan(\beta + \gamma)$, and think about why this also implies that the angles are equal.</p></details>
+  <details class="solution"><p>Let the side of the squares be $1$. In the right triangles $AED$, $AFD$, $ABD$, the leg $AD = 1$ is the opposite leg, and the adjacent leg is $1$, $2$, and $3$, respectively, so
+  $$\tan\alpha = 1,\qquad \tan\beta = \frac12,\qquad \tan\gamma = \frac13.$$
+  Thus $\alpha = 45^\circ$. By the sum formula for the tangent,
+  $$\tan(\beta + \gamma) = \frac{\frac12 + \frac13}{1 - \frac12\cdot\frac13} = \frac{\frac56}{\frac56} = 1.$$
+  This does not automatically imply that $\beta + \gamma = 45^\circ$ (for example, $\tan 225^\circ$ is also $1$), so we must also estimate the size of the angle. In triangle $DEF$, $\alpha$ is the exterior angle at vertex $E$, so $\alpha = \beta + \angle EDF \gt \beta$; similarly, in triangle $DFB$, $\beta = \gamma + \angle FDB \gt \gamma$. Therefore $\gamma \lt \beta \lt 45^\circ$, and $0^\circ \lt \beta + \gamma \lt 90^\circ$: the angle $\beta + \gamma$ is acute. In a right triangle with one acute angle equal to $\beta + \gamma$, the tangent of this angle is $1$, that is, the two legs are equal. So the triangle is isosceles, its two acute angles are equal, and hence both are $45^\circ$. Therefore $\beta + \gamma = 45^\circ = \alpha$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Prove that for every $\alpha$,
+  $$\sin^4\alpha + \cos^4\alpha = \frac{3 + \cos 4\alpha}{4},$$
+  and use this to find the minimum value of the expression $\sin^4\alpha + \cos^4\alpha$.</p>
+  <div class="check" data-answer="1/2|0.5" data-label="minimum value:"></div>
+  <details class="hint"><p>$\sin^4\alpha + \cos^4\alpha = (\sin^2\alpha + \cos^2\alpha)^2 - 2\sin^2\alpha\cos^2\alpha$.</p></details>
+  <details class="solution"><p>By completing the square and the double-angle formula,
+  $$\begin{aligned}
+  &\sin^4\alpha + \cos^4\alpha\\
+  &\quad= (\sin^2\alpha + \cos^2\alpha)^2 - 2\sin^2\alpha\cos^2\alpha\\
+  &\quad= 1 - \tfrac12\sin^2 2\alpha\\
+  &\quad= 1 - \frac12\cdot\frac{1 - \cos 4\alpha}{2} = \frac{3 + \cos 4\alpha}{4}.
+  \end{aligned}$$
+  (Along the way we used $\sin^2 x = \frac{1 - \cos 2x}{2}$ for $x = 2\alpha$.) Since $\cos 4\alpha \ge -1$, the expression is at least $\frac{3 - 1}{4} = \frac12$, and it attains this value when $\cos 4\alpha = -1$, for example at $\alpha = 45^\circ$: $\left(\frac{\sqrt2}{2}\right)^4\cdot 2 = \frac14\cdot 2 = \frac12$. So the minimum value is $\frac12$ (and the maximum value is $1$).</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>Prove that $\cos 3\alpha = 4\cos^3\alpha - 3\cos\alpha$ for every $\alpha$. Use this to find the value of $\cos 3\alpha$ if $\cos\alpha = \frac13$.</p>
+  <div class="check" data-answer="-23/27" data-label="$\cos 3\alpha=$"></div>
+  <details class="hint"><p>$3\alpha = 2\alpha + \alpha$. After expanding, rewrite $\sin^2\alpha$ in terms of the cosine.</p></details>
+  <details class="solution"><p>By the formula for the cosine of a sum and the double-angle formulas,
+  $$\begin{aligned}
+  \cos 3\alpha &= \cos 2\alpha\cos\alpha - \sin 2\alpha\sin\alpha\\
+  &= (2\cos^2\alpha - 1)\cos\alpha\\
+  &\phantom{=}\;- 2\sin^2\alpha\cos\alpha\\
+  &= 2\cos^3\alpha - \cos\alpha\\
+  &\phantom{=}\;- 2(1 - \cos^2\alpha)\cos\alpha\\
+  &= 4\cos^3\alpha - 3\cos\alpha.
+  \end{aligned}$$
+  If $\cos\alpha = \frac13$: $\cos 3\alpha = 4\cdot\frac{1}{27} - 3\cdot\frac13 = \frac{4}{27} - 1 = -\frac{23}{27}$.</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3">
+  <p>What is the minimum value of the expression $5\sin\alpha - 12\cos\alpha + 1$?</p>
+  <div class="check" data-answer="-12"></div>
+  <details class="hint"><p>Factor the number $\sqrt{5^2 + 12^2}$ out of the first two terms, as in the “maximum value” example.</p></details>
+  <details class="solution"><p>$\sqrt{5^2 + 12^2} = 13$, and
+  $$\begin{aligned}&5\sin\alpha - 12\cos\alpha\\ &\quad= 13\left(\frac{5}{13}\sin\alpha - \frac{12}{13}\cos\alpha\right).\end{aligned}$$
+  Since $\left(\frac{5}{13}\right)^2 + \left(\frac{12}{13}\right)^2 = 1$, there is an acute angle $\varphi$ with $\cos\varphi = \frac{5}{13}$ and $\sin\varphi = \frac{12}{13}$; with it, the expression in parentheses is $\sin\alpha\cos\varphi - \cos\alpha\sin\varphi = \sin(\alpha - \varphi)$. Therefore
+  $$\begin{aligned}&5\sin\alpha - 12\cos\alpha + 1\\ &\quad= 13\sin(\alpha - \varphi) + 1\\ &\quad\ge -13 + 1 = -12,\end{aligned}$$
+  with equality when $\alpha - \varphi = -90^\circ$, that is, $\alpha = \varphi - 90^\circ$. (Then $\sin\alpha = -\cos\varphi = -\frac{5}{13}$ and $\cos\alpha = \sin\varphi = \frac{12}{13}$, and indeed $5\cdot\left(-\frac{5}{13}\right) - 12\cdot\frac{12}{13} + 1 = -\frac{169}{13} + 1 = -12$.) The minimum value is $-12$.</p></details>
+</div>
+
+<div class="exercise" data-key="17" data-difficulty="3" data-tag="proof">
+  <p>Prove that if $\alpha$, $\beta$, $\gamma$ are the angles of a triangle that is not a right triangle, then
+  $$\tan\alpha + \tan\beta + \tan\gamma = \tan\alpha\cdot\tan\beta\cdot\tan\gamma.$$</p>
+  <details class="hint"><p>$\tan(\alpha + \beta) = \tan(180^\circ - \gamma) = -\tan\gamma$. When may you use the sum formula for the tangent?</p></details>
+  <details class="solution"><p>Since the triangle is not a right triangle, none of its angles is $90^\circ$, so all three tangents are defined. For the same reason, $\alpha + \beta = 180^\circ - \gamma \ne 90^\circ$, so $\tan(\alpha + \beta)$ is also defined, and $\tan(\alpha+\beta) = \tan(180^\circ - \gamma) = -\tan\gamma$. By the sum formula for the tangent,
+  $$\frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\tan\beta} = -\tan\gamma,$$
+  where the denominator is not $0$ (otherwise $\cos(\alpha + \beta) = 0$ would hold). Multiply by the denominator:
+  $$\tan\alpha + \tan\beta = -\tan\gamma + \tan\alpha\tan\beta\tan\gamma,$$
+  and moving $\tan\gamma$ to the left side gives exactly the equation to be proved.</p></details>
+</div>
+
+<div class="exercise" data-key="18" data-difficulty="3" data-tag="proof">
+  <p>Prove that if $\alpha$, $\beta$, $\gamma$ are the angles of a triangle, then
+  $$\sin\alpha + \sin\beta + \sin\gamma = 4\cos\frac{\alpha}{2}\cos\frac{\beta}{2}\cos\frac{\gamma}{2}.$$</p>
+  <details class="hint"><p>Write $\sin\alpha + \sin\beta$ as a product, and notice that $\frac{\alpha + \beta}{2} = 90^\circ - \frac{\gamma}{2}$. Expand $\sin\gamma$ with the double-angle formula.</p></details>
+  <details class="solution"><p>Since $\frac{\alpha + \beta}{2} = 90^\circ - \frac{\gamma}{2}$, by the lemma on complementary angles $\sin\frac{\alpha+\beta}{2} = \cos\frac{\gamma}{2}$ and $\cos\frac{\alpha+\beta}{2} = \sin\frac{\gamma}{2}$. Therefore
+  $$\begin{aligned}
+  \sin\alpha + \sin\beta &= 2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2}\\[4pt]
+  &= 2\cos\frac{\gamma}{2}\cos\frac{\alpha-\beta}{2},\\[6pt]
+  \sin\gamma &= 2\sin\frac{\gamma}{2}\cos\frac{\gamma}{2}\\[4pt]
+  &= 2\cos\frac{\gamma}{2}\cos\frac{\alpha+\beta}{2}.
+  \end{aligned}$$
+  Adding these, factoring out $2\cos\frac{\gamma}{2}$, and writing the sum of cosines in the parentheses as a product (the half-sum of the two angles is $\frac{\alpha}{2}$, and their half-difference is $\pm\frac{\beta}{2}$), the left side (call it $S$) is
+  $$\begin{aligned}
+  S &= 2\cos\frac{\gamma}{2}\left(\cos\frac{\alpha-\beta}{2} + \cos\frac{\alpha+\beta}{2}\right)\\[4pt]
+  &= 2\cos\frac{\gamma}{2}\cdot 2\cos\frac{\alpha}{2}\cos\frac{\beta}{2},
+  \end{aligned}$$
+  which is the statement to be proved. (The cosine is even, so the sign in $\cos\left(-\frac{\beta}{2}\right) = \cos\frac{\beta}{2}$ does not matter.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Key theorem:</strong> $\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$—the dot product of two unit vectors written in two ways. It holds for every rotation angle.</li>
+    <li><strong>Sum and difference formulas:</strong> $\sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta$, $\cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$, $\tan(\alpha \pm \beta) = \frac{\tan\alpha \pm \tan\beta}{1 \mp \tan\alpha\tan\beta}$ (where defined). A tool along the way: $\cos(90^\circ - x) = \sin x$ for every $x$.</li>
+    <li><strong>Double-angle formulas:</strong> $\sin 2\alpha = 2\sin\alpha\cos\alpha$; $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha$; $\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$.</li>
+    <li><strong>Half-angle formulas:</strong> $\cos^2\alpha = \frac{1 + \cos 2\alpha}{2}$, $\sin^2\alpha = \frac{1 - \cos 2\alpha}{2}$; after taking the square root, the sign comes from the quadrant of the half angle; $\tan\frac{\alpha}{2} = \frac{\sin\alpha}{1 + \cos\alpha} = \frac{1 - \cos\alpha}{\sin\alpha}$.</li>
+    <li><strong>Sum-to-product formulas:</strong> $\sin x \pm \sin y$ and $\cos x \pm \cos y$ are products of trigonometric functions of the half-sum and the half-difference; the formula for $\cos x - \cos y$ has a minus sign.</li>
+    <li><strong>Proving an identity:</strong> find the domain; start from the more complicated side (or bring both sides to the same third form); rewrite in terms of the same angles and in terms of sine and cosine; do not start from the statement to be proved using irreversible steps.</li>
+    <li>$a\sin\alpha + b\cos\alpha$ can be written as a single sine: $\sqrt{a^2 + b^2}\cdot\sin(\alpha + \varphi)$, where $\cos\varphi = \frac{a}{\sqrt{a^2+b^2}}$ and $\sin\varphi = \frac{b}{\sqrt{a^2+b^2}}$; its maximum value is $\sqrt{a^2 + b^2}$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

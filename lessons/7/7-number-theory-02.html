@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratic Residues</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-number-theory-02">
+<main class="lesson">
+
+<h1>Quadratic Residues</h1>
+<p class="lead">When does a number $a$ have a “square root” modulo $p$, that is, when is the congruence $x^2\equiv a \pmod p$ solvable? In this lesson we build the complete toolkit for answering this question: the Legendre symbol, Euler's criterion, Gauss's lemma, and the law of quadratic reciprocity. Then, using Thue's lemma and the pigeonhole principle, we prove Fermat's two-squares theorem and solve several olympiad problems.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Write down the first few primes and check which of them are sums of two perfect squares:
+$$\begin{gathered}2=1^2+1^2,\quad 5=1^2+2^2,\quad 13=2^2+3^2,\\ 17=1^2+4^2,\quad 29=2^2+5^2,\quad 37=1^2+6^2,\\ 41=4^2+5^2.\end{gathered}$$
+With the primes $3, 7, 11, 19, 23, 31, 43, 47$, however, this fails. The pattern is striking: among the odd primes, exactly those of the form $4k+1$ work. One direction is easy: a perfect square leaves remainder $0$ or $1$ mod $4$, so a sum of two squares cannot leave remainder $3$. The other direction—that <em>every</em> prime of the form $4k+1$ is a sum of two squares—is a deep theorem. Fermat stated it in 1640, but the first known proof was given by Euler more than a hundred years later.</p>
+<p>If $p=x^2+y^2$, then $p\nmid x$ and $\bigl(y\cdot x^{-1}\bigr)^2\equiv -1 \pmod p$, where $x^{-1}$ is the inverse of $x$ modulo $p$. So $-1$ has a “square root” modulo $p$. One goal of this lesson is to decide this question—<em>is $a$ a square modulo $p$?</em>—quickly for every $a$. For example: is there an integer $x$ with $101 \mid x^2-79$? Instead of fifty trials, four lines show that there is (see the worked example). The other goal is to draw genuine number-theoretic consequences from the answer: the form of prime divisors, the unsolvability of Diophantine equations, and the existence of infinitely many primes of a given form.</p>
+
+<div class="box note" data-title="convention">
+  <p>Throughout the lesson, $p$ is an <strong>odd prime</strong> and $h=\frac{p-1}{2}$. (Modulo $2$ every number is a square: $0\equiv 0^2$, $1\equiv 1^2$, so there is nothing to study there.) Congruences are always modulo $p$ unless stated otherwise. If $p\nmid x$, then $x^{-1}$ denotes the modular inverse of $x$.</p>
+</div>
+
+<h2>Squares Modulo $p$</h2>
+
+<div class="box def" data-title="quadratic residue and quadratic nonresidue">
+  <p>Let $a$ be an integer with $p\nmid a$. We say that $a$ is a <strong>quadratic residue</strong> modulo $p$ if the congruence $x^2\equiv a \pmod p$ has a solution; otherwise $a$ is a <strong>quadratic nonresidue</strong> modulo $p$.</p>
+  <p>Numbers divisible by $p$ belong to neither class (they are the “squares” of $0$).</p>
+</div>
+
+<p>Let's look at the case modulo $11$. It is enough to square the numbers $1, 2, \dots, 10$:</p>
+<table class="compact">
+  <tr><th>$x$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr>
+  <tr><th>$x^2 \bmod 11$</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$5$</td><td>$3$</td><td>$3$</td><td>$5$</td><td>$9$</td><td>$4$</td><td>$1$</td></tr>
+</table>
+<p>So the quadratic residues are $1, 3, 4, 5, 9$ and the nonresidues are $2, 6, 7, 8, 10$: five of each. The second row is symmetric, because $(11-x)^2\equiv(-x)^2=x^2$. This holds in general.</p>
+
+<div class="box lemma" data-title="two roots or none">
+  <p>If $p\nmid a$, then the congruence $x^2\equiv a \pmod p$ has either exactly two solutions modulo $p$ or none. If $x_0$ is a solution, then the solutions are exactly $x_0$ and $-x_0$.</p>
+</div>
+<div class="box proof">
+  <p>If $x_0^2\equiv a$, then $x^2\equiv a$ is equivalent to $p\mid x^2-x_0^2=(x-x_0)(x+x_0)$. By Euclid's lemma this holds if and only if $x\equiv x_0$ or $x\equiv -x_0$. These are two different residue classes: if $x_0\equiv -x_0$, then $p\mid 2x_0$, but $p$ is odd and $p\nmid x_0$ (since $x_0^2\equiv a\not\equiv 0$).</p>
+</div>
+
+<div class="box thm" data-title="$h$ residues and $h$ nonresidues">
+  <p>Modulo $p$, among the residues $1, 2, \dots, p-1$ exactly $h=\frac{p-1}{2}$ are quadratic residues and $h$ are nonresidues. The quadratic residues are exactly the remainders of the numbers
+  $$1^2,\ 2^2,\ \dots,\ h^2,$$
+  and these are pairwise distinct.</p>
+</div>
+<div class="box proof">
+  <p>Every number $x$ with $p\nmid x$ is congruent to one of $\pm1, \pm2, \dots, \pm h$, and $(-x)^2=x^2$. Hence every quadratic residue can be written as $k^2$ for some $1\le k\le h$. If $1\le i\lt j\le h$ and $i^2\equiv j^2$, then by the previous lemma $i\equiv\pm j$, that is, $p\mid j-i$ or $p\mid i+j$. This is impossible, because $0\lt j-i\lt p$ and $0\lt i+j\le p-2$. So the $h$ squares give distinct residues. The remaining $p-1-h=h$ numbers are nonresidues.</p>
+</div>
+
+<p>In the figure below, the residues sit on a “clock.” Choose a prime and a residue $a$. If $a$ is a quadratic residue, the two blue arrows start from its two square roots. The top line shows Euler's criterion, which we will prove shortly.</p>
+
+<figure class="geo" data-bbox="-10,11.2,10,-11.6" data-hint="Drag the two sliders! The upper one chooses the prime, the lower one the residue a (between 1 and p − 1).">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15, ls = narrow ? 10 : 13;
+    const PR = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+    const sp = b.create('slider', [[-9.4, 10.3], [-5, 10.3], [0, 3, 9]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    const sa = b.create('slider', [[-9.4, 9.0], [-5, 9.0], [0, 2 / 9, 1]], {name: '', withLabel: false, withTicks: false});
+    const P = () => PR[Math.round(sp.Value())];
+    const A = () => 1 + Math.round(sa.Value() * (P() - 2));
+    const pw = (a, e, m) => { let r = 1; a %= m; while (e > 0) { if (e & 1) r = r * a % m; a = a * a % m; e >>= 1; } return r; };
+    const root = (j) => { const p = P(); for (let x = 1; x <= (p - 1) / 2; x++) if (x * x % p === j) return x; return 0; };
+    const R = 6.0;
+    const ang = (j) => Math.PI / 2 - 2 * Math.PI * j / P();
+    const col = (j) => j === 0 ? C.gray : (root(j) ? C.green : C.red);
+    b.create('circle', [[0, 0], R], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let j = 0; j < 31; j++) {
+      b.create('point', [() => R * Math.cos(ang(j)), () => R * Math.sin(ang(j))], {...fx, name: '',
+        size: () => j === A() ? 7 : 4, strokeColor: () => col(j), fillColor: () => col(j), visible: () => j < P()});
+      b.create('text', [() => (R + 0.95) * Math.cos(ang(j)), () => (R + 0.95) * Math.sin(ang(j)), () => j < P() ? String(j) : ''],
+        {...fx, fontSize: ls, strokeColor: () => j === A() ? C.fg : C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    const ends = [() => root(A()), () => P() - root(A())];
+    for (const e of ends) {
+      const st = b.create('point', [() => R * Math.cos(ang(e())), () => R * Math.sin(ang(e()))], {visible: false, fixed: true});
+      const en = b.create('point', [() => (R - 0.55) * Math.cos(ang(A())), () => (R - 0.55) * Math.sin(ang(A()))], {visible: false, fixed: true});
+      b.create('arrow', [st, en], {...fx, strokeColor: C.blue, strokeWidth: 2, visible: () => root(A()) > 0 && e() !== A()});
+    }
+    b.create('text', [-4.5, 10.3, () => 'p = ' + P()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.5, 9.0, () => 'a = ' + A()], {...fx, fontSize: fs, anchorY: 'middle'});
+    const eu = () => pw(A(), (P() - 1) / 2, P());
+    b.create('text', [-0.6, 10.3, () => A() + '^{' + (P() - 1) / 2 + '}\\equiv ' + (eu() === 1 ? '1' : '-1') + '\\pmod{' + P() + '}'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => eu() === 1 ? C.green : C.red});
+    b.create('text', [-0.6, 9.0, () => root(A()) ? '\\text{quadratic residue}' : '\\text{nonresidue}'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => root(A()) ? C.green : C.red});
+    b.create('text', [-9.6, -8.4, () => 'green: residues (' + (P() - 1) / 2 + '), red: nonresidues (' + (P() - 1) / 2 + ')'],
+      {...fx, fontSize: ls, anchorY: 'middle', strokeColor: C.muted});
+    b.create('text', [-9.6, -9.6, () => { const r = root(A()); const p = P(); return r ? 'solutions of x² ≡ ' + A() + ' (mod ' + p + '): ' + r + ' and ' + (p - r) : 'x² ≡ ' + A() + ' (mod ' + p + ') has no solution'; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+    b.create('text', [-9.6, -10.8, () => { const r = root(A()), p = P(), q = Math.floor(r * r / p); return r ? 'check: ' + r + '² = ' + (q ? r * r + ' = ' + q + '·' + p + ' + ' + A() : A()) : ''; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+  </script>
+  <figcaption>The residues modulo $p$ around a circle ($0$ at the top, in gray). Green: quadratic residue; red: nonresidue. There are always as many green points as red ones, and the green points are arranged symmetrically about the vertical axis through $0$ exactly when $-1$ is also green. Find out for which $p$ this happens!</figcaption>
+</figure>
+
+<h3>Multiplication: a primitive root reveals the structure</h3>
+<p>From the table we can also read off that modulo $11$ the product of two residues is a residue ($3\cdot 4=12\equiv 1$), the product of a residue and a nonresidue is a nonresidue ($3\cdot 2=6$), and—surprisingly—the product of two nonresidues is a <em>residue</em> ($2\cdot 6=12\equiv 1$, $7\cdot 8=56\equiv 1$). The explanation is the primitive root.</p>
+
+<div class="box thm" data-title="the residues are the elements of even index">
+  <p>Let $g$ be a primitive root modulo $p$, and let $p\nmid a$, $a\equiv g^k$. Then $a$ is a quadratic residue if and only if $k$ is even.</p>
+</div>
+<div class="box proof">
+  <p>If $k=2j$, then $a\equiv (g^j)^2$. Conversely, if $a\equiv x^2$, then $p\nmid x$, so $x\equiv g^j$ for some $j$, and $g^k\equiv g^{2j}$. Since $g$ has order $p-1$, it follows that $p-1\mid k-2j$. As $p-1$ is even, so is $k-2j$, and hence $k$ is even. (In the language of indices: the parity of $\operatorname{ind}_g a$ decides.)</p>
+</div>
+<div class="box cor" data-title="multiplication rule">
+  <p>If $p\nmid a, b$, then modulo $p$:
+  residue $\cdot$ residue $=$ residue; residue $\cdot$ nonresidue $=$ nonresidue; nonresidue $\cdot$ nonresidue $=$ residue.</p>
+</div>
+<p>This is simply the rule “even $+$ even $=$ even, even $+$ odd $=$ odd, odd $+$ odd $=$ even” applied to the indices. It also shows once more that among $g^0, g^1, \dots, g^{p-2}$ there are as many even exponents as odd ones.</p>
+
+<details class="more"><summary>Going further: the multiplication rule without primitive roots</summary>
+  <p>If $a\equiv u^2$ is a residue, $b$ is a nonresidue, and $ab\equiv c^2$, then $b\equiv c^2u^{-2}=(cu^{-1})^2$ would be a residue. Hence residue $\cdot$ nonresidue $=$ nonresidue. For the third rule, fix a nonresidue $b$. The map $x\mapsto bx$ is a permutation of the nonzero residues (since $b$ is invertible). By what we just saw, it sends the $h$ residues to nonresidues, and there are exactly $h$ of those as well, so it maps the residues bijectively onto the nonresidues. Therefore only the residues are left as images of the nonresidues: nonresidue $\cdot$ nonresidue $=$ residue.</p>
+</details>
+
+<h2>The Legendre Symbol</h2>
+<p>The multiplication rule works like the multiplication of signs: residue $\leftrightarrow +1$, nonresidue $\leftrightarrow -1$. We make this convenient with a notation.</p>
+
+<div class="box def" data-title="Legendre symbol">
+  <p>The <strong>Legendre symbol</strong> of an integer $a$ and an odd prime $p$ is
+  $$\left(\frac{a}{p}\right)=\begin{cases}\phantom{-}1, &\text{if } a \text{ is a residue},\\ -1, &\text{if } a \text{ is a nonresidue},\\ \phantom{-}0, &\text{if } p\mid a.\end{cases}$$
+  (Here “residue” and “nonresidue” mean quadratic residue and quadratic nonresidue modulo $p$; in both cases $p\nmid a$.)
+  Read it as “$a$ over $p$” or “the Legendre symbol of $a$ modulo $p$.” (It is not a fraction!)</p>
+</div>
+
+<div class="box lemma" data-title="properties of the Legendre symbol">
+  <ol>
+    <li><strong>Periodicity:</strong> if $a\equiv b \pmod p$, then $\left(\frac{a}{p}\right)=\left(\frac{b}{p}\right)$.</li>
+    <li><strong>Complete multiplicativity:</strong> $\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right)$ for all integers $a, b$.</li>
+    <li><strong>Squares:</strong> if $p\nmid a$, then $\left(\frac{a^2}{p}\right)=1$ and $\left(\frac{a^2b}{p}\right)=\left(\frac{b}{p}\right)$.</li>
+    <li><strong>Number of solutions:</strong> the number of solutions of the congruence $x^2\equiv a \pmod p$ modulo $p$ is exactly $1+\left(\frac{a}{p}\right)$.</li>
+    <li><strong>Sum:</strong> $\displaystyle\sum_{a=0}^{p-1}\left(\frac{a}{p}\right)=0$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Property 1 follows from the definition. Property 2 is the multiplication rule, together with the fact that if $p\mid a$ or $p\mid b$, then $p\mid ab$ and both sides are $0$. Property 3 is a consequence of 2. Property 4: if $p\mid a$, there is a single solution ($x\equiv 0$); otherwise there are $2$ or $0$, by the lemma above. Property 5: among the $p-1$ nonzero terms, $h$ are $+1$ and $h$ are $-1$.</p>
+</div>
+
+<div class="box method" data-title="quadratic congruences">
+  <p>If $p\nmid A$, multiply the congruence $Ax^2+Bx+C\equiv 0 \pmod p$ by $4A$ (which is invertible) and complete the square:
+  $$(2Ax+B)^2\equiv B^2-4AC=:D \pmod p.$$
+  The map $x\mapsto 2Ax+B$ is a bijection on the residue classes, so the number of solutions is $1+\left(\frac{D}{p}\right)$, and if $D\equiv d^2$, the solutions come from the linear congruences $2Ax+B\equiv\pm d$. This is the “quadratic formula modulo $p$.”</p>
+  <p>Example: $x^2+x+1\equiv 0 \pmod 7$. Here $D=1-4=-3\equiv 4=2^2$, so $2x+1\equiv\pm 2$. The solution of $2x\equiv 1$ is $x\equiv 4$, and the solution of $2x\equiv -3\equiv 4$ is $x\equiv 2$. Check: both $16+4+1=21$ and $4+2+1=7$ are divisible by $7$.</p>
+</div>
+
+<h2>Euler's Criterion</h2>
+<p><strong>How could we come up with this?</strong> If $p\nmid a$, then by Fermat's little theorem $\bigl(a^h\bigr)^2=a^{p-1}\equiv 1$, that is, $p\mid (a^h-1)(a^h+1)$. So $a^h\equiv 1$ or $a^h\equiv -1$—there is no third possibility. If $a\equiv x^2$ is a residue, then $a^h\equiv x^{p-1}\equiv 1$. The natural conjecture is that for nonresidues we get $-1$. So the remainder of $a^h$ is exactly a “code” for the Legendre symbol.</p>
+
+<div class="box thm" data-title="Euler's criterion">
+  <p>For every integer $a$,
+  $$a^{\frac{p-1}{2}}\equiv\left(\frac{a}{p}\right) \pmod p.$$</p>
+</div>
+
+<div class="box proof" data-title="first approach: with a primitive root">
+  <p>If $p\mid a$, both sides are $\equiv 0$. Let $p\nmid a$, let $g$ be a primitive root, and $a\equiv g^k$. First, for $u=g^h$ we have $u^2=g^{p-1}\equiv 1$, so $u\equiv\pm 1$. But $u\not\equiv 1$, because the order of $g$ is $p-1\gt h$. Hence $g^h\equiv -1$. Therefore
+  $$a^h\equiv g^{kh}=\bigl(g^h\bigr)^k\equiv (-1)^k,$$
+  and by the previous theorem $(-1)^k=1$ if and only if $a$ is a residue. Thus $a^h\equiv\left(\frac{a}{p}\right)$.</p>
+</div>
+
+<div class="box proof" data-title="second approach: with Wilson's theorem">
+  <p>Let $p\nmid a$. Pair up the residues $1, 2, \dots, p-1$ so that the partner of $x$ is the unique $y$ with $xy\equiv a$, that is, $y\equiv ax^{-1}$. (This really is a pairing: the partner of $y$ is $x$ again.) The residue $x$ is its own partner if and only if $x^2\equiv a$.</p>
+  <p><em>If $a$ is a nonresidue,</em> no element is paired with itself: the $p-1$ numbers split into $h$ pairs, each with product $a$. By <a href="../6/6-number-theory-02.html">Wilson's theorem</a>,
+  $$-1\equiv (p-1)!\equiv a^h.$$</p>
+  <p><em>If $a$ is a residue,</em> say $x_0^2\equiv a$, then exactly $x_0$ and $-x_0$ are their own partners. The remaining $p-3$ numbers form $\frac{p-3}{2}$ pairs, so
+  $$\begin{aligned}-1\equiv (p-1)!&\equiv x_0\cdot(-x_0)\cdot a^{\frac{p-3}{2}}\\ &\equiv -a\cdot a^{\frac{p-3}{2}}=-a^h,\end{aligned}$$
+  that is, $a^h\equiv 1$.</p>
+</div>
+
+<div class="box note" data-title="what is the criterion good for?">
+  <p><strong>Theory:</strong> multiplicativity follows from it immediately: $(ab)^h=a^hb^h$, both sides are $\pm1$, and $+1$ and $-1$ are distinct modulo $p$ ($p\gt 2$), so the congruence becomes an equality. This kind of step (“two values $\pm 1$ are congruent modulo $p$, hence equal”) will come up many times in this lesson.</p>
+  <p><strong>Computation:</strong> $a^h$ can be computed quickly by repeated squaring. For example, $3^{15}$ modulo $31$: $3^5=243=7\cdot 31+26\equiv -5$, so $3^{15}\equiv(-5)^3=-125=-4\cdot 31-1\equiv -1$. Hence $3$ is a nonresidue modulo $31$—without computing a single square.</p>
+</div>
+
+<h2>The Quadratic Character of $-1$</h2>
+<p>The <strong>quadratic character</strong> of a fixed number $a$ describes how the value $\left(\frac{a}{p}\right)$ depends on the prime $p$. The goal is always to find a simple rule, for example that $\left(\frac{a}{p}\right)$ depends only on the remainder of $p$ mod $4$ or mod $8$.</p>
+
+<div class="box thm" data-title="the character of $-1$">
+  <p>$$\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}},$$
+  that is, $-1$ is a quadratic residue modulo $p$ if $p\equiv 1 \pmod 4$, and a nonresidue if $p\equiv 3 \pmod 4$.</p>
+</div>
+<div class="box proof">
+  <p>By Euler's criterion, $\left(\frac{-1}{p}\right)\equiv(-1)^h$. Both sides are $\pm 1$ and $p\gt 2$, so they are equal. Finally, $h=\frac{p-1}{2}$ is even if and only if $4\mid p-1$.</p>
+</div>
+<p>In the lesson on Wilson's theorem we even found an explicit root: if $p\equiv 1 \pmod 4$, then $\bigl(h!\bigr)^2\equiv -1$. (For example, $p=13$: $6!=720\equiv 5$, and $5^2=25\equiv -1$.) This root is hard to compute for large $p$, but in proofs its existence is often enough.</p>
+
+<div class="box cor" data-title="prime divisors of $x^2+y^2$">
+  <ol>
+    <li>Every odd prime divisor of $n^2+1$ is of the form $4k+1$.</li>
+    <li>If $p\equiv 3 \pmod 4$ and $p\mid x^2+y^2$, then $p\mid x$ and $p\mid y$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Part 2: if $p\nmid x$, then $y^2\equiv -x^2$ would give $\bigl(yx^{-1}\bigr)^2\equiv -1$, contradicting the theorem. So $p\mid x$, and then $p\mid y^2$, that is, $p\mid y$. Part 1 is the special case $x=n$, $y=1$ of part 2 ($p\nmid 1$).</p>
+</div>
+
+<div class="box example" data-title="infinitely many primes of the form $4k+1$">
+  <p><strong>Problem.</strong> Prove that there are infinitely many primes of the form $4k+1$.</p>
+  <p><strong>Solution.</strong> Suppose there are only finitely many: $p_1, \dots, p_r$. Let $N=(2p_1p_2\cdots p_r)^2+1$. It is odd and greater than $1$, so it has an odd prime divisor $q$. By the corollary, $q\equiv 1 \pmod 4$, so $q$ is one of the $p_i$. But $p_i\mid N-1$, so we would get $p_i\mid 1$. Contradiction.</p>
+  <p><em>Why does this idea work?</em> In Euclid's proof the number $p_1\cdots p_r+1$ yields a new prime divisor, but we know nothing about its form. If we plug the product into a suitable <em>polynomial</em> (here $x^2+1$), then quadratic residues control the form of the prime divisors.</p>
+</div>
+
+<div class="box example" data-title="a problem of Euler: $4xy-x-y=z^2$">
+  <p><strong>Problem.</strong> Prove that the equation $4xy-x-y=z^2$ has no solution in which $x$ and $y$ are positive integers and $z$ is an integer.</p>
+  <p><strong>How could we come up with this?</strong> The left side is “almost a product”: $16xy-4x-4y+1=(4x-1)(4y-1)$. Multiply the equation by $4$ and add $1$!</p>
+  <p><strong>Solution.</strong> After this transformation,
+  $$(4x-1)(4y-1)=4z^2+1=(2z)^2+1.$$
+  The number $4x-1\ge 3$ leaves remainder $3$ mod $4$. If all its prime divisors were of the form $4k+1$, their product would also leave remainder $1$ mod $4$. So $4x-1$ has a prime divisor $q\equiv 3 \pmod 4$. Then $q\mid (2z)^2+1$, which is impossible by the corollary.</p>
+</div>
+
+<h2>Gauss's Lemma and the Character of $2$</h2>
+<p>The case of $-1$ followed immediately from Euler's criterion, because we know the value of $(-1)^h$. The remainder of $2^h$, however, cannot be seen at a glance. Gauss's idea: write the power $2^h$ so that, together with $h!$, we get a “shuffled” product, as in the proof of Fermat's little theorem via a complete residue system.</p>
+
+<div class="box def" data-title="least absolute residue">
+  <p>Every integer not divisible by $p$ is congruent modulo $p$ to exactly one number $r$ with $r\in\{\pm1, \pm2, \dots, \pm h\}$. This $r$ is called the <strong>least absolute residue</strong> of the number. For example, modulo $13$ the least absolute residue of $10$ is $-3$, and that of $20$ is $-6$.</p>
+</div>
+
+<div class="box thm" data-title="Gauss's lemma">
+  <p>Let $p\nmid a$, and consider the least absolute residues of the numbers
+  $$a,\ 2a,\ 3a,\ \dots,\ ha.$$
+  If $\mu$ of them are negative, then
+  $$\left(\frac{a}{p}\right)=(-1)^{\mu}.$$</p>
+</div>
+<div class="box proof">
+  <p>For each $k=1, \dots, h$ we have $ka\equiv\varepsilon_k m_k$, where $\varepsilon_k\in\{+1, -1\}$ and $m_k\in\{1, \dots, h\}$. Exactly $\mu$ of the $\varepsilon_k$ equal $-1$.</p>
+  <p><em>The numbers $m_k$ are distinct.</em> If $m_i=m_j$, then $ia\equiv\pm ja$, and canceling $a$ ($p\nmid a$) gives $i\equiv\pm j$. Since $1\le i, j\le h$, the bounds $|i-j|\lt p$ and $2\le i+j\le p-1$ show that this is possible only if $i=j$. Hence $m_1, \dots, m_h$ is a permutation of the numbers $1, 2, \dots, h$.</p>
+  <p><em>Multiplying.</em> Multiplying the $h$ congruences together gives
+  $$\begin{aligned}a^h\cdot h!&\equiv\Bigl(\prod_{k=1}^h\varepsilon_k\Bigr)\cdot m_1m_2\cdots m_h\\ &=(-1)^\mu\cdot h!.\end{aligned}$$
+  Since $h!$ is relatively prime to $p$, we can cancel it: $a^h\equiv(-1)^\mu$. By Euler's criterion $\left(\frac{a}{p}\right)\equiv(-1)^\mu$, and since both sides are $\pm 1$, they are equal.</p>
+</div>
+
+<div class="box example" data-title="$\left(\frac{5}{13}\right)$ via Gauss's lemma">
+  <p>Here $h=6$. The least absolute residues of $5, 10, 15, 20, 25, 30$ modulo $13$ are
+  $$5,\ -3,\ 2,\ -6,\ -1,\ 4.$$
+  Three of them are negative, so $\left(\frac{5}{13}\right)=(-1)^3=-1$. Indeed, the squares modulo $13$ are $1, 4, 9, 3, 12, 10$, and $5$ is not among them. The absolute values $5, 3, 2, 6, 1, 4$ form a permutation of $1, \dots, 6$, just as the proof promised.</p>
+</div>
+
+<figure class="geo wide" data-bbox="-17,9.2,17,-7.6" data-hint="Drag the sliders and count the red points!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 560, fs = narrow ? 12 : 15, ls = narrow ? 10 : 13;
+    const PR = [3, 5, 7, 11, 13, 17, 19, 23];
+    const sp = b.create('slider', [[-16, 8.2], [-9.5, 8.2], [0, 4, 7]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    const sa = b.create('slider', [[-16, 6.7], [-9.5, 6.7], [0, 4 / 11, 1]], {name: '', withLabel: false, withTicks: false});
+    const P = () => PR[Math.round(sp.Value())], H = () => (P() - 1) / 2;
+    const A = () => 1 + Math.round(sa.Value() * (P() - 2));
+    const S = () => 14 / H();
+    const r = (k) => { const v = k * A() % P(); return v > H() ? v - P() : v; };
+    const mu = () => { let m = 0; for (let k = 1; k <= H(); k++) if (r(k) < 0) m++; return m; };
+    b.create('text', [-9, 8.2, () => 'p = ' + P() + ',  h = ' + H()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-9, 6.7, () => 'a = ' + A()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [1.5, 8.2, () => '\\mu = ' + mu() + ',\\quad (-1)^{\\mu} = ' + (mu() % 2 ? '-1' : '1')],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => mu() % 2 ? C.red : C.green});
+    b.create('text', [1.5, 6.7, () => '\\left(\\tfrac{' + A() + '}{' + P() + '}\\right) = ' + (mu() % 2 ? '-1' : '1') + (mu() % 2 ? '\\ \\text{(nonresidue)}' : '\\ \\text{(residue)}')],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => mu() % 2 ? C.red : C.green});
+    // number line
+    b.create('segment', [[-14.6, 2], [14.6, 2]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [[0, -2.5], [15, -2.5]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let t = -11; t <= 11; t++) {
+      b.create('segment', [[() => t * S(), 1.7], [() => t * S(), 2.3]], {...fx, strokeColor: C.muted, strokeWidth: 1, visible: () => Math.abs(t) <= H()});
+      b.create('text', [() => t * S(), 0.9, String(t).replace('-', '−')], {...fx, fontSize: ls, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle',
+        visible: () => Math.abs(t) <= H() && (H() <= 7 || t % 2 === 0 || Math.abs(t) === H())});
+      if (t >= 1) b.create('segment', [[() => t * S(), -2.8], [() => t * S(), -2.2]], {...fx, strokeColor: C.muted, strokeWidth: 1, visible: () => t <= H()});
+      if (t >= 1) b.create('text', [() => t * S(), -3.6, String(t)], {...fx, fontSize: ls, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle',
+        visible: () => t <= H() && (H() <= 7 || t % 2 === 0 || t === H())});
+    }
+    for (let k = 1; k <= 11; k++) {
+      const c = () => r(k) < 0 ? C.red : C.green;
+      b.create('point', [() => r(k) * S(), 2], {...fx, name: '', size: 5, strokeColor: c, fillColor: c, visible: () => k <= H()});
+      b.create('text', [() => r(k) * S(), 3.4, () => k <= H() ? String(k) : ''], {...fx, fontSize: ls, strokeColor: c, anchorX: 'middle', anchorY: 'middle'});
+      b.create('point', [() => Math.abs(r(k)) * S(), -2.5], {...fx, name: '', size: 4, strokeColor: c, fillColor: C.bg, strokeWidth: 2, visible: () => k <= H()});
+    }
+    b.create('text', [-16.7, 3.4, 'k:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [-16.7, 2, 'ka:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [-2.2, -2.5, '|ka|:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle', anchorX: 'right'});
+    b.create('text', [-15.8, -5.6, () => { let s = []; for (let k = 1; k <= H(); k++) s.push(r(k)); return 'residues: ' + s.join(', ').replace(/-/g, '−'); }],
+      {...fx, fontSize: fs, anchorY: 'middle'});
+  </script>
+  <figcaption>Top row: the least absolute residues of the products $ka$ ($k=1, \dots, h$) on the number line from $-h$ to $h$; the number above each point is $k$. Negative residues are red, positive ones green. Bottom row: the absolute values—they always cover the numbers $1, \dots, h$ exactly once. The number of red points is $\mu$, and $(-1)^\mu$ is the Legendre symbol.</figcaption>
+</figure>
+
+<h3>The character of $2$</h3>
+<div class="box thm" data-title="the character of $2$">
+  <p>$$\left(\frac{2}{p}\right)=\begin{cases}\phantom{-}1, &\text{if } p\equiv \pm1 \pmod 8,\\ -1, &\text{if } p\equiv \pm3 \pmod 8.\end{cases}$$
+  In compact form: $\left(\frac{2}{p}\right)=(-1)^{\frac{p^2-1}{8}}$.</p>
+</div>
+<div class="box proof">
+  <p>Apply Gauss's lemma with $a=2$. The numbers $2, 4, \dots, 2h=p-1$ all lie between $1$ and $p-1$, so the least absolute residue of $2k$ is negative if and only if $2k\gt h$, that is, $2k\gt\frac{p-1}{2}$. This is equivalent to $4k\gt p-1$, that is—since $4k\ne p$—to the condition $k\gt\frac p4$. The number of values $k\le\frac p4$ is $\lfloor\frac p4\rfloor$, so
+  $$\mu=h-\Bigl\lfloor\frac p4\Bigr\rfloor.$$
+  We check the four cases, writing $p=8m+s$:</p>
+  <table class="compact">
+    <tr><th>$p$</th><th>$h$</th><th>$\lfloor p/4\rfloor$</th><th>$\mu$</th><th>$\left(\frac{2}{p}\right)$</th></tr>
+    <tr><td>$8m+1$</td><td>$4m$</td><td>$2m$</td><td>$2m$</td><td>$+1$</td></tr>
+    <tr><td>$8m+3$</td><td>$4m+1$</td><td>$2m$</td><td>$2m+1$</td><td>$-1$</td></tr>
+    <tr><td>$8m+5$</td><td>$4m+2$</td><td>$2m+1$</td><td>$2m+1$</td><td>$-1$</td></tr>
+    <tr><td>$8m+7$</td><td>$4m+3$</td><td>$2m+1$</td><td>$2m+2$</td><td>$+1$</td></tr>
+  </table>
+  <p>For the compact form: if $p=8m\pm1$, then $\frac{p^2-1}{8}=8m^2\pm2m$ is even; if $p=8m\pm3$, then $\frac{p^2-1}{8}=8m^2\pm6m+1$ is odd.</p>
+</div>
+
+<div class="box cor" data-title="the character of $-2$">
+  <p>By multiplicativity, $\left(\frac{-2}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{2}{p}\right)$, which equals $1$ if and only if $p\equiv 1$ or $p\equiv 3 \pmod 8$.</p>
+</div>
+
+<div class="box example" data-title="Euler: divisors of Mersenne numbers">
+  <p><strong>Problem.</strong> Let $p\equiv 3 \pmod 4$ be a prime, and suppose that $q=2p+1$ is also prime. Prove that $q\mid 2^p-1$. Deduce that $2^{11}-1$, $2^{23}-1$, and $2^{83}-1$ are composite.</p>
+  <p><strong>Solution.</strong> From $p=4k+3$ we get $q=8k+7\equiv 7 \pmod 8$, so $\left(\frac{2}{q}\right)=1$. By Euler's criterion,
+  $$2^{\frac{q-1}{2}}=2^p\equiv 1 \pmod q.$$
+  For the primes $p=11$, $23$, $83$, the numbers $q=23$, $47$, $167$ are prime and $q\lt 2^p-1$, so $q$ is a proper divisor of $2^p-1$. For example, $2^{11}-1=2047=23\cdot 89$ and $2^{23}-1=8{,}388{,}607=47\cdot 178{,}481$.</p>
+  <p><em>Why does this work?</em> Euler's criterion turns the question “is $2$ a residue?” into a divisibility statement about a power. It also works in reverse: information of the form $2^n\equiv\pm1$ tells us something about $\left(\frac{2}{q}\right)$.</p>
+</div>
+
+<div class="box example" data-title="Lucas: prime divisors of Fermat numbers">
+  <p><strong>Problem.</strong> Let $n\ge 2$ and $F_n=2^{2^n}+1$. Prove that every prime divisor $p$ of $F_n$ satisfies $p\equiv 1 \pmod{2^{n+2}}$.</p>
+  <p><strong>Solution.</strong> In the lesson <em>Orders and Primitive Roots</em> we saw: $2^{2^n}\equiv -1$, so $2^{2^{n+1}}\equiv 1$, hence $\operatorname{ord}_p 2$ divides $2^{n+1}$ but does not divide $2^n$. Therefore $\operatorname{ord}_p2=2^{n+1}$ and $2^{n+1}\mid p-1$.</p>
+  <p>Now comes the new step. Since $n\ge 2$, we have $8\mid 2^{n+1}\mid p-1$, that is, $p\equiv 1 \pmod 8$, so $\left(\frac{2}{p}\right)=1$. By Euler's criterion $2^{\frac{p-1}{2}}\equiv 1$, so the order divides $\frac{p-1}{2}$: $2^{n+1}\mid\frac{p-1}{2}$, that is, $2^{n+2}\mid p-1$.</p>
+  <p><em>Application.</em> The prime divisors of $F_5=2^{32}+1$ must be sought among the primes of the form $128k+1$: $257$ (not a divisor), then $641=5\cdot 128+1$. And indeed $F_5=641\cdot 6{,}700{,}417$. Compared with the step $2^{n+1}$ coming from the order, the quadratic character gives a step twice as large, halving the search.</p>
+</div>
+
+<h2>The Law of Quadratic Reciprocity</h2>
+<p>So far we know $\left(\frac{-1}{p}\right)$ and $\left(\frac{2}{p}\right)$, and they depend only on the remainder of $p$ mod $4$ and mod $8$, respectively. This is not at all obvious: the question “is $2$ a square modulo $p$?” could depend on $p$ in a complicated way. What about $\left(\frac{3}{p}\right)$? Let's compute (for example, with the first figure or with Euler's criterion)! The number $3$ is a quadratic residue modulo $11, 13, 23, 37, 47, 59, 61, 71, 73$, and a nonresidue modulo $5, 7, 17, 19, 29, 31, 41, 43, 53$. The remainder mod $4$ does not decide ($13$ and $37$ work, $5$ and $17$ do not), and neither does the remainder mod $8$ ($11$ works, $19$ does not). Sorted by remainders mod $12$, however, the rule jumps out: the good primes all leave remainder $\pm1$ when divided by $12$, the bad ones $\pm5$. So $3$ is a residue exactly for the primes $p\equiv\pm1 \pmod{12}$. Euler conjectured the theorem behind this, Legendre partially proved it, and Gauss proved it completely in 1796; he himself called it the “golden theorem” (<em>theorema aureum</em>).</p>
+
+<div class="box thm" data-title="law of quadratic reciprocity">
+  <p>If $p$ and $q$ are distinct odd primes, then
+  $$\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.$$
+  In words: $\left(\frac{p}{q}\right)=\left(\frac{q}{p}\right)$, unless $p\equiv q\equiv 3 \pmod 4$; in that case $\left(\frac{p}{q}\right)=-\left(\frac{q}{p}\right)$.</p>
+</div>
+<p>The theorem links two seemingly unrelated questions: “is $p$ a square modulo $q$?” and “is $q$ a square modulo $p$?” In competitions you may cite it without proof. A complete proof—from Gauss's lemma and a lattice-point count—is given in the “Going further” section below. What matters now is the application: by “flipping” the symbol we can reduce large numbers to small ones.</p>
+
+<details class="more"><summary>Going further: a proof of the reciprocity law with lattice points (Eisenstein)</summary>
+  <p><strong>Step 1: the parity of $\mu$ via floors.</strong> Let $a$ be <em>odd</em> with $p\nmid a$. Write $ka=p\bigl\lfloor\frac{ka}{p}\bigr\rfloor+r_k$ with $0\lt r_k\lt p$, for $k=1, \dots, h$. Then $\mu$ is exactly the number of $r_k$ greater than $h$. Let $s_1, \dots, s_\lambda$ denote the $r_k$ that are at most $h$, and $t_1, \dots, t_\mu$ those greater than $h$. By the proof of Gauss's lemma, the numbers $s_i$ and $p-t_j$ together are exactly the numbers $1, \dots, h$. Summing:
+  $$\begin{aligned}a\sum_{k=1}^h k&=p\sum_{k=1}^{h}\Bigl\lfloor\frac{ka}{p}\Bigr\rfloor+\sum s_i+\sum t_j,\\ \sum_{k=1}^h k&=\sum s_i+\mu p-\sum t_j.\end{aligned}$$
+  Their difference is
+  $$(a-1)\sum_{k=1}^h k=p\sum_{k=1}^{h}\Bigl\lfloor\frac{ka}{p}\Bigr\rfloor-\mu p+2\sum t_j.$$
+  Modulo $2$: $a-1$ is even and $p$ is odd, so $\mu\equiv\sum_{k=1}^{h}\lfloor\frac{ka}{p}\rfloor \pmod 2$. Hence
+  $$\left(\frac{a}{p}\right)=(-1)^{\sum_{k=1}^{h}\lfloor ka/p\rfloor}.$$</p>
+  <p><strong>Step 2: lattice points.</strong> Let $h=\frac{p-1}{2}$ and $\ell=\frac{q-1}{2}$. Consider the lattice points with $1\le x\le h$, $1\le y\le\ell$; there are $h\ell$ of them. None of them lies on the line $y=\frac qp x$ (that would imply $p\mid qx$, that is, $p\mid x$). In a fixed column $x$, the number of points below the line is $\lfloor\frac{qx}{p}\rfloor$ (this is at most $\ell$, because $\frac{qx}{p}\lt\frac q2$). In a fixed row $y$, the number of points above the line (to its left) is, in the same way, $\lfloor\frac{py}{q}\rfloor\le h$. Therefore
+  $$\sum_{x=1}^{h}\Bigl\lfloor\frac{qx}{p}\Bigr\rfloor+\sum_{y=1}^{\ell}\Bigl\lfloor\frac{py}{q}\Bigr\rfloor=h\ell.$$
+  By Step 1 (both primes are odd), the parities of the two sums on the left give $\left(\frac{q}{p}\right)$ and $\left(\frac{p}{q}\right)$, respectively, so their product is $(-1)^{h\ell}$. ∎</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="Lattice points in a 5-by-3 rectangle: 7 points below the line y = 7x/11 and 8 points above it">
+      <rect x="40" y="40" width="220" height="140" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="40" y1="180" x2="270" y2="180" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="40" y1="180" x2="40" y2="30" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="40" y1="180" x2="260" y2="40" stroke="var(--accent)" stroke-width="1.5"/>
+      <g fill="var(--green)">
+        <circle cx="120" cy="140" r="4"/><circle cx="160" cy="140" r="4"/>
+        <circle cx="200" cy="140" r="4"/><circle cx="200" cy="100" r="4"/>
+        <circle cx="240" cy="140" r="4"/><circle cx="240" cy="100" r="4"/><circle cx="240" cy="60" r="4"/>
+      </g>
+      <g fill="var(--blue)">
+        <circle cx="80" cy="140" r="4"/><circle cx="80" cy="100" r="4"/><circle cx="80" cy="60" r="4"/>
+        <circle cx="120" cy="100" r="4"/><circle cx="120" cy="60" r="4"/>
+        <circle cx="160" cy="100" r="4"/><circle cx="160" cy="60" r="4"/>
+        <circle cx="200" cy="60" r="4"/>
+      </g>
+      <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="80" y="197">1</text><text x="120" y="197">2</text><text x="160" y="197">3</text><text x="200" y="197">4</text><text x="240" y="197">5</text>
+        <text x="28" y="144">1</text><text x="28" y="104">2</text><text x="28" y="64">3</text>
+      </g>
+      <text x="276" y="190" font-size="14" font-style="italic" fill="currentColor">x</text>
+      <text x="46" y="26" font-size="14" font-style="italic" fill="currentColor">y</text>
+      <text x="262" y="32" font-size="14" fill="var(--accent)" text-anchor="end">y = 7x/11</text>
+      <text x="150" y="214" font-size="13" fill="currentColor" text-anchor="middle">7 points below, 8 above: 7 + 8 = 5 · 3</text>
+    </svg>
+    <figcaption>The case $p=11$, $q=7$: $h=5$, $\ell=3$. There are $0+1+1+2+3=7$ points below the line (green) and $1+3+4=8$ above it (blue). So $\left(\frac{7}{11}\right)=(-1)^7=-1$ and $\left(\frac{11}{7}\right)=(-1)^8=1$, and their product is $-1=(-1)^{5\cdot 3}$. The point $(3,\,2)$ lies only slightly above the line: $\frac{7\cdot 3}{11}\approx 1.91\lt 2$.</figcaption>
+  </figure>
+</details>
+
+<h3>Application: the characters of $3$ and $5$</h3>
+
+<div class="box thm" data-title="the character of $3$">
+  <p>If $p\gt 3$ is prime, then
+  $$\left(\frac{3}{p}\right)=1\iff p\equiv\pm 1 \pmod{12}.$$</p>
+</div>
+<div class="box proof">
+  <p>Apply the reciprocity law with $q=3$: $\frac{q-1}{2}=1$, so $\left(\frac{3}{p}\right)=(-1)^{h}\left(\frac{p}{3}\right)$. Here $\left(\frac{p}{3}\right)=\left(\frac{p \bmod 3}{3}\right)$, and modulo $3$ the only residue is $1$, so $\left(\frac{p}{3}\right)=1$ if and only if $p\equiv 1 \pmod 3$. Also, $(-1)^h=1$ if and only if $p\equiv 1 \pmod 4$. So the product is $1$ if
+  $$\begin{aligned}&p\equiv 1 \ (\mathrm{mod}\ 4)\ \text{and}\ p\equiv 1 \ (\mathrm{mod}\ 3),\ \text{or}\\ &p\equiv 3 \ (\mathrm{mod}\ 4)\ \text{and}\ p\equiv 2 \ (\mathrm{mod}\ 3).\end{aligned}$$
+  By the Chinese remainder theorem, the first case means $p\equiv 1$ and the second $p\equiv 11\equiv -1 \pmod{12}$.</p>
+</div>
+
+<div class="box thm" data-title="the character of $5$">
+  <p>If $p\ne 5$ is an odd prime, then
+  $$\left(\frac{5}{p}\right)=\left(\frac{p}{5}\right)=1\iff p\equiv\pm1 \pmod 5.$$</p>
+</div>
+<div class="box proof">
+  <p>Since $5\equiv 1 \pmod 4$, the exponent $\frac{p-1}{2}\cdot 2$ is even, so $\left(\frac{5}{p}\right)=\left(\frac{p}{5}\right)$. Modulo $5$ the squares are $1^2=1$ and $2^2=4$, so $\left(\frac{p}{5}\right)=1$ if and only if $p\equiv 1$ or $p\equiv 4\equiv -1 \pmod 5$.</p>
+</div>
+
+<div class="box cor" data-title="the character of $-3$">
+  <p>If $p\gt 3$, then $\left(\frac{-3}{p}\right)=\left(\frac{p}{3}\right)$, that is, $-3$ is a residue modulo $p$ if and only if $p\equiv 1 \pmod 3$.</p>
+</div>
+<div class="box proof">
+  <p>$\left(\frac{-3}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{3}{p}\right)=(-1)^h\cdot(-1)^h\left(\frac{p}{3}\right)=\left(\frac{p}{3}\right)$.</p>
+</div>
+
+<p>Here are our results so far in one table ($p$ is any odd prime for which the statement makes sense):</p>
+<table class="compact">
+  <tr><th>$a$</th><th>$a$ is a residue mod $p$ if and only if</th></tr>
+  <tr><td>$-1$</td><td>$p\equiv 1 \pmod 4$</td></tr>
+  <tr><td>$2$</td><td>$p\equiv\pm1 \pmod 8$</td></tr>
+  <tr><td>$-2$</td><td>$p\equiv 1, 3 \pmod 8$</td></tr>
+  <tr><td>$3$</td><td>$p\equiv\pm1 \pmod{12}$</td></tr>
+  <tr><td>$-3$</td><td>$p\equiv 1 \pmod 3$</td></tr>
+  <tr><td>$5$</td><td>$p\equiv\pm1 \pmod 5$</td></tr>
+</table>
+
+<div class="box method" data-title="computing the Legendre symbol">
+  <ol>
+    <li><strong>Reduce:</strong> replace $a$ by its remainder mod $p$ (or by a congruent number of small absolute value).</li>
+    <li><strong>Factor:</strong> split the symbol using multiplicativity; drop square factors; handle the factors $-1$ and $2$ with the supplementary laws.</li>
+    <li><strong>Flip:</strong> for every odd prime factor $q$, $\left(\frac{q}{p}\right)=\pm\left(\frac{p}{q}\right)$, where the sign is decided by the remainders mod $4$.</li>
+    <li><strong>Repeat</strong> until you reach known values. The numbers get smaller in every round, as in the Euclidean algorithm.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="is $79$ a square modulo $101$?">
+  <p>Both numbers are prime and $101\equiv 1 \pmod 4$, so we can flip without changing the sign:
+  $$\begin{aligned}\left(\frac{79}{101}\right)&=\left(\frac{101}{79}\right)=\left(\frac{22}{79}\right)\\ &=\left(\frac{2}{79}\right)\left(\frac{11}{79}\right).\end{aligned}$$
+  Since $79=8\cdot 9+7\equiv 7 \pmod 8$, we have $\left(\frac{2}{79}\right)=1$. Both $11$ and $79$ leave remainder $3$ mod $4$, so this time the sign changes:
+  $$\begin{aligned}\left(\frac{11}{79}\right)&=-\left(\frac{79}{11}\right)=-\left(\frac{2}{11}\right)\\ &=-(-1)=1,\end{aligned}$$
+  since $79=7\cdot 11+2$ and $11\equiv 3 \pmod 8$. Altogether $\left(\frac{79}{101}\right)=1$: there is a solution. (The theorem does not give the root, but it can be checked afterward: $33^2=1089=10\cdot 101+79$.)</p>
+</div>
+
+<h2>Which Primes Are Sums of Two Squares?</h2>
+
+<div class="box thm" data-title="Fermat's two-squares theorem">
+  <p>A prime $p$ can be written in the form $p=x^2+y^2$ (with integers $x, y$) if and only if $p=2$ or $p\equiv 1 \pmod 4$.</p>
+</div>
+
+<p><strong>How could we come up with this?</strong> If $p\equiv 1 \pmod 4$, then there is an $a$ with $a^2\equiv -1$. If we find numbers $x, y$ with $y\equiv ax$, then $y^2\equiv a^2x^2\equiv -x^2$, that is, $p\mid x^2+y^2$. So it is easy to write a <em>multiple</em> of $p$ as a sum of two squares (e.g., $x=1$, $y=a$). The trick is to make $x$ and $y$ <em>small</em>: if $x^2+y^2\lt 2p$, then the sum can only be $p$ itself. The pigeonhole principle is the right tool for finding small $x$ and $y$.</p>
+
+<div class="box lemma" data-title="Thue's lemma">
+  <p>Let $p$ be a prime and $p\nmid a$. Then there exist integers $x, y$ such that
+  $$\begin{gathered}0\lt|x|\lt\sqrt p,\qquad 0\lt|y|\lt\sqrt p,\\ ax\equiv y \pmod p.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Let $m=\lfloor\sqrt p\rfloor$. Since $p$ is prime, it is not a perfect square, so $m\lt\sqrt p\lt m+1$ and $(m+1)^2\gt p$. Consider the numbers $au-v$, where $u, v\in\{0, 1, \dots, m\}$. There are $(m+1)^2\gt p$ such pairs, but only $p$ residue classes. By the <a href="../6/6-combinatorics-03.html">pigeonhole principle</a> there are two different pairs $(u_1, v_1)\ne(u_2, v_2)$ with
+  $$au_1-v_1\equiv au_2-v_2 \pmod p.$$
+  Let $x=u_1-u_2$ and $y=v_1-v_2$. Then $ax\equiv y$, and $|x|, |y|\le m\lt\sqrt p$.</p>
+  <p>Neither of them is $0$. If $x=0$, then $y\equiv 0$, and since $|y|\lt p$, we get $y=0$, so the two pairs would be the same. If $y=0$, then $ax\equiv 0$, and since $p\nmid a$, we get $p\mid x$, hence $x=0$ because $|x|\lt p$—which we have already ruled out.</p>
+</div>
+
+<div class="box proof" data-title="proof of Fermat's theorem">
+  <p><em>Necessity.</em> If $p$ is odd and $p=x^2+y^2$, then, since squares leave remainder $0$ or $1$ mod $4$ and exactly one of the two squares is odd, $p\equiv 0+1=1 \pmod 4$.</p>
+  <p><em>Sufficiency.</em> For $p=2$ we have $2=1^2+1^2$. Now let $p\equiv 1 \pmod 4$. By the character of $-1$ there is an $a$ with $a^2\equiv -1$; clearly $p\nmid a$. Thue's lemma gives numbers $x, y$ with $ax\equiv y$ and $0\lt|x|, |y|\lt\sqrt p$. Then
+  $$y^2\equiv a^2x^2\equiv -x^2,\quad\text{i.e.,}\quad p\mid x^2+y^2.$$
+  On the other hand, $0\lt x^2+y^2\lt p+p=2p$. Only one multiple of $p$ lies strictly between $0$ and $2p$: $p$ itself. Hence $x^2+y^2=p$.</p>
+</div>
+
+<p>The proof is constructive: if we know a root $a$, we find the representation after finitely many trials. In the figure below, the lattice points $(x,\,y)$ are those with $y\equiv ax \pmod p$. The dashed square is the region $|x|, |y|\lt\sqrt p$ of Thue's lemma, and the circle is the circle $x^2+y^2=p$. The (red) points inside the square other than the origin always lie on the circle.</p>
+
+<figure class="geo" data-bbox="-14,17.2,14,-15.2" data-hint="Drag the slider: you can choose among primes of the form 4k + 1.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const PR = [5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113];
+    const sp = b.create('slider', [[-13, 15.8], [-6, 15.8], [0, 10, 13]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    let cache = {p: 0};
+    const D = () => {
+      const p = PR[Math.round(sp.Value())];
+      if (cache.p === p) return cache;
+      let a = 1; while ((a * a + 1) % p !== 0) a++;
+      const sq = Math.sqrt(p), W = 2.5 * sq, pts = [];
+      let sol = null;
+      for (let x = -Math.floor(W); x <= Math.floor(W); x++) {
+        let r0 = ((a * x) % p + p) % p;
+        for (let y = r0 - 4 * p; y <= r0 + 4 * p; y += p) {
+          if (Math.abs(y) <= W) {
+            const ins = x !== 0 && Math.abs(x) < sq && Math.abs(y) < sq;
+            pts.push([x, y, ins]);
+            if (ins && x > 0 && !sol) sol = [x, y];
+          }
+        }
+      }
+      cache = {p, a, s: 5 / sq, pts, sol};
+      return cache;
+    };
+    b.create('segment', [[-13.5, 0], [13.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[0, -13.5], [0, 13.5]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('polygon', [[-5, -5], [5, -5], [5, 5], [-5, 5]], {...fx, fillColor: C.orange, fillOpacity: C.fill * 0.6,
+      borders: {strokeColor: C.orange, dash: 2, strokeWidth: 1.5, fixed: true, highlight: false}, vertices: {visible: false}});
+    b.create('circle', [[0, 0], 5], {...fx, strokeColor: C.purple, strokeWidth: 2});
+    for (let i = 0; i < 120; i++) {
+      const g = () => D().pts[i];
+      const c = () => g() && g()[2] ? C.red : C.blue;
+      b.create('point', [() => g() ? g()[0] * D().s : 0, () => g() ? g()[1] * D().s : 0], {...fx, name: '',
+        size: () => g() && g()[2] ? 5 : 3, strokeColor: c, fillColor: c, visible: () => !!g()});
+    }
+    b.create('text', [-5.4, 15.8, () => 'p = ' + D().p + ',  a = ' + D().a + '  (' + D().a + '² + 1 = ' + (D().a * D().a + 1) + ')'],
+      {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-13.6, -14.3, () => { const s = D().sol; return s ? ('x = ' + s[0] + ', y = ' + s[1] + ':   ' + s[0] + '² + ' + (s[1] < 0 ? '(' + s[1] + ')' : s[1]) + '² = ' + (s[0] * s[0] + s[1] * s[1])).replace(/-/g, '−') : ''; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>The blue points are the lattice points $(x,\,y)$ satisfying $y\equiv ax \pmod p$, where $a^2\equiv -1$ (the zoom makes the square the same size for every $p$). The orange square is the region $|x|, |y|\lt\sqrt p$, and the purple circle is the circle $x^2+y^2=p$. The nonzero lattice points inside the square (red) all lie on the circle: they give the representation $p=x^2+y^2$. Notice also that the blue points form a rotated square lattice whose cells have area $p$: the “density” of the lattice is $1/p$, so we expect the square of area $4p$ to contain a lattice point other than $0$—and Thue's lemma proves this with the pigeonhole principle.</figcaption>
+</figure>
+
+<div class="box example" data-title="splitting $97$ following the proof">
+  <p>Modulo $97$, a square root of $-1$ is $a=22$, because $22^2+1=485=5\cdot 97$. Here $m=\lfloor\sqrt{97}\rfloor=9$. We look for $1\le x\le 9$ such that the least absolute residue of $22x$ has absolute value at most $9$:
+  $$\begin{gathered}22\cdot 1=22,\quad 22\cdot 2=44,\\ 22\cdot 3\equiv -31,\quad 22\cdot 4=88\equiv -9.\end{gathered}$$
+  So $x=4$, $y=-9$, and $4^2+9^2=16+81=97$. ✓</p>
+</div>
+
+<details class="more"><summary>Going further: which integers are sums of two squares?</summary>
+  <p>By the Brahmagupta–Fibonacci identity (which can be checked by expanding)
+  $$(a^2+b^2)(c^2+d^2)=(ac-bd)^2+(ad+bc)^2,$$
+  the product of two sums of two squares is again a sum of two squares. From this, Fermat's theorem, and the corollary $p\equiv 3 \pmod 4$, $p\mid x^2+y^2\Rightarrow p\mid x, y$, it follows that an integer $n\ge 1$ can be written as a sum of two squares if and only if every prime of the form $4k+3$ appears with an <em>even</em> exponent in its prime factorization. For example, $45=3^2\cdot 5=3^2+6^2$, but $21=3\cdot 7$ is not a sum of two squares.</p>
+  <p>Thue's lemma also works for other forms. Using the characters of $-2$ and $-3$, one proves in the same way that $p=x^2+2y^2\iff p=2$ or $p\equiv 1, 3 \pmod 8$, and $p=x^2+3y^2\iff p=3$ or $p\equiv 1 \pmod 3$ (the first one is among the problems). In the second case Thue's lemma gives $p\mid x^2+3y^2\lt 4p$, so the sum is $p$, $2p$, or $3p$. The case $2p$ can be ruled out modulo $4$: if $x$ and $y$ have the same parity, $x^2+3y^2$ is divisible by $4$; otherwise it is odd. In the case $3p$ we have $3\mid x$, and the substitution $x=3z$ gives $y^2+3z^2=p$.</p>
+</details>
+
+<div class="box history">
+  <p>Fermat stated the two-squares theorem, without proof, in a letter to Mersenne written at Christmas 1640; the first proof was published by Euler around 1749, using infinite descent. Euler's criterion is also due to him, while the notation $\left(\frac{a}{p}\right)$ was introduced by Adrien-Marie Legendre in 1798. Carl Friedrich Gauss proved the reciprocity law in 1796, at the age of eighteen, and gave eight different proofs of it over his lifetime; today more than two hundred are known. The lattice-point proof is due to Gotthold Eisenstein (1844), who died young and whose work Gauss held in high esteem. Thue's lemma was published by the Norwegian mathematician Axel Thue in 1902, and in 1990 Don Zagier gave a “one-sentence” proof of the two-squares theorem.</p>
+</div>
+
+<h2>Olympiad Problems</h2>
+
+<div class="box example" data-title="IMO 2008/3">
+  <p><strong>Problem.</strong> Prove that there are infinitely many positive integers $n$ such that $n^2+1$ has a prime divisor greater than $2n+\sqrt{2n}$.</p>
+  <p><strong>How could we come up with this?</strong> Reverse the point of view: instead of starting from $n$, start from a prime $p\equiv 1 \pmod 4$ and look for a suitable $n$! The congruence $n^2\equiv -1$ has two solutions, $n$ and $p-n$; the smaller one is at most $\frac{p-1}{2}$. So $p\gt 2n$ comes for free. For the extra “margin” of $\sqrt{2n}$ we need to show that $p$ cannot be <em>too close</em> to $2n$.</p>
+  <p><strong>Solution.</strong> Let $p\gt 20$ be any prime of the form $4k+1$ (there are infinitely many). By the character of $-1$, there is an $x$ with $x^2\equiv -1 \pmod p$. One of the residues $x$ and $p-x$ lies in the set $\{1, \dots, \frac{p-1}{2}\}$; call it $n$. Then $p\mid n^2+1$ and $2n\le p-1$. Let $k=p-2n\ge 1$. Then
+  $$4n^2+4=(p-k)^2+4\equiv k^2+4 \pmod p,$$
+  and the left side is divisible by $p$, so $p\mid k^2+4$. Since $k^2+4\gt 0$, this gives $k^2+4\ge p$, that is, $k\ge\sqrt{p-4}$.</p>
+  <p>If $k\le 4$, then $p\le k^2+4\le 20$; hence $k\ge 5$, and so $p-4=2n+k-4\gt 2n$. Putting it all together:
+  $$p=2n+k\ge 2n+\sqrt{p-4}\gt 2n+\sqrt{2n}.$$
+  Finally, infinitely many of the values $n$ obtained are distinct: $p\mid n^2+1$ implies $n^2+1\ge p$, so $n\to\infty$ as $p\to\infty$.</p>
+  <p><em>Check:</em> $p=29$, $x=12$ ($144+1=5\cdot 29$), $n=12$, $k=5$, $k^2+4=29$. Indeed $29\gt 24+\sqrt{24}\approx 28.9$.</p>
+  <p><em>Grading note.</em> A common mistake is to produce only one $n$, or not to justify why we get infinitely many <em>distinct</em> values of $n$. Careful handling of the case $k\gt 4$ also earns points: the inequality $\sqrt{p-4}\gt\sqrt{2n}$ is not self-evident.</p>
+</div>
+
+<div class="box example" data-title="ISL 1998 N5">
+  <p><strong>Problem.</strong> Find all positive integers $n$ for which there exists an integer $m$ such that $2^n-1\mid m^2+9$.</p>
+  <p><strong>How could we come up with this?</strong> Try small cases! $n=1$: $1$ divides everything. $n=2$: $3\mid 3^2+9$. $n=3$: $7\mid m^2+9$ would mean $m^2\equiv -2 \pmod 7$, but $7\equiv 7 \pmod 8$, so $\left(\frac{-2}{7}\right)=-1$. $n=4$: $15\mid 6^2+9=45$. $n=5$: $31\mid m^2+9$ would imply $31\mid 3$, since $31\equiv 3 \pmod 4$. $n=6$: $7\mid 63$, so this fails because of $n=3$. Conjecture: exactly the powers of $2$ work. The key is the form: $m^2+9=m^2+3^2$ is a <em>sum of two squares</em>, so the character of $-1$ severely restricts its prime divisors of the form $4k+3$.</p>
+  <p><strong>Solution.</strong> The answer: $n=2^k$ ($k\ge 0$).</p>
+  <p><em>Necessity.</em> Suppose $n$ has an odd divisor $d\ge 3$, $n=de$. With $x=2^d$ we have $2^n-1=x^e-1$, which is divisible by $x-1=2^d-1$. Since $d\ge 2$, the number $2^d-1$ leaves remainder $3$ mod $4$, so (a product of numbers of the form $4k+1$ is of the form $4k+1$) it has a prime divisor $q\equiv 3 \pmod 4$. This $q$ is not $3$: since $d$ is odd, $2^d\equiv(-1)^d=-1 \pmod 3$, and $2^d-1\equiv -2\equiv 1 \pmod 3$. Now $q\mid 2^n-1\mid m^2+3^2$, and by part 2 of the corollary <em>prime divisors of $x^2+y^2$</em>, $q\mid 3$. This is a contradiction, so $n$ has no odd divisor greater than $1$, that is, $n$ is a power of $2$.</p>
+  <p><em>Sufficiency.</em> The case $n=1$ is trivial. Let $n=2^k$ with $k\ge 1$, and let $F_i=2^{2^i}+1$. Applying the identity $a^2-1=(a-1)(a+1)$ repeatedly gives
+  $$2^{2^k}-1=F_0F_1\cdots F_{k-1}.$$
+  The Fermat numbers are pairwise relatively prime: by the same identity $F_0F_1\cdots F_{j-1}=F_j-2$, so a common divisor of $F_i$ and $F_j$ ($i\lt j$) divides $2$, but both are odd. We look for a suitable residue modulus by modulus:</p>
+  <ul>
+    <li>$F_0=3$: $m\equiv 0 \pmod 3$ works, since $3\mid 9$.</li>
+    <li>$F_i$, $i\ge 1$: let $c=2^{2^{i-1}}$. Then $c^2=2^{2^i}\equiv -1 \pmod{F_i}$, so for $m\equiv 3c$ we get $m^2+9\equiv 9(c^2+1)\equiv 0 \pmod{F_i}$.</li>
+  </ul>
+  <p>The moduli are pairwise relatively prime, so by the <a href="../6/6-number-theory-03.html">Chinese remainder theorem</a> there is an $m$ satisfying all the conditions at once. Then every $F_i$ divides $m^2+9$, and since they are pairwise relatively prime, their product $2^n-1$ divides it as well.</p>
+  <p><em>Check:</em> $n=4$, $15=3\cdot 5$. Here $m\equiv 0 \pmod 3$ and $m\equiv 3\cdot 2=6\equiv 1 \pmod 5$, so $m=6$, and indeed $15\mid 45$.</p>
+  <p><em>Grading note.</em> Full credit requires both directions. In the necessity part, the decisive step is justifying that the prime $q\equiv 3 \pmod 4$ we found is not $3$; without it the argument is wrong, since $3$ really can divide $m^2+9$. In the sufficiency part, you must state that the Fermat numbers are pairwise relatively prime—both the Chinese remainder theorem and the divisibility by the product depend on it.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the cases $p\mid a$ and $p=2$">
+  <p>$0$ is neither a residue nor a nonresidue: $\left(\frac{0}{p}\right)=0$. Euler's criterion, Gauss's lemma, and Thue's lemma all require $p\nmid a$. The case $p=2$ must be handled separately in every proof (expressions such as $(-1)^h$ and $h!$ are meaningless or give false statements there).</p>
+</div>
+<div class="box warn" data-title="do not flip a composite number">
+  <p>The reciprocity law is about two distinct odd <em>primes</em>. The “step” $\left(\frac{22}{79}\right)=\left(\frac{79}{22}\right)$ is meaningless: $22$ is not prime, and we defined the Legendre symbol only with a prime “denominator.” First factor into primes ($22=2\cdot 11$), and then flip factor by factor.</p>
+</div>
+<div class="box warn" data-title="composite modulus">
+  <p>For a composite $n$, the question “is it a square modulo $n$?” is not decided by the product of the symbols for the prime factors. For example, $\left(\frac{2}{3}\right)\left(\frac{2}{5}\right)=(-1)(-1)=1$, but $2$ is not a square modulo $15$ (it is not even a square modulo $3$). The correct statement: $a$ is a square modulo $pq$ (for two distinct primes not dividing $a$) if and only if it is a square both modulo $p$ and modulo $q$—this is the Chinese remainder theorem.</p>
+</div>
+<div class="box warn" data-title="the wrong residue system in Gauss's lemma">
+  <p>In Gauss's lemma we count the negative ones among the <em>least absolute</em> residues, and we look only at the multiples $k=1, \dots, h$, not at all $p-1$ of them. If you work with the residues $0, \dots, p-1$, then instead of the “negative” residues you must count those “greater than $h$.”</p>
+</div>
+<div class="box warn" data-title="product of nonresidues">
+  <p>The product of two nonresidues is a <strong>residue</strong> (just as the product of two negative numbers is positive), not a nonresidue. This is often gotten wrong when you have to decide what you get by multiplying by a “nonresidue.”</p>
+</div>
+<div class="box warn" data-title="the strict inequalities in Thue's lemma">
+  <p>In Thue's lemma, $x$ and $y$ are signed: they can be negative (in the example with $97$, $y=-9$). In the proof it is essential that $p$ is not a perfect square, so $m\lt\sqrt p$, and therefore $x^2+y^2\lt 2p$ strictly. If the modulus is a composite $n$ instead of $p$, then neither the existence of a root $a^2\equiv -1$ nor the conclusion $x^2+y^2\lt 2n\Rightarrow x^2+y^2=n$ is automatic.</p>
+</div>
+
+<h2>Writing Up a Full-Credit Solution</h2>
+<div class="box method" data-title="how to write up an argument with quadratic residues">
+  <ol>
+    <li><strong>State the hypotheses.</strong> Write down that $p$ is an odd prime and $p\nmid a$ (or handle the cases $p=2$ and $p\mid a$ separately). Graders take off points if these are missing, even when the case is trivial.</li>
+    <li><strong>Name the theorem.</strong> Euler's criterion, the characters of $-1$ and $2$, the reciprocity law, and Fermat's two-squares theorem are well known; you may cite them without proof, but precisely and by name. The formulas for $\left(\frac{3}{p}\right)$, $\left(\frac{-3}{p}\right)$, and $\left(\frac{5}{p}\right)$ are worth deriving from reciprocity in two lines.</li>
+    <li><strong>State the “$\pm 1$ congruent, hence equal” step.</strong> For example: “$a^h\equiv -1$ and $a^h\equiv 1$ cannot both hold, because $p\gt 2$.”</li>
+    <li><strong>Justify the existence of the prime divisor.</strong> “The number $4x-1$ leaves remainder $3$ when divided by $4$, so it has a prime divisor of the form $4k+3$”—this needs one sentence: a product of numbers of the form $4k+1$ is again of the form $4k+1$.</li>
+    <li><strong>In bounds, strictness matters.</strong> In a Thue-type argument, write it out: $0\lt x^2+y^2\lt 2p$, hence $x^2+y^2=p$.</li>
+  </ol>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>List the quadratic residues modulo $13$ (among the numbers $1, \dots, 12$). Separate the numbers with semicolons.</p>
+  <div class="check" data-type="set" data-answer="1;3;4;9;10;12"></div>
+  <details class="solution"><p>It is enough to compute the squares $1^2, \dots, 6^2$: $1, 4, 9, 16\equiv 3, 25\equiv 12, 36\equiv 10$. So the quadratic residues are $1, 3, 4, 9, 10, 12$—six of them, as the theorem promises ($h=6$). Since $13\equiv 1 \pmod 4$, $-1\equiv 12$ is among them, and the set is closed under the reflection $a\mapsto 13-a$.</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of the following primes can divide a number of the form $n^2+1$? (There is more than one correct answer.)</p>
+  <ul class="mc">
+    <li data-correct>$2$</li>
+    <li>$3$</li>
+    <li data-correct>$5$</li>
+    <li>$7$</li>
+    <li data-correct>$13$</li>
+    <li>$19$</li>
+    <li data-correct>$29$</li>
+  </ul>
+  <details class="solution"><p>An odd prime $p$ divides some $n^2+1$ if and only if $-1$ is a quadratic residue modulo $p$, that is, $p\equiv 1 \pmod 4$: this holds for $5, 13, 29$ (for example, $2^2+1=5$, $5^2+1=26$, $12^2+1=145=5\cdot 29$). The prime $2$ also works: $1^2+1=2$. The primes $3, 7, 19$ are all of the form $4k+3$, and they never divide $n^2+1$.</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Find the value $\mu$ from Gauss's lemma for $p=17$ and $a=3$. What is $\left(\frac{3}{17}\right)$? (Enter the value of $\mu$.)</p>
+  <div class="check" data-answer="3" data-label="$\mu=$"></div>
+  <details class="solution"><p>Here $h=8$. The least absolute residues of $3, 6, 9, 12, 15, 18, 21, 24$ modulo $17$ are
+  $$3,\ 6,\ -8,\ -5,\ -2,\ 1,\ 4,\ 7.$$
+  Three of them are negative, so $\mu=3$ and $\left(\frac{3}{17}\right)=-1$. Check with reciprocity: $17\equiv 5 \pmod{12}$, so it is indeed a nonresidue. (In absolute value we get $3, 6, 8, 5, 2, 1, 4, 7$: a permutation of $1, \dots, 8$.)</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>The number $199$ is prime. Compute $\left(\frac{105}{199}\right)$.</p>
+  <div class="check" data-answer="-1"></div>
+  <details class="hint"><p>$105=3\cdot 5\cdot 7$. Use the characters of $3$ and $5$, and reciprocity for $7$!</p></details>
+  <details class="solution"><p>By multiplicativity, $\left(\frac{105}{199}\right)=\left(\frac{3}{199}\right)\left(\frac{5}{199}\right)\left(\frac{7}{199}\right)$.</p>
+  <ul>
+    <li>$199=16\cdot 12+7$, so $199\equiv 7 \pmod{12}$, not $\pm1$: $\left(\frac{3}{199}\right)=-1$.</li>
+    <li>$199\equiv 4\equiv -1 \pmod 5$: $\left(\frac{5}{199}\right)=1$.</li>
+    <li>$7\equiv 199\equiv 3 \pmod 4$, so $\left(\frac{7}{199}\right)=-\left(\frac{199}{7}\right)=-\left(\frac{3}{7}\right)$, since $199=28\cdot 7+3$. Since $7\equiv 7 \pmod{12}$, $\left(\frac{3}{7}\right)=-1$ (indeed, the squares modulo $7$ are $1, 2, 4$). Hence $\left(\frac{7}{199}\right)=1$.</li>
+  </ul>
+  <p>The product is $(-1)\cdot 1\cdot 1=-1$: $105$ is a quadratic nonresidue modulo $199$.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Solve the congruence $x^2+x+3\equiv 0 \pmod{37}$. Give the solutions from among the numbers $0, 1, \dots, 36$, separated by semicolons.</p>
+  <div class="check" data-type="set" data-answer="13;23"></div>
+  <details class="hint"><p>Multiply by $4$: $(2x+1)^2\equiv D$. Instead of $D$, look for a perfect square congruent to it among the numbers $D+37k$!</p></details>
+  <details class="solution"><p>Multiplying by $4$ gives $(2x+1)^2\equiv 1-12=-11\equiv 26 \pmod{37}$. Among the numbers $26, 63, 100$, the number $100=10^2$ is a perfect square, so $(2x+1)^2\equiv 10^2$ and $2x+1\equiv\pm 10$.</p>
+  <ul>
+    <li>$2x\equiv 9$: the inverse of $2$ is $19$ ($2\cdot 19=38\equiv 1$), so $x\equiv 9\cdot 19=171=4\cdot 37+23\equiv 23$.</li>
+    <li>$2x\equiv -11\equiv 26$: $x\equiv 13$.</li>
+  </ul>
+  <p>Check: $13^2+13+3=185=5\cdot 37$, $23^2+23+3=555=15\cdot 37$. The solutions are $x\equiv 13$ and $x\equiv 23$. (The number of solutions is $1+\left(\frac{26}{37}\right)=2$, as expected.)</p></details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Let $p\gt 3$ be a prime. Prove that the sum of the quadratic residues among $1, 2, \dots, p-1$ is divisible by $p$. Is the same true for the sum of the nonresidues?</p>
+  <details class="hint"><p>The residues are exactly the remainders of $1^2, \dots, h^2$. What is $1^2+\dots+h^2$?</p></details>
+  <details class="solution"><p>The quadratic residues are the (distinct) remainders of the numbers $1^2, 2^2, \dots, h^2$, so their sum is congruent modulo $p$ to
+  $$\sum_{k=1}^h k^2=\frac{h(h+1)(2h+1)}{6}=\frac{h(h+1)\,p}{6}$$
+  (since $2h+1=p$). This is an integer, so $6\mid h(h+1)p$; since $p\gt 3$ is prime, $\gcd(6,\,p)=1$, so $6\mid h(h+1)$, and the sum equals $p\cdot\frac{h(h+1)}{6}$, which is divisible by $p$.</p>
+  <p>The sum of the nonresidues is $\bigl(1+2+\dots+(p-1)\bigr)$ minus the sum of the residues; the first term is $\frac{(p-1)p}{2}$, which is also divisible by $p$. So yes, the sum of the nonresidues is divisible by $p$ as well. (For $p=3$ this is false: the residue is $1$ and the nonresidue is $2$.)</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Prove that every prime divisor of $n^2+n+1$ ($n$ an integer) is either $3$ or of the form $3k+1$. Using this, prove that there are infinitely many primes of the form $3k+1$.</p>
+  <details class="hint"><p>$4(n^2+n+1)=(2n+1)^2+3$. Use the character of $-3$!</p></details>
+  <details class="solution"><p>Let $p\mid n^2+n+1$ be a prime. Since $n^2+n=n(n+1)$ is even, $n^2+n+1$ is odd, so $p\ne 2$. If $p=3$, we are done. If $p\gt 3$, then $p\mid 4(n^2+n+1)=(2n+1)^2+3$, that is, $(2n+1)^2\equiv -3$. Here $p\nmid 2n+1$ (otherwise $p\mid 3$), so $-3$ is a quadratic residue modulo $p$, and by the character of $-3$, $p\equiv 1 \pmod 3$.</p>
+  <p>If there were only finitely many primes of the form $3k+1$, say $p_1, \dots, p_r$, let $n=3p_1\cdots p_r$. Then $N=n^2+n+1\gt 1$ is divisible neither by $3$ nor by any $p_i$ (since $N\equiv 1$ modulo each of them). So some prime divisor of $N$ is of the form $3k+1$ but is not on the list—a contradiction.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="competition">
+  <p>Prove that the equation $y^2=x^3+7$ has no integer solutions. (after V.-A. Lebesgue, 1869)</p>
+  <details class="hint"><p>First show that $x$ is odd. Then write $y^2+1=x^3+8$ and factor the right side!</p></details>
+  <details class="solution"><p>If $x$ is even, then $x^3\equiv 0 \pmod 8$, so $y^2\equiv 7 \pmod 8$, whereas squares can only leave remainders $0, 1, 4$ modulo $8$. Hence $x$ is odd (and then $y$ is even).</p>
+  <p>Rewrite: $y^2+1=x^3+8=(x+2)(x^2-2x+4)$. Here $x^2-2x+4=(x-1)^2+3$, and $x$ is odd, so $(x-1)^2\equiv 0 \pmod 4$, hence $x^2-2x+4\equiv 3 \pmod 4$. This number is positive, and since a product of numbers of the form $4k+1$ is of the form $4k+1$, it has a prime divisor $q\equiv 3 \pmod 4$. Then $q\mid y^2+1$, which is impossible because $-1$ is not a quadratic residue modulo $q$. This is a contradiction, so there is no solution.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that $2^n+1$ ($n\ge 1$) has no prime divisor of the form $8k+7$.</p>
+  <details class="hint"><p>Split into the cases $n$ even and $n$ odd! For odd $n$, $2\cdot 2^n$ is a perfect square.</p></details>
+  <details class="solution"><p>Let $p\mid 2^n+1$; then $p$ is odd. If $n=2m$ is even, then $(2^m)^2\equiv -1 \pmod p$, so $\left(\frac{-1}{p}\right)=1$ and $p\equiv 1 \pmod 4$. If $n=2m+1$ is odd, then $2^{n+1}=(2^{m+1})^2$ and $2^{n+1}=2\cdot 2^n\equiv -2 \pmod p$, so $\left(\frac{-2}{p}\right)=1$, that is, $p\equiv 1$ or $3 \pmod 8$. In neither case can $p\equiv 7 \pmod 8$ (a number of the form $8k+7$ leaves remainder $3$ when divided by $4$).</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="competition">
+  <p>Prove that for every prime $p$ there exist integers $x, y$ such that $p\mid x^2+y^2+1$. (This is one of the key lemmas in the proof of Lagrange's four-square theorem.)</p>
+  <details class="hint"><p>How many distinct residues do the numbers $x^2$ and the numbers $-1-y^2$ take when $x, y\in\{0, 1, \dots, h\}$?</p></details>
+  <details class="solution"><p>For $p=2$, $x=1$, $y=0$ works. Let $p$ be odd. The numbers $x^2$ for $x=0, 1, \dots, h$ give $h+1$ distinct residues ($0$ and the $h$ quadratic residues). Likewise, the numbers $-1-y^2$ for $y=0, \dots, h$ give $h+1$ distinct residues (a fixed number minus distinct residues). Altogether we have $2(h+1)=p+1\gt p$ residues, so by the pigeonhole principle the two sets cannot be disjoint: there are $x$ and $y$ with $x^2\equiv -1-y^2$, that is, $p\mid x^2+y^2+1$.</p>
+  <p><em>Remark:</em> if $p\equiv 1 \pmod 4$, we can even take $y=0$; the interesting case is $p\equiv 3 \pmod 4$, when $-1$ is a nonresidue but can still be written as the negative of a sum of two squares.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="proof">
+  <p>Prove that the representation of a prime $p\equiv 1 \pmod 4$ as a sum of two squares is essentially unique: if $p=a^2+b^2=c^2+d^2$, where $a, b, c, d$ are positive integers, then $\{a, b\}=\{c, d\}$.</p>
+  <details class="hint"><p>Show that $p\mid (ac-bd)(ac+bd)$, and use the identities $(ac+bd)^2+(ad-bc)^2=p^2$ and $(ac-bd)^2+(ad+bc)^2=p^2$!</p></details>
+  <details class="solution"><p>First, $\gcd(a,\,b)=1$, because for a common divisor $t$ we have $t^2\mid p$, so $t=1$. Likewise $\gcd(c,\,d)=1$. Furthermore,
+  $$\begin{aligned}a^2c^2-b^2d^2&=c^2(a^2+b^2)-b^2(c^2+d^2)\\ &=p(c^2-b^2),\end{aligned}$$
+  so $p\mid(ac-bd)(ac+bd)$, and $p$ divides one of the factors. Expanding shows that both left sides below equal $(a^2+b^2)(c^2+d^2)$:
+  $$\begin{aligned}(ac+bd)^2+(ad-bc)^2&=p^2,\\ (ac-bd)^2+(ad+bc)^2&=p^2.\end{aligned}$$</p>
+  <p><em>Case 1: $p\mid ac+bd$.</em> Since $0\lt ac+bd$ and $(ac+bd)^2\le p^2$, the only possibility is $ac+bd=p$. Then $(ad-bc)^2=0$, that is, $ad=bc$. Since $\gcd(a,\,b)=1$ and $a\mid bc$, we get $a\mid c$; likewise $c\mid a$ (since $c\mid ad$ and $\gcd(c,\,d)=1$). So $a=c$, and $b=d$.</p>
+  <p><em>Case 2: $p\mid ac-bd$.</em> Here $0\lt ac\lt p$ and $0\lt bd\lt p$ (e.g., $a^2\lt p$ and $c^2\lt p$ give $ac\lt p$), so $|ac-bd|\lt p$, hence $ac=bd$. Then $a\mid bd$ and $\gcd(a,\,b)=1$, so $a\mid d$; and $d\mid ac$ and $\gcd(d,\,c)=1$, so $d\mid a$. Hence $a=d$ and $b=c$.</p>
+  <p>In both cases $\{a, b\}=\{c, d\}$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that a prime $p$ can be written in the form $p=x^2+2y^2$ (with integers $x, y$) if and only if $p=2$ or $p\equiv 1, 3 \pmod 8$.</p>
+  <details class="hint"><p>One direction is a computation modulo $8$. For the other, follow the proof of Fermat's theorem using the character of $-2$; be careful, this time $x^2+2y^2\lt 3p$!</p></details>
+  <details class="solution"><p><em>Necessity.</em> If $p$ is odd and $p=x^2+2y^2$, then $x$ is odd, $x^2\equiv 1 \pmod 8$, and $2y^2\equiv 0$ (if $y$ is even) or $2y^2\equiv 2 \pmod 8$ (if $y$ is odd). So $p\equiv 1$ or $3 \pmod 8$.</p>
+  <p><em>Sufficiency.</em> For $p=2$ we have $2=0^2+2\cdot 1^2$. If $p\equiv 1, 3 \pmod 8$, then $\left(\frac{-2}{p}\right)=1$, so there is an $a$ with $a^2\equiv -2$. Thue's lemma gives numbers with $0\lt|x|, |y|\lt\sqrt p$ and $ax\equiv y$. Then $y^2\equiv a^2x^2\equiv -2x^2$, that is, $p\mid y^2+2x^2$, and
+  $$0\lt y^2+2x^2\lt p+2p=3p.$$
+  So $y^2+2x^2=p$ or $y^2+2x^2=2p$. In the first case we are done. In the second, $y$ is even, $y=2z$, and $4z^2+2x^2=2p$ gives $x^2+2z^2=p$. In both cases we have found the desired representation.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="IMO 1996/4">
+  <p>The positive integers $a$ and $b$ are such that the numbers $15a+16b$ and $16a-15b$ are both squares of positive integers. What is the least possible value that can be taken on by the smaller of these two squares?</p>
+  <div class="check" data-answer="231361"></div>
+  <details class="hint"><p>Let $15a+16b=r^2$ and $16a-15b=s^2$. Compute $r^4+s^4$, and factor the coefficient you get into primes!</p></details>
+  <details class="hint"><p>If $p\nmid s$ and $p\mid r^4+s^4$, then $u=(rs^{-1})^2$ is a quadratic residue with $u^2\equiv -1 \pmod p$. What does Euler's criterion say about this when $p=13$ or $p=37$?</p></details>
+  <details class="solution"><p>Let $15a+16b=r^2$ and $16a-15b=s^2$ ($r, s$ positive integers). Then the cross terms cancel:
+  $$\begin{aligned}r^4+s^4&=(15a+16b)^2+(16a-15b)^2\\ &=481\,(a^2+b^2),\end{aligned}$$
+  and $481=13\cdot 37$.</p>
+  <p><em>Claim:</em> if $p\in\{13, 37\}$ and $p\mid r^4+s^4$, then $p\mid r$ and $p\mid s$. If $p\mid s$, then $p\mid r^4$, so $p\mid r$. Suppose $p\nmid s$, and let $u\equiv(rs^{-1})^2$. Then $u^2\equiv r^4s^{-4}\equiv -1$, and $u$ is a quadratic residue (since it is a square and $p\nmid u$). By Euler's criterion,
+  $$1\equiv u^{\frac{p-1}{2}}=\bigl(u^2\bigr)^{\frac{p-1}{4}}\equiv(-1)^{\frac{p-1}{4}} \pmod p.$$
+  But $\frac{13-1}{4}=3$ and $\frac{37-1}{4}=9$ are odd, so the right side is $-1$, and $1\equiv -1$ is a contradiction ($p\gt 2$).</p>
+  <p>Hence $13\mid r, s$ and $37\mid r, s$, that is, $481\mid r$ and $481\mid s$. Since $r, s\gt 0$, both squares are at least $481^2=231{,}361$.</p>
+  <p>This value is attained: for $r=s=481$ we need $15a+16b=16a-15b$, that is, $a=31b$, and $15\cdot 31b+16b=481b=481^2$, so $b=481$ and $a=31\cdot 481=14{,}911$. Check: $16a-15b=(496-15)\cdot 481=481^2$. The required minimum is $481^2=231{,}361$.</p>
+  <p><em>Remark:</em> $13$ and $37$ are both of the form $8k+5$. The same argument shows that for $p\equiv 5 \pmod 8$, $-1$ is a residue but not a fourth power modulo $p$.</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="competition">
+  <p>Prove that there are infinitely many primes of the form $8k+7$.</p>
+  <details class="hint"><p>Consider the number $N=(4p_1\cdots p_r)^2-2$! What prime divisors can $\frac N2$ have?</p></details>
+  <details class="solution"><p>Suppose there are only finitely many: $p_1, \dots, p_r$ (there is at least one, e.g., $7$). Let $P=p_1\cdots p_r$ and $M=8P^2-1$; then $(4P)^2-2=2M$. The number $M$ is odd, and $M\equiv 7 \pmod 8$.</p>
+  <p>If $q$ is a prime divisor of $M$, then $q$ is odd and $(4P)^2\equiv 2 \pmod q$; also $q\nmid 4P$ (otherwise $q\mid 2$). So $\left(\frac{2}{q}\right)=1$, that is, $q\equiv\pm1 \pmod 8$. If every prime divisor of $M$ were $\equiv 1 \pmod 8$, then $M\equiv 1 \pmod 8$. Hence $M$ has a prime divisor $q\equiv 7 \pmod 8$. It cannot be any of the $p_i$, because $p_i\mid P$ gives $M\equiv -1 \pmod{p_i}$. Contradiction.</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="competition">
+  <p>Let $p\gt 3$ be a prime. How many $a\in\{1, 2, \dots, p-2\}$ are there such that both $a$ and $a+1$ are quadratic residues modulo $p$? Prove that the answer is
+  $$N=\frac{1}{4}\left(p-4-\left(\frac{-1}{p}\right)\right).$$
+  What is $N$ for $p=101$?</p>
+  <div class="check" data-answer="24" data-label="$N=$"></div>
+  <details class="hint"><p>The expression $\frac{1}{4}\bigl(1+\left(\frac{a}{p}\right)\bigr)\bigl(1+\left(\frac{a+1}{p}\right)\bigr)$ equals $1$ if both are residues and $0$ otherwise. For the sum of $\left(\frac{a(a+1)}{p}\right)$, write $a(a+1)=a^2(1+a^{-1})$ for $a\ne 0$!</p></details>
+  <details class="solution"><p>If $1\le a\le p-2$, then $p\nmid a$ and $p\nmid a+1$, so
+  $$\frac{1}{4}\Bigl(1+\left(\tfrac{a}{p}\right)\Bigr)\Bigl(1+\left(\tfrac{a+1}{p}\right)\Bigr)$$
+  equals $1$ if both numbers are residues and $0$ otherwise. Summing, $4N=S_0+S_1+S_2+S_3$, where</p>
+  <ul>
+    <li>$S_0=\sum_{a=1}^{p-2}1=p-2$;</li>
+    <li>$S_1=\sum_{a=1}^{p-2}\left(\frac{a}{p}\right)=0-\left(\frac{p-1}{p}\right)=-\left(\frac{-1}{p}\right)$ (the full sum is $0$, and only the term $a=p-1$ is missing);</li>
+    <li>$S_2=\sum_{a=1}^{p-2}\left(\frac{a+1}{p}\right)=\sum_{b=2}^{p-1}\left(\frac{b}{p}\right)=0-\left(\frac{1}{p}\right)=-1$;</li>
+    <li>$S_3=\sum_{a=1}^{p-2}\left(\frac{a(a+1)}{p}\right)$. The terms $a=0$ and $a=p-1$ are $0$, so the sum over $a=1, \dots, p-1$ is the same. If $p\nmid a$, then $a(a+1)=a^2\,(1+a^{-1})$, so $\left(\frac{a(a+1)}{p}\right)=\left(\frac{1+a^{-1}}{p}\right)$. As $a$ runs through the nonzero residues, so does $a^{-1}$, and $1+a^{-1}$ runs through every residue except $1$. Hence $S_3=0-\left(\frac{1}{p}\right)=-1$.</li>
+  </ul>
+  <p>Therefore $4N=p-2-\left(\frac{-1}{p}\right)-1-1=p-4-\left(\frac{-1}{p}\right)$. For $p=101\equiv 1 \pmod 4$ we get $N=\frac{101-4-1}{4}=24$.</p>
+  <p><em>A small check:</em> for $p=13$ we get $N=\frac{13-4-1}{4}=2$, and indeed among the residues $1, 3, 4, 9, 10, 12$ the two pairs of consecutive numbers are $(3, 4)$ and $(9, 10)$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Modulo $p$ (an odd prime), half of the nonzero residues are quadratic residues: exactly $1^2, \dots, h^2$, where $h=\frac{p-1}{2}$. With a primitive root: the elements of even index. The number of solutions of $x^2\equiv a$ is $1+\left(\frac{a}{p}\right)$.</li>
+    <li>The Legendre symbol is completely multiplicative: the product of two nonresidues is a residue.</li>
+    <li><strong>Euler's criterion:</strong> $a^{\frac{p-1}{2}}\equiv\left(\frac{a}{p}\right) \pmod p$ (provable with a primitive root or with Wilson's theorem).</li>
+    <li>$\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}}$: $-1$ is a residue exactly when $p\equiv 1 \pmod 4$; hence the odd prime divisors of $n^2+1$ are of the form $4k+1$.</li>
+    <li><strong>Gauss's lemma:</strong> $\left(\frac{a}{p}\right)=(-1)^\mu$, where $\mu$ is the number of negative least absolute residues among $a, 2a, \dots, ha$. From this, $\left(\frac{2}{p}\right)=1\iff p\equiv\pm1 \pmod 8$.</li>
+    <li><strong>Reciprocity:</strong> $\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}$. Consequences: $\left(\frac{3}{p}\right)=1\iff p\equiv\pm1 \pmod{12}$, $\left(\frac{5}{p}\right)=1\iff p\equiv\pm1 \pmod 5$, $\left(\frac{-3}{p}\right)=1\iff p\equiv 1 \pmod 3$.</li>
+    <li><strong>Fermat's two-squares theorem:</strong> $p=x^2+y^2\iff p=2$ or $p\equiv 1 \pmod 4$. Proof: $a^2\equiv -1$; Thue's lemma (the pigeonhole principle) gives small $x, y$ with $ax\equiv y$, and $0\lt x^2+y^2\lt 2p$.</li>
+    <li>Competition technique: the form of prime divisors is determined by a suitable polynomial ($n^2+1$, $n^2+n+1$, $n^2-2$) and the quadratic character; this yields unsolvability results and statements of the type “there are infinitely many primes of the form ….”</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

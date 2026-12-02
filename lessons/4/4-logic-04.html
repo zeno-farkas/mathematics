@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematical Induction</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-logic-04">
+<main class="lesson">
+
+<h1>Mathematical Induction</h1>
+<p class="lead">How can you prove a statement for infinitely many numbers—every positive integer—all at once, when checking them one by one would never end? Mathematical induction gives a precise method for this: it is enough to show that the statement is true for the first number, and that it is always “passed on” from each number to the next. In this lesson we use induction to prove summation formulas, divisibility statements, and inequalities, and we learn to recognize faulty induction “proofs.”</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Let’s compute the value of the expression $n^2 + n + 41$ for a few nonnegative integers $n$.</p>
+<table>
+  <thead><tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr></thead>
+  <tbody><tr><th>$n^2+n+41$</th><td>$41$</td><td>$43$</td><td>$47$</td><td>$53$</td><td>$61$</td><td>$71$</td><td>$83$</td></tr></tbody>
+</table>
+<p>They are all primes! We can keep going: for $n = 10$ we get $151$, for $n = 20$ we get $461$, for $n = 39$ we get $1601$—and indeed, for $n = 0, 1, 2, \ldots, 39$ all $40$ values are prime. After forty cases in a row, we would strongly believe that the expression <em>always</em> gives a prime. And yet for $n = 40$
+$$\begin{aligned}40^2 + 40 + 41 &= 40\cdot 40 + 40 + 40 + 1\\ &= 40 \cdot 42 + 1 = 41^2 = 1681,\end{aligned}$$
+which is not prime. Even forty examples prove nothing.</p>
+<p>You have already seen something like this with sequences: the chords joining points drawn on a circle (if no three chords pass through one point) divide the circle into $1, 2, 4, 8, 16$ regions, yet with $6$ points there are $31$ regions, not $32$ (<a href="../3/3-functions-05.html">Sequences: Rules and Formulas</a>). In the same lesson you also saw that a formula and a recursion can be shown to agree by a “chain reaction” argument: whatever is true for the first term and is always passed on to the next term is true for every term. In this lesson we make this argument precise—it is called <strong>mathematical induction</strong>.</p>
+
+<h2>The Domino Analogy</h2>
+<p>Imagine an infinitely long row of dominoes. When can we be sure that <em>every</em> domino falls? Two things are needed:</p>
+<ol>
+  <li><strong>The first domino falls</strong>—we push it.</li>
+  <li><strong>Whenever a domino falls, it knocks over the next one</strong>—the dominoes stand close enough to each other.</li>
+</ol>
+<p>If both hold, then the first knocks over the second, the second knocks over the third, and so on: no domino can be left standing. But if either condition is missing, the chain does not work. It is not enough for the dominoes to be well placed if nobody pushes the first one; and it is not enough to push the first one if somewhere the gap is too wide.</p>
+
+<figure class="geo wide" data-bbox="-0.3,6.1,13.7,-1.6" data-hint="Turn the two conditions off and on. With the inductive step turned off, move the position of the gap.">
+  <script type="text/geo">
+    const N = 10, w = 0.3, h = 2.2, GAP = 1.9, off = 100, rad = Math.PI / 180;
+    const cbStart = b.create('checkbox', [0, 5.3, ' base case'], {fixed: true, checked: true, fontSize: 15});
+    const cbStep = b.create('checkbox', [5.2, 5.3, ' inductive step'], {fixed: true, checked: true, fontSize: 15});
+    const s = b.create('slider', [[0.4, 4.1], [5.4, 4.1], [1, 5, 9]], {name: 'gap after', snapWidth: 1, precision: 0,
+      label: {fontSize: 14, strokeColor: C.fg}});
+    const g = () => Math.round(s.Value());
+    const start = () => cbStart.Value();
+    const step = () => cbStep.Value();
+    const xpos = (i) => i + (!step() && i > g() ? GAP : 0);
+    const fallen = (i) => start() && (step() || i <= g());
+    const theta = (i) => !fallen(i) ? 0 : (!step() && i === g() ? 76 : 21) * rad;
+    for (let i = 1; i <= N; i++) {
+      const corner = (u, v) => {
+        const px = () => xpos(i) + w, t = () => theta(i);
+        return b.create('point', [
+          () => px() + u * Math.cos(t()) + v * Math.sin(t()),
+          () => -u * Math.sin(t()) + v * Math.cos(t())
+        ], {visible: false, withLabel: false});
+      };
+      const P = [corner(-w, 0), corner(0, 0), corner(0, h), corner(-w, h)];
+      b.create('polygon', P, {fillColor: () => fallen(i) ? C.green : C.blue, fillOpacity: 0.55, highlight: false, fixed: true,
+        vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+      b.create('text', [() => xpos(i) + w / 2, -0.4, String(i)],
+        {fontSize: 13, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false, strokeColor: C.muted});
+    }
+    b.create('text', [() => xpos(N) + 1.1, 1.0, '…'], {fontSize: 22, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false});
+    const ax = () => start() ? 0.85 : off;
+    b.create('arrow', [[() => ax() - 0.9, 1.9], [() => ax(), 1.9]], {strokeColor: C.orange, strokeWidth: 3, fixed: true, highlight: false});
+    b.create('text', [0, -1.1, () => {
+      if (!start()) return 'None of them fall: the base case is missing.';
+      if (step()) return 'They all fall, forever.';
+      if (g() === 1) return 'Only domino 1 falls: there is a gap after it.';
+      return 'Only dominoes 1–' + g() + ' fall: there is a gap after domino ' + g() + '.';
+    }], {fontSize: 15, fixed: true, highlight: false, strokeColor: C.fg});
+    // the slider is shown only when the inductive step is turned off (otherwise it has no effect)
+    const showSlider = () => {
+      const v = !step();
+      [s, s.baseline, s.highline, s.label, s.ticks].forEach((e) => { if (e) e.setAttribute({visible: v}); });
+      b.update();
+    };
+    cbStep.rendNodeCheckbox.addEventListener('change', showSlider);
+    showSlider();
+  </script>
+  <figcaption>The green dominoes have fallen; the blue ones are still standing. If you turn off the inductive step, a slider appears, and a gap opens at the place it selects: from there on, the chain is broken. If you turn off the base case, nothing happens—no matter how well the dominoes are placed.</figcaption>
+</figure>
+
+<p>The mathematical translation: for each positive integer $n$, let $A(n)$ be a statement (for example, “$1 + 2 + \dots + n = \frac{n(n+1)}{2}$”). The $n$th domino falling corresponds to <em>$A(n)$ being true</em>.</p>
+
+<h2>The Principle of Induction</h2>
+<div class="box def" data-title="the principle of mathematical induction">
+  <p>For each positive integer $n$, let $A(n)$ be a statement. If</p>
+  <ol>
+    <li><strong>(base case)</strong> $A(1)$ is true, and</li>
+    <li><strong>(inductive step)</strong> for every positive integer $k$: if $A(k)$ is true, then $A(k+1)$ is also true,</li>
+  </ol>
+  <p>then $A(n)$ is true for <strong>every</strong> positive integer $n$. Written with quantifiers:
+  $$\begin{gathered}\Bigl(A(1) \land \forall k \ge 1\colon \bigl(A(k) \to A(k+1)\bigr)\Bigr)\\ \to\ \forall n \ge 1\colon A(n).\end{gathered}$$</p>
+</div>
+
+<p>In the inductive step, the statement $A(k)$ is called the <strong>inductive hypothesis</strong>, and the statement $A(k+1)$ is called the <strong>inductive claim</strong> (this is what we have to derive from the hypothesis).</p>
+
+<div class="box note" data-title="this is not circular reasoning">
+  <p>In the inductive step we do <em>not</em> assume that the statement is true—we don’t even know that yet. We prove a <strong>conditional</strong>: “if $A(k)$ is true, then so is $A(k+1)$.” For the dominoes, this corresponds to the dominoes being well placed: <em>if</em> one of them falls, the next one falls too. Whether they actually fall depends on the base case.</p>
+</div>
+
+<p>Why can we accept this principle? We can even prove it, using the well-ordering principle you met in the lesson <a href="4-logic-03.html">Methods of Proof in High School</a>.</p>
+
+<div class="box thm" data-title="the principle of induction is valid">
+  <p>If $A(1)$ is true, and $A(k) \to A(k+1)$ for every positive integer $k$, then $A(n)$ is true for every positive integer $n$.</p>
+</div>
+<div class="box proof">
+  <p>We argue by contradiction. Suppose that there is a positive integer for which $A$ is false. Then the set of such integers is not empty, so by the well-ordering principle it has a smallest element: the <strong>minimal counterexample</strong>; call it $m$.</p>
+  <p>The number $m$ cannot be $1$, because $A(1)$ is true. So $m \ge 2$, and therefore $m - 1$ is also a positive integer. Since $m - 1 \lt m$ and $m$ is the minimal counterexample, $A(m-1)$ is true. Applying the inductive step with $k = m - 1$, $A(m)$ is also true. This contradicts the fact that $m$ is a counterexample. So there is no counterexample: $A(n)$ is true for every positive integer.</p>
+</div>
+
+<p>We don’t always have to start at $1$. If we want to prove the statement only for the integers that are at least $n_0$ (or it is only true for those), then the base case is $A(n_0)$:</p>
+
+<div class="box thm" data-title="induction with an arbitrary starting value">
+  <p>Let $n_0$ be an integer. If $A(n_0)$ is true, and $A(k) \to A(k+1)$ for every integer $k \ge n_0$, then $A(n)$ is true for every integer $n \ge n_0$.</p>
+</div>
+<div class="box proof">
+  <p>The same as before: if there were a counterexample among the integers $n \ge n_0$, there would be a smallest one, $m$. Since $A(n_0)$ is true, $m \gt n_0$, so $m - 1 \ge n_0$ is not a counterexample, and by the inductive step applied with $k = m - 1$, $A(m)$ is true—a contradiction.</p>
+</div>
+
+<p>Another common starting value is $n_0 = 0$, when the statement is about the nonnegative integers. Later in this lesson we will also see a statement that is true for every $n$ only from $n = 5$ on (it is false for some values before that)—there $n_0 = 5$.</p>
+
+<div class="box method" data-title="the structure of a proof by induction">
+  <ol>
+    <li><strong>The statement.</strong> State $A(n)$ precisely, along with the values of $n$ you are proving it for ($n \ge 1$, $n \ge 0$, $n \ge 5$, …).</li>
+    <li><strong>Base case.</strong> Check that $A(n_0)$ is true. Never skip this, even if it is “obvious”!</li>
+    <li><strong>Inductive hypothesis.</strong> “Suppose that $A(k)$ is true for some integer $k \ge n_0$, that is, …”—and write out explicitly what this means.</li>
+    <li><strong>Inductive claim.</strong> Write out $A(k+1)$ explicitly too (replace every $n$ with $k + 1$). This is the goal, not the starting point.</li>
+    <li><strong>The inductive step.</strong> Derive $A(k+1)$, and <em>use</em> the hypothesis along the way. The best idea is usually to look for $A(k)$ inside $A(k+1)$.</li>
+    <li><strong>Conclusion.</strong> “By the principle of induction, $A(n)$ is true for every integer $n \ge n_0$.”</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="the sum of powers of two">
+  <p>Let’s prove that for every positive integer $n$,
+  $$1 + 2 + 4 + \dots + 2^{n-1} = 2^n - 1.$$</p>
+  <p><strong>The statement.</strong> $A(n)$: the sum of the first $n$ powers of two (from $2^0$ to $2^{n-1}$) is $2^n - 1$. Trying it out: $1 = 1$, $1 + 2 = 3$, $1 + 2 + 4 = 7$, $1 + 2 + 4 + 8 = 15$—these are indeed one less than $2$, $4$, $8$, $16$.</p>
+  <p><strong>Base case.</strong> For $n = 1$, the left side is a single term, $2^0 = 1$; the right side is $2^1 - 1 = 1$. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $1 + 2 + \dots + 2^{k-1} = 2^k - 1$.</p>
+  <p><strong>Inductive claim.</strong> $1 + 2 + \dots + 2^{k-1} + 2^k = 2^{k+1} - 1$.</p>
+  <p><strong>Step.</strong> The left side of the inductive claim is the sum of the first $k$ terms plus one more term, $2^k$. The hypothesis gives us the sum of the first $k$ terms:
+  $$\begin{aligned}&\underbrace{1 + 2 + \dots + 2^{k-1}}_{=\,2^k - 1} + 2^k\\ &= 2^k - 1 + 2^k\\ &= 2\cdot 2^k - 1 = 2^{k+1} - 1.\end{aligned}$$
+  This is exactly the right side of the inductive claim.</p>
+  <p><strong>Conclusion.</strong> By the principle of induction, the statement is true for every positive integer $n$.</p>
+</div>
+
+<div class="box history">
+  <p>The method was already used deliberately by the Italian mathematician Francesco Maurolico in $1575$ (for example, for the sum of the first $n$ odd numbers), and by Blaise Pascal in $1654$ in his study of the triangle of numbers named after him. The name “mathematical induction” was introduced by the English mathematician Augustus De Morgan in $1838$. The word “<em>mathematical</em>” distinguishes it from everyday induction, which generalizes from a few examples (as in the introductory $n^2 + n + 41$ example) and is not a proof.</p>
+</div>
+
+<h2>Sigma Notation</h2>
+<p>In summation formulas, writing “$1 + 2 + \dots + n$” is long-winded, and sometimes not even unambiguous: what exactly stands in place of the “$\dots$”? There is a short and precise notation for this.</p>
+
+<div class="box def" data-title="sigma notation">
+  <p>If $a_1, a_2, \ldots, a_n$ are numbers, we denote their sum by
+  $$\sum_{i=1}^{n} a_i = a_1 + a_2 + \dots + a_n.$$
+  Read aloud: “the sum of $a_i$ for $i$ from $1$ to $n$.” Here $i$ is the <strong>index of summation</strong> (the running index), $1$ is the lower limit, $n$ is the upper limit, and $a_i$ is the general term of the sum.</p>
+  <p>More generally, if $p \le q$ are integers, $\displaystyle\sum_{i=p}^{q} a_i = a_p + a_{p+1} + \dots + a_q$; this sum has $q - p + 1$ terms.</p>
+</div>
+
+<p>$\Sigma$ is the capital sigma of the Greek alphabet, the counterpart of the initial letter of the Latin word <em>summa</em> (sum). We substitute the integers from the lower limit to the upper limit, one after another, for the index of summation, and add up the resulting terms.</p>
+
+<div class="box example" data-title="evaluating and writing sums in sigma notation">
+  <p><strong>a)</strong> $\displaystyle\sum_{i=1}^{4} i^2 = 1^2 + 2^2 + 3^2 + 4^2 = 1 + 4 + 9 + 16 = 30.$</p>
+  <p><strong>b)</strong> $\displaystyle\sum_{k=3}^{6} (2k - 1) = 5 + 7 + 9 + 11 = 32$ (here there are $6 - 3 + 1 = 4$ terms, and the index is called $k$).</p>
+  <p><strong>c)</strong> $\displaystyle\sum_{i=1}^{5} 2 = 2 + 2 + 2 + 2 + 2 = 10$: the general term does not depend on $i$, so all $5$ terms are $2$.</p>
+  <p><strong>d)</strong> The other way around: the terms of the sum $2 + 4 + 6 + \dots + 2n$ are the numbers of the form $2i$, $i = 1, \ldots, n$, so it is $\displaystyle\sum_{i=1}^{n} 2i$. The sum $1\cdot 2 + 2 \cdot 3 + \dots + n(n+1)$ is $\displaystyle\sum_{i=1}^{n} i(i+1)$.</p>
+  <p><strong>e)</strong> The sum from the earlier example: $\displaystyle 1 + 2 + \dots + 2^{n-1} = \sum_{i=0}^{n-1} 2^i$. Here the lower limit is $0$, and the number of terms is $(n - 1) - 0 + 1 = n$.</p>
+</div>
+
+<p>Computations with sigma notation rest on the familiar properties of addition and multiplication (the commutative, associative, and distributive properties). The most important rules:</p>
+
+<div class="box note" data-title="computation rules">
+  <ul>
+    <li><strong>The name of the index doesn’t matter:</strong> $\sum_{i=1}^{n} a_i = \sum_{k=1}^{n} a_k$.</li>
+    <li><strong>Splitting off the last term</strong> (in induction, this is the most important one!):
+    $$\sum_{i=1}^{k+1} a_i = \sum_{i=1}^{k} a_i + a_{k+1}.$$</li>
+    <li><strong>Adding term by term:</strong> $\sum_{i=1}^{n} (a_i + b_i) = \sum_{i=1}^{n} a_i + \sum_{i=1}^{n} b_i$.</li>
+    <li><strong>Factoring out a constant factor:</strong> $\sum_{i=1}^{n} c\, a_i = c \sum_{i=1}^{n} a_i$.</li>
+    <li><strong>Sum of constant terms:</strong> $\sum_{i=1}^{n} c = n\cdot c$.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="what is NOT a rule">
+  <p>The square of a sum is not the sum of the squares, and the sum of products is not the product of sums. Already for $n = 2$:
+  $$\sum_{i=1}^{2} i^2 = 1 + 4 = 5, \qquad \Bigl(\sum_{i=1}^{2} i\Bigr)^2 = 3^2 = 9.$$</p>
+</div>
+
+<h2>Proving Summation Formulas</h2>
+<p>You have already computed the sum of the first $n$ positive integers using Gauss’s idea. Now we prove it by induction too—partly for practice, and partly because the same line of reasoning also works for sums where there is no such clever “pairing” trick.</p>
+
+<div class="box thm" data-title="the sum of the first $n$ positive integers">
+  <p>For every positive integer $n$,
+  $$\sum_{i=1}^{n} i = 1 + 2 + \dots + n = \frac{n(n+1)}{2}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: the left side is $1$, and the right side is $\frac{1 \cdot 2}{2} = 1$. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $\sum_{i=1}^{k} i = \frac{k(k+1)}{2}$.</p>
+  <p><strong>Inductive claim.</strong> $\sum_{i=1}^{k+1} i = \frac{(k+1)(k+2)}{2}$.</p>
+  <p><strong>Step.</strong> We split off the last term and use the hypothesis for the rest:
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i &= \sum_{i=1}^{k} i + (k+1)\\
+  &= \frac{k(k+1)}{2} + (k+1)\\
+  &= \frac{k(k+1) + 2(k+1)}{2}\\
+  &= \frac{(k+1)(k+2)}{2}.
+  \end{aligned}$$
+  In the last step we factored out $(k+1)$. This is the inductive claim, so by the principle of induction the formula is true for every $n \ge 1$.</p>
+</div>
+
+<p>Notice the factoring: we did not multiply out the parentheses, because we knew where we wanted to end up—the goal has $(k+1)$ as a factor, so we factored it out. <strong>Knowing the inductive claim tells you which way to steer the computation.</strong></p>
+
+<h3>The sum of the perfect squares</h3>
+<p>Induction <em>proves</em> a formula, but it does not find it. The formula has to be conjectured first. Let’s compute the sum of the first $n$ perfect squares, $Q_n = 1^2 + 2^2 + \dots + n^2$, and compare it with the sum of the first $n$ positive integers, $S_n = 1 + 2 + \dots + n$.</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr></thead>
+  <tbody>
+    <tr><th>$Q_n$</th><td>$1$</td><td>$5$</td><td>$14$</td><td>$30$</td><td>$55$</td><td>$91$</td></tr>
+    <tr><th>$S_n$</th><td>$1$</td><td>$3$</td><td>$6$</td><td>$10$</td><td>$15$</td><td>$21$</td></tr>
+    <tr><th>$Q_n / S_n$</th><td>$\frac33$</td><td>$\frac53$</td><td>$\frac73$</td><td>$\frac93$</td><td>$\frac{11}3$</td><td>$\frac{13}3$</td></tr>
+  </tbody>
+</table>
+<p>In every case the quotient is $\frac{2n+1}{3}$. This leads to the conjecture $Q_n = S_n \cdot \frac{2n+1}{3} = \frac{n(n+1)(2n+1)}{6}$. Six examples are of course not a proof—but now we have something to prove.</p>
+
+<div class="box thm" data-title="the sum of the first $n$ perfect squares">
+  <p>For every positive integer $n$,
+  $$\begin{aligned}\sum_{i=1}^{n} i^2 &= 1^2 + 2^2 + \dots + n^2\\ &= \frac{n(n+1)(2n+1)}{6}.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: the left side is $1$, and the right side is $\frac{1 \cdot 2 \cdot 3}{6} = 1$. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $\sum_{i=1}^{k} i^2 = \frac{k(k+1)(2k+1)}{6}$.</p>
+  <p><strong>Inductive claim.</strong> In the case $n = k + 1$ we have $n + 1 = k + 2$ and $2n + 1 = 2k + 3$, so the goal is
+  $$\sum_{i=1}^{k+1} i^2 = \frac{(k+1)(k+2)(2k+3)}{6}.$$</p>
+  <p><strong>Step.</strong>
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i^2 &= \sum_{i=1}^{k} i^2 + (k+1)^2\\
+  &= \frac{k(k+1)(2k+1)}{6} + (k+1)^2\\
+  &= \frac{(k+1)\bigl[k(2k+1) + 6(k+1)\bigr]}{6}\\
+  &= \frac{(k+1)(2k^2 + 7k + 6)}{6}.
+  \end{aligned}$$
+  On the other hand,
+  $$\begin{aligned}(k+2)(2k+3) &= 2k^2 + 3k + 4k + 6\\ &= 2k^2 + 7k + 6,\end{aligned}$$
+  so the expression we obtained is exactly $\frac{(k+1)(k+2)(2k+3)}{6}$. This is the inductive claim. By the principle of induction, the formula is true for every positive integer $n$.</p>
+</div>
+
+<div class="box example" data-title="two routes to the same sum">
+  <p>Let’s compute $\displaystyle\sum_{i=1}^{n} i(i+1) = 1\cdot 2 + 2\cdot 3 + \dots + n(n+1)$.</p>
+  <p><strong>Route 1: with the rules of sigma notation.</strong> Since $i(i+1) = i^2 + i$, adding term by term gives
+  $$\begin{aligned}
+  \sum_{i=1}^{n} i(i+1) &= \sum_{i=1}^{n} i^2 + \sum_{i=1}^{n} i\\
+  &= \frac{n(n+1)(2n+1)}{6}\\
+  &\quad + \frac{3n(n+1)}{6}\\
+  &= \frac{n(n+1)(2n+4)}{6}\\
+  &= \frac{n(n+1)(n+2)}{3}.
+  \end{aligned}$$</p>
+  <p><strong>Route 2: directly by induction.</strong> For $n = 1$: $1 \cdot 2 = 2 = \frac{1\cdot 2\cdot 3}{3}$. If for some $k \ge 1$ the sum is $\frac{k(k+1)(k+2)}{3}$, then
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i(i+1) &= \frac{k(k+1)(k+2)}{3}\\
+  &\quad + (k+1)(k+2)\\
+  &= \frac{(k+1)(k+2)(k+3)}{3},
+  \end{aligned}$$
+  which is the formula for $n = k + 1$. (We factored out the common factor $(k+1)(k+2)$: $\frac{k}{3} + 1 = \frac{k+3}{3}$.)</p>
+  <p>For example, $1\cdot 2 + 2 \cdot 3 + \dots + 10 \cdot 11 = \frac{10 \cdot 11 \cdot 12}{3} = 440$.</p>
+</div>
+
+<div class="box example" data-title="how many squares are on a chessboard?">
+  <p>How many squares (of any size) can you see on an $8 \times 8$ chessboard, if we count only squares whose sides run along the lines between the cells of the board?</p>
+  <p><strong>Solution.</strong> Let’s count them by size. The top left cell of a $j \times j$ square can be in $8 - j + 1 = 9 - j$ positions horizontally, and the same number vertically, so by the multiplication principle there are $(9 - j)^2$ such squares. As $j = 1, 2, \ldots, 8$, the value of $9 - j$ runs through $8, 7, \ldots, 1$, so the total number of squares is
+  $$\sum_{j=1}^{8} (9-j)^2 = \sum_{i=1}^{8} i^2 = \frac{8 \cdot 9 \cdot 17}{6} = 204.$$</p>
+</div>
+
+<h2>Proving Divisibility by Induction</h2>
+<p>Induction is good for more than proving equations. For divisibility statements, the idea is this: write the expression for $k+1$ so that it contains the expression for $k$ (which, by the hypothesis, we know is divisible), plus something that is clearly divisible. Along the way we use the fact that if $d \mid a$ and $d \mid b$, then $d \mid a + b$ and $d \mid c\cdot a$ for every integer $c$.</p>
+
+<div class="box thm" data-title="$3 \mid 4^n - 1$">
+  <p>For every positive integer $n$, the number $4^n - 1$ is divisible by $3$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: $4^1 - 1 = 3$, which is divisible by $3$.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $3 \mid 4^k - 1$.</p>
+  <p><strong>Inductive claim.</strong> $3 \mid 4^{k+1} - 1$.</p>
+  <p><strong>Step.</strong> We factor $4^k$ out of $4^{k+1}$ and “coax out” $4^k - 1$:
+  $$\begin{aligned}
+  4^{k+1} - 1 &= 4 \cdot 4^k - 1\\
+  &= 4\cdot(4^k - 1) + 4 - 1\\
+  &= 4\cdot(4^k - 1) + 3.
+  \end{aligned}$$
+  By the hypothesis, the first term is divisible by $3$ (it is $4$ times a multiple of $3$), and the second term is $3$. The sum of two numbers divisible by $3$ is also divisible by $3$. So by the principle of induction, $3 \mid 4^n - 1$ for every $n \ge 1$.</p>
+</div>
+
+<div class="box note" data-title="there is another way">
+  <p>This statement can also be proved without induction: by the identity $a^n - b^n = (a - b)(a^{n-1} + \dots + b^{n-1})$, $4^n - 1^n$ is divisible by $4 - 1 = 3$; or with remainders: $4$ leaves remainder $1$ when divided by $3$, so $4^n$ also leaves remainder $1^n = 1$. The power of induction is that it works even when we don’t see a direct route like this.</p>
+</div>
+
+<div class="box thm" data-title="$6 \mid n^3 - n$">
+  <p>For every positive integer $n$, the number $n^3 - n$ is divisible by $6$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: $1^3 - 1 = 0$, and $0$ is divisible by every integer ($0 = 6 \cdot 0$). True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, $6 \mid k^3 - k$.</p>
+  <p><strong>Inductive claim.</strong> $6 \mid (k+1)^3 - (k+1)$.</p>
+  <p><strong>Step.</strong> By the identity for $(a+b)^3$,
+  $$\begin{aligned}
+  (k+1)^3 - (k+1) &= k^3 + 3k^2 + 3k + 1\\
+  &\quad - k - 1\\
+  &= (k^3 - k) + 3k^2 + 3k\\
+  &= (k^3 - k) + 3k(k+1).
+  \end{aligned}$$
+  By the hypothesis, the first term is divisible by $6$. In the second term, $k(k+1)$ is the product of two consecutive integers; one of them is even, so $k(k+1)$ is even, that is, $k(k+1) = 2m$ for some integer $m$. Then $3k(k+1) = 6m$, which is divisible by $6$. The sum of the two terms is also divisible by $6$, and this is the inductive claim. By the principle of induction, $6 \mid n^3 - n$ for every $n \ge 1$.</p>
+</div>
+
+<div class="box note" data-title="induction or a direct route?">
+  <p>Here, too, there is a direct proof: $n^3 - n = n(n^2 - 1) = (n-1)\,n\,(n+1)$ is the product of three consecutive integers, so among them there is an even number and also a multiple of $3$; since $2$ and $3$ are relatively prime, the product is divisible by $6$ as well. This proof is shorter, and in addition it works for every integer $n$ (negative ones included), whereas induction gave only the case $n \ge 1$. In the proof by induction, however, it is worth noticing that the inductive step reduced the problem to a <em>simpler</em> divisibility ($6 \mid 3k(k+1)$).</p>
+</div>
+
+<div class="box example" data-title="when the multipliers don’t match: splitting a coefficient">
+  <p>Let’s prove that $7 \mid 3^{2n+1} + 2^{n+2}$ for every nonnegative integer $n$.</p>
+  <p><strong>Base case.</strong> This time $n_0 = 0$: $3^1 + 2^2 = 7$. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 0$, $7 \mid 3^{2k+1} + 2^{k+2}$.</p>
+  <p><strong>Inductive claim.</strong> $7 \mid 3^{2k+3} + 2^{k+3}$, since $2(k+1)+1 = 2k + 3$ and $(k+1)+2 = k+3$.</p>
+  <p><strong>Step.</strong> $3^{2k+3} = 9 \cdot 3^{2k+1}$ and $2^{k+3} = 2 \cdot 2^{k+2}$. The two terms have different multipliers ($9$ and $2$), so we can’t simply factor out the sum from the hypothesis. Let’s split the $9$: $9 = 2 + 7$.
+  $$\begin{aligned}
+  3^{2k+3} + 2^{k+3} &= 9 \cdot 3^{2k+1} + 2 \cdot 2^{k+2}\\
+  &= 2\cdot\bigl(3^{2k+1} + 2^{k+2}\bigr)\\
+  &\quad + 7 \cdot 3^{2k+1}.
+  \end{aligned}$$
+  By the hypothesis, the first term is divisible by $7$, and the second one clearly is. So the sum is too, and by the principle of induction the statement is true for every $n \ge 0$.</p>
+  <p><strong>Why does this idea work?</strong> For factoring out, we chose the multiplier ($2$) with which the whole expression from the hypothesis can be produced; whatever was “left over” ($7 \cdot 3^{2k+1}$) is visibly divisible by $7$.</p>
+</div>
+
+<h2>Inequalities by Induction</h2>
+<p>When proving inequalities, in the inductive step we build a chain of estimates from the left side of $A(k+1)$ to its right side; one link of the chain is the inductive hypothesis.</p>
+
+<div class="box thm" data-title="$2^n \gt n$">
+  <p>For every positive integer $n$, $2^n \gt n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 1$: $2^1 = 2 \gt 1$.</p>
+  <p><strong>Inductive step.</strong> Suppose that $2^k \gt k$ for some $k \ge 1$. Then
+  $$2^{k+1} = 2 \cdot 2^k \gt 2k = k + k \ge k + 1.$$
+  In the first inequality we multiplied the hypothesis by the positive number $2$, and in the last one we used $k \ge 1$. So $2^{k+1} \gt k + 1$, which is the inductive claim. By the principle of induction, $2^n \gt n$ for every $n \ge 1$.</p>
+</div>
+
+<h3>A different starting value: $2^n$ and $n^2$</h3>
+<p>Which is greater, $2^n$ or $n^2$? Let’s look at the first few values.</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td></tr></thead>
+  <tbody>
+    <tr><th>$2^n$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td><td>$32$</td><td>$64$</td><td>$128$</td><td>$256$</td></tr>
+    <tr><th>$n^2$</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$16$</td><td>$25$</td><td>$36$</td><td>$49$</td><td>$64$</td></tr>
+    <tr><th>$2^n \gt n^2$?</th><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </tbody>
+</table>
+
+<figure class="geo" data-bbox="-0.8,75,8.6,-9" data-keepaspect="false" data-ratio="1.35" data-axis="true" data-interactive="false">
+  <script type="text/geo">
+    b.create('functiongraph', [(x) => Math.pow(2, x), 0, 6.2], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, highlight: false});
+    b.create('functiongraph', [(x) => x * x, 0, 8.4], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2, highlight: false});
+    for (let n = 1; n <= 8; n++) {
+      if (Math.pow(2, n) <= 72) b.create('point', [n, Math.pow(2, n)], {name: '', fixed: true, size: 4, color: C.blue, highlight: false});
+      b.create('point', [n, n * n], {name: '', fixed: true, size: 4, color: C.orange, highlight: false, face: 'square'});
+    }
+    b.create('text', [5.15, 66, '2ⁿ'], {fontSize: 17, strokeColor: C.blue, fixed: true, highlight: false});
+    b.create('text', [7.25, 40, 'n²'], {fontSize: 17, strokeColor: C.orange, fixed: true, highlight: false});
+  </script>
+  <figcaption>Blue circles: $2^n$; orange squares: $n^2$. At $n = 2$ and $n = 4$ the two values are equal, and between them $n^2$ is greater; from $n = 5$ on, $2^n$ “pulls away” and grows faster and faster. ($2^7 = 128$ and $2^8 = 256$ no longer fit in the figure.)</figcaption>
+</figure>
+
+<p>It seems that $2^n \gt n^2$ always holds for $n \ge 5$. We prove this by induction, with starting value $n_0 = 5$.</p>
+
+<div class="box thm" data-title="$2^n \gt n^2$ for $n \ge 5$">
+  <p>For every integer $n \ge 5$, $2^n \gt n^2$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Base case.</strong> $n = 5$: $2^5 = 32 \gt 25 = 5^2$.</p>
+  <p><strong>Inductive hypothesis.</strong> For some integer $k \ge 5$, $2^k \gt k^2$.</p>
+  <p><strong>Inductive claim.</strong> $2^{k+1} \gt (k+1)^2$.</p>
+  <p><strong>Step.</strong> Multiplying the hypothesis by $2$:
+  $$2^{k+1} = 2 \cdot 2^k \gt 2k^2 = k^2 + k^2.$$
+  So it is enough to show that $k^2 \ge 2k + 1$, because then $k^2 + k^2 \ge k^2 + 2k + 1 = (k+1)^2$. Since $(k-1)^2 = k^2 - 2k + 1$ (a special product),
+  $$\begin{aligned}k^2 - 2k - 1 &= (k-1)^2 - 2\\ &\ge 4^2 - 2 = 14 \gt 0,\end{aligned}$$
+  because $k \ge 5$ implies $k - 1 \ge 4$. Thus $k^2 \gt 2k + 1$, and
+  $$2^{k+1} \gt k^2 + k^2 \gt k^2 + 2k + 1 = (k+1)^2.$$
+  By the principle of induction, $2^n \gt n^2$ for every $n \ge 5$.</p>
+</div>
+
+<div class="box note" data-title="how the two parts work together">
+  <p>It is worth looking at where the proof “breaks down” for smaller numbers.</p>
+  <ul>
+    <li>The inductive step actually works already for $k \ge 3$, since then $(k-1)^2 - 2 \ge 2^2 - 2 = 2 \gt 0$. So the conditionals $A(3) \to A(4)$ and $A(4) \to A(5)$ are both true. But $A(3)$ and $A(4)$ are <em>false</em> ($8 \lt 9$, $16 = 16$)—a conditional with a false hypothesis is true, but it tells us nothing. That is why the base case has to be at $5$, not at $3$.</li>
+    <li>$A(1)$ is true ($2 \gt 1$), but the step $A(1) \to A(2)$ does not work (for $k = 1$, $(k-1)^2 - 2 = -2 \lt 0$), and indeed, $A(2)$ is false.</li>
+  </ul>
+  <p>In the language of dominoes: domino $1$ falls, but it stands too far from domino $2$; from domino $3$ on, the dominoes are well placed, but nothing knocks over dominoes $3$ and $4$. From domino $5$ on, however, every domino falls.</p>
+</div>
+
+<h2>An Application: Tiling with L-Shaped Pieces</h2>
+<p>Induction is good for more than formulas. In the next problem we build a geometric construction step by step: we assemble a tiling of the larger board from tilings of smaller boards.</p>
+
+<div class="box example" data-title="L-trominoes">
+  <p>From a $2^n \times 2^n$ board ruled into squares ($n \ge 1$), we remove one square, chosen arbitrarily. Prove that the rest of the board can be tiled, with no gaps and no overlaps, by L-shaped pieces covering $3$ squares each (they are obtained by leaving one square out of a $2 \times 2$ square).</p>
+  <p><strong>Base case.</strong> $n = 1$: removing one square from a $2 \times 2$ board leaves exactly one L-shaped piece. True.</p>
+  <p><strong>Inductive hypothesis.</strong> For some $k \ge 1$, if we remove <em>any</em> square from a $2^k \times 2^k$ board, the rest can be tiled.</p>
+  <p><strong>Step.</strong> Take a $2^{k+1} \times 2^{k+1}$ board with one square removed. Cut the board into four $2^k \times 2^k$ quarters (half of $2^{k+1}$ is $2^k$). The removed square lies in one of the quarters. Place an L-shaped piece in the middle of the board so that it covers the square closest to the center in each of the <em>other three</em> quarters. Then in each of the four quarters exactly one square is covered or missing, and the rest are free—so each quarter is a $2^k \times 2^k$ board “with one square removed.” By the hypothesis, each of them can be tiled, and therefore so can the whole board.</p>
+  <p>By the principle of induction, the statement is true for every $n \ge 1$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 205" role="img" aria-label="Left: a 4×4 board with one square removed, tiled by five L-shaped pieces; the middle one is red. Right: a board of size 2 to the power k+1, cut into four quarters, with an L-shaped piece in the middle.">
+    <!-- left: 4x4, cell 34 -->
+    <g transform="translate(20,20)">
+      <rect x="34" y="0" width="34" height="34" fill="var(--fg-muted)"/><path d="M40,6 L62,28 M62,6 L40,28" stroke="var(--bg-elev)" stroke-width="2.5"/>
+      <g fill="var(--blue)" fill-opacity="0.45"><rect x="0" y="0" width="34" height="34"/><rect x="0" y="34" width="34" height="34"/><rect x="34" y="34" width="34" height="34"/></g>
+      <g fill="var(--green)" fill-opacity="0.45"><rect x="68" y="0" width="34" height="34"/><rect x="102" y="0" width="34" height="34"/><rect x="102" y="34" width="34" height="34"/></g>
+      <g fill="var(--orange)" fill-opacity="0.45"><rect x="0" y="68" width="34" height="34"/><rect x="0" y="102" width="34" height="34"/><rect x="34" y="102" width="34" height="34"/></g>
+      <g fill="var(--purple)" fill-opacity="0.45"><rect x="102" y="68" width="34" height="34"/><rect x="68" y="102" width="34" height="34"/><rect x="102" y="102" width="34" height="34"/></g>
+      <g fill="var(--red)" fill-opacity="0.6"><rect x="68" y="34" width="34" height="34"/><rect x="34" y="68" width="34" height="34"/><rect x="68" y="68" width="34" height="34"/></g>
+      <g stroke="currentColor" stroke-width="1" opacity="0.5">
+        <line x1="34" y1="0" x2="34" y2="136"/><line x1="102" y1="0" x2="102" y2="136"/>
+        <line x1="0" y1="34" x2="136" y2="34"/><line x1="0" y1="102" x2="136" y2="102"/>
+      </g>
+      <g stroke="currentColor" stroke-width="2.5" fill="none">
+        <rect x="0" y="0" width="136" height="136"/>
+        <line x1="68" y1="0" x2="68" y2="136"/><line x1="0" y1="68" x2="136" y2="68"/>
+      </g>
+      <text x="68" y="160" text-anchor="middle" font-size="15" fill="currentColor">4 × 4 board</text>
+    </g>
+    <!-- right: sketch -->
+    <g transform="translate(240,20)">
+      <rect x="0" y="0" width="136" height="136" fill="var(--def-soft)" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="68" y1="0" x2="68" y2="136" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="0" y1="68" x2="136" y2="68" stroke="currentColor" stroke-width="2.5"/>
+      <rect x="18" y="14" width="12" height="12" fill="var(--fg-muted)"/>
+      <g fill="var(--red)" fill-opacity="0.75" stroke="currentColor" stroke-width="1"><rect x="68" y="56" width="12" height="12"/><rect x="56" y="68" width="12" height="12"/><rect x="68" y="68" width="12" height="12"/></g>
+      <text x="34" y="50" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="102" y="38" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="34" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="102" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <path d="M142,0 H148 V136 H142" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="153" y="73" text-anchor="start" font-size="14" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan font-size="10">+1</tspan></text>
+      <text x="68" y="160" text-anchor="middle" font-size="15" fill="currentColor">the inductive step</text>
+    </g>
+  </svg>
+  <figcaption>Left: a tiling of a $4 \times 4$ board (the gray, crossed-out square is the removed one). The red piece is in the middle, and each of the four quarters is a $2 \times 2$ board with one square removed. Right: the general step: after the middle piece is placed, exactly one square is taken in each of the four quarters.</figcaption>
+</figure>
+
+<p>Incidentally, this also shows that $3 \mid 4^n - 1$: the $2^n \times 2^n$ board has $4^n$ squares, removing one leaves $4^n - 1$, and we tiled these with $3$-square pieces.</p>
+
+<h2>Faulty Induction “Proofs”</h2>
+<p>Induction is a rigorous method—but only if both of its parts are flawless. Let’s see how false statements can be “proved” if one of the parts has a flaw.</p>
+
+<div class="box example" data-title="“all horses are the same color”">
+  <p><strong>The “statement.”</strong> In any group of $n \ge 1$ horses, all the horses are the same color.</p>
+  <p><strong>The “proof.”</strong> Base case: it is true for $n = 1$, since a single horse is the same color as itself. Inductive step: suppose that any $k$ horses are the same color, and take $k + 1$ horses, numbered from $1$ to $k+1$. By the hypothesis, horses $1, 2, \ldots, k$ are the same color; so are horses $2, 3, \ldots, k+1$. The two groups have horses in common (horses $2, \ldots, k$), so the two groups have the same color, and therefore all $k + 1$ horses are the same color.</p>
+  <p><strong>Where is the mistake?</strong> The base case is fine. The inductive step, however, does not work for <em>every</em> $k \ge 1$: for $k = 1$ the two groups are $\{1\}$ and $\{2\}$, which have no horse in common. The list “horses $2, \ldots, k$” is empty for $k = 1$! So the conditional $A(1) \to A(2)$ is false (two horses can have different colors), and the chain breaks right at the start. For $k \ge 2$ the step is flawless—but that doesn’t help, because $A(2)$ is false.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 210" role="img" aria-label="Top: five horses; the group of the first four and the group of the last four have three members in common. Bottom: two horses; the group of the first one and the group of the last one have no member in common.">
+    <g font-size="15" text-anchor="middle">
+      <!-- top row, k+1 = 5 -->
+      <path d="M24,38 V30 H206 V38" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <text x="115" y="22" fill="var(--blue)">first k horses</text>
+      <path d="M74,74 V82 H256 V74" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="165" y="100" fill="var(--orange)">last k horses</text>
+      <rect x="72" y="41" width="136" height="30" rx="15" fill="var(--green)" fill-opacity="0.25"/>
+      <g fill="var(--bg-elev, none)" stroke="currentColor" stroke-width="1.8">
+        <circle cx="40" cy="56" r="14"/><circle cx="90" cy="56" r="14"/><circle cx="140" cy="56" r="14"/><circle cx="190" cy="56" r="14"/><circle cx="240" cy="56" r="14"/>
+      </g>
+      <g fill="currentColor"><text x="40" y="61">1</text><text x="90" y="61">2</text><text x="140" y="61">3</text><text x="190" y="61">4</text><text x="240" y="61">5</text></g>
+      <text x="282" y="52" text-anchor="start" fill="currentColor">k + 1 = 5:</text>
+      <text x="282" y="72" text-anchor="start" fill="var(--green)">3 common horses</text>
+      <!-- bottom row, k+1 = 2 -->
+      <path d="M24,148 V140 H56 V148" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <text x="40" y="132" fill="var(--blue)">first</text>
+      <path d="M74,184 V192 H106 V184" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="90" y="207" fill="var(--orange)">last</text>
+      <g fill="var(--bg-elev, none)" stroke="currentColor" stroke-width="1.8"><circle cx="40" cy="166" r="14"/><circle cx="90" cy="166" r="14"/></g>
+      <g fill="currentColor"><text x="40" y="171">1</text><text x="90" y="171">2</text></g>
+      <text x="282" y="162" text-anchor="start" fill="currentColor">k + 1 = 2:</text>
+      <text x="282" y="182" text-anchor="start" fill="var(--red)" font-weight="bold">no common horse!</text>
+    </g>
+  </svg>
+  <figcaption>The “proof” links the colors through the horses the two groups have in common. If $k \ge 2$, there is a common horse (green band); if $k = 1$, there is none—this is where the chain breaks.</figcaption>
+</figure>
+
+<div class="box example" data-title="missing base case">
+  <p><strong>The “statement.”</strong> For every positive integer $n$, $n^2 + n$ is odd.</p>
+  <p><strong>The “proof.”</strong> Suppose that $k^2 + k$ is odd. Then
+  $$\begin{aligned}(k+1)^2 + (k+1) &= k^2 + 2k + 1 + k + 1\\ &= (k^2 + k) + 2(k+1),\end{aligned}$$
+  which is the sum of an odd number and an even number, and therefore odd.</p>
+  <p><strong>Where is the mistake?</strong> The inductive step is flawless: the conditional $A(k) \to A(k+1)$ really is true for every $k$. But the base case was left out, and it could not have been done: $1^2 + 1 = 2$ is even. In fact, $n^2 + n = n(n+1)$ is the product of two consecutive integers, so it is <em>always</em> even—the statement is not true for a single $n$. The dominoes are well placed; nobody pushes the first one.</p>
+</div>
+
+<div class="box warn" data-title="common mistakes in proofs by induction">
+  <ul>
+    <li><strong>Leaving out the base case.</strong> See the previous example: without a base case, even a false statement can be “proved.”</li>
+    <li><strong>A step that doesn’t work for every $k$.</strong> The inductive step must be valid for <em>every</em> $k$ from the starting value on. If the step works only for larger $k$ (as with the horses or with $2^n \gt n^2$), the base case must also start from there—if the statement is true there.</li>
+    <li><strong>Starting from the inductive claim.</strong> If you start from the equation $A(k+1)$ and transform it until you reach a true statement, that is a proof only if every step is reversible. It is safer to start from one side and work your way to the other.</li>
+    <li><strong>Not using the hypothesis.</strong> If you never used the hypothesis $A(k)$ in the inductive step, then either induction wasn’t needed at all, or (more often) there is a mistake in the reasoning.</li>
+    <li><strong>A specific $k$ instead of a general one.</strong> “For $k = 3$, $A(3) \to A(4)$ is true, for $k = 4$ too…”—that is a few examples, not the inductive step. The step has to be carried out with a general $k$.</li>
+    <li><strong>Confusing the statement with the expression.</strong> $A(n)$ is a <em>statement</em> (true or false), not a number. Don’t write “$A(n) = \frac{n(n+1)}{2}$”; the correct form is “$A(n)$: $1 + \dots + n = \frac{n(n+1)}{2}$.”</li>
+  </ul>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Compute $\displaystyle\sum_{i=1}^{5} (3i - 1)$.</p>
+  <div class="check" data-answer="40"></div>
+  <details class="solution">
+    <p>Substituting the values $i = 1, 2, 3, 4, 5$, the terms are $2, 5, 8, 11, 14$, and their sum is $2 + 5 + 8 + 11 + 14 = 40$.</p>
+    <p>Alternatively, using the rules:
+    $$\begin{aligned}\sum_{i=1}^{5} (3i - 1) &= 3\sum_{i=1}^{5} i - \sum_{i=1}^{5} 1\\ &= 3 \cdot 15 - 5 = 40.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Which of these denotes the sum $3 + 5 + 7 + \dots + 21$ (the odd numbers from $3$ to $21$)? There may be more than one correct answer.</p>
+  <ul class="mc">
+    <li data-correct>$\displaystyle\sum_{i=1}^{10} (2i + 1)$</li>
+    <li>$\displaystyle\sum_{i=1}^{10} (2i - 1)$</li>
+    <li data-correct>$\displaystyle\sum_{i=2}^{11} (2i - 1)$</li>
+    <li>$\displaystyle\sum_{i=3}^{21} i$</li>
+  </ul>
+  <details class="solution">
+    <p>In the 1st sum, the term is $3$ for $i = 1$ and $21$ for $i = 10$, and every odd number in between appears in order: correct. The terms of the 2nd sum are $1, 3, \ldots, 19$: wrong. In the 3rd sum, the term is $3$ for $i = 2$ and $21$ for $i = 11$: correct (the same as the 1st, just with the index shifted). The 4th sum adds <em>every</em> integer from $3$ to $21$, the even ones too: wrong.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>What is $1^2 + 2^2 + 3^2 + \dots + 20^2$?</p>
+  <div class="check" data-answer="2870"></div>
+  <details class="solution">
+    <p>By the formula for the sum of squares with $n = 20$: $\dfrac{20 \cdot 21 \cdot 41}{6} = \dfrac{17{,}220}{6} = 2870$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>For which positive integers $n$ is the inequality $2^n \gt n^2$ <em>false</em>? (Enter all such $n$, separated by semicolons.)</p>
+  <div class="check" data-type="set" data-answer="2;3;4"></div>
+  <details class="solution">
+    <p>According to the table, it is true for $n = 1$ ($2 \gt 1$); for $n = 2$ we have $4 = 4$, for $n = 3$ we have $8 \lt 9$, and for $n = 4$ we have $16 = 16$—in these cases it is false. By the theorem in this lesson, it is true for $n \ge 5$. So it is false exactly for $n = 2, 3, 4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="1" data-tag="proof">
+  <p>Prove by induction that the sum of the first $n$ odd numbers is $n^2$, that is, for every positive integer $n$,
+  $$\sum_{i=1}^{n} (2i - 1) = n^2.$$</p>
+  <details class="hint"><p>For $n = k + 1$, the last term is $2(k+1) - 1 = 2k + 1$.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: the left side is $2 \cdot 1 - 1 = 1$, and the right side is $1^2 = 1$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $\sum_{i=1}^{k} (2i - 1) = k^2$ for some $k \ge 1$. Splitting off the last term:
+    $$\begin{aligned}\sum_{i=1}^{k+1} (2i - 1) &= \sum_{i=1}^{k} (2i - 1) + (2k + 1)\\ &= k^2 + 2k + 1 = (k+1)^2.\end{aligned}$$
+    This is the statement for $n = k + 1$. By the principle of induction, the statement is true for every positive integer $n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every positive integer $n$,
+  $$\frac{1}{1\cdot 2} + \frac{1}{2 \cdot 3} + \dots + \frac{1}{n(n+1)} = \frac{n}{n+1}.$$
+  Use this to find the value of the sum for $n = 99$.</p>
+  <div class="check" data-answer="99/100|0.99"></div>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: the left side is $\frac{1}{2}$, and the right side is $\frac{1}{2}$.</p>
+    <p><strong>Inductive step.</strong> Suppose that for some $k \ge 1$ the sum of the first $k$ terms is $\frac{k}{k+1}$. We have to add the next term, $\frac{1}{(k+1)(k+2)}$. Since $k$ is a positive integer, $k + 1$ and $(k+1)(k+2)$ are positive integers too, so $\frac{k}{k+1}$ and $\frac{1}{(k+1)(k+2)}$ are ordinary fractions, and we can compute with them using the rules for fractions. We multiply the numerator and denominator of the first one by $(k+2)$, so that the two fractions have the same denominator:
+    $$\begin{aligned}
+    &\frac{k}{k+1} + \frac{1}{(k+1)(k+2)}\\
+    &= \frac{k(k+2)}{(k+1)(k+2)} + \frac{1}{(k+1)(k+2)}\\
+    &= \frac{k^2 + 2k + 1}{(k+1)(k+2)}\\
+    &= \frac{(k+1)(k+1)}{(k+1)(k+2)}.
+    \end{aligned}$$
+    (In the numerator we used the special product $(k+1)^2 = k^2 + 2k + 1$.) Finally, we divide both the numerator and the denominator by the positive integer $k + 1$ (simplifying), and we get $\frac{k+1}{k+2}$. This is the statement for $n = k+1$. By the principle of induction, the formula is true for every $n \ge 1$.</p>
+    <p>For $n = 99$, the sum is $\frac{99}{100} = 0.99$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="proof">
+  <p>Prove that for every positive integer $n$,
+  $$1^3 + 2^3 + \dots + n^3 = \left(\frac{n(n+1)}{2}\right)^2,$$
+  that is, the sum of the first $n$ perfect cubes is the square of the sum of the first $n$ positive integers. What is $1^3 + 2^3 + \dots + 10^3$?</p>
+  <div class="check" data-answer="3025"></div>
+  <details class="hint"><p>In the step, factor out $\frac{(k+1)^2}{4}$.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: $1^3 = 1 = \left(\frac{1 \cdot 2}{2}\right)^2$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $\sum_{i=1}^{k} i^3 = \frac{k^2(k+1)^2}{4}$ for some $k \ge 1$. Then
+    $$\begin{aligned}
+    \sum_{i=1}^{k+1} i^3 &= \frac{k^2(k+1)^2}{4} + (k+1)^3\\
+    &= \frac{(k+1)^2\bigl(k^2 + 4(k+1)\bigr)}{4}\\
+    &= \frac{(k+1)^2 (k^2 + 4k + 4)}{4}\\
+    &= \frac{(k+1)^2(k+2)^2}{4},
+    \end{aligned}$$
+    which is $\left(\frac{(k+1)(k+2)}{2}\right)^2$, that is, the formula for $n = k + 1$. By the principle of induction, the formula is true for every $n \ge 1$.</p>
+    <p>For $n = 10$: $\left(\frac{10 \cdot 11}{2}\right)^2 = 55^2 = 3025$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="proof">
+  <p>Prove by induction that $3 \mid n^3 + 2n$ for every positive integer $n$.</p>
+  <details class="hint"><p>Expand $(k+1)^3 + 2(k+1)$, and look for $k^3 + 2k$ inside it.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: $1 + 2 = 3$, which is divisible by $3$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $3 \mid k^3 + 2k$ for some $k \ge 1$. Then
+    $$\begin{aligned}
+    &(k+1)^3 + 2(k+1)\\
+    &= k^3 + 3k^2 + 3k + 1 + 2k + 2\\
+    &= (k^3 + 2k) + 3(k^2 + k + 1).
+    \end{aligned}$$
+    By the hypothesis, the first term is divisible by $3$, and the second is three times an integer. So the sum is also divisible by $3$. By the principle of induction, the statement is true for every $n \ge 1$.</p>
+    <p>(You can also see it directly: $n^3 + 2n = (n^3 - n) + 3n$, and by this lesson, $6 \mid n^3 - n$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2" data-tag="proof">
+  <p>Prove that $9 \mid 4^n + 15n - 1$ for every positive integer $n$.</p>
+  <details class="hint"><p>$4^{k+1} + 15(k+1) - 1 = 4\cdot(4^k + 15k - 1) + \ldots$—compute what is left over.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: $4 + 15 - 1 = 18 = 2 \cdot 9$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $9 \mid 4^k + 15k - 1$ for some $k \ge 1$. From the expression for $k + 1$, we factor out the expression in the hypothesis, with a multiplier of $4$:
+    $$\begin{aligned}
+    &4^{k+1} + 15(k+1) - 1\\
+    &= 4 \cdot 4^k + 15k + 14\\
+    &= 4\cdot(4^k + 15k - 1) - 60k + 4\\
+    &\quad + 15k + 14\\
+    &= 4\cdot(4^k + 15k - 1) - 45k + 18\\
+    &= 4\cdot(4^k + 15k - 1) - 9(5k - 2).
+    \end{aligned}$$
+    By the hypothesis, the first term is divisible by $9$, and the second is a multiple of $9$. So their difference is also divisible by $9$. By the principle of induction, the statement is true for every $n \ge 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Someone “proved” the following: for every positive integer $n$,
+  $$1 + 2 + \dots + n = \frac{(2n+1)^2}{8}.$$
+  Their inductive step: if it is true for $k$, then
+  $$\begin{aligned}\frac{(2k+1)^2}{8} + (k+1) &= \frac{4k^2 + 12k + 9}{8}\\ &= \frac{(2k+3)^2}{8},\end{aligned}$$
+  and this is the formula for $k + 1$. What is going on?</p>
+  <ul class="mc">
+    <li>The proof is flawless, and the formula is true.</li>
+    <li>There is a computational error in the inductive step.</li>
+    <li data-correct>The inductive step is correct, but the base case fails, so the formula is false.</li>
+    <li>The inductive hypothesis must not be used, so the proof is circular.</li>
+  </ul>
+  <details class="solution">
+    <p>The computation in the inductive step is correct:
+    $$\begin{aligned}&(2k+1)^2 + 8(k+1)\\ &= 4k^2 + 4k + 1 + 8k + 8\\ &= 4k^2 + 12k + 9 = (2k+3)^2,\end{aligned}$$
+    and $2(k+1) + 1 = 2k + 3$. So the conditional $A(k) \to A(k+1)$ is true. The base case, however, is false: for $n = 1$ the left side is $1$, and the right side is $\frac{9}{8}$.</p>
+    <p>In fact,
+    $$\begin{aligned}\frac{(2n+1)^2}{8} &= \frac{4n^2 + 4n + 1}{8}\\ &= \frac{n(n+1)}{2} + \frac{1}{8},\end{aligned}$$
+    so the “formula” is always exactly $\frac18$ greater than the actual sum—it is not true for a single $n$. The inductive step works because the discrepancy is “passed on” unchanged from one step to the next.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2" data-tag="word problem">
+  <p>We have only $3$-forint and $5$-forint coins (any number of each). What is the largest positive integer amount that we cannot pay exactly? Prove by induction that every larger amount can be paid.</p>
+  <div class="check" data-answer="7" data-unit="HUF"></div>
+  <details class="hint"><p>In the inductive step, consider two cases: whether or not the payment uses a $5$-forint coin.</p></details>
+  <details class="solution">
+    <p>The amount $7$ cannot be paid: at most one $5$-forint coin fits into it; if there is one, $2$ forints remain, and if there is none, $7$ forints remain—neither is divisible by $3$. We show that every amount $n \ge 8$ can be paid; it follows that $7$ is the largest amount that cannot be paid.</p>
+    <p><strong>Base case.</strong> $n = 8$: $8 = 3 + 5$.</p>
+    <p><strong>Inductive step.</strong> Suppose that for some $k \ge 8$, $k = 3a + 5b$ for suitable integers $a, b \ge 0$. There are two cases.</p>
+    <ul>
+      <li>If $b \ge 1$, we exchange one $5$-forint coin for two $3$-forint coins: $k + 1 = 3(a + 2) + 5(b - 1)$.</li>
+      <li>If $b = 0$, then $k = 3a \ge 8$, so $a \ge 3$. Then we exchange three $3$-forint coins for two $5$-forint coins: $k + 1 = 3(a - 3) + 5 \cdot 2$, since $3a - 9 + 10 = 3a + 1$.</li>
+    </ul>
+    <p>In both cases, $k + 1$ can be paid too, and the numbers of coins are nonnegative. By the principle of induction, every amount $n \ge 8$ can be paid. So the largest amount that cannot be paid is $7$ forints.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>Prove that for every positive integer $n$,
+  $$\begin{aligned}\sum_{i=1}^{n} i \cdot 2^i &= 1 \cdot 2 + 2 \cdot 4 + \dots + n \cdot 2^n\\ &= (n-1)\cdot 2^{n+1} + 2.\end{aligned}$$
+  What is the sum for $n = 10$?</p>
+  <div class="check" data-answer="18434"></div>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: the left side is $1 \cdot 2 = 2$, and the right side is $0 \cdot 4 + 2 = 2$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $\sum_{i=1}^{k} i\cdot 2^i = (k-1)\cdot 2^{k+1} + 2$ for some $k \ge 1$. The goal: $\sum_{i=1}^{k+1} i \cdot 2^i = k \cdot 2^{k+2} + 2$. Indeed,
+    $$\begin{aligned}
+    \sum_{i=1}^{k+1} i \cdot 2^i &= (k-1)\cdot 2^{k+1} + 2\\
+    &\quad + (k+1) \cdot 2^{k+1}\\
+    &= 2k \cdot 2^{k+1} + 2 = k \cdot 2^{k+2} + 2.
+    \end{aligned}$$
+    By the principle of induction, the formula is true for every $n \ge 1$.</p>
+    <p>For $n = 10$: $9 \cdot 2^{11} + 2 = 9 \cdot 2048 + 2 = 18{,}434$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="proof">
+  <p>Prove that $3^n \gt n^3$ for every integer $n \ge 4$. Which is the only positive integer $n$ for which the inequality does not hold?</p>
+  <div class="check" data-answer="3" data-label="$n =$"></div>
+  <details class="hint"><p>For the inductive step, it is enough to show that $(k+1)^3 \lt 3k^3$ when $k \ge 4$. Expand $(k+1)^3$, and bound the terms using $k^2$.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 4$: $3^4 = 81 \gt 64 = 4^3$.</p>
+    <p><strong>Lemma.</strong> If $k \ge 4$, then $(k+1)^3 \lt 3k^3$. Indeed, $3k \le 3k^2$ and $1 \le k^2$, so
+    $$\begin{aligned}(k+1)^3 &= k^3 + 3k^2 + 3k + 1\\ &\le k^3 + 3k^2 + 3k^2 + k^2\\ &= k^3 + 7k^2,\end{aligned}$$
+    and on the other hand, since $k \ge 4$, $2k^3 = 2k \cdot k^2 \ge 8k^2 \gt 7k^2$. Thus $(k+1)^3 \le k^3 + 7k^2 \lt k^3 + 2k^3 = 3k^3$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $3^k \gt k^3$ for some $k \ge 4$. Then, by the lemma,
+    $$3^{k+1} = 3 \cdot 3^k \gt 3k^3 \gt (k+1)^3.$$
+    By the principle of induction, $3^n \gt n^3$ for every $n \ge 4$.</p>
+    <p><strong>Small cases.</strong> $n = 1$: $3 \gt 1$; $n = 2$: $9 \gt 8$; $n = 3$: $27 = 27$, so here the inequality does <em>not</em> hold. Thus the only exception is $n = 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3" data-tag="proof">
+  <p>Prove that $133 \mid 11^{n+1} + 12^{2n-1}$ for every positive integer $n$.</p>
+  <details class="hint"><p>$12^{2(k+1)-1} = 12^2 \cdot 12^{2k-1} = 144 \cdot 12^{2k-1}$, and $144 = 11 + 133$.</p></details>
+  <details class="solution">
+    <p><strong>Base case.</strong> $n = 1$: $11^2 + 12^1 = 121 + 12 = 133$.</p>
+    <p><strong>Inductive step.</strong> Suppose that $133 \mid 11^{k+1} + 12^{2k-1}$ for some $k \ge 1$. The expression for $n = k + 1$ is $11^{k+2} + 12^{2k+1}$. Here
+    $$\begin{aligned}
+    &11^{k+2} + 12^{2k+1}\\
+    &= 11 \cdot 11^{k+1} + 144 \cdot 12^{2k-1}\\
+    &= 11 \cdot \bigl(11^{k+1} + 12^{2k-1}\bigr)\\
+    &\quad + 133 \cdot 12^{2k-1}.
+    \end{aligned}$$
+    By the hypothesis, the first term is divisible by $133$, and the second one clearly is. So the sum is also divisible by $133$, and by the principle of induction the statement is true for every $n \ge 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>The following “theorem” is obviously false: <em>If $n \ge 2$ distinct lines are given in the plane, no two of which are parallel, then they all pass through one point.</em></p>
+  <p>The “proof”: it is true for $n = 2$, because two nonparallel lines intersect. Suppose it is true for $k$ such lines, and take $k + 1$ lines: $e_1, \ldots, e_{k+1}$. By the hypothesis, $e_1, \ldots, e_k$ pass through a point $P$, and $e_2, \ldots, e_{k+1}$ pass through a point $Q$. If $P \ne Q$, then the lines $e_2, \ldots, e_k$ would all pass through both $P$ and $Q$, so they would all coincide with the line $PQ$—but the lines are distinct. So $P = Q$, and all $k + 1$ lines pass through $P$.</p>
+  <p>Where is the mistake?</p>
+  <ul class="mc">
+    <li>The base case is false: two nonparallel lines do not always have a common point.</li>
+    <li data-correct>The inductive step from $k = 2$ to $k + 1 = 3$ does not work.</li>
+    <li>The inductive step fails only for large $k$.</li>
+    <li>There is no mistake; the “theorem” is true.</li>
+  </ul>
+  <details class="solution">
+    <p>The base case is fine. In the inductive step, the contradiction requires <em>at least two</em> common lines: if there are at least two lines among $e_2, \ldots, e_k$, and each of them passes through both $P$ and $Q$, then (since exactly one line passes through two points) they would coincide, which is a contradiction. This holds if $k - 1 \ge 2$, that is, $k \ge 3$.</p>
+    <p>For $k = 2$, however, the “list” of common lines is just $e_2$: the intersection point of $e_1, e_2$ is $P$, the intersection point of $e_2, e_3$ is $Q$, both lie on $e_2$, and nothing forces them to coincide. So the conditional $A(2) \to A(3)$ is false (three lines generally form a triangle), and the chain breaks here. It is the same mistake as with the horses: in the very first step, the overlap of the two groups is too small.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>The principle of mathematical induction:</strong> if $A(n_0)$ is true (<strong>base case</strong>), and $A(k) \to A(k+1)$ for every $k \ge n_0$ (<strong>inductive step</strong>), then $A(n)$ is true for every integer $n \ge n_0$. The principle can be proved from the well-ordering principle (minimal counterexample).</li>
+    <li>In the inductive step we prove a <strong>conditional</strong>: from the inductive hypothesis $A(k)$ we derive the inductive claim $A(k+1)$. Write both of them out explicitly!</li>
+    <li><strong>Sigma notation:</strong> $\sum_{i=1}^{n} a_i = a_1 + \dots + a_n$. In induction, the key is splitting off the last term: $\sum_{i=1}^{k+1} a_i = \sum_{i=1}^{k} a_i + a_{k+1}$.</li>
+    <li><strong>Summation formulas:</strong> $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$, $\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}$. Induction proves a formula, but the formula has to be conjectured first.</li>
+    <li><strong>Divisibility:</strong> we write the expression for $k+1$ so that it contains the expression for $k$, plus a part that is clearly divisible (e.g. $4^{k+1} - 1 = 4(4^k - 1) + 3$).</li>
+    <li><strong>Inequalities:</strong> we build a chain of estimates, one link of which is the hypothesis ($2^{k+1} = 2\cdot 2^k \gt 2k \ge k + 1$). The starting value may be different: $2^n \gt n^2$ is true for every $n \ge 5$ (but not for $n = 2, 3, 4$), so there $n_0 = 5$.</li>
+    <li><strong>Both parts are needed.</strong> Without a base case, even a false statement can be “derived” ($n^2 + n$ is odd); if the step doesn’t work for every $k$, the chain breaks (all horses are the same color: $k = 1 \to 2$).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

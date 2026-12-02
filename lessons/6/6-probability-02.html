@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability in Competition Problems</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-probability-02">
+<main class="lesson">
+
+<h1>Probability in Competition Problems</h1>
+<p class="lead">Competition probability problems can rarely be solved by simply counting cases: the experiment may go on indefinitely, the number of outcomes may be infinite, or the key to the solution may be a well-hidden symmetry. In this lesson we learn the three most important tools—symmetry arguments, recursion between states (first-step analysis), and infinite geometric series—and we look at where conditional probability most often fools us.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Three questions, all three short, and all three surprising.</p>
+<ol>
+  <li><strong>Which color runs out first?</strong> A bag contains $7$ red and $3$ blue balls. We draw them one at a time, without replacement. What is the probability that the blue balls run out before the red ones?</li>
+  <li><strong>Two sixes in a row.</strong> We roll a fair die until two consecutive rolls are both sixes. On average, how many rolls does it take? (Make a guess! $12$? $36$?)</li>
+  <li><strong>Monty Hall.</strong> On a game show there are three doors: behind one is a car, behind the other two are goats. You pick a door. The host, who knows where the car is, opens another door with a goat behind it and offers you the chance to switch. Should you switch?</li>
+</ol>
+<p>In the first question the number of cases is $\binom{10}{3} = 120$—we could count them, but there is a one-line solution. In the second the number of outcomes is infinite, because the rolling can go on indefinitely, so counting cases cannot work at all. In the third most people (many mathematicians included!) give the wrong answer at first glance. By the end of the lesson we will give precise, rigorous answers to all three questions: $\frac{7}{10}$, $42$, and yes, it pays to switch.</p>
+
+<h2>Symmetry Arguments</h2>
+<p>In the classical model, $\P(A) = \frac{|A|}{|\Omega|}$. So if we find a bijection on the sample space that carries the event $A$ onto the event $B$, then $|A| = |B|$, and hence $\P(A) = \P(B)$—without counting either of them. The idea also works for outcomes that are not equally likely, provided the bijection preserves the probabilities of the individual outcomes.</p>
+
+<div class="box thm" data-title="symmetry principle">
+  <p>Let $\Omega$ be a finite sample space, and let $f\colon \Omega \to \Omega$ be a bijection such that $\P(\{f(\omega)\}) = \P(\{\omega\})$ for every $\omega \in \Omega$. If the events $A$ and $B$ satisfy $f(A) = B$ (that is, $f$ maps the elements of $A$ exactly onto the elements of $B$), then
+  $$\P(A) = \P(B).$$</p>
+</div>
+<div class="box proof">
+  <p>In the <a href="../5/5-probability-01.html">lesson on conditional probability</a> we saw that on a finite sample space the probability of an event is the sum of the probabilities of the outcomes it contains. Since $f$ maps $A$ bijectively onto $B$, the substitution $\eta = f(\omega)$ runs through the elements of $B$ exactly once:
+  $$\begin{aligned}\P(A) &= \sum_{\omega \in A} \P(\{\omega\}) = \sum_{\omega \in A} \P(\{f(\omega)\})\\ &= \sum_{\eta \in B} \P(\{\eta\}) = \P(B).\end{aligned}$$</p>
+</div>
+
+<p>In practice the bijection is almost always a &ldquo;relabeling&rdquo; under which the experiment looks exactly the same: swapping two positions in an ordering, swapping heads and tails, swapping the names of two players, reversing an ordering. The task is to notice which relabeling carries the event in question to one whose probability we already know.</p>
+
+<div class="box example" data-title="the $k$th draw">
+  <p>A bag contains $r$ red and $b$ blue balls. We draw all of them one at a time, without replacement. What is the probability that the $k$th ball drawn is red?</p>
+  <p><strong>Solution.</strong> Number the balls; then the outcomes are the orderings of the $n = r + b$ balls, and all $n!$ orderings are equally likely. Let $f$ be the bijection that, in every ordering, swaps the balls in the first and the $k$th positions. It carries the event &ldquo;the $k$th ball is red&rdquo; to the event &ldquo;the first ball is red,&rdquo; so the two probabilities are equal:
+  $$\begin{aligned}\P(\text{the } k\text{th is red}) &= \P(\text{the first is red})\\ &= \frac{r}{r+b}.\end{aligned}$$</p>
+  <p><strong>What should we watch out for?</strong> The answer does not depend on $k$, that is, on how many people drew before us—provided we do not know the results of the earlier draws. Whoever draws last from a hat of lottery tickets has the same chance of winning as whoever draws first—as long as nobody reveals what they drew.</p>
+</div>
+
+<div class="box example" data-title="which color runs out first?">
+  <p>Let’s return to the first question of the introduction: $7$ red and $3$ blue balls, drawn without replacement. What is the probability that the blue ones run out first?</p>
+  <p><strong>How could we come up with this?</strong> The experiment &ldquo;draw until one color runs out&rdquo; is awkward: sequences of different lengths, with different probabilities. Idea: <em>imagine continuing the drawing even after one color has run out</em>, all the way to the last ball. This changes nothing about the balls already drawn, and the event in question stays the same, but now an outcome is a complete ordering, and these are equally likely.</p>
+  <p><strong>Solution.</strong> In the complete ordering, the blue balls run out before the red ones exactly when the <em>last</em> ball is red. (If the last ball is red, then the last blue ball comes before it, so the blues ran out first; if it is blue, then the other way around.) By the previous example with $k = 10$,
+  $$\begin{aligned}&\P(\text{the blues run out first})\\ &\quad = \P(\text{the last ball is red}) = \frac{7}{10}.\end{aligned}$$
+  In general, with $r$ red and $b$ blue balls, the blue ones run out first with probability $\frac{r}{r+b}$: the color with fewer balls is more likely to run out first, and its chance equals the proportion of balls of the <em>other</em> color.</p>
+</div>
+
+<div class="box method" data-title="continue the experiment!">
+  <p>If an experiment stops when some condition is met, it often pays to imagine continuing it into a &ldquo;nicer,&rdquo; complete experiment. What happened up to the stopping point stays the same, the event in question can also be stated in the complete experiment, and the complete experiment often has the symmetry we need. In the 1654 correspondence between Pascal and Fermat, Fermat solved the problem of fairly dividing the stakes of an interrupted game in exactly this way: he &ldquo;played out&rdquo; all the missing rounds in his imagination. (Pascal worked with recursion between states; see the problems.)</p>
+</div>
+
+<div class="box example" data-title="one more coin">
+  <p>Anna tosses $n + 1$ fair coins, and Ben tosses $n$. What is the probability that Anna gets more heads than Ben?</p>
+  <p><strong>How could we come up with this?</strong> Let’s try small cases! If $n = 0$, Anna has one coin and Ben has none: Anna gets more heads if her one coin lands heads, which has probability $\frac12$. If $n = 1$, Anna gets $0$, $1$, $2$ heads with probabilities $\frac14$, $\frac12$, $\frac14$, respectively, and Ben gets $0$ or $1$, each with probability one-half. Anna wins if she gets at least one head and Ben gets none, or she gets two heads and Ben gets one:
+  $$\frac34 \cdot \frac12 + \frac14 \cdot \frac12 = \frac12.$$
+  Again $\frac12$! This cannot be a coincidence—let’s look for a symmetry.</p>
+  <p><strong>Solution.</strong> Let $A_h$ and $A_t$ be the numbers of heads and tails Anna gets, and $B_h$ and $B_t$ the numbers of heads and tails Ben gets. Then $A_h + A_t = n + 1$ and $B_h + B_t = n$, so
+  $$\begin{gathered} A_h \gt B_h \iff A_h \ge B_h + 1 \\ \iff (n+1) - A_t \ge n - B_t + 1 \\ \iff A_t \le B_t. \end{gathered}$$
+  So the complement of the event &ldquo;Anna gets more heads&rdquo; is exactly the event &ldquo;Anna gets more tails&rdquo; ($A_t \gt B_t$): exactly one of the two events occurs.</p>
+  <p>Now comes the symmetry: the bijection that flips all $2n + 1$ coins (heads $\leftrightarrow$ tails) permutes the $2^{2n+1}$ equally likely outcomes among themselves, and it carries the event &ldquo;Anna gets more heads&rdquo; to the event &ldquo;Anna gets more tails.&rdquo; So the two events have equal probabilities that add up to $1$, and hence each is $\frac12$.</p>
+</div>
+
+<h2>Infinitely Many Outcomes: Players Taking Turns</h2>
+<p>Anna and Ben take turns rolling a fair die, with Anna going first. Whoever rolls a six first wins. What is the probability that Anna wins?</p>
+<p>The outcomes of this experiment are: &ldquo;the game ends with the first roll,&rdquo; &ldquo;with the second,&rdquo; &ldquo;with the third,&rdquo; …—and, in principle, also &ldquo;it never ends.&rdquo; The sample space is infinite, so the classical model does not apply. To be able to compute anything, we have to extend the third (additivity) axiom of probability to infinitely many events, as we already indicated in the &ldquo;Going further&rdquo; section on <a href="../5/5-probability-01.html">Kolmogorov’s axioms</a>.</p>
+
+<div class="box def" data-title="infinitely many mutually exclusive events">
+  <p>For an infinite sample space we also require: if the events $A_1, A_2, A_3, \ldots$ are pairwise mutually exclusive, then the probability of their union is the sum of the infinite series formed by their probabilities:
+  $$\P(A_1 \cup A_2 \cup \ldots) = \sum_{k=1}^{\infty} \P(A_k).$$
+  (The series has nonnegative terms, and by monotonicity its partial sums are at most $1$, so the series always converges.)</p>
+</div>
+
+<div class="box lemma" data-title="an event that shrinks to zero">
+  <p>If for an event $E$ there is a number $0 \le q \lt 1$ such that $\P(E) \le q^n$ for every positive integer $n$, then $\P(E) = 0$.</p>
+</div>
+<div class="box proof">
+  <p>$\P(E)$ is a fixed nonnegative number that is less than or equal to every term of the sequence $(q^n)$, which tends to $0$. If $\P(E) \gt 0$, then $q^n \lt \P(E)$ would hold for large enough $n$, a contradiction.</p>
+</div>
+
+<p>We use this lemma to show that the game ends with probability $1$. Indeed, if the game never ends, then none of the first $n$ rolls is a six, and by the independence of the rolls this has probability $\left(\frac56\right)^n$. So $\P(\text{it never ends}) \le \left(\frac56\right)^n$ for every $n$, and therefore this probability is $0$.</p>
+
+<div class="box example" data-title="taking turns—with a geometric series">
+  <p>Let $V_k$ be the event that the $k$th roll is the first six. Then the first $k-1$ rolls are not sixes and the $k$th is a six, so by independence
+  $$\P(V_k) = \left(\frac56\right)^{k-1} \cdot \frac16.$$
+  Anna makes the odd-numbered rolls, so Anna wins exactly when one of the events $V_1, V_3, V_5, \ldots$ occurs. These are pairwise mutually exclusive, so by the addition rule extended to infinitely many events,
+  $$\P(\text{Anna wins}) = \sum_{j=0}^{\infty} \left(\frac56\right)^{2j} \cdot \frac16.$$
+  This is an infinite geometric series with first term $a_1 = \frac16$ and common ratio $q = \frac{25}{36}$; since $|q| \lt 1$, its sum is
+  $$\frac{\frac16}{1 - \frac{25}{36}} = \frac16 \cdot \frac{36}{11} = \frac{6}{11}.$$
+  In the same way, Ben’s chance of winning is
+  $$\sum_{j=0}^{\infty} \left(\frac56\right)^{2j+1} \cdot \frac16 = \frac56 \cdot \frac{6}{11} = \frac{5}{11}.$$
+  The two numbers add up to $1$—as they must, since the game ends with probability $1$.</p>
+  <p><strong>What should we watch out for?</strong> Going first is a significant advantage: $\frac{6}{11} \approx 0.545$. Ben’s chance is exactly $\frac56$ times Anna’s, because each of Ben’s &ldquo;winning paths&rdquo; is one of Anna’s winning paths with one unsuccessful roll put in front of it.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 200" role="img" aria-label="Diagram of the turn-taking game: Anna rolls and wins with probability one-sixth; with probability five-sixths Ben rolls; Ben wins with probability one-sixth, and with probability five-sixths Anna rolls again.">
+    <defs>
+      <marker id="vsz2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <rect x="25" y="78" width="110" height="40" rx="8" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="80" y="103" text-anchor="middle" font-size="15" fill="currentColor">Anna rolls</text>
+    <rect x="225" y="78" width="110" height="40" rx="8" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="280" y="103" text-anchor="middle" font-size="15" fill="currentColor">Ben rolls</text>
+    <rect x="25" y="156" width="110" height="34" rx="8" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <text x="80" y="178" text-anchor="middle" font-size="15" fill="var(--green)" font-weight="700">Anna wins</text>
+    <rect x="225" y="156" width="110" height="34" rx="8" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="280" y="178" text-anchor="middle" font-size="15" fill="var(--red)" font-weight="700">Ben wins</text>
+    <line x1="135" y1="98" x2="223" y2="98" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="179" y="90" text-anchor="middle" font-size="14" fill="currentColor">5/6</text>
+    <line x1="80" y1="118" x2="80" y2="154" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="90" y="141" font-size="14" fill="currentColor">1/6</text>
+    <line x1="280" y1="118" x2="280" y2="154" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="290" y="141" font-size="14" fill="currentColor">1/6</text>
+    <path d="M280,78 C280,18 80,18 80,76" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="180" y="28" text-anchor="middle" font-size="14" fill="currentColor">5/6</text>
+  </svg>
+  <figcaption>The &ldquo;states&rdquo; of the game. After two unsuccessful rolls the game is exactly where it was at the very beginning: it is Anna’s turn, and the past does not matter at all.</figcaption>
+</figure>
+
+<p>The figure suggests another solution, often a shorter one. If neither of the first two rolls is a six, then the game <em>starts over</em>: Anna rolls again, the remaining rolls are the same kind of independent rolls, and the rules are the same too. We use this principle many times in this lesson, so we state it separately.</p>
+
+<div class="box note" data-title="the restart principle">
+  <p>Suppose an experiment consists of independent, identical steps, and after an event $B$ (of positive probability) the rest of the game continues <em>by the same rules and from the same situation</em> as it would at some other time. Then, given $B$, every question about the rest of the game has the same probability as it has from that situation. The reason is that whether $B$ occurs depends only on the steps already taken, and the later steps are independent of those.</p>
+</div>
+
+<div class="box example" data-title="taking turns—by self-similarity">
+  <p>Let $p = \P(\text{Anna wins})$. According to the results of the first two rolls there are three mutually exclusive cases, which together make up the whole sample space:</p>
+  <ul>
+    <li>Anna’s first roll is a six ($\frac16$): Anna wins.</li>
+    <li>Anna’s first roll is not a six, but Ben’s is ($\frac56 \cdot \frac16$): Anna loses.</li>
+    <li>Neither is a six ($\frac{25}{36}$): the game starts over, and by the restart principle Anna again wins with probability $p$.</li>
+  </ul>
+  <p>By the law of total probability,
+  $$p = \frac16 \cdot 1 + \frac{5}{36} \cdot 0 + \frac{25}{36} \cdot p,$$ which gives $p = \frac{6}{11}$.
+  This computation is really another derivation of the formula for the sum of an infinite geometric series: the solution of the equation $S = a + qS$ is $S = \frac{a}{1-q}$.</p>
+</div>
+
+<h2>States and Transitions</h2>
+<p>In the previous example only one thing mattered for how the game would go on: whose turn it was. Many competition problems are similar: only a little information about the past matters for the future. We call this information the state.</p>
+
+<div class="box def" data-title="state, transition">
+  <p>The <strong>state</strong> of a random process that runs in steps, at a given moment, is a (preferably compact) description of the past that contains all the information that matters for how the process goes on. The <strong>transition probability</strong> $\P(s \to t)$ from state $s$ to state $t$ is the probability that after the next step we are in $t$, given that we are now in $s$.</p>
+</div>
+
+<p>If the states are chosen well, then by the restart principle it does not matter how we got to a state: from there the process always continues in the same way. This gives the central method of the lesson.</p>
+
+<div class="box method" data-title="first-step analysis (for probabilities)">
+  <p>Let $x_s$ be the probability that, starting from state $s$, the process ends in the &ldquo;good&rdquo; final state. Then for the final states $x_{\text{good}} = 1$, $x_{\text{bad}} = 0$, and for every other state $s$,
+  $$x_s = \sum_{t} \P(s \to t)\, x_t.$$</p>
+  <p><em>Justification:</em> the possible results of the first step (which $t$ we move to) form a partition of the sample space; by the law of total probability, $x_s$ is the weighted average of the conditional probabilities given each $t$, and by the restart principle the probability of reaching the good final state, given that we moved to $t$, is $x_t$.</p>
+  <p>We then solve the resulting system of linear equations. The three steps: <strong>(1)</strong> figure out the states, <strong>(2)</strong> write down the transitions (as a table or a diagram), <strong>(3)</strong> solve the system of equations.</p>
+</div>
+
+<div class="box example" data-title="HHT or HTH: which comes first?">
+  <p>We toss a fair coin until the sequence HHT or the sequence HTH (H: heads, T: tails) appears as consecutive tosses. Anna wins if HHT comes first, Ben wins if HTH does. Whom does the game favor?</p>
+  <p><strong>First impression.</strong> Any three consecutive tosses are HHT with probability $\frac18$ and HTH with probability $\frac18$, so the answer seems to be &ldquo;fifty-fifty.&rdquo; It isn’t!</p>
+  <p><strong>States.</strong> All that matters about the sequence of tosses is where its end stands in building the two patterns: what is the longest ending that is the beginning of one of the patterns. These possible beginnings (prefixes of the patterns) are: nothing ($\emptyset$), H, HH, HT.</p>
+  <table class="compact">
+    <tr><th>state</th><th>after H</th><th>after T</th></tr>
+    <tr><td>$\emptyset$</td><td>H</td><td>$\emptyset$</td></tr>
+    <tr><td>H</td><td>HH</td><td>HT</td></tr>
+    <tr><td>HH</td><td>HH</td><td>Anna wins</td></tr>
+    <tr><td>HT</td><td>Ben wins</td><td>$\emptyset$</td></tr>
+  </table>
+  <p>(For example, in state HH another head makes the ending HHH, whose longest &ldquo;useful&rdquo; ending is HH; in state HT a tail makes the ending HTT, none of which is usable.)</p>
+  <p><strong>Equations.</strong> Let $x_s$ be Anna’s chance of winning from state $s$. Every transition has probability $\frac12$:
+  $$\begin{aligned}
+  x_{\emptyset} &= \tfrac12 x_{\mathrm H} + \tfrac12 x_{\emptyset},\\
+  x_{\mathrm H} &= \tfrac12 x_{\mathrm{HH}} + \tfrac12 x_{\mathrm{HT}},\\
+  x_{\mathrm{HH}} &= \tfrac12 x_{\mathrm{HH}} + \tfrac12 \cdot 1,\\
+  x_{\mathrm{HT}} &= \tfrac12 \cdot 0 + \tfrac12 x_{\emptyset}.
+  \end{aligned}$$
+  The third gives $x_{\mathrm{HH}} = 1$ (after HH, HHT is sure to come first: the run of heads lasts until a tail ends it). The first gives $x_\emptyset = x_{\mathrm H}$, and the fourth gives $x_{\mathrm{HT}} = \frac12 x_{\mathrm H}$. Substituting into the second equation,
+  $$x_{\mathrm H} = \frac12 + \frac14 x_{\mathrm H}, \qquad x_{\mathrm H} = \frac23.$$
+  So Anna wins with probability $\frac23$.</p>
+  <p><strong>Why?</strong> Both patterns start with H. After the first H, the next toss decides: if it is H, we are in HH, from where Anna is sure to win; if it is T, we are in HT, from where Ben still needs an H, and if that doesn’t come either, everything starts over. Anna’s pattern gives a more &ldquo;durable&rdquo; advantage.</p>
+</div>
+
+<div class="box history">
+  <p>Games of the type &ldquo;which pattern comes first&rdquo; were described by Walter Penney in 1969. A surprising fact: for patterns of length three, whatever the first player picks, the second player can always pick a pattern that is more likely to come first. So the relation &ldquo;is the better pattern&rdquo; is not transitive, just like rock–paper–scissors.</p>
+</div>
+
+<h2>Expected Time via Recursion</h2>
+<p>The second introductory question asks not for a probability but for an expected value: how many rolls are needed on average. For this we will need a version of the law of total probability for expected values.</p>
+
+<h3>Conditional expectation</h3>
+<div class="box def" data-title="conditional expectation">
+  <p>Let $X$ be a random variable and $B$ an event of positive probability. The <strong>conditional expectation of $X$ given $B$</strong> is the expected value of $X$ computed with respect to the probability $\P(\,\cdot \mid B)$:
+  $$\E(X \mid B) = \sum_{x} x \cdot \P(X = x \mid B),$$
+  where the sum runs over the possible values of $X$.</p>
+</div>
+<p>Since $\P(\,\cdot \mid B)$ is itself a probability, every property of expected value holds for it; for example, $\E(X + c \mid B) = \E(X \mid B) + c$ for every number $c$. Waiting times (how many rolls it takes for something to happen) can take infinitely many values; in that case the expected value—as we saw for the geometric distribution in the previous lesson—is the sum of an infinite series. In this lesson every such variable takes nonnegative integer values, so the series has nonnegative terms: either it converges, or its partial sums tend to $+\infty$. In the latter case $X$ has no finite expected value; we also say, for short, that the expected value is infinite.</p>
+
+<h3>An average of averages</h3>
+<p>In grade 9 of a school, the $30$ students of class A averaged $3.6$ on a test, and the $20$ students of class B averaged $4.1$ (grades on the Hungarian 1–5 scale, where 5 is the best). What is the average for the whole grade? Not $\frac{3.6 + 4.1}{2}$, but the average of the class averages <em>weighted by class size</em>:
+$$\frac{30 \cdot 3.6 + 20 \cdot 4.1}{50} = \frac{30}{50} \cdot 3.6 + \frac{20}{50} \cdot 4.1 = 3.8.$$
+If we pick a student at random and $X$ is their grade, then $\frac{30}{50}$ and $\frac{20}{50}$ are the probabilities that the student is from class A or class B, respectively, and $3.6$ and $4.1$ are the conditional expectations. The next theorem says the same thing in general.</p>
+
+<div class="box thm" data-title="law of total expectation">
+  <p>Let $X$ be a random variable with finitely many values, or one with nonnegative integer values. If the events $B_1, B_2, \ldots, B_n$ form a partition of the sample space (they are pairwise mutually exclusive and their union is $\Omega$), and each of them has positive probability, then
+  $$\E(X) = \sum_{i=1}^{n} \P(B_i)\, \E(X \mid B_i).$$</p>
+</div>
+<div class="box proof">
+  <p>For every possible value $x$ of $X$, the law of total probability gives
+  $$\P(X = x) = \sum_{i=1}^{n} \P(B_i)\, \P(X = x \mid B_i).$$
+  Multiply by $x$ and sum over all possible values of $X$:
+  $$\begin{aligned}
+  \E(X) &= \sum_x x \sum_{i=1}^{n} \P(B_i)\, \P(X = x \mid B_i)\\
+  &= \sum_{i=1}^{n} \P(B_i) \sum_x x\, \P(X = x \mid B_i)\\
+  &= \sum_{i=1}^{n} \P(B_i)\, \E(X \mid B_i).
+  \end{aligned}$$
+  In the middle step we swapped the order of the two summations. If $X$ has finitely many values, this is just rearranging finite sums. If it has infinitely many (and $X$ takes nonnegative integer values), then the sums over $x$ are infinite series with nonnegative terms. If $\E(X)$ is finite, then every series $\E(X \mid B_i)$ converges too: $\P(B_i)\,\P(X = x \mid B_i) \le \P(X = x)$, so the partial sums of the series are at most $\frac{\E(X)}{\P(B_i)}$, and they increase monotonically. For the partial sums the swap is again just a rearrangement of finite sums, and after that we take the limit of the sum of $n$ convergent sequences, which is the sum of the limits. If, on the other hand, $\E(X)$ is infinite, then so is the right-hand side, that is, some $\E(X \mid B_i)$ is infinite. Indeed, if every $\E(X \mid B_i)$ were finite, then by the limit argument above the partial sums of $\E(X)$ would tend to the finite number $\sum_{i=1}^{n} \P(B_i)\, \E(X \mid B_i)$, so $\E(X)$ would be finite too. Thus the two sides are either both finite or both infinite, and in this sense the equality always holds.</p>
+</div>
+
+<p>Applied to states, the theorem gives a method for computing expected times. Let $e_s$ be the expected number of steps needed to reach a final state, starting from state $s$. If $Y$ is the number of remaining steps, then $Y = 1 + Y'$, where $Y'$ is the number of steps remaining after the first step. Given that we step to $t$, the restart principle gives $\E(Y' \mid s \to t) = e_t$, so $\E(Y \mid s \to t) = 1 + e_t$. By the theorem:</p>
+
+<div class="box method" data-title="first-step analysis (for expected times)">
+  <p>For the final states $e_{\text{end}} = 0$, and for every other state $s$,
+  $$e_s = 1 + \sum_t \P(s \to t)\, e_t.$$
+  The &ldquo;$1 +$&rdquo; is the step just taken; this is what people forget most often. The method gives the correct result only if the expected values are finite (see below).</p>
+</div>
+
+<div class="box example" data-title="waiting for the first six">
+  <p>On average, how many rolls does it take to get the first six? There is only one non-final state (no six rolled yet); let $e$ be the expected time from it. The first roll is a six with probability $\frac16$ (the end), and is not with probability $\frac56$ (we start over):
+  $$e = 1 + \frac16 \cdot 0 + \frac56 \cdot e, \qquad e = 6.$$
+  This agrees with the formula $\frac1p$ we obtained in the previous lesson. There we had to sum an infinite series; here a single equation is enough (once we know that $e$ is finite).</p>
+</div>
+
+<div class="box example" data-title="two sixes in a row">
+  <p>On average, how many rolls does it take until two consecutive rolls are sixes?</p>
+  <p><strong>States.</strong> For the future, all that matters is whether the last roll was a six. Let $S_0$ be the state in which the last roll is not a six (or we have not rolled yet), $S_1$ the state in which the last roll is a six (but there have not yet been two consecutive sixes), and the final state the one in which the two sixes have appeared.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 200" role="img" aria-label="State diagram: from S0, with probability five-sixths to S0 and with probability one-sixth to S1; from S1, with probability five-sixths to S0 and with probability one-sixth to the final state.">
+    <circle cx="62" cy="105" r="28" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="62" y="111" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">S<tspan font-size="13" dy="4" font-style="normal">0</tspan></text>
+    <circle cx="212" cy="105" r="28" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="212" y="111" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">S<tspan font-size="13" dy="4" font-style="normal">1</tspan></text>
+    <circle cx="350" cy="105" r="28" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <circle cx="350" cy="105" r="23" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+    <text x="350" y="110" text-anchor="middle" font-size="15" fill="var(--green)" font-weight="700">end</text>
+    <path d="M46,82 C22,25 102,25 78,82" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="62" y="28" text-anchor="middle" font-size="15" fill="currentColor">5/6</text>
+    <path d="M88,92 Q137,62 184,92" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="137" y="64" text-anchor="middle" font-size="15" fill="currentColor">1/6</text>
+    <path d="M186,118 Q137,148 90,118" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="137" y="150" text-anchor="middle" font-size="15" fill="currentColor">5/6</text>
+    <line x1="240" y1="105" x2="320" y2="105" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="280" y="96" text-anchor="middle" font-size="15" fill="currentColor">1/6</text>
+    <text x="62" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">last roll</text>
+    <text x="62" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">not a six</text>
+    <text x="212" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">last roll</text>
+    <text x="212" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">a six</text>
+    <text x="350" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">66 has</text>
+    <text x="350" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">appeared</text>
+  </svg>
+  <figcaption>The states and transitions of the &ldquo;two sixes in a row&rdquo; process. The arrows are labeled with the transition probabilities: a six moves us to the right, any other roll sends us back to $S_0$.</figcaption>
+</figure>
+
+<div class="box example" data-title="two sixes in a row, continued">
+  <p><strong>Equations.</strong> Let $e_0$ and $e_1$ be the expected number of remaining rolls from $S_0$ and from $S_1$, respectively. By the method,
+  $$\begin{aligned}
+  e_0 &= 1 + \tfrac16\, e_1 + \tfrac56\, e_0,\\
+  e_1 &= 1 + \tfrac16 \cdot 0 + \tfrac56\, e_0.
+  \end{aligned}$$
+  The first gives $\frac16 e_0 = 1 + \frac16 e_1$, that is, $e_0 = 6 + e_1$. Substituting this into the second, $e_1 = 1 + \frac56(6 + e_1) = 6 + \frac56 e_1$, so $e_1 = 36$ and $e_0 = 42$.</p>
+  <p>Since the starting state is $S_0$, <strong>it takes $42$ rolls on average</strong>.</p>
+  <p><strong>Comparison.</strong></p>
+  <ul>
+    <li>For two sixes that need not be consecutive: $6 + 6 = 12$ rolls (by linearity of expectation: it takes $6$ rolls on average to get the first six, and another $6$ from there to the second).</li>
+    <li>A six immediately followed by a five (65): setting it up the same way ($S_1$: the last roll is a six), $e_0 = 1 + \frac16 e_1 + \frac56 e_0$ and $e_1 = 1 + \frac16 e_1 + \frac46 e_0$, which give $e_1 = 30$, $e_0 = 36$.</li>
+  </ul>
+  <p><strong>Why does 66 take longer than 65?</strong> For both patterns, after the first six the chance of finishing is $\frac16$. The difference lies in failure: while waiting for 66, a bad second roll always sends us back to $S_0$, but while waiting for 65, one of the &ldquo;bad&rdquo; rolls (the six) keeps us in $S_1$, so we do not have to wait for a six again. A pattern that overlaps itself is slower to appear.</p>
+</div>
+
+<details class="more"><summary>Why is the expected value finite?</summary>
+  <p>Let $X$ be the number of rolls needed to get two consecutive sixes. Split the rolls into pairs: (1st, 2nd), (3rd, 4th), … If $X \gt 2m$, then none of the first $m$ pairs is 66, and since the pairs are independent, $\P(X \gt 2m) \le q^m$, where $q = \frac{35}{36}$.</p>
+  <p>If $k = 2m + 1$ or $k = 2m + 2$, then $\P(X = k) \le \P(X \gt 2m) \le q^m$. So the terms with indices $k = 2m+1$ and $k = 2m+2$ together are at most $\big((2m+1) + (2m+2)\big)q^m = (4m+3)q^m$, and the partial sums of the series for the expected value can be bounded from above:
+  $$\sum_{k=1}^{2M} k\,\P(X = k) \le \sum_{m=0}^{M-1} (4m + 3)\, q^m.$$
+  In the previous lesson we saw that the expected value of the geometric distribution with parameter $1 - q$, $\sum_{m=1}^{\infty} m\, q^{m-1}(1-q)$, is finite; therefore $\sum_{m} m\, q^{m}$ also converges. The geometric series converges too, so the right-hand side is bounded. The left-hand side increases monotonically in $M$, so by the monotone convergence theorem it converges: $\E(X)$ is finite.</p>
+  <p>The same &ldquo;block&rdquo; bound works for every process where there is a fixed length $L$ and a number $\delta \gt 0$ such that from any state we reach a final state within $L$ steps with probability at least $\delta$. All the waiting times in this lesson are like this—with a single exception: for the flea jumping on the number line (see later), exactly this condition fails, and there the expected value really is infinite.</p>
+</details>
+
+<h2>Random Walks and Gambler’s Ruin</h2>
+<p>Anna and Ben play a coin-tossing game. In each round they toss a fair coin; on heads Ben gives Anna $1$ dollar, on tails Anna gives Ben $1$ dollar. At the start Anna has $k$ dollars and Ben has $N - k$, where $0 \lt k \lt N$. The game ends when one of them runs out of money (<strong>is ruined</strong>). What is the probability that Anna wins all the money?</p>
+
+<div class="box def" data-title="random walk">
+  <p>A point moves on the integers $0, 1, \ldots, N$: at each step, independently of the other steps, it moves one unit to the right with probability $\frac12$ and one unit to the left with probability $\frac12$. When it reaches $0$ or $N$, it stops (these are the <strong>absorbing endpoints</strong>). This process is called a <strong>(symmetric) random walk</strong>. In the gambler’s ruin game, Anna’s money performs exactly such a random walk, starting from the point $k$.</p>
+</div>
+
+<div class="box lemma" data-title="the game ends">
+  <p>From any starting point, the random walk reaches one of the endpoints with probability $1$.</p>
+</div>
+<div class="box proof">
+  <p>Split the steps into blocks of length $N$. If all $N$ steps of a block go to the right, then by the end of the block the point has certainly reached $N$ (if it has not stopped before). A block is like this with probability $2^{-N}$, and the blocks are independent. If the game does not end during the first $m$ blocks, then none of the blocks was like this, which has probability $(1 - 2^{-N})^m$. So the probability that the game lasts forever is at most $(1 - 2^{-N})^m$ for every $m$, and hence, by the lemma on an event that shrinks to zero, it is $0$.</p>
+</div>
+
+<div class="box thm" data-title="the probability of ruin">
+  <p>Let $p_k$ be the probability that the random walk starting from the point $k$ ends at $N$ (Anna wins). Then
+  $$p_k = \frac{k}{N} \qquad (k = 0, 1, \ldots, N).$$
+  So Anna is ruined with probability $\frac{N-k}{N}$.</p>
+</div>
+<div class="box proof">
+  <p>At the endpoints, $p_0 = 0$ and $p_N = 1$. If $1 \le k \le N - 1$, we condition on the first step: with probability $\frac12$ we step to $k+1$, with probability $\frac12$ to $k-1$, and from there, by the restart principle, the chance of winning is $p_{k+1}$ or $p_{k-1}$, respectively. By the law of total probability,
+  $$p_k = \frac{p_{k-1} + p_{k+1}}{2} \qquad (1 \le k \le N - 1).$$
+  This means that every interior term of the sequence $p_0, p_1, \ldots, p_N$ is the arithmetic mean of its two neighbors. Rearranging, $p_{k+1} - p_k = p_k - p_{k-1}$, that is, consecutive differences are equal: the sequence is an <a href="../5/5-functions-06.html">arithmetic sequence</a>. If its common difference is $d$, then $p_k = p_0 + kd = kd$, and $p_N = Nd = 1$ gives $d = \frac1N$. So $p_k = \frac kN$.</p>
+</div>
+
+<p>By the theorem, in a fair game the chance of winning is directly proportional to the starting capital. If Ben is very rich (the casino), that is, $N$ is much larger than $k$, then Anna is almost certain to be ruined—even though every single round is fair.</p>
+
+<div class="box thm" data-title="the expected length of the game">
+  <p>Let $D_k$ be the expected number of steps the random walk starting from the point $k$ takes to reach an endpoint. Then
+  $$D_k = k(N - k) \qquad (k = 0, 1, \ldots, N).$$</p>
+</div>
+<div class="box proof">
+  <p>The values $D_k$ are finite: the block bound used in the proof of the lemma gives this, in the way described in the &ldquo;Going further&rdquo; section &ldquo;Why is the expected value finite?&rdquo; At the endpoints $D_0 = D_N = 0$, and in the interior ($1 \le k \le N - 1$), conditioning on the first step,
+  $$D_k = 1 + \frac{D_{k-1} + D_{k+1}}{2}.$$
+  <strong>The formula works.</strong> The function $f(k) = k(N-k)$ satisfies $f(0) = f(N) = 0$. Multiplying out, $f(k-1) = f(k) + 2k - N - 1$ and $f(k+1) = f(k) - 2k + N - 1$, so $f(k-1) + f(k+1) = 2f(k) - 2$, and
+  $$\begin{aligned}1 + \frac{f(k-1) + f(k+1)}{2} &= 1 + f(k) - 1\\ &= f(k).\end{aligned}$$</p>
+  <p><strong>Nothing else works.</strong> Let $g_k = D_k - f(k)$. Subtracting the two recursions, the $1$s cancel: $g_k = \frac{g_{k-1} + g_{k+1}}{2}$, and $g_0 = g_N = 0$. By the previous proof, $(g_k)$ is an arithmetic sequence whose first and last terms are $0$, so all its terms are $0$. Hence $D_k = k(N-k)$.</p>
+</div>
+
+<p>For example, if Anna and Ben both have $5$ dollars, the game lasts $5 \cdot 5 = 25$ rounds on average, and Anna wins with probability $\frac12$. If Anna has $1$ dollar and Ben has $9$, Anna wins with probability only $\frac1{10}$, and the game lasts $1 \cdot 9 = 9$ rounds on average. You can check this experimentally in the figure below.</p>
+
+<figure class="geo" data-bbox="-12,19,104,-7.6" data-keepaspect="false" data-ratio="1.3" data-hint="Use the sliders to set the total money (N) and Anna’s starting money (k), then play one game or two hundred!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const sOpt = {withLabel: false, snapWidth: 1, highlight: false, withTicks: false};
+    const sN = b.create('slider', [[14, -2.0], [72, -2.0], [2, 10, 12]], sOpt);
+    const sK = b.create('slider', [[14, -4.0], [72, -4.0], [1, 3, 9]], sOpt);
+    const N = () => Math.round(sN.Value());
+    const K = () => Math.min(Math.round(sK.Value()), N() - 1);
+    // the range of the k slider is always 1 … N − 1, so the knob position matches the displayed value
+    let kMax = 9;
+    const fitK = () => {
+      if (kMax === N() - 1) return;
+      const v = K(); kMax = N() - 1;
+      sK.setMax(kMax); sK.setValue(v); b.update();
+    };
+    sN.on('drag', fitK);
+    sN.on('up', fitK);
+    const key = () => N() + ',' + K();
+    b.create('text', [-11, -2.0, () => 'N = ' + N()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, -4.0, () => 'k = ' + K()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [76, -2.0, 'total money'], {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    b.create('text', [76, -4.0, 'Anna’s money'], {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    for (let y = 1; y <= 11; y++) {
+      b.create('segment', [[0, y], [100, y]], {...T, strokeColor: C.grid, strokeWidth: 1, visible: () => y < N()});
+    }
+    b.create('segment', [[0, 0], [100, 0]], {...T, strokeColor: C.red, strokeWidth: 2.5});
+    b.create('segment', [[0, () => N()], [100, () => N()]], {...T, strokeColor: C.green, strokeWidth: 2.5});
+    b.create('segment', [[0, 0], [0, () => N()]], {...T, strokeColor: C.muted, strokeWidth: 1});
+    b.create('text', [-1.5, 0, '0'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+    b.create('text', [-1.5, () => N(), () => String(N())], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.green});
+    b.create('text', [-2.6, () => K(), () => String(K())], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.blue,
+      visible: () => K() > 0.9 && K() < N() - 0.9});
+    b.create('text', [100, () => N() + 0.75, 'Anna won everything'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.green});
+    b.create('text', [100, -0.75, 'Anna is ruined'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.red});
+    let path = [], pathKey = '';
+    let st = {key: '', g: 0, w: 0, t: 0};
+    const run = () => {
+      const n = N(); let p = K(); const P = [p];
+      while (p > 0 && p < n) { p += Math.random() < 0.5 ? 1 : -1; P.push(p); }
+      return P;
+    };
+    const curve = b.create('curve', [[0], [0]], {...T, strokeColor: C.blue, strokeWidth: narrow ? 2 : 2.5});
+    curve.updateDataArray = function () {
+      if (pathKey !== key()) { this.dataX = []; this.dataY = []; return; }
+      const L = Math.max(100, path.length - 1);
+      this.dataX = path.map((_, i) => i * 100 / L);
+      this.dataY = path.slice();
+    };
+    b.create('point', [0, () => K()], {...T, name: '', size: 4, color: C.blue});
+    const f2 = (x) => x.toFixed(2);
+    const f1 = (x) => x.toFixed(1);
+    b.create('text', [-11, 17.6, () => 'Theory:  k/N = ' + f2(K() / N()) + ',   k(N − k) = ' + K() * (N() - K())],
+      {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, 16.0, () => (st.key === key() && st.g > 0)
+      ? 'Simulation (' + st.g + (st.g === 1 ? ' game' : ' games') + '):  Anna won ' + f1(100 * st.w / st.g) + '% of them'
+      : 'Simulation: no games yet with these settings'], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, 14.4, () => (st.key === key() && st.g > 0)
+      ? 'average length: ' + f1(st.t / st.g) + ' steps;  last game: ' + (path.length - 1) + ' steps'
+      : ''], {...T, anchorY: 'middle', fontSize: fs});
+    const play = (m) => {
+      if (st.key !== key()) st = {key: key(), g: 0, w: 0, t: 0};
+      for (let i = 0; i < m; i++) {
+        const P = run(); st.g++; st.t += P.length - 1; if (P[P.length - 1] > 0) st.w++;
+        path = P;
+      }
+      pathKey = key(); b.update();
+    };
+    const bx = narrow ? [-11, 26, 62] : [-11, 22, 55];
+    b.create('button', [bx[0], -6.2, 'One game', () => play(1)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], -6.2, '200 games', () => play(200)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], -6.2, 'Clear', () => { st = {key: '', g: 0, w: 0, t: 0}; path = []; b.update(); }], {fixed: true, fontSize: fs});
+    play(200);
+  </script>
+  <figcaption>The path of Anna’s money during the game (time runs horizontally, Anna’s money vertically). The red line means ruin, the green line means winning everything. For long games the time axis is compressed so that the whole path fits. The relative frequency over two hundred games is usually within a few percent of $\frac kN$, and the average length is usually close to $k(N-k)$.</figcaption>
+</figure>
+
+<div class="box example" data-title="the flea surely gets there—but the expected time is infinite">
+  <p>A flea jumps on the integer points of the number line; with each jump it moves one unit to the left or to the right, each with probability $\frac12$. It starts at $1$. Will it ever reach $0$?</p>
+  <p><strong>Probability.</strong> Fix any integer $N \ge 2$. If the flea never reaches $0$, there are two possibilities: either it reaches $N$ before $0$, or it stays between $0$ and $N$ forever. By the gambler’s ruin theorem (with $k = 1$), the first has probability exactly $\frac1N$, and by the lemma the second has probability $0$. So $\P(\text{it never reaches } 0) \le \frac1N$ for every $N$, and therefore this probability is $0$: the flea reaches $0$ with probability $1$.</p>
+  <p><strong>Expected time.</strong> Suppose that the expected length of the trip from $1$ to $0$ is a finite number $e$. After one step the flea is at $0$ with probability $\frac12$ and at $2$ with probability $\frac12$. To get from $2$ to $0$, it first has to reach $1$ (shifted by one, this is the same situation as getting from $1$ to $0$, so it takes $e$ steps on average), and then get from there to $0$ (another $e$). So
+  $$e = 1 + \frac12 \cdot 0 + \frac12 \cdot 2e = 1 + e,$$
+  which is impossible. Hence the expected time is infinite: the flea reaches $0$ with probability $1$, but the expected value of the time this takes is not a finite number.</p>
+</div>
+
+<div class="box warn">
+  <p>The lesson of the previous example: <strong>the recursion for expected times can be used only if we know that the expected values are finite.</strong> If we do not check finiteness, the system of equations may have a &ldquo;solution&rdquo; that is nevertheless not the quantity we want, or (as here) we may reach a contradiction. With finitely many states, the block bound usually settles the question quickly.</p>
+</div>
+
+<div class="box history">
+  <p>The gambler’s ruin problem was posed by Blaise Pascal in 1656 in a letter to Fermat, and Christiaan Huygens included it among the problems of his book on reckoning in games of chance, published in 1657. The general formula for a game with unequal chances can be found in the works of Jacob Bernoulli and Abraham de Moivre (see the problems).</p>
+</div>
+
+<h2>Pitfalls of Conditional Probability</h2>
+<p>Conditional probability is formally simple: $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}$. The trap almost always lies in <em>what exactly the condition is</em>—that is, by what procedure (protocol) the information reached us.</p>
+
+<h3>Monty Hall</h3>
+<p>Let’s state the third question of the introduction precisely:</p>
+<ol>
+  <li>The car is equally likely to be behind any of the three doors.</li>
+  <li>You pick a door, say door $1$.</li>
+  <li>The host knows where the car is, and <em>always</em> opens a door that you did not pick and that has a goat behind it. If there are two such doors, he picks one of them with equal probability.</li>
+  <li>Then he <em>always</em> offers you the chance to switch.</li>
+</ol>
+
+<div class="box example" data-title="solving Monty Hall">
+  <p>Let $A_i$ be the event that the car is behind door $i$, and $H$ the event that the host opens door $3$. By the rules,
+  $$\begin{gathered}\P(H \mid A_1) = \frac12, \qquad \P(H \mid A_2) = 1,\\ \P(H \mid A_3) = 0.\end{gathered}$$
+  (If the car is behind door $1$, he picks at random between doors $2$ and $3$; if it is behind door $2$, he can only open door $3$; if it is behind door $3$, he cannot open that door.) By the law of total probability,
+  $$\P(H) = \frac13 \cdot \frac12 + \frac13 \cdot 1 + \frac13 \cdot 0 = \frac12,$$
+  and by Bayes’ theorem,
+  $$\begin{gathered}\P(A_2 \mid H) = \frac{\frac13 \cdot 1}{\frac12} = \frac23,\\ \P(A_1 \mid H) = \frac{\frac13 \cdot \frac12}{\frac12} = \frac13.\end{gathered}$$
+  <strong>Switching wins with probability $\frac23$, staying with probability $\frac13$.</strong></p>
+  <p><strong>More briefly.</strong> Switching wins exactly when your first pick was wrong—because then the host shows you the other goat, and the car is behind the remaining door. Your first pick is wrong with probability $\frac23$.</p>
+  <p><strong>Where is the trap?</strong> &ldquo;Two closed doors are left, so it’s fifty-fifty.&rdquo; This symmetry is false: the two closed doors do not play the same role. The host could never have opened your door, but he could have opened the other one if a goat had been behind it—the fact that he did not open it is information. The symmetry principle can be used only with a bijection that leaves the <em>whole</em> description of the experiment unchanged, including the host’s behavior.</p>
+</div>
+
+<div class="box example" data-title="the ignorant host">
+  <p>Let’s change a single rule: the host <em>does not know</em> where the car is, and opens one of the other two doors at random. Again a goat appears behind door $3$. Should you switch?</p>
+  <p>Let $H'$ be the event that he opens door $3$ and there is a goat behind it. Then
+  $$\begin{gathered}\P(H' \mid A_1) = \frac12, \qquad \P(H' \mid A_2) = \frac12,\\ \P(H' \mid A_3) = 0,\end{gathered}$$
+  so $\P(H') = \frac13$ and
+  $$\P(A_2 \mid H') = \frac{\frac13 \cdot \frac12}{\frac13} = \frac12.$$
+  Now it really is fifty-fifty! What you see is the same as in the original game, but the information was produced by a different procedure, and so it means something different. (In a third of the cases this host &ldquo;reveals&rdquo; the car, and then the question of switching does not even come up.)</p>
+</div>
+
+<p>It helps your intuition a lot to play with more doors. With $n$ doors, the host opens $n - 2$ doors with goats, and one closed door remains besides yours. Switching again wins exactly when your first pick was wrong, which has probability $\frac{n-1}{n}$. With a hundred doors: if the host opens $98$ doors with goats and leaves exactly one of them closed, the car is probably behind that one.</p>
+
+<figure class="geo" data-bbox="-0.6,7.0,10.6,-4.4" data-keepaspect="false" data-ratio="1.25" data-hint="Set the number of doors, then play one game or a thousand! In the thousand games the two strategies are compared on the same games.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const sn = b.create('slider', [[2.6, -2.3], [8.4, -2.3], [3, 3, 10]], {withLabel: false, snapWidth: 1, highlight: false, withTicks: false});
+    const n = () => Math.round(sn.Value());
+    b.create('text', [-0.4, -2.3, () => 'doors: ' + n()], {...T, anchorY: 'middle', fontSize: fs});
+    let game = null;
+    let st = {n: 0, g: 0, stay: 0, sw: 0};
+    const newGame = () => {
+      const m = n(), car = Math.floor(Math.random() * m), pick = Math.floor(Math.random() * m);
+      let keep = car;
+      if (car === pick) { keep = Math.floor(Math.random() * (m - 1)); if (keep >= pick) keep++; }
+      return {n: m, car, pick, keep};
+    };
+    const live = () => game && game.n === n();
+    for (let i = 0; i < 10; i++) {
+      const vis = () => i < n();
+      const x0 = () => (i + 0.14) * 10 / n(), x1 = () => (i + 0.86) * 10 / n();
+      const role = () => {
+        if (!live()) return 'closed';
+        if (i === game.car) return 'car';
+        if (i !== game.pick && i !== game.keep) return 'open';
+        return 'closed';
+      };
+      const door = b.create('curve', [[0], [0]], {...T, visible: vis,
+        fillColor: () => (role() === 'car' ? C.green : C.gray),
+        fillOpacity: () => (role() === 'car' ? 0.55 : role() === 'open' ? 0.06 : 0.4),
+        strokeColor: () => (live() && i === game.pick ? C.blue : live() && i === game.keep ? C.orange : C.gray),
+        strokeWidth: () => (live() && (i === game.pick || i === game.keep) ? 4 : 1.5)});
+      door.updateDataArray = function () {
+        const a = x0(), c = x1();
+        this.dataX = [a, c, c, a, a]; this.dataY = [1.2, 1.2, 5.4, 5.4, 1.2];
+      };
+      b.create('text', [() => (x0() + x1()) / 2, 5.9, String(i + 1)], {...T, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+    }
+    b.create('text', [-0.4, 6.6, () => live() ? 'blue: first pick,  orange: if you switch,  green: car' : 'Press the \u201COne game\u201D button!'],
+      {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    b.create('text', [-0.4, 0.55, () => live()
+      ? 'Staying, you ' + (game.pick === game.car ? 'won' : 'lost') + '; switching, you ' + (game.keep === game.car ? 'won.' : 'lost.')
+      : ''], {...T, anchorY: 'middle', fontSize: fs});
+    const pc = (x) => (100 * x).toFixed(1) + '%';
+    b.create('text', [-0.4, -0.45, () => (st.n === n() && st.g > 0)
+      ? st.g + (st.g === 1 ? ' game' : ' games') + ':  stay ' + pc(st.stay / st.g) + ',  switch ' + pc(st.sw / st.g)
+      : 'No games yet with this many doors.'], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-0.4, -1.3, () => 'theoretical values:  ' + pc(1 / n()) + '  and  ' + pc((n() - 1) / n())],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    const play = (m) => {
+      if (st.n !== n()) st = {n: n(), g: 0, stay: 0, sw: 0};
+      for (let i = 0; i < m; i++) {
+        game = newGame(); st.g++;
+        if (game.pick === game.car) st.stay++;
+        if (game.keep === game.car) st.sw++;
+      }
+      b.update();
+    };
+    const bx = narrow ? [-0.4, 3.2, 6.9] : [-0.4, 2.6, 5.6];
+    b.create('button', [bx[0], -3.5, 'One game', () => play(1)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], -3.5, '1000 games', () => play(1000)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], -3.5, 'Clear', () => { st = {n: 0, g: 0, stay: 0, sw: 0}; game = null; b.update(); }], {fixed: true, fontSize: fs});
+    play(1);
+  </script>
+  <figcaption>Monty Hall with $n$ doors. The door with the blue frame is your first pick, the host opened the faded doors (goats behind them), and the door with the orange frame is the one you can switch to; the car is behind the green door. Over a thousand games, the relative frequency of winning by switching will be close to $\frac{n-1}{n}$.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>The problem was published by Steve Selvin in 1975 in a statistics journal; it became widely known in 1990, when Marilyn vos Savant recommended switching in the puzzle column of an American magazine, and thousands of readers—mathematicians among them—wrote her indignant letters. Legend has it that even Paul Erdős was convinced only by a computer simulation that switching really is better.</p>
+</div>
+
+<h3>Bertrand’s boxes</h3>
+<div class="box example" data-title="Bertrand’s boxes">
+  <p>Three identical boxes contain two coins each: the first has two gold coins, the second one gold and one silver, and the third two silver. We pick a box at random and—without looking in—take one coin out of it. It is gold. What is the probability that the coin left in the box is gold too?</p>
+  <p><strong>The trap.</strong> &ldquo;The gold coin came either from the first or from the second box, the two are equally likely, so it’s $\frac12$.&rdquo; But the two boxes are <em>not</em> equally likely once we know that we drew gold: from the first box we are sure to draw gold, from the second only with probability one-half.</p>
+  <p><strong>Solution.</strong> Number all six coins. Since we choose both the box and the coin within the box with equal probabilities, each of the six coins ends up in our hand with probability $\frac13 \cdot \frac12 = \frac16$—this is now the classical model. The condition: the coin drawn is one of the three gold coins. Two of them are in the first box, and then the remaining coin is gold too. So
+  $$\P(\text{the other is gold} \mid \text{we drew gold}) = \frac{2}{3}.$$</p>
+  <p><strong>Takeaway.</strong> Look for symmetry at the level of the <em>equally likely</em> outcomes (here, at the level of the coins), not at the level of the &ldquo;visible&rdquo; possibilities (the boxes).</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 140" role="img" aria-label="Three boxes: two gold coins; one gold and one silver coin; two silver coins. Of the three gold coins, two are in the first box.">
+    <rect x="15" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="145" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="275" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <text x="70" y="20" text-anchor="middle" font-size="15" fill="currentColor">I</text>
+    <text x="200" y="20" text-anchor="middle" font-size="15" fill="currentColor">II</text>
+    <text x="330" y="20" text-anchor="middle" font-size="15" fill="currentColor">III</text>
+    <circle cx="48" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="92" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="178" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="222" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <circle cx="308" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <circle cx="352" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <text x="48" y="70" text-anchor="middle" font-size="14" fill="currentColor">G</text>
+    <text x="92" y="70" text-anchor="middle" font-size="14" fill="currentColor">G</text>
+    <text x="178" y="70" text-anchor="middle" font-size="14" fill="currentColor">G</text>
+    <text x="222" y="70" text-anchor="middle" font-size="14" fill="currentColor">S</text>
+    <text x="308" y="70" text-anchor="middle" font-size="14" fill="currentColor">S</text>
+    <text x="352" y="70" text-anchor="middle" font-size="14" fill="currentColor">S</text>
+    <text x="70" y="125" text-anchor="middle" font-size="14" fill="var(--green)" font-weight="700">2 gold</text>
+    <text x="200" y="125" text-anchor="middle" font-size="14" fill="currentColor">1 gold</text>
+    <text x="330" y="125" text-anchor="middle" font-size="14" fill="var(--fg-muted)">0 gold</text>
+  </svg>
+  <figcaption>Bertrand’s boxes (G: gold, S: silver). The three gold coins are equally likely; two of them have a gold partner.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>The box paradox was published by the French mathematician Joseph Bertrand in his book on probability, which appeared in 1889. The same book also contains the famous Bertrand paradox about random chords of a circle, which shows that the word &ldquo;random&rdquo; must be given a precise meaning.</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn">
+  <p><strong>&ldquo;There are two possibilities, so it’s fifty-fifty.&rdquo;</strong> The number of possibilities by itself says nothing if the possibilities are not equally likely (Monty Hall, Bertrand’s boxes, HHT versus HTH). We may appeal to symmetry only if we can name the bijection that leaves the whole description of the experiment unchanged.</p>
+</div>
+<div class="box warn">
+  <p><strong>A state that stores too little information.</strong> The state must contain everything that matters for the future. If, while waiting for two sixes, we recorded only &ldquo;how many sixes so far,&rdquo; we would get wrong equations, because for $66$ what matters is whether the <em>last</em> roll is a six. For Penney’s patterns, the state is the longest ending that is the beginning of one of the patterns.</p>
+</div>
+<div class="box warn">
+  <p><strong>A forgotten &ldquo;$1 +$&rdquo;; an infinite expected value.</strong> In the equation for expected times, the step just taken must be counted too. Moreover, the recursion gives correct results only for finite expected values (see the flea).</p>
+</div>
+<div class="box warn">
+  <p><strong>Confusing $\P(A \mid B)$ with $\P(B \mid A)$; the wrong condition.</strong> The condition is what we <em>actually observed, together with the procedure that produced the observation</em>. &ldquo;The host showed a goat&rdquo; means one thing if he always shows a goat, and another if he showed a goat by chance.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Anna and Ben take turns tossing a fair coin, with Anna going first. Whoever tosses heads first wins. What is the probability that Anna wins?</p>
+  <div class="check" data-answer="2/3"></div>
+  <details class="solution">
+    <p><strong>With a geometric series.</strong> Anna wins if the first head comes on toss $1$, $3$, $5$, … The probability that the first head is toss number $2j+1$ is $\left(\frac12\right)^{2j} \cdot \frac12$. These events are mutually exclusive, so
+    $$\begin{aligned}\P(\text{Anna wins}) &= \sum_{j=0}^{\infty} \frac12 \left(\frac14\right)^{j}\\ &= \frac{\frac12}{1 - \frac14} = \frac23.\end{aligned}$$</p>
+    <p><strong>By self-similarity.</strong> If $p$ is Anna’s chance of winning, then according to the first two tosses $p = \frac12 + \frac14 p$ (Anna tosses heads; or both toss tails, and the game starts over), which gives $p = \frac23$. The game ends with probability $1$, because the chance that it is still going after $n$ tosses is $2^{-n}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Anna, Ben, and Chelsea roll a fair die in this order, round and round. Whoever rolls a six first wins. What is the probability that Chelsea wins?</p>
+  <div class="check" data-answer="25/91"></div>
+  <details class="solution">
+    <p>Chelsea wins if the first six is roll $3$, $6$, $9$, … The probability that the first six is roll number $3j$ ($j \ge 1$) is $\left(\frac56\right)^{3j-1} \cdot \frac16$. These add up to a geometric series with first term $\left(\frac56\right)^2 \cdot \frac16 = \frac{25}{216}$ and common ratio $q = \left(\frac56\right)^3 = \frac{125}{216}$:
+    $$\P(\text{Chelsea wins}) = \frac{\frac{25}{216}}{1 - \frac{125}{216}} = \frac{25}{91}.$$</p>
+    <p>In the same way, Anna’s chance is $\frac{36}{91}$ and Ben’s is $\frac{30}{91}$; the three numbers are in the ratio $36 : 30 : 25 = 1 : \frac56 : \left(\frac56\right)^2$, and they add up to $1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>A family has two children. (Assume that each child, independently, is a boy or a girl with probability one-half each.) We ask the parents, &ldquo;Do you have a boy?&rdquo; and they answer, &ldquo;Yes.&rdquo; What is the probability that both children are boys?</p>
+  <ul class="mc">
+    <li>$\dfrac12$</li>
+    <li data-correct>$\dfrac13$</li>
+    <li>$\dfrac14$</li>
+    <li>$\dfrac23$</li>
+  </ul>
+  <details class="solution">
+    <p>By the sexes of the older and the younger child, the four equally likely outcomes are BB, BG, GB, GG (the first letter is the older child). The condition &ldquo;there is a boy&rdquo; leaves the outcomes BB, BG, GB, and one of them is favorable:
+    $$\P(\text{two boys} \mid \text{there is a boy}) = \frac{\frac14}{\frac34} = \frac13.$$
+    The common wrong answer, $\frac12$, comes from thinking &ldquo;the other child is a boy with probability one-half.&rdquo; But there is no &ldquo;other&rdquo; child: the answer does not single out a particular child. If, on the other hand, we learned that <em>the older</em> child is a boy, then the condition would leave the outcomes BB, BG, and the answer really would be $\frac12$. Once again, the protocol matters.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2" data-tag="Penney's game">
+  <p>We toss a fair coin until either two heads in a row (HH) or a tail followed by a head (TH) appears. What is the probability that TH appears first?</p>
+  <div class="check" data-answer="3/4|0.75"></div>
+  <details class="hint"><p>When can HH win at all? Think about what happens after the first tail.</p></details>
+  <details class="solution">
+    <p>If the first two tosses are HH, then HH appears first; this has probability $\frac14$. In every other case there is a tail among the first two tosses. Consider the first tail! The first head after it forms TH, and this comes before any HH: the second head of an HH would have to be preceded by a head, but the first head after the first tail is preceded by a tail. And after the first tail a head comes with probability $1$ (the probability that none comes within $n$ tosses is $2^{-n}$). Therefore
+    $$\P(\text{TH first}) = 1 - \frac14 = \frac34.$$
+    The result shows clearly that two patterns that are equally likely on their own ($\frac14$ each at a given position) can win with very different probabilities when they race against each other.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>We toss a fair coin until two consecutive tosses are heads. On average, how many tosses does it take?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="solution">
+    <p>The states: $S_0$—the last toss is tails (or we have not tossed yet), $S_1$—the last toss is heads. For the expected numbers of remaining tosses,
+    $$\begin{aligned}
+    e_0 &= 1 + \tfrac12 e_1 + \tfrac12 e_0,\\
+    e_1 &= 1 + \tfrac12 \cdot 0 + \tfrac12 e_0.
+    \end{aligned}$$
+    The first gives $e_0 = 2 + e_1$; substituting into the second, $e_1 = 1 + 1 + \frac12 e_1$, so $e_1 = 4$, $e_0 = 6$. (Finiteness follows from the block bound: in each pair of tosses, HH comes with probability $\frac14$.)</p>
+    <p>For comparison: the pattern HT takes only $4$ tosses on average—we wait for the first head ($2$ tosses), then for the first tail ($2$ tosses), and further heads in between do no harm. HH is a pattern that overlaps itself, so it is slower, just as 66 is slower than 65.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>A bag contains $3$ red, $4$ green, and $5$ blue balls. We draw them one at a time, without replacement. What is the probability that red is the first of the three colors to run out?</p>
+  <div class="check" data-answer="25/56"></div>
+  <details class="hint"><p>Continue drawing until the last ball! What is the condition for red to run out first? Look at the last ball, and then at the last ball not of that color.</p></details>
+  <details class="solution">
+    <p>Imagine continuing the drawing until all $12$ balls are gone; all $12!$ orderings (with numbered balls) are equally likely. Red runs out first exactly when the last red ball comes before both the last green ball and the last blue ball. This can happen in two mutually exclusive ways:</p>
+    <ul>
+      <li>The last ball is green, and among the other $11$ balls the last non-green ball is blue. By the example about the $k$th draw, the last ball is green with probability $\frac{4}{12}$. If we delete the green balls from the ordering, the ordering of the remaining $3$ red and $5$ blue balls is also uniformly random (symmetry), so its last element is blue with probability $\frac58$. Together: $\frac{4}{12} \cdot \frac{5}{8}$.</li>
+      <li>The last ball is blue, and the last non-blue ball is green: $\frac{5}{12} \cdot \frac{4}{7}$.</li>
+    </ul>
+    <p>In total,
+    $$\begin{aligned}&\frac{4}{12} \cdot \frac58 + \frac{5}{12} \cdot \frac47\\ &\quad = \frac{5}{24} + \frac{5}{21} = \frac{25}{56} \approx 0.446.\end{aligned}$$</p>
+    <p>(The second step, more precisely: the choice of the positions of the green balls and the relative order of the non-green balls are independent and uniformly distributed, so given that the last ball is green, the order of the non-green balls is still uniform.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="Pascal–Fermat, 1654">
+  <p>Anna and Ben play a coin-tossing game; each round is won by one of them with probability one-half, and whoever first wins a total of $5$ rounds takes the stakes. The game has to be interrupted at a score of $3 : 2$, with Anna in the lead. The stakes are divided in proportion to the players’ chances of winning. What is the probability that Anna would have won?</p>
+  <div class="check" data-answer="11/16"></div>
+  <details class="hint"><p>Anna still needs $2$ more round wins and Ben needs $3$. Within at most how many rounds is the game decided? Play them all out in your imagination!</p></details>
+  <details class="solution">
+    <p><strong>Fermat’s idea: continue the experiment!</strong> Anna still needs $2$ wins and Ben needs $3$, so the game is decided within at most $4$ more rounds. Let’s imagine playing exactly $4$ rounds, even if the game is decided along the way! Among the $2^4 = 16$ equally likely sequences of results, Anna wins exactly when she wins at least $2$ of the $4$ rounds. (If she wins at least two, then Ben wins at most two, so Anna reaches the goal first; if she wins at most one, then Ben wins at least three.) The number of such sequences is
+    $$\binom42 + \binom43 + \binom44 = 6 + 4 + 1 = 11,$$
+    so Anna’s chance is $\frac{11}{16}$.</p>
+    <p><strong>With states (Pascal’s method).</strong> Let $P(a,\,b)$ be Anna’s chance of winning when she still needs $a$ wins and Ben still needs $b$. Then $P(0,\,b) = 1$, $P(a,\,0) = 0$, and $P(a,\,b) = \frac12 P(a-1,\,b) + \frac12 P(a,\,b-1)$. Step by step: $P(1,\,1) = \frac12$, $P(1,\,2) = \frac34$, $P(1,\,3) = \frac78$, $P(2,\,1) = \frac14$, $P(2,\,2) = \frac12$, $P(2,\,3) = \frac12\left(\frac78 + \frac12\right) = \frac{11}{16}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2" data-tag="classic puzzle">
+  <p>The passengers board a $100$-seat airplane one at a time, and each of them has an assigned seat. The first passenger has lost his boarding pass and sits down in one of the $100$ seats at random (uniformly). Every later passenger sits in his or her own seat if it is free; if it is taken, the passenger chooses one of the free seats at random. What is the probability that the last passenger can sit in his or her own seat?</p>
+  <div class="check" data-answer="1/2|0.5"></div>
+  <details class="hint"><p>Which seats can be left free for the last passenger? Who really makes the decision, and how?</p></details>
+  <details class="solution">
+    <p>Number the seats and the passengers so that the seat of passenger $i$ is seat $i$. Call $\{1,\ 100\}$ the &ldquo;critical&rdquo; seats: the seats of the first and of the last passenger.</p>
+    <p><strong>1. The last passenger is left with seat $1$ or seat $100$.</strong> If $2 \le j \le 99$, then seat $j$ is taken no later than when passenger $j$ boards (if it is free, passenger $j$ sits there). So when the last passenger arrives, seats $2$ through $99$ are all taken, and the only free seat is seat $1$ or seat $100$.</p>
+    <p><strong>2. The moment of decision.</strong> Only a passenger whose seat is taken (and the first passenger) chooses at random. As long as seats $1$ and $100$ are both free, nobody sits in either of them except a passenger choosing at random. If a passenger choosing at random sits in seat $1$, then from then on everybody sits in his or her own seat, the last passenger included. If in seat $100$, the last passenger cannot sit in his or her own seat. If in some third seat, then the decision is postponed to a later passenger (the one whose seat was taken).</p>
+    <p><strong>3. Symmetry.</strong> In every random choice made while both critical seats are free, seats $1$ and $100$ are equally likely to be chosen. Hence, for each individual choice, &ldquo;this choice is the first to take one of the critical seats, and it is seat $1$&rdquo; has the same probability as &ldquo;… and it is seat $100$.&rdquo; Summing these (mutually exclusive) events, seat $1$ is equally likely as seat $100$ to be taken first; and by point 1, one of them is certainly taken before the last passenger boards. So the answer is $\frac12$.</p>
+    <p>Interestingly, the answer does not depend on the number of passengers (as long as there are at least two).</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>A flea jumps on the points $0, 1, 2, \ldots, 10$. From $0$ it always jumps to $1$; from every other point it jumps one unit to the left or to the right, each with probability $\frac12$; when it reaches $10$, it stops. It starts at $0$. On average, after how many jumps does it stop?</p>
+  <div class="check" data-answer="100"></div>
+  <details class="hint"><p>Write down the recursion for the expected times! Try a solution of the form $E_k = c - k^2$.</p></details>
+  <details class="solution">
+    <p>Let $E_k$ be the expected number of jumps remaining until the flea stops, starting from the point $k$. Finiteness follows from the block bound: from any point the flea reaches $10$ with at most $10$ jumps to the right (which have probability at least $2^{-10}$). Conditioning on the first jump:
+    $$\begin{gathered}E_{10} = 0, \qquad E_0 = 1 + E_1,\\ E_k = 1 + \frac{E_{k-1} + E_{k+1}}{2} \quad (1 \le k \le 9).\end{gathered}$$
+    <strong>A solution.</strong> The sequence $E_k = 100 - k^2$ works: $E_{10} = 0$; $1 + E_1 = 1 + 99 = 100 = E_0$; and
+    $$\begin{aligned}1 + \frac{E_{k-1} + E_{k+1}}{2} &= 1 + \frac{200 - (2k^2 + 2)}{2}\\ &= 100 - k^2,\end{aligned}$$
+    since $(k-1)^2 + (k+1)^2 = 2k^2 + 2$.
+    <strong>Only this solution.</strong> The difference $g_k$ of two solutions satisfies $g_k = \frac{g_{k-1} + g_{k+1}}{2}$ ($1 \le k \le 9$), $g_0 = g_1$, $g_{10} = 0$. So $(g_k)$ is an arithmetic sequence with common difference $g_1 - g_0 = 0$, that is, it is constant, and its last term is $0$: every term is $0$.</p>
+    <p>The answer is $E_0 = 100$. In general, on a segment of length $N$, starting from the reflecting wall, it takes $N^2$ steps—quadratic growth is characteristic of random walks: getting a distance $N$ away takes roughly $N^2$ steps.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3">
+  <p>We toss a fair coin until the pattern HTH (heads, tails, heads in a row) appears. On average, how many tosses does it take? (For comparison: the pattern HHT takes $8$ tosses on average.)</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution">
+    <p>The states: $\emptyset$ (the ending is not the beginning of the pattern), H, HT. Transitions: from $\emptyset$, on H to H, on T to $\emptyset$; from H, on H to H (the ending is HH, whose useful part is H), on T to HT; from HT, on H to the end, on T to $\emptyset$ (the ending is HTT). Finiteness follows from the block bound (in each block of three tosses, HTH comes with probability $\frac18$). The equations:
+    $$\begin{aligned}
+    e_\emptyset &= 1 + \tfrac12 e_{\mathrm H} + \tfrac12 e_\emptyset,\\
+    e_{\mathrm H} &= 1 + \tfrac12 e_{\mathrm H} + \tfrac12 e_{\mathrm{HT}},\\
+    e_{\mathrm{HT}} &= 1 + \tfrac12 \cdot 0 + \tfrac12 e_\emptyset.
+    \end{aligned}$$
+    The first gives $e_\emptyset = 2 + e_{\mathrm H}$, the second $e_{\mathrm H} = 2 + e_{\mathrm{HT}}$, and substituting the third, $e_{\mathrm H} = 3 + \frac12 e_\emptyset$. So $e_\emptyset = 5 + \frac12 e_\emptyset$, that is, $e_\emptyset = 10$.</p>
+    <p>The same method gives $8$ for HHT: there, in state HH, the &ldquo;bad&rdquo; toss (another head) keeps us in HH and does not send us back. HTH, on the other hand, overlaps itself (its end, H, is also its beginning), so it is slower—exactly as 66 is slower than 65.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="3" data-tag="AIME 1995/15">
+  <p>We toss a fair coin repeatedly. What is the probability that we get $5$ heads in a row before we get $2$ tails in a row?</p>
+  <div class="check" data-answer="3/34"></div>
+  <details class="hint"><p>Let the state be the length of the current run of heads, or whether the last toss was tails. Express everything in terms of the chance of winning from the state &ldquo;the last toss is tails&rdquo;!</p></details>
+  <details class="solution">
+    <p><strong>States.</strong> For the future, all that matters is how the sequence of tosses ends. Let $H_i$ ($i = 1, 2, 3, 4$) be the state in which the last $i$ tosses are heads and the one before them (if any) is tails; and let $T$ be the state in which the last toss is tails and the one before it (if any) is heads. Let $h_i$ and $t$ be the chances of winning (five heads come first) from $H_i$ and from $T$, respectively; set $h_5 = 1$. A head takes us from $H_i$ to $H_{i+1}$, a tail takes us from any $H_i$ to $T$; from $T$, a head takes us to $H_1$, and a tail means we have lost.</p>
+    <p><strong>Equations.</strong> Conditioning on the first step,
+    $$\begin{aligned}
+    h_i &= \tfrac12 h_{i+1} + \tfrac12 t \qquad (1 \le i \le 4),\\
+    t &= \tfrac12 h_1 + \tfrac12 \cdot 0.
+    \end{aligned}$$
+    Working backward and expressing everything in terms of $t$:
+    $$\begin{aligned}
+    h_4 &= \tfrac12 + \tfrac12 t, &\quad h_3 &= \tfrac14 + \tfrac34 t,\\
+    h_2 &= \tfrac18 + \tfrac78 t, &\quad h_1 &= \tfrac1{16} + \tfrac{15}{16} t.
+    \end{aligned}$$
+    Substituting the relation $t = \frac12 h_1$,
+    $$h_1 = \frac1{16} + \frac{15}{32} h_1, \qquad \frac{17}{32} h_1 = \frac1{16},$$
+    so $h_1 = \frac{2}{17}$ and $t = \frac1{17}$.</p>
+    <p><strong>The start.</strong> The first toss takes us to $H_1$ with probability $\frac12$ and to $T$ with probability $\frac12$, so the desired probability is
+    $$\frac12 \cdot \frac{2}{17} + \frac12 \cdot \frac{1}{17} = \frac{3}{34} \approx 0.088.$$
+    (The game ends with probability $1$: in each pair of tosses, two tails come with probability $\frac14$.)</p>
+    <p><strong>Why does this idea work?</strong> Every run of heads is broken by a tail, and after that we always end up in the same state $T$. So a single unknown, $t$, is enough: building the run of heads is a &ldquo;chain&rdquo; in which each link either moves us forward or throws us back to $T$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="3" data-tag="proof">
+  <p>We toss a fair coin until we get $n$ heads in a row. Prove that this takes $2^{n+1} - 2$ tosses on average! Give the value for $n = 5$.</p>
+  <div class="check" data-answer="62"></div>
+  <details class="hint"><p>To get $n$ heads in a row, you first have to get $n-1$ heads in a row. What happens on the next toss?</p></details>
+  <details class="solution">
+    <p>Let $E_n$ be the expected value in question, with $E_0 = 0$. Finiteness follows from the block bound: in each block of length $n$, all heads come with probability $2^{-n}$.</p>
+    <p>To get $n$ heads in a row, $n-1$ heads in a row must occur first. It takes $E_{n-1}$ tosses on average until the first such occurrence. Then we toss once more, and this toss is independent of the earlier ones. If it is heads ($\frac12$), we are done. If it is tails ($\frac12$), the run of heads is broken and everything starts over: by the restart principle, from here it takes $E_n$ more tosses on average. By the law of total expectation (conditioning on the result of the toss after the run of $n-1$ is reached),
+    $$E_n = E_{n-1} + 1 + \frac12 \cdot 0 + \frac12 E_n,$$ that is, $E_n = 2E_{n-1} + 2$.
+    From this, by induction: $E_0 = 0 = 2^1 - 2$, and if $E_{n-1} = 2^n - 2$, then $E_n = 2(2^n - 2) + 2 = 2^{n+1} - 2$.</p>
+    <p>For $n = 5$, $E_5 = 64 - 2 = 62$. (For $n = 2$ we get $6$, in agreement with the earlier problem.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3" data-tag="Bernoulli–de Moivre">
+  <p>In each round a player wins one chip with probability $\frac25$ and loses one with probability $\frac35$. At the start both the player and the bank have $2$ chips, and they play until one of them has lost all of them. What is the probability that the player wins all of the bank’s chips? (In general: derive the probability of ruin for a probability of winning $p \ne \frac12$.)</p>
+  <div class="check" data-answer="4/13"></div>
+  <details class="hint"><p>Conditioning on the first step, write down the recursion for the chance of winning starting from $k$ chips ($x_k$), and look at the differences $x_{k+1} - x_k$: this time they are not equal, but they form a geometric sequence.</p></details>
+  <details class="solution">
+    <p>In general: let the probability of winning a round be $p$ and of losing it $q = 1 - p$, and let $x_k$ be the probability that, starting from $k$ chips, the player reaches $N$. (The game ends with probability $1$: in every block, $N$ consecutive wins occur with probability at least $p^N$.) Then $x_0 = 0$, $x_N = 1$, and for $1 \le k \le N-1$,
+    $$x_k = p\, x_{k+1} + q\, x_{k-1}.$$
+    Since $x_k = (p + q)x_k$, rearranging gives $p(x_{k+1} - x_k) = q(x_k - x_{k-1})$. Let $d_k = x_{k+1} - x_k$ and $r = \frac qp$; then $d_k = r\, d_{k-1}$, so the differences form a geometric sequence: $d_k = r^k d_0$. Hence
+    (here $r \ne 1$, since $p \ne q$)
+    $$\begin{aligned}x_k &= d_0 + d_1 + \ldots + d_{k-1}\\ &= d_0 \frac{r^k - 1}{r - 1}.\end{aligned}$$
+    The condition $x_N = 1$ gives $d_0 = \frac{r-1}{r^N - 1}$, so
+    $$x_k = \frac{r^k - 1}{r^N - 1}, \qquad r = \frac qp.$$
+    In the problem, $p = \frac25$, $q = \frac35$, $r = \frac32$, $k = 2$, $N = 4$:
+    $$x_2 = \frac{\frac94 - 1}{\frac{81}{16} - 1} = \frac{\frac54}{\frac{65}{16}} = \frac{4}{13} \approx 0.31.$$
+    The small disadvantage in a single round ($0.4$ versus $0.6$) already becomes a disadvantage of $0.31$ versus $0.69$ over the whole game; for larger $N$ the disadvantage is even more dramatic.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>We toss a fair coin repeatedly; heads earns $1$ point, tails earns $2$ points, and the points are added up. What is the probability that our score is at some moment exactly $10$?</p>
+  <div class="check" data-answer="683/1024" data-tol="1e-4"></div>
+  <details class="hint"><p>When does the score &ldquo;jump over&rdquo; $n$? It can happen in only one way.</p></details>
+  <details class="solution">
+    <p>Let $p_n$ be the probability that the score is at some moment exactly $n$. Then $p_0 = 1$ (we start with $0$ points).</p>
+    <p><strong>Key observation.</strong> The score increases by one or by two at a time, and it grows without bound, so it misses $n$ ($n \ge 1$) exactly when it reaches $n-1$ and we then toss tails. The toss after reaching $n - 1$ is independent of the earlier ones, so
+    $$1 - p_n = \frac12\, p_{n-1}, \qquad p_n = 1 - \frac12 p_{n-1}.$$
+    <strong>Solving the recursion.</strong> The fixed point: $x = 1 - \frac12 x$, that is, $x = \frac23$. Subtracting: $p_n - \frac23 = -\frac12\left(p_{n-1} - \frac23\right)$, so the sequence $p_n - \frac23$ is geometric with common ratio $-\frac12$ and first term $p_0 - \frac23 = \frac13$. Hence
+    $$p_n = \frac23 + \frac13\left(-\frac12\right)^n.$$
+    For $n = 10$: $p_{10} = \frac23 + \frac{1}{3 \cdot 1024} = \frac{2049}{3072} = \frac{683}{1024} \approx 0.667$.</p>
+    <p>(Conditioning on the first toss, we could also write down the recursion $p_n = \frac12 p_{n-1} + \frac12 p_{n-2}$; it gives the same result, but more slowly. The limit, $\frac23$, also makes intuitive sense: a toss moves us forward $1.5$ points on average, so the score &ldquo;touches&rdquo; roughly one out of every $1.5$ units.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3">
+  <p>A Monty Hall game, but the host has a habit: if he can choose between two doors with goats, he always opens the one with the larger number. You pick door $1$, and he opens door $3$ (a goat). What is your probability of winning if you switch? And what if he had opened door $2$?</p>
+  <ul class="mc">
+    <li>After door $3$ is opened: $\dfrac23$</li>
+    <li data-correct>After door $3$ is opened: $\dfrac12$</li>
+    <li>After door $2$ is opened: $\dfrac23$</li>
+    <li data-correct>After door $2$ is opened: $1$</li>
+  </ul>
+  <details class="solution">
+    <p>Let $H_3$ and $H_2$ be the events that door $3$ or door $2$, respectively, is opened. By the habit: if the car is behind door $1$, he opens door $3$; if it is behind door $2$, he can only open door $3$; if it is behind door $3$, he can only open door $2$. Therefore
+    $$\begin{gathered}\P(H_3 \mid A_1) = 1, \qquad \P(H_3 \mid A_2) = 1,\\ \P(H_3 \mid A_3) = 0.\end{gathered}$$
+    So $\P(H_3) = \frac23$, and $\P(A_2 \mid H_3) = \frac{1/3}{2/3} = \frac12$: this time switching wins only with probability $\frac12$. If, however, he opens door $2$, that can happen only if the car is behind door $3$: switching is sure to win, $\P(A_3 \mid H_2) = 1$.</p>
+    <p>Overall, switching still wins with probability $\frac23 \cdot \frac12 + \frac13 \cdot 1 = \frac23$, and in neither case is it worse than staying—but how much it is worth in a particular situation depends on the host’s habit.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Symmetry principle:</strong> if a probability-preserving bijection carries the event $A$ to $B$, then $\P(A) = \P(B)$. Look for a &ldquo;relabeling&rdquo; (swapping positions, heads $\leftrightarrow$ tails, reversal), and <em>continue the experiment</em> into a complete, symmetric experiment (which color runs out first: $\P = \frac{r}{r+b}$—the color of the last ball decides).</li>
+    <li><strong>Infinitely many outcomes:</strong> the probability of the union of pairwise mutually exclusive events is the sum of the infinite series. For players taking turns this gives a geometric series ($\frac{6}{11}$ for the first player with a die); the self-similarity equation $p = a + qp$ gives the same.</li>
+    <li><strong>States, first-step analysis:</strong> $x_s = \sum_t \P(s \to t)\, x_t$, with $1$ or $0$ at the final states. The state stores everything that matters for the future.</li>
+    <li><strong>Law of total expectation:</strong> $\E(X) = \sum_i \P(B_i)\, \E(X \mid B_i)$. For expected times: $e_s = 1 + \sum_t \P(s \to t)\, e_t$—only when the expected values are finite (which can be checked with the block bound). Two sixes in a row: $42$ rolls; a six then a five: $36$; two heads: $6$.</li>
+    <li><strong>Gambler’s ruin:</strong> $p_k = \frac{p_{k-1} + p_{k+1}}{2}$, so $(p_k)$ is an arithmetic sequence, $p_k = \frac kN$; the expected length is $k(N - k)$. With unequal chances the differences form a geometric sequence.</li>
+    <li><strong>Pitfalls of conditional probability:</strong> the condition is the observation <em>together with the procedure that produced it</em>. Monty Hall: switching wins with probability $\frac23$ ($\frac12$ with an ignorant host); Bertrand’s boxes: $\frac23$. Look for the equally likely outcomes, not the visible possibilities.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

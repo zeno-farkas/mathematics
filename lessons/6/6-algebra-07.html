@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Equations: The Basics</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-07">
+<main class="lesson">
+
+<h1>Functional Equations: The Basics</h1>
+<p class="lead">In a functional equation the unknown is a function, and the task is to find <em>all</em> solutions. In this lesson we learn the basic methods of competition problems: plugging in special values, cyclic substitution, proving and exploiting injectivity and surjectivity, solving Cauchy's functional equation on the rational numbers, and handling functions defined on the positive integers with monotonicity and induction. Throughout, we keep in mind that a solution has two parts: necessity and sufficiency.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>Consider three questions. Each one is about a function, but we know the formula for none of them: all we know is one relation the function satisfies.</p>
+<ol>
+  <li>Is there a function $f\colon \Z \to \Z$ which, applied twice, adds $1$ to every integer, that is, $f\bigl(f(n)\bigr) = n + 1$?</li>
+  <li>Which functions defined on the rational numbers take sums to sums: $f(x + y) = f(x) + f(y)$? The function $f(x) = 3x$ does, and so does $f(x) = -\frac25 x$. But are there any others?</li>
+  <li>A function $f$ is defined on the positive integers, takes positive integer values, is strictly increasing, and satisfies $f\bigl(f(n)\bigr) = 3n$ for every $n$. What is $f(2026)$?</li>
+</ol>
+<p>The answer to the first is “no,” and a three-line argument shows it. The answer to the second is “only the functions $x \mapsto cx$.” In the third, the function is uniquely determined, even though nothing at first glance suggests this. These problems are typical: the work is not computation but <strong>squeezing</strong> information out of the equation. There are a few techniques for this that can be learned through practice. That is what we learn now.</p>
+
+<h2>What Is a Functional Equation, and What Does It Mean to Solve One?</h2>
+<p>We have already met functional equations in the lesson <a href="../5/5-functions-01.html">Composition of Functions and Inverse Functions</a>. Now we state the concept precisely, because in competition problems every word matters.</p>
+
+<div class="box def" data-title="functional equation, solution">
+  <p>Let $D$ and $H$ be two sets of numbers. A <strong>functional equation</strong> is a relation among the values of an unknown function $f\colon D \to H$ that must hold for <em>all</em> admissible values of the variables in it. A <strong>solution</strong> of the equation is any function $f\colon D \to H$ for which the relation really does hold at all admissible values. <strong>Solving</strong> a functional equation (as a problem) means finding all of its solutions, or proving that there are none.</p>
+</div>
+
+<p>For example, in the equation $f(x + y) = f(x) + f(y)$ the condition is “for all rational $x$ and $y$” if $f\colon \Q \to \Q$. For one fixed $x$ and $y$ this is just a single equality, but together they impose infinitely many conditions, and that is exactly why they can determine the function.</p>
+
+<div class="box note">
+  <p><strong>The sets are part of the problem.</strong> The same formula with different $D$ and $H$ is an entirely different problem. The equation $f\bigl(f(x)\bigr) = x + 1$ has a solution on $\R$ (for example, $f(x) = x + \frac12$), but, as we will see, none on $\Z$. The equation $f(x + y) = f(x) + f(y)$ is easy to solve on $\Q$, but on $\R$ only with an additional condition. So always read the problem statement carefully: where is $f$ defined, and what values can it take? Here $\N = \{0, 1, 2, \ldots\}$ (including $0$), and the set of positive integers is $\N^+ = \{1, 2, 3, \ldots\}$.</p>
+</div>
+
+<div class="box method" data-title="the two parts of a solution">
+  <p>A complete solution of a functional equation consists of two independent proofs.</p>
+  <ol>
+    <li><strong>Necessity.</strong> We assume that $f$ is a solution and deduce that $f$ can only have a certain form (for example, $f(x) = cx$ for some number $c$). This is the bigger part of the work.</li>
+    <li><strong>Sufficiency (the check).</strong> We show that <em>each</em> of the functions obtained really is a solution, by substituting it back, for all admissible values of the variables.</li>
+  </ol>
+  <p>So the answer is always a set: “the solutions are exactly the functions … .” It may be a single function, a family depending on a parameter, or the empty set (“there is no solution”). If the necessity part produces a candidate that fails the check, the latter is exactly what happens.</p>
+</div>
+
+<h2>First Steps: Special Values</h2>
+<p>If an equation holds for all $x$ and $y$, then it holds for the values most convenient for us. The goal of a substitution is to leave as few unknown values as possible and to create a simple relation among them.</p>
+
+<div class="box method" data-title="the first substitutions">
+  <ul>
+    <li>$x = y = 0$: usually gives $f(0)$, or narrows it down to a few possibilities.</li>
+    <li>$y = 0$ (or $x = 0$): connects $f(x)$ with $f(0)$. Often the formula already follows from this.</li>
+    <li>$y = x$: two equal variables; gives, for example, $f(2x)$ or $f(x^2)$ in terms of $f(x)$.</li>
+    <li>$y = -x$: connects $f(0)$, $f(x)$, and $f(-x)$; this reveals whether the function is even or odd.</li>
+    <li>$x = 1$ or $y = 1$: introduces the parameter $f(1)$; the substitution $y = 1$ often gives a recursion, $f(x + 1)$ in terms of $f(x)$, which we then solve on the integers by induction.</li>
+  </ul>
+  <p>Always be careful: you may substitute only values that lie in the domain! For a function defined on $\R \setminus \{0\}$ the value $x = 0$ is forbidden, and for one defined on $\N^+$ the substitution $y = -x$ makes no sense.</p>
+</div>
+
+<div class="box example" data-title="$f(xy) = f(x)f(y) - x - y$">
+  <p><strong>Problem.</strong> Find all functions $f\colon \R \to \R$ such that for all real $x$, $y$,
+  $$f(xy) = f(x)f(y) - x - y.$$</p>
+  <p><strong>How could we come up with this?</strong> The left side contains $xy$. Multiplying by $0$ sends everything to $0$, so the substitution $y = 0$ “freezes” the left side at $f(0)$, while $f(x)$ survives on the right side. For this we first need to know $f(0)$.</p>
+  <p><strong>Necessity.</strong> Let $f$ be a solution. Substituting $x = y = 0$ gives $f(0) = f(0)^2$, that is, $f(0)\bigl(f(0) - 1\bigr) = 0$, so $f(0) = 0$ or $f(0) = 1$.</p>
+  <p>Substituting $y = 0$ gives, for every real $x$,
+  $$f(0) = f(x)\,f(0) - x.$$
+  If $f(0) = 0$, this would give $0 = -x$ for every $x$, which is false, for example, for $x = 1$. So $f(0) = 1$, and then $1 = f(x) - x$, that is, $f(x) = x + 1$ for every real $x$.</p>
+  <p><strong>Sufficiency.</strong> If $f(x) = x + 1$, then
+  $$\begin{aligned} &f(x)f(y) - x - y\\ &= (x + 1)(y + 1) - x - y\\ &= xy + 1 = f(xy). \ ✓ \end{aligned}$$</p>
+  <p><strong>Answer.</strong> There is exactly one solution: $f(x) = x + 1$.</p>
+  <p><strong>What should we watch out for?</strong> It is not enough to feel that the case $f(0) = 0$ is “unlikely”: it has to be ruled out. A single concrete counterexample ($x = 1$) suffices for this, since the equation would have to hold for <em>every</em> $x$.</p>
+</div>
+
+<div class="box example" data-title="for which integers is $f(n) = n$?">
+  <p><strong>Problem</strong> (classic). A function $f\colon \R \to \R$ satisfies, for all real $x$, $y$,
+  $$f(x) + f(y) = f(x + y) - xy - 1,$$
+  and $f(1) = 1$. For which integers $n$ does $f(n) = n$ hold?</p>
+  <p><strong>How could we come up with this?</strong> The question is only about integers, and $f(1)$ is given. The substitution $y = 1$ expresses $f(x + 1)$ in terms of $f(x)$: this is a recursion that “walks through” the nonnegative integers. The substitution $y = -x$ takes us to the negative integers.</p>
+  <p><strong>Step 1: $f(0)$.</strong> Substituting $x = y = 0$ gives $2f(0) = f(0) - 1$, so $f(0) = -1$.</p>
+  <p><strong>Step 2: a recursion.</strong> Substituting $y = 1$ gives $f(x) + 1 = f(x + 1) - x - 1$, that is, for every real $x$,
+  $$f(x + 1) = f(x) + x + 2.$$
+  Hence $f(0) = -1$, $f(1) = 1$, $f(2) = 4$, $f(3) = 8$, $f(4) = 13$, … The difference of consecutive values is $f(k + 1) - f(k) = k + 2$. Adding these for $k = 0, 1, \ldots, n - 1$, the left side telescopes to $f(n) - f(0)$, so
+  $$\begin{aligned} f(n) &= f(0) + \bigl(2 + 3 + \cdots + (n + 1)\bigr)\\ &= -1 + \frac{n(n + 3)}{2}. \end{aligned}$$
+  (The sum $2 + 3 + \cdots + (n + 1)$ has $n$ terms; using Gauss's trick of writing it twice, the second time in reverse order, each pair of terms lined up one under the other adds up to $n + 3$.) So $f(n) = \frac{n^2 + 3n}{2} - 1$ for every $n \in \N$.</p>
+  <p><strong>Step 3: the same by induction.</strong> Telescoping addition is really a compact way of writing an induction; let us write it out properly as well. For $n = 0$: $\frac{0}{2} - 1 = -1 = f(0)$. ✓ If the formula holds for $n$, then
+  $$\begin{aligned} f(n + 1) &= \frac{n^2 + 3n}{2} - 1 + n + 2\\ &= \frac{n^2 + 5n + 4}{2} - 1\\ &= \frac{(n + 1)^2 + 3(n + 1)}{2} - 1, \end{aligned}$$
+  so it holds for $n + 1$ as well.</p>
+  <p><strong>Step 4: negative integers.</strong> Substituting $y = -x$ gives $f(x) + f(-x) = f(0) + x^2 - 1 = x^2 - 2$. If $n \in \N$, then
+  $$\begin{aligned} f(-n) &= n^2 - 2 - \frac{n^2 + 3n}{2} + 1\\ &= \frac{n^2 - 3n}{2} - 1\\ &= \frac{(-n)^2 + 3\cdot(-n)}{2} - 1. \end{aligned}$$
+  So the formula holds for every integer: $f(n) = \frac{n^2 + 3n}{2} - 1$.</p>
+  <p><strong>Step 5: the question.</strong> $f(n) = n \iff n^2 + 3n - 2 = 2n \iff n^2 + n - 2 = 0 \iff (n - 1)(n + 2) = 0$. So $n = 1$ or $n = -2$.</p>
+  <p><strong>Does such a function exist at all?</strong> This is also part of the solution: if there were none, the question would be meaningless. The function $f(x) = \frac{x^2 + 3x}{2} - 1$ works: $f(1) = 1$, and
+  $$\begin{aligned} f(x + y) - xy - 1 &= \tfrac{(x + y)^2 + 3(x + y)}{2} - 2 - xy\\ &= \tfrac{x^2 + 3x}{2} - 1 + \tfrac{y^2 + 3y}{2} - 1\\ &= f(x) + f(y). \ ✓ \end{aligned}$$</p>
+  <p><strong>Answer.</strong> $f(n) = n$ holds for exactly the integers $n = 1$ and $n = -2$.</p>
+</div>
+
+<h2>Cyclic Substitution</h2>
+<p>In the lesson <a href="../5/5-functions-01.html">Composition of Functions and Inverse Functions</a> we solved the equation $f(x) + 2f(1 - x) = x$ by replacing $x$ with $1 - x$. This worked because the function $x \mapsto 1 - x$ is its own inverse: applied twice it gives back $x$, so no new unknown value appeared after the substitution. What happens if the inner function has to be applied <em>three</em> times to get back to the start?</p>
+
+<div class="box example" data-title="$f(x) + f\left(\frac{x - 1}{x}\right) = 1 + x$">
+  <p><strong>Problem.</strong> Find all functions $f\colon \R \setminus \{0,\,1\} \to \R$ such that for all $x \ne 0, 1$,
+  $$f(x) + f\!\left(\frac{x - 1}{x}\right) = 1 + x.$$</p>
+  <p><strong>How could we come up with this?</strong> Denote the inner function by $\varphi$: $\varphi(x) = \frac{x - 1}{x} = 1 - \frac1x$. If we replace $x$ with $\varphi(x)$, then next to $f\bigl(\varphi(x)\bigr)$ the value $f\bigl(\varphi(\varphi(x))\bigr)$ appears. If we are lucky, after a few steps we get back to $f(x)$, and we have finitely many equations in finitely many unknowns. Let's compute!</p>
+  <p><strong>Step 1: iterating $\varphi$.</strong> If $x \ne 0, 1$, then
+  $$\begin{aligned} \varphi\bigl(\varphi(x)\bigr) &= 1 - \frac{x}{x - 1}\\ &= \frac{-1}{x - 1} = \frac{1}{1 - x},\\ \varphi\Bigl(\varphi\bigl(\varphi(x)\bigr)\Bigr) &= 1 - (1 - x) = x. \end{aligned}$$
+  So $\varphi \circ \varphi \circ \varphi$ is the identity: we have found a three-step cycle.</p>
+  <p><strong>Step 2: do we stay in the domain?</strong> If $x \ne 0, 1$, then $\varphi(x)$ is defined, $\varphi(x) = 0 \iff x = 1$, which is excluded, and $\varphi(x) = 1 \iff \frac1x = 0$, which is impossible. So $\varphi(x)$ also lies in the set $D = \R \setminus \{0,\,1\}$, and so does $\varphi\bigl(\varphi(x)\bigr)$. Therefore we may write the equation at these points as well.</p>
+  <p><strong>Step 3: three equations.</strong> Fix a number $x \in D$, and let $A = f(x)$, $B = f\bigl(\varphi(x)\bigr)$, $C = f\bigl(\varphi(\varphi(x))\bigr)$. Writing the equation at $x$, at $\varphi(x)$, and at $\varphi\bigl(\varphi(x)\bigr)$:
+  $$\begin{aligned} A + B &= 1 + x,\\ B + C &= 1 + \frac{x - 1}{x},\\ C + A &= 1 + \frac{1}{1 - x}. \end{aligned}$$
+  Adding the first and third and subtracting the second leaves $2A$:
+  $$\begin{aligned} 2A &= (1 + x) - \Bigl(1 + \frac{x - 1}{x}\Bigr)\\ &\qquad + \Bigl(1 + \frac{1}{1 - x}\Bigr)\\ &= x + \frac1x + \frac{1}{1 - x}, \end{aligned}$$
+  since $1 - \frac{x - 1}{x} = \frac1x$. So if $f$ is a solution, then
+  $$f(x) = \frac12\left(x + \frac1x + \frac{1}{1 - x}\right).$$</p>
+  <p><strong>Step 4: the check.</strong> Let's plug in $\varphi(x)$! Since $\frac{1}{\varphi(x)} = \frac{x}{x - 1}$ and $\frac{1}{1 - \varphi(x)} = \frac{1}{1/x} = x$,
+  $$2f\bigl(\varphi(x)\bigr) = \frac{x - 1}{x} + \frac{x}{x - 1} + x.$$
+  Adding this to the expression $2f(x) = x + \frac1x + \frac{1}{1 - x}$, let's pair up the terms:
+  $$\begin{gathered} \frac1x + \frac{x - 1}{x} = 1,\\ \frac{1}{1 - x} + \frac{x}{x - 1} = \frac{x - 1}{x - 1} = 1, \end{gathered}$$
+  so $2f(x) + 2f\bigl(\varphi(x)\bigr) = 2x + 1 + 1 = 2(1 + x)$. ✓</p>
+  <p><strong>Answer.</strong> There is exactly one solution: $f(x) = \frac12\left(x + \frac1x + \frac{1}{1 - x}\right)$, or, over a common denominator,
+  $$f(x) = \frac{x^3 - x^2 - 1}{2x(x - 1)}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 212" role="img" aria-label="A three-step cycle: x becomes φ(x) = (x − 1)/x, that becomes 1/(1 − x), and that becomes x again. The unknowns are A = f(x), B = f(φ(x)), C = f(φ(φ(x))); each arrow gives one equation.">
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <rect x="150" y="12" width="80" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="190" y="35" font-style="italic">x</text>
+      <rect x="222" y="146" width="150" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="297" y="169">φ(x) = (x − 1)/x</text>
+      <rect x="8" y="146" width="160" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="88" y="169">φ(φ(x)) = 1/(1 − x)</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2">
+      <path d="M230,36 Q300,60 298,140"/>
+      <path d="M292,133 L298,142 L304,133"/>
+      <path d="M220,163 L176,163"/>
+      <path d="M184,157 L174,163 L184,169"/>
+      <path d="M82,140 Q80,60 148,34"/>
+      <path d="M138,30 L149,33 L142,42"/>
+    </g>
+    <g font-size="15" fill="var(--blue)" text-anchor="middle">
+      <text x="312" y="70" font-style="italic">φ</text>
+      <text x="196" y="153" font-style="italic">φ</text>
+      <text x="68" y="70" font-style="italic">φ</text>
+    </g>
+    <g font-size="13" fill="var(--def)" text-anchor="middle">
+      <text x="190" y="64">A = f(x)</text>
+      <text x="297" y="200">B = f(φ(x))</text>
+      <text x="88" y="200">C = f(φ(φ(x)))</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)">
+      <text x="280" y="100" text-anchor="end">A + B</text>
+      <text x="196" y="183" text-anchor="middle">B + C</text>
+      <text x="100" y="100" text-anchor="start">C + A</text>
+    </g>
+  </svg>
+  <figcaption>The substitution $\varphi$ goes around a cycle: $x \to \varphi(x) \to \varphi\bigl(\varphi(x)\bigr) \to x$. Each arrow gives one equation in two neighboring unknowns; the three equations together determine $A = f(x)$ uniquely.</figcaption>
+</figure>
+
+<p>We can also look at the cycle graphically. Repeated application of a function $\varphi$ is shown by a <strong>cobweb diagram</strong>: from the point $(x,\,x)$ we go vertically to the graph of $\varphi$ (where the second coordinate is $\varphi(x)$), from there horizontally to the line $y = x$ (where both coordinates are $\varphi(x)$), and so on. If we get back after three steps, the cobweb closes up.</p>
+
+<figure class="geo" data-bbox="-6.5,5.5,5.5,-4.5" data-axis="true" data-hint="Drag the point x along the horizontal axis.">
+  <script type="text/geo">
+    const phi = t => (t - 1) / t;
+    const fmt = t => (isFinite(t) && Math.abs(t) < 1e6) ? t.toFixed(2).replace('-', '−') : '–';
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('functiongraph', [phi, -6.5, -0.12], {strokeColor: C.fg, strokeWidth: 2, highlight: false});
+    b.create('functiongraph', [phi, 0.12, 5.5], {strokeColor: C.fg, strokeWidth: 2, highlight: false});
+    const L = b.create('segment', [[-5, 0], [5, 0]], {visible: false});
+    const X = b.create('glider', [2, 0, L], {name: 'x', color: C.blue, size: 4, label: {offset: [6, 12]}});
+    const a = () => X.X();
+    const ok = () => Math.abs(a()) > 0.03 && Math.abs(a() - 1) > 0.03;
+    const p = () => phi(a()), q = () => phi(p());
+    const web = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    web.updateDataArray = function () {
+      if (!ok()) { this.dataX = []; this.dataY = []; return; }
+      this.dataX = [a(), a(), p(), p(), q(), q(), a()];
+      this.dataY = [a(), p(), p(), q(), q(), a(), a()];
+    };
+    b.create('point', [() => ok() ? p() : NaN, 0], {name: '', fixed: true, color: C.green, size: 3});
+    b.create('point', [() => ok() ? q() : NaN, 0], {name: '', fixed: true, color: C.orange, size: 3});
+    b.create('text', [-6.3, 5.0, () => ok() ? 'x = ' + fmt(a()) : 'x = 0 and x = 1 are not allowed'], {fontSize: 14, strokeColor: C.blue, fixed: true});
+    b.create('text', [-6.3, 4.4, () => ok() ? 'φ(x) = ' + fmt(p()) : ''], {fontSize: 14, strokeColor: C.green, fixed: true});
+    b.create('text', [-6.3, 3.8, () => ok() ? 'φ(φ(x)) = ' + fmt(q()) : ''], {fontSize: 14, strokeColor: C.orange, fixed: true});
+    b.create('text', [-6.3, 3.2, () => ok() ? 'φ(φ(φ(x))) = ' + fmt(phi(q())) : ''], {fontSize: 14, strokeColor: C.red, fixed: true});
+  </script>
+  <figcaption>The solid (thick) curve is the graph of $\varphi(x) = 1 - \frac1x$, and the dashed line is $y = x$. Starting from any admissible $x$, the red cobweb closes up after three steps: $\varphi\bigl(\varphi(\varphi(x))\bigr) = x$. On the axis, the green point marks $\varphi(x)$ and the orange one marks $\varphi\bigl(\varphi(x)\bigr)$. Notice that the three numbers always fall into three different intervals: one is negative, one is between $0$ and $1$, and one is greater than $1$.</figcaption>
+</figure>
+
+<div class="box method" data-title="cyclic substitution">
+  <ol>
+    <li>Apply the inner function of the equation ($\varphi$) repeatedly: $\varphi(x)$, $\varphi\bigl(\varphi(x)\bigr)$, … Look for the smallest $k$ for which you get back $x$.</li>
+    <li>Check that $\varphi$ maps the domain into itself; otherwise the substitution is not allowed.</li>
+    <li>Write the equation at the $k$ points of the cycle; this gives $k$ equations in $k$ unknown values. Solve them as a system of linear equations.</li>
+    <li>Check the function you obtain.</li>
+  </ol>
+</div>
+
+<div class="box note" data-title="odd and even cycles">
+  <p>If the equation has the form $f(x) + f\bigl(\varphi(x)\bigr) = g(x)$ and the length of the cycle is odd (like $3$ here), then the alternating sum of the $k$ equations gives exactly $2f(x)$: the system has a unique solution. If, however, the length of the cycle is even, say $2$, then the two equations are $A + B = g(x)$ and $B + A = g\bigl(\varphi(x)\bigr)$: this is the same equation (or a contradiction, if $g(x) \ne g\bigl(\varphi(x)\bigr)$). In that case either there is no solution, or $f$ is not uniquely determined: for example, both $f(x) = \frac12$ and $f(x) = x$ are solutions of the equation $f(x) + f(1 - x) = 1$. In the lesson on composition, the equation $f(x) + 2f(1 - x) = x$ had a unique solution because of the coefficient $2$.</p>
+</div>
+
+<h2>Injectivity and Surjectivity</h2>
+<p>Recall from the lesson <a href="../5/5-logic-01.html">Injective, Surjective, and Bijective Functions</a>: a function $f\colon D \to H$ is <strong>injective</strong> if $f(a) = f(b)$ implies $a = b$; <strong>surjective</strong> if every element of $H$ can be written in the form $f(x)$; and <strong>bijective</strong> if it is both. In functional equations these properties are not “given”: we have to prove them from the equation. Once proved, however, they become powerful tools:</p>
+<ul>
+  <li><strong>injectivity</strong> lets us “cancel” $f$ from an equality $f(A) = f(B)$: $A = B$;</li>
+  <li><strong>surjectivity</strong> lets us treat an expression of the form $f(y)$ as an arbitrary number: if an equation holds for every $y$ and $f(y)$ takes every value, then we may think of $f(y)$ as anything we like.</li>
+</ul>
+
+<div class="box method" data-title="how do we prove injectivity and surjectivity?">
+  <p><strong>Injectivity.</strong> Suppose that $f(a) = f(b)$. Look for a substitution in which $f(a)$ appears in the <em>argument</em> of $f$, while on the other side $a$ stands “free,” outside $f$. Writing the same with $b$, the two left sides are equal, so the right sides are equal too; this gives $a = b$.</p>
+  <p><strong>Surjectivity.</strong> Look for a substitution after which one side is $f(\ldots)$, and the other side is an expression that takes any prescribed value for a suitable choice of the variable.</p>
+</div>
+
+<div class="box lemma" data-title="composition and injectivity">
+  <p>Let $f\colon D \to D$.</p>
+  <ol type="a">
+    <li>If $f \circ f$ is injective, then $f$ is injective.</li>
+    <li>If $f \circ f$ is surjective (that is, every element of $D$ can be written in the form $f\bigl(f(x)\bigr)$), then $f$ is surjective.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> If $f(a) = f(b)$, then applying $f$ gives $f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr)$, and since $f \circ f$ is injective, $a = b$.</p>
+  <p><strong>b)</strong> Let $y \in D$ be arbitrary. There is an $x$ with $y = f\bigl(f(x)\bigr) = f(z)$, where $z = f(x) \in D$. So $y$ is a value of $f$.</p>
+</div>
+
+<p>So if $f\bigl(f(x)\bigr) = g(x)$ for a known bijective function $g$, then $f$ is bijective as well. There is another useful trick, too: the expression $f\bigl(f(f(x))\bigr)$ can be computed in two ways, once by applying the equation to the inner $f\bigl(f(x)\bigr)$, and once to the outer $f\bigl(f(\ldots)\bigr)$.</p>
+
+<div class="box example" data-title="there is no $f\colon \Z \to \Z$ with $f\bigl(f(n)\bigr) = n + 1$">
+  <p><strong>Problem</strong> (classic). Prove that there is no function $f\colon \Z \to \Z$ such that $f\bigl(f(n)\bigr) = n + 1$ for every integer $n$.</p>
+  <p><strong>Solution.</strong> Suppose that $f$ is such a function. The function $g(n) = n + 1$ is a bijection on $\Z$, so by the lemma $f$ is injective and surjective. (Injectivity can also be seen directly: $f(a) = f(b) \Rightarrow f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr) \Rightarrow a + 1 = b + 1$.)</p>
+  <p><strong>$f(f(f(n)))$ in two ways.</strong> On the one hand, applying the equation to the inner two $f$'s: $f\bigl(f(f(n))\bigr) = f(n + 1)$. On the other hand, writing the equation at the point $f(n)$: $f\bigl(f(f(n))\bigr) = f(n) + 1$. So for every integer $n$,
+  $$f(n + 1) = f(n) + 1.$$</p>
+  <p><strong>Induction in both directions.</strong> Let $c = f(0)$. From the relation above, induction gives $f(n) = n + c$ for every $n \ge 0$; going backward, from the form $f(n) = f(n + 1) - 1$, the same holds for every $n \lt 0$. So $f(n) = n + c$ for every integer $n$.</p>
+  <p><strong>Contradiction.</strong> Then $f\bigl(f(0)\bigr) = f(c) = 2c$, which must equal $0 + 1 = 1$. But $2c = 1$ is impossible for an integer $c$. So there is no such function. ∎</p>
+  <p><strong>What should we watch out for?</strong> On the real numbers the same argument only gives $f(x + n) = f(x) + n$ for every real $x$ and integer $n$; we learn nothing about $f$ on the interval $\intco{0}{1}$. There a solution really does exist, for example $f(x) = x + \frac12$. On $\Z$ the induction “reaches everywhere,” because every integer can be reached from $0$ in steps of $1$.</p>
+</div>
+
+<h2>Cauchy's Functional Equation</h2>
+<p>The most important basic type of functional equation describes the <strong>additive</strong> functions: those that take sums to sums. The functions $f(x) = cx$ obviously have this property: $c(x + y) = cx + cy$. The question is whether there are any others.</p>
+
+<div class="box def" data-title="Cauchy's functional equation">
+  <p>The functional equation
+  $$f(x + y) = f(x) + f(y)$$
+  is called <strong>Cauchy's functional equation</strong>, and its solutions are called <strong>additive functions</strong>.</p>
+</div>
+
+<div class="box thm" data-title="solution of Cauchy's equation on $\Q$">
+  <p>If $f\colon \Q \to \R$ is a function such that $f(x + y) = f(x) + f(y)$ for all rational $x$, $y$, then
+  $$f(x) = cx \qquad (x \in \Q),$$
+  where $c = f(1)$. Conversely, for every real $c$ the function $f(x) = cx$ is a solution. If the values are also required to lie in $\Q$ ($f\colon \Q \to \Q$), then the solutions are the functions $f(x) = cx$ with $c \in \Q$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 280" role="img" aria-label="The steps in solving Cauchy's equation: from the natural numbers through the integers to the rational numbers">
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="8" width="230" height="40" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="125" y="33">ℕ: f(nx) = n·f(x)</text>
+      <rect x="10" y="118" width="230" height="40" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="125" y="143">ℤ: f(nx) = n·f(x)</text>
+      <rect x="10" y="228" width="230" height="40" rx="8" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+      <text x="125" y="253">ℚ: f(p/q) = (p/q)·f(1)</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2">
+      <path d="M40,50 L40,114"/><path d="M34,106 L40,116 L46,106"/>
+      <path d="M40,160 L40,224"/><path d="M34,216 L40,226 L46,216"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)">
+      <text x="56" y="78">y = −x:</text>
+      <text x="56" y="98">f(−x) = −f(x)</text>
+      <text x="56" y="188">replace x by p/q,</text>
+      <text x="56" y="208">n = q: q·f(p/q) = f(p)</text>
+    </g>
+    <text x="250" y="25" font-size="13" fill="var(--fg-muted)">induction</text>
+    <text x="250" y="41" font-size="13" fill="var(--fg-muted)">on n</text>
+  </svg>
+  <figcaption>The three stages of the proof: we extend the relation $f(nx) = n\,f(x)$ to the natural numbers by induction, to the negative integers by oddness, and to fractions by division.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Step 0: $f(0)$ and oddness.</strong> Substituting $x = y = 0$ gives $f(0) = 2f(0)$, so $f(0) = 0$. Substituting $y = -x$ gives $0 = f(0) = f(x) + f(-x)$, so $f(-x) = -f(x)$: $f$ is an odd function.</p>
+  <p><strong>Step 1: $\N$.</strong> For a fixed rational $x$ we show by induction that $f(nx) = n\,f(x)$ for every $n \in \N$. For $n = 0$ this is $f(0) = 0$. If it holds for $n$, then replacing $x$ with $nx$ and $y$ with $x$ in the equation gives
+  $$\begin{aligned} f\bigl((n + 1)x\bigr) &= f(nx + x) = f(nx) + f(x)\\ &= (n + 1)\,f(x). \end{aligned}$$</p>
+  <p><strong>Step 2: $\Z$.</strong> If $n \in \N$, then by oddness $f\bigl((-n)x\bigr) = -f(nx) = (-n)\,f(x)$. So $f(nx) = n\,f(x)$ for every integer $n$ and every rational $x$. In particular, with $x = 1$: $f(n) = n\,f(1) = cn$ for every integer $n$.</p>
+  <p><strong>Step 3: $\Q$.</strong> Let $x = \frac pq$, where $p \in \Z$, $q \in \N^+$. Applying the previous step to the integer $n = q$ and the rational number $\frac pq$,
+  $$q\cdot f\!\left(\frac pq\right) = f\!\left(q \cdot \frac pq\right) = f(p) = cp,$$
+  so $f\!\left(\frac pq\right) = c\cdot\frac pq$.</p>
+  <p><strong>Sufficiency.</strong> If $f(x) = cx$, then $f(x + y) = cx + cy = f(x) + f(y)$. If the values of $f$ are rational, then $c = f(1) \in \Q$; conversely, for rational $c$, $cx$ is rational too.</p>
+</div>
+
+<div class="box warn" data-title="over the reals this is not a proof">
+  <p>If $f\colon \R \to \R$ is additive, the proof above only shows that $f(x) = f(1)\cdot x$ for every <em>rational</em> $x$. An irrational number, such as $\sqrt2$, cannot be obtained from $1$ by taking integer multiples and dividing, so the proof says nothing about $f(\sqrt2)$. The real Cauchy equation needs an extra condition (for example, monotonicity); this is treated in the lesson “Functional Equations at the Olympiad Level.”</p>
+</div>
+
+<details class="more"><summary>Going further: strange additive functions</summary>
+  <p>It turns out that if no extra condition is imposed, there exist additive functions $f\colon \R \to \R$ that are not of the form $cx$. Their graph contains a point in every small disk of the plane: it is “everywhere,” completely unlike a line. They cannot be constructed explicitly; their existence depends on a deep axiom of set theory. That is why a competition problem always has some extra condition, or the equation itself forces the “nice” solution.</p>
+</details>
+
+<div class="box history">
+  <p>The French mathematician Augustin-Louis Cauchy studied this equation in 1821 in his influential textbook on analysis, and showed that its continuous solutions (intuitively: those whose graph can be drawn without lifting the pencil) are exactly the functions $cx$. That without this condition there are other kinds of solutions as well was proved by the German mathematician Georg Hamel in 1905.</p>
+</div>
+
+<p>Cauchy's equation rarely appears in “pure” form in a competition problem. Much more often we arrive at it while solving a more complicated equation, or we reduce the equation to it by introducing a clever new function. In <a href="#example-2">Example 2</a> (“for which integers is $f(n) = n$?”), for instance, the function $g(x) = f(x) - \bigl(\frac{x^2 + 3x}{2} - 1\bigr)$ is additive (try it!), and $g(1) = 0$; so $g = 0$ on $\Q$, which means that the equation there determines $f$ at the rational points as well.</p>
+
+<div class="box method" data-title="reduction to Cauchy's equation">
+  <p>If the equation is “almost” Cauchy's equation, look for a simple function (often a polynomial) that produces the “disturbing” terms, and subtract it from $f$. For example, if $f(x + y) = f(x) + f(y) + 2xy$, then the function $x^2$ is exactly such a function: $(x + y)^2 = x^2 + y^2 + 2xy$. The function $g(x) = f(x) - x^2$ is then additive.</p>
+</div>
+
+<div class="box example" data-title="$f\bigl(f(x) + f(y)\bigr) = x + y$ on the rational numbers">
+  <p><strong>Problem.</strong> Find all functions $f\colon \Q \to \Q$ such that for all rational $x$, $y$,
+  $$f\bigl(f(x) + f(y)\bigr) = x + y.$$</p>
+  <p><strong>How could we come up with this?</strong> On the right side, $x$ and $y$ stand “free,” without $f$; this promises injectivity. And if injectivity lets us “cancel” $f$ on the left side, we can compare two arguments that correspond to the same right side. The right side depends only on $x + y$, so this connects $f(x + y)$ with $f(x)$ and $f(y)$, pointing toward Cauchy's equation.</p>
+  <p><strong>1. Injectivity.</strong> Let $f(a) = f(b)$. Writing the equation at $(x,\,y) = (a,\,0)$ and at $(b,\,0)$,
+  $$\begin{aligned} a &= f\bigl(f(a) + f(0)\bigr)\\ &= f\bigl(f(b) + f(0)\bigr) = b. \end{aligned}$$</p>
+  <p><strong>2. Surjectivity.</strong> Substituting $y = 0$ gives $f\bigl(f(x) + f(0)\bigr) = x$ for every rational $x$, so every rational number is a value of $f$. Thus $f$ is a bijection. (Injectivity is enough for the remaining steps, but this is the typical way to prove surjectivity.)</p>
+  <p><strong>3. Cancelling $f$.</strong> Write the equation at $(x,\,y)$ and at $(x + y,\,0)$; both right sides are $x + y$:
+  $$\begin{aligned} f\bigl(f(x) + f(y)\bigr) &= x + y\\ &= f\bigl(f(x + y) + f(0)\bigr). \end{aligned}$$
+  By injectivity, for all rational $x$ and $y$,
+  $$f(x) + f(y) = f(x + y) + f(0).$$</p>
+  <p><strong>4. Reduction to Cauchy's equation.</strong> Let $d = f(0)$ and $g(x) = f(x) - d$. Then
+  $$\begin{aligned} g(x + y) &= f(x + y) - d\\ &= f(x) + f(y) - 2d\\ &= g(x) + g(y), \end{aligned}$$
+  so $g$ is additive, and by the theorem $g(x) = cx$, where $c = g(1) \in \Q$. Thus $f(x) = cx + d$.</p>
+  <p><strong>5. The parameters.</strong> For $f$ of this form,
+  $$\begin{aligned} f\bigl(f(x) + f(y)\bigr) &= c\,(cx + cy + 2d) + d\\ &= c^2(x + y) + (2c + 1)\,d. \end{aligned}$$
+  This must equal $x + y$ for all $x$ and $y$. At $x = y = 0$ this gives $(2c + 1)\,d = 0$, and at $x = 1$, $y = 0$ it gives $c^2 + (2c + 1)\,d = 1$, that is, $c^2 = 1$. So $c = 1$ or $c = -1$; in both cases $2c + 1 \ne 0$, so $d = 0$.</p>
+  <p><strong>Sufficiency.</strong> If $f(x) = x$: $f(x + y) = x + y$.&nbsp;✓ If $f(x) = -x$: $f(-x - y) = x + y$.&nbsp;✓</p>
+  <p><strong>Answer.</strong> There are two solutions: $f(x) = x$ and $f(x) = -x$.</p>
+  <p><strong>What should we watch out for?</strong> In Step 5 we obtained the conditions on $c$ and $d$ from two concrete substitutions, so there is no need to appeal to “the coefficients must match.” The solution $f(x) = -x$ is easy to forget if we only try $f(x) = x$, which suggests itself at first glance.</p>
+</div>
+
+<h2>Functions on the Positive Integers: Monotonicity and Induction</h2>
+<p>If $f\colon \N^+ \to \N^+$, then we have a new tool at hand: the values are integers, so two different values differ by at least $1$. If monotonicity comes on top of this, the function often “has no room” to be anything other than one specific function. The details are then filled in by induction.</p>
+
+<div class="box lemma" data-title="strictly increasing functions on the positive integers">
+  <p>If $f\colon \N^+ \to \N^+$ is strictly increasing, then</p>
+  <ol type="a">
+    <li>for all $m \gt n$ we have $f(m) - f(n) \ge m - n$, with equality if and only if $f(k + 1) = f(k) + 1$ for every $n \le k \lt m$;</li>
+    <li>$f(n) \ge n$ for every $n \in \N^+$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Since $f(k + 1) \gt f(k)$ and both are integers, $f(k + 1) - f(k) \ge 1$. Adding these for $k = n, n + 1, \ldots, m - 1$, the left side “telescopes” to $f(m) - f(n)$, and the right side is $m - n$. Equality is possible only if equality holds in every inequality we added.</p>
+  <p><strong>b)</strong> $f(1) \ge 1$, because $f(1) \in \N^+$; for $n \ge 2$, by part a), $f(n) \ge f(1) + (n - 1) \ge n$.</p>
+</div>
+
+<div class="box example" data-title="$f\bigl(f(n)\bigr) = 3n$">
+  <p><strong>Problem</strong> (classic competition problem). The function $f\colon \N^+ \to \N^+$ is strictly increasing, and $f\bigl(f(n)\bigr) = 3n$ for every positive integer $n$. Find $f$, and compute $f(2026)$.</p>
+  <p><strong>How could we come up with this?</strong> Let's start with small values and see how much room we have! We will have two tools: monotonicity (which gives inequalities), and computing $f\bigl(f(f(n))\bigr)$ in two ways (which gives a “self-similarity” rule).</p>
+  <p><strong>Step 1: $f(1)$ and $f(2)$.</strong> If $f(1) = 1$, then $f\bigl(f(1)\bigr) = f(1) = 1 \ne 3$. So $f(1) \ge 2 \gt 1$, and by monotonicity $3 = f\bigl(f(1)\bigr) \gt f(1)$. Thus $2 \le f(1) \lt 3$, that is, $f(1) = 2$, and $f(2) = f\bigl(f(1)\bigr) = 3$.</p>
+  <p><strong>Step 2: the tripling rule.</strong> The value of $f\bigl(f(f(n))\bigr)$ is $f(3n)$ on the one hand, and $3f(n)$ on the other (writing the equation at the point $f(n)$). So for every $n$,
+  $$f(3n) = 3f(n).$$</p>
+  <p><strong>Step 3: powers of three.</strong> By induction, $f(3^k) = 2\cdot 3^k$ for every $k \in \N$. For $k = 0$ this is $f(1) = 2$; if it holds for $k$, then $f(3^{k+1}) = 3f(3^k) = 2\cdot 3^{k+1}$. Hence
+  $$f(2\cdot 3^k) = f\bigl(f(3^k)\bigr) = 3^{k+1}.$$</p>
+  <p><strong>Step 4: the “tight” stretch.</strong> Between $3^k$ and $2\cdot 3^k$ there are $3^k$ steps, and meanwhile the value of $f$ grows from $2\cdot 3^k$ to $3^{k+1}$, that is, by exactly $3^k$. By part a) of the lemma, this is possible only if it grows by exactly $1$ at each step:
+  $$f(3^k + j) = 2\cdot 3^k + j, \quad \text{if } 0 \le j \le 3^k.$$</p>
+  <p><strong>Step 5: the “steep” stretch.</strong> If $0 \le j \le 3^k$, then
+  $$\begin{aligned} f(2\cdot 3^k + j) &= f\bigl(f(3^k + j)\bigr)\\ &= 3(3^k + j) = 3^{k+1} + 3j. \end{aligned}$$</p>
+  <p><strong>Step 6: every $n$ is covered.</strong> For every $n \in \N^+$ there is a $k \in \N$ with $3^k \le n \lt 3^{k+1}$, and then $n$ lies either in the interval $\intcc{3^k}{2\cdot 3^k}$ or in the interval $\intcc{2\cdot 3^k}{3^{k+1}}$. So necessity is done: if $f$ is a solution, then it can only be
+  $$f(n) = \begin{cases} n + 3^k, & \text{if } 3^k \le n \le 2\cdot 3^k,\\ 3n - 3^{k+1}, & \text{if } 2\cdot 3^k \le n \le 3^{k+1}. \end{cases}$$
+  (In Step $4$, $n = 3^k + j$, and in Step $5$, $n = 2\cdot 3^k + j$; rewriting gives this form.)</p>
+  <p><strong>Step 7: the check.</strong> The formula is well defined: at the common endpoint of the two stretches, $n = 2\cdot 3^k$, both branches give $3^{k+1}$, and at $n = 3^{k+1}$ the second branch gives $2\cdot 3^{k+1}$, just like the first branch of the next stretch. On each branch $f$ is strictly increasing (on one it goes up in steps of $1$, on the other in steps of $3$), and at the junctions two neighboring branches give the same value, so $f$ is strictly increasing on all of $\N^+$. Finally:</p>
+  <ul>
+    <li>if $n = 3^k + j$ ($0 \le j \le 3^k$), then $f(n) = 2\cdot 3^k + j$ falls into the second branch, and $f\bigl(f(n)\bigr) = 3^{k+1} + 3j = 3n$; ✓</li>
+    <li>if $n = 2\cdot 3^k + j$ ($0 \le j \le 3^k$), then $f(n) = 3^{k+1} + 3j$, where $0 \le 3j \le 3^{k+1}$, so it falls into the first branch (with $k + 1$), and $f\bigl(f(n)\bigr) = 2\cdot 3^{k+1} + 3j = 3n$. ✓</li>
+  </ul>
+  <p><strong>$f(2026)$.</strong> $3^6 = 729$, $2\cdot 3^6 = 1458$, and $3^7 = 2187$, so $2026$ lies on a steep stretch: $f(2026) = 3\cdot 2026 - 2187 = 3891$.</p>
+</div>
+
+<p>The first $27$ values of the function we found (it is worth checking that $f\bigl(f(n)\bigr) = 3n$ for every $n$):</p>
+<table class="compact">
+  <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td></tr>
+  <tr><th>$f(n)$</th><td>$2$</td><td>$3$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$12$</td><td>$15$</td><td>$18$</td></tr>
+  <tr><th>$n$</th><td>$10$</td><td>$11$</td><td>$12$</td><td>$13$</td><td>$14$</td><td>$15$</td><td>$16$</td><td>$17$</td><td>$18$</td></tr>
+  <tr><th>$f(n)$</th><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td><td>$25$</td><td>$26$</td><td>$27$</td></tr>
+  <tr><th>$n$</th><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td><td>$25$</td><td>$26$</td><td>$27$</td></tr>
+  <tr><th>$f(n)$</th><td>$30$</td><td>$33$</td><td>$36$</td><td>$39$</td><td>$42$</td><td>$45$</td><td>$48$</td><td>$51$</td><td>$54$</td></tr>
+</table>
+
+<figure class="geo" data-bbox="-2,62,32,-5" data-ratio="1.15" data-keepaspect="false" data-axis="true" data-hint="Drag the slider to choose the value of n.">
+  <script type="text/geo">
+    const F = n => { let p = 1; while (3 * p <= n) p *= 3; return n <= 2 * p ? n + p : 3 * n - 3 * p; };
+    const xs = [], ys = [];
+    for (let n = 1; n <= 30; n++) { xs.push(n); ys.push(F(n)); }
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('curve', [xs, ys], {strokeColor: C.muted, strokeWidth: 1, highlight: false});
+    for (let i = 0; i < xs.length; i++) b.create('point', [xs[i], ys[i]], {name: '', fixed: true, size: 2, color: C.fg, highlight: false, showInfobox: false});
+    const s = b.create('slider', [[1, 56], [12, 56], [1, 5, 18]], {name: 'n', snapWidth: 1, precision: 0});
+    const n = () => Math.round(s.Value());
+    const P = b.create('point', [() => n(), () => F(n())], {name: '', fixed: true, size: 4, color: C.red});
+    const R = b.create('point', [() => F(n()), () => F(n())], {name: '', fixed: true, size: 2, color: C.muted});
+    const Q = b.create('point', [() => F(n()), () => F(F(n()))], {name: '', fixed: true, size: 4, color: C.green});
+    b.create('segment', [P, R], {strokeColor: C.red, strokeWidth: 2, dash: 1});
+    b.create('segment', [R, Q], {strokeColor: C.green, strokeWidth: 2, dash: 1});
+    b.create('segment', [[() => 0, () => F(F(n()))], Q], {strokeColor: C.green, strokeWidth: 1, dash: 2});
+    b.create('text', [1, 48, () => 'f(' + n() + ') = ' + F(n())], {fontSize: 14, strokeColor: C.red, fixed: true});
+    b.create('text', [1, 43, () => 'f(f(' + n() + ')) = f(' + F(n()) + ') = ' + F(F(n())) + ' = 3 · ' + n()], {fontSize: 14, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>The points of the unique strictly increasing solution of $f\bigl(f(n)\bigr) = 3n$ for $n = 1, \ldots, 30$. The graph consists of pieces with slopes $1$ and $3$; the breakpoints are at $3^k$ and $2\cdot 3^k$. The red point is $\bigl(n,\,f(n)\bigr)$; from there, via the line $y = x$, we reach the green point $\bigl(f(n),\,f(f(n))\bigr)$, whose second coordinate is always $3n$.</figcaption>
+</figure>
+
+<div class="box method" data-title="functions defined on the integers">
+  <ul>
+    <li>Compute the first few values (or narrow down the possibilities with inequalities), and formulate a conjecture.</li>
+    <li>Look for a “self-similarity” rule: compute expressions like $f\bigl(f(f(n))\bigr)$ in two ways.</li>
+    <li>Integer values and monotonicity together are powerful: if in $m - n$ steps the value grows by exactly $m - n$, then every step is $+1$.</li>
+    <li>Prove the conjecture by induction, often by strong induction, or along a well-chosen “staircase” (here, the powers of three).</li>
+  </ul>
+</div>
+
+<h2>Writing Up a Complete Solution</h2>
+<p>We have seen that the formula derived from substitutions is only a <em>necessary</em> condition: “if there is a solution, it can only be this.” The next example shows why this is not enough.</p>
+
+<div class="box example" data-title="when the candidate fails">
+  <p><strong>Problem.</strong> Find all functions $f\colon \R \to \R$ such that for all real $x$, $y$,
+  $$f(x + y) + f(x - y) = 2x^2.$$</p>
+  <p><strong>Necessity.</strong> Substituting $x = y = 0$ gives $2f(0) = 0$, that is, $f(0) = 0$. Substituting $y = x$ gives $f(2x) + f(0) = 2x^2$, that is, $f(2x) = 2x^2$. If $t$ is any real number, then with $x = \frac t2$ we get $f(t) = 2\cdot\frac{t^2}{4} = \frac{t^2}{2}$. So the only possible candidate is $f(t) = \frac{t^2}{2}$.</p>
+  <p><strong>Check.</strong> $\frac{(x + y)^2}{2} + \frac{(x - y)^2}{2} = x^2 + y^2$, which is not equal to $2x^2$ when $y \ne 0$. The candidate has failed.</p>
+  <p><strong>Answer.</strong> The equation has no solution. (The substitution $x = 0$ shows this directly as well: $f(y) + f(-y) = 0$, but for the candidate function $f(y) + f(-y) = y^2$.)</p>
+</div>
+
+<div class="box method" data-title="the structure of a complete solution">
+  <ol>
+    <li><strong>Pinning down the problem.</strong> What is the domain, and what is the set containing the range? For which values of the variables must the equation hold?</li>
+    <li><strong>Necessity.</strong> “Let $f$ be a solution.” For every substitution, write down what you substitute and why it is allowed. If cases arise (for example, $f(0) = 0$ or $f(0) = 1$), carry each one through or rule it out.</li>
+    <li><strong>Result.</strong> “If $f$ is a solution, then $f$ is one of the following: …”</li>
+    <li><strong>Sufficiency.</strong> Substitute each candidate back into the <em>original</em> equation, with general $x$ and $y$ (not just a few numbers).</li>
+    <li><strong>Answer.</strong> “The solutions are exactly the functions … .” Or: “There is no solution.”</li>
+  </ol>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the pointwise trap">
+  <p>If $f(x)^2 = x^2$ for every $x$, all that follows is that for <em>each individual</em> $x$, $f(x) = x$ <em>or</em> $f(x) = -x$, and the choice may change from $x$ to $x$! Wrong conclusion: “so $f(x) = x$ for every $x$, or $f(x) = -x$ for every $x$.” The function $f(x) = \abs{x}$ is also a solution, and so are infinitely many others. Likewise, the relation $f(x)\bigl(f(x) - x\bigr) = 0$ does not imply that $f$ is identically $0$ or the identity. In such cases the mixed cases must be ruled out by further reasoning (or accepted, if they are solutions).</p>
+</div>
+<div class="box warn" data-title="skipping the check">
+  <p>A candidate obtained from substitutions is not necessarily a solution; see the example $f(x + y) + f(x - y) = 2x^2$. Without the check the solution is incomplete, and in a competition it costs points.</p>
+</div>
+<div class="box warn" data-title="forbidden substitution">
+  <p>Do not substitute a value that is not in the domain: for $f$ defined on $\N^+$ there is no $f(0)$, and in the cyclic example there is no $f(0)$ or $f(1)$. With cyclic substitution you must also check that the inner function does not take you outside the domain.</p>
+</div>
+<div class="box warn" data-title="generalizing too fast">
+  <p>The proof for Cauchy's equation gives $f(x) = cx$ only for the rational numbers. On the real numbers, without an extra condition, it is not a proof. Similarly, induction gives information only about the numbers that can be reached from the starting value by the steps (on $\Z$ that is all of them, on $\R$ it is not).</p>
+</div>
+<div class="box warn" data-title="assuming monotonicity">
+  <p>If the problem does not say that $f$ is monotonic, injective, or surjective, you may not use it until you have proved it. Remarks like “obviously increasing” are the most common gaps in competition papers.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Find all functions $f\colon \R \to \R$ such that for all real $x$, $y$,
+  $$f(x - y) = f(x) + f(y) - 2xy.$$
+  What is $f(7)$?</p>
+  <div class="check" data-answer="49" data-label="$f(7) =$"></div>
+  <details class="hint"><p>First $x = y = 0$, then $y = x$.</p></details>
+  <details class="solution">
+    <p><strong>Necessity.</strong> $x = y = 0$: $f(0) = 2f(0)$, so $f(0) = 0$. $y = x$: $f(0) = 2f(x) - 2x^2$, so $f(x) = x^2$.</p>
+    <p><strong>Check.</strong> $x^2 + y^2 - 2xy = (x - y)^2 = f(x - y)$. ✓</p>
+    <p>There is exactly one solution: $f(x) = x^2$, so $f(7) = 49$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>A strictly increasing function $f\colon \N^+ \to \N^+$ satisfies $f\bigl(f(n)\bigr) = 3n$ for every positive integer $n$. Compute $f(100)$ and $f(500)$.</p>
+  <div class="check" data-answer="181" data-label="$f(100) =$"></div>
+  <div class="check" data-answer="771" data-label="$f(500) =$"></div>
+  <details class="hint"><p>Between which two consecutive powers of three does the number lie? Is it in the first half or the second?</p></details>
+  <details class="solution">
+    <p>By the worked example, if $3^k \le n \le 2\cdot 3^k$, then $f(n) = n + 3^k$, and if $2\cdot 3^k \le n \le 3^{k+1}$, then $f(n) = 3n - 3^{k+1}$.</p>
+    <p>$81 \le 100 \le 162$, so $f(100) = 100 + 81 = 181$.</p>
+    <p>$486 \le 500 \le 729$ ($486 = 2\cdot 243$), so $f(500) = 1500 - 729 = 771$.</p>
+    <p><em>Check:</em> $f(181)$: $162 \le 181 \le 243$, so $f(181) = 543 - 243 = 300 = 3\cdot 100$. ✓ And $f(771)$: $729 \le 771 \le 1458$, so $f(771) = 771 + 729 = 1500 = 3\cdot 500$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>A function $f\colon \R \to \R$ satisfies $f(x)^2 = x^2$ for every real $x$. Which statements are true? (There may be more than one correct answer.)</p>
+  <ul class="mc">
+    <li>There are only two such functions: $f(x) = x$ and $f(x) = -x$.</li>
+    <li data-correct>The function $f(x) = \abs{x}$ is one of them.</li>
+    <li data-correct>For every $x$, $f(x) = x$ or $f(x) = -x$.</li>
+    <li>$f$ must be an odd function.</li>
+    <li data-correct>There are infinitely many such functions.</li>
+  </ul>
+  <details class="solution">
+    <p>$f(x)^2 = x^2 \iff \bigl(f(x) - x\bigr)\bigl(f(x) + x\bigr) = 0 \iff f(x) = x$ or $f(x) = -x$, and this holds <em>separately</em> for each $x$, so the third statement is correct. Conversely, if for each $x$ we choose either of the two possibilities arbitrarily, we get a solution.</p>
+    <p>Therefore $\abs{x}$ is also a solution (correct), and there are infinitely many solutions: for example, for every real number $a$, the function that equals $x$ for $x \le a$ and $-x$ for $x \gt a$ (correct). The first statement is false (see $\abs{x}$), and so is the fourth: $\abs{x}$ is even, and $\abs{1} = 1 \ne -1 = -\abs{-1}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="2">
+  <p>A function $f\colon \R \to \R$ satisfies $f\bigl(f(x)\bigr) = 3x + 2$ for every real $x$.</p>
+  <ol type="a">
+    <li>Prove that $f$ is injective and surjective.</li>
+    <li>Prove that $f(3x + 2) = 3f(x) + 2$ for every real $x$.</li>
+    <li>What is $f(-1)$?</li>
+  </ol>
+  <div class="check" data-answer="-1" data-label="$f(-1) =$"></div>
+  <details class="hint"><p>b) Compute $f\bigl(f(f(x))\bigr)$ in two ways. c) For which $x$ is $3x + 2 = x$?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> The function $g(x) = 3x + 2$ is a bijection on $\R$ (its inverse is $\frac{x - 2}{3}$), and $f \circ f = g$. By the lemma, $f$ is injective and surjective. Directly: $f(a) = f(b) \Rightarrow 3a + 2 = 3b + 2 \Rightarrow a = b$; and for any $y$, with $x = \frac{y - 2}{3}$ we have $y = f\bigl(f(x)\bigr)$, so $y$ is the value taken at the point $f(x)$.</p>
+    <p><strong>b)</strong> $f\bigl(f(f(x))\bigr) = f(3x + 2)$ (applying the equation to the inner two $f$'s), and $f\bigl(f(f(x))\bigr) = 3f(x) + 2$ (writing the equation at the point $f(x)$). The two are equal.</p>
+    <p><strong>c)</strong> Applying part b) at $x = -1$: $3\cdot(-1) + 2 = -1$, so $f(-1) = 3f(-1) + 2$, which gives $f(-1) = -1$.</p>
+    <p><em>Remark.</em> Such a function does exist: $f(x) = \sqrt3\,x + \sqrt3 - 1$. Indeed, $f\bigl(f(x)\bigr) = \sqrt3\bigl(\sqrt3 x + \sqrt3 - 1\bigr) + \sqrt3 - 1 = 3x + 2$, and $f(-1) = -1$. So the result of c) is not a “vacuous” statement.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2" data-tag="cyclic substitution">
+  <p>Let $\psi(x) = \frac{x - 3}{x + 1}$. Find all functions $f\colon \R \setminus \{-1,\,1\} \to \R$ such that for all $x \ne \pm 1$,
+  $$f(x) + f\bigl(\psi(x)\bigr) = x.$$
+  What is $f(2)$?</p>
+  <div class="check" data-answer="-4/3" data-label="$f(2) =$"></div>
+  <details class="hint"><p>Compute $\psi\bigl(\psi(x)\bigr)$ and $\psi\Bigl(\psi\bigl(\psi(x)\bigr)\Bigr)$.</p></details>
+  <details class="solution">
+    <p><strong>The cycle.</strong> If $x \ne \pm 1$, then multiplying the numerator and the denominator by $(x + 1)$,
+    $$\begin{aligned} \psi\bigl(\psi(x)\bigr) &= \frac{\frac{x - 3}{x + 1} - 3}{\frac{x - 3}{x + 1} + 1} = \frac{x - 3 - 3x - 3}{x - 3 + x + 1}\\ &= \frac{-2x - 6}{2x - 2} = \frac{x + 3}{1 - x}, \end{aligned}$$
+    and then multiplying by $(1 - x)$,
+    $$\begin{aligned} \psi\Bigl(\psi\bigl(\psi(x)\bigr)\Bigr) &= \frac{\frac{x + 3}{1 - x} - 3}{\frac{x + 3}{1 - x} + 1}\\ &= \frac{x + 3 - 3 + 3x}{x + 3 + 1 - x} = x. \end{aligned}$$</p>
+    <p><strong>The domain.</strong> $\psi(x)$ is defined if $x \ne -1$; $\psi(x) = -1 \iff x - 3 = -x - 1 \iff x = 1$, which is excluded; $\psi(x) = 1 \iff x - 3 = x + 1$, which is impossible. So $\psi$ maps the set $D = \R \setminus \{-1,\,1\}$ into itself.</p>
+    <p><strong>Solution.</strong> Let $A = f(x)$, $B = f\bigl(\psi(x)\bigr)$, $C = f\bigl(\psi(\psi(x))\bigr)$. Then $A + B = x$, $B + C = \psi(x)$, $C + A = \psi\bigl(\psi(x)\bigr)$, so
+    $$f(x) = \frac12\left(x - \frac{x - 3}{x + 1} + \frac{x + 3}{1 - x}\right).$$
+    Over a common denominator,
+    $$f(x) = \frac{-x^3 + 2x^2 + x + 6}{2(1 - x^2)}.$$</p>
+    <p><strong>Check.</strong> In the former form, $f(x) = \frac12\bigl(x - \psi(x) + \psi^{(2)}(x)\bigr)$, where $\psi^{(2)} = \psi \circ \psi$. Likewise $f\bigl(\psi(x)\bigr) = \frac12\bigl(\psi(x) - \psi^{(2)}(x) + x\bigr)$, because applying $\psi$ three times gives the identity. Their sum is $\frac12\cdot 2x = x$. ✓</p>
+    <p><strong>$f(2)$.</strong> $\psi(2) = -\frac13$ and $\psi\bigl(\psi(2)\bigr) = \frac{5}{-1} = -5$, so $f(2) = \frac12\left(2 + \frac13 - 5\right) = -\frac43$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2" data-tag="Jensen's equation">
+  <p>A function $f\colon \Q \to \Q$ satisfies, for all rational $x$, $y$,
+  $$f\!\left(\frac{x + y}{2}\right) = \frac{f(x) + f(y)}{2},$$
+  and moreover $f(0) = 1$ and $f(1) = 4$. Find $f$. What is $f\left(\frac23\right)$?</p>
+  <div class="check" data-answer="3" data-label="$f\left(\frac23\right) =$"></div>
+  <details class="hint"><p>Let $g(x) = f(x) - f(0)$. What does the substitution $y = 0$ give for $g$?</p></details>
+  <details class="solution">
+    <p>Let $g(x) = f(x) - 1$. Then $g$ satisfies the same equation (we subtract $1$ from both sides), and $g(0) = 0$. Substituting $y = 0$ gives $g\left(\frac x2\right) = \frac{g(x)}{2}$ for every rational $x$. Applying this at the point $x + y$:
+    $$g(x + y) = 2g\!\left(\frac{x + y}{2}\right) = g(x) + g(y).$$
+    So $g$ is additive, and by the theorem on Cauchy's equation $g(x) = g(1)\,x = 3x$. Thus $f(x) = 3x + 1$.</p>
+    <p><strong>Check.</strong> $\frac{(3x + 1) + (3y + 1)}{2} = 3\cdot\frac{x + y}{2} + 1$. ✓ The conditions: $f(0) = 1$, $f(1) = 4$. ✓</p>
+    <p>$f\left(\frac23\right) = 2 + 1 = 3$.</p>
+    <p><em>Takeaway.</em> Without the initial values, the solutions are exactly the functions $f(x) = ax + b$ ($a, b \in \Q$): the functions that “preserve the arithmetic mean” are the linear functions.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2" data-tag="reduction to Cauchy's equation">
+  <p>Find all functions $f\colon \Q \to \Q$ such that for all rational $x$, $y$,
+  $$f(x + y) = f(x) + f(y) + 2xy,$$
+  and $f(1) = 3$. What is $f\left(\frac12\right)$?</p>
+  <div class="check" data-answer="5/4" data-label="$f\left(\frac12\right) =$"></div>
+  <details class="solution">
+    <p><strong>How could we come up with this?</strong> The term $2xy$ looks “familiar”: $(x + y)^2 = x^2 + y^2 + 2xy$. So the function $x^2$ produces exactly this disturbing term.</p>
+    <p>Let $g(x) = f(x) - x^2$. Then
+    $$\begin{aligned} g(x + y) &= f(x + y) - (x + y)^2\\ &= f(x) + f(y) + 2xy\\ &\qquad - x^2 - 2xy - y^2\\ &= g(x) + g(y). \end{aligned}$$
+    By the theorem, $g(x) = cx$, where $c = g(1) = f(1) - 1 = 2$. So $f(x) = x^2 + 2x$.</p>
+    <p><strong>Check.</strong> $(x + y)^2 + 2(x + y) = (x^2 + 2x) + (y^2 + 2y) + 2xy$ ✓, and $f(1) = 3$. ✓</p>
+    <p>$f\left(\frac12\right) = \frac14 + 1 = \frac54$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="3" data-tag="proof">
+  <p>Find all functions $f\colon \Q \to \Q$ such that for all rational $x$, $y$,
+  $$f(x + y) + f(x - y) = 2f(x) + 2f(y).$$</p>
+  <details class="hint"><p>What is the relation between $f(0)$, $f(y)$, and $f(-y)$? Conjecture: $f(nx) = n^2 f(x)$. Prove it by induction; you will need two earlier cases.</p></details>
+  <details class="solution">
+    <p><strong>First steps.</strong> $x = y = 0$: $2f(0) = 4f(0)$, so $f(0) = 0$. $x = 0$: $f(y) + f(-y) = 2f(y)$, so $f(-y) = f(y)$: $f$ is even.</p>
+    <p><strong>$f(nx) = n^2 f(x)$ for every $n \in \N$.</strong> For fixed $x$, induction on $n$, with two base cases: for $n = 0$, $f(0) = 0$; for $n = 1$ it is obvious. If $n \ge 1$ and the claim holds for $n - 1$ and $n$, then writing the equation at $nx$ and $x$:
+    $$\begin{aligned} &f\bigl((n + 1)x\bigr) + f\bigl((n - 1)x\bigr)\\ &\qquad = 2f(nx) + 2f(x), \end{aligned}$$
+    so, using the inductive hypothesis,
+    $$\begin{aligned} &f\bigl((n + 1)x\bigr)\\ &= \bigl(2n^2 + 2 - (n - 1)^2\bigr) f(x)\\ &= (n^2 + 2n + 1)\,f(x) = (n + 1)^2 f(x). \end{aligned}$$
+    Since $f$ is even, this holds for negative integers $n$ as well: $f\bigl((-n)x\bigr) = f(nx) = n^2 f(x) = (-n)^2 f(x)$.</p>
+    <p><strong>The rational numbers.</strong> Let $c = f(1)$ and $x = \frac pq$ ($p \in \Z$, $q \in \N^+$). Then $f(p) = p^2 c$; on the other hand, $f(p) = f\!\left(q\cdot\frac pq\right) = q^2 f\!\left(\frac pq\right)$. So $f\!\left(\frac pq\right) = c\left(\frac pq\right)^2$, that is, $f(x) = cx^2$.</p>
+    <p><strong>Check.</strong> $c(x + y)^2 + c(x - y)^2 = c(2x^2 + 2y^2) = 2cx^2 + 2cy^2$. ✓</p>
+    <p><strong>Answer.</strong> The solutions are exactly the functions $f(x) = cx^2$, where $c \in \Q$.</p>
+    <p><em>Going further.</em> The equation generalizes the identity $(x + y)^2 + (x - y)^2 = 2x^2 + 2y^2$. It is called the parallelogram equation, because its geometric counterpart is the parallelogram law (the sum of the squares of the diagonals equals the sum of the squares of the four sides); we prove that theorem in the geometry lessons, and the solution above does not need it.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="3" data-tag="IMO 1977/6">
+  <p>A function $f\colon \N^+ \to \N^+$ satisfies, for every positive integer $n$,
+  $$f(n + 1) \gt f\bigl(f(n)\bigr).$$
+  Prove that $f(n) = n$ for every $n$.</p>
+  <details class="hint"><p>Prove by induction on $k$ the following stronger statement: “for every $n \ge k$, $f(n) \ge k$.” This gives $f(n) \ge n$. Then show that $f$ is strictly increasing.</p></details>
+  <details class="solution">
+    <p><strong>1. The stronger statement.</strong> Let $A(k)$ be the statement that $f(n) \ge k$ for every $n \ge k$. $A(1)$ is true, because the values of $f$ are positive integers. Suppose that $A(k)$ is true, and let $n \ge k + 1$. Then $n - 1 \ge k$, so by $A(k)$, $m = f(n - 1) \ge k$, and so, again by $A(k)$, $f(m) \ge k$. By the hypothesis,
+    $$f(n) \gt f\bigl(f(n - 1)\bigr) = f(m) \ge k,$$
+    so $f(n) \ge k + 1$. This is exactly $A(k + 1)$.</p>
+    <p><strong>2. $f(n) \ge n$.</strong> Apply the statement $A(n)$ at the point $n$.</p>
+    <p><strong>3. $f$ is strictly increasing.</strong> Applying the previous step to the number $f(n)$ gives $f\bigl(f(n)\bigr) \ge f(n)$, so $f(n + 1) \gt f\bigl(f(n)\bigr) \ge f(n)$.</p>
+    <p><strong>4. $f(n) \le n$.</strong> If $f(n) \ge n + 1$ for some $n$, then by monotonicity $f\bigl(f(n)\bigr) \ge f(n + 1)$, contradicting the hypothesis. So $f(n) \le n$, and together with Step 2, $f(n) = n$.</p>
+    <p><strong>Check.</strong> For the identity, $f(n + 1) = n + 1 \gt n = f\bigl(f(n)\bigr)$. ✓ (Here the check is not even needed for the statement to be proved, but it is good to know that the condition is not contradictory.)</p>
+    <p><em>Takeaway.</em> The “natural” inductive claim ($f(n) = n$ or $f(n) \ge n$) does not carry over directly from one step to the next. The key is a stronger, two-parameter statement, as we learned in the lesson on induction.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="3" data-tag="IMO 1987/4">
+  <p>Prove that there is no function $f\colon \N \to \N$ such that for every $n \in \N$,
+  $$f\bigl(f(n)\bigr) = n + 1987.$$
+  (Here $\N = \{0, 1, 2, \ldots\}$.)</p>
+  <details class="hint"><p>$f$ is injective. Let $A$ be the set of natural numbers that are not values of $f$, and let $B = f(A)$. Show that $A$ and $B$ are disjoint and that together they make up exactly the set $\{0, 1, \ldots, 1986\}$.</p></details>
+  <details class="solution">
+    <p>Suppose that such an $f$ exists. By the equation, $f$ is injective: $f(a) = f(b) \Rightarrow a + 1987 = b + 1987$.</p>
+    <p>Let $f(\N)$ denote the set of values of $f$, and $f\bigl(f(\N)\bigr)$ the set of values of $f \circ f$. By the equation, $f\bigl(f(\N)\bigr) = \{1987, 1988, \ldots\}$, and clearly $f\bigl(f(\N)\bigr) \subseteq f(\N) \subseteq \N$. Let
+    $$A = \N \setminus f(\N), \qquad B = f(\N) \setminus f\bigl(f(\N)\bigr).$$
+    Then $A$ and $B$ are disjoint, and $A \cup B = \N \setminus f\bigl(f(\N)\bigr) = \{0, 1, \ldots, 1986\}$, which has $1987$ elements. In particular, $A$ is finite.</p>
+    <p><strong>Claim: $f$ maps the set $A$ bijectively onto $B$.</strong></p>
+    <ul>
+      <li>If $a \in A$, then $f(a) \in f(\N)$. If $f(a) \in f\bigl(f(\N)\bigr)$, that is, $f(a) = f\bigl(f(m)\bigr)$, then by injectivity $a = f(m) \in f(\N)$, a contradiction. So $f(a) \in B$.</li>
+      <li>If $y \in B$, then $y = f(c)$ for some $c$. If $c \in f(\N)$, then $y \in f\bigl(f(\N)\bigr)$, a contradiction. So $c \in A$, and $y = f(c)$ is the image of an element of $A$.</li>
+      <li>By injectivity, different elements of $A$ have different images.</li>
+    </ul>
+    <p>So $A$ and $B$ have the same number of elements, and therefore $1987 = \abs{A \cup B} = 2\abs{A}$ would be even, a contradiction. There is no such function. ∎</p>
+    <p><em>Remark.</em> The same argument shows that $f\bigl(f(n)\bigr) = n + k$ is solvable on $\N$ only for even $k$. For even $k$, $f(n) = n + \frac k2$ is indeed a solution.</p>
+  </details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>Solving a functional equation means finding <strong>all</strong> solutions. This has two parts: <strong>necessity</strong> (“if $f$ is a solution, then it has this form”) and <strong>sufficiency</strong> (checking every candidate by substitution). The answer may be one function, a family, or “no solution.”</li>
+    <li>The first substitutions: $x = y = 0$ ($f(0)$), $y = 0$, $y = x$, $y = -x$ (even or odd), $y = 1$ (recursion, induction). Only elements of the domain may be substituted.</li>
+    <li><strong>Cyclic substitution:</strong> if applying the inner function $k$ times gives back $x$ (for example, $\varphi(x) = \frac{x - 1}{x}$, $k = 3$), then we get $k$ equations in $k$ unknown values.</li>
+    <li><strong>Injectivity:</strong> we get from $f(a) = f(b)$ to $a = b$ by a substitution in which $a$ stands outside $f$. <strong>Surjectivity:</strong> we set some $f(\ldots)$ to an arbitrary value. If $f \circ f$ is bijective, then so is $f$. Computing $f\bigl(f(f(x))\bigr)$ in two ways often gives a new relation.</li>
+    <li><strong>Cauchy's equation:</strong> if $f(x + y) = f(x) + f(y)$ on the rational numbers, then $f(x) = f(1)\cdot x$; the stages of the proof are $\N \to \Z \to \Q$. Many equations can be reduced to it with a well-chosen function $g = f - (\ldots)$.</li>
+    <li><strong>Functions defined on $\N^+$:</strong> for an integer-valued, strictly increasing $f$, if $m \gt n$ then $f(m) - f(n) \ge m - n$, and $f(n) \ge n$. Small cases, a conjecture, induction: this is how we found the unique strictly increasing solution of $f\bigl(f(n)\bigr) = 3n$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

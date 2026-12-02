@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Definite Integral</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-functions-18">
+<main class="lesson">
+
+<h1>The Definite Integral</h1>
+<p class="lead">How large is the area under a curve? In this lesson we approximate the region from below and from above with narrower and narrower rectangles, and we obtain the <strong>definite integral</strong> as the common limit of these approximations. We meet the idea of signed area and the properties of the integral, and finally we prove one of the most beautiful theorems of calculus, the <strong>fundamental theorem of calculus</strong>: computing areas comes down to finding an antiderivative.</p>
+
+<h2>Why Is This Interesting?</h2>
+<p>We can compute the area of a polygon by cutting it into pieces, and the area of a circle from the ratio of its circumference to its diameter. But how large is the region enclosed by the parabola $y = x^2$, the $x$-axis, and the line $x = 1$? This region cannot be cut into finitely many triangles or rectangles—one of its boundaries is curved.</p>
+<p>In physics the same question shows up in different clothes. If a car travels at a constant speed $v$ for a time $t$, the distance traveled is $v\cdot t$: on the velocity–time graph this is the area of a rectangle. But if the speed changes continuously, the graph is a curve, and the distance traveled is the “area” under the curve. In both cases the same idea helps: we <em>approximate</em> the region under the curve <em>with rectangles</em>, make the rectangles narrower and narrower, and take a limit.</p>
+<p>The surprise comes at the end of the lesson: this lengthy limit computation is shortened to a single line by the reverse of differentiation, the antiderivative. Two questions that seem far apart—<em>slope</em> (the tangent line) and <em>area</em>—turn out to be inverses of each other.</p>
+
+<h2>The Area under $x^2$ with Rectangles</h2>
+<p>Let $T$ denote the area of the region under the graph of $y = x^2$ over the interval $\intcc{0}{1}$. For now we assume only as much about area as our intuition dictates: if one figure contains another, its area is not smaller, and the areas of nonoverlapping rectangles add up.</p>
+<p>Divide the interval $\intcc{0}{1}$ into $n$ equal parts with the points $\frac{k}{n}$ ($k = 0, 1, \ldots, n$). Each subinterval has length $\frac1n$. Since $x^2$ is strictly increasing on $\intcc{0}{1}$, on the $k$th subinterval, $\left[\frac{k-1}{n},\,\frac kn\right]$,</p>
+<ul>
+  <li>the smallest function value is at the left endpoint: $\left(\frac{k-1}{n}\right)^2$;</li>
+  <li>the largest is at the right endpoint: $\left(\frac{k}{n}\right)^2$.</li>
+</ul>
+<p>If over each subinterval we erect a rectangle whose height is the smallest value, the rectangles stay <em>inside</em> the region; if we use the largest value, together they <em>cover</em> the region. The sum of the areas of the inscribed rectangles is the <strong>lower sum</strong> ($s_n$), the sum for the circumscribed ones is the <strong>upper sum</strong> ($S_n$), and the area lies between the two: $s_n \le T \le S_n$.</p>
+
+<figure class="geo" data-bbox="-0.2,1.62,1.3,-0.42" data-keepaspect="false" data-ratio="1.05" data-axis="true" data-hint="Drag the slider: n is the number of subintervals.">
+  <script type="text/geo">
+    const f = (x) => x * x;
+    const fmt = (v) => v.toFixed(4);
+    const n = b.create('slider', [[0.05, -0.3], [0.8, -0.3], [1, 6, 50]], {name: 'n', snapWidth: 1, precision: 0});
+    b.create('riemannsum', [f, () => Math.round(n.Value()), 'right', 0, 1], {fillColor: C.orange, fillOpacity: 0.22, strokeColor: C.orange, strokeWidth: 1.2, highlight: false});
+    b.create('riemannsum', [f, () => Math.round(n.Value()), 'left', 0, 1], {fillColor: C.green, fillOpacity: 0.38, strokeColor: C.green, strokeWidth: 1.2, highlight: false});
+    b.create('functiongraph', [f, 0, 1.12], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    b.create('text', [1.04, 0.78, 'y = x²'], {fontSize: 15, anchorX: 'left', strokeColor: C.fg});
+    b.create('text', [0.03, 1.55, () => {
+      const k = Math.round(n.Value());
+      const s = (k - 1) * (2 * k - 1) / (6 * k * k), S = (k + 1) * (2 * k + 1) / (6 * k * k);
+      return '<span style="color:' + C.green + '">lower sum: s<sub>' + k + '</sub> = ' + fmt(s) + '</span>' +
+        '<br><span style="color:' + C.orange + '">upper sum: S<sub>' + k + '</sub> = ' + fmt(S) + '</span>' +
+        '<br>S<sub>' + k + '</sub> − s<sub>' + k + '</sub> = 1/' + k + ' = ' + fmt(1 / k) +
+        '<br>exact value: 1/3 ≈ 0.3333';
+    }], {fontSize: 14, anchorY: 'top', cssStyle: 'white-space:nowrap;text-align:left'});
+  </script>
+  <figcaption>Green: the inscribed rectangles (lower sum); orange: the circumscribed rectangles (upper sum). Increase $n$! The difference of the two sums, the total area of the orange “steps,” is exactly $\frac1n$—that is the area of the rightmost column, $\frac1n$ wide and $1$ tall, if you slide the steps over to the right.</figcaption>
+</figure>
+
+<p>Let’s compute the two sums! We use the summation formula that we proved by induction:
+$$1^2 + 2^2 + \ldots + m^2 = \frac{m(m+1)(2m+1)}{6}.$$
+In the lower sum the area of the $k$th rectangle is $\frac1n\cdot\left(\frac{k-1}{n}\right)^2 = \frac{(k-1)^2}{n^3}$, so
+$$\begin{aligned}s_n &= \frac{0^2 + 1^2 + \ldots + (n-1)^2}{n^3}\\ &= \frac{(n-1)\,n\,(2n-1)}{6n^3}\\ &= \frac{1}{6}\left(1-\frac1n\right)\left(2-\frac1n\right).\end{aligned}$$
+In the upper sum the area of the $k$th rectangle is $\frac{k^2}{n^3}$, so
+$$\begin{aligned}S_n &= \frac{1^2 + 2^2 + \ldots + n^2}{n^3}\\ &= \frac{n\,(n+1)(2n+1)}{6n^3}\\ &= \frac{1}{6}\left(1+\frac1n\right)\left(2+\frac1n\right).\end{aligned}$$</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$4$</th><th>$10$</th><th>$100$</th><th>$1000$</th></tr></thead>
+  <tbody>
+    <tr><td>$s_n$</td><td>$0.21875$</td><td>$0.285$</td><td>$0.32835$</td><td>$0.3328335$</td></tr>
+    <tr><td>$S_n$</td><td>$0.46875$</td><td>$0.385$</td><td>$0.33835$</td><td>$0.3338335$</td></tr>
+  </tbody>
+</table>
+
+<p>By the limit laws, since $\frac1n \to 0$,
+$$\lim_{n\to\infty} s_n = \frac{1}{6}\cdot 1\cdot 2 = \frac13 \quad\text{and}\quad \lim_{n\to\infty} S_n = \frac13.$$
+Since $s_n \le T \le S_n$ for every $n$, the squeeze theorem (or simply the fact that limits preserve inequalities) gives $T = \frac13$. So the region under the parabola is exactly one third of the unit square—something Archimedes already knew.</p>
+
+<div class="box note" data-title="what was the heart of the argument?">
+  <p>(1) We approximated the region from below and from above by unions of rectangles. (2) The difference of the two approximations, $S_n - s_n = \frac1n$, tends to $0$. (3) So exactly one number remains that lies between every lower sum and every upper sum—this is the area. In the next section we state these three steps for an arbitrary function.</p>
+</div>
+
+<h2>Lower and Upper Sums</h2>
+<p>In the rest of the lesson—unless we say otherwise—$f$ is a <strong>continuous</strong> function defined on a closed interval $\intcc{a}{b}$ ($a \lt b$). This matters because, by the extreme value theorem, $f$ attains its minimum and its maximum on every closed subinterval.</p>
+
+<div class="box def" data-title="partition, refinement">
+  <p>A <strong>partition</strong> of the interval $\intcc{a}{b}$ is a finite set of points
+  $$a = x_0 \lt x_1 \lt x_2 \lt \ldots \lt x_n = b.$$
+  The partition points determine $n$ <em>subintervals</em> $\intcc{x_{k-1}}{x_k}$, of lengths $\Delta x_k = x_k - x_{k-1}$ ($k = 1, \ldots, n$). If a partition $P^*$ contains every point of the partition $P$ (and possibly more), then $P^*$ is a <strong>refinement</strong> of $P$.</p>
+</div>
+
+<div class="box def" data-title="lower and upper sums">
+  <p>Let $P$ be a partition of $\intcc{a}{b}$, and on the $k$th subinterval let
+  $$m_k = \min_{\intcc{x_{k-1}}{x_k}} f, \qquad M_k = \max_{\intcc{x_{k-1}}{x_k}} f.$$
+  The <strong>lower sum</strong> and the <strong>upper sum</strong> of $f$ for the partition $P$ are
+  $$\begin{aligned}s(P) &= \sum_{k=1}^{n} m_k\,\Delta x_k,\\ S(P) &= \sum_{k=1}^{n} M_k\,\Delta x_k.\end{aligned}$$</p>
+</div>
+
+<p>Since $m_k \le M_k$, we have $s(P) \le S(P)$ for every partition. If $f \ge 0$, then $s(P)$ is the total area of the inscribed rectangles and $S(P)$ is the total area of the circumscribed ones. In the previous section we divided the interval into equal parts, but a partition can be arbitrary: in the figure you choose the partition points yourself.</p>
+
+<figure class="geo" data-bbox="-0.35,4.05,4.35,-0.62" data-keepaspect="false" data-ratio="1.2" data-hint="Drag the blue partition points along the x-axis!">
+  <script type="text/geo">
+    const f = (x) => 2 + 0.9 * Math.sin(1.7 * x) + 0.1 * x;
+    const A = 0, B = 4, exact = 8 + 0.9 * (1 - Math.cos(6.8)) / 1.7 + 0.8;
+    const fmt = (v) => v.toFixed(3);
+    const fx = {fixed: true, highlight: false};
+    b.create('arrow', [[-0.25, 0], [4.3, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...fx});
+    b.create('arrow', [[0, -0.15], [0, 3.35]], {strokeColor: C.muted, strokeWidth: 1.5, ...fx});
+    const seg = b.create('segment', [[A, 0], [B, 0]], {visible: false});
+    const G = [0.6, 1.5, 2.3, 3.2].map((x) => b.create('glider', [x, 0, seg], {name: '', size: 5}));
+    const parts = () => [A, ...G.map((g) => g.X()).sort((u, v) => u - v), B];
+    const ext = (u, v) => {
+      let m = Infinity, M = -Infinity;
+      for (let i = 0; i <= 200; i++) { const y = f(u + (v - u) * i / 200); if (y < m) m = y; if (y > M) M = y; }
+      return [m, M];
+    };
+    const sums = () => {
+      const p = parts(); let s = 0, S = 0;
+      for (let k = 1; k < p.length; k++) { const [m, M] = ext(p[k - 1], p[k]); s += m * (p[k] - p[k - 1]); S += M * (p[k] - p[k - 1]); }
+      return [s, S];
+    };
+    const steps = (which, col, op) => {
+      const c = b.create('curve', [[0], [0]], {strokeColor: col, strokeWidth: 1.3, fillColor: col, fillOpacity: op, highlight: false});
+      c.updateDataArray = function () {
+        const p = parts(), X = [], Y = [];
+        for (let k = 1; k < p.length; k++) {
+          const h = ext(p[k - 1], p[k])[which];
+          X.push(p[k - 1], p[k - 1], p[k], p[k]); Y.push(0, h, h, 0);
+        }
+        this.dataX = X; this.dataY = Y;
+      };
+      return c;
+    };
+    steps(1, C.orange, 0.22);
+    steps(0, C.green, 0.38);
+    b.create('functiongraph', [f, 0, 4], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    for (let k = 0; k <= 5; k++)
+      b.create('text', [() => parts()[k], -0.08, 'x<sub>' + k + '</sub>'], {anchorX: 'middle', anchorY: 'top', fontSize: 14, ...fx});
+    b.create('text', [0.12, 3.98, () => {
+      const [s, S] = sums();
+      return '<span style="color:' + C.green + '">s = ' + fmt(s) + '</span> &nbsp;≤&nbsp; integral ≈ ' + fmt(exact) +
+        ' &nbsp;≤&nbsp; <span style="color:' + C.orange + '">S = ' + fmt(S) + '</span><br>S − s = ' + fmt(S - s);
+    }], {fontSize: 14, anchorY: 'top', cssStyle: 'white-space:nowrap', ...fx});
+  </script>
+  <figcaption>The lower (green) and upper (orange) sums of a nonmonotonic function for a partition into five parts. You can move the partition points. Try this: if you drag a partition point from a place where the function hardly changes into the middle of a wide, “wavy” subinterval, the difference $S - s$ typically decreases. (Moving a partition point is not a refinement, because at its old location two subintervals merge; but when you add a new partition point, $s$ certainly does not decrease and $S$ does not increase—this is what the next lemma states.) Where the function is steep, you need a finer partition.</figcaption>
+</figure>
+
+<p>Two simple but fundamental observations follow. The first says that refining improves the approximation.</p>
+
+<div class="box lemma" data-title="refinement">
+  <p>If $P^*$ is a refinement of $P$, then
+  $$s(P) \le s(P^*) \le S(P^*) \le S(P).$$</p>
+</div>
+<div class="box proof">
+  <p>It is enough to examine adding a single new partition point; we add several points one at a time, and the inequalities chain together. Let the new point be $c$, with $x_{k-1} \lt c \lt x_k$. The other subintervals do not change; only $\intcc{x_{k-1}}{x_k}$ splits into two parts. Let $m'$ and $m''$ denote the minimum of the function on $\intcc{x_{k-1}}{c}$ and on $\intcc{c}{x_k}$, respectively. The minimum over a smaller set cannot be smaller than the minimum over a larger set, so $m' \ge m_k$ and $m'' \ge m_k$. Hence
+  $$\begin{aligned}&m'(c - x_{k-1}) + m''(x_k - c)\\ &\quad\ge m_k(c - x_{k-1}) + m_k(x_k - c)\\ &\quad= m_k\,\Delta x_k,\end{aligned}$$
+  that is, the lower sum did not decrease. The same goes for the upper sum: the maximum on each of the two parts is at most $M_k$, so the upper sum did not increase. The middle inequality holds because $m_k \le M_k$.</p>
+</div>
+
+<div class="box lemma" data-title="lower sum ≤ upper sum">
+  <p>For any two partitions $P_1$, $P_2$, we have $s(P_1) \le S(P_2)$. In other words, <em>every</em> lower sum is at most <em>any</em> upper sum.</p>
+</div>
+<div class="box proof">
+  <p>Let $P$ be the partition whose points are the points of $P_1$ and of $P_2$ together. It is a refinement of both, so by the previous lemma
+  $$s(P_1) \le s(P) \le S(P) \le S(P_2).$$</p>
+</div>
+
+<p>So on the number line all the lower sums lie to the left of all the upper sums. If the area exists, it must lie between every lower sum and every upper sum. This motivates the definition.</p>
+
+<div class="box def" data-title="definite integral">
+  <p>A function $f$ continuous on $\intcc{a}{b}$ is <strong>integrable</strong> on $\intcc{a}{b}$ if there is <em>exactly one</em> real number $I$ such that
+  $$s(P) \le I \le S(P)$$
+  for every partition $P$ of $\intcc{a}{b}$. This number is called the <strong>definite integral</strong> of $f$ over $\intcc{a}{b}$, and it is denoted by
+  $$I = \int_a^b f(x)\dd x.$$</p>
+  <p>Read it as “the integral from $a$ to $b$ of $f(x)\dd x$.” Here $a$ is the <strong>lower limit</strong>, $b$ is the <strong>upper limit</strong>, $f$ is the <strong>integrand</strong>, and $x$ is the <strong>variable of integration</strong>.</p>
+</div>
+
+<p>The notation recalls the approximating sum: the $\int$ sign is an elongated letter S (for <em>summa</em>, “sum”), and $f(x)\dd x$ is a reminder of “a very thin rectangle of height $f(x)$ and width $\dd x$.” The name of the variable of integration does not matter:
+$$\int_a^b f(x)\dd x = \int_a^b f(t)\dd t = \int_a^b f(u)\dd u,$$
+since the name of the variable appears nowhere in the approximating sums. The definite integral is a <em>number</em>—not a function, and it has no “$+\,C$.”</p>
+
+<p>Because of the “exactly one” requirement, the definition is hard to check directly. In practice we use the following theorem, which produces the definite integral as the limit of approximating sums.</p>
+
+<div class="box thm" data-title="the integral as the limit of approximating sums">
+  <p>Let $(P_n)$ be a sequence of partitions of $\intcc{a}{b}$, and let $s_n = s(P_n)$, $S_n = S(P_n)$. If
+  $$\lim_{n\to\infty}\,(S_n - s_n) = 0,$$
+  then $f$ is integrable on $\intcc{a}{b}$, and
+  $$\lim_{n\to\infty} s_n = \lim_{n\to\infty} S_n = \int_a^b f(x)\dd x.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Uniqueness.</strong> If both $I$ and $J$ lie between every lower sum and every upper sum, then $s_n \le I, J \le S_n$ gives $\abs{I - J} \le S_n - s_n$ for every $n$. The right side tends to $0$ and the left side is constant, so $\abs{I-J} = 0$, that is, $I = J$.</p>
+  <p><strong>Existence.</strong> Let $G_n$ be the partition whose points are the points of $P_1, P_2, \ldots, P_n$ together. Then $G_{n+1}$ is a refinement of $G_n$, and $G_n$ is a refinement of $P_n$. By the refinement lemma,
+  $$\begin{gathered}s_n \le s(G_n) \le s(G_{n+1})\\ \le S(G_{n+1}) \le S(G_n) \le S_n.\end{gathered}$$
+  So the sequence $\big(s(G_n)\big)$ is increasing and bounded above (for example, by $S(G_1)$), and the sequence $\big(S(G_n)\big)$ is decreasing and bounded below. By the monotone convergence theorem both converge; call their limits $L$ and $L'$. Since $0 \le S(G_n) - s(G_n) \le S_n - s_n \to 0$, the limit of the difference is $0$, so $L = L'$.</p>
+  <p>We show that $L$ lies between every lower sum and every upper sum. Let $P$ be any partition. By the previous lemma, $s(P) \le S(G_n)$ for every $n$, and $S(G_n) \to L$, so $s(P) \le L$. Similarly, $S(P) \ge s(G_n) \to L$ gives $S(P) \ge L$. So $f$ is integrable, and its integral is $L$.</p>
+  <p><strong>The limit.</strong> Finally, $s_n \le L \le S_n$ gives $0 \le L - s_n \le S_n - s_n \to 0$, so $s_n \to L$; similarly, $S_n \to L$.</p>
+</div>
+
+<p>With this, the computation of the area under the parabola has become rigorous: for the partition into equal parts, $S_n - s_n = \frac1n \to 0$, so
+$$\int_0^1 x^2\dd x = \lim_{n\to\infty} s_n = \frac13.$$</p>
+
+<div class="box thm" data-title="integrability of monotonic functions">
+  <p>If $f$ is continuous and monotonic on $\intcc{a}{b}$, then it is integrable, and both the lower and the upper sums of the partition into $n$ equal parts tend to the integral.</p>
+</div>
+<div class="box proof">
+  <p>Let $f$ be increasing (the decreasing case is the same). In the partition into $n$ equal parts every subinterval has length $\frac{b-a}{n}$, and the minimum is at the left endpoint, the maximum at the right endpoint: $m_k = f(x_{k-1})$, $M_k = f(x_k)$. Therefore
+  $$\begin{aligned}S_n - s_n &= \frac{b-a}{n}\sum_{k=1}^{n}\big(f(x_k) - f(x_{k-1})\big)\\ &= \frac{b-a}{n}\,\big(f(b) - f(a)\big),\end{aligned}$$
+  because the sum “telescopes”: the intermediate terms cancel. This tends to $0$ as $n\to\infty$, and the previous theorem gives the claim.</p>
+</div>
+
+<div class="box thm" data-title="integrability of continuous functions">
+  <p>If $f$ is continuous on $\intcc{a}{b}$, then it is integrable, and the lower and upper sums of the partition into $n$ equal parts satisfy $S_n - s_n \to 0$.</p>
+</div>
+<p>We accept this theorem without proof. (The proof uses the fact that a function continuous on a closed interval is also <em>uniformly continuous</em>—this is the Heine–Cantor theorem, part of university-level analysis.) Incidentally, most functions that come up on the matura (the Hungarian school-leaving exam) are <em>piecewise monotonic</em>; their integrability already follows from the theorem above and from additivity, which we prove shortly.</p>
+
+<div class="box def" data-title="area under a curve">
+  <p>If $f$ is continuous and nonnegative on $\intcc{a}{b}$, then the <strong>area</strong> of the region enclosed by its graph, the $x$-axis, and the lines $x = a$ and $x = b$ is defined to be the number
+  $$T = \int_a^b f(x)\dd x.$$</p>
+</div>
+<p>This definition agrees with our intuition: the inscribed rectangles lie inside the region and the circumscribed ones cover it, so the area—however we understand it—lies between every lower sum and every upper sum, and there is only one such number. It also reproduces the old formulas. Every approximating sum of the constant function $c \gt 0$ equals $c\,(b-a)$, the area of the rectangle. For the function $f(x) = x$, partitioning $\intcc{0}{b}$ into $n$ equal parts gives
+$$\begin{aligned}s_n &= \frac bn\cdot\frac bn\,\big(0 + 1 + \ldots + (n-1)\big)\\ &= \frac{b^2}{n^2}\cdot\frac{(n-1)n}{2} \to \frac{b^2}{2},\end{aligned}$$
+which is the area of the isosceles right triangle with legs $b$.</p>
+
+<div class="box note" data-title="Riemann sum">
+  <p>The heights of the rectangles do not have to be the minimum or the maximum. In each subinterval choose an arbitrary point $\xi_k \in \intcc{x_{k-1}}{x_k}$! The sum
+  $$\sigma(P) = \sum_{k=1}^{n} f(\xi_k)\,\Delta x_k$$
+  is called a <strong>Riemann sum</strong>. Since $m_k \le f(\xi_k) \le M_k$, we have $s(P) \le \sigma(P) \le S(P)$. So if $S_n - s_n \to 0$, then by the squeeze theorem $\sigma(P_n) \to \int_a^b f(x)\dd x$ for any choice of points. In computer approximations the midpoints of the subintervals are often chosen.</p>
+</div>
+
+<details class="more"><summary>Going further: integrals of discontinuous functions</summary>
+  <p>If $f$ is merely bounded, it need not have a smallest or largest value on a subinterval. Then instead of $m_k$ we use the <em>greatest lower bound</em> of the function values, and instead of $M_k$ the <em>least upper bound</em>, and the definition stays word for word the same. In this way, for example, piecewise continuous functions with finitely many jumps are also integrable.</p>
+  <p>But there are also bounded functions that are not integrable. The <em>Dirichlet function</em> is $1$ at rational points and $0$ at irrational points. Since every interval contains both rational and irrational numbers, on every subinterval the greatest lower bound is $0$ and the least upper bound is $1$. So on $\intcc{0}{1}$ every lower sum is $0$ and every upper sum is $1$, and every point of $\intcc{0}{1}$ lies between them—there is no <em>single</em> such number.</p>
+</details>
+
+<h2>Signed Area</h2>
+<p>The definition does not require $f$ to be nonnegative. If $f \le 0$ on $\intcc{a}{b}$, then every $m_k$ and $M_k$ is nonpositive, so the approximating sums, and with them the integral, are nonpositive. The graph of $-f$ is the graph of $f$ reflected across the $x$-axis; its lower sums are exactly the opposites of the upper sums of $f$ (and vice versa). It follows that
+$$\int_a^b f(x)\dd x = -T,$$
+where $T$ is the area of the region between the $x$-axis and the graph. So the integral measures <strong>signed area</strong>: parts above the $x$-axis count with a positive sign, parts below it with a negative sign.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 205" role="img" aria-label="The graph of y = sin x from 0 to 5π/2; the two regions above the axis count with a positive sign (+2 and +1), the one below it with a negative sign (−2)">
+    <path d="M40,110 L40,110 44.5,104.5 49,99 53.5,93.7 58,88.4 62.5,83.2 67,78.2 71.5,73.4 76,68.9 80.5,64.5 85,60.5 89.5,56.8 94,53.4 98.5,50.3 103,47.6 107.5,45.3 112,43.4 116.5,41.9 121,40.9 125.5,40.2 130,40 134.5,40.2 139,40.9 143.5,41.9 148,43.4 152.5,45.3 157,47.6 161.5,50.3 166,53.4 170.5,56.8 175,60.5 179.5,64.5 184,68.9 188.5,73.4 193,78.2 197.5,83.2 202,88.4 206.5,93.7 211,99 215.5,104.5 220,110 Z" fill="var(--blue)" fill-opacity="0.22"/>
+    <path d="M220,110 L224.5,115.5 229,121 233.5,126.3 238,131.6 242.5,136.8 247,141.8 251.5,146.6 256,151.1 260.5,155.5 265,159.5 269.5,163.2 274,166.6 278.5,169.7 283,172.4 287.5,174.7 292,176.6 296.5,178.1 301,179.1 305.5,179.8 310,180 314.5,179.8 319,179.1 323.5,178.1 328,176.6 332.5,174.7 337,172.4 341.5,169.7 346,166.6 350.5,163.2 355,159.5 359.5,155.5 364,151.1 368.5,146.6 373,141.8 377.5,136.8 382,131.6 386.5,126.3 391,121 395.5,115.5 400,110 Z" fill="var(--red)" fill-opacity="0.22"/>
+    <path d="M400,110 L402.3,107.3 404.5,104.5 406.8,101.8 409,99 411.3,96.3 413.5,93.7 415.8,91 418,88.4 420.3,85.8 422.5,83.2 424.7,80.7 427,78.2 429.3,75.8 431.5,73.4 433.8,71.1 436,68.9 438.3,66.7 440.5,64.5 442.8,62.5 445,60.5 447.3,58.6 449.5,56.8 451.7,55 454,53.4 456.3,51.8 458.5,50.3 460.8,48.9 463,47.6 465.3,46.4 467.5,45.3 469.8,44.3 472,43.4 474.3,42.6 476.5,41.9 478.7,41.3 481,40.9 483.3,40.5 485.5,40.2 487.8,40.1 490,40 L490,110 Z" fill="var(--blue)" fill-opacity="0.22"/>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <line x1="28" y1="110" x2="508" y2="110"/>
+      <polyline points="501,105 509,110 501,115"/>
+      <line x1="40" y1="196" x2="40" y2="20"/>
+      <polyline points="35,27 40,19 45,27"/>
+    </g>
+    <line x1="490" y1="40" x2="490" y2="110" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.4" points="40,110 43,106.3 46,102.7 49,99 52,95.4 55,91.9 58,88.4 61,84.9 64,81.5 67,78.2 70,75 73,71.9 76,68.9 79,65.9 82,63.2 85,60.5 88,58 91,55.6 94,53.4 97,51.3 100,49.4 103,47.6 106,46.1 109,44.6 112,43.4 115,42.4 118,41.5 121,40.9 124,40.4 127,40.1 130,40 133,40.1 136,40.4 139,40.9 142,41.5 145,42.4 148,43.4 151,44.6 154,46.1 157,47.6 160,49.4 163,51.3 166,53.4 169,55.6 172,58 175,60.5 178,63.2 181,65.9 184,68.9 187,71.9 190,75 193,78.2 196,81.5 199,84.9 202,88.4 205,91.9 208,95.4 211,99 214,102.7 217,106.3 220,110 223,113.7 226,117.3 229,121 232,124.6 235,128.1 238,131.6 241,135.1 244,138.5 247,141.8 250,145 253,148.1 256,151.1 259,154.1 262,156.8 265,159.5 268,162 271,164.4 274,166.6 277,168.7 280,170.6 283,172.4 286,173.9 289,175.4 292,176.6 295,177.6 298,178.5 301,179.1 304,179.6 307,179.9 310,180 313,179.9 316,179.6 319,179.1 322,178.5 325,177.6 328,176.6 331,175.4 334,173.9 337,172.4 340,170.6 343,168.7 346,166.6 349,164.4 352,162 355,159.5 358,156.8 361,154.1 364,151.1 367,148.1 370,145 373,141.8 376,138.5 379,135.1 382,131.6 385,128.1 388,124.6 391,121 394,117.3 397,113.7 400,110 403,106.3 406,102.7 409,99 412,95.4 415,91.9 418,88.4 421,84.9 424,81.5 427,78.2 430,75 433,71.9 436,68.9 439,65.9 442,63.2 445,60.5 448,58 451,55.6 454,53.4 457,51.3 460,49.4 463,47.6 466,46.1 469,44.6 472,43.4 475,42.4 478,41.5 481,40.9 484,40.4 487,40.1 490,40"/>
+    <g font-size="20" font-weight="bold" text-anchor="middle">
+      <text x="130" y="88" fill="var(--blue)">+2</text>
+      <text x="310" y="152" fill="var(--red)">−2</text>
+      <text x="462" y="96" fill="var(--blue)">+1</text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)">
+      <text x="34" y="128" text-anchor="end">0</text>
+      <text x="216" y="128" text-anchor="end">π</text>
+      <text x="404" y="128">2π</text>
+      <text x="490" y="128" text-anchor="middle">5π/2</text>
+      <text x="34" y="45" text-anchor="end">1</text>
+      <text x="34" y="185" text-anchor="end">−1</text>
+    </g>
+    <line x1="36" y1="40" x2="44" y2="40" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="36" y1="180" x2="44" y2="180" stroke="var(--fg-muted)" stroke-width="1"/>
+    <text x="300" y="52" font-size="17" fill="currentColor" text-anchor="middle"><tspan font-style="italic">y</tspan> = sin <tspan font-style="italic">x</tspan></text>
+    <text x="505" y="100" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+  </svg>
+  <figcaption>The graph of $y = \sin x$ on the interval $\intcc{0}{\frac{5\pi}{2}}$. Parts above the axis count with a positive sign, the part below it with a negative sign: $\int_0^{5\pi/2}\sin x\dd x = 2 - 2 + 1 = 1$, whereas the total area of the shaded regions is $2 + 2 + 1 = 5$.</figcaption>
+</figure>
+
+<p>If $f$ changes sign, we use additivity (see the next section) to split the integral into intervals on which the sign of $f$ is constant. We will soon compute the values in the figure with the fundamental theorem of calculus.</p>
+
+<div class="box warn" data-title="integral $\ne$ area">
+  <p>If the question asks for the <em>area</em> and the function changes sign on the interval, computing a single integral is not enough. You have to find the zeros, split the interval into subintervals, and take the <em>absolute value</em> of the integral over the negative parts. The equation $\int_0^{2\pi}\sin x\dd x = 0$ does not mean that there is no area between the curve and the axis—the area here is $4$.</p>
+</div>
+
+<p>Finally, two conventions that make the formulas simpler. If the two limits are equal, or are “in reverse order,” we define
+$$\begin{gathered}\int_a^a f(x)\dd x = 0,\\ \int_b^a f(x)\dd x = -\int_a^b f(x)\dd x.\end{gathered}$$
+The first expresses that a “region” that is just a segment has area $0$. The second is as if we traversed the interval from right to left: the lengths $\Delta x_k$ become negative.</p>
+
+<h2>Properties of the Integral</h2>
+<p>In the theorems below, $f$ and $g$ are continuous functions, and we use the fact that for a continuous function the approximating sums of the partition into $n$ equal parts tend to the integral.</p>
+
+<div class="box thm" data-title="additivity">
+  <p>If $a \lt c \lt b$ and $f$ is continuous on $\intcc{a}{b}$, then
+  $$\int_a^b f(x)\dd x = \int_a^c f(x)\dd x + \int_c^b f(x)\dd x.$$</p>
+</div>
+<div class="box proof">
+  <p>Divide both $\intcc{a}{c}$ and $\intcc{c}{b}$ into $n$ equal parts, and let the approximating sums be $s'_n, S'_n$ and $s''_n, S''_n$, respectively. Together, the points of the two partitions give a partition $P_n$ of $\intcc{a}{b}$ (with $c$ as one of its points). The subintervals of $P_n$ are exactly the subintervals of the two partitions, so
+  $$s(P_n) = s'_n + s''_n, \qquad S(P_n) = S'_n + S''_n.$$
+  Hence
+  $$\begin{aligned}&S(P_n) - s(P_n)\\ &\quad= (S'_n - s'_n) + (S''_n - s''_n) \to 0,\end{aligned}$$
+  and, taking the integral as the limit of the approximating sums,
+  $$\begin{aligned}\int_a^b f(x)\dd x &= \lim_{n\to\infty}\,(s'_n + s''_n)\\ &= \int_a^c f(x)\dd x + \int_c^b f(x)\dd x.\end{aligned}$$</p>
+</div>
+<p>With the conventions above, additivity holds for <em>any</em> order of the points $a, b, c$ (provided $f$ is continuous on the largest interval determined by the three points). For example, if $a \lt b \lt c$, then by the previous theorem $\int_a^c = \int_a^b + \int_b^c$, and rearranging gives $\int_a^b = \int_a^c - \int_b^c = \int_a^c + \int_c^b$.</p>
+
+<div class="box thm" data-title="monotonicity">
+  <p>If $f(x) \le g(x)$ for every $x \in \intcc{a}{b}$, then
+  $$\int_a^b f(x)\dd x \le \int_a^b g(x)\dd x.$$
+  In particular, if $f \ge 0$ on $\intcc{a}{b}$, then $\int_a^b f(x)\dd x \ge 0$.</p>
+</div>
+<div class="box proof">
+  <p>Take the partition into $n$ equal parts. On a subinterval, let $v$ be a point where $g$ attains its minimum. Then the minimum of $f$ is at most $f(v)$, and $f(v) \le g(v)$, so the minimum of $f$ is at most the minimum of $g$. Hence for each rectangle, and for their sum as well, $s_n(f) \le s_n(g)$. The inequality is preserved in the limit: $\lim s_n(f) \le \lim s_n(g)$, which is exactly the claim. The special case follows by taking $f$ in place of $g$ and the identically $0$ function in place of $f$, since $\int_a^b 0\dd x = 0$.</p>
+</div>
+
+<div class="box cor" data-title="estimate using the minimum and maximum">
+  <p>If $m$ and $M$ are the smallest and largest values of $f$ on $\intcc{a}{b}$, then
+  $$m\,(b - a) \le \int_a^b f(x)\dd x \le M\,(b - a).$$</p>
+</div>
+<div class="box proof">
+  <p>Every approximating sum of the constant function $c$ equals $c\,(b-a)$, so $\int_a^b c\dd x = c\,(b-a)$. Apply monotonicity to the inequalities $m \le f(x) \le M$.</p>
+</div>
+
+<div class="box thm" data-title="linearity">
+  <p>For every real number $c$,
+  $$\begin{aligned}&\int_a^b \big(f(x) + g(x)\big)\dd x\\ &\qquad= \int_a^b f(x)\dd x + \int_a^b g(x)\dd x,\\ &\int_a^b c\,f(x)\dd x = c\int_a^b f(x)\dd x.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>On a subinterval, $f(x) + g(x) \ge m_k(f) + m_k(g)$ at every point, so the minimum of $f+g$ is also at least this much; similarly, its maximum is at most $M_k(f) + M_k(g)$. Therefore, for the partition into $n$ equal parts,
+  $$\begin{gathered}s_n(f) + s_n(g) \le s_n(f+g)\\ \le S_n(f+g) \le S_n(f) + S_n(g).\end{gathered}$$
+  The two outer expressions both tend to $\int_a^b f + \int_a^b g$, and the squeeze theorem gives the first claim. For the second: if $c \ge 0$, then the minimum of $cf$ is $c\,m_k$, so $s_n(cf) = c\,s_n(f)$; if $c \lt 0$, then the minimum and the maximum switch roles, and $s_n(cf) = c\,S_n(f)$. In both cases the limit is $c\int_a^b f$.</p>
+</div>
+
+<h2>The Accumulation Function</h2>
+<p>So far we have studied the integral with fixed limits. Now we let the upper limit vary: as we move the right end of the interval $\intcc{a}{x}$, the signed area under the curve changes as a function of $x$.</p>
+
+<div class="box def" data-title="accumulation function">
+  <p>Let $f$ be continuous on $\intcc{a}{b}$. The function
+  $$I(x) = \int_a^x f(t)\dd t \qquad \big(x \in \intcc{a}{b}\big)$$
+  is called the <strong>accumulation function</strong> of $f$ (with starting point $a$). We call the variable of integration $t$ because the letter $x$ is now the upper limit.</p>
+</div>
+<p>We have $I(a) = 0$, and $I(x)$ is the signed area over $\intcc{a}{x}$. Where $f$ is positive, $I$ increases (we “accumulate” more and more area); where $f$ is negative, $I$ decreases. This already suggests that the rate of growth of $I$ is exactly $f$—and that is the key theorem of this lesson.</p>
+
+<figure class="geo" data-bbox="-0.78,5.45,4.95,-1.55" data-keepaspect="false" data-ratio="1.05" data-axis="true" data-hint="Drag the point x along the x-axis!">
+  <script type="text/geo">
+    const f = (t) => t * t - 4 * t + 3, I = (x) => x * x * x / 3 - 2 * x * x + 3 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('-', '−');
+    const seg = b.create('segment', [[0, 0], [4.5, 0]], {visible: false});
+    const X = b.create('glider', [1.6, 0, seg], {name: 'x', size: 5, label: {offset: [7, 13], cssStyle: 'font-style:italic'}});
+    const region = (pos) => {
+      const c = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: pos ? C.blue : C.red, fillOpacity: 0.3, highlight: false});
+      c.updateDataArray = function () {
+        const x = X.X(), N = 120, dx = [0], dy = [0];
+        for (let i = 0; i <= N; i++) { const t = x * i / N, y = f(t); dx.push(t); dy.push(pos ? Math.max(y, 0) : Math.min(y, 0)); }
+        dx.push(x, 0); dy.push(0, 0);
+        this.dataX = dx; this.dataY = dy;
+      };
+    };
+    region(true); region(false);
+    b.create('functiongraph', [f, -0.25, 4.5], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    b.create('functiongraph', [I, -0.25, 4.5], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [[() => X.X(), 0], [() => X.X(), () => f(X.X())]], {strokeColor: C.muted, dash: 2, strokeWidth: 1.5, highlight: false});
+    b.create('segment', [[() => X.X(), 0], [() => X.X(), () => I(X.X())]], {strokeColor: C.green, dash: 2, strokeWidth: 1.5, highlight: false});
+    const d = () => 0.75 / Math.sqrt(1 + f(X.X()) ** 2);
+    b.create('segment', [[() => X.X() - d(), () => I(X.X()) - d() * f(X.X())], [() => X.X() + d(), () => I(X.X()) + d() * f(X.X())]],
+      {strokeColor: C.red, strokeWidth: 2, dash: 3, highlight: false});
+    b.create('point', [() => X.X(), () => I(X.X())], {name: '', fixed: true, size: 4, color: C.green, highlight: false});
+    b.create('point', [() => X.X(), () => f(X.X())], {name: '', fixed: true, size: 3, color: C.fg, highlight: false});
+    b.create('text', [4.62, 4.75, 'f'], {fontSize: 17, cssStyle: 'font-style:italic', strokeColor: C.fg, anchorX: 'middle'});
+    b.create('text', [4.62, 3.05, 'I'], {fontSize: 17, cssStyle: 'font-style:italic', strokeColor: C.green, anchorX: 'middle'});
+    b.create('text', [0.25, 5.3, () => {
+      const x = X.X();
+      return 'x = ' + fmt(x) +
+        '<br><span style="color:' + C.green + '">I(x) = ' + fmt(I(x)) + '</span> (signed area)' +
+        '<br><span style="color:' + C.red + '">slope of the tangent: I′(x) = ' + fmt(f(x)) + '</span>' +
+        '<br>f(x) = ' + fmt(f(x));
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;text-align:left'});
+  </script>
+  <figcaption>The graph of $f(t) = t^2 - 4t + 3$ (in the text color) and, in green, its accumulation function $I(x) = \int_0^x f(t)\dd t$. The blue part counts with a positive sign, the red part with a negative sign. Drag the point $x$! The tangent line to the graph of $I$ (red, dashed) always has slope $f(x)$. Where $f$ changes sign ($x = 1$ and $x = 3$), $I$ has an extremum; $I(3) = 0$ because there the blue and red areas cancel each other out.</figcaption>
+</figure>
+
+<div class="box thm" data-title="the derivative of the accumulation function">
+  <p>If $f$ is continuous on $\intcc{a}{b}$, then the accumulation function $I(x) = \int_a^x f(t)\dd t$ is differentiable (one-sidedly at the endpoints), and
+  $$I'(x) = f(x) \qquad \text{for every } x \in \intcc{a}{b}.$$
+  In other words, <strong>the accumulation function is an antiderivative of $f$.</strong></p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 235" role="img" aria-label="The area I(x) from a to x, and the thin strip between x and x+h, whose area lies between the areas of the rectangles of heights m and M">
+    <path d="M68.8,200 L68.8,154.1 72.2,153.6 75.5,153 78.9,152.4 82.2,151.7 85.6,150.9 89,150.1 92.3,149.2 95.7,148.3 99,147.3 102.4,146.3 105.8,145.2 109.1,144.1 112.5,142.9 115.8,141.7 119.2,140.4 122.6,139.1 125.9,137.7 129.3,136.3 132.6,134.8 136,133.4 139.4,131.8 142.7,130.3 146.1,128.7 149.4,127.1 152.8,125.4 156.2,123.8 159.5,122.1 162.9,120.4 166.2,118.6 169.6,116.9 173,115.1 176.3,113.3 179.7,111.5 183,109.7 186.4,107.9 189.8,106.1 193.1,104.3 196.5,102.4 199.8,100.6 203.2,98.8 L203.2,200 Z" fill="var(--def-soft)"/>
+    <path d="M203.2,200 L203.2,98.8 206.6,97 209.9,95.2 213.3,93.4 216.6,91.6 220,89.9 223.4,88.1 226.7,86.4 230.1,84.7 233.4,83 236.8,81.4 240.2,79.8 243.5,78.2 246.9,76.6 250.2,75.1 253.6,73.6 257,72.1 260.3,70.7 263.7,69.3 267,68 270.4,66.7 L270.4,200 Z" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+    <rect x="203.2" y="66.7" width="67.2" height="133.3" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <rect x="203.2" y="98.8" width="67.2" height="101.2" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <line x1="30" y1="200" x2="458" y2="200"/>
+      <polyline points="451,195 459,200 451,205"/>
+    </g>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.4" points="40,156 44.8,156 49.6,155.9 54.4,155.6 59.2,155.2 64,154.7 68.8,154.1 73.6,153.3 78.4,152.5 83.2,151.5 88,150.3 92.8,149.1 97.6,147.8 102.4,146.3 107.2,144.7 112,143.1 116.8,141.3 121.6,139.4 126.4,137.5 131.2,135.5 136,133.4 140.8,131.2 145.6,128.9 150.4,126.6 155.2,124.2 160,121.8 164.8,119.4 169.6,116.9 174.4,114.3 179.2,111.8 184,109.2 188.8,106.6 193.6,104 198.4,101.4 203.2,98.8 208,96.2 212.8,93.7 217.6,91.1 222.4,88.6 227.2,86.2 232,83.8 236.8,81.4 241.6,79.1 246.4,76.8 251.2,74.6 256,72.5 260.8,70.5 265.6,68.6 270.4,66.7 275.2,64.9 280,63.3 284.8,61.7 289.6,60.2 294.4,58.9 299.2,57.7 304,56.5 308.8,55.5 313.6,54.7 318.4,53.9 323.2,53.3 328,52.8 332.8,52.4 337.6,52.1 342.4,52 347.2,52 352,52.2 356.8,52.4 361.6,52.8 366.4,53.4 371.2,54 376,54.8 380.8,55.7 385.6,56.7 390.4,57.9 395.2,59.1 400,60.5 404.8,62 409.6,63.5 414.4,65.2 419.2,67 424,68.9 428.8,70.8 433.6,72.9 438.4,75 443.2,77.2"/>
+    <line x1="68.8" y1="154" x2="68.8" y2="200" stroke="currentColor" stroke-width="1.2"/>
+    <g font-size="16" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="68.8" y="220">a</text>
+      <text x="203.2" y="220">x</text>
+      <text x="275" y="220"><tspan>x</tspan><tspan font-style="normal"> + </tspan><tspan>h</tspan></text>
+      <text x="440" y="98">f</text>
+    </g>
+    <text x="136" y="178" font-size="17" fill="var(--def)" text-anchor="middle" font-style="italic">I<tspan font-style="normal">(</tspan>x<tspan font-style="normal">)</tspan></text>
+    <text x="196" y="72" font-size="16" fill="var(--orange)" text-anchor="end" font-style="italic">M</text>
+    <text x="278" y="112" font-size="16" fill="var(--green)" font-style="italic">m</text>
+  </svg>
+  <figcaption>The area of the strip is $I(x+h) - I(x)$. It lies between the area of the rectangle of width $h$ and height $m$ (green) and the area of the rectangle of width $h$ and height $M$ (orange), where $m$ and $M$ are the smallest and largest values of the function on $\intcc{x}{x+h}$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Fix $x \in \intcc{a}{b}$, and let $h \ne 0$ be such that $x + h$ is also in the interval. First let $h \gt 0$. By additivity,
+  $$I(x+h) - I(x) = \int_x^{x+h} f(t)\dd t.$$
+  By the extreme value theorem, $f$ attains its minimum on $\intcc{x}{x+h}$ at some point $u_h$ and its maximum at some point $v_h$. By the estimate using the minimum and maximum,
+  $$f(u_h)\cdot h \le I(x+h) - I(x) \le f(v_h)\cdot h,$$
+  and dividing by $h \gt 0$,
+  $$f(u_h) \le \frac{I(x+h) - I(x)}{h} \le f(v_h).$$
+  If $h \lt 0$, then $I(x+h) - I(x) = -\int_{x+h}^{x} f(t)\dd t$, and the length of the interval $\intcc{x+h}{x}$ is $\abs h = -h$. In the same way we get that the difference quotient lies between the minimum $f(u_h)$ and the maximum $f(v_h)$ of the function on this interval.</p>
+  <p>In both cases $\abs{u_h - x} \le \abs h$ and $\abs{v_h - x} \le \abs h$, so $u_h \to x$ and $v_h \to x$ as $h \to 0$. Since $f$ is continuous, $f(u_h) \to f(x)$ and $f(v_h) \to f(x)$ (by the sequential criterion). By the squeeze theorem, the limit of the difference quotient is also $f(x)$:
+  $$I'(x) = \lim_{h\to 0}\frac{I(x+h) - I(x)}{h} = f(x).$$</p>
+</div>
+
+<div class="box note" data-title="a different starting point, an arbitrary interval">
+  <p>The theorem also holds if the starting point is not the left endpoint of the interval. Let $f$ be continuous on an interval (possibly open or unbounded), let $a$ be any point of it, and let $I(x) = \int_a^x f(t)\dd t$; by our convention this also makes sense for $x \lt a$: $\int_a^x f(t)\dd t = -\int_x^a f(t)\dd t$. Then $I'(x) = f(x)$ at every point of the interval.</p>
+  <p>Indeed, for a fixed $x$ choose points $c \lt d$ in the interval such that both $a$ and $x$ lie in $\intcc{c}{d}$ (in the interior of $\intcc{c}{d}$ if $x$ is an interior point of the interval). By additivity—with limits in any order—at every point $u$ of $\intcc{c}{d}$,
+  $$I(u) = \int_c^u f(t)\dd t - \int_c^a f(t)\dd t.$$
+  The first term is the accumulation function on $\intcc{c}{d}$ with starting point $c$, whose derivative is $f(u)$ by the theorem; the second term is constant. So $I'(x) = f(x)$.</p>
+</div>
+
+<p>Intuitively: if we move the upper limit by a tiny $h$, the area grows by a thin strip of height roughly $f(x)$, so $I(x+h) - I(x) \approx f(x)\cdot h$. Two important consequences of the theorem:</p>
+<ul>
+  <li><strong>Every function that is continuous on an interval has an antiderivative</strong>: by the previous note, its accumulation function with any starting point is one—even if it cannot be written in terms of the familiar functions (as for $\sqrt{1+x^4}$ or $e^{-x^2}$). In the previous lesson we always “guessed” the antiderivative; now we know that for a continuous function one always exists.</li>
+  <li>The accumulation function is continuous, since it is differentiable.</li>
+</ul>
+
+<h2>The Fundamental Theorem of Calculus</h2>
+<p>The accumulation function is an antiderivative, and antiderivatives differ only by a constant. This shows at a stroke how to compute a definite integral without approximating sums.</p>
+
+<div class="box thm" data-title="the fundamental theorem of calculus">
+  <p>If $f$ is continuous on $\intcc{a}{b}$ and $F$ is an antiderivative of $f$ (that is, $F' = f$ on $\intcc{a}{b}$), then
+  $$\int_a^b f(x)\dd x = F(b) - F(a).$$</p>
+</div>
+<div class="box proof">
+  <p>By the previous theorem, $I(x) = \int_a^x f(t)\dd t$ is also an antiderivative of $f$. The derivative of the difference of two antiderivatives is $0$, so their difference is constant: there is a $C$ such that $I(x) = F(x) + C$ for every $x \in \intcc{a}{b}$. At $x = a$ we get $0 = I(a) = F(a) + C$, so $C = -F(a)$. Hence $I(x) = F(x) - F(a)$, and substituting $x = b$,
+  $$\int_a^b f(x)\dd x = I(b) = F(b) - F(a).$$</p>
+</div>
+
+<p>We use a short notation for the difference:
+$$\Big[F(x)\Big]_a^b = F(b) - F(a).$$
+Our first example now takes a single line: an antiderivative of $x^2$ is $\frac{x^3}{3}$, so
+$$\int_0^1 x^2\dd x = \left[\frac{x^3}{3}\right]_0^1 = \frac13 - 0 = \frac13.$$
+Likewise for the values in the figure on signed area: an antiderivative of $\sin x$ is $-\cos x$, so
+$$\begin{aligned}\int_0^{\pi}\sin x\dd x &= \big[-\cos x\big]_0^{\pi} = 1 - (-1) = 2,\\ \int_{\pi}^{2\pi}\sin x\dd x &= \big[-\cos x\big]_{\pi}^{2\pi} = -1 - 1 = -2,\\ \int_{2\pi}^{5\pi/2}\sin x\dd x &= \big[-\cos x\big]_{2\pi}^{5\pi/2} = 0 - (-1) = 1.\end{aligned}$$</p>
+
+<div class="box note" data-title="which antiderivative should we choose?">
+  <p>Any of them: if we take $F + C$ instead of $F$, the $C$ cancels in the difference: $\big(F(b) + C\big) - \big(F(a) + C\big) = F(b) - F(a)$. That is why we do not write “$+\,C$” when computing a definite integral, and we choose the simplest antiderivative.</p>
+</div>
+
+<details class="more"><summary>Another proof: directly from the definition</summary>
+  <p>The theorem can also be proved without the accumulation function, using the mean value theorem. Let $F$ be differentiable on $\intcc{a}{b}$ with $F' = f$, and let $P$: $a = x_0 \lt x_1 \lt \ldots \lt x_n = b$ be an arbitrary partition of $\intcc{a}{b}$. The difference can be written as a “telescoping” sum:
+  $$F(b) - F(a) = \sum_{k=1}^{n}\big(F(x_k) - F(x_{k-1})\big).$$
+  By the mean value theorem, on each subinterval there is a $\xi_k \in \intoo{x_{k-1}}{x_k}$ such that $F(x_k) - F(x_{k-1}) = F'(\xi_k)\,\Delta x_k = f(\xi_k)\,\Delta x_k$. Hence
+  $$F(b) - F(a) = \sum_{k=1}^{n} f(\xi_k)\,\Delta x_k,$$
+  which is a Riemann sum, so $s(P) \le F(b) - F(a) \le S(P)$. This holds for <em>every</em> partition, and the integral is the only such number—that is, $F(b) - F(a) = \int_a^b f(x)\dd x$.</p>
+</details>
+
+<div class="box warn" data-title="only for continuous functions!">
+  <p>The theorem requires $f$ to be continuous on all of $\intcc{a}{b}$ (and to have an antiderivative there). Look at the following “computation”:
+  $$\int_{-1}^{1}\frac{1}{x^2}\dd x \overset{?}{=} \left[-\frac1x\right]_{-1}^{1} = -1 - 1 = -2.$$
+  This is obviously absurd: the integral of a positive function cannot be negative. The mistake: $\frac{1}{x^2}$ is not defined at $0$, and it is not even bounded near $0$, so it is not continuous on $\intcc{-1}{1}$—the theorem does not apply. Before using the fundamental theorem of calculus, always check that the integrand is continuous on the whole interval!</p>
+</div>
+
+<div class="box history">
+  <p>Already in antiquity, the areas of curved figures were computed by the “method of exhaustion”: Archimedes (3rd century BCE) used inscribed and circumscribed polygons to prove that the area of a parabolic segment is $\frac43$ of the area of the inscribed triangle. In the second half of the 17th century, Isaac Newton and Gottfried Wilhelm Leibniz independently recognized that computing areas is the reverse of differentiation. Leibniz introduced the $\int$ sign and the $\mathrm{d}x$ notation. The rigorous definition based on approximating sums was given by Bernhard Riemann (1854), and the version with lower and upper sums by Gaston Darboux (1875).</p>
+</div>
+
+<h2>Worked Examples</h2>
+
+<div class="box example" data-title="integrating with linearity">
+  <p>Compute $\displaystyle\int_1^4 \left(3\sqrt{x} + \frac{2}{x^2}\right)\dd x$.</p>
+  <p><strong>Solution.</strong> The integrand is continuous on $\intcc{1}{4}$. In power form it is $3x^{1/2} + 2x^{-2}$, and an antiderivative is
+  $$F(x) = 3\cdot\frac{x^{3/2}}{3/2} + 2\cdot\frac{x^{-1}}{-1} = 2x\sqrt{x} - \frac{2}{x}.$$
+  (Check by differentiating: $F'(x) = 3\sqrt x + \frac{2}{x^2}$.) By the fundamental theorem of calculus,
+  $$\begin{aligned}&\int_1^4 \left(3\sqrt{x} + \frac{2}{x^2}\right)\dd x = F(4) - F(1)\\ &\quad= \left(2\cdot 4\cdot 2 - \frac24\right) - \left(2 - 2\right)\\ &\quad= 16 - \frac12 = \frac{31}{2}.\end{aligned}$$</p>
+  <p><strong>What should we watch out for?</strong> Always write the substitution with parentheses, $F(4) - F(1)$, and only then simplify. The signs of the negative terms are easy to get wrong here.</p>
+</div>
+
+<div class="box example" data-title="integral and area: a function that changes sign">
+  <p>Let $f(x) = x^2 - 4x + 3$. Compute <strong>a)</strong> the integral $\int_0^3 f(x)\dd x$; <strong>b)</strong> the area of the region between the graph of $f$ and the $x$-axis over $\intcc{0}{3}$.</p>
+  <p><strong>a)</strong> An antiderivative is $F(x) = \frac{x^3}{3} - 2x^2 + 3x$, and
+  $$\begin{aligned}\int_0^3 f(x)\dd x &= F(3) - F(0)\\ &= (9 - 18 + 9) - 0 = 0.\end{aligned}$$</p>
+  <p><strong>b)</strong> The result is $0$—but the area clearly is not! The zeros: $x^2 - 4x + 3 = (x-1)(x-3) = 0$, so $x = 1$ and $x = 3$. On $\intcc{0}{1}$ we have $f \ge 0$, and on $\intcc{1}{3}$ we have $f \le 0$ (the parabola opens upward and is negative between its roots). Split the integral:
+  $$\begin{aligned}\int_0^1 f(x)\dd x &= F(1) - F(0)\\ &= \frac13 - 2 + 3 = \frac43,\\ \int_1^3 f(x)\dd x &= F(3) - F(1)\\ &= 0 - \frac43 = -\frac43.\end{aligned}$$
+  The area is the sum of the areas of the two parts:
+  $$T = \frac43 + \abs{-\frac43} = \frac83.$$</p>
+  <p><strong>What should we watch out for?</strong> The integral came out $0$ because the parts above and below the axis have equal areas—you can also see this in the figure of the accumulation function: $I(3) = 0$. For an area, <em>always</em> start with a sign analysis.</p>
+</div>
+
+<div class="box example" data-title="integrating composite functions">
+  <p>Compute the following integrals:
+  $$\text{a)}\ \int_0^1 \frac{\dd x}{2x+1},\qquad \text{b)}\ \int_0^1 x\,e^{x^2}\dd x,$$
+  $$\text{c)}\ \int_0^{\pi/2} \sin x\cos x\dd x.$$</p>
+  <p><strong>a)</strong> By the rule for integrating functions of the form $f(ax+b)$, $\int\frac{1}{2x+1}\dd x = \frac12\ln\abs{2x+1} + C$. On $\intcc{0}{1}$ we have $2x + 1 \gt 0$ and the function is continuous, so
+  $$\begin{aligned}\int_0^1 \frac{\dd x}{2x+1} &= \left[\tfrac12\ln(2x+1)\right]_0^1\\ &= \frac12\ln 3 - \frac12\ln 1 = \frac{\ln 3}{2}.\end{aligned}$$</p>
+  <p><strong>b)</strong> The integrand has the form $\frac12\cdot e^{x^2}\cdot 2x$, where $2x$ is the derivative of the inner function $x^2$. So $\frac12 e^{x^2}$ is an antiderivative (check it with the chain rule!), and
+  $$\int_0^1 x\,e^{x^2}\dd x = \left[\tfrac12 e^{x^2}\right]_0^1 = \frac{e - 1}{2}.$$</p>
+  <p><strong>c)</strong> Using the identity $\sin x\cos x = \frac12\sin 2x$, we get $\int\sin x\cos x\dd x = -\frac14\cos 2x + C$, so
+  $$\begin{aligned}\int_0^{\pi/2}\sin x\cos x\dd x &= \left[-\tfrac14\cos 2x\right]_0^{\pi/2}\\ &= \frac14 + \frac14 = \frac12.\end{aligned}$$
+  (Another way: $\sin x\cos x = \sin x\cdot(\sin x)'$, so $\frac12\sin^2 x$ is also an antiderivative, and $\frac12 - 0 = \frac12$—the same, as expected.)</p>
+</div>
+
+<div class="box example" data-title="an accumulation function without a formula">
+  <p>Let $H(x) = \displaystyle\int_0^x \sqrt{1 + t^4}\dd t$ ($x \in \R$). Determine where $H$ is increasing or decreasing and where it is concave up or concave down, write the equation of the tangent line to its graph at $0$, and estimate $H(1)$.</p>
+  <p><strong>Solution.</strong> The antiderivative of $\sqrt{1+t^4}$ cannot be written in terms of the familiar elementary functions, but that is no problem: the integrand is continuous everywhere, so by the theorem and the note after it (with starting point $0$, on the whole number line)
+  $$H'(x) = \sqrt{1 + x^4} \ge 1 \gt 0.$$
+  So $H$ is strictly increasing on the whole number line. Since $H(0) = 0$ and $H'(0) = 1$, the tangent line at $0$ is $y = x$. By the chain rule, the second derivative is
+  $$H''(x) = \frac{4x^3}{2\sqrt{1+x^4}} = \frac{2x^3}{\sqrt{1+x^4}},$$
+  whose sign agrees with the sign of $x$: $H$ is concave down on $\intoc{-\infty}{0}$ and concave up (convex) on $\intco{0}{\infty}$, and $0$ is an inflection point.</p>
+  <p>Estimate: on $\intcc{0}{1}$ we have $1 \le \sqrt{1+t^4} \le \sqrt2$, so by the estimate using the minimum and maximum,
+  $$1 \le H(1) \le \sqrt2 \approx 1.414.$$</p>
+  <p><strong>Why does this work?</strong> The properties of the accumulation function can be read off directly from the integrand: $I' = f$, $I'' = f'$. Problems on the advanced-level matura often ask you to “analyze” a function defined by an integral—in such cases you do not need to compute the integral.</p>
+</div>
+
+<div class="box example" data-title="a limit via an integral">
+  <p>Find $\displaystyle\lim_{n\to\infty}\left(\frac{1}{n+1} + \frac{1}{n+2} + \ldots + \frac{1}{2n}\right)$.</p>
+  <p><strong>Idea.</strong> Factor out $\frac1n$: the $k$th term is
+  $$\frac{1}{n+k} = \frac1n\cdot\frac{1}{1 + \frac kn}.$$
+  This is the area of a rectangle of width $\frac1n$ whose height is the value of the function $f(x) = \frac{1}{1+x}$ at the point $\frac kn$. So the sum is an approximating sum of $f$ for the partition of $\intcc{0}{1}$ into equal parts.</p>
+  <p><strong>Solution.</strong> On $\intcc{0}{1}$ the function $f$ is continuous and strictly decreasing, so on the subinterval $\left[\frac{k-1}{n},\,\frac kn\right]$ its minimum is at the right endpoint, $\frac kn$. So the sum is exactly the lower sum $s_n$:
+  $$\sum_{k=1}^{n}\frac{1}{n+k} = \sum_{k=1}^{n}\frac1n\cdot f\!\left(\frac kn\right) = s_n.$$
+  For a monotonic function $s_n$ tends to the integral, so
+  $$\begin{aligned}\lim_{n\to\infty}\sum_{k=1}^{n}\frac{1}{n+k} &= \int_0^1\frac{\dd x}{1+x}\\ &= \Big[\ln(1+x)\Big]_0^1 = \ln 2.\end{aligned}$$
+  (Numerically: for $n = 100{,}000$ the sum is $\approx 0.693\,145$, while $\ln 2 \approx 0.693\,147$.)</p>
+</div>
+
+<h2>Common Mistakes</h2>
+<div class="box warn" data-title="the order">
+  <p>$\int_a^b f(x)\dd x = F(b) - F(a)$: subtract the value at the <em>lower</em> limit from the value at the upper limit. The reverse order gives the opposite of the integral.</p>
+</div>
+<div class="box warn" data-title="substituting a negative limit">
+  <p>Substituting $x = -2$ into $F(x) = \frac{x^3}{3} - x$ gives
+  $$F(-2) = \frac{(-2)^3}{3} - (-2) = -\frac83 + 2 = -\frac23.$$
+  If you leave out the parentheses, it is easy to get the signs wrong.</p>
+</div>
+<div class="box warn" data-title="the double role of the variable">
+  <p>For an accumulation function, do not write $\int_a^x f(x)\dd x$: the same letter cannot be both the upper limit and the variable of integration. The correct form is $\int_a^x f(t)\dd t$.</p>
+</div>
+<div class="box warn" data-title="confusing area and integral">
+  <p>The integral is a signed area. For an area question, you first have to find the zeros and determine the sign (see the second worked example). And before using the fundamental theorem of calculus, you have to check that the integrand is continuous on the whole interval.</p>
+</div>
+
+<h2>Problems</h2>
+
+<div class="exercise" data-key="1" data-difficulty="1">
+  <p>Compute $\displaystyle\int_1^3 \left(3x^2 - 2x + 1\right)\dd x$.</p>
+  <div class="check" data-answer="20"></div>
+  <details class="solution"><p>An antiderivative is $F(x) = x^3 - x^2 + x$. So
+  $$\begin{aligned}&\int_1^3 \left(3x^2 - 2x + 1\right)\dd x = F(3) - F(1)\\ &\quad= (27 - 9 + 3) - (1 - 1 + 1) = 20.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="2" data-difficulty="1">
+  <p>Compute $\displaystyle\int_0^{\pi/3} \cos x\dd x$. (You may also enter your answer with a square root, e.g. <code>sqrt(2)/3</code>.)</p>
+  <div class="check" data-answer="sqrt(3)/2" data-tol="1e-4"></div>
+  <details class="solution"><p>An antiderivative of $\cos x$ is $\sin x$, so
+  $$\begin{aligned}\int_0^{\pi/3}\cos x\dd x &= \sin\frac{\pi}{3} - \sin 0\\ &= \frac{\sqrt3}{2} \approx 0.866.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="3" data-difficulty="1">
+  <p>Compute $\displaystyle\int_1^{e^2} \frac{1}{x}\dd x$.</p>
+  <div class="check" data-answer="2"></div>
+  <details class="solution"><p>The function $\frac1x$ is continuous on $\intcc{1}{e^2}$, and there $x \gt 0$, so an antiderivative is $\ln x$:
+  $$\int_1^{e^2}\frac{\dd x}{x} = \ln e^2 - \ln 1 = 2 - 0 = 2.$$</p></details>
+</div>
+
+<div class="exercise" data-key="4" data-difficulty="1">
+  <p>For the function $f(x) = x^2$ and the partition of the interval $\intcc{0}{2}$ into $4$ equal parts, compute the lower sum ($s$) and the upper sum ($S$). Check that the integral lies between the two!</p>
+  <div class="check" data-answer="1.75|7/4" data-label="$s=$"></div>
+  <div class="check" data-answer="3.75|15/4" data-label="$S=$"></div>
+  <details class="solution"><p>The partition points are $0,\ 0.5,\ 1,\ 1.5,\ 2$, and each subinterval has length $0.5$. Since $x^2$ is increasing on $\intcc{0}{2}$, the minimum is at the left endpoint and the maximum at the right endpoint:
+  $$\begin{aligned}s &= 0.5\cdot(0 + 0.25 + 1 + 2.25) = 1.75,\\ S &= 0.5\cdot(0.25 + 1 + 2.25 + 4) = 3.75.\end{aligned}$$
+  The integral is $\int_0^2 x^2\dd x = \left[\frac{x^3}{3}\right]_0^2 = \frac83 \approx 2.667$, which indeed lies between $1.75$ and $3.75$. The difference is $S - s = 0.5\cdot(4 - 0) = 2$, in agreement with the formula $\frac{b-a}{n}\big(f(b)-f(a)\big)$ that we found for monotonic functions.</p></details>
+</div>
+
+<div class="exercise" data-key="5" data-difficulty="2">
+  <p>Let $f$ be a continuous function on $\intcc{a}{b}$ ($a \lt b$). Which statements are true for <em>every</em> such $f$? (More than one may be correct.)</p>
+  <ul class="mc">
+    <li data-correct>If $f(x) \gt 0$ for every $x \in \intcc{a}{b}$, then $\int_a^b f(x)\dd x \gt 0$.</li>
+    <li>If $\int_a^b f(x)\dd x = 0$, then $f(x) = 0$ for every $x \in \intcc{a}{b}$.</li>
+    <li data-correct>$\int_a^b f(x)\dd x = \int_a^b f(t)\dd t$.</li>
+    <li data-correct>$\int_{-1}^{1} x^3\dd x = 0$.</li>
+    <li>$\int_a^b f(x)\dd x$ is always equal to the area of the region between the graph and the $x$-axis.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>1. True.</strong> By the extreme value theorem, $f$ attains its minimum, $m = f(x_0) \gt 0$. By the estimate using the minimum and maximum, $\int_a^b f \ge m(b - a) \gt 0$.</p>
+    <p><strong>2. False.</strong> Counterexample: $\int_0^{2\pi}\sin x\dd x = 0$, even though $\sin x$ is not identically $0$.</p>
+    <p><strong>3. True.</strong> The name of the variable of integration does not matter.</p>
+    <p><strong>4. True.</strong> $\left[\frac{x^4}{4}\right]_{-1}^{1} = \frac14 - \frac14 = 0$. (An odd function on a symmetric interval: the positive and negative parts cancel each other out.)</p>
+    <p><strong>5. False.</strong> Only if $f \ge 0$; where there are negative stretches, the integral is a signed area. For example, $\int_0^1 (-1)\dd x = -1$, while the area is $1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-key="6" data-difficulty="2">
+  <p>What is the area of the region enclosed by the graph of the function $f(x) = -x^2 + 2x + 3$ and the $x$-axis?</p>
+  <div class="check" data-answer="32/3" data-tol="1e-4"></div>
+  <details class="hint"><p>First find the zeros—they will be the limits of integration.</p></details>
+  <details class="solution"><p>$-x^2 + 2x + 3 = -(x + 1)(x - 3)$, so the zeros are $-1$ and $3$. The parabola opens downward, so $f \ge 0$ between the two zeros, and the region lies over $\intcc{-1}{3}$. An antiderivative is $F(x) = -\frac{x^3}{3} + x^2 + 3x$, and
+  $$\begin{aligned}T &= F(3) - F(-1)\\ &= (-9 + 9 + 9) - \left(\frac13 + 1 - 3\right)\\ &= 9 + \frac53 = \frac{32}{3}.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-key="7" data-difficulty="2">
+  <p>Let $f(x) = x^3 - x$. Compute the integral $\int_{-1}^{2} f(x)\dd x$, and then the area of the region between the graph of $f$ and the $x$-axis over $\intcc{-1}{2}$. Enter the <em>area</em> as your answer.</p>
+  <div class="check" data-answer="11/4" data-tol="1e-4"></div>
+  <details class="solution"><p>An antiderivative is $F(x) = \frac{x^4}{4} - \frac{x^2}{2}$, with values $F(-1) = F(1) = -\frac14$, $F(0) = 0$, $F(2) = 4 - 2 = 2$. The integral:
+  $$\begin{aligned}\int_{-1}^{2} f(x)\dd x &= F(2) - F(-1)\\ &= 2 + \frac14 = \frac94.\end{aligned}$$
+  For the area we need a sign analysis: $x^3 - x = x(x-1)(x+1)$, with zeros $-1$, $0$, $1$. On $\intcc{-1}{0}$ we have $f \ge 0$, on $\intcc{0}{1}$ we have $f \le 0$, and on $\intcc{1}{2}$ we have $f \ge 0$. The partial integrals:
+  $$\begin{aligned}\int_{-1}^{0} f &= 0 - \left(-\tfrac14\right) = \tfrac14,\\ \int_{0}^{1} f &= -\tfrac14 - 0 = -\tfrac14,\\ \int_{1}^{2} f &= 2 - \left(-\tfrac14\right) = \tfrac94.\end{aligned}$$
+  The area: $T = \frac14 + \frac14 + \frac94 = \frac{11}{4}$.</p></details>
+</div>
+
+<div class="exercise" data-key="8" data-difficulty="2">
+  <p>Compute $\displaystyle\int_{-1}^{3} \abs{x - 1}\dd x$.</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Split the interval where the expression inside the absolute value changes sign, and use additivity!</p></details>
+  <details class="solution"><p>We have $x - 1 \le 0$ if $x \le 1$, and $x - 1 \ge 0$ if $x \ge 1$. So $\abs{x-1} = 1 - x$ on $\intcc{-1}{1}$ and $\abs{x-1} = x - 1$ on $\intcc{1}{3}$. The integrand is continuous, so by additivity
+  $$\begin{aligned}&\int_{-1}^{3}\abs{x-1}\dd x\\ &\quad= \int_{-1}^{1}(1 - x)\dd x + \int_{1}^{3}(x - 1)\dd x.\end{aligned}$$
+  The two parts:
+  $$\begin{aligned}\int_{-1}^{1}(1 - x)\dd x &= \left[x - \frac{x^2}{2}\right]_{-1}^{1}\\ &= \frac12 - \left(-1 - \frac12\right) = 2,\\ \int_{1}^{3}(x - 1)\dd x &= \left[\frac{x^2}{2} - x\right]_{1}^{3}\\ &= \frac32 - \left(-\frac12\right) = 2.\end{aligned}$$
+  So the integral is $2 + 2 = 4$.</p>
+  <p><em>Check:</em> the graph is a “V”-shaped broken line, and the region consists of two isosceles right triangles, each with legs $2$ and area $\frac{2\cdot 2}{2} = 2$.</p></details>
+</div>
+
+<div class="exercise" data-key="9" data-difficulty="2">
+  <p>For which positive number $a$ does $\displaystyle\int_0^a (2x - 3)\dd x = 4$ hold?</p>
+  <div class="check" data-answer="4" data-label="$a=$"></div>
+  <details class="solution"><p>$\int_0^a (2x - 3)\dd x = \big[x^2 - 3x\big]_0^a = a^2 - 3a$. The equation $a^2 - 3a = 4$, that is, $a^2 - 3a - 4 = (a - 4)(a + 1) = 0$, has roots $4$ and $-1$; the positive solution is $a = 4$.</p>
+  <p><em>Remark:</em> for $a = 3$ the integral is $0$: the function is negative on $\intcc{0}{1.5}$ and positive on $\intcc{1.5}{3}$, and the two triangles have equal areas.</p></details>
+</div>
+
+<div class="exercise" data-key="10" data-difficulty="2">
+  <p>Let $F(x) = \displaystyle\int_0^x \left(t^2 - 4t + 3\right)\dd t$. Where does $F$ have a local maximum, and what is its value there? (You can check your answer in the figure of the accumulation function.) Enter the <em>value</em> of the local maximum as your answer.</p>
+  <div class="check" data-answer="4/3" data-tol="1e-4"></div>
+  <details class="solution"><p>The integrand is continuous everywhere, so by the theorem on the derivative of the accumulation function (and the note after it, which also covers the case $x \lt 0$), $F'(x) = x^2 - 4x + 3 = (x - 1)(x - 3)$. This is positive for $x \lt 1$, negative for $1 \lt x \lt 3$, and positive for $x \gt 3$. So $F$ has a local maximum at $1$ and a local minimum at $3$ (the derivative changes sign). By the fundamental theorem of calculus, $F(x) = \frac{x^3}{3} - 2x^2 + 3x$, so the value of the local maximum is
+  $$F(1) = \frac13 - 2 + 3 = \frac43,$$
+  and the value of the local minimum is $F(3) = 9 - 18 + 9 = 0$.</p></details>
+</div>
+
+<div class="exercise" data-key="11" data-difficulty="2">
+  <p>Compute $\displaystyle\int_0^{\pi} \sin^2 x\dd x$.</p>
+  <div class="check" data-answer="pi/2" data-tol="1e-4"></div>
+  <details class="hint"><p>Use the identity $\cos 2x = 1 - 2\sin^2 x$!</p></details>
+  <details class="solution"><p>From the double-angle formula for cosine, $\sin^2 x = \frac{1 - \cos 2x}{2}$. An antiderivative of this is $\frac x2 - \frac{\sin 2x}{4}$, so
+  $$\int_0^{\pi}\sin^2 x\dd x = \left(\frac{\pi}{2} - \frac{\sin 2\pi}{4}\right) - 0 = \frac{\pi}{2}.$$
+  <em>Check:</em> in the same way, $\cos^2 x = \frac{1 + \cos 2x}{2}$, so
+  $$\int_0^{\pi}\cos^2 x\dd x = \left[\frac x2 + \frac{\sin 2x}{4}\right]_0^{\pi} = \frac{\pi}{2}.$$
+  By linearity, the sum of the two integrals is indeed $\int_0^{\pi}\left(\sin^2 x + \cos^2 x\right)\dd x = \int_0^{\pi}1\dd x = \pi$.</p></details>
+</div>
+
+<div class="exercise" data-key="12" data-difficulty="2" data-tag="parameter">
+  <p>For which $p \gt 0$ is the area of the region enclosed by the parabola $y = p - x^2$ and the $x$-axis equal to $36$?</p>
+  <div class="check" data-answer="9" data-label="$p=$"></div>
+  <details class="solution"><p>The zeros are $\pm\sqrt p$, and the function is nonnegative between them. Let $r = \sqrt p$; then $p = r^2$, and
+  $$\begin{aligned}T &= \int_{-r}^{r}\left(r^2 - x^2\right)\dd x = \left[r^2x - \frac{x^3}{3}\right]_{-r}^{r}\\ &= \left(r^3 - \frac{r^3}{3}\right) - \left(-r^3 + \frac{r^3}{3}\right) = \frac43 r^3.\end{aligned}$$
+  The condition $\frac43 r^3 = 36$ gives $r^3 = 27$, $r = 3$, so $p = 9$.</p>
+  <p><em>Remark:</em> the rectangle enclosing the parabolic segment has area $2r\cdot r^2 = 2r^3$, and the segment is $\frac23$ of it; the inscribed triangle has area $r^3$, and the segment is $\frac43$ of it—exactly Archimedes’ result.</p></details>
+</div>
+
+<div class="exercise" data-key="13" data-difficulty="3">
+  <p>Let $G(x) = \displaystyle\int_0^{x^2} \sqrt{t^2 + 9}\dd t$. Compute $G'(2)$.</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>$G$ is a composition of two functions: $G(x) = I(x^2)$, where $I(u) = \int_0^u \sqrt{t^2+9}\dd t$.</p></details>
+  <details class="solution"><p>The integrand is continuous everywhere, so the accumulation function $I(u) = \int_0^u \sqrt{t^2 + 9}\dd t$ is differentiable, and $I'(u) = \sqrt{u^2 + 9}$. Since $G(x) = I(x^2)$, the chain rule gives
+  $$G'(x) = I'(x^2)\cdot 2x = 2x\sqrt{x^4 + 9}.$$
+  Hence $G'(2) = 4\cdot\sqrt{16 + 9} = 4\cdot 5 = 20$. (We did not even have to compute the integral.)</p></details>
+</div>
+
+<div class="exercise" data-key="14" data-difficulty="3">
+  <p>Find the limit $\displaystyle\lim_{n\to\infty}\frac{\sqrt1 + \sqrt2 + \ldots + \sqrt n}{n\sqrt n}$.</p>
+  <div class="check" data-answer="2/3" data-tol="1e-4"></div>
+  <details class="hint"><p>Write the fraction in the form $\frac1n\sum_{k=1}^{n}\sqrt{\frac kn}$!</p></details>
+  <details class="solution"><p>$\frac{\sqrt k}{n\sqrt n} = \frac1n\cdot\sqrt{\frac kn}$, so the fraction equals
+  $$\frac1n\sum_{k=1}^{n}\sqrt{\frac kn}.$$
+  This is the upper sum of the function $f(x) = \sqrt x$ for the partition of $\intcc{0}{1}$ into $n$ equal parts: $\sqrt x$ is increasing, so its maximum on $\left[\frac{k-1}{n},\,\frac kn\right]$ is $\sqrt{\frac kn}$. The function is continuous and monotonic, so the upper sums tend to the integral:
+  $$\lim_{n\to\infty} S_n = \int_0^1\sqrt x\dd x = \left[\frac23 x^{3/2}\right]_0^1 = \frac23.$$</p></details>
+</div>
+
+<div class="exercise" data-key="15" data-difficulty="3" data-tag="proof">
+  <p>Let $b \gt 0$. Using approximating sums (without the fundamental theorem of calculus), prove that
+  $$\int_0^b x^3\dd x = \frac{b^4}{4}.$$
+  You may use the identity $1^3 + 2^3 + \ldots + m^3 = \left(\frac{m(m+1)}{2}\right)^2$, which can be proved by induction.</p>
+  <details class="hint"><p>Divide $\intcc{0}{b}$ into $n$ equal parts; $x^3$ is increasing there, so $M_k = \left(\frac{kb}{n}\right)^3$.</p></details>
+  <details class="solution"><p>The partition points are $x_k = \frac{kb}{n}$, and each part has length $\frac bn$. Since $x^3$ is strictly increasing on $\intcc{0}{b}$, we have $m_k = x_{k-1}^3$ and $M_k = x_k^3$. The upper sum is
+  $$\begin{aligned}S_n &= \sum_{k=1}^{n}\frac bn\cdot\frac{k^3b^3}{n^3} = \frac{b^4}{n^4}\left(\frac{n(n+1)}{2}\right)^2\\ &= \frac{b^4}{4}\left(1 + \frac1n\right)^2,\end{aligned}$$
+  and the lower sum, in the same way with $m = n-1$, is
+  $$\begin{aligned}s_n &= \frac{b^4}{n^4}\left(\frac{(n-1)n}{2}\right)^2 = \frac{b^4}{4}\left(1 - \frac1n\right)^2.\end{aligned}$$
+  So $S_n - s_n = \frac{b^4}{4}\cdot\frac{4}{n} = \frac{b^4}{n} \to 0$, and by the theorem on the integral as the limit of approximating sums, the integral is the common limit:
+  $$\int_0^b x^3\dd x = \lim_{n\to\infty}\frac{b^4}{4}\left(1 + \frac1n\right)^2 = \frac{b^4}{4}.$$
+  (Of course, the fundamental theorem of calculus gives the same result: $\left[\frac{x^4}{4}\right]_0^b = \frac{b^4}{4}$.)</p></details>
+</div>
+
+<div class="exercise" data-key="16" data-difficulty="3" data-tag="proof">
+  <p>Prove that
+  $$\frac23 \le \int_0^1 \frac{1}{1 + x^2}\dd x \le \frac56.$$</p>
+  <details class="hint"><p>Show that $1 - x^2 \le \frac{1}{1+x^2} \le 1 - \frac{x^2}{2}$ on $\intcc{0}{1}$, and use the monotonicity of the integral!</p></details>
+  <details class="solution"><p>Since $1 + x^2 \gt 0$, we may multiply the inequalities by it.</p>
+  <p><em>Lower bound:</em>
+  $$\begin{aligned}&1 - x^2 \le \frac{1}{1+x^2}\\ \iff\ &(1 - x^2)(1 + x^2) \le 1\\ \iff\ &1 - x^4 \le 1,\end{aligned}$$
+  which is true.</p>
+  <p><em>Upper bound:</em>
+  $$\begin{aligned}&\frac{1}{1+x^2} \le 1 - \frac{x^2}{2}\\ \iff\ &1 \le \left(1 - \frac{x^2}{2}\right)(1 + x^2)\\ \iff\ &1 \le 1 + \frac{x^2}{2} - \frac{x^4}{2}\\ \iff\ &0 \le \frac{x^2(1 - x^2)}{2},\end{aligned}$$
+  and this is true for $0 \le x \le 1$.</p>
+  <p>By the monotonicity of the integral,
+  $$\begin{gathered}\int_0^1 (1 - x^2)\dd x \le \int_0^1\frac{\dd x}{1+x^2}\\ \le \int_0^1\left(1 - \frac{x^2}{2}\right)\dd x,\end{gathered}$$
+  where the left side is $1 - \frac13 = \frac23$ and the right side is $1 - \frac16 = \frac56$. This proves the claim.</p>
+  <p><em>Fun fact:</em> the exact value of the integral is $\frac{\pi}{4} \approx 0.785$—this can be shown using the inverse of the tangent function—and it indeed lies between $0.667$ and $0.833$.</p></details>
+</div>
+
+<h2>Summary</h2>
+<div class="box summary">
+  <ul>
+    <li>For a partition of $\intcc{a}{b}$, the <strong>lower sum</strong> is $s = \sum m_k\Delta x_k$ and the <strong>upper sum</strong> is $S = \sum M_k\Delta x_k$ ($m_k$ and $M_k$ are the minimum and maximum on the subinterval). Under refinement, $s$ does not decrease and $S$ does not increase, and every lower sum is at most any upper sum.</li>
+    <li>The <strong>definite integral</strong> is the unique number that lies between every lower sum and every upper sum. If $S_n - s_n \to 0$ for a sequence of partitions, then the integral is $\lim s_n = \lim S_n$. Continuous functions are integrable. For example, $\int_0^1 x^2\dd x = \frac13$.</li>
+    <li>The integral is a <strong>signed area</strong>: parts below the $x$-axis count as negative. For an area you need a sign analysis. Convention: $\int_a^a f = 0$, $\int_b^a f = -\int_a^b f$.</li>
+    <li>Properties: <strong>additivity</strong> ($\int_a^c f + \int_c^b f = \int_a^b f$), <strong>monotonicity</strong> ($f \le g \Rightarrow \int f \le \int g$), the estimate $m(b-a) \le \int_a^b f \le M(b-a)$, and linearity.</li>
+    <li>For continuous $f$, the <strong>accumulation function</strong> $I(x) = \int_a^x f(t)\dd t$ is differentiable, and $I' = f$. So every continuous function has an antiderivative.</li>
+    <li><strong>The fundamental theorem of calculus:</strong> if $f$ is continuous on $\intcc{a}{b}$ and $F' = f$, then $\int_a^b f(x)\dd x = \big[F(x)\big]_a^b = F(b) - F(a)$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
