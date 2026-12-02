@@ -100,7 +100,7 @@ function checkLesson(path) {
   const depth = relative(dirname(path), ROOT).split("/").filter(Boolean).length;
   const up = "../".repeat(depth);
   for (const need of ["vendor/katex/katex.min.css", "assets/css/main.css", "vendor/katex/katex.min.js", "vendor/katex/contrib/auto-render.min.js",
-    "vendor/jsxgraph/jsxgraphcore.js", "curriculum/curriculum.js", "assets/js/app.js"]) {
+    "vendor/jsxgraph/jsxgraphcore.js", "curriculum/curriculum.js", "assets/js/app.js", "assets/icons/favicon.svg"]) {
     if (!html.includes(up + need)) E(f, `missing reference: ${up + need}`);
   }
   if (!/<main class="lesson">/.test(html)) E(f, 'missing <main class="lesson">');

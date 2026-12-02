@@ -53,6 +53,8 @@
     return n;
   }
   const ICON = {
+    // the logo: π in a circle (assets/icons/favicon.svg is the same drawing)
+    logo: '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="16" cy="16" r="13" stroke-width="1.8"/><path d="M9 12.2c1-1.4 2.3-1.9 4.2-1.9H23.5M13.6 10.6c0 4.4-.7 8-2.9 11.4M19.4 10.6v9.2c0 1.5.8 2.2 1.9 2.2s1.8-.6 2.2-1.4" stroke-width="2.2"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -112,7 +114,7 @@
       onclick: () => body.classList.toggle("nav-open") });
     const top = el("header", { class: "topbar" },
       menuBtn,
-      el("a", { class: "brand", href: ROOT + "index.html", html: "Mathematics<span class=\"sub\"> <span>·</span> from the basics to the olympiad</span>" }),
+      el("a", { class: "brand", href: ROOT + "index.html", html: ICON.logo + "Mathematics<span class=\"sub\"> <span>·</span> from the basics to the olympiad</span>" }),
       el("div", { class: "spacer" }),
       el("button", { class: "icon-btn", type: "button", "aria-label": "Transfer your progress to another device", title: "Transfer progress (phone ↔ laptop)", html: ICON.sync,
         onclick: () => Sync.run("open") }),

@@ -18,6 +18,8 @@ A mathematics curriculum of lessons that build on each other, in seven levels (f
 | `assets/js/app.js` | page engine: navigation, boxes, answer checking, KaTeX, JSXGraph |
 | `assets/js/sync.js` | progress transfer (QR code / link / code), loaded on demand |
 | `assets/css/main.css` | styles (responsive, dark mode) |
+| `assets/js/tags.js` | explanations of the problem tags (bubble) |
+| `assets/icons/` | the logo as a favicon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) |
 | `docs/AUTHORING.md` | authoring guide: the rules for writing lessons |
 | `docs/CURRICULUM.md` | the design principles of the curriculum |
 | `tools/validate.mjs` | static checks (structure, prerequisite order, KaTeX, problems, links) |
