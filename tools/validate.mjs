@@ -21,6 +21,17 @@ const W = (f, m) => warns.push(`${f}: ${m}`);
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(join(ROOT, "curriculum/curriculum.js"), "utf8"), ctx);
 const CUR = ctx.window.CURRICULUM;
+
+// ---- tag explanations (assets/js/tags.js) ----
+const tagCtx = { window: {} };
+const TF = "assets/js/tags.js";
+try { vm.runInNewContext(readFileSync(join(ROOT, TF), "utf8"), tagCtx); } catch (e) { E(TF, `cannot be loaded: ${e.message}`); }
+const TAG_INFO = tagCtx.window.TAG_INFO || {};
+for (const [k, v] of Object.entries(TAG_INFO)) {
+  if (typeof v !== "string" || !v.trim()) E(TF, `empty explanation: “${k}”`);
+  else if (/[$<>]/.test(v)) E(TF, `“${k}”: plain text only (no $…$ math, no HTML): the bubble shows the text as it is`);
+}
+const usedTags = new Set();
 const levelIds = new Set(CUR.levels.map((l) => l.id));
 const strandIds = new Set(CUR.strands.map((s) => s.id));
 const seen = new Map();
@@ -119,6 +130,12 @@ function checkLesson(path) {
       if (!a) E(f, `exercise ${i + 1}: check without data-answer`);
     }
     if (/<ul class="mc">/.test(chunk) && !/data-correct/.test(chunk)) E(f, `exercise ${i + 1}: mc without a correct answer (data-correct)`);
+    // every tag needs an explanation (the bubble shown on hover/tap) in assets/js/tags.js
+    const tag = (ex.slice(0, ex.indexOf(">")).match(/data-tag="([^"]*)"/) || [])[1];
+    if (tag != null) {
+      usedTags.add(tag);
+      if (!Object.prototype.hasOwnProperty.call(TAG_INFO, tag)) E(f, `exercise ${i + 1}: the tag “${tag}” has no explanation in assets/js/tags.js`);
+    }
   });
   // figure code syntax
   for (const m of html.matchAll(/<script type="text\/geo">([\s\S]*?)<\/script>/g)) {
@@ -142,6 +159,7 @@ if (!targets.length) {
   targets = existsSync(join(ROOT, "lessons")) ? walk(join(ROOT, "lessons")) : [];
 }
 for (const t of targets) checkLesson(t);
+if (!process.argv[2]) for (const k of Object.keys(TAG_INFO)) if (!usedTags.has(k)) W(TF, `explanation for a tag that no lesson uses: “${k}”`);
 
 const ready = CUR.lessons.filter((l) => l.status === "ready").length;
 console.log(`Curriculum: ${CUR.lessons.length} lessons (${ready} ready). Files checked: ${targets.length}.`);

@@ -69,14 +69,14 @@
   const strandColor = (sid) => "var(--s-" + sid + ")";
 
   /* ---------- progress transfer (assets/js/sync.js, loaded on demand) ---------- */
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("could not load: " + src)); document.head.append(s); });
+  }
   const Sync = {
     loaded: null,
-    loadScript(src) {
-      return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("could not load: " + src)); document.head.append(s); });
-    },
     load() {
       // the QR library is optional: if it fails to load, the dialog works without a QR code (with the link)
-      if (!this.loaded) this.loaded = Promise.all([this.loadScript(ROOT + "assets/js/sync.js"), this.loadScript(ROOT + "vendor/qrcode-generator/qrcode.js").catch(() => null)])
+      if (!this.loaded) this.loaded = Promise.all([loadScript(ROOT + "assets/js/sync.js"), loadScript(ROOT + "vendor/qrcode-generator/qrcode.js").catch(() => null)])
         .then(() => { window.MathSync.setup({ root: ROOT, el, isLesson: (id) => lessonById.has(id) }); return window.MathSync; });
       return this.loaded;
     },
@@ -321,6 +321,78 @@
     return alts.some((a) => closeEnough(v, evaluate(a), spec.tol));
   }
 
+  /* ---------- tag explanations ----------
+     The tag chip of a problem (data-tag) becomes a button: hovering over it with the mouse, focusing it with the keyboard,
+     or tapping it shows a bubble that explains the tag. The texts are in assets/js/tags.js (window.TAG_INFO, keyed by the
+     exact tag text), loaded only on pages that have tags. A tag without an explanation stays a plain chip. */
+  const TagTips = {
+    cur: null,      // the open bubble: { chip, tip, pinned }
+    hovered: false, // the mouse is over the open chip or its bubble
+    timer: 0,
+    init(chips) {
+      if (!chips.length) return;
+      loadScript(ROOT + "assets/js/tags.js").then(() => {
+        const info = window.TAG_INFO || {};
+        chips.forEach((chip, i) => { const t = info[chip.textContent]; if (t) this.attach(chip, t, i + 1); });
+        document.documentElement.setAttribute("data-tags", "ready");
+      }).catch((e) => reportError("tags: " + e.message));
+      // close: tap/click elsewhere, Escape; follow the chip on scroll and resize
+      document.addEventListener("pointerdown", (e) => {
+        if (this.cur && !this.cur.chip.contains(e.target) && !this.cur.tip.contains(e.target)) this.hide();
+      }, true);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.cur) this.hide(); });
+      const follow = () => { if (this.cur) this.place(this.cur.chip, this.cur.tip); };
+      window.addEventListener("scroll", follow, { passive: true, capture: true });
+      window.addEventListener("resize", follow);
+    },
+    attach(span, text, n) {
+      const tip = el("span", { class: "tag-tip", role: "tooltip", id: "tag-tip-" + n, hidden: true }, text);
+      const chip = el("button", { type: "button", class: "ex-tag", "aria-describedby": tip.id }, span.textContent);
+      span.replaceWith(chip);
+      chip.after(tip);
+      const isMouse = (e) => e.pointerType === "mouse";
+      const enter = (e) => { if (!isMouse(e)) return; clearTimeout(this.timer); this.hovered = true; if (!this.cur || this.cur.chip !== chip) this.show(chip, tip, false); };
+      const leave = (e) => {
+        if (!isMouse(e)) return;
+        this.hovered = false;
+        clearTimeout(this.timer); // a short delay, so that the pointer can move from the chip onto the bubble
+        this.timer = setTimeout(() => { if (this.cur && this.cur.chip === chip && !this.cur.pinned && !this.hovered) this.hide(); }, 200);
+      };
+      for (const x of [chip, tip]) { x.addEventListener("pointerenter", enter); x.addEventListener("pointerleave", leave); }
+      // click / tap / Enter / Space: pin the bubble open, or close it if it is already pinned
+      chip.addEventListener("click", () => {
+        if (this.cur && this.cur.chip === chip && this.cur.pinned) this.hide();
+        else this.show(chip, tip, true);
+      });
+      chip.addEventListener("focus", () => { if (chip.matches(":focus-visible")) this.show(chip, tip, false); });
+      chip.addEventListener("blur", () => { if (this.cur && this.cur.chip === chip && !this.hovered) this.hide(); });
+    },
+    show(chip, tip, pinned) {
+      if (this.cur && this.cur.chip !== chip) this.hide();
+      tip.hidden = false;
+      chip.classList.add("open");
+      this.cur = { chip, tip, pinned: pinned || (this.cur ? this.cur.pinned : false) };
+      this.place(chip, tip);
+    },
+    hide() {
+      if (!this.cur) return;
+      this.cur.tip.hidden = true;
+      this.cur.chip.classList.remove("open");
+      this.cur = null; this.hovered = false;
+    },
+    // above the chip if there is room below the top bar, otherwise below it; always inside the window
+    place(chip, tip) {
+      const r = chip.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10, m = 8;
+      const top0 = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0) + m;
+      const above = r.top - gap - h >= top0;
+      const left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - m));
+      tip.dataset.side = above ? "above" : "below";
+      tip.style.left = left + "px";
+      tip.style.top = (above ? r.top - gap - h : r.bottom + gap) + "px";
+      tip.style.setProperty("--arrow-x", Math.max(12, Math.min(r.left + r.width / 2 - left, w - 12)) + "px");
+    },
+  };
+
   function buildExercises(root, lessonId) {
     let n = 0;
     for (const ex of $$(".exercise", root)) {
@@ -372,6 +444,7 @@
       }
     }
     for (const dt of $$("details.more", root)) if (!$(":scope > summary", dt)) dt.prepend(el("summary", null, "Details"));
+    TagTips.init($$(".exercise > .ex-head > .ex-tag", root));
   }
 
   /* ---------- KaTeX ---------- */
