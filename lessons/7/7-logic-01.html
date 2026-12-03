@@ -600,6 +600,162 @@
   <details class="hint"><p>Conjecture: the center of the circle is the circumcenter $O$. Compute $OA_1^2$ using the Pythagorean theorem, and compare it with the power of $C$ with respect to the two circles through $H$ centered at the midpoints of $BC$ and $CA$. What is the radical axis of the two circles centered at the midpoints of $BC$ and $CA$?</p></details>
   <details class="solution">
     <p>Let $F_a$, $F_b$, $F_c$ be the midpoints of sides $BC$, $CA$, $AB$; let $\omega_a$, $\omega_b$, $\omega_c$ be the corresponding circles through $H$; and let $O$ and $R$ be the center and radius of the circumcircle. Let $p_\omega(P)$ denote the power of the point $P$ with respect to the circle $\omega$.</p>
+    <figure class="geo" data-bbox="-5.2,6.2,5.2,-3.4" data-axis="false" data-grid="false" data-hint="Drag vertex A. The six highlighted points always stay on the dashed circle centered at O.">
+      <script type="text/geo">
+        const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 14;
+        const nofix = {fixed: true, highlight: false};
+        const B = b.create('point', [-4, 0], {name: 'B', size: 3, color: C.gray, ...nofix, withLabel: false});
+        const Cc = b.create('point', [4, 0], {name: 'C', size: 3, color: C.gray, ...nofix, withLabel: false});
+        const A = b.create('point', [-1.2, 5.2], {name: 'A', size: 4, withLabel: false});
+        A.on('drag', () => {
+          const x = Math.min(4.9, Math.max(-4.9, A.X())), y = Math.min(5.4, Math.max(0.2, A.Y()));
+          if (x !== A.X() || y !== A.Y()) A.setPositionDirectly(JXG.COORDS_BY_USER, [x, y]);
+        });
+        const px = (n) => n / b.unitX, py = (n) => n / b.unitY;
+        const G = () => {
+          const P = {A: [A.X(), A.Y()], B: [-4, 0], C: [4, 0]};
+          const [ax, ay] = P.A;
+          const ox = 0, oy = (ax * ax + ay * ay - 16) / (2 * ay);
+          const H = [ax - 2 * ox, ay - 2 * oy];
+          const ok = ay > 0 && Math.abs(ax) < 4 && ax * ax + ay * ay > 16;
+          const side = (p, q, v) => {
+            const F = [(P[p][0] + P[q][0]) / 2, (P[p][1] + P[q][1]) / 2];
+            const L = Math.hypot(P[q][0] - P[p][0], P[q][1] - P[p][1]);
+            const u = [(P[q][0] - P[p][0]) / L, (P[q][1] - P[p][1]) / L];
+            let n = [-u[1], u[0]];
+            if (n[0] * (P[v][0] - F[0]) + n[1] * (P[v][1] - F[1]) > 0) n = [-n[0], -n[1]];
+            const r = Math.hypot(F[0] - H[0], F[1] - H[1]);
+            return {F, u, n, r, X1: [F[0] - r * u[0], F[1] - r * u[1]], X2: [F[0] + r * u[0], F[1] + r * u[1]]};
+          };
+          return {ok, O: [ox, oy], H, a: side('B', 'C', 'A'), b: side('C', 'A', 'B'), c: side('A', 'B', 'C')};
+        };
+        const vis = () => G().ok;
+        const nan = (f) => () => (G().ok ? f(G()) : NaN);
+        const pt = (fx, fy, col, size) => b.create('point', [nan(fx), nan(fy)], {size, color: col, withLabel: false, ...nofix});
+        const lbl = (fx, fy, html, col) => b.create('text', [nan(fx), nan(fy), html],
+          {fontSize: fs, strokeColor: col, anchorX: 'middle', anchorY: 'middle', ...nofix, visible: vis});
+        // the triangle
+        b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.04, ...nofix, vertices: {visible: false},
+          borders: {strokeColor: C.fg, strokeWidth: 2, ...nofix}});
+        const vlab = (P, nm, col) => b.create('text', [() => {
+          const gx = A.X() / 3, gy = A.Y() / 3, dx = P.X() - gx, dy = P.Y() - gy, l = Math.hypot(dx, dy);
+          return P.X() + px(15) * dx / l; }, () => {
+          const gx = A.X() / 3, gy = A.Y() / 3, dx = P.X() - gx, dy = P.Y() - gy, l = Math.hypot(dx, dy);
+          return P.Y() + py(15) * dy / l; }, nm], {fontSize: fs, strokeColor: col, anchorX: 'middle', anchorY: 'middle', ...nofix});
+        vlab(A, 'A', C.fg); vlab(B, 'B', C.fg); vlab(Cc, 'C', C.fg);
+        // the altitude from C = the radical axis of ω_a and ω_b
+        const footC = () => {
+          const ux = A.X() + 4, uy = A.Y(), t = 8 * ux / (ux * ux + uy * uy);
+          return [-4 + t * ux, t * uy];
+        };
+        b.create('segment', [[4, 0], [nan(() => 4 + 1.18 * (footC()[0] - 4)), nan(() => 1.18 * footC()[1])]],
+          {strokeColor: C.gray, strokeWidth: 1.2, dash: 2, ...nofix, visible: vis});
+        // the three circles
+        const circ = (k, col) => {
+          const F = pt((g) => g[k].F[0], (g) => g[k].F[1], col, 2.5);
+          b.create('circle', [F, () => (G().ok ? G()[k].r : NaN)], {strokeColor: col, strokeWidth: 1.6, ...nofix, visible: vis});
+          return F;
+        };
+        const Fa = circ('a', C.blue), Fb = circ('b', C.red), Fc = circ('c', C.green);
+        // the circle through the six points
+        const O = pt((g) => g.O[0], (g) => g.O[1], C.orange, 2.5);
+        const rho = () => { const g = G(); return Math.hypot(g.a.X1[0] - g.O[0], g.a.X1[1] - g.O[1]); };
+        b.create('circle', [O, () => (G().ok ? rho() : NaN)], {strokeColor: C.orange, strokeWidth: 2, dash: 3, ...nofix, visible: vis});
+        // the right triangle of Lemma 1: O, F_a, A_1
+        b.create('segment', [O, Fa], {strokeColor: C.gray, strokeWidth: 1.2, ...nofix, visible: vis});
+        const A1 = pt((g) => g.a.X1[0], (g) => g.a.X1[1], C.blue, 3);
+        b.create('segment', [O, A1], {strokeColor: C.gray, strokeWidth: 1.2, ...nofix, visible: vis});
+        const sq = b.create('curve', [[0], [0]], {strokeColor: C.gray, strokeWidth: 1.2, ...nofix, visible: vis});
+        sq.updateDataArray = function () { this.dataX = [-px(9), -px(9), 0]; this.dataY = [0, py(9), py(9)]; };
+        const Hp = pt((g) => g.H[0], (g) => g.H[1], C.fg, 2.5);
+        b.create('segment', [Fa, Hp], {strokeColor: C.blue, strokeWidth: 1.2, dash: 2, ...nofix, visible: vis});
+        // the six intersection points and their labels
+        const six = [['a', 'X1', 'A<sub>1</sub>', C.blue, -1], ['a', 'X2', 'A<sub>2</sub>', C.blue, 1],
+                     ['b', 'X1', 'B<sub>1</sub>', C.red, -1], ['b', 'X2', 'B<sub>2</sub>', C.red, 1],
+                     ['c', 'X1', 'C<sub>1</sub>', C.green, -1], ['c', 'X2', 'C<sub>2</sub>', C.green, 1]];
+        // on ω_b, B_1 is the point nearer C and B_2 the one nearer A; on ω_c, C_1 is nearer A and C_2 nearer B
+        const soff = (g, k, w, sg, i) => g[k][w][i] + (i ? py(14) : px(14)) * (0.75 * sg * g[k].u[i] + 0.8 * g[k].n[i]);
+        for (const [k, w, nm, col, sg] of six) {
+          if (!(k === 'a' && w === 'X1')) pt((g) => g[k][w][0], (g) => g[k][w][1], col, 3);
+          const off = (g, i) => soff(g, k, w, sg, i);
+          lbl((g) => off(g, 0), (g) => off(g, 1), nm, col);
+        }
+        // label placement: of the candidate positions, the one farthest from the lines, points and labels
+        const obst = (g) => {
+          const a = [A.X(), A.Y()], fc = footC(), alt = [4 + 1.18 * (fc[0] - 4), 1.18 * fc[1]];
+          return {
+            segs: [[a, [-4, 0]], [[-4, 0], [4, 0]], [[4, 0], a], [g.O, g.a.F], [g.O, g.a.X1], [g.a.F, g.H], [[4, 0], alt],
+                   [[-px(9), 0], [-px(9), py(9)]], [[-px(9), py(9)], [0, py(9)]]],
+            circs: [[g.a.F, g.a.r], [g.b.F, g.b.r], [g.c.F, g.c.r], [g.O, rho()]],
+            pts: [a, [-4, 0], [4, 0], g.H, g.O, g.a.F, g.b.F, g.c.F, ...['a', 'b', 'c'].flatMap((k) => [g[k].X1, g[k].X2])],
+            labs: six.map(([k, w, , , sg]) => [soff(g, k, w, sg, 0), soff(g, k, w, sg, 1)])};
+        };
+        const clear = (o, q, hw, hh) => {
+          const s = b.unitX, t = b.unitY, X = q[0] * s, Y = q[1] * t;
+          const dr = (x, y) => Math.hypot(Math.max(Math.abs(x - X) - hw, 0), Math.max(Math.abs(y - Y) - hh, 0));
+          const cut = (x0, y0, dx, dy) => {
+            let t0 = 0, t1 = 1;
+            for (const [pp, qq] of [[-dx, x0 - X + hw], [dx, X + hw - x0], [-dy, y0 - Y + hh], [dy, Y + hh - y0]]) {
+              if (pp === 0) { if (qq < 0) return false; continue; }
+              const r = qq / pp;
+              if (pp < 0) { if (r > t1) return false; t0 = Math.max(t0, r); } else { if (r < t0) return false; t1 = Math.min(t1, r); }
+            }
+            return true;
+          };
+          let m = Infinity;
+          for (const [p, r] of o.circs) {
+            const cx = p[0] * s, cy = p[1] * t, R = r * s, dmin = dr(cx, cy);
+            const dmax = Math.hypot(Math.abs(cx - X) + hw, Math.abs(cy - Y) + hh);
+            m = Math.min(m, R < dmin ? dmin - R : R > dmax ? R - dmax : 0);
+          }
+          for (const p of o.pts) m = Math.min(m, dr(p[0] * s, p[1] * t) - 3);
+          for (const p of o.labs) m = Math.min(m, dr(p[0] * s, p[1] * t) - 9);
+          for (const [p, e] of o.segs) {
+            const x0 = p[0] * s, y0 = p[1] * t, dx = e[0] * s - x0, dy = e[1] * t - y0;
+            if (cut(x0, y0, dx, dy)) return 0;
+            m = Math.min(m, dr(x0, y0), dr(x0 + dx, y0 + dy));
+            for (const [cx, cy] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]]) {
+              const wx = X + cx - x0, wy = Y + cy - y0, h = Math.max(0, Math.min(1, (wx * dx + wy * dy) / (dx * dx + dy * dy)));
+              m = Math.min(m, Math.hypot(wx - h * dx, wy - h * dy));
+            }
+          }
+          return Math.max(m, 0);
+        };
+        const place = (g, P, ds, dirs, hw, hh) => {
+          const o = obst(g);
+          let best = -Infinity, at = P;
+          for (const d of ds) for (const [dx, dy, bonus] of dirs) {
+            const q = [P[0] + px(d) * dx, P[1] + py(d) * dy];
+            const c = Math.min(clear(o, q, hw, hh), 2.5) + bonus - 0.1 * (d - ds[0]);
+            if (c > best) { best = c; at = q; }
+          }
+          return at;
+        };
+        const ring = (e, k) => [...Array(k).keys()].map((i) => {
+          const t = Math.atan2(e[1], e[0]) + 2 * Math.PI * i / k, j = Math.min(i, k - i);
+          return [Math.cos(t), Math.sin(t), j === 0 ? 0.8 : j === 1 ? 0.3 : 0];
+        });
+        const flab = (k, nm, col) => {
+          const pos = (g) => place(g, g[k].F, [16, 19, 22, 25], ring(g[k].n, 8), 0.5 * fs, 0.52 * fs);
+          lbl((g) => pos(g)[0], (g) => pos(g)[1], nm, col);
+        };
+        flab('a', 'F<sub>a</sub>', C.blue); flab('b', 'F<sub>b</sub>', C.red); flab('c', 'F<sub>c</sub>', C.green);
+        const wlab = (k, nm, col) => {
+          const pos = (g, i) => { const t = Math.atan2(g[k].n[1], g[k].n[0]) + 0.6, e = [Math.cos(t), Math.sin(t)];
+            return g[k].F[i] + (g[k].r + (i ? py(12) : px(12))) * e[i]; };
+          lbl((g) => pos(g, 0), (g) => pos(g, 1), nm, col);
+        };
+        wlab('a', 'ω<sub>a</sub>', C.blue); wlab('b', 'ω<sub>b</sub>', C.red); wlab('c', 'ω<sub>c</sub>', C.green);
+        // labels of H and O: the freest of 16 directions
+        const hring = ring([1, 0], 16).map(([x, y]) => [x, y, 0]);
+        const hpos = (g) => place(g, g.H, [13, 15, 17, 19, 21, 23, 25], hring, 0.35 * fs, 0.4 * fs);
+        const opos = (g) => place(g, g.O, [13, 16, 19], hring, 0.35 * fs, 0.4 * fs);
+        lbl((g) => hpos(g)[0], (g) => hpos(g)[1], 'H', C.fg);
+        lbl((g) => opos(g)[0], (g) => opos(g)[1], 'O', C.orange);
+        b.create('text', [-5, -1.6, () => (G().ok ? '' : 'The triangle is not acute!')], {fontSize: fs, strokeColor: C.red, ...nofix});
+      </script>
+      <figcaption>The circles $\omega_a$ (blue), $\omega_b$ (red), and $\omega_c$ (green) are centered at the midpoints of the sides, and all three pass through $H$ (the blue dashed segment $F_aH$ is a radius of $\omega_a$). The gray right triangle $OF_aA_1$ belongs to Lemma 1, and the gray dashed altitude from $C$ is the radical axis of $\omega_a$ and $\omega_b$ (Lemma 2). The six intersection points always lie on the orange dashed circle centered at $O$.</figcaption>
+    </figure>
     <p><strong>Lemma 1.</strong> $OA_1^2 = OA_2^2 = R^2 - p_{\omega_a}(C)$, and likewise $OB_1^2 = OB_2^2 = R^2 - p_{\omega_b}(C)$.</p>
     <p><em>Proof.</em> $OF_a \perp BC$, and $A_1$ lies on the line $BC$, so by the Pythagorean theorem $OA_1^2 = OF_a^2 + F_aA_1^2 = OF_a^2 + F_aH^2$. Also by the Pythagorean theorem, $OF_a^2 = OC^2 - F_aC^2 = R^2 - F_aC^2$. Hence</p>
     $$\begin{aligned} OA_1^2 &= R^2 - \bigl(F_aC^2 - F_aH^2\bigr) \\ &= R^2 - p_{\omega_a}(C), \end{aligned}$$
