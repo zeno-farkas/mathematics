@@ -456,6 +456,91 @@ The next two theorems follow immediately from these two equalities.</p>
   <p>Every point of the unit circle has the form $(\cos t,\,\sin t)$, and those different from $(-1,\,0)$ can be written with a $t$ for which $\cos t \ne -1$, that is, for which $u = \tan\frac t2$ is defined. By the two directions above, the coordinates of the point are rational if and only if $u$ is rational. The triple is the relation $\cos^2 t + \sin^2 t = 1$ multiplied by $(q^2 + p^2)^2$.</p>
 </div>
 <p>For example, $u = \frac12$ gives the triple $(3,\,4,\,5)$, $u = \frac23$ gives $(5,\,12,\,13)$, and $u = \frac14$ gives $(15,\,8,\,17)$.</p>
+<figure class="geo small" data-bbox="-1.55,1.6,1.65,-2.7" data-hint="Drag point P along the circle, or pick a value of u with the buttons.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const fs = 14;
+    b.create('arrow', [[-1.45, 0], [1.55, 0]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('arrow', [[0, -1.2], [0, 1.55]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('text', [1.5, -0.1, 'x'], {fontSize: fs, strokeColor: C.muted, anchorX: 'right', anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
+    b.create('text', [0.07, 1.5, 'y'], {fontSize: fs, strokeColor: C.muted, anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
+    const O = b.create('point', [0, 0], {name: '', size: 2, color: C.gray, ...nofix});
+    const E = b.create('point', [-1, 0], {name: '', size: 3, color: C.fg, ...nofix});
+    const X = b.create('point', [1, 0], {visible: false, fixed: true});
+    const circ = b.create('circle', [O, 1], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix});
+    const P = b.create('glider', [0.6, 0.8, circ], {name: '', size: 5, color: C.blue});
+    b.create('polygon', [O, E, P], {fillColor: C.green, fillOpacity: 0.1, borders: {visible: false}, vertices: {visible: false}, ...nofix});
+    b.create('segment', [O, E], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [O, P], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    // line EP: starts at E, extends past P and past the y-axis, but does not run into the text
+    const lam = () => {
+      const dx = P.X() + 1, dy = P.Y();
+      let l = 1.15 * Math.max(1, dx > 1e-9 ? 1 / dx : 1e9);
+      if (dy > 1e-9) l = Math.min(l, 1.55 / dy);
+      if (dy < -1e-9) l = Math.min(l, 1.12 / -dy);
+      return Math.max(l, 1);
+    };
+    b.create('segment', [E, [() => -1 + lam() * (P.X() + 1), () => lam() * P.Y()]], {strokeColor: C.orange, strokeWidth: 2, ...nofix});
+    const u = () => P.Y() / (P.X() + 1);
+    const ok = () => P.X() + 1 > 1e-3;
+    const U = b.create('point', [0, () => u()], {name: '', size: 4, color: C.red, visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.03, ...nofix});
+    b.create('text', [-0.1, () => u() + (u() >= 0 ? 0.03 : -0.03), '(0, <i>u</i>)'],
+      {fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: () => (u() >= 0 ? 'bottom' : 'top'), visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.2, ...nofix});
+    const ang = {name: '', fillOpacity: 0.2, withLabel: false, ...nofix};
+    b.create('nonreflexangle', [X, O, P], {...ang, radius: 0.22, fillColor: C.blue, strokeColor: C.blue});
+    b.create('nonreflexangle', [O, E, P], {...ang, radius: 0.3, fillColor: C.purple, strokeColor: C.purple});
+    b.create('nonreflexangle', [E, P, O], {...ang, radius: 0.22, fillColor: C.purple, strokeColor: C.purple});
+    // angle labels along the angle bisectors
+    const t = () => Math.atan2(P.Y(), P.X());
+    const sg = () => (t() >= 0 ? 1 : -1);
+    const it = (s) => '<i>' + s + '</i>';
+    b.create('text', [() => 0.36 * Math.cos(t() / 2), () => 0.36 * Math.sin(t() / 2), it('t')],
+      {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.3, ...nofix});
+    b.create('text', [() => -1 + 0.55 * Math.cos(t() / 4), () => 0.55 * Math.sin(t() / 4), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5, ...nofix});
+    // at P: bisector of directions PE and PO
+    const bis = () => {
+      const a1 = Math.atan2(-P.Y(), -1 - P.X()), a2 = Math.atan2(-P.Y(), -P.X());
+      return Math.atan2(Math.sin(a1) + Math.sin(a2), Math.cos(a1) + Math.cos(a2));
+    };
+    const far = () => Math.abs(P.X() + 0.35 * Math.cos(bis()) + 1 - 0.55 * Math.cos(t() / 4)) > 0.26 ||
+      Math.abs(P.Y() + 0.35 * Math.sin(bis()) - 0.55 * Math.sin(t() / 4)) > 0.2;
+    b.create('text', [() => P.X() + 0.35 * Math.cos(bis()), () => P.Y() + 0.35 * Math.sin(bis()), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5 && Math.abs(t()) < 2.6 && far(), ...nofix});
+    // the labels of OE and E go on the side away from the triangle
+    b.create('text', [-0.5, () => -sg() * 0.04, '1'], {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    b.create('text', [() => P.X() / 2 + sg() * 0.09 * P.Y(), () => P.Y() / 2 - sg() * 0.09 * P.X(), '1'],
+      {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.6 && Math.abs(t()) < 2.3, ...nofix});
+    b.create('text', [-1.06, () => -sg() * 0.06, 'E'], {fontSize: fs, strokeColor: C.fg, anchorX: 'right', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    b.create('text', [0.05, () => -sg() * 0.04, 'O'], {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    // label of P turned away from the radius so that it does not fall on line EP
+    const pa = () => t() + sg() * 0.65;
+    b.create('text', [() => P.X() + 0.15 * Math.cos(pa()), () => P.Y() + 0.15 * Math.sin(pa()), 'P'], {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', ...nofix});
+    // readouts
+    const fmt = (v, d) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('-', '−');
+    const PRE = [[1, 2, '3/5', '4/5', '(3, 4, 5)'], [2, 3, '5/13', '12/13', '(5, 12, 13)'], [1, 4, '15/17', '8/17', '(15, 8, 17)']];
+    const pre = () => PRE.find((q) => ok() && Math.abs(u() - q[0] / q[1]) < 1e-6);
+    const T = {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: 'middle', ...nofix};
+    const x0 = -1.5;
+    b.create('text', [x0, -1.32, () => it('t') + ' = ' + fmt(t() * 180 / Math.PI, 1) + '°, ' +
+      (ok() ? it('u') + ' = tan(' + it('t') + '/2) = ' + fmt(u(), 3) : it('u') + ' undefined')], T);
+    b.create('text', [x0, -1.6, () => {
+      const q = pre();
+      return q ? 'P(' + q[2] + ', ' + q[3] + '), triple: ' + q[4] : 'P(' + fmt(P.X(), 3) + ', ' + fmt(P.Y(), 3) + ')';
+    }], {...T, strokeColor: C.blue});
+    b.create('text', [x0, -1.88, () => '(1 − ' + it('u') + '²)/(1 + ' + it('u') + '²) = ' +
+      (ok() ? fmt((1 - u() * u()) / (1 + u() * u()), 3) : '–')], T);
+    b.create('text', [x0, -2.16, () => '2' + it('u') + '/(1 + ' + it('u') + '²) = ' +
+      (ok() ? fmt(2 * u() / (1 + u() * u()), 3) : '–')], T);
+    const go = (p, q) => { const v = p / q; P.moveTo([(1 - v * v) / (1 + v * v), 2 * v / (1 + v * v)]); b.update(); };
+    PRE.forEach((q, i) => {
+      const e = b.create('button', [x0 + i * 1.02, -2.5, it('u') + ' = ' + q[0] + '/' + q[1], () => go(q[0], q[1])],
+        {fixed: true, fontSize: fs});
+      if (e.rendNodeButton) e.rendNodeButton.className = 'btn';
+    });
+  </script>
+  <figcaption>The line joining the point $P(\cos t,\,\sin t)$ of the unit circle to the fixed point $E(-1,\,0)$ meets the $y$-axis at $(0,\,u)$, so $u$ is the slope of line $EP$. Triangle $OEP$ is isosceles ($OE = OP = 1$), and its two equal base angles together make up the exterior angle $t$, so each of them is $\frac t2$, and therefore $u = \tan\frac t2$. The values of the two formulas always match the coordinates of $P$. As $P$ approaches $E$, line $EP$ tends to vertical and $|u|$ grows without bound: no $u$ belongs to the point $(-1,\,0)$.</figcaption>
+</figure>
 
 <div class="box example" data-title="extrema of a rational function without derivatives">
   <p><strong>Problem.</strong> What are the largest and smallest values of the function

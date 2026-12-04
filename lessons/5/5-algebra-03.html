@@ -627,7 +627,66 @@ The last one is the <em>change of base</em> formula; a special case of it is $\l
   <p><strong>$k = 4$:</strong> $D = 0$, and the double root is $x = \frac{k - 2}{2} = 1 \gt -1$. One solution.</p>
   <p><strong>$k \gt 4$:</strong> $D \gt 0$, two distinct roots; their product is $1 \gt 0$ and their sum is $k - 2 \gt 0$, so both are positive, and hence both are greater than $-1$. Two solutions.</p>
   <p><strong>$k \lt 0$:</strong> $D = k(k - 4) \gt 0$, two distinct roots; their product is $1$ and their sum is $k - 2 \lt -2$, so both are negative. Their product is $1$ and they are not equal, so one of them has absolute value less than $1$ and the other greater than $1$ (if both had $\abs{x} \le 1$ or both had $\abs{x} \ge 1$, the product could equal $1$ only for $x_1 = x_2 = -1$, but then the sum would be $-2$, that is, $k = 0$). So exactly one root lies in the interval $\intoo{-1}{0}$. One solution.</p>
-  <p><strong>Summing up:</strong> for $k \lt 0$ or $k = 4$ there is $1$ solution; for $0 \le k \lt 4$ there is no solution; for $k \gt 4$ there are $2$ solutions.</p></details>
+  <p><strong>Summing up:</strong> for $k \lt 0$ or $k = 4$ there is $1$ solution; for $0 \le k \lt 4$ there is no solution; for $k \gt 4$ there are $2$ solutions.</p>
+  <figure class="geo" data-bbox="-3.6,15.5,4.2,-2.2" data-keepaspect="false" data-ratio="1" data-axis="true" data-hint="Adjust the slider k. Watch how many points the line y = kx through the origin has in common with the solid branch of the parabola over x > −1.">
+    <script type="text/geo">
+      const fx = {fixed: true, highlight: false};
+      b.defaultAxes.x.defaultTicks.setAttribute({label: {offset: [0, -8]}});
+      const sk = b.create('slider', [[-2.75, 14.5], [-0.85, 14.5], [-4, -1, 5]], {name: 'k', withLabel: false, snapWidth: 0.5, withTicks: false});
+      const K = () => Math.round(sk.Value() * 2) / 2;
+      const fmt = (v) => { const r = Math.round(v * 100) / 100; return String(Object.is(r, -0) ? 0 : r).replace('-', '−'); };
+      b.create('text', [-2.75, 13.3, () => 'k = ' + fmt(K())], {...fx, fontSize: 15, anchorY: 'middle'});
+      b.create('text', [-2.75, 12.1, 'y = kx'], {...fx, strokeColor: C.orange, fontSize: 15, anchorY: 'middle'});
+      const P = (x) => (x + 1) * (x + 1);
+      b.create('functiongraph', [P, -3.6, -1], {...fx, strokeColor: C.blue, strokeWidth: 1.5, strokeOpacity: 0.55, dash: 2});
+      b.create('functiongraph', [P, -1, 4.2], {...fx, strokeColor: C.blue, strokeWidth: 3});
+      b.create('text', [2.45, 14, 'y = (x + 1)²'], {...fx, strokeColor: C.blue, fontSize: 15, anchorX: 'right', anchorY: 'middle'});
+      b.create('line', [[0, 0], [1, () => K()]], {...fx, strokeColor: C.orange, strokeWidth: 2.5});
+      const roots = () => {
+        const k = K(), D = k * (k - 4);
+        if (k === 0 || D < 0) return [];
+        const s = Math.sqrt(D);
+        return D === 0 ? [(k - 2) / 2] : [(k - 2 - s) / 2, (k - 2 + s) / 2];
+      };
+      for (let i = 0; i < 2; i++) {
+        const X = () => { const r = roots(); return i < r.length ? r[i] : NaN; };
+        b.create('point', [X, () => P(X())], {...fx, name: '', size: 4, color: C.red, visible: () => X() > -1});
+        b.create('point', [X, () => P(X())], {...fx, name: '', size: 4, fillColor: C.bg, strokeColor: C.muted, visible: () => X() <= -1});
+      }
+      b.create('point', [-1, 0], {...fx, name: '', size: 4, fillColor: C.bg, strokeColor: C.blue});
+      const fig = b.containerObj.closest('figure');
+      let panel = fig.querySelector('.lgk-panel');
+      if (!panel) { panel = document.createElement('div'); panel.className = 'lgk-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+      panel.style.cssText = 'margin:.6rem auto .2rem;max-width:32rem;text-align:left;line-height:1.6;';
+      const ap = (v) => (Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? '= ' : '≈ ') + fmt(v);
+      let last = null;
+      const render = () => {
+        const k = K();
+        if (k === last) return;
+        last = k;
+        const c = 2 - k;
+        const lin = c === 0 ? '' : (c > 0 ? ' + ' : ' − ') + (Math.abs(c) === 1 ? '' : fmt(Math.abs(c))) + '<i>x</i>';
+        let h = '<div><i>k</i> = ' + fmt(k) + ': &nbsp;<i>x</i>²' + lin + ' + 1 = 0, &nbsp;<span style="white-space:nowrap"><i>D</i> = <i>k</i>(<i>k</i> − 4) = ' + fmt(k * (k - 4)) + '</span></div>';
+        const r = roots();
+        let n = 0;
+        if (k === 0) h += '<div>log(0 · <i>x</i>) is not defined; the double root <i>x</i> = −1 does not satisfy <i>x</i> &gt; −1 either.</div>';
+        else if (!r.length) h += '<div>No real root: the line does not meet the parabola.</div>';
+        else {
+          const parts = r.map((x, j) => {
+            const nm = r.length === 1 ? '<i>x</i>' : '<i>x</i><sub>' + (j + 1) + '</sub>';
+            if (x > -1) { n++; return '<span style="white-space:nowrap;color:' + C.red + '">' + nm + ' ' + ap(x) + ' &gt; −1 ✓</span>'; }
+            return '<span style="white-space:nowrap;color:' + C.muted + '">' + nm + ' ' + ap(x) + ' &lt; −1, excluded</span>';
+          });
+          h += '<div>' + parts.join('; &nbsp;') + (r.length === 1 ? ' (point of tangency)' : '') + '</div>';
+        }
+        h += '<div><strong>Number of solutions: ' + n + '</strong></div>';
+        panel.innerHTML = h;
+      };
+      render();
+      b.on('update', render);
+    </script>
+    <figcaption>The solutions are the intersection points of the line $y = kx$ (orange) with the branch of the parabola $y = (x + 1)^2$ over $x \gt -1$ (blue). For $k \lt 0$ there is exactly one intersection point, above the interval $\intoo{-1}{0}$; for $0 \le k \lt 4$ there is none; for $k = 4$ the line is tangent to the parabola at $(1,\,4)$; for $k \gt 4$ there are two intersection points.</figcaption>
+  </figure></details>
 </div>
 
 <div class="box summary">
