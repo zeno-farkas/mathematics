@@ -501,6 +501,123 @@ and adding the two gives $f(u')+f(v')\le f(u)+f(v)$.</p>
 
 <details class="more"><summary>Going further: the equal variable ($n-1$ EV) principle</summary>
   <p>In many symmetric inequalities the extreme position is not the one where all the variables are equal, but one where $n-1$ variables are equal (or one variable is $0$). One reason for this is easy to see for three variables. Fix the sum $p=a+b+c$ and the value $q=ab+bc+ca$ of the nonnegative variables $a$, $b$, $c$, and ask which values $r=abc$ can take. The three numbers are the roots of the equation $t^3-pt^2+qt-r=0$, that is, the horizontal line $y=r$ meets the graph of the function $P(t)=t^3-pt^2+qt$ at these points. If they are not all equal, $P$ has a local maximum at some $t_1$ and a local minimum at some $t_2\gt t_1$. There are three intersection points (counted with multiplicity) if and only if $P(t_2)\le r\le P(t_1)$. For negative $t$ we have $P(t)\lt0$, so the nonnegativity of the roots means $r\ge0$. At the endpoints of the interval of possible values of $r$, the line is tangent to the graph: for $r=P(t_1)$ there is a double root at $t_1$, so the two smaller variables are equal; for $r=P(t_2)$ the two larger ones are equal; for $r=0$ one variable is $0$.</p>
+  <figure class="geo" data-bbox="-0.55,1.55,3.25,-0.95" data-hint="Drag the q slider and the blue point r on the y-axis; r snaps to the endpoints of the green band and to 0.">
+    <script type="text/geo">
+      const fx = {fixed: true, highlight: false};
+      const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 15;
+      b.create('arrow', [[-0.5, 0], [3.2, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('arrow', [[0, -0.6], [0, 1.5]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('text', [3.12, -0.1, '<i>t</i>'], {...fx, fontSize: fs, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+      b.create('text', [-0.1, 1.45, '<i>y</i>'], {...fx, fontSize: fs, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+      const sq = b.create('slider', [[0.2, -0.82], [1.4, -0.82], [2, 2.1, 2.9]], {name: 'q', snapWidth: 0.01, withTicks: false, withLabel: false, size: narrow ? 6 : 7});
+      const q = () => sq.Value();
+      b.create('text', [1.55, -0.82, () => '<i>q</i> = ' + q().toFixed(2)], {...fx, fontSize: fs, anchorX: 'left', anchorY: 'middle'});
+      const P = (t) => t * t * t - 3 * t * t + q() * t;
+      const m = () => Math.sqrt(Math.max(0, 1 - q() / 3));
+      const t1 = () => 1 - m(), t2 = () => 1 + m();
+      const P1 = () => q() - 2 + 2 * Math.pow(m(), 3), P2 = () => q() - 2 - 2 * Math.pow(m(), 3);
+      const lo = () => Math.max(P2(), 0), hi = () => P1();
+      b.create('functiongraph', [P, -0.55, 3.25], {...fx, strokeColor: C.fg, strokeWidth: 2.5});
+      b.create('text', [2.6, 1.3, '<i>y</i> = <i>P</i>(<i>t</i>)'], {...fx, fontSize: fs, anchorX: 'left', anchorY: 'middle'});
+      b.create('segment', [[0, lo], [0, hi]], {...fx, strokeColor: C.green, strokeWidth: 8, strokeOpacity: 0.55, lineCap: 'round'});
+      const dsh = {...fx, strokeColor: C.muted, dash: 2, strokeWidth: 1};
+      b.create('segment', [[0, P1], [t1, P1]], dsh);
+      b.create('segment', [[0, P2], [t2, P2]], {...dsh, visible: () => P2() > 0});
+      b.create('point', [t1, P1], {...fx, name: '', size: 2.5, strokeColor: C.muted, fillColor: C.muted});
+      b.create('point', [t2, P2], {...fx, name: '', size: 2.5, strokeColor: C.muted, fillColor: C.muted});
+      b.create('text', [t1, () => P1() + 7 / b.unitY, '<i>t</i><sub>1</sub>'], {...fx, fontSize: fs, strokeColor: C.muted, anchorX: 'middle', anchorY: 'bottom'});
+      // if P(t2) < 0 the t2 label would touch the axis, so it goes below the point, under the row of the a, b, c labels
+      b.create('text', [t2, () => P2() + 7 / b.unitY, '<i>t</i><sub>2</sub>'], {...fx, fontSize: fs, strokeColor: C.muted, anchorX: 'middle', anchorY: 'bottom', visible: () => P2() >= 0});
+      b.create('text', [t2, () => Math.min(P2() - 5 / b.unitY, -31 / b.unitY), '<i>t</i><sub>2</sub>'], {...fx, fontSize: fs, strokeColor: C.muted, anchorX: 'middle', anchorY: 'top', visible: () => P2() < 0});
+      const R = b.create('point', [0, 0.3], {name: '<i>r</i>', size: 5, color: C.blue, label: {offset: [-18, 14], fontSize: fs, strokeColor: C.blue}});
+      const r = () => R.Y();
+      b.create('line', [[0, r], [1, r]], {...fx, strokeColor: C.blue, strokeWidth: 1.5, straightFirst: true, straightLast: true});
+      const vals = {hi: () => P1(), lo: () => lo(), zero: () => 0};
+      let snapKey = null;
+      R.on('drag', () => {
+        let y = Math.max(-0.5, Math.min(1.05, R.Y()));
+        const c = Object.keys(vals).map((k) => [k, vals[k]()]);
+        let gap = Infinity;
+        for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const g = Math.abs(c[i][1] - c[j][1]); if (g > 1e-9) gap = Math.min(gap, g); }
+        const tol = Math.min(9 / b.unitY, gap / 3);
+        snapKey = null;
+        let best = tol;
+        for (const [k, v] of c) if (Math.abs(y - v) < best) { best = Math.abs(y - v); snapKey = k; }
+        if (snapKey) y = vals[snapKey]();
+        if (R.X() !== 0 || R.Y() !== y) R.moveTo([0, y]);
+        R.label.setAttribute({offset: y < -1e-9 ? [10, -14] : [-18, 14]});
+      });
+      sq.on('drag', () => { if (snapKey) R.moveTo([0, vals[snapKey]()]); });
+      const roots = () => {
+        const Pc = q() - 3, Qc = q() - 2 - r();
+        const D = Qc * Qc / 4 + Pc * Pc * Pc / 27;
+        if (D > 1e-12) { const s = Math.sqrt(D); return [Math.cbrt(-Qc / 2 + s) + Math.cbrt(-Qc / 2 - s) + 1]; }
+        const k = 2 * Math.sqrt(-Pc / 3), arg = Math.max(-1, Math.min(1, (3 * Qc / (2 * Pc)) * Math.sqrt(-3 / Pc))), ph = Math.acos(arg);
+        return [0, 1, 2].map((j) => k * Math.cos(ph / 3 - 2 * Math.PI * j / 3) + 1).sort((u, v) => u - v);
+      };
+      const NM = ['a', 'b', 'c'];
+      for (let i = 0; i < 3; i++) {
+        const has = () => roots().length > i, X = () => (has() ? roots()[i] : 0);
+        const col = () => (X() < -1e-9 ? C.red : C.blue);
+        const vis = () => has();
+        b.create('point', [X, r], {...fx, name: '', size: 3, strokeColor: col, fillColor: col, visible: vis});
+        b.create('segment', [[X, r], [X, 0]], {...dsh, visible: vis});
+        b.create('point', [X, 0], {...fx, name: '', size: 3, strokeColor: col, fillColor: col, visible: vis});
+      }
+      const labs = () => {
+        const z = roots();
+        if (z.length < 3 || r() < -1e-9) return [];
+        const out = [], eq = (u, v) => Math.abs(u - v) < 2e-3;
+        if (eq(z[0], z[1])) { out.push([z[0], 'a = b']); out.push([z[2], 'c']); }
+        else if (eq(z[1], z[2])) { out.push([z[0], 'a']); out.push([z[1], 'b = c']); }
+        else for (let i = 0; i < 3; i++) out.push([z[i], NM[i]]);
+        // keep the labels clear of each other and of the y-axis (distances in pixels)
+        const w = (s) => (s.length > 1 ? 34 : 10) / b.unitX;
+        out[0][0] = Math.max(out[0][0], w(out[0][1]) / 2 + 6 / b.unitX);
+        for (let k = 0; k < 3; k++) for (let i = 0; i + 1 < out.length; i++) {
+          const need = (w(out[i][1]) + w(out[i + 1][1])) / 2 + 6 / b.unitX, d = out[i + 1][0] - out[i][0];
+          if (d < need) { out[i][0] -= (need - d) / 2; out[i + 1][0] += (need - d) / 2; }
+        }
+        return out;
+      };
+      for (let i = 0; i < 3; i++) {
+        const L = () => labs()[i];
+        b.create('text', [() => (L() ? L()[0] : 0), () => -8 / b.unitY, () => (L() ? L()[1].replace(/([abc])/g, '<i>$1</i>') : '')],
+          {...fx, fontSize: fs, strokeColor: C.blue, anchorY: 'top', anchorX: 'middle', visible: () => !!L()});
+      }
+      const fig = b.containerObj.closest('figure');
+      let panel = fig.querySelector('.kar-panel');
+      if (!panel) { panel = document.createElement('div'); panel.className = 'kar-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+      panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.6;font-variant-numeric:tabular-nums;';
+      const fmt = (v) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3).replace('-', '−');
+      const cl = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+      const nw = (s) => '<span style="white-space:nowrap">' + s + '</span>';
+      const it = (s) => '<i>' + s + '</i>';
+      const render = () => {
+        const z = roots(), rr = r(), e = 1e-9;
+        let h = '<div>' + nw(it('q') + ' = ' + q().toFixed(2)) + ', &nbsp;' + nw(cl(C.blue, it('r') + ' = ' + fmt(rr))) + '</div>';
+        h += '<div>' + cl(C.green, 'Possible ' + it('r') + ': ' + nw((P2() > 0 ? it('P') + '(' + it('t') + '<sub>2</sub>) = ' + fmt(P2()) : '0') + ' ≤ ' + it('r')) + ' ' + nw('≤ ' + it('P') + '(' + it('t') + '<sub>1</sub>) = ' + fmt(P1()))) + '</div>';
+        if (z.length === 3) h += '<div>' + z.map((v, i) => nw(cl(v < -e ? C.red : C.blue, it(NM[i]) + ' = ' + fmt(v)))).join(', ') + '</div>';
+        else h += '<div>There is only one real root: ' + nw(it('t') + ' = ' + fmt(z[0])) + '.</div>';
+        const msg = [];
+        if (rr > hi() + e) msg.push(cl(C.red, it('r') + ' &gt; ' + it('P') + '(' + it('t') + '<sub>1</sub>): there are not three real roots.'));
+        else if (rr < P2() - e) msg.push(cl(C.red, it('r') + ' &lt; ' + it('P') + '(' + it('t') + '<sub>2</sub>): there are not three real roots.'));
+        else if (rr < -e) msg.push(cl(C.red, it('r') + ' &lt; 0: the smallest root is negative.'));
+        else {
+          if (Math.abs(rr - P1()) < e) msg.push(it('r') + ' = ' + it('P') + '(' + it('t') + '<sub>1</sub>): double root at ' + it('t') + '<sub>1</sub>, the two smaller variables are equal ' + nw('(' + it('a') + ' = ' + it('b') + ')') + '.');
+          if (Math.abs(rr - P2()) < e) msg.push(it('r') + ' = ' + it('P') + '(' + it('t') + '<sub>2</sub>): double root at ' + it('t') + '<sub>2</sub>, the two larger variables are equal ' + nw('(' + it('b') + ' = ' + it('c') + ')') + '.');
+          if (Math.abs(rr) < e) msg.push(it('r') + ' = 0: one variable is 0 ' + nw('(' + it('a') + ' = 0)') + '.');
+          if (!msg.length) msg.push('Interior position: three distinct positive roots. Drag the point ' + it('r') + ' to one end of the green band!');
+          for (let i = 0; i < msg.length; i++) msg[i] = cl(C.green, msg[i]);
+        }
+        h += '<div>' + msg.join('<br>') + '</div>';
+        panel.innerHTML = h;
+      };
+      render();
+      b.on('update', render);
+    </script>
+    <figcaption>The graph of $P(t)=t^3-3t^2+qt$ ($p=3$). The blue horizontal line is $y=r$; the first coordinates of the intersection points are the roots $a\le b\le c$. The green band on the $y$-axis is the interval of possible values of $r$, $\max(P(t_2),0)\le r\le P(t_1)$. At its endpoints the line is tangent to the graph ($a=b$ or $b=c$), or $r=0$, and then $a=0$. If $q\lt 2.25$, then $P(t_2)\lt0$, and the lower bound is $r=0$.</figcaption>
+  </figure>
   <p>It follows, for example, that for fixed $a+b+c$ and $a^2+b^2+c^2$, the expression $a^3+b^3+c^3=p^3-3pq+3r$ attains its extrema at a position where two variables are equal or one variable is $0$. For general $n$, Vasile Cîrtoaje's “equal variable” theorem gives a similar statement for many expressions of the form $\sum f(x_i)$, with $\sum x_i$ and $\sum x_i^2$ fixed. A discussion of the exact conditions is beyond the scope of this lesson. At a competition the principle mainly helps you find the conjecture: it is worth examining positions of the form $(a,a,\dots,a,b)$.</p>
 </details>
 

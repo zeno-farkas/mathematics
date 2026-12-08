@@ -301,6 +301,38 @@ $$\begin{aligned}
   $$\begin{gathered}m_A = b + c + d = \sigma - a,\\ m_B = \sigma - b,\quad m_C = \sigma - c,\\ m_D = \sigma - d.\end{gathered}$$</p>
   <p><strong>Interpretation.</strong> The map $z \mapsto \sigma - z$ is the point reflection in the point $\frac\sigma2$ (because the midpoint of $z$ and $\sigma - z$ is $\frac\sigma2$). It maps $A$, $B$, $C$, $D$ to $M_A$, $M_B$, $M_C$, $M_D$, respectively, and it is a rigid motion, so the quadrilateral $M_AM_BM_CM_D$ is congruent to the quadrilateral $ABCD$. ∎</p>
   <p><strong>What should we watch out for?</strong> We got a stronger statement for free: the segments $AM_A$, $BM_B$, $CM_C$, $DM_D$ pass through one point, and this point bisects each of them. The secret of success is that the four triangles have a <em>common</em> circumcircle—that was the circle to choose as the unit circle.</p>
+  <figure class="geo" data-bbox="-1.18,1.18,1.86,-1.28" data-hint="Drag the points A, B, C, D along the circle.">
+    <script type="text/geo">
+      const nf = {fixed: true, highlight: false};
+      const O = b.create('point', [0, 0], {name: 'O', fixed: true, size: 2, color: C.fg, label: {offset: [-6, -18]}});
+      const k = b.create('circle', [O, 1], {strokeColor: C.gray, strokeWidth: 1.5, ...nf});
+      const g = (t, n, off) => b.create('glider', [Math.cos(t * Math.PI / 180), Math.sin(t * Math.PI / 180), k], {name: n, label: {offset: off}});
+      const A = g(27.5, 'A', [10, 10]), B = g(91.25, 'B', [-20, -12]), Cq = g(245, 'C', [-22, -12]), D = g(322.5, 'D', [4, -8]);
+      const P = [A, B, Cq, D];
+      const sx = () => A.X() + B.X() + Cq.X() + D.X(), sy = () => A.Y() + B.Y() + Cq.Y() + D.Y();
+      const names = ['M_A', 'M_B', 'M_C', 'M_D'], offs = [[-31, -10], [12, 8], [-36, 14], [10, -14]];
+      const M = P.map((Q, i) => b.create('point', [() => sx() - Q.X(), () => sy() - Q.Y()], {name: names[i], fixed: true, size: 3, color: C.red, label: {offset: offs[i], strokeColor: C.red}}));
+      // altitudes of triangle BCD from B and from D (V vertex, QR opposite side)
+      const alt = (V, Q, R) => {
+        const t = () => { const ux = R.X() - Q.X(), uy = R.Y() - Q.Y(); return ((V.X() - Q.X()) * ux + (V.Y() - Q.Y()) * uy) / (ux * ux + uy * uy); };
+        const F = b.create('point', [() => Q.X() + t() * (R.X() - Q.X()), () => Q.Y() + t() * (R.Y() - Q.Y())], {visible: false, withLabel: false, name: ''});
+        // if the foot lies on the extension of side QR, draw the extension too
+        const G = b.create('point', [() => (t() < 0 ? Q : t() > 1 ? R : F).X(), () => (t() < 0 ? Q : t() > 1 ? R : F).Y()], {visible: false, withLabel: false, name: ''});
+        b.create('segment', [G, F], {strokeColor: C.blue, strokeWidth: 1, dash: 2, ...nf});
+        // shortest segment containing vertex V, foot F and M_A
+        const u = () => { const fx = F.X() - V.X(), fy = F.Y() - V.Y(); return ((M[0].X() - V.X()) * fx + (M[0].Y() - V.Y()) * fy) / (fx * fx + fy * fy); };
+        const E = s => b.create('point', [() => V.X() + s() * (F.X() - V.X()), () => V.Y() + s() * (F.Y() - V.Y())], {visible: false, withLabel: false, name: ''});
+        b.create('segment', [E(() => Math.min(0, u())), E(() => Math.max(1, u()))], {strokeColor: C.orange, strokeWidth: 1.2, dash: 2, ...nf});
+        b.create('nonreflexangle', [Q, F, V], {radius: 0.07, orthoType: 'square', name: '', withLabel: false, strokeColor: C.orange, strokeWidth: 1, fillColor: C.orange, fillOpacity: 0.15, ...nf});
+      };
+      alt(B, Cq, D); alt(D, Cq, B);
+      P.forEach((Q, i) => b.create('segment', [Q, M[i]], {strokeColor: C.gray, strokeWidth: 1, dash: 3, ...nf}));
+      b.create('polygon', P, {fillColor: C.blue, fillOpacity: 0.06, hasInnerPoints: false, highlight: false, borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false}});
+      b.create('polygon', M, {fillColor: C.red, fillOpacity: 0.06, hasInnerPoints: false, highlight: false, borders: {strokeColor: C.red, strokeWidth: 2, highlight: false}});
+      b.create('point', [() => sx() / 2, () => sy() / 2], {name: '', fixed: true, size: 3, color: C.green});
+    </script>
+    <figcaption>The program computes the red points $M_A$, $M_B$, $M_C$, $M_D$ from the formulas $m_A = b + c + d$, $m_B = c + d + a$, $m_C = d + a + b$, $m_D = a + b + c$. The dashed orange lines are the altitudes of triangle $BCD$ from $B$ and from $D$: they really do meet at $M_A$. The gray segments $AM_A$, $BM_B$, $CM_C$, $DM_D$ have a common midpoint, the green point $\frac\sigma2$; the point reflection in it maps the quadrilateral $ABCD$ onto the quadrilateral $M_AM_BM_CM_D$.</figcaption>
+  </figure>
 </div>
 
 <h2>Rotations and Regular Figures</h2>
@@ -765,6 +797,50 @@ and its center is $a + \frac{1+i}{2}(b - a)$. The vertices of a regular $n$-gon 
     <p><em>The twelve points.</em> The rotation $\rho$ increases the angles by $90^\circ$ and maps the midpoints of $KL$, $AK$, $BK$ to the midpoints of $LM$, $BL$, $CL$, then to those of $MN$, $CM$, $DM$, and finally to those of $NK$, $DN$, $AN$. So all twelve midpoints are at distance $r$ from the origin, and their angles are
     $$\begin{gathered}270^\circ,\ 0^\circ,\ 90^\circ,\ 180^\circ;\\ 330^\circ,\ 60^\circ,\ 150^\circ,\ 240^\circ;\\ 120^\circ,\ 210^\circ,\ 300^\circ,\ 30^\circ,\end{gathered}$$
     that is, exactly all the multiples of $30^\circ$, each once. These are the vertices of a regular dodecagon. ∎</p>
+    <figure class="svg small">
+      <svg viewBox="-186 -190 372 380" role="img" aria-label="The equilateral triangles ABK, BCL, CDM, DAN drawn inside the square ABCD; the square KLMN; the twelve midpoints as red dots, and through them the red regular dodecagon about the center of the square">
+      <polygon points="160,0 0,-160 -58.6,58.6" fill="var(--def-soft)" fill-opacity="0.45"/>
+      <polygon points="0,-160 -160,0 58.6,58.6" fill="var(--def-soft)" fill-opacity="0.45"/>
+      <polygon points="-160,0 0,160 58.6,-58.6" fill="var(--def-soft)" fill-opacity="0.45"/>
+      <polygon points="0,160 160,0 -58.6,-58.6" fill="var(--def-soft)" fill-opacity="0.45"/>
+      <polyline points="160,0 -58.6,58.6 0,-160" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polyline points="0,-160 58.6,58.6 -160,0" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polyline points="-160,0 58.6,-58.6 0,160" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polyline points="0,160 -58.6,-58.6 160,0" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="160,0 0,-160 -160,0 0,160" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="-58.6,58.6 58.6,58.6 58.6,-58.6 -58.6,-58.6" fill="none" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polygon points="58.6,0 50.7,-29.3 29.3,-50.7 0,-58.6 -29.3,-50.7 -50.7,-29.3 -58.6,0 -50.7,29.3 -29.3,50.7 0,58.6 29.3,50.7 50.7,29.3" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="160" cy="0" r="3.5" fill="currentColor"/>
+      <circle cx="0" cy="-160" r="3.5" fill="currentColor"/>
+      <circle cx="-160" cy="0" r="3.5" fill="currentColor"/>
+      <circle cx="0" cy="160" r="3.5" fill="currentColor"/>
+      <circle cx="-58.6" cy="58.6" r="3.5" fill="var(--blue)"/>
+      <circle cx="58.6" cy="58.6" r="3.5" fill="var(--blue)"/>
+      <circle cx="58.6" cy="-58.6" r="3.5" fill="var(--blue)"/>
+      <circle cx="-58.6" cy="-58.6" r="3.5" fill="var(--blue)"/>
+      <circle cx="58.6" cy="0" r="3.2" fill="var(--red)"/>
+      <circle cx="50.7" cy="-29.3" r="3.2" fill="var(--red)"/>
+      <circle cx="29.3" cy="-50.7" r="3.2" fill="var(--red)"/>
+      <circle cx="0" cy="-58.6" r="3.2" fill="var(--red)"/>
+      <circle cx="-29.3" cy="-50.7" r="3.2" fill="var(--red)"/>
+      <circle cx="-50.7" cy="-29.3" r="3.2" fill="var(--red)"/>
+      <circle cx="-58.6" cy="0" r="3.2" fill="var(--red)"/>
+      <circle cx="-50.7" cy="29.3" r="3.2" fill="var(--red)"/>
+      <circle cx="-29.3" cy="50.7" r="3.2" fill="var(--red)"/>
+      <circle cx="0" cy="58.6" r="3.2" fill="var(--red)"/>
+      <circle cx="29.3" cy="50.7" r="3.2" fill="var(--red)"/>
+      <circle cx="50.7" cy="29.3" r="3.2" fill="var(--red)"/>
+      <text x="174.0" y="6.0" font-size="17" font-style="italic" fill="currentColor" text-anchor="middle">A</text>
+      <text x="0.0" y="-168.0" font-size="17" font-style="italic" fill="currentColor" text-anchor="middle">B</text>
+      <text x="-174.0" y="6.0" font-size="17" font-style="italic" fill="currentColor" text-anchor="middle">C</text>
+      <text x="0.0" y="180.0" font-size="17" font-style="italic" fill="currentColor" text-anchor="middle">D</text>
+      <text x="-78.0" y="64.6" font-size="17" font-style="italic" fill="var(--blue)" text-anchor="middle">K</text>
+      <text x="78.0" y="64.6" font-size="17" font-style="italic" fill="var(--blue)" text-anchor="middle">L</text>
+      <text x="78.0" y="-52.6" font-size="17" font-style="italic" fill="var(--blue)" text-anchor="middle">M</text>
+      <text x="-78.0" y="-52.6" font-size="17" font-style="italic" fill="var(--blue)" text-anchor="middle">N</text>
+      </svg>
+      <figcaption>The square with vertices ${a = 1}$, ${b = i}$, ${c = -1}$, ${d = -i}$. The twelve midpoints (red) all lie at distance ${r = \frac{\sqrt3 - 1}{2}}$ from the center, $30^\circ$ apart: they are the vertices of a regular dodecagon. The midpoints of the sides of the square $KLMN$ (dashed) are among them.</figcaption>
+    </figure>
   </details>
 </div>
 
