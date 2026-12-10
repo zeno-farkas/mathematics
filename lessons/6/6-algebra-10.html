@@ -463,7 +463,7 @@ The next two theorems follow immediately from these two equalities.</p>
     b.create('arrow', [[-1.45, 0], [1.55, 0]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
     b.create('arrow', [[0, -1.2], [0, 1.55]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
     b.create('text', [1.5, -0.1, 'x'], {fontSize: fs, strokeColor: C.muted, anchorX: 'right', anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
-    b.create('text', [0.07, 1.5, 'y'], {fontSize: fs, strokeColor: C.muted, anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
+    b.create('text', [0.15, 1.5, 'y'], {fontSize: fs, strokeColor: C.muted, anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
     const O = b.create('point', [0, 0], {name: '', size: 2, color: C.gray, ...nofix});
     const E = b.create('point', [-1, 0], {name: '', size: 3, color: C.fg, ...nofix});
     const X = b.create('point', [1, 0], {visible: false, fixed: true});
@@ -475,55 +475,71 @@ The next two theorems follow immediately from these two equalities.</p>
     // line EP: starts at E, extends past P and past the y-axis, but does not run into the text
     const lam = () => {
       const dx = P.X() + 1, dy = P.Y();
-      let l = 1.15 * Math.max(1, dx > 1e-9 ? 1 / dx : 1e9);
+      let l = Math.max(1.15, dx > 1e-9 ? 1.1 / dx : 1e9);
       if (dy > 1e-9) l = Math.min(l, 1.55 / dy);
       if (dy < -1e-9) l = Math.min(l, 1.12 / -dy);
       return Math.max(l, 1);
     };
     b.create('segment', [E, [() => -1 + lam() * (P.X() + 1), () => lam() * P.Y()]], {strokeColor: C.orange, strokeWidth: 2, ...nofix});
-    const u = () => P.Y() / (P.X() + 1);
-    const ok = () => P.X() + 1 > 1e-3;
-    const U = b.create('point', [0, () => u()], {name: '', size: 4, color: C.red, visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.03, ...nofix});
+    const t = () => Math.atan2(P.Y(), P.X());
+    // u = tan(t/2) = y/(x + 1); undefined only when P = E
+    const u = () => Math.tan(t() / 2);
+    const ok = () => Math.PI - Math.abs(t()) > 1e-9;
+    // point (0, u) is shown only for u > −1.15 (lower it would hit the readouts), its label only for u < 1.38 (higher it would stick out)
+    const uin = (hi) => ok() && u() > -1.15 && u() < hi;
+    const U = b.create('point', [0, () => u()], {name: '', size: 4, color: C.red, visible: () => uin(1.5) && Math.abs(P.X()) > 0.03, ...nofix});
     b.create('text', [-0.1, () => u() + (u() >= 0 ? 0.03 : -0.03), '(0, <i>u</i>)'],
-      {fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: () => (u() >= 0 ? 'bottom' : 'top'), visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.2, ...nofix});
+      {fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: () => (u() >= 0 ? 'bottom' : 'top'), visible: () => uin(1.38) && Math.abs(P.X()) > 0.2 && (Math.abs(u()) < 0.68 || Math.abs(u()) > 0.83), ...nofix});
     const ang = {name: '', fillOpacity: 0.2, withLabel: false, ...nofix};
     b.create('nonreflexangle', [X, O, P], {...ang, radius: 0.22, fillColor: C.blue, strokeColor: C.blue});
-    b.create('nonreflexangle', [O, E, P], {...ang, radius: 0.3, fillColor: C.purple, strokeColor: C.purple});
-    b.create('nonreflexangle', [E, P, O], {...ang, radius: 0.22, fillColor: C.purple, strokeColor: C.purple});
+    // the base angles are t/2 < 90°, so they are always drawn as arcs (never as right-angle marks); there is no triangle when P = E
+    b.create('nonreflexangle', [O, E, P], {...ang, radius: 0.3, orthoType: 'sector', fillColor: C.purple, strokeColor: C.purple, visible: () => ok()});
+    b.create('nonreflexangle', [E, P, O], {...ang, radius: 0.22, orthoType: 'sector', fillColor: C.purple, strokeColor: C.purple, visible: () => ok()});
     // angle labels along the angle bisectors
-    const t = () => Math.atan2(P.Y(), P.X());
     const sg = () => (t() >= 0 ? 1 : -1);
     const it = (s) => '<i>' + s + '</i>';
-    b.create('text', [() => 0.36 * Math.cos(t() / 2), () => 0.36 * Math.sin(t() / 2), it('t')],
-      {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.3, ...nofix});
-    b.create('text', [() => -1 + 0.55 * Math.cos(t() / 4), () => 0.55 * Math.sin(t() / 4), it('t') + '/2'],
-      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5, ...nofix});
+    // label t on the bisector, but at most in direction 1.3 rad, so that it stays off the y-axis even when |t| ≈ 180°
+    const ta = () => sg() * Math.min(Math.abs(t()) / 2, 1.3);
+    b.create('text', [() => 0.36 * Math.cos(ta()), () => 0.36 * Math.sin(ta()), it('t')],
+      {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.42, ...nofix});
+    // half of the angle at E and at P is t/4: the label sits 0.13/sin(t/4) from the vertex, hence 0.13 units from both arms
+    const dst = (d0) => Math.max(d0, 0.13 / Math.sin(Math.abs(t()) / 4));
     // at P: bisector of directions PE and PO
     const bis = () => {
       const a1 = Math.atan2(-P.Y(), -1 - P.X()), a2 = Math.atan2(-P.Y(), -P.X());
       return Math.atan2(Math.sin(a1) + Math.sin(a2), Math.cos(a1) + Math.cos(a2));
     };
-    const far = () => Math.abs(P.X() + 0.35 * Math.cos(bis()) + 1 - 0.55 * Math.cos(t() / 4)) > 0.26 ||
-      Math.abs(P.Y() + 0.35 * Math.sin(bis()) - 0.55 * Math.sin(t() / 4)) > 0.2;
-    b.create('text', [() => P.X() + 0.35 * Math.cos(bis()), () => P.Y() + 0.35 * Math.sin(bis()), it('t') + '/2'],
-      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5 && Math.abs(t()) < 2.6 && far(), ...nofix});
+    // hidden wherever the label would hit an axis, (0, u) or another label
+    const VE = [[0.6, 2.42]], VP = [[0.69, 1.1], [1.55, 2.15]];
+    const within = (iv) => iv.some(([lo, hi]) => Math.abs(t()) > lo && Math.abs(t()) < hi);
+    b.create('text', [() => -1 + dst(0.55) * Math.cos(t() / 4), () => dst(0.55) * Math.sin(t() / 4), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => within(VE), ...nofix});
+    b.create('text', [() => P.X() + dst(0.35) * Math.cos(bis()), () => P.Y() + dst(0.35) * Math.sin(bis()), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => within(VP), ...nofix});
     // the labels of OE and E go on the side away from the triangle
     b.create('text', [-0.5, () => -sg() * 0.04, '1'], {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
     b.create('text', [() => P.X() / 2 + sg() * 0.09 * P.Y(), () => P.Y() / 2 - sg() * 0.09 * P.X(), '1'],
-      {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.6 && Math.abs(t()) < 2.3, ...nofix});
+      {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.6 && Math.abs(t()) < 2.3 && Math.abs(P.X() / 2 + sg() * 0.09 * P.Y()) > 0.075, ...nofix});
     b.create('text', [-1.06, () => -sg() * 0.06, 'E'], {fontSize: fs, strokeColor: C.fg, anchorX: 'right', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
     b.create('text', [0.05, () => -sg() * 0.04, 'O'], {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
-    // label of P turned away from the radius so that it does not fall on line EP
-    const pa = () => t() + sg() * 0.65;
-    b.create('text', [() => P.X() + 0.15 * Math.cos(pa()), () => P.Y() + 0.15 * Math.sin(pa()), 'P'], {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', ...nofix});
+    // label of P turned away from the radius so that it does not fall on line EP; next to the y-axis (80°–89°) it goes inside
+    // the circle, to the right of OP, and near E (|t| > 168°) to the side of P away from the label of E
+    const pl = () => {
+      const a = Math.abs(t());
+      return a > 2.93 ? [t() - sg() * 0.9, 0.18] : a > 1.4 && a < 1.55 ? [t() - sg() * 2.36, 0.2] : [t() + sg() * 0.65, 0.15];
+    };
+    b.create('text', [() => P.X() + pl()[1] * Math.cos(pl()[0]), () => P.Y() + pl()[1] * Math.sin(pl()[0]), 'P'], {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', ...nofix});
     // readouts
     const fmt = (v, d) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('-', '−');
     const PRE = [[1, 2, '3/5', '4/5', '(3, 4, 5)'], [2, 3, '5/13', '12/13', '(5, 12, 13)'], [1, 4, '15/17', '8/17', '(15, 8, 17)']];
     const pre = () => PRE.find((q) => ok() && Math.abs(u() - q[0] / q[1]) < 1e-6);
     const T = {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: 'middle', ...nofix};
     const x0 = -1.5;
-    b.create('text', [x0, -1.32, () => it('t') + ' = ' + fmt(t() * 180 / Math.PI, 1) + '°, ' +
-      (ok() ? it('u') + ' = tan(' + it('t') + '/2) = ' + fmt(u(), 3) : it('u') + ' undefined')], T);
+    // t with enough decimals that it never rounds to ±180° near E; large |u| in scientific notation
+    const ft = () => { const r = 180 - Math.abs(t() * 180 / Math.PI); let d = 1; while (ok() && d < 9 && r < 10 ** -d) d++; return fmt(t() * 180 / Math.PI, d); };
+    const fu = (v) => { if (Math.abs(v) < 1e4) return fmt(v, 3); const [m, e] = v.toExponential(3).split('e'); return fmt(+m, 3) + '·10<sup>' + (+e) + '</sup>'; };
+    b.create('text', [x0, -1.32, () => it('t') + ' = ' + ft() + '°, ' +
+      (ok() ? it('u') + ' = tan(' + it('t') + '/2) = ' + fu(u()) : it('u') + ' undefined')], T);
     b.create('text', [x0, -1.6, () => {
       const q = pre();
       return q ? 'P(' + q[2] + ', ' + q[3] + '), triple: ' + q[4] : 'P(' + fmt(P.X(), 3) + ', ' + fmt(P.Y(), 3) + ')';

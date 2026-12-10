@@ -203,7 +203,7 @@
       <text x="300" y="214" text-anchor="end" fill="var(--red)"><tspan font-style="italic">g</tspan>(<tspan font-style="italic">h</tspan>) &lt; 0</text>
     </g>
   </svg>
-  <figcaption>The case $n=2$: $h=\frac12$. Here $g(0)=f(h)-f(0)$ is positive and $g(h)=f(1)-f(h)$ is negative, and their sum is $f(1)-f(0)=0$. So there is an $x$ between $0$ and $h$ with $g(x)=0$: the points of the graph above $x$ and $x+h$ are joined by a horizontal chord of length $h$.</figcaption>
+  <figcaption>The case $n=2$: ${h=\frac12}$. Here ${g(0)=f(h)-f(0)}$ is positive and ${g(h)=f(1)-f(h)}$ is negative, and their sum is ${f(1)-f(0)=0}$. So there is an $x$ between $0$ and $h$ with ${g(x)=0}$: the points of the graph above $x$ and ${x+h}$ are joined by a horizontal chord of length $h$.</figcaption>
 </figure>
 <details class="more"><summary>Going further: for other chord lengths the theorem fails</summary>
   <p>Surprisingly, the theorem holds only for lengths of the form $\frac1n$. Let $0\lt h\lt 1$ be such that $\frac1h$ is not an integer, and let
@@ -618,7 +618,18 @@ The zeros of $P$ are $a\lt b\lt c$, so by the theorem on the number of roots, $P
     b.create('point', [0, 1], Object.assign({name: '', size: 4, strokeColor: C.red, fillColor: C.red}, fx));
     b.create('text', [2.3, -1.65, () => 'α = ' + String(al()).replace('-', '−')], Object.assign({fontSize: 14, anchorY: 'middle', cssStyle: 'white-space:nowrap'}, fx));
     const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
-    yt.generateLabelText = (t, z, v) => { const y = v ?? yt.getDistanceFromZero(z, t); return y < -1e-9 ? '' : gen(t, z, v); };
+    yt.generateLabelText = (t, z, v) => { const y = v ?? yt.getDistanceFromZero(z, t); return y < -1e-9 || Math.abs(y - 1) < 1e-9 ? '' : gen(t, z, v); };
+    const xt = b.defaultAxes.x.defaultTicks, genX = xt.generateLabelText.bind(xt);
+    xt.needsRegularUpdate = true; // regenerate the labels whenever α changes
+    xt.generateLabelText = (t, z, v) => { // hide an x-axis label when the purple tangent line passes within 5 px of it
+      const x = v ?? xt.getDistanceFromZero(z, t), s = genX(t, z, v);
+      const P = (u) => [u * b.unitX, -T(u) * b.unitY], [ax, ay] = P(lo()), [bx, by] = P(hi());
+      const hw = 3.5 * String(s).length + 1, x1 = x * b.unitX - hw, x2 = x * b.unitX + hw, y1 = 2, y2 = 18; // estimated label box (px, below the axis)
+      const yAt = (px) => ay + (by - ay) * (px - ax) / (bx - ax), u = Math.max(ax, x1), w = Math.min(bx, x2);
+      if (u <= w && Math.max(yAt(u), yAt(w)) >= y1 && Math.min(yAt(u), yAt(w)) <= y2) return '';
+      const d = (px, py) => { const k = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(ax + k * (bx - ax) - px, ay + k * (by - ay) - py); };
+      return Math.min(d(x1, y1), d(x2, y1), d(x1, y2), d(x2, y2)) < 5 ? '' : s;
+    };
     b.create('text', [0.45, -2.2, () => {
       const a = al();
       if (a === 0 || a === 1) return '(1+x)^{\\alpha} = 1+\\alpha x\\ \\text{(a line)}';
@@ -626,7 +637,7 @@ The zeros of $P$ are $a\lt b\lt c$, so by the theorem on the number of roots, $P
     }], Object.assign({useKatex: true, fontSize: 15, anchorY: 'middle', cssStyle: 'white-space:nowrap',
       strokeColor: () => { const a = al(); return a === 0 || a === 1 ? C.fg : (a > 0 && a < 1 ? C.orange : C.green); }}, fx));
   </script>
-  <figcaption>The graph of $y=(1+x)^\alpha$ (blue) and its tangent line at $(0,\,1)$, the line $y=1+\alpha x$ (purple). If $\alpha\gt 1$ or $\alpha\lt 0$, the graph lies above the tangent line (green band); if $0\lt\alpha\lt 1$, it lies below it (orange band). The inequality reverses at $\alpha=0$ and at $\alpha=1$: there the graph is itself a line. For negative $\alpha$, the line $x=-1$ is a vertical asymptote.</figcaption>
+  <figcaption>The graph of ${y=(1+x)^\alpha}$ (blue) and its tangent line at $(0,\,1)$, the line ${y=1+\alpha x}$ (purple). If ${\alpha\gt 1}$ or ${\alpha\lt 0}$, the graph lies above the tangent line (green band); if ${0\lt\alpha\lt 1}$, it lies below it (orange band). The inequality reverses at ${\alpha=0}$ and at ${\alpha=1}$: there the graph is itself a line. For negative $\alpha$, the line ${x=-1}$ is a vertical asymptote.</figcaption>
 </figure>
 
 <div class="box example" data-title="which is greater?">
@@ -681,12 +692,12 @@ The zeros of $P$ are $a\lt b\lt c$, so by the theorem on the number of roots, $P
     </g>
     <g font-size="15">
       <text x="290" y="54" text-anchor="end" fill="var(--blue)"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = <tspan font-style="italic">x</tspan>²</text>
-      <text x="100" y="68" fill="var(--fg-muted)"><tspan font-style="italic">y</tspan> = 1 − <tspan font-style="italic">x</tspan></text>
+      <text x="108" y="62" fill="var(--fg-muted)"><tspan font-style="italic">y</tspan> = 1 − <tspan font-style="italic">x</tspan></text>
       <text x="180" y="266" fill="var(--orange)"><tspan font-style="italic">f</tspan>′(<tspan font-style="italic">a</tspan>)</text>
-      <text x="270" y="152" fill="var(--green)"><tspan font-style="italic">f</tspan>′(<tspan font-style="italic">b</tspan>)</text>
+      <text x="276" y="152" fill="var(--green)"><tspan font-style="italic">f</tspan>′(<tspan font-style="italic">b</tspan>)</text>
     </g>
   </svg>
-  <figcaption>For the example $f(x)=x^2$: the graph crosses the line $y=1-x$ at $c=\frac{\sqrt5-1}{2}\approx 0.618$, where $f(c)=1-c$. The slopes of the two chords (dashed) are $\frac{1-c}{c}$ and $\frac{c}{1-c}$—reciprocals of each other. At $a$ and at $b$ the tangent line is parallel to the corresponding chord, so $f'(a)\cdot f'(b)=1$.</figcaption>
+  <figcaption>For the example ${f(x)=x^2}$: the graph crosses the line ${y=1-x}$ at ${c=\frac{\sqrt5-1}{2}\approx 0.618}$, where ${f(c)=1-c}$. The slopes of the two chords (dashed) are $\frac{1-c}{c}$ and $\frac{c}{1-c}$—reciprocals of each other. At $a$ and at $b$ the tangent line is parallel to the corresponding chord, so ${f'(a)\cdot f'(b)=1}$.</figcaption>
   </figure>
 </div>
 
